@@ -454,7 +454,7 @@ public enum RequestTypeDefinition
                  DeployedImplementationType.ASSET.getQualifiedName(),
                  "3f76aeab-bb47-4b5b-b77e-803cc73e7e13",
                  "Verify Asset",
-                 "Verify that an asset has the correct classifications set up - which includes zone membership, retention and origin.",
+                 "Verify that an asset has the correct classifications set up - which includes zone membership, ownership and origin.",
                  ContentCollectionDefinition.STEWARDSHIP,
                  ContentPackDefinition.CORE_CONTENT_PACK),
 
@@ -628,6 +628,24 @@ public enum RequestTypeDefinition
                         "Check that the requested element(s) are of one of the types listed in the acceptableTypeNames request parameter and output the result as a guard.",
                         ContentCollectionDefinition.STEWARDSHIP,
                         ContentPackDefinition.CORE_CONTENT_PACK),
+
+    /**
+     * get-element-type
+     */
+    GET_ELEMENT_TYPE("get-element-type",
+                     null,
+                     null,
+                     null,
+                     GovernanceEngineDefinition.STEWARDSHIP_ENGINE,
+                     GovernanceServiceDefinition.TYPE_CASTER,
+                     "110a5bb6-74d5-4e46-a52b-de09bbb882fd",
+                     GovernanceDomain.UNCLASSIFIED.getOrdinal(),
+                     null,
+                     "9ba8bc14-cafc-43a3-8a8b-abb0e75da946",
+                     "Get Element Type",
+                     "Output the type of the requested element as a guard.  If the candidateTypeNames request parameter is set, the guard is the first of these types that the element matches.",
+                     ContentCollectionDefinition.STEWARDSHIP,
+                     ContentPackDefinition.CORE_CONTENT_PACK),
 
 
     /**
