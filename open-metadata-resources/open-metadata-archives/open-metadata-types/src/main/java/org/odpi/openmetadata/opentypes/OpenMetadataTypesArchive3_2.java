@@ -439,22 +439,11 @@ public class OpenMetadataTypesArchive3_2
 
     private EntityDef addFingerprintAnnotationEntity()
     {
-        EntityDef entityDef = archiveHelper.getDefaultEntityDef(OpenMetadataType.FINGERPRINT_ANNOTATION,
-                                                                this.archiveBuilder.getEntityDef(OpenMetadataType.DATA_FIELD_ANNOTATION.typeName));
-
         /*
-         * Build the attributes
+         * The fingerprint, fingerprintAlgorithm, hash and hashAlgorithm attributes are inherited from Referenceable.
          */
-        List<TypeDefAttribute> properties = new ArrayList<>();
-
-        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.FINGERPRINT));
-        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.FINGERPRINT_ALGORITHM));
-        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.HASH));
-        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.HASH_ALGORITHM));
-
-        entityDef.setPropertiesDefinition(properties);
-
-        return entityDef;
+        return archiveHelper.getDefaultEntityDef(OpenMetadataType.FINGERPRINT_ANNOTATION,
+                                                 this.archiveBuilder.getEntityDef(OpenMetadataType.DATA_FIELD_ANNOTATION.typeName));
     }
 
     /*

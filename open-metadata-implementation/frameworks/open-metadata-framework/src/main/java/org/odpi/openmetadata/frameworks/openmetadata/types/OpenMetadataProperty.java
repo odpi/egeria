@@ -3340,9 +3340,9 @@ public enum OpenMetadataProperty
     LIABILITIES("liabilities", DataType.ARRAY_STRING, DataType.ARRAY_STRING.getDisplayName(), "The additional issues that need to be considered when using this pattern.", null, "c3d38415-80a9-44b4-9d7c-c6316c23ab17"),
 
     /**
-     * A string value that represents the content of the digital resource.
+     * A string value that represents the content of the element, or of the resource that it describes.  It is typically used with assets, annotations and external references.
      */
-    FINGERPRINT("fingerprint", DataType.STRING, DataType.STRING.getDisplayName(), "A string value that represents the content of the digital resource.", null, "9d9d4a02-e209-46f5-858f-8c08f21f829b"),
+    FINGERPRINT("fingerprint", DataType.STRING, DataType.STRING.getDisplayName(), "A string value that represents the content of the element, or of the resource that it describes.  It is typically used with assets, annotations and external references.", null, "9d9d4a02-e209-46f5-858f-8c08f21f829b"),
 
     /**
      * The algorithm used to generate the fingerprint.
@@ -3350,9 +3350,9 @@ public enum OpenMetadataProperty
     FINGERPRINT_ALGORITHM("fingerprintAlgorithm", DataType.STRING, DataType.STRING.getDisplayName(), "The algorithm used to generate the fingerprint.", null, "99c237ac-e55c-424e-bc45-3f375e4c261d"),
 
     /**
-     * A long value that represents the content of the digital resource.
+     * A long value that represents the content of the element, or of the resource that it describes.  It is typically used with assets, annotations and external references.
      */
-    HASH("hash", DataType.LONG, DataType.LONG.getDisplayName(), "A long value that represents the content of the digital resource.", null, "7f62687d-482a-41a4-8f76-3ac2ec28f619", "0"),
+    HASH("hash", DataType.LONG, DataType.LONG.getDisplayName(), "A long value that represents the content of the element, or of the resource that it describes.  It is typically used with assets, annotations and external references.", null, "7f62687d-482a-41a4-8f76-3ac2ec28f619", "0"),
 
     /**
      * The algorithm used to generate the hash.

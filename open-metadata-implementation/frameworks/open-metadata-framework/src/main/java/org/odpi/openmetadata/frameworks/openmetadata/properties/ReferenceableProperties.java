@@ -2,7 +2,6 @@
 /* Copyright Contributors to the ODPi Egeria project. */
 package org.odpi.openmetadata.frameworks.openmetadata.properties;
 
-import org.odpi.openmetadata.frameworks.openmetadata.properties.datavalues.DataValueProperties;
 import com.fasterxml.jackson.annotation.*;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.actors.ActorProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.actors.ContactDetailsProperties;
@@ -56,7 +55,6 @@ import static com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.PUBLIC_
                 @JsonSubTypes.Type(value = ContactDetailsProperties.class, name = "ContactDetailsProperties"),
                 @JsonSubTypes.Type(value = ContextEventProperties.class, name = "ContextEventProperties"),
                 @JsonSubTypes.Type(value = ContributionRecordProperties.class, name = "ContributionRecordProperties"),
-                @JsonSubTypes.Type(value = DataValueProperties.class, name = "DataValueProperties"),
                 @JsonSubTypes.Type(value = EndpointProperties.class, name = "EndpointProperties"),
                 @JsonSubTypes.Type(value = ExternalIdProperties.class, name = "ExternalIdProperties"),
                 @JsonSubTypes.Type(value = ImplementationSnippetProperties.class, name = "ImplementationSnippetProperties"),
@@ -79,6 +77,10 @@ public class ReferenceableProperties extends OpenMetadataRootProperties
     private String              category             = null;
     private String              url                  = null;
     private Map<String, String> additionalProperties = null;
+    private String              fingerprint          = null;
+    private String              fingerprintAlgorithm = null;
+    private Long                hash                 = null;
+    private String              hashAlgorithm        = null;
 
 
     /**
@@ -110,6 +112,10 @@ public class ReferenceableProperties extends OpenMetadataRootProperties
             category             = template.getCategory();
             url                  = template.getURL();
             additionalProperties = template.getAdditionalProperties();
+            fingerprint          = template.getFingerprint();
+            fingerprintAlgorithm = template.getFingerprintAlgorithm();
+            hash                 = template.getHash();
+            hashAlgorithm        = template.getHashAlgorithm();
         }
     }
 
@@ -293,6 +299,98 @@ public class ReferenceableProperties extends OpenMetadataRootProperties
 
 
     /**
+     * Return the string value that represents the content of the element, or of the resource that it describes.
+     * It is typically used with assets, annotations and external references.
+     *
+     * @return string
+     */
+    public String getFingerprint()
+    {
+        return fingerprint;
+    }
+
+
+    /**
+     * Set up the string value that represents the content of the element, or of the resource that it describes.
+     * It is typically used with assets, annotations and external references.
+     *
+     * @param fingerprint string
+     */
+    public void setFingerprint(String fingerprint)
+    {
+        this.fingerprint = fingerprint;
+    }
+
+
+    /**
+     * Return the algorithm used to generate the fingerprint.
+     *
+     * @return string
+     */
+    public String getFingerprintAlgorithm()
+    {
+        return fingerprintAlgorithm;
+    }
+
+
+    /**
+     * Set up the algorithm used to generate the fingerprint.
+     *
+     * @param fingerprintAlgorithm string
+     */
+    public void setFingerprintAlgorithm(String fingerprintAlgorithm)
+    {
+        this.fingerprintAlgorithm = fingerprintAlgorithm;
+    }
+
+
+    /**
+     * Return the long value that represents the content of the element, or of the resource that it describes.
+     * It is typically used with assets, annotations and external references.
+     *
+     * @return long
+     */
+    public Long getHash()
+    {
+        return hash;
+    }
+
+
+    /**
+     * Set up the long value that represents the content of the element, or of the resource that it describes.
+     * It is typically used with assets, annotations and external references.
+     *
+     * @param hash long
+     */
+    public void setHash(Long hash)
+    {
+        this.hash = hash;
+    }
+
+
+    /**
+     * Return the algorithm used to generate the hash.
+     *
+     * @return string
+     */
+    public String getHashAlgorithm()
+    {
+        return hashAlgorithm;
+    }
+
+
+    /**
+     * Set up the algorithm used to generate the hash.
+     *
+     * @param hashAlgorithm string
+     */
+    public void setHashAlgorithm(String hashAlgorithm)
+    {
+        this.hashAlgorithm = hashAlgorithm;
+    }
+
+
+    /**
      * Standard toString method.
      *
      * @return print out of variables in a JSON-style
@@ -309,6 +407,10 @@ public class ReferenceableProperties extends OpenMetadataRootProperties
                 ", category='" + category + '\'' +
                 ", url='" + url + '\'' +
                 ", additionalProperties=" + additionalProperties +
+                ", fingerprint='" + fingerprint + '\'' +
+                ", fingerprintAlgorithm='" + fingerprintAlgorithm + '\'' +
+                ", hash=" + hash +
+                ", hashAlgorithm='" + hashAlgorithm + '\'' +
                 "} " + super.toString();
     }
 
@@ -333,7 +435,11 @@ public class ReferenceableProperties extends OpenMetadataRootProperties
                 Objects.equals(versionIdentifier, that.versionIdentifier) &&
                 Objects.equals(category, that.category) &&
                 Objects.equals(url, that.url) &&
-                Objects.equals(additionalProperties, that.additionalProperties);
+                Objects.equals(additionalProperties, that.additionalProperties) &&
+                Objects.equals(fingerprint, that.fingerprint) &&
+                Objects.equals(fingerprintAlgorithm, that.fingerprintAlgorithm) &&
+                Objects.equals(hash, that.hash) &&
+                Objects.equals(hashAlgorithm, that.hashAlgorithm);
     }
 
 
@@ -345,6 +451,7 @@ public class ReferenceableProperties extends OpenMetadataRootProperties
     @Override
     public int hashCode()
     {
-        return Objects.hash(super.hashCode(), qualifiedName, identifier, displayName, description, versionIdentifier, category, url, additionalProperties);
+        return Objects.hash(super.hashCode(), qualifiedName, identifier, displayName, description, versionIdentifier, category, url, additionalProperties,
+                            fingerprint, fingerprintAlgorithm, hash, hashAlgorithm);
     }
 }

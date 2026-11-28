@@ -20,6 +20,7 @@ import org.odpi.openmetadata.frameworks.openmetadata.properties.*;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.actors.*;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.assets.*;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.assets.analytics.AnalyticsModelRunProperties;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.assets.analytics.ParametricSweepProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.assets.analytics.DeployedAnalyticsModelProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.assets.apis.*;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.assets.databases.*;
@@ -123,6 +124,17 @@ public enum OpenMetadataType
                          "fc2f1b34-d77b-4f2f-b97d-b188fe2f6d22",
                          "Common root for relationships that have a label and a description.",
                          LabeledRelationshipProperties.class,
+                         OpenMetadataRelationshipPurpose.ASSOCIATION),
+
+    /**
+     * Common root for labeled relationships that can carry a fingerprint and/or hash representing their content.
+     */
+    STAMPED_RELATIONSHIP("4485b390-53af-4979-b5ff-160e632e643b",
+                         "StampedRelationship",
+                         OpenMetadataWikiPages.MODEL_0010_BASE_MODEL,
+                         "291fa565-6dad-47d2-808f-338f7507d4c2",
+                         "Common root for labeled relationships that can carry a fingerprint and/or hash representing their content.",
+                         StampedRelationshipProperties.class,
                          OpenMetadataRelationshipPurpose.ASSOCIATION),
 
     /**
@@ -3151,6 +3163,16 @@ public enum OpenMetadataType
                         "52e73acc-fa40-4def-9df5-b5911ba0418b",
                         "An execution (run) of a deployed analytics model.",
                         AnalyticsModelRunProperties.class),
+
+    /**
+     * A collection of runs of the same processing, such as an analytics model, where each run uses a different combination of parameter values.
+     */
+    PARAMETRIC_SWEEP("1cb8786d-d798-4c59-8ca2-5c7548f17e94",
+                     "ParametricSweep",
+                     OpenMetadataWikiPages.MODEL_0265_ANALYTIC_ASSETS,
+                     "05fff493-11b0-4abd-bc9d-5967a84cd533",
+                     "A collection of runs of the same processing, such as an analytics model, where each run uses a different combination of parameter values.",
+                     ParametricSweepProperties.class),
 
     /**
      * A text file containing a program written in a language that needs to be complied into an executable form before it can run.

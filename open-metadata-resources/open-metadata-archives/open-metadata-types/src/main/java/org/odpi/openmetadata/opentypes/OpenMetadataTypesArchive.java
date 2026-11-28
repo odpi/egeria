@@ -157,14 +157,188 @@ public class OpenMetadataTypesArchive
         /*
          * New types for this release
          */
+        update0010BaseModel();
         add0018Decisions();
         update0130Projects();
         add0208DataValues();
+        update0265AnalyticsAssets();
         update0280SoftwareDevelopmentAssets();
         add0520ProcessSchemas();
         add0565DesignModelBoundaries();
         add0740SolutionBoundaries();
     }
+
+    /*
+     * -------------------------------------------------------------------------------------------------------
+     */
+
+    /**
+     * The fingerprint and hash attributes move up to Referenceable so that any referenceable can record a
+     * value that represents its content.  StampedRelationship provides the same attributes for relationships
+     * and becomes the supertype for LineageRelationship, Certification, License and Exception.
+     */
+    private void update0010BaseModel()
+    {
+        this.archiveBuilder.addTypeDefPatch(updateReferenceableEntity());
+
+        this.archiveBuilder.addRelationshipDef(getStampedRelationship());
+        this.archiveBuilder.addTypeDefPatch(updateLineageRelationship());
+        this.archiveBuilder.addTypeDefPatch(updateCertificationRelationship());
+        this.archiveBuilder.addTypeDefPatch(updateLicenseRelationship());
+        this.archiveBuilder.addTypeDefPatch(updateExceptionRelationship());
+    }
+
+
+    /**
+     * Referenceable gains the fingerprint and hash attributes that were previously defined in FingerprintAnnotation.
+     *
+     * @return patch
+     */
+    private TypeDefPatch updateReferenceableEntity()
+    {
+        TypeDefPatch typeDefPatch = archiveBuilder.getPatchForType(OpenMetadataType.REFERENCEABLE.typeName);
+
+        typeDefPatch.setUpdatedBy(originatorName);
+        typeDefPatch.setUpdateTime(creationDate);
+
+        List<TypeDefAttribute> properties = new ArrayList<>();
+
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.FINGERPRINT));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.FINGERPRINT_ALGORITHM));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.HASH));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.HASH_ALGORITHM));
+
+        typeDefPatch.setPropertyDefinitions(properties);
+
+        return typeDefPatch;
+    }
+
+
+    /**
+     * StampedRelationship is a labeled relationship that can carry a fingerprint and/or hash that represents
+     * its content.
+     *
+     * @return relationship definition
+     */
+    private RelationshipDef getStampedRelationship()
+    {
+        RelationshipDef relationshipDef = archiveHelper.getBasicRelationshipDef(OpenMetadataType.STAMPED_RELATIONSHIP,
+                                                                                this.archiveBuilder.getRelationshipDef(OpenMetadataType.LABELED_RELATIONSHIP.typeName),
+                                                                                ClassificationPropagationRule.NONE);
+
+        RelationshipEndDef relationshipEndDef;
+
+        /*
+         * Set up end 1.
+         */
+        final String                     end1AttributeName            = "stampedEnd1";
+        final String                     end1AttributeDescription     = "End 1 of the stamped relationship.";
+        final String                     end1AttributeDescriptionGUID = null;
+
+        relationshipEndDef = archiveHelper.getRelationshipEndDef(this.archiveBuilder.getEntityDef(OpenMetadataType.OPEN_METADATA_ROOT.typeName),
+                                                                 end1AttributeName,
+                                                                 end1AttributeDescription,
+                                                                 end1AttributeDescriptionGUID,
+                                                                 RelationshipEndCardinality.ANY_NUMBER);
+        relationshipDef.setEndDef1(relationshipEndDef);
+
+        /*
+         * Set up end 2.
+         */
+        final String                     end2AttributeName            = "stampedEnd2";
+        final String                     end2AttributeDescription     = "End 2 of the stamped relationship.";
+        final String                     end2AttributeDescriptionGUID = null;
+
+        relationshipEndDef = archiveHelper.getRelationshipEndDef(this.archiveBuilder.getEntityDef(OpenMetadataType.OPEN_METADATA_ROOT.typeName),
+                                                                 end2AttributeName,
+                                                                 end2AttributeDescription,
+                                                                 end2AttributeDescriptionGUID,
+                                                                 RelationshipEndCardinality.ANY_NUMBER);
+        relationshipDef.setEndDef2(relationshipEndDef);
+
+        /*
+         * Build the attributes
+         */
+        List<TypeDefAttribute> properties = new ArrayList<>();
+
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.FINGERPRINT));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.FINGERPRINT_ALGORITHM));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.HASH));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.HASH_ALGORITHM));
+
+        relationshipDef.setPropertiesDefinition(properties);
+
+        return relationshipDef;
+    }
+
+
+    /**
+     * LineageRelationship becomes a StampedRelationship so that it can carry a fingerprint and/or hash.
+     *
+     * @return patch
+     */
+    private TypeDefPatch updateLineageRelationship()
+    {
+        TypeDefPatch typeDefPatch = archiveBuilder.getPatchForType(OpenMetadataType.LINEAGE_RELATIONSHIP.typeName);
+
+        typeDefPatch.setUpdatedBy(originatorName);
+        typeDefPatch.setUpdateTime(creationDate);
+        typeDefPatch.setSuperType(this.archiveBuilder.getRelationshipDef(OpenMetadataType.STAMPED_RELATIONSHIP.typeName));
+
+        return typeDefPatch;
+    }
+
+
+    /**
+     * Certification becomes a StampedRelationship so that it can carry a fingerprint and/or hash.
+     *
+     * @return patch
+     */
+    private TypeDefPatch updateCertificationRelationship()
+    {
+        TypeDefPatch typeDefPatch = archiveBuilder.getPatchForType(OpenMetadataType.CERTIFICATION_RELATIONSHIP.typeName);
+
+        typeDefPatch.setUpdatedBy(originatorName);
+        typeDefPatch.setUpdateTime(creationDate);
+        typeDefPatch.setSuperType(this.archiveBuilder.getRelationshipDef(OpenMetadataType.STAMPED_RELATIONSHIP.typeName));
+
+        return typeDefPatch;
+    }
+
+
+    /**
+     * License becomes a StampedRelationship so that it can carry a fingerprint and/or hash.
+     *
+     * @return patch
+     */
+    private TypeDefPatch updateLicenseRelationship()
+    {
+        TypeDefPatch typeDefPatch = archiveBuilder.getPatchForType(OpenMetadataType.LICENSE_RELATIONSHIP.typeName);
+
+        typeDefPatch.setUpdatedBy(originatorName);
+        typeDefPatch.setUpdateTime(creationDate);
+        typeDefPatch.setSuperType(this.archiveBuilder.getRelationshipDef(OpenMetadataType.STAMPED_RELATIONSHIP.typeName));
+
+        return typeDefPatch;
+    }
+
+
+    /**
+     * Exception becomes a StampedRelationship so that it can carry a fingerprint and/or hash.
+     *
+     * @return patch
+     */
+    private TypeDefPatch updateExceptionRelationship()
+    {
+        TypeDefPatch typeDefPatch = archiveBuilder.getPatchForType(OpenMetadataType.EXCEPTION_RELATIONSHIP.typeName);
+
+        typeDefPatch.setUpdatedBy(originatorName);
+        typeDefPatch.setUpdateTime(creationDate);
+        typeDefPatch.setSuperType(this.archiveBuilder.getRelationshipDef(OpenMetadataType.STAMPED_RELATIONSHIP.typeName));
+
+        return typeDefPatch;
+    }
+
 
     /*
      * -------------------------------------------------------------------------------------------------------
@@ -421,7 +595,7 @@ public class OpenMetadataTypesArchive
     private EntityDef getDataValueEntity()
     {
         EntityDef entityDef = archiveHelper.getDefaultEntityDef(OpenMetadataType.DATA_VALUE,
-                                                                this.archiveBuilder.getEntityDef(OpenMetadataType.REFERENCEABLE.typeName));
+                                                                this.archiveBuilder.getEntityDef(OpenMetadataType.DATA_ASSET.typeName));
 
         /*
          * Build the attributes
@@ -432,10 +606,6 @@ public class OpenMetadataTypesArchive
         properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.LENGTH));
         properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.DATA_TYPE));
         properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.USAGE));
-        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.FINGERPRINT));
-        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.FINGERPRINT_ALGORITHM));
-        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.HASH));
-        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.HASH_ALGORITHM));
 
         entityDef.setPropertiesDefinition(properties);
 
@@ -730,6 +900,32 @@ public class OpenMetadataTypesArchive
         return relationshipDef;
     }
 
+
+
+    /*
+     * -------------------------------------------------------------------------------------------------------
+     */
+
+    /**
+     * A parametric sweep groups the runs of the same processing that use different combinations of parameter values.
+     */
+    private void update0265AnalyticsAssets()
+    {
+        this.archiveBuilder.addEntityDef(getParametricSweepEntity());
+    }
+
+
+    /**
+     * ParametricSweep is a collection of runs of the same processing, such as an analytics model, where each run
+     * uses a different combination of parameter values.
+     *
+     * @return entity definition
+     */
+    private EntityDef getParametricSweepEntity()
+    {
+        return archiveHelper.getDefaultEntityDef(OpenMetadataType.PARAMETRIC_SWEEP,
+                                                 this.archiveBuilder.getEntityDef(OpenMetadataType.COLLECTION.typeName));
+    }
 
 
     /*
