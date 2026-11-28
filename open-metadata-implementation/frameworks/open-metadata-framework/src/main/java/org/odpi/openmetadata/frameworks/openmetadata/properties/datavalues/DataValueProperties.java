@@ -8,7 +8,7 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
-import org.odpi.openmetadata.frameworks.openmetadata.properties.ReferenceableProperties;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.assets.DataAssetProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.types.OpenMetadataType;
 
 import java.util.Objects;
@@ -30,16 +30,12 @@ import static com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.PUBLIC_
         {
                 @JsonSubTypes.Type(value = LiteralDataValueProperties.class, name = "LiteralDataValueProperties"),
         })
-public class DataValueProperties extends ReferenceableProperties
+public class DataValueProperties extends DataAssetProperties
 {
-    private String  dataFormat           = null;
-    private Integer length               = null;
-    private String  dataType             = null;
-    private String  usage                = null;
-    private String  fingerprint          = null;
-    private String  fingerprintAlgorithm = null;
-    private Long    hash                 = null;
-    private String  hashAlgorithm        = null;
+    private String  dataFormat = null;
+    private Integer length     = null;
+    private String  dataType   = null;
+    private String  usage      = null;
 
 
     /**
@@ -63,14 +59,10 @@ public class DataValueProperties extends ReferenceableProperties
 
         if (template != null)
         {
-            dataFormat           = template.getDataFormat();
-            length               = template.getLength();
-            dataType             = template.getDataType();
-            usage                = template.getUsage();
-            fingerprint          = template.getFingerprint();
-            fingerprintAlgorithm = template.getFingerprintAlgorithm();
-            hash                 = template.getHash();
-            hashAlgorithm        = template.getHashAlgorithm();
+            dataFormat = template.getDataFormat();
+            length     = template.getLength();
+            dataType   = template.getDataType();
+            usage      = template.getUsage();
         }
     }
 
@@ -164,94 +156,6 @@ public class DataValueProperties extends ReferenceableProperties
 
 
     /**
-     * Return the string value that represents the content of the data value.
-     *
-     * @return string
-     */
-    public String getFingerprint()
-    {
-        return fingerprint;
-    }
-
-
-    /**
-     * Set up the string value that represents the content of the data value.
-     *
-     * @param fingerprint string
-     */
-    public void setFingerprint(String fingerprint)
-    {
-        this.fingerprint = fingerprint;
-    }
-
-
-    /**
-     * Return the algorithm used to generate the fingerprint.
-     *
-     * @return string
-     */
-    public String getFingerprintAlgorithm()
-    {
-        return fingerprintAlgorithm;
-    }
-
-
-    /**
-     * Set up the algorithm used to generate the fingerprint.
-     *
-     * @param fingerprintAlgorithm string
-     */
-    public void setFingerprintAlgorithm(String fingerprintAlgorithm)
-    {
-        this.fingerprintAlgorithm = fingerprintAlgorithm;
-    }
-
-
-    /**
-     * Return the long value that represents the content of the data value.
-     *
-     * @return long
-     */
-    public Long getHash()
-    {
-        return hash;
-    }
-
-
-    /**
-     * Set up the long value that represents the content of the data value.
-     *
-     * @param hash long
-     */
-    public void setHash(Long hash)
-    {
-        this.hash = hash;
-    }
-
-
-    /**
-     * Return the algorithm used to generate the hash.
-     *
-     * @return string
-     */
-    public String getHashAlgorithm()
-    {
-        return hashAlgorithm;
-    }
-
-
-    /**
-     * Set up the algorithm used to generate the hash.
-     *
-     * @param hashAlgorithm string
-     */
-    public void setHashAlgorithm(String hashAlgorithm)
-    {
-        this.hashAlgorithm = hashAlgorithm;
-    }
-
-
-    /**
      * Standard toString method.
      *
      * @return print out of variables in a JSON-style
@@ -264,10 +168,6 @@ public class DataValueProperties extends ReferenceableProperties
                 ", length=" + length +
                 ", dataType='" + dataType + '\'' +
                 ", usage='" + usage + '\'' +
-                ", fingerprint='" + fingerprint + '\'' +
-                ", fingerprintAlgorithm='" + fingerprintAlgorithm + '\'' +
-                ", hash=" + hash +
-                ", hashAlgorithm='" + hashAlgorithm + '\'' +
                 "} " + super.toString();
     }
 
@@ -288,11 +188,7 @@ public class DataValueProperties extends ReferenceableProperties
         return Objects.equals(dataFormat, that.dataFormat) &&
                 Objects.equals(length, that.length) &&
                 Objects.equals(dataType, that.dataType) &&
-                Objects.equals(usage, that.usage) &&
-                Objects.equals(fingerprint, that.fingerprint) &&
-                Objects.equals(fingerprintAlgorithm, that.fingerprintAlgorithm) &&
-                Objects.equals(hash, that.hash) &&
-                Objects.equals(hashAlgorithm, that.hashAlgorithm);
+                Objects.equals(usage, that.usage);
     }
 
 
@@ -304,6 +200,6 @@ public class DataValueProperties extends ReferenceableProperties
     @Override
     public int hashCode()
     {
-        return Objects.hash(super.hashCode(), dataFormat, length, dataType, usage, fingerprint, fingerprintAlgorithm, hash, hashAlgorithm);
+        return Objects.hash(super.hashCode(), dataFormat, length, dataType, usage);
     }
 }

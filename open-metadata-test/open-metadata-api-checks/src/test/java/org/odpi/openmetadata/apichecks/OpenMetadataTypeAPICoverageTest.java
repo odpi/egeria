@@ -41,6 +41,7 @@ class OpenMetadataTypeAPICoverageTest
              */
             "LabeledRelationship",
             "RoledRelationship",
+            "StampedRelationship",
 
             /*
              * Deprecated in favour of ResourceConnection, which it now inherits from.  Existing instances

@@ -135,111 +135,298 @@ public class OpenMetadataRelationshipBuilder
                                                                      OpenMetadataProperty.DESCRIPTION.name,
                                                                      labeledRelationshipProperties.getDescription());
 
-                if (properties instanceof LineageRelationshipProperties lineageRelationshipProperties)
+                if (properties instanceof StampedRelationshipProperties stampedRelationshipProperties)
                 {
                     elementProperties = propertyHelper.addStringProperty(elementProperties,
-                                                                         OpenMetadataProperty.ISC_QUALIFIED_NAME.name,
-                                                                         lineageRelationshipProperties.getISCQualifiedName());
+                                                                         OpenMetadataProperty.FINGERPRINT.name,
+                                                                         stampedRelationshipProperties.getFingerprint());
+
                     elementProperties = propertyHelper.addStringProperty(elementProperties,
-                                                                         OpenMetadataProperty.DERIVATION.name,
-                                                                         lineageRelationshipProperties.getDerivation());
+                                                                         OpenMetadataProperty.FINGERPRINT_ALGORITHM.name,
+                                                                         stampedRelationshipProperties.getFingerprintAlgorithm());
 
-                    if (properties instanceof DataLineageRelationshipProperties dataLineageRelationshipProperties)
+                    elementProperties = propertyHelper.addLongProperty(elementProperties,
+                                                                       OpenMetadataProperty.HASH.name,
+                                                                       stampedRelationshipProperties.getHash());
+
+                    elementProperties = propertyHelper.addStringProperty(elementProperties,
+                                                                         OpenMetadataProperty.HASH_ALGORITHM.name,
+                                                                         stampedRelationshipProperties.getHashAlgorithm());
+
+                    if (properties instanceof LineageRelationshipProperties lineageRelationshipProperties)
                     {
-                        elementProperties = propertyHelper.addBooleanProperty(elementProperties,
-                                                                              OpenMetadataProperty.ONE_WAY.name,
-                                                                              dataLineageRelationshipProperties.getOneWay());
                         elementProperties = propertyHelper.addStringProperty(elementProperties,
-                                                                             OpenMetadataProperty.INTEGRATION_STYLE.name,
-                                                                             dataLineageRelationshipProperties.getIntegrationStyle());
+                                                                             OpenMetadataProperty.ISC_QUALIFIED_NAME.name,
+                                                                             lineageRelationshipProperties.getISCQualifiedName());
                         elementProperties = propertyHelper.addStringProperty(elementProperties,
-                                                                             OpenMetadataProperty.PROTOCOL.name,
-                                                                             dataLineageRelationshipProperties.getProtocol());
-                        elementProperties = propertyHelper.addStringProperty(elementProperties,
-                                                                             OpenMetadataProperty.FREQUENCY.name,
-                                                                             dataLineageRelationshipProperties.getFrequency());
-                        elementProperties = propertyHelper.addStringProperty(elementProperties,
-                                                                             OpenMetadataProperty.DATA_EXCHANGED.name,
-                                                                             dataLineageRelationshipProperties.getDataExchanged());
+                                                                             OpenMetadataProperty.DERIVATION.name,
+                                                                             lineageRelationshipProperties.getDerivation());
 
-                        if (properties instanceof DataFlowProperties dataFlowProperties)
+                        if (properties instanceof DataLineageRelationshipProperties dataLineageRelationshipProperties)
+                        {
+                            elementProperties = propertyHelper.addBooleanProperty(elementProperties,
+                                                                                  OpenMetadataProperty.ONE_WAY.name,
+                                                                                  dataLineageRelationshipProperties.getOneWay());
+                            elementProperties = propertyHelper.addStringProperty(elementProperties,
+                                                                                 OpenMetadataProperty.INTEGRATION_STYLE.name,
+                                                                                 dataLineageRelationshipProperties.getIntegrationStyle());
+                            elementProperties = propertyHelper.addStringProperty(elementProperties,
+                                                                                 OpenMetadataProperty.PROTOCOL.name,
+                                                                                 dataLineageRelationshipProperties.getProtocol());
+                            elementProperties = propertyHelper.addStringProperty(elementProperties,
+                                                                                 OpenMetadataProperty.FREQUENCY.name,
+                                                                                 dataLineageRelationshipProperties.getFrequency());
+                            elementProperties = propertyHelper.addStringProperty(elementProperties,
+                                                                                 OpenMetadataProperty.DATA_EXCHANGED.name,
+                                                                                 dataLineageRelationshipProperties.getDataExchanged());
+
+                            if (properties instanceof DataFlowProperties dataFlowProperties)
+                            {
+                                elementProperties = propertyHelper.addStringProperty(elementProperties,
+                                                                                     OpenMetadataProperty.FORMULA.name,
+                                                                                     dataFlowProperties.getFormula());
+                                elementProperties = propertyHelper.addStringProperty(elementProperties,
+                                                                                     OpenMetadataProperty.FORMULA_TYPE.name,
+                                                                                     dataFlowProperties.getFormulaType());
+                            }
+                            else if (properties instanceof ProcessCallProperties processCallProperties)
+                            {
+                                elementProperties = propertyHelper.addStringProperty(elementProperties,
+                                                                                     OpenMetadataProperty.FORMULA.name,
+                                                                                     processCallProperties.getFormula());
+                                elementProperties = propertyHelper.addStringProperty(elementProperties,
+                                                                                     OpenMetadataProperty.FORMULA_TYPE.name,
+                                                                                     processCallProperties.getFormulaType());
+                                elementProperties = propertyHelper.addStringProperty(elementProperties,
+                                                                                     OpenMetadataProperty.LINE_NUMBER.name,
+                                                                                     processCallProperties.getLineNumber());
+                            }
+                            else if (properties instanceof LineageBoundaryProperties lineageBoundaryProperties)
+                            {
+                                elementProperties = propertyHelper.addIntMapProperty(elementProperties,
+                                                                                     OpenMetadataProperty.HOPS.name,
+                                                                                     lineageBoundaryProperties.getHops());
+                            }
+                        }
+                        else if (properties instanceof ControlFlowProperties controlFlowProperties)
+                        {
+                            elementProperties = propertyHelper.addStringProperty(elementProperties,
+                                                                                 OpenMetadataProperty.GUARD.name,
+                                                                                 controlFlowProperties.getGuard());
+                            elementProperties = propertyHelper.addBooleanProperty(elementProperties,
+                                                                                  OpenMetadataProperty.MANDATORY_GUARD.name,
+                                                                                  controlFlowProperties.getMandatoryGuard());
+                        }
+                        else if (properties instanceof DataMappingProperties dataMappingProperties)
                         {
                             elementProperties = propertyHelper.addStringProperty(elementProperties,
                                                                                  OpenMetadataProperty.FORMULA.name,
-                                                                                 dataFlowProperties.getFormula());
+                                                                                 dataMappingProperties.getFormula());
                             elementProperties = propertyHelper.addStringProperty(elementProperties,
                                                                                  OpenMetadataProperty.FORMULA_TYPE.name,
-                                                                                 dataFlowProperties.getFormulaType());
+                                                                                 dataMappingProperties.getFormulaType());
+                            elementProperties = propertyHelper.addStringProperty(elementProperties,
+                                                                                 OpenMetadataProperty.QUERY_ID.name,
+                                                                                 dataMappingProperties.getQueryId());
+                            elementProperties = propertyHelper.addStringProperty(elementProperties,
+                                                                                 OpenMetadataProperty.QUERY.name,
+                                                                                 dataMappingProperties.getQuery());
+                            elementProperties = propertyHelper.addStringProperty(elementProperties,
+                                                                                 OpenMetadataProperty.QUERY_TYPE.name,
+                                                                                 dataMappingProperties.getQueryType());
                         }
-                        else if (properties instanceof ProcessCallProperties processCallProperties)
+                        else if (properties instanceof DataSetContentProperties dataSetContentProperties)
                         {
                             elementProperties = propertyHelper.addStringProperty(elementProperties,
-                                                                                 OpenMetadataProperty.FORMULA.name,
-                                                                                 processCallProperties.getFormula());
+                                                                                 OpenMetadataProperty.QUERY_ID.name,
+                                                                                 dataSetContentProperties.getQueryId());
                             elementProperties = propertyHelper.addStringProperty(elementProperties,
-                                                                                 OpenMetadataProperty.FORMULA_TYPE.name,
-                                                                                 processCallProperties.getFormulaType());
+                                                                                 OpenMetadataProperty.QUERY.name,
+                                                                                 dataSetContentProperties.getQuery());
                             elementProperties = propertyHelper.addStringProperty(elementProperties,
-                                                                                 OpenMetadataProperty.LINE_NUMBER.name,
-                                                                                 processCallProperties.getLineNumber());
+                                                                                 OpenMetadataProperty.QUERY_TYPE.name,
+                                                                                 dataSetContentProperties.getQueryType());
                         }
-                        else if (properties instanceof LineageBoundaryProperties lineageBoundaryProperties)
+                        else if (properties instanceof DerivedSchemaTypeQueryTargetProperties derivedSchemaTypeQueryTargetProperties)
                         {
-                            elementProperties = propertyHelper.addIntMapProperty(elementProperties,
-                                                                                 OpenMetadataProperty.HOPS.name,
-                                                                                 lineageBoundaryProperties.getHops());
+                            elementProperties = propertyHelper.addStringProperty(elementProperties,
+                                                                                 OpenMetadataProperty.QUERY_ID.name,
+                                                                                 derivedSchemaTypeQueryTargetProperties.getQueryId());
+                            elementProperties = propertyHelper.addStringProperty(elementProperties,
+                                                                                 OpenMetadataProperty.QUERY.name,
+                                                                                 derivedSchemaTypeQueryTargetProperties.getQuery());
+                            elementProperties = propertyHelper.addStringProperty(elementProperties,
+                                                                                 OpenMetadataProperty.QUERY_TYPE.name,
+                                                                                 derivedSchemaTypeQueryTargetProperties.getQueryType());
                         }
                     }
-                    else if (properties instanceof ControlFlowProperties controlFlowProperties)
+                    else if (properties instanceof ExceptionProperties exceptionProperties)
                     {
+                        elementProperties = propertyHelper.addStringMapProperty(elementProperties,
+                                                                                OpenMetadataProperty.AFFECTED_CLASSIFICATIONS.name,
+                                                                                exceptionProperties.getAffectedClassifications());
+
+                        elementProperties = propertyHelper.addStringArrayProperty(elementProperties,
+                                                                                  OpenMetadataProperty.AFFECTED_ELEMENTS.name,
+                                                                                  exceptionProperties.getAffectedElements());
+
+                        elementProperties = propertyHelper.addStringArrayProperty(elementProperties,
+                                                                                  OpenMetadataProperty.AFFECTED_RELATIONSHIPS.name,
+                                                                                  exceptionProperties.getAffectedRelationships());
+
+                        elementProperties = propertyHelper.addDateProperty(elementProperties,
+                                                                           OpenMetadataProperty.LAST_REVIEW_TIME.name,
+                                                                           exceptionProperties.getLastReviewTime());
+
+                        elementProperties = propertyHelper.addDateProperty(elementProperties,
+                                                                           OpenMetadataProperty.REVIEW_DATE.name,
+                                                                           exceptionProperties.getReviewDate());
+
                         elementProperties = propertyHelper.addStringProperty(elementProperties,
-                                                                             OpenMetadataProperty.GUARD.name,
-                                                                             controlFlowProperties.getGuard());
-                        elementProperties = propertyHelper.addBooleanProperty(elementProperties,
-                                                                              OpenMetadataProperty.MANDATORY_GUARD.name,
-                                                                              controlFlowProperties.getMandatoryGuard());
+                                                                             OpenMetadataProperty.CONDITIONS.name,
+                                                                             exceptionProperties.getConditions());
+
+                        elementProperties = propertyHelper.addStringProperty(elementProperties,
+                                                                             OpenMetadataProperty.STEWARD.name,
+                                                                             exceptionProperties.getSteward());
+                        elementProperties = propertyHelper.addStringProperty(elementProperties,
+                                                                             OpenMetadataProperty.STEWARD_TYPE_NAME.name,
+                                                                             exceptionProperties.getStewardTypeName());
+                        elementProperties = propertyHelper.addStringProperty(elementProperties,
+                                                                             OpenMetadataProperty.STEWARD_PROPERTY_NAME.name,
+                                                                             exceptionProperties.getStewardPropertyName());
+
+                        elementProperties = propertyHelper.addStringProperty(elementProperties,
+                                                                             OpenMetadataProperty.NOTES.name,
+                                                                             exceptionProperties.getNotes());
                     }
-                    else if (properties instanceof DataMappingProperties dataMappingProperties)
+                    else if (properties instanceof CertificationProperties certificationProperties)
                     {
                         elementProperties = propertyHelper.addStringProperty(elementProperties,
-                                                                             OpenMetadataProperty.FORMULA.name,
-                                                                             dataMappingProperties.getFormula());
+                                                                             OpenMetadataProperty.CERTIFICATE_ID.name,
+                                                                             certificationProperties.getCertificateId());
+
+                        elementProperties = propertyHelper.addDateProperty(elementProperties,
+                                                                           OpenMetadataProperty.COVERAGE_START.name,
+                                                                           certificationProperties.getCoverageStart());
+
+                        elementProperties = propertyHelper.addDateProperty(elementProperties,
+                                                                           OpenMetadataProperty.COVERAGE_END.name,
+                                                                           certificationProperties.getCoverageEnd());
+
                         elementProperties = propertyHelper.addStringProperty(elementProperties,
-                                                                             OpenMetadataProperty.FORMULA_TYPE.name,
-                                                                             dataMappingProperties.getFormulaType());
+                                                                             OpenMetadataProperty.CONDITIONS.name,
+                                                                             certificationProperties.getConditions());
+
                         elementProperties = propertyHelper.addStringProperty(elementProperties,
-                                                                             OpenMetadataProperty.QUERY_ID.name,
-                                                                             dataMappingProperties.getQueryId());
+                                                                             OpenMetadataProperty.CERTIFIED_BY.name,
+                                                                             certificationProperties.getCertifiedBy());
+
                         elementProperties = propertyHelper.addStringProperty(elementProperties,
-                                                                             OpenMetadataProperty.QUERY.name,
-                                                                             dataMappingProperties.getQuery());
+                                                                             OpenMetadataProperty.CERTIFIED_BY_TYPE_NAME.name,
+                                                                             certificationProperties.getCertifiedByTypeName());
+
                         elementProperties = propertyHelper.addStringProperty(elementProperties,
-                                                                             OpenMetadataProperty.QUERY_TYPE.name,
-                                                                             dataMappingProperties.getQueryType());
+                                                                             OpenMetadataProperty.CERTIFIED_BY_PROPERTY_NAME.name,
+                                                                             certificationProperties.getCertifiedByPropertyName());
+
+                        elementProperties = propertyHelper.addStringProperty(elementProperties,
+                                                                             OpenMetadataProperty.CUSTODIAN.name,
+                                                                             certificationProperties.getCustodian());
+
+                        elementProperties = propertyHelper.addStringProperty(elementProperties,
+                                                                             OpenMetadataProperty.CUSTODIAN_TYPE_NAME.name,
+                                                                             certificationProperties.getCustodianTypeName());
+
+                        elementProperties = propertyHelper.addStringProperty(elementProperties,
+                                                                             OpenMetadataProperty.CUSTODIAN_PROPERTY_NAME.name,
+                                                                             certificationProperties.getCustodianPropertyName());
+
+                        elementProperties = propertyHelper.addStringProperty(elementProperties,
+                                                                             OpenMetadataProperty.RECIPIENT.name,
+                                                                             certificationProperties.getRecipient());
+
+                        elementProperties = propertyHelper.addStringProperty(elementProperties,
+                                                                             OpenMetadataProperty.RECIPIENT_TYPE_NAME.name,
+                                                                             certificationProperties.getRecipientTypeName());
+
+                        elementProperties = propertyHelper.addStringProperty(elementProperties,
+                                                                             OpenMetadataProperty.RECIPIENT_PROPERTY_NAME.name,
+                                                                             certificationProperties.getRecipientPropertyName());
+
+                        elementProperties = propertyHelper.addStringProperty(elementProperties,
+                                                                             OpenMetadataProperty.NOTES.name,
+                                                                             certificationProperties.getNotes());
                     }
-                    else if (properties instanceof DataSetContentProperties dataSetContentProperties)
+                    else if (properties instanceof LicenseProperties licenseProperties)
                     {
                         elementProperties = propertyHelper.addStringProperty(elementProperties,
-                                                                             OpenMetadataProperty.QUERY_ID.name,
-                                                                             dataSetContentProperties.getQueryId());
+                                                                             OpenMetadataProperty.LICENSE_ID.name,
+                                                                             licenseProperties.getLicenseId());
+
+                        elementProperties = propertyHelper.addDateProperty(elementProperties,
+                                                                           OpenMetadataProperty.COVERAGE_START.name,
+                                                                           licenseProperties.getCoverageStart());
+
+                        elementProperties = propertyHelper.addDateProperty(elementProperties,
+                                                                           OpenMetadataProperty.COVERAGE_END.name,
+                                                                           licenseProperties.getCoverageEnd());
+
                         elementProperties = propertyHelper.addStringProperty(elementProperties,
-                                                                             OpenMetadataProperty.QUERY.name,
-                                                                             dataSetContentProperties.getQuery());
+                                                                             OpenMetadataProperty.CONDITIONS.name,
+                                                                             licenseProperties.getConditions());
+
                         elementProperties = propertyHelper.addStringProperty(elementProperties,
-                                                                             OpenMetadataProperty.QUERY_TYPE.name,
-                                                                             dataSetContentProperties.getQueryType());
-                    }
-                    else if (properties instanceof DerivedSchemaTypeQueryTargetProperties derivedSchemaTypeQueryTargetProperties)
-                    {
+                                                                             OpenMetadataProperty.LICENSED_BY.name,
+                                                                             licenseProperties.getLicensedBy());
+
                         elementProperties = propertyHelper.addStringProperty(elementProperties,
-                                                                             OpenMetadataProperty.QUERY_ID.name,
-                                                                             derivedSchemaTypeQueryTargetProperties.getQueryId());
+                                                                             OpenMetadataProperty.LICENSED_BY_TYPE_NAME.name,
+                                                                             licenseProperties.getLicensedByTypeName());
+
                         elementProperties = propertyHelper.addStringProperty(elementProperties,
-                                                                             OpenMetadataProperty.QUERY.name,
-                                                                             derivedSchemaTypeQueryTargetProperties.getQuery());
+                                                                             OpenMetadataProperty.LICENSED_BY_PROPERTY_NAME.name,
+                                                                             licenseProperties.getLicensedByPropertyName());
+
                         elementProperties = propertyHelper.addStringProperty(elementProperties,
-                                                                             OpenMetadataProperty.QUERY_TYPE.name,
-                                                                             derivedSchemaTypeQueryTargetProperties.getQueryType());
+                                                                             OpenMetadataProperty.CUSTODIAN.name,
+                                                                             licenseProperties.getCustodian());
+
+                        elementProperties = propertyHelper.addStringProperty(elementProperties,
+                                                                             OpenMetadataProperty.CUSTODIAN_TYPE_NAME.name,
+                                                                             licenseProperties.getCustodianTypeName());
+
+                        elementProperties = propertyHelper.addStringProperty(elementProperties,
+                                                                             OpenMetadataProperty.CUSTODIAN_PROPERTY_NAME.name,
+                                                                             licenseProperties.getCustodianPropertyName());
+
+                        elementProperties = propertyHelper.addStringProperty(elementProperties,
+                                                                             OpenMetadataProperty.LICENSEE.name,
+                                                                             licenseProperties.getLicensee());
+
+                        elementProperties = propertyHelper.addStringProperty(elementProperties,
+                                                                             OpenMetadataProperty.LICENSEE_TYPE_NAME.name,
+                                                                             licenseProperties.getLicenseeTypeName());
+
+                        elementProperties = propertyHelper.addStringProperty(elementProperties,
+                                                                             OpenMetadataProperty.LICENSEE_PROPERTY_NAME.name,
+                                                                             licenseProperties.getLicenseePropertyName());
+
+                        elementProperties = propertyHelper.addStringMapProperty(elementProperties,
+                                                                                OpenMetadataProperty.ENTITLEMENTS.name,
+                                                                                licenseProperties.getEntitlements());
+
+                        elementProperties = propertyHelper.addStringMapProperty(elementProperties,
+                                                                                OpenMetadataProperty.RESTRICTIONS.name,
+                                                                                licenseProperties.getRestrictions());
+
+                        elementProperties = propertyHelper.addStringMapProperty(elementProperties,
+                                                                                OpenMetadataProperty.OBLIGATIONS.name,
+                                                                                licenseProperties.getObligations());
+
+                        return propertyHelper.addStringProperty(elementProperties,
+                                                                OpenMetadataProperty.NOTES.name,
+                                                                licenseProperties.getNotes());
                     }
                 }
                 else if (properties instanceof AnnotationMatchProperties annotationMatchProperties)
@@ -293,46 +480,6 @@ public class OpenMetadataRelationshipBuilder
                     elementProperties = propertyHelper.addStringProperty(elementProperties,
                                                                          OpenMetadataProperty.SOURCE.name,
                                                                          dataValueAssignmentProperties.getSource());
-                }
-                else if (properties instanceof ExceptionProperties exceptionProperties)
-                {
-                    elementProperties = propertyHelper.addStringMapProperty(elementProperties,
-                                                                            OpenMetadataProperty.AFFECTED_CLASSIFICATIONS.name,
-                                                                            exceptionProperties.getAffectedClassifications());
-
-                    elementProperties = propertyHelper.addStringArrayProperty(elementProperties,
-                                                                              OpenMetadataProperty.AFFECTED_ELEMENTS.name,
-                                                                              exceptionProperties.getAffectedElements());
-
-                    elementProperties = propertyHelper.addStringArrayProperty(elementProperties,
-                                                                              OpenMetadataProperty.AFFECTED_RELATIONSHIPS.name,
-                                                                              exceptionProperties.getAffectedRelationships());
-
-                    elementProperties = propertyHelper.addDateProperty(elementProperties,
-                                                                       OpenMetadataProperty.LAST_REVIEW_TIME.name,
-                                                                       exceptionProperties.getLastReviewTime());
-
-                    elementProperties = propertyHelper.addDateProperty(elementProperties,
-                                                                       OpenMetadataProperty.REVIEW_DATE.name,
-                                                                       exceptionProperties.getReviewDate());
-
-                    elementProperties = propertyHelper.addStringProperty(elementProperties,
-                                                                         OpenMetadataProperty.CONDITIONS.name,
-                                                                         exceptionProperties.getConditions());
-
-                    elementProperties = propertyHelper.addStringProperty(elementProperties,
-                                                                         OpenMetadataProperty.STEWARD.name,
-                                                                         exceptionProperties.getSteward());
-                    elementProperties = propertyHelper.addStringProperty(elementProperties,
-                                                                         OpenMetadataProperty.STEWARD_TYPE_NAME.name,
-                                                                         exceptionProperties.getStewardTypeName());
-                    elementProperties = propertyHelper.addStringProperty(elementProperties,
-                                                                         OpenMetadataProperty.STEWARD_PROPERTY_NAME.name,
-                                                                         exceptionProperties.getStewardPropertyName());
-
-                    elementProperties = propertyHelper.addStringProperty(elementProperties,
-                                                                         OpenMetadataProperty.NOTES.name,
-                                                                         exceptionProperties.getNotes());
                 }
                 else if (properties instanceof NotificationSubscriberProperties notificationSubscriberProperties)
                 {
@@ -736,64 +883,6 @@ public class OpenMetadataRelationshipBuilder
                                                                        catalogTargetProperties.getDeleteMethod().name());
                 }
             }
-            else if (properties instanceof CertificationProperties certificationProperties)
-            {
-                elementProperties = propertyHelper.addStringProperty(elementProperties,
-                                                                     OpenMetadataProperty.CERTIFICATE_ID.name,
-                                                                     certificationProperties.getCertificateId());
-
-                elementProperties = propertyHelper.addDateProperty(elementProperties,
-                                                                   OpenMetadataProperty.COVERAGE_START.name,
-                                                                   certificationProperties.getCoverageStart());
-
-                elementProperties = propertyHelper.addDateProperty(elementProperties,
-                                                                   OpenMetadataProperty.COVERAGE_END.name,
-                                                                   certificationProperties.getCoverageEnd());
-
-                elementProperties = propertyHelper.addStringProperty(elementProperties,
-                                                                     OpenMetadataProperty.CONDITIONS.name,
-                                                                     certificationProperties.getConditions());
-
-                elementProperties = propertyHelper.addStringProperty(elementProperties,
-                                                                     OpenMetadataProperty.CERTIFIED_BY.name,
-                                                                     certificationProperties.getCertifiedBy());
-
-                elementProperties = propertyHelper.addStringProperty(elementProperties,
-                                                                     OpenMetadataProperty.CERTIFIED_BY_TYPE_NAME.name,
-                                                                     certificationProperties.getCertifiedByTypeName());
-
-                elementProperties = propertyHelper.addStringProperty(elementProperties,
-                                                                     OpenMetadataProperty.CERTIFIED_BY_PROPERTY_NAME.name,
-                                                                     certificationProperties.getCertifiedByPropertyName());
-
-                elementProperties = propertyHelper.addStringProperty(elementProperties,
-                                                                     OpenMetadataProperty.CUSTODIAN.name,
-                                                                     certificationProperties.getCustodian());
-
-                elementProperties = propertyHelper.addStringProperty(elementProperties,
-                                                                     OpenMetadataProperty.CUSTODIAN_TYPE_NAME.name,
-                                                                     certificationProperties.getCustodianTypeName());
-
-                elementProperties = propertyHelper.addStringProperty(elementProperties,
-                                                                     OpenMetadataProperty.CUSTODIAN_PROPERTY_NAME.name,
-                                                                     certificationProperties.getCustodianPropertyName());
-
-                elementProperties = propertyHelper.addStringProperty(elementProperties,
-                                                                     OpenMetadataProperty.RECIPIENT.name,
-                                                                     certificationProperties.getRecipient());
-
-                elementProperties = propertyHelper.addStringProperty(elementProperties,
-                                                                     OpenMetadataProperty.RECIPIENT_TYPE_NAME.name,
-                                                                     certificationProperties.getRecipientTypeName());
-
-                elementProperties = propertyHelper.addStringProperty(elementProperties,
-                                                                     OpenMetadataProperty.RECIPIENT_PROPERTY_NAME.name,
-                                                                     certificationProperties.getRecipientPropertyName());
-
-                elementProperties = propertyHelper.addStringProperty(elementProperties,
-                                                                     OpenMetadataProperty.NOTES.name,
-                                                                     certificationProperties.getNotes());
-            }
             else if (properties instanceof CitedDocumentLinkProperties citedDocumentLinkProperties)
             {
                 elementProperties = propertyHelper.addStringProperty(elementProperties,
@@ -1119,76 +1208,6 @@ public class OpenMetadataRelationshipBuilder
                 elementProperties = propertyHelper.addIntProperty(elementProperties,
                                                                   OpenMetadataProperty.SEVERITY_LEVEL.name,
                                                                   impactedResourceProperties.getSeverityLevel());
-            }
-            else if (properties instanceof LicenseProperties licenseProperties)
-            {
-                elementProperties = propertyHelper.addStringProperty(elementProperties,
-                                                                     OpenMetadataProperty.LICENSE_ID.name,
-                                                                     licenseProperties.getLicenseId());
-
-                elementProperties = propertyHelper.addDateProperty(elementProperties,
-                                                                   OpenMetadataProperty.COVERAGE_START.name,
-                                                                   licenseProperties.getCoverageStart());
-
-                elementProperties = propertyHelper.addDateProperty(elementProperties,
-                                                                   OpenMetadataProperty.COVERAGE_END.name,
-                                                                   licenseProperties.getCoverageEnd());
-
-                elementProperties = propertyHelper.addStringProperty(elementProperties,
-                                                                     OpenMetadataProperty.CONDITIONS.name,
-                                                                     licenseProperties.getConditions());
-
-                elementProperties = propertyHelper.addStringProperty(elementProperties,
-                                                                     OpenMetadataProperty.LICENSED_BY.name,
-                                                                     licenseProperties.getLicensedBy());
-
-                elementProperties = propertyHelper.addStringProperty(elementProperties,
-                                                                     OpenMetadataProperty.LICENSED_BY_TYPE_NAME.name,
-                                                                     licenseProperties.getLicensedByTypeName());
-
-                elementProperties = propertyHelper.addStringProperty(elementProperties,
-                                                                     OpenMetadataProperty.LICENSED_BY_PROPERTY_NAME.name,
-                                                                     licenseProperties.getLicensedByPropertyName());
-
-                elementProperties = propertyHelper.addStringProperty(elementProperties,
-                                                                     OpenMetadataProperty.CUSTODIAN.name,
-                                                                     licenseProperties.getCustodian());
-
-                elementProperties = propertyHelper.addStringProperty(elementProperties,
-                                                                     OpenMetadataProperty.CUSTODIAN_TYPE_NAME.name,
-                                                                     licenseProperties.getCustodianTypeName());
-
-                elementProperties = propertyHelper.addStringProperty(elementProperties,
-                                                                     OpenMetadataProperty.CUSTODIAN_PROPERTY_NAME.name,
-                                                                     licenseProperties.getCustodianPropertyName());
-
-                elementProperties = propertyHelper.addStringProperty(elementProperties,
-                                                                     OpenMetadataProperty.LICENSEE.name,
-                                                                     licenseProperties.getLicensee());
-
-                elementProperties = propertyHelper.addStringProperty(elementProperties,
-                                                                     OpenMetadataProperty.LICENSEE_TYPE_NAME.name,
-                                                                     licenseProperties.getLicenseeTypeName());
-
-                elementProperties = propertyHelper.addStringProperty(elementProperties,
-                                                                     OpenMetadataProperty.LICENSEE_PROPERTY_NAME.name,
-                                                                     licenseProperties.getLicenseePropertyName());
-
-                elementProperties = propertyHelper.addStringMapProperty(elementProperties,
-                                                                        OpenMetadataProperty.ENTITLEMENTS.name,
-                                                                        licenseProperties.getEntitlements());
-
-                elementProperties = propertyHelper.addStringMapProperty(elementProperties,
-                                                                        OpenMetadataProperty.RESTRICTIONS.name,
-                                                                        licenseProperties.getRestrictions());
-
-                elementProperties = propertyHelper.addStringMapProperty(elementProperties,
-                                                                        OpenMetadataProperty.OBLIGATIONS.name,
-                                                                        licenseProperties.getObligations());
-
-                return propertyHelper.addStringProperty(elementProperties,
-                                                        OpenMetadataProperty.NOTES.name,
-                                                        licenseProperties.getNotes());
             }
             else if (properties instanceof LinkedDataFieldProperties linkedDataFieldProperties)
             {
