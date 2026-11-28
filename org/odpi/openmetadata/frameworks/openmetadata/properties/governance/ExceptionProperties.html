@@ -89,7 +89,9 @@ loadScripts(document, 'script');</script>
 <div class="inheritance"><a href="../RelationshipProperties.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.properties">org.odpi.openmetadata.frameworks.openmetadata.properties.RelationshipProperties</a>
 <div class="inheritance"><a href="../RelationshipBeanProperties.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.properties">org.odpi.openmetadata.frameworks.openmetadata.properties.RelationshipBeanProperties</a>
 <div class="inheritance"><a href="../LabeledRelationshipProperties.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.properties">org.odpi.openmetadata.frameworks.openmetadata.properties.LabeledRelationshipProperties</a>
+<div class="inheritance"><a href="../StampedRelationshipProperties.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.properties">org.odpi.openmetadata.frameworks.openmetadata.properties.StampedRelationshipProperties</a>
 <div class="inheritance">org.odpi.openmetadata.frameworks.openmetadata.properties.governance.ExceptionProperties</div>
+</div>
 </div>
 </div>
 </div>
@@ -97,7 +99,7 @@ loadScripts(document, 'script');</script>
 <section class="class-description" id="class-description">
 <hr>
 <div class="type-signature"><span class="modifiers">public class </span><span class="element-name type-name-label">ExceptionProperties</span>
-<span class="extends-implements">extends <a href="../LabeledRelationshipProperties.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.properties">LabeledRelationshipProperties</a></span></div>
+<span class="extends-implements">extends <a href="../StampedRelationshipProperties.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.properties">StampedRelationshipProperties</a></span></div>
 <div class="block">ExceptionProperties links an exception type to an element that is in non-compliance with a particular policy as described by the exception type.
  The non-compliance may not be with the element itself but with something attached to it, so the affected classifications,
  elements and relationships identify exactly what the exception applies to.  This allows the exception to be attached to the
@@ -262,6 +264,9 @@ loadScripts(document, 'script');</script>
 </div>
 </div>
 </div>
+<div class="inherited-list">
+<h3 id="methods-inherited-from-class-org.odpi.openmetadata.frameworks.openmetadata.properties.StampedRelationshipProperties">Methods inherited from class&nbsp;org.odpi.openmetadata.frameworks.openmetadata.properties.<a href="../StampedRelationshipProperties.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.properties">StampedRelationshipProperties</a></h3>
+<code><a href="../StampedRelationshipProperties.html#getFingerprint()">getFingerprint</a>, <a href="../StampedRelationshipProperties.html#getFingerprintAlgorithm()">getFingerprintAlgorithm</a>, <a href="../StampedRelationshipProperties.html#getHash()">getHash</a>, <a href="../StampedRelationshipProperties.html#getHashAlgorithm()">getHashAlgorithm</a>, <a href="../StampedRelationshipProperties.html#setFingerprint(java.lang.String)">setFingerprint</a>, <a href="../StampedRelationshipProperties.html#setFingerprintAlgorithm(java.lang.String)">setFingerprintAlgorithm</a>, <a href="../StampedRelationshipProperties.html#setHash(java.lang.Long)">setHash</a>, <a href="../StampedRelationshipProperties.html#setHashAlgorithm(java.lang.String)">setHashAlgorithm</a></code></div>
 <div class="inherited-list">
 <h3 id="methods-inherited-from-class-org.odpi.openmetadata.frameworks.openmetadata.properties.LabeledRelationshipProperties">Methods inherited from class&nbsp;org.odpi.openmetadata.frameworks.openmetadata.properties.<a href="../LabeledRelationshipProperties.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.properties">LabeledRelationshipProperties</a></h3>
 <code><a href="../LabeledRelationshipProperties.html#getDescription()">getDescription</a>, <a href="../LabeledRelationshipProperties.html#getLabel()">getLabel</a>, <a href="../LabeledRelationshipProperties.html#setDescription(java.lang.String)">setDescription</a>, <a href="../LabeledRelationshipProperties.html#setLabel(java.lang.String)">setLabel</a></code></div>
@@ -540,7 +545,7 @@ loadScripts(document, 'script');</script>
 <div class="block">JSON-style toString.</div>
 <dl class="notes">
 <dt>Overrides:</dt>
-<dd><code><a href="../LabeledRelationshipProperties.html#toString()">toString</a></code>&nbsp;in class&nbsp;<code><a href="../LabeledRelationshipProperties.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.properties">LabeledRelationshipProperties</a></code></dd>
+<dd><code><a href="../StampedRelationshipProperties.html#toString()">toString</a></code>&nbsp;in class&nbsp;<code><a href="../StampedRelationshipProperties.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.properties">StampedRelationshipProperties</a></code></dd>
 <dt>Returns:</dt>
 <dd>list of properties and their values.</dd>
 </dl>
@@ -553,7 +558,7 @@ loadScripts(document, 'script');</script>
 <div class="block">Equals method that returns true if containing properties are the same.</div>
 <dl class="notes">
 <dt>Overrides:</dt>
-<dd><code><a href="../LabeledRelationshipProperties.html#equals(java.lang.Object)">equals</a></code>&nbsp;in class&nbsp;<code><a href="../LabeledRelationshipProperties.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.properties">LabeledRelationshipProperties</a></code></dd>
+<dd><code><a href="../StampedRelationshipProperties.html#equals(java.lang.Object)">equals</a></code>&nbsp;in class&nbsp;<code><a href="../StampedRelationshipProperties.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.properties">StampedRelationshipProperties</a></code></dd>
 <dt>Parameters:</dt>
 <dd><code>objectToCompare</code> - object to compare</dd>
 <dt>Returns:</dt>
@@ -568,7 +573,7 @@ loadScripts(document, 'script');</script>
 <div class="block">Just use the GUID for the hash code as it should be unique.</div>
 <dl class="notes">
 <dt>Overrides:</dt>
-<dd><code><a href="../LabeledRelationshipProperties.html#hashCode()">hashCode</a></code>&nbsp;in class&nbsp;<code><a href="../LabeledRelationshipProperties.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.properties">LabeledRelationshipProperties</a></code></dd>
+<dd><code><a href="../StampedRelationshipProperties.html#hashCode()">hashCode</a></code>&nbsp;in class&nbsp;<code><a href="../StampedRelationshipProperties.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.properties">StampedRelationshipProperties</a></code></dd>
 <dt>Returns:</dt>
 <dd>int code</dd>
 </dl>
