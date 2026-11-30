@@ -773,6 +773,10 @@ public class UnityCatalogPackArchiveWriter extends ContentPackBaseArchiveWriter
 
         Map<String,String> additionalProperties = new HashMap<>();
         additionalProperties.put(PlaceholderProperty.SERVER_NETWORK_ADDRESS.getName(), PlaceholderProperty.SERVER_NETWORK_ADDRESS.getPlaceholder());
+        additionalProperties.put(UnityCatalogPlaceholderProperty.MODEL_VERSION_STATUS.getName(), UnityCatalogPlaceholderProperty.MODEL_VERSION_STATUS.getPlaceholder());
+        additionalProperties.put(UnityCatalogPlaceholderProperty.MODEL_VERSION_SOURCE.getName(), UnityCatalogPlaceholderProperty.MODEL_VERSION_SOURCE.getPlaceholder());
+        additionalProperties.put(UnityCatalogPlaceholderProperty.MODEL_VERSION_RUN_ID.getName(), UnityCatalogPlaceholderProperty.MODEL_VERSION_RUN_ID.getPlaceholder());
+        additionalProperties.put(UnityCatalogPlaceholderProperty.STORAGE_LOCATION.getName(), UnityCatalogPlaceholderProperty.STORAGE_LOCATION.getPlaceholder());
 
         List<Classification> classifications    = new ArrayList<>();
 

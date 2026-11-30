@@ -28,7 +28,7 @@ Every Egeria message is defined once, as a constant in a *message set*.  A messa
 | Type | Message sets | Messages | Description |
 |---|---|---|---|
 | Exception messages | 68 | 653 | These messages are used to fill out the exceptions thrown by Egeria.  Each message carries an HTTP error code so that the exception can be faithfully passed across a REST API call and rebuilt by the client. |
-| Audit log messages | 110 | 1134 | These messages are written to the audit log destinations configured for the OMAG Server Platform.  Each message carries a severity that describes the type of activity being reported and is used to route the message to the appropriate audit log destinations. |
+| Audit log messages | 110 | 1143 | These messages are written to the audit log destinations configured for the OMAG Server Platform.  Each message carries a severity that describes the type of activity being reported and is used to route the message to the appropriate audit log destinations. |
 | Notification messages | 1 | 5 | These messages are the general purpose message sets.  They are used for message content that is neither an exception nor an audit log record - such as the notifications sent to a subscriber. |
 
 
@@ -92,13 +92,13 @@ The message sets are grouped to match the part of Egeria that defines them.
 | [Administration Services](admin-services) | 2 | 53 | The administration services configure and control the servers running on the OMAG Server Platform. |
 | [Server Operations](server-operations) | 2 | 31 | The server operations services report on the servers that are running on an OMAG Server Platform. |
 | [User Security](user-security) | 1 | 1 | The user security services authenticate the callers of the OMAG Server Platform's REST APIs. |
-| [Data Manager Connectors](connectors/data-manager-connectors) | 15 | 93 | These connectors catalog and survey the contents of database servers and other data managers. |
+| [Data Manager Connectors](connectors/data-manager-connectors) | 15 | 95 | These connectors catalog and survey the contents of database servers and other data managers. |
 | [Data Store Connectors](connectors/data-store-connectors) | 6 | 35 | These connectors provide access to the contents of files, folders and databases. |
-| [Integration Connectors](connectors/integration-connectors) | 15 | 113 | Integration connectors run in an integration daemon.  They keep the open metadata ecosystem synchronized with the third party technologies that they monitor. |
+| [Integration Connectors](connectors/integration-connectors) | 15 | 116 | Integration connectors run in an integration daemon.  They keep the open metadata ecosystem synchronized with the third party technologies that they monitor. |
 | [System Connectors](connectors/system-connectors) | 13 | 80 | These connectors call the APIs of third party systems such as Apache Atlas, Apache Kafka and the Egeria runtime itself. |
 | [Repository Services Connectors](connectors/repository-services-connectors) | 7 | 34 | These connectors provide the pluggable implementations used by the repository services - the metadata repositories, the audit log destinations, the cohort registry stores and the open metadata archive stores. |
-| [Event Bus Connectors](connectors/event-bus-connectors) | 2 | 24 | These connectors send and receive events over the event bus - typically Apache Kafka. |
-| [Governance Action Connectors](connectors/governance-action-connectors) | 2 | 64 | These governance services run in an engine host to make changes to the open metadata ecosystem and the resources it describes. |
+| [Event Bus Connectors](connectors/event-bus-connectors) | 2 | 25 | These connectors send and receive events over the event bus - typically Apache Kafka. |
+| [Governance Action Connectors](connectors/governance-action-connectors) | 2 | 67 | These governance services run in an engine host to make changes to the open metadata ecosystem and the resources it describes. |
 | [File Survey Connectors](connectors/file-survey-connectors) | 1 | 7 | These survey action services analyse the content of files and folders and record what they find in a survey report. |
 | [Nanny Connectors](connectors/nanny-connectors) | 17 | 146 | The nanny connectors look after the open metadata ecosystem itself, recording its activity and deriving insight from it so that the operation of Egeria can be analysed. |
 | [Lovelace Insights](connectors/lovelace-insights) | 2 | 13 | These are the analytical governance services orchestrated by the Babbage Analytical Engine.  Each analyses the open metadata ecosystem, or a store of observations about it such as an OpenLineage log store, and records what it finds as classifications or survey reports on the appropriate open metadata elements. |
@@ -161,7 +161,7 @@ Every message identifier begins with a prefix that names the component that rais
 | `FILE-DOC-STORE-400-` | Exception messages | 2 | [DocStoreErrorCode](connectors/configuration-store-connectors/DocStoreErrorCode.md) |
 | `FILE-OPEN-METADATA-ARCHIVE-STORE-CONNECTOR-` | Audit log messages | 2 | [FileBasedOpenMetadataArchiveStoreConnectorAuditCode](connectors/repository-services-connectors/FileBasedOpenMetadataArchiveStoreConnectorAuditCode.md) |
 | `FILE-OPEN-METADATA-ARCHIVE-STORE-CONNECTOR-400-` | Exception messages | 1 | [FileBasedOpenMetadataArchiveStoreConnectorErrorCode](connectors/repository-services-connectors/FileBasedOpenMetadataArchiveStoreConnectorErrorCode.md) |
-| `GOVERNANCE-ACTION-CONNECTORS-` | Audit log messages | 60 | [GovernanceActionConnectorsAuditCode](connectors/governance-action-connectors/GovernanceActionConnectorsAuditCode.md) |
+| `GOVERNANCE-ACTION-CONNECTORS-` | Audit log messages | 63 | [GovernanceActionConnectorsAuditCode](connectors/governance-action-connectors/GovernanceActionConnectorsAuditCode.md) |
 | `GOVERNANCE-ACTION-CONNECTORS-` | Exception messages | 4 | [GovernanceActionConnectorsErrorCode](connectors/governance-action-connectors/GovernanceActionConnectorsErrorCode.md) |
 | `GOVERNANCE-ACTION-SAMPLES-` | Audit log messages | 5 | [GovernanceActionSamplesAuditCode](samples/GovernanceActionSamplesAuditCode.md) |
 | `GOVERNANCE-ACTION-SAMPLES-` | Exception messages | 4 | [GovernanceActionSamplesErrorCode](samples/GovernanceActionSamplesErrorCode.md) |
@@ -185,7 +185,7 @@ Every message identifier begins with a prefix that names the component that rais
 | `OCF-DIRECTORY-OPEN-METADATA-ARCHIVE-STORE-CONNECTOR-` | Audit log messages | 1 | [DirectoryBasedOpenMetadataArchiveStoreConnectorAuditCode](connectors/repository-services-connectors/DirectoryBasedOpenMetadataArchiveStoreConnectorAuditCode.md) |
 | `OCF-DIRECTORY-OPEN-METADATA-ARCHIVE-STORE-CONNECTOR-400-` | Exception messages | 2 | [DirectoryBasedOpenMetadataArchiveStoreConnectorErrorCode](connectors/repository-services-connectors/DirectoryBasedOpenMetadataArchiveStoreConnectorErrorCode.md) |
 | `OCF-FILE-REGISTRY-STORE-CONNECTOR-` | Audit log messages | 10 | [FileBasedRegistryStoreConnectorAuditCode](connectors/repository-services-connectors/FileBasedRegistryStoreConnectorAuditCode.md) |
-| `OCF-KAFKA-TOPIC-CONNECTOR-` | Audit log messages | 23 | [KafkaOpenMetadataTopicConnectorAuditCode](connectors/event-bus-connectors/KafkaOpenMetadataTopicConnectorAuditCode.md) |
+| `OCF-KAFKA-TOPIC-CONNECTOR-` | Audit log messages | 24 | [KafkaOpenMetadataTopicConnectorAuditCode](connectors/event-bus-connectors/KafkaOpenMetadataTopicConnectorAuditCode.md) |
 | `OCF-KAFKA-TOPIC-CONNECTOR-400-` | Exception messages | 1 | [KafkaOpenMetadataTopicConnectorErrorCode](connectors/event-bus-connectors/KafkaOpenMetadataTopicConnectorErrorCode.md) |
 | `OIF-CONNECTOR-` | Audit log messages | 25 | [OIFAuditCode](frameworks/OIFAuditCode.md) |
 | `OIF-CONNECTOR-` | Exception messages | 11 | [OIFErrorCode](frameworks/OIFErrorCode.md) |
@@ -254,7 +254,7 @@ Every message identifier begins with a prefix that names the component that rais
 | `OMVS-TEMPLATE-MANAGER-` | Audit log messages | 5 | [TemplateManagerAuditCode](view-services/TemplateManagerAuditCode.md) |
 | `OMVS-TIME-KEEPER-` | Audit log messages | 5 | [TimeKeeperAuditCode](view-server-generic-services/TimeKeeperAuditCode.md) |
 | `OMVS-VALID-METADATA-` | Audit log messages | 5 | [ValidMetadataAuditCode](view-server-generic-services/ValidMetadataAuditCode.md) |
-| `OPEN-API-INTEGRATION-CONNECTOR-` | Audit log messages | 14 | [OpenAPIIntegrationConnectorAuditCode](connectors/integration-connectors/OpenAPIIntegrationConnectorAuditCode.md) |
+| `OPEN-API-INTEGRATION-CONNECTOR-` | Audit log messages | 17 | [OpenAPIIntegrationConnectorAuditCode](connectors/integration-connectors/OpenAPIIntegrationConnectorAuditCode.md) |
 | `OPEN-API-INTEGRATION-CONNECTOR-` | Exception messages | 2 | [OpenAPIIntegrationConnectorErrorCode](connectors/integration-connectors/OpenAPIIntegrationConnectorErrorCode.md) |
 | `OPEN-GOVERNANCE-` | Audit log messages | 9 | [OpenGovernanceAuditCode](access-services/OpenGovernanceAuditCode.md) |
 | `OPEN-GOVERNANCE-` | Exception messages | 5 | [OpenGovernanceErrorCode](access-services/OpenGovernanceErrorCode.md) |
@@ -290,7 +290,7 @@ Every message identifier begins with a prefix that names the component that rais
 | `SURVEY-ACTION-SERVICE-` | Audit log messages | 7 | [SurveyServiceAuditCode](connectors/file-survey-connectors/SurveyServiceAuditCode.md) |
 | `TABULAR-METADATA-CONNECTORS-` | Audit log messages | 6 | [TabularDataAuditCode](connectors/nanny-connectors/TabularDataAuditCode.md) |
 | `TOKEN-CONTROLLER-401-` | Exception messages | 1 | [TokenControllerErrorCode](user-security/TokenControllerErrorCode.md) |
-| `UNITY-CATALOG-CONNECTOR-` | Audit log messages | 19 | [UCAuditCode](connectors/data-manager-connectors/UCAuditCode.md) |
+| `UNITY-CATALOG-CONNECTOR-` | Audit log messages | 21 | [UCAuditCode](connectors/data-manager-connectors/UCAuditCode.md) |
 | `UNITY-CATALOG-CONNECTOR-` | Exception messages | 7 | [UCErrorCode](connectors/data-manager-connectors/UCErrorCode.md) |
 | `WSO2MI-CONNECTOR-` | Audit log messages | 4 | [WSO2MIAuditCode](connectors/data-manager-connectors/WSO2MIAuditCode.md) |
 | `WSO2MI-CONNECTOR-` | Exception messages | 3 | [WSO2MIErrorCode](connectors/data-manager-connectors/WSO2MIErrorCode.md) |

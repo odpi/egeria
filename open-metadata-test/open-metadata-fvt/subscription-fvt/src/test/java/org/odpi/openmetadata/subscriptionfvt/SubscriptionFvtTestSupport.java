@@ -715,7 +715,7 @@ final class SubscriptionFvtTestSupport
      * @param since the refresh must have completed after this moment
      * @throws Exception the daemon could not be asked, or Jacquard did not finish in time
      */
-    private static void waitForHarvestToComplete(Date since) throws Exception
+    static void waitForHarvestToComplete(Date since) throws Exception
     {
         String connectorName = IntegrationConnectorDefinition.PRODUCT_HARVESTER.getConnectorName();
 

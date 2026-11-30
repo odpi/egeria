@@ -406,6 +406,7 @@ public enum UnityCatalogPlaceholderProperty
         placeholderPropertyTypes.add(MODEL_VERSION_RUN_ID.getPlaceholderType());
         placeholderPropertyTypes.add(MODEL_VERSION_SOURCE.getPlaceholderType());
         placeholderPropertyTypes.add(MODEL_VERSION_STATUS.getPlaceholderType());
+        placeholderPropertyTypes.add(STORAGE_LOCATION.getPlaceholderType());
         placeholderPropertyTypes.add(PlaceholderProperty.DESCRIPTION.getPlaceholderType());
         placeholderPropertyTypes.add(PlaceholderProperty.VERSION_IDENTIFIER.getPlaceholderType());
         placeholderPropertyTypes.add(PlaceholderProperty.ROOT_SCHEMA_TYPE_QUALIFIED_NAME.getPlaceholderType());

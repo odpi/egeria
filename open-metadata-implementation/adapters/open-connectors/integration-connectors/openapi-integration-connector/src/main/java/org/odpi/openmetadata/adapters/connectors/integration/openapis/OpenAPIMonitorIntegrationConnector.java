@@ -55,6 +55,7 @@ import org.odpi.openmetadata.frameworks.openmetadata.properties.schema.apis.APIR
 import org.odpi.openmetadata.frameworks.openmetadata.properties.schema.apis.APISchemaTypeProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.refdata.APIParameterType;
 import org.odpi.openmetadata.frameworks.openmetadata.search.GetOptions;
+import org.odpi.openmetadata.frameworks.openmetadata.search.MakeAnchorOptions;
 import org.odpi.openmetadata.frameworks.openmetadata.search.NewElementOptions;
 import org.odpi.openmetadata.frameworks.openmetadata.search.QueryOptions;
 import org.odpi.openmetadata.frameworks.openmetadata.search.SearchOptions;
@@ -66,6 +67,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * OpenAPIMonitorIntegrationConnector builds an open metadata representation of the open API specifications published
@@ -86,7 +88,21 @@ public class OpenAPIMonitorIntegrationConnector extends IntegrationConnectorBase
     private String templateQualifiedName = null;
     private String targetRootURL = null;
 
-    private final Map<String, RESTClient> restClients = new HashMap<>();
+    private String defaultSpecificationPath = OpenAPIMonitorIntegrationProvider.DEFAULT_OPEN_API_SPEC_PATH;
+
+    /*
+     * When every catalogued endpoint is monitored, these lists narrow it down to the endpoints of particular
+     * types of server.  The addresses of the endpoints that were left out are remembered so that each is
+     * reported once.
+     */
+    private List<String>      includeDeployedImplementationTypes = null;
+    private List<String>      excludeDeployedImplementationTypes = null;
+    private final Set<String> unmonitoredAddresses               = ConcurrentHashMap.newKeySet();
+
+    /*
+     * Endpoint events arrive on a different thread to refresh.
+     */
+    private final Map<String, MonitoredEndpoint> monitoredEndpoints = new ConcurrentHashMap<>();
 
     /*
      * The shared StructSchemaType catalogued for each component bean of the API specification being catalogued,
@@ -133,6 +149,16 @@ public class OpenAPIMonitorIntegrationConnector extends IntegrationConnectorBase
         if (configurationProperties != null)
         {
             templateQualifiedName = super.getStringConfigurationProperty(OpenAPIMonitorIntegrationProvider.TEMPLATE_QUALIFIED_NAME_CONFIGURATION_PROPERTY, configurationProperties);
+
+            includeDeployedImplementationTypes = super.getArrayConfigurationProperty(OpenAPIMonitorIntegrationProvider.INCLUDE_DEPLOYED_IMPLEMENTATION_TYPES_PROPERTY, configurationProperties);
+            excludeDeployedImplementationTypes = super.getArrayConfigurationProperty(OpenAPIMonitorIntegrationProvider.EXCLUDE_DEPLOYED_IMPLEMENTATION_TYPES_PROPERTY, configurationProperties);
+
+            String configuredSpecificationPath = super.getStringConfigurationProperty(OpenAPIMonitorIntegrationProvider.OPEN_API_SPEC_PATH_PROPERTY, configurationProperties);
+
+            if ((configuredSpecificationPath != null) && (! configuredSpecificationPath.isBlank()))
+            {
+                defaultSpecificationPath = configuredSpecificationPath.trim();
+            }
         }
 
         try
@@ -141,7 +167,7 @@ public class OpenAPIMonitorIntegrationConnector extends IntegrationConnectorBase
             {
                 RESTClient restClient = new RESTClient(connectorName, targetRootURL, secretsStoreConnectorMap, auditLog);
 
-                restClients.put(targetRootURL, restClient);
+                monitoredEndpoints.put(targetRootURL, new MonitoredEndpoint(restClient, defaultSpecificationPath));
             }
             else
             {
@@ -164,13 +190,15 @@ public class OpenAPIMonitorIntegrationConnector extends IntegrationConnectorBase
             logRecord(methodName,
                       OpenAPIIntegrationConnectorAuditCode.CONNECTOR_CONFIGURATION_WITH_ENDPOINT.getMessageDefinition(connectorName,
                                                                                                                       targetRootURL,
-                                                                                                                      templateQualifiedName));
+                                                                                                                      templateQualifiedName,
+                                                                                                                      defaultSpecificationPath));
         }
         else
         {
             logRecord(methodName,
                       OpenAPIIntegrationConnectorAuditCode.CONNECTOR_CONFIGURATION_NO_ENDPOINT.getMessageDefinition(connectorName,
-                                                                                                                    templateQualifiedName));
+                                                                                                                    templateQualifiedName,
+                                                                                                                    defaultSpecificationPath));
         }
     }
 
@@ -184,11 +212,15 @@ public class OpenAPIMonitorIntegrationConnector extends IntegrationConnectorBase
     public void processEvent(OpenMetadataOutTopicEvent event)
     {
         /*
-         * Only interested in Endpoint events.
+         * Only interested in Endpoint events, and only when the connector is monitoring all endpoints.
+         * A new endpoint is added to the list.  An updated endpoint may have a new network address,
+         * or a new place to find its specification, and is asked for its specification at the next refresh.
          */
         final String methodName = "processEvent";
 
-        if ((event.getEventType() == OpenMetadataEventType.NEW_ELEMENT_CREATED) &&
+        if ((targetRootURL == null) &&
+                ((event.getEventType() == OpenMetadataEventType.NEW_ELEMENT_CREATED) ||
+                 (event.getEventType() == OpenMetadataEventType.ELEMENT_UPDATED)) &&
                 (propertyHelper.isTypeOf(event.getElementHeader(), OpenMetadataType.ENDPOINT.typeName)))
         {
             try
@@ -197,9 +229,10 @@ public class OpenAPIMonitorIntegrationConnector extends IntegrationConnectorBase
                 GetOptions              getOptions      = endpointClient.getGetOptions();
 
                 /*
-                 * Only the endpoint's header and properties are used.
+                 * Only the endpoint's header and properties are used - plus its server if the endpoints are
+                 * being selected by the type of their server.
                  */
-                getOptions.setGraphQueryDepth(0);
+                getOptions.setGraphQueryDepth(this.getEndpointGraphQueryDepth());
 
                 OpenMetadataRootElement endpointElement = endpointClient.getEndpointByGUID(event.getElementHeader().getGUID(), getOptions);
 
@@ -232,9 +265,10 @@ public class OpenAPIMonitorIntegrationConnector extends IntegrationConnectorBase
             SearchOptions searchOptions = myContext.getEndpointClient().getSearchOptions();
 
             /*
-             * Only each endpoint's header and properties are used.
+             * Only each endpoint's header and properties are used - plus its server if the endpoints are
+             * being selected by the type of their server.
              */
-            searchOptions.setGraphQueryDepth(0);
+            searchOptions.setGraphQueryDepth(this.getEndpointGraphQueryDepth());
 
             List<OpenMetadataRootElement> endpointElements = myContext.getEndpointClient().findEndpoints(urlMarker, searchOptions);
 
@@ -261,6 +295,45 @@ public class OpenAPIMonitorIntegrationConnector extends IntegrationConnectorBase
 
 
     /**
+     * Return how much of the graph around an endpoint to retrieve.  The endpoint alone is enough unless the
+     * endpoints are being selected by the deployed implementation type of their server.
+     *
+     * @return depth
+     */
+    private int getEndpointGraphQueryDepth()
+    {
+        if (((includeDeployedImplementationTypes != null) && (! includeDeployedImplementationTypes.isEmpty())) ||
+            ((excludeDeployedImplementationTypes != null) && (! excludeDeployedImplementationTypes.isEmpty())))
+        {
+            return 1;
+        }
+
+        return 0;
+    }
+
+
+    /**
+     * Return the deployed implementation type of the server that an endpoint belongs to.
+     *
+     * @param endpointElement endpoint element
+     * @return deployed implementation type, or null if the endpoint has no server, or the server has no type
+     */
+    private String getServerDeployedImplementationType(OpenMetadataRootElement endpointElement)
+    {
+        RelatedMetadataElementSummary server = endpointElement.getServerForEndpoint();
+
+        if ((server != null) &&
+            (server.getRelatedElement() != null) &&
+            (server.getRelatedElement().getProperties() instanceof AssetProperties assetProperties))
+        {
+            return assetProperties.getDeployedImplementationType();
+        }
+
+        return null;
+    }
+
+
+    /**
      * Retrieve an endpoint element and if it is for a new URL, create a rest client and add it to map.
      *
      * @param endpointElement endpoint element
@@ -275,12 +348,55 @@ public class OpenAPIMonitorIntegrationConnector extends IntegrationConnectorBase
         {
             if (endpointProperties.getNetworkAddress().startsWith(urlMarker))
             {
-                try
+                String networkAddress             = endpointProperties.getNetworkAddress();
+                String deployedImplementationType = this.getServerDeployedImplementationType(endpointElement);
+
+                if (! MonitoredEndpoint.isTypeMonitored(deployedImplementationType, includeDeployedImplementationTypes, excludeDeployedImplementationTypes))
                 {
                     /*
-                     * If this is new endpoint then add it to the restClients being monitored.
+                     * Many endpoints can share a network address, and not all of them are attached to a server.
+                     * The address is monitored if any one of them qualifies.
                      */
-                    if (restClients.get(endpointProperties.getNetworkAddress()) == null)
+                    if ((! monitoredEndpoints.containsKey(networkAddress)) && (unmonitoredAddresses.add(networkAddress)))
+                    {
+                        logRecord(methodName,
+                                  OpenAPIIntegrationConnectorAuditCode.ENDPOINT_NOT_MONITORED.getMessageDefinition(connectorName,
+                                                                                                                   endpointProperties.getDisplayName(),
+                                                                                                                   networkAddress,
+                                                                                                                   (deployedImplementationType == null) ? "<unknown>" : deployedImplementationType,
+                                                                                                                   (includeDeployedImplementationTypes == null) ? "<null>" : includeDeployedImplementationTypes.toString(),
+                                                                                                                   (excludeDeployedImplementationTypes == null) ? "<null>" : excludeDeployedImplementationTypes.toString()));
+                    }
+
+                    return;
+                }
+
+                unmonitoredAddresses.remove(networkAddress);
+
+                try
+                {
+                    String specificationPath = defaultSpecificationPath;
+
+                    if (endpointProperties.getAdditionalProperties() != null)
+                    {
+                        String endpointSpecificationPath = endpointProperties.getAdditionalProperties().get(OpenAPIMonitorIntegrationProvider.OPEN_API_SPEC_PATH_PROPERTY);
+
+                        if ((endpointSpecificationPath != null) && (! endpointSpecificationPath.isBlank()))
+                        {
+                            specificationPath = endpointSpecificationPath.trim();
+                        }
+                    }
+
+                    MonitoredEndpoint monitoredEndpoint = monitoredEndpoints.get(endpointProperties.getNetworkAddress());
+
+                    /*
+                     * If this is new endpoint then add it to the endpoints being monitored.
+                     */
+                    if (monitoredEndpoint != null)
+                    {
+                        monitoredEndpoint.endpointUpdated(specificationPath);
+                    }
+                    else
                     {
                         logRecord(methodName,
                                   OpenAPIIntegrationConnectorAuditCode.NEW_ENDPOINT.getMessageDefinition(connectorName,
@@ -292,7 +408,7 @@ public class OpenAPIMonitorIntegrationConnector extends IntegrationConnectorBase
                                                                secretsStoreConnectorMap,
                                                                auditLog);
 
-                        restClients.put(endpointProperties.getNetworkAddress(), restClient);
+                        monitoredEndpoints.put(endpointProperties.getNetworkAddress(), new MonitoredEndpoint(restClient, specificationPath));
                     }
                 }
                 catch (Exception error)
@@ -338,21 +454,46 @@ public class OpenAPIMonitorIntegrationConnector extends IntegrationConnectorBase
         {
             logRecord(methodName,
                       OpenAPIIntegrationConnectorAuditCode.CONNECTOR_REFRESH_ALL_ENDPOINTS.getMessageDefinition(connectorName,
-                                                                                                                Integer.toString(restClients.size())));
+                                                                                                                Integer.toString(monitoredEndpoints.size())));
         }
 
-        for (String url : restClients.keySet())
+        for (String url : monitoredEndpoints.keySet())
         {
-            if (url != null)
+            MonitoredEndpoint monitoredEndpoint = monitoredEndpoints.get(url);
+
+            if ((url != null) && (monitoredEndpoint != null))
             {
+                long now = System.currentTimeMillis();
+
+                /*
+                 * An endpoint discovered in open metadata that had no specification the last time is left
+                 * alone for a while.  The endpoint that the connector was configured with is always asked.
+                 */
+                if ((targetRootURL == null) && (! monitoredEndpoint.isProbeDue(now)))
+                {
+                    continue;
+                }
+
+                String specificationURL = monitoredEndpoint.getSpecificationURL(url);
+
                 try
                 {
-                    RESTClient restClient = restClients.get(url);
+                    String openAPIJSON = monitoredEndpoint.getRESTClient().getOptionalResource(methodName, specificationURL);
 
-                    String openAPIJSON = restClient.callGetRESTCallNoParams(methodName, String.class, url + "/v3/api-docs");
-
-                    if (openAPIJSON != null)
+                    if (openAPIJSON == null)
                     {
+                        if ((monitoredEndpoint.specificationMissing(now)) || (targetRootURL != null))
+                        {
+                            logRecord(methodName,
+                                      OpenAPIIntegrationConnectorAuditCode.NO_OPEN_API_SPEC.getMessageDefinition(connectorName,
+                                                                                                                 specificationURL,
+                                                                                                                 url));
+                        }
+                    }
+                    else
+                    {
+                        monitoredEndpoint.specificationFound();
+
                         OpenAPISpecification openAPISpecification = OBJECT_READER.readValue(openAPIJSON, OpenAPISpecification.class);
 
                         if (openAPISpecification != null)
@@ -367,7 +508,7 @@ public class OpenAPIMonitorIntegrationConnector extends IntegrationConnectorBase
                                     OpenAPIIntegrationConnectorAuditCode.UNABLE_TO_RETRIEVE_OPEN_API_SPEC.getMessageDefinition(error.getClass().getName(),
                                                                                                                                connectorName,
                                                                                                                                methodName,
-                                                                                                                               url,
+                                                                                                                               specificationURL,
                                                                                                                                error.getMessage()));
                 }
             }
@@ -465,6 +606,11 @@ public class OpenAPIMonitorIntegrationConnector extends IntegrationConnectorBase
 
     /**
      * Return the endpoint's GUID - it may create a catalog entry if it does not exist.
+     * <br>
+     * The endpoint used is one catalogued for this URL and attached to its server, if there is one - for example,
+     * the endpoint of an OMAG Server Platform.  Otherwise it is the endpoint that this connector creates for the
+     * URL.  An endpoint of this connector's that is not attached to a server is attached to the server that
+     * another endpoint with the same URL belongs to, so that the API can be traced to its server.
      *
      * @param url URL of the API
      * @param openAPISpecification descriptive information from the open API spec
@@ -478,45 +624,79 @@ public class OpenAPIMonitorIntegrationConnector extends IntegrationConnectorBase
                                                                                      UserNotAuthorizedException,
                                                                                      PropertyServerException
     {
-        SearchOptions searchOptions = myContext.getEndpointClient().getSearchOptions();
+        final String methodName = "getEndpointGUID";
+
+        EndpointClient endpointClient        = myContext.getEndpointClient();
+        String         endpointQualifiedName = "ServerEndpoint:" + url;
+        String         ownEndpointGUID       = null;
+        boolean        ownEndpointAttached   = false;
+        String         serverEndpointGUID    = null;
+        String         serverGUID            = null;
+        int            startFrom             = 0;
+        int            pageSize              = myContext.getMaxPageSize();
 
         /*
-         * Only each endpoint's header and properties are used.
+         * Many endpoints can share a URL - each connection to a server may have its own.
          */
-        searchOptions.setGraphQueryDepth(0);
-
-        List<OpenMetadataRootElement> endpointElements = myContext.getEndpointClient().findEndpoints(null, searchOptions);
-        String                        endpointGUID = null;
-        String                        endpointQualifiedName = "ServerEndpoint:" + url;
-
-        if (endpointElements != null)
+        while (true)
         {
+            QueryOptions queryOptions = endpointClient.getQueryOptions(startFrom, pageSize);
+
+            /*
+             * Only each endpoint's header and properties are used, and the server it is attached to.
+             */
+            queryOptions.setGraphQueryDepth(1);
+            queryOptions.setIncludeOnlyRelationships(List.of(OpenMetadataType.SERVER_ENDPOINT_RELATIONSHIP.typeName));
+
+            List<OpenMetadataRootElement> endpointElements = endpointClient.getEndpointsByNetworkAddress(url, queryOptions);
+
+            if (endpointElements == null)
+            {
+                break;
+            }
+
             for (OpenMetadataRootElement endpointElement : endpointElements)
             {
                 if ((endpointElement != null) && (endpointElement.getProperties() instanceof EndpointProperties endpointProperties))
                 {
+                    RelatedMetadataElementSummary server = endpointElement.getServerForEndpoint();
+
                     if (endpointQualifiedName.equals(endpointProperties.getQualifiedName()))
                     {
-                        endpointGUID = endpointElement.getElementHeader().getGUID();
-
-                        if (endpointProperties.getNetworkAddress() == null)
-                        {
-                            /*
-                             * This corrects a bug where an earlier version of the connector did not set the network address.
-                             */
-                            endpointProperties.setNetworkAddress(url);
-
-                            myContext.getEndpointClient().updateEndpoint(endpointElement.getElementHeader().getGUID(),
-                                                                         myContext.getEndpointClient().getUpdateOptions(true),
-                                                                         endpointProperties);
-                        }
+                        ownEndpointGUID     = endpointElement.getElementHeader().getGUID();
+                        ownEndpointAttached = (server != null);
+                    }
+                    else if ((server != null) && (server.getRelatedElement() != null) && (serverGUID == null))
+                    {
+                        serverEndpointGUID = endpointElement.getElementHeader().getGUID();
+                        serverGUID         = server.getRelatedElement().getElementHeader().getGUID();
                     }
                 }
             }
+
+            if (pageSize == 0)
+            {
+                break;
+            }
+
+            startFrom = startFrom + pageSize;
         }
 
-        if (endpointGUID == null)
+        if (ownEndpointGUID == null)
         {
+            /*
+             * An earlier version of this connector did not set the network address of its endpoint.
+             */
+            ownEndpointGUID = this.repairEndpointWithoutAddress(endpointClient, endpointQualifiedName, url);
+        }
+
+        if (ownEndpointGUID == null)
+        {
+            if (serverEndpointGUID != null)
+            {
+                return serverEndpointGUID;
+            }
+
             EndpointProperties properties = new EndpointProperties();
 
             properties.setQualifiedName(endpointQualifiedName);
@@ -528,17 +708,80 @@ public class OpenAPIMonitorIntegrationConnector extends IntegrationConnectorBase
                 properties.setDescription(openAPISpecification.getInfo().getDescription());
             }
 
-            endpointGUID = myContext.getEndpointClient().createEndpoint(new NewElementOptions(),
-                                                                        null,
-                                                                        properties,
-                                                                        null);
+            return endpointClient.createEndpoint(new NewElementOptions(), null, properties, null);
+        }
+
+        if ((! ownEndpointAttached) && (serverGUID != null))
+        {
+            endpointClient.linkEndpointToITAsset(serverGUID,
+                                                 ownEndpointGUID,
+                                                 new MakeAnchorOptions(endpointClient.getMetadataSourceOptions()),
+                                                 null);
+
+            logRecord(methodName,
+                      OpenAPIIntegrationConnectorAuditCode.ENDPOINT_LINKED_TO_SERVER.getMessageDefinition(connectorName,
+                                                                                                          ownEndpointGUID,
+                                                                                                          url,
+                                                                                                          serverGUID));
         }
 
         /*
          * The connector could be improved here by updating the Endpoint catalog element with the latest values from the openAPI spec.
          */
 
-        return endpointGUID;
+        return ownEndpointGUID;
+    }
+
+
+    /**
+     * Look for this connector's endpoint for a URL by its qualified name and, if it is there with no network
+     * address, set the address.
+     *
+     * @param endpointClient client for endpoints
+     * @param endpointQualifiedName qualified name of this connector's endpoint for the URL
+     * @param url URL of the API
+     * @return unique identifier of the endpoint, or null if this connector has not created one
+     * @throws InvalidParameterException one of the parameters is not correct
+     * @throws UserNotAuthorizedException the connector's userId is not able to work with open metadata
+     * @throws PropertyServerException there is an issue with one of the open metadata repositories
+     */
+    private String repairEndpointWithoutAddress(EndpointClient endpointClient,
+                                                String         endpointQualifiedName,
+                                                String         url) throws InvalidParameterException,
+                                                                           UserNotAuthorizedException,
+                                                                           PropertyServerException
+    {
+        QueryOptions queryOptions = endpointClient.getQueryOptions();
+
+        queryOptions.setGraphQueryDepth(0);
+
+        List<OpenMetadataRootElement> endpointElements = endpointClient.getEndpointsByName(endpointQualifiedName, queryOptions);
+
+        if (endpointElements != null)
+        {
+            for (OpenMetadataRootElement endpointElement : endpointElements)
+            {
+                if ((endpointElement != null) &&
+                    (endpointElement.getProperties() instanceof EndpointProperties endpointProperties) &&
+                    (endpointQualifiedName.equals(endpointProperties.getQualifiedName())))
+                {
+                    if (endpointProperties.getNetworkAddress() == null)
+                    {
+                        EndpointProperties updatedProperties = new EndpointProperties();
+
+                        updatedProperties.setNetworkAddress(url);
+
+                        endpointClient.updateEndpoint(endpointElement.getElementHeader().getGUID(),
+                                                      endpointClient.getUpdateOptions(true),
+                                                      updatedProperties);
+                    }
+
+                    return endpointElement.getElementHeader().getGUID();
+                }
+            }
+        }
+
+        return null;
     }
 
 

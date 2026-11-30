@@ -27,7 +27,7 @@ public class ModelVersionInfo extends ModelVersionProperties implements ElementB
     private String id                   = null;
     private String full_name            = null;
     private long   version              = 0L;
-    private String model_version_status = null;
+    private String status = null;
 
     /**
      * Constructor
@@ -204,20 +204,20 @@ public class ModelVersionInfo extends ModelVersionProperties implements ElementB
      *
      * @return ModelVersionStatus enum (as string)
      */
-    public String getModel_version_status()
+    public String getStatus()
     {
-        return model_version_status;
+        return status;
     }
 
 
     /**
      * Set up the status of this version.
      *
-     * @param model_version_status ModelVersionStatus enum (as string)
+     * @param status ModelVersionStatus enum (as string)
      */
-    public void setModel_version_status(String model_version_status)
+    public void setStatus(String status)
     {
-        this.model_version_status = model_version_status;
+        this.status = status;
     }
 
 
@@ -237,7 +237,7 @@ public class ModelVersionInfo extends ModelVersionProperties implements ElementB
                 ", id='" + id + '\'' +
                 ", full_name='" + full_name + '\'' +
                 ", version=" + version +
-                ", model_version_status='" + model_version_status + '\'' +
+                ", status='" + status + '\'' +
                 "} " + super.toString();
     }
 
@@ -255,7 +255,7 @@ public class ModelVersionInfo extends ModelVersionProperties implements ElementB
         if (objectToCompare == null || getClass() != objectToCompare.getClass()) return false;
         if (!super.equals(objectToCompare)) return false;
         ModelVersionInfo that = (ModelVersionInfo) objectToCompare;
-        return created_at == that.created_at && updated_at == that.updated_at && version == that.version && Objects.equals(created_by, that.created_by) && Objects.equals(updated_by, that.updated_by) && Objects.equals(id, that.id) && Objects.equals(full_name, that.full_name) && Objects.equals(model_version_status, that.model_version_status);
+        return created_at == that.created_at && updated_at == that.updated_at && version == that.version && Objects.equals(created_by, that.created_by) && Objects.equals(updated_by, that.updated_by) && Objects.equals(id, that.id) && Objects.equals(full_name, that.full_name) && Objects.equals(status, that.status);
     }
 
 
@@ -267,6 +267,6 @@ public class ModelVersionInfo extends ModelVersionProperties implements ElementB
     @Override
     public int hashCode()
     {
-        return Objects.hash(super.hashCode(), created_at, created_by, updated_at, updated_by, id, full_name, version, model_version_status);
+        return Objects.hash(super.hashCode(), created_at, created_by, updated_at, updated_by, id, full_name, version, status);
     }
 }

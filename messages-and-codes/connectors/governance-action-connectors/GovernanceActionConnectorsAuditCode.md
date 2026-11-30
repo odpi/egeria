@@ -9,7 +9,7 @@ The GovernanceActionConnectorsAuditCode is used to define the message content fo
 |  |  |
 |---|---|
 | **Type of message** | Audit log messages |
-| **Number of messages** | 60 |
+| **Number of messages** | 63 |
 | **Message identifiers begin** | `GOVERNANCE-ACTION-CONNECTORS-` |
 | **Java class** | `org.odpi.openmetadata.adapters.connectors.governanceactions.ffdc.GovernanceActionConnectorsAuditCode` |
 | **Module** | [open-metadata-implementation/adapters/open-connectors/governance-action-connectors](../../../open-metadata-implementation/adapters/open-connectors/governance-action-connectors) |
@@ -80,6 +80,9 @@ The GovernanceActionConnectorsAuditCode is used to define the message content fo
 | [GOVERNANCE-ACTION-CONNECTORS-0059](#governance-action-connectors-0059) | INFO | The {0} watchdog action service has not been supplied with any to dos to wait for |
 | [GOVERNANCE-ACTION-CONNECTORS-0060](#governance-action-connectors-0060) | ERROR | The {0} governance action service can not look for duplicates of action target {1} because it does not have a qualified name |
 | [GOVERNANCE-ACTION-CONNECTORS-0061](#governance-action-connectors-0061) | INFO | The {0} governance action service has linked element {1} to its peer duplicate {2} because they both have the qualified name {3} |
+| [GOVERNANCE-ACTION-CONNECTORS-0062](#governance-action-connectors-0062) | INFO | The {0} governance action service has output the {1} guard for action target {2} of type {3} |
+| [GOVERNANCE-ACTION-CONNECTORS-0063](#governance-action-connectors-0063) | INFO | The {0} governance action service has detected that action target {1} of type {2} does not match any of the candidate types {3} |
+| [GOVERNANCE-ACTION-CONNECTORS-0064](#governance-action-connectors-0064) | ERROR | The {0} governance action service has been passed {1} action targets but can only work with one: {2} |
 
 ----
 
@@ -1399,6 +1402,72 @@ The governance action service has created a PeerDuplicateLink relationship betwe
 **User action**
 
 Validate that the elements describe the same thing, and remove the PeerDuplicateLink relationship if they do not.
+
+
+----
+
+### GOVERNANCE-ACTION-CONNECTORS-0062
+
+> The {0} governance action service has output the {1} guard for action target {2} of type {3}
+
+|  |  |
+|---|---|
+| **Java constant** | `GovernanceActionConnectorsAuditCode.TYPE_CAST` |
+| **Severity** | INFO - The server is providing information about its normal operation. |
+| **Message inserts** | `{0}`, `{1}`, `{2}`, `{3}` |
+| **Further reading** | <https://egeria-project.org/concepts/governance-action-service/> |
+
+**System action**
+
+The governance action service returns an ACTIONED completion status with the type name as its guard.
+
+**User action**
+
+No action is required.  If this type of element is expected, validate that the governance action process has a next step for this guard.
+
+
+----
+
+### GOVERNANCE-ACTION-CONNECTORS-0063
+
+> The {0} governance action service has detected that action target {1} of type {2} does not match any of the candidate types {3}
+
+|  |  |
+|---|---|
+| **Java constant** | `GovernanceActionConnectorsAuditCode.TYPE_NOT_LISTED` |
+| **Severity** | INFO - The server is providing information about its normal operation. |
+| **Message inserts** | `{0}`, `{1}`, `{2}`, `{3}` |
+| **Further reading** | <https://egeria-project.org/concepts/governance-action-service/> |
+
+**System action**
+
+The governance action service returns an ACTIONED completion status with the type-not-listed guard.
+
+**User action**
+
+Validate that the governance action process is responding to the guard as expected, or add the type, or one of its super types, to the candidateTypeNames property.
+
+
+----
+
+### GOVERNANCE-ACTION-CONNECTORS-0064
+
+> The {0} governance action service has been passed {1} action targets but can only work with one: {2}
+
+|  |  |
+|---|---|
+| **Java constant** | `GovernanceActionConnectorsAuditCode.MULTIPLE_TARGETS` |
+| **Severity** | ERROR - An error occurred. This may restrict some of the server's operations. |
+| **Message inserts** | `{0}`, `{1}`, `{2}` |
+| **Further reading** | <https://egeria-project.org/concepts/governance-action-service/> |
+
+**System action**
+
+The governance action service returns an INVALID completion status with the multiple-targets-detected guard without choosing a guard for any of the action targets.
+
+**User action**
+
+Change the governance action process, or the call to initiate the governance action, so that the service is passed a single action target, and then rerun the request.
 
 
 ----

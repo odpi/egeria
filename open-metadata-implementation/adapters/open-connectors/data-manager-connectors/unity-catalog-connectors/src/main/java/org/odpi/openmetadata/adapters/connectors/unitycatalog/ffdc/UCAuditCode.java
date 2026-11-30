@@ -217,6 +217,26 @@ public enum UCAuditCode implements AuditLogMessageSet
                             "Use the exception message to determine the cause of the error; it is often a missing privilege for the survey's userId in Unity Catalog, or an element that was deleted while the survey was running.  Once it is resolved, rerun the survey.",
                             "https://egeria-project.org/egeria-solutions/leveraging-unity-catalog/overview/"),
 
+    /**
+     * UNITY-CATALOG-CONNECTOR-0026 - The {0} Connector is unable to create a version of registered model {2} in Unity Catalog (UC) at {4} for open metadata element {1} because the element does not have a {3} additional property
+     */
+    MODEL_VERSION_NO_SOURCE("UNITY-CATALOG-CONNECTOR-0026",
+                            AuditLogRecordSeverityLevel.ACTION,
+                            "The {0} Connector is unable to create a version of registered model {2} in Unity Catalog (UC) at {4} for open metadata element {1} because the element does not have a {3} additional property",
+                            "The connector continues to synchronize metadata with Unity Catalog (UC).  This model version stays in the open metadata ecosystem only, since Unity Catalog needs to know where the files for a new model version come from.",
+                            "Add the additional property to the open metadata element, set to the location (URI) of the model's files, such as the artifact location of the run that produced it.  The model version is created in Unity Catalog at the next refresh.",
+                            "https://egeria-project.org/egeria-solutions/leveraging-unity-catalog/overview/"),
+
+    /**
+     * UNITY-CATALOG-CONNECTOR-0027 - The {0} Connector has detected a change in the open metadata element {1} and is updating the comment of {2} in Unity Catalog (UC) at {3}
+     */
+    UC_ELEMENT_UPDATE("UNITY-CATALOG-CONNECTOR-0027",
+                      AuditLogRecordSeverityLevel.INFO,
+                      "The {0} Connector has detected a change in the open metadata element {1} and is updating the comment of {2} in Unity Catalog (UC) at {3}",
+                      "The description from the open metadata element is copied to the comment of the element in Unity Catalog.  Its other properties cannot be changed once it is created.",
+                      "No action is required.  This message records a change made to Unity Catalog.",
+                      "https://egeria-project.org/egeria-solutions/leveraging-unity-catalog/overview/"),
+
     ;
 
     private final String                     logMessageId;
