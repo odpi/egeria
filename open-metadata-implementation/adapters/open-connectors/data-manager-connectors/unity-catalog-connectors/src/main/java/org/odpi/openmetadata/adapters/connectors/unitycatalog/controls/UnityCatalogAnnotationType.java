@@ -152,6 +152,7 @@ public enum UnityCatalogAnnotationType implements AnnotationType
         annotationTypeTypes.add(SurveyResourceManagerAnnotationType.FUNCTION_LIST.getAnnotationTypeType());
         annotationTypeTypes.add(SurveyResourceManagerAnnotationType.VOLUME_LIST.getAnnotationTypeType());
         annotationTypeTypes.add(SurveyResourceManagerAnnotationType.MODEL_LIST.getAnnotationTypeType());
+        annotationTypeTypes.add(SurveyResourceManagerAnnotationType.MODEL_VERSION_LIST.getAnnotationTypeType());
 
         return annotationTypeTypes;
     }
@@ -175,6 +176,7 @@ public enum UnityCatalogAnnotationType implements AnnotationType
         annotationTypeTypes.add(SurveyResourceManagerAnnotationType.FUNCTION_LIST.getAnnotationTypeType());
         annotationTypeTypes.add(SurveyResourceManagerAnnotationType.VOLUME_LIST.getAnnotationTypeType());
         annotationTypeTypes.add(SurveyResourceManagerAnnotationType.MODEL_LIST.getAnnotationTypeType());
+        annotationTypeTypes.add(SurveyResourceManagerAnnotationType.MODEL_VERSION_LIST.getAnnotationTypeType());
 
         return annotationTypeTypes;
     }
@@ -197,6 +199,7 @@ public enum UnityCatalogAnnotationType implements AnnotationType
         annotationTypeTypes.add(SurveyResourceManagerAnnotationType.FUNCTION_LIST.getAnnotationTypeType());
         annotationTypeTypes.add(SurveyResourceManagerAnnotationType.VOLUME_LIST.getAnnotationTypeType());
         annotationTypeTypes.add(SurveyResourceManagerAnnotationType.MODEL_LIST.getAnnotationTypeType());
+        annotationTypeTypes.add(SurveyResourceManagerAnnotationType.MODEL_VERSION_LIST.getAnnotationTypeType());
 
         return annotationTypeTypes;
     }

@@ -455,6 +455,12 @@ final class UnityCatalogFvtTestSupport
         body.put("name", catalogName);
         body.put("comment", "Created by the " + TEST_MARKER + " suite - safe to delete.");
 
+        /*
+         * Unity Catalog allocates the storage for a registered model and its versions under the catalog's
+         * storage root, and refuses to create a model in a catalog without one.  Nothing is written there.
+         */
+        body.put("storage_root", "file:///tmp/" + catalogName);
+
         callWritableServer("POST", "/catalogs", objectMapper.writeValueAsString(body));
     }
 
@@ -577,6 +583,86 @@ final class UnityCatalogFvtTestSupport
         body.put("storage_location", "/tmp/" + catalogName + "/" + schemaName + "/" + volumeName);
 
         callWritableServer("POST", "/volumes", objectMapper.writeValueAsString(body));
+    }
+
+
+    /**
+     * Create a registered model on the writable server.
+     *
+     * @param catalogName catalog to create it in
+     * @param schemaName schema to create it in
+     * @param modelName name of the model
+     * @throws Exception the request failed
+     */
+    static void createWritableModel(String catalogName,
+                                    String schemaName,
+                                    String modelName) throws Exception
+    {
+        ObjectNode body = objectMapper.createObjectNode();
+
+        body.put("name", modelName);
+        body.put("catalog_name", catalogName);
+        body.put("schema_name", schemaName);
+        body.put("comment", "Created by the " + TEST_MARKER + " suite - safe to delete.");
+
+        callWritableServer("POST", "/models", objectMapper.writeValueAsString(body));
+    }
+
+
+    /**
+     * Create a new version of a registered model on the writable server and finalize it, so that it is READY.
+     * The source is never read - Unity Catalog records it without checking it.
+     *
+     * @param catalogName catalog holding the model
+     * @param schemaName schema holding the model
+     * @param modelName name of the model
+     * @param comment description of the version
+     * @return the version number that Unity Catalog allocated
+     * @throws Exception the request failed
+     */
+    static long createWritableModelVersion(String catalogName,
+                                           String schemaName,
+                                           String modelName,
+                                           String comment) throws Exception
+    {
+        String     fullName = catalogName + "." + schemaName + "." + modelName;
+        ObjectNode body     = objectMapper.createObjectNode();
+
+        body.put("model_name", modelName);
+        body.put("catalog_name", catalogName);
+        body.put("schema_name", schemaName);
+        body.put("source", "file:///tmp/" + catalogName + "/runs/" + modelName);
+        body.put("run_id", TEST_MARKER + "-run");
+        body.put("comment", comment);
+
+        long version = objectMapper.readTree(callWritableServer("POST", "/models/versions", objectMapper.writeValueAsString(body))).path("version").asLong();
+
+        ObjectNode finalizeBody = objectMapper.createObjectNode();
+
+        finalizeBody.put("full_name", fullName);
+        finalizeBody.put("version", version);
+
+        callWritableServer("PATCH", "/models/" + fullName + "/versions/" + version + "/finalize", objectMapper.writeValueAsString(finalizeBody));
+
+        return version;
+    }
+
+
+    /**
+     * Delete a version of a registered model on the writable server.
+     *
+     * @param catalogName catalog holding the model
+     * @param schemaName schema holding the model
+     * @param modelName name of the model
+     * @param version version number
+     * @throws Exception the request failed
+     */
+    static void deleteWritableModelVersion(String catalogName,
+                                           String schemaName,
+                                           String modelName,
+                                           long   version) throws Exception
+    {
+        callWritableServer("DELETE", "/models/" + catalogName + "." + schemaName + "." + modelName + "/versions/" + version, null);
     }
 
 

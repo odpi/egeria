@@ -6,6 +6,7 @@ package org.odpi.openmetadata.frameworks.integration.connectors;
 import org.odpi.openmetadata.frameworks.auditlog.AuditLog;
 import org.odpi.openmetadata.frameworks.connectors.Connector;
 import org.odpi.openmetadata.frameworks.connectors.ffdc.*;
+import org.odpi.openmetadata.frameworks.connectors.properties.beans.Connection;
 import org.odpi.openmetadata.frameworks.opengovernance.properties.CatalogTarget;
 import org.odpi.openmetadata.frameworks.openmetadata.connectorcontext.AssetClient;
 import org.odpi.openmetadata.frameworks.openmetadata.events.OpenMetadataEventListener;
@@ -75,6 +76,12 @@ public class RequestedCatalogTargetsManager implements CatalogTargetChangeListen
     {
         this.localMetadataCollectionId = localMetadataCollectionId;
     }
+
+    /**
+     * The configuration property that tells a connector to a catalog target who is reading from it.  The name
+     * is the one that the open metadata topic connectors already use for the server reading a topic.
+     */
+    static final String READER_ID_PROPERTY_NAME = "local.server.id";
 
     private final List<CatalogTargetChangeListener>  registeredChangeListeners = new ArrayList<>();
 
@@ -563,6 +570,10 @@ public class RequestedCatalogTargetsManager implements CatalogTargetChangeListen
         if (propertyHelper.isTypeOf(retrievedCatalogTarget.getCatalogTargetElement().getElementHeader(), OpenMetadataType.ASSET.typeName))
         {
             connectorToTarget = integrationContext.getConnectedAssetContext().getConnectorForAsset(retrievedCatalogTarget.getCatalogTargetElement().getElementHeader().getGUID(), auditLog);
+
+            this.supplyStableReaderId(connectorToTarget,
+                                      integrationContext.getIntegrationConnectorGUID(),
+                                      retrievedCatalogTarget.getRelationshipGUID());
         }
 
         RequestedCatalogTarget newRequestedCatalogTarget = catalogTargetFactory.getNewRequestedCatalogTargetSkeleton(retrievedCatalogTarget,
@@ -582,6 +593,57 @@ public class RequestedCatalogTargetsManager implements CatalogTargetChangeListen
         }
 
         return newRequestedCatalogTarget;
+    }
+
+
+    /**
+     * Give the connector to the catalog target an identity for this reader that is the same each time the
+     * integration connector starts.
+     * <br>
+     * A connection that is catalogued with an asset describes the resource, not who is reading it, and it is
+     * shared by every connector that uses the asset.  A connector to an event topic needs to know who its
+     * reader is, so that the reader carries on from where it stopped the last time it ran: the Apache Kafka
+     * topic connector takes its consumer group from this property and, without it, joins a new randomly
+     * named group on each start - skipping the events published while it was down and leaving the previous
+     * group behind in the broker.
+     * <br>
+     * The identity is the integration connector plus the catalog target relationship, so two connectors
+     * reading the same topic each receive every event, and one connector reading two topics keeps a separate
+     * position in each.  An identity already set in the connection is left alone.  The connector reads the
+     * property when it starts, which is after this point.
+     *
+     * @param connectorToTarget connector to the catalog target (may be null)
+     * @param integrationConnectorGUID unique identifier of this integration connector
+     * @param catalogTargetRelationshipGUID unique identifier of the catalog target relationship
+     */
+    private void supplyStableReaderId(Connector connectorToTarget,
+                                      String    integrationConnectorGUID,
+                                      String    catalogTargetRelationshipGUID)
+    {
+        if ((connectorToTarget == null) || (integrationConnectorGUID == null) || (catalogTargetRelationshipGUID == null))
+        {
+            return;
+        }
+
+        Connection connection = connectorToTarget.getConnection();
+
+        if (connection == null)
+        {
+            return;
+        }
+
+        Map<String, Object> targetConnectionProperties = new HashMap<>();
+
+        if (connection.getConfigurationProperties() != null)
+        {
+            targetConnectionProperties.putAll(connection.getConfigurationProperties());
+        }
+
+        if (targetConnectionProperties.get(READER_ID_PROPERTY_NAME) == null)
+        {
+            targetConnectionProperties.put(READER_ID_PROPERTY_NAME, integrationConnectorGUID + ":" + catalogTargetRelationshipGUID);
+            connection.setConfigurationProperties(targetConnectionProperties);
+        }
     }
 
 

@@ -125,6 +125,7 @@ public class OSSUnityCatalogInsideCatalogSurveyService extends OSSUnityCatalogSe
             resourceProperties.put(RelationalDatabaseMetric.COLUMN_COUNT.getPropertyName(), Long.toString(schemaContents.columnCount));
             resourceProperties.put(UnityCatalogMetric.NO_OF_VOLUMES.getPropertyName(), Long.toString(schemaContents.volumeCount));
             resourceProperties.put(UnityCatalogMetric.NO_OF_MODELS.getPropertyName(), Long.toString(schemaContents.modelCount));
+            resourceProperties.put(UnityCatalogMetric.NO_OF_MODEL_VERSIONS.getPropertyName(), Long.toString(schemaContents.modelVersionCount));
 
             Map<String, Long>   resourceCounts     = new HashMap<>();
 
@@ -134,6 +135,7 @@ public class OSSUnityCatalogInsideCatalogSurveyService extends OSSUnityCatalogSe
             resourceCounts.put(RelationalDatabaseMetric.COLUMN_COUNT.getPropertyName(), schemaContents.columnCount);
             resourceCounts.put(UnityCatalogMetric.NO_OF_VOLUMES.getPropertyName(), schemaContents.volumeCount);
             resourceCounts.put(UnityCatalogMetric.NO_OF_MODELS.getPropertyName(), schemaContents.modelCount);
+            resourceCounts.put(UnityCatalogMetric.NO_OF_MODEL_VERSIONS.getPropertyName(), schemaContents.modelVersionCount);
 
             resourceMeasureAnnotationProperties.setJsonProperties(this.getJSONProperties(resourceCounts));
             resourceMeasureAnnotationProperties.setResourceProperties(resourceProperties);
@@ -174,6 +176,10 @@ public class OSSUnityCatalogInsideCatalogSurveyService extends OSSUnityCatalogSe
 
             annotationStore.addAnnotation(resourceProfileAnnotation, null);
 
+            resourceProfileAnnotation = this.getNameListAnnotation(SurveyResourceManagerAnnotationType.MODEL_VERSION_LIST, schemaContents.modelVersionList);
+
+            annotationStore.addAnnotation(resourceProfileAnnotation, null);
+
             /*
              * Stopping after profiling records the lists of resources without writing the inventory.
              */
@@ -189,7 +195,9 @@ public class OSSUnityCatalogInsideCatalogSurveyService extends OSSUnityCatalogSe
                                  schemaList,
                                  schemaContents.functionList,
                                  schemaContents.tableList,
-                                 schemaContents.volumeList);
+                                 schemaContents.volumeList,
+                                 schemaContents.modelList,
+                                 schemaContents.modelVersionList);
         }
         catch (ConnectorCheckedException error)
         {

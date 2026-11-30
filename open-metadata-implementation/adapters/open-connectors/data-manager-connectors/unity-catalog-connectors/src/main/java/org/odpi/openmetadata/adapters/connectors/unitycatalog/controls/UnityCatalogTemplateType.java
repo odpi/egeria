@@ -92,7 +92,7 @@ public enum UnityCatalogTemplateType implements TemplateDefinition
                                      null),
 
     OSS_UC_MODEL_VERSION_TEMPLATE(org.odpi.openmetadata.adapters.connectors.controls.UnityCatalogDeployedImplementationType.OSS_UC_REGISTERED_MODEL_VERSION.getDeployedImplementationType(),
-                                  "Create an AnalyticsModelRun asset to represent a version of an analytics model deployed to the Unity Catalog (UC).",
+                                  "Create a DeployedAnalyticsModel asset to represent a version of an analytics model deployed to the Unity Catalog (UC).",
                                   org.odpi.openmetadata.adapters.connectors.controls.UnityCatalogDeployedImplementationType.OSS_UC_REGISTERED_MODEL_VERSION.getAssociatedTypeName(),
                                   false,
                                   "1364bfe7-8295-4e99-9243-8840aeac4cf1",
@@ -338,6 +338,8 @@ public enum UnityCatalogTemplateType implements TemplateDefinition
         templateTypes.add(OSS_UC_VOLUME_TEMPLATE.getTemplateType());
         templateTypes.add(OSS_UC_TABLE_TEMPLATE.getTemplateType());
         templateTypes.add(OSS_UC_FUNCTION_TEMPLATE.getTemplateType());
+        templateTypes.add(OSS_UC_REGISTERED_MODEL_TEMPLATE.getTemplateType());
+        templateTypes.add(OSS_UC_MODEL_VERSION_TEMPLATE.getTemplateType());
 
         return templateTypes;
     }

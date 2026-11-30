@@ -12,7 +12,33 @@ It runs in the [Integration Daemon](https://egeria-project.org/concepts/integrat
 
 The Open API monitor integration connector connects to an endpoint and extracts the open API specification through the `GET {{serverURL}}/v3/api-docs` request.  It creates one [DeployedAPI](https://egeria-project.org/types/2/0212-Deployed-APIs) asset for the specification (the API's tags are recorded in its additional properties), with an APISchemaType beneath it. A new [APIOperation](https://egeria-project.org/types/5/0536-API-Schemas) is created for each combination of path name and operation (GET, POST, PUT, DELETE).
 
-When no endpoint is configured, the connector monitors every catalogued Endpoint whose network address starts with `http`.  It looks for these endpoints when it starts, and picks up new ones from Endpoint creation events.
+When no endpoint is configured, the connector monitors every catalogued Endpoint whose network address starts with `http`.  It looks for these endpoints when it starts, and picks up new and updated ones from Endpoint events.
+
+### The endpoint of an API
+
+The DeployedAPI asset is linked to an Endpoint for the URL.  If an Endpoint with that URL is already catalogued and attached to its server (for example, the endpoint of an OMAG Server Platform), it is the one used.  Otherwise the connector creates an Endpoint called `ServerEndpoint:{{serverURL}}`.  An endpoint that the connector created before the server was catalogued is attached to the server (with the ServerEndpoint relationship) once another endpoint with the same URL shows which server that is; this is reported with `OPEN-API-INTEGRATION-CONNECTOR-0014`.
+
+### Choosing which endpoints are monitored
+
+When no endpoint is configured, two configuration properties narrow the endpoints that are monitored, according to the `deployedImplementationType` of the server that each Endpoint is attached to (through the ServerEndpoint relationship).  Each is a comma-separated list of deployed implementation types, compared ignoring case.
+
+* `includeDeployedImplementationTypes` - only the endpoints of servers with one of these types are monitored.  An endpoint that is not attached to a server, or whose server has no deployed implementation type, is not monitored.
+* `excludeDeployedImplementationTypes` - the endpoints of servers with one of these types are not monitored.  Every other endpoint is, including one that is not attached to a server.
+
+If both are set, `includeDeployedImplementationTypes` is used and `excludeDeployedImplementationTypes` is ignored.  For example, `"excludeDeployedImplementationTypes" : "Unity Catalog Server,PostgreSQL Server"` stops the connector calling servers that are catalogued for other purposes and publish no Open API specification.
+
+An endpoint that is left out is reported once, at information level, with `OPEN-API-INTEGRATION-CONNECTOR-0013`.  Many Endpoint elements can share a network address (each connection to a server may have its own); the address is monitored if any one of them qualifies.  These properties are ignored when the connector is configured with a specific endpoint.
+
+### Where the specification is found
+
+`/v3/api-docs` is where services built with springdoc publish their specification.  A service that publishes it somewhere else is described in one of two ways:
+
+* The `openAPISpecPath` configuration property of the connector changes the path for every endpoint.
+* The `openAPISpecPath` additional property of an Endpoint element sets the path for that endpoint, and takes precedence.
+
+In both cases the value is the path that follows the endpoint's network address, for example `/openapi.json`.
+
+Many catalogued `http` endpoints belong to services that publish no Open API specification.  When a server replies that there is nothing at the specification's address (HTTP status 404), the connector logs `OPEN-API-INTEGRATION-CONNECTOR-0012` once, at information level, and catalogues nothing for that endpoint.  It does not give up on the endpoint, because a service may publish a specification later: it asks again after an hour, and then at lengthening intervals up to once a day, without repeating the message.  It asks at the next refresh if the Endpoint element is updated.  An endpoint that the connector was explicitly configured with is asked, and reported, at every refresh.  Any other failure (the server cannot be reached, the request is refused, the specification cannot be parsed) is still reported as an exception at each refresh.
 
 ### Parameters and reusable beans
 

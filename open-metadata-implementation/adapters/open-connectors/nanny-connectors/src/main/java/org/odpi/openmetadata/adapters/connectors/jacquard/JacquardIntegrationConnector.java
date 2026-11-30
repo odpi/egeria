@@ -71,6 +71,7 @@ import org.odpi.openmetadata.frameworks.openmetadata.properties.solutions.Soluti
 import org.odpi.openmetadata.frameworks.openmetadata.refdata.*;
 import org.odpi.openmetadata.frameworks.openmetadata.search.DeleteOptions;
 import org.odpi.openmetadata.frameworks.openmetadata.search.ElementOriginCategory;
+import org.odpi.openmetadata.adapters.connectors.controls.EgeriaDeployedImplementationType;
 import org.odpi.openmetadata.frameworks.openmetadata.search.MakeAnchorOptions;
 import org.odpi.openmetadata.frameworks.openmetadata.search.MetadataSourceOptions;
 import org.odpi.openmetadata.frameworks.openmetadata.search.NewElementOptions;
@@ -96,6 +97,13 @@ import java.util.*;
  */
 public class JacquardIntegrationConnector extends DynamicIntegrationConnectorBase
 {
+    /*
+     * The asset for the OMAG Server Platform that hosts the metadata access server, once it is known, and
+     * whether it has been looked for in the current refresh.
+     */
+    private String  platformGUID       = null;
+    private boolean platformLookupDone = false;
+
     /*
      * Set everything to null to catch issue where refresh() is called without start() since
      * It will result in NPEs.  This is not expected.
@@ -256,6 +264,11 @@ public class JacquardIntegrationConnector extends DynamicIntegrationConnectorBas
     public void refresh() throws ConnectorCheckedException, UserNotAuthorizedException
     {
         final String methodName = "refresh";
+
+        /*
+         * The platform may have been catalogued since the last refresh.
+         */
+        platformLookupDone = false;
 
         /*
          * Determine the existing catalog targets - these are tabular data sources that are set up.
@@ -2468,6 +2481,8 @@ public class JacquardIntegrationConnector extends DynamicIntegrationConnectorBas
                                                                                        endpointProperties.getDisplayName(),
                                                                                        endpointGUID));
 
+        this.linkEndpointToPlatform(endpointClient, endpointGUID, endpointProperties.getDisplayName());
+
         logRecord(methodName,
                   JacquardAuditCode.LINKING_ELEMENTS.getMessageDefinition(connectorName,
                                                                           connectionProperties.getTypeName(),
@@ -2693,10 +2708,19 @@ public class JacquardIntegrationConnector extends DynamicIntegrationConnectorBas
 
         String networkAddress = integrationContext.getMetadataAccessServerPlatformURLRoot();
 
+        /*
+         * Each endpoint is retrieved with the server it is attached to (and nothing else), so that an endpoint
+         * that is not yet attached to the platform can be.
+         */
+        QueryOptions endpointQueryOptions = classificationExplorerClient.getQueryOptions();
+
+        endpointQueryOptions.setGraphQueryDepth(1);
+        endpointQueryOptions.setIncludeOnlyRelationships(List.of(OpenMetadataType.SERVER_ENDPOINT_RELATIONSHIP.typeName));
+
         List<OpenMetadataRootElement> endpoints = classificationExplorerClient.getRelatedRootElements(connectionGUID,
                                                                                                       1,
                                                                                                       OpenMetadataType.CONNECT_TO_ENDPOINT_RELATIONSHIP.typeName,
-                                                                                                      this.headerAndPropertiesQuery(classificationExplorerClient));
+                                                                                                      endpointQueryOptions);
         if (endpoints != null)
         {
             for (OpenMetadataRootElement endpoint : endpoints)
@@ -2722,6 +2746,11 @@ public class JacquardIntegrationConnector extends DynamicIntegrationConnectorBas
                                                                                                        OpenMetadataType.ENDPOINT.typeName,
                                                                                                        endpointProperties.getDisplayName(),
                                                                                                        endpoint.getElementHeader().getGUID()));
+                    }
+
+                    if (endpoint.getServerForEndpoint() == null)
+                    {
+                        this.linkEndpointToPlatform(endpointClient, endpoint.getElementHeader().getGUID(), endpointProperties.getDisplayName());
                     }
                 }
             }
@@ -2753,6 +2782,144 @@ public class JacquardIntegrationConnector extends DynamicIntegrationConnectorBas
                                                                                        endpointProperties.getTypeName(),
                                                                                        endpointProperties.getDisplayName(),
                                                                                        endpointGUID));
+
+        this.linkEndpointToPlatform(endpointClient, endpointGUID, endpointProperties.getDisplayName());
+    }
+
+
+    /**
+     * Attach an endpoint that carries the URL of the OMAG Server Platform to the asset for that platform, so that
+     * the endpoint can be traced to the server it calls (and from there to what type of server it is).  Each
+     * product's connection has its own endpoint for the platform, since the endpoint is anchored to the product.
+     * <br>
+     * The platform's asset is catalogued by a different connector, which may not have run yet.  If the platform
+     * is not known, the endpoint is left as it is and the link is made at a later refresh.
+     * <br>
+     * Only an endpoint whose network address is the platform's URL root is attached: the connector that
+     * catalogues the platform keeps the address of each of the platform's endpoints set to its URL root.
+     *
+     * @param endpointClient client to link the endpoint
+     * @param endpointGUID unique identifier of the endpoint
+     * @param endpointName display name of the endpoint for the audit log
+     *
+     * @throws InvalidParameterException invalid parameter passed - probably a bug in this code
+     * @throws PropertyServerException repository is probably down
+     * @throws UserNotAuthorizedException connector's userId not defined to open metadata, or the connector has
+     * been disconnected
+     */
+    private void linkEndpointToPlatform(EndpointClient endpointClient,
+                                        String         endpointGUID,
+                                        String         endpointName) throws InvalidParameterException,
+                                                                            PropertyServerException,
+                                                                            UserNotAuthorizedException
+    {
+        final String methodName = "linkEndpointToPlatform";
+
+        String platformAssetGUID = this.getPlatformGUID();
+
+        if (platformAssetGUID != null)
+        {
+            try
+            {
+                endpointClient.linkEndpointToITAsset(platformAssetGUID,
+                                                     endpointGUID,
+                                                     new MakeAnchorOptions(endpointClient.getMetadataSourceOptions()),
+                                                     null);
+            }
+            catch (InvalidParameterException platformGone)
+            {
+                /*
+                 * The asset for the platform has been deleted since it was found.  Attaching the endpoint is not
+                 * worth failing the product for: forget the platform, and look for it again at the next refresh.
+                 */
+                platformGUID = null;
+
+                return;
+            }
+
+            logRecord(methodName,
+                      JacquardAuditCode.LINKING_ELEMENTS.getMessageDefinition(connectorName,
+                                                                              OpenMetadataType.SOFTWARE_SERVER_PLATFORM.typeName,
+                                                                              platformAssetGUID,
+                                                                              OpenMetadataType.ENDPOINT.typeName,
+                                                                              endpointGUID + " (" + endpointName + ")",
+                                                                              OpenMetadataType.SERVER_ENDPOINT_RELATIONSHIP.typeName));
+        }
+    }
+
+
+    /**
+     * Return the unique identifier of the asset for the OMAG Server Platform that hosts the metadata access
+     * server.  It is the platform asset that has an endpoint with the platform's URL root as its network address.
+     * The repository is asked at most once in each refresh, until the platform is found.
+     *
+     * @return unique identifier, or null if the platform has not been catalogued
+     *
+     * @throws InvalidParameterException invalid parameter passed - probably a bug in this code
+     * @throws PropertyServerException repository is probably down
+     * @throws UserNotAuthorizedException connector's userId not defined to open metadata, or the connector has
+     * been disconnected
+     */
+    private String getPlatformGUID() throws InvalidParameterException,
+                                            PropertyServerException,
+                                            UserNotAuthorizedException
+    {
+        if ((platformGUID != null) || (platformLookupDone))
+        {
+            return platformGUID;
+        }
+
+        platformLookupDone = true;
+
+        String      platformURLRoot = integrationContext.getMetadataAccessServerPlatformURLRoot();
+        AssetClient assetClient     = integrationContext.getAssetClient();
+        int         startFrom       = 0;
+        int         pageSize        = integrationContext.getMaxPageSize();
+
+        while (platformURLRoot != null)
+        {
+            QueryOptions queryOptions = assetClient.getQueryOptions(startFrom, pageSize);
+
+            queryOptions.setGraphQueryDepth(1);
+            queryOptions.setIncludeOnlyRelationships(List.of(OpenMetadataType.SERVER_ENDPOINT_RELATIONSHIP.typeName));
+
+            List<OpenMetadataRootElement> platforms = assetClient.getAssetsByDeployedImplementationType(EgeriaDeployedImplementationType.OMAG_SERVER_PLATFORM.getDeployedImplementationType(),
+                                                                                                         queryOptions);
+
+            if (platforms == null)
+            {
+                break;
+            }
+
+            for (OpenMetadataRootElement platform : platforms)
+            {
+                /*
+                 * The template for the platform has the same deployed implementation type.
+                 */
+                if ((platform != null) && (platform.getElementHeader().getTemplate() == null) && (platform.getServerEndpoints() != null))
+                {
+                    for (RelatedMetadataElementSummary endpoint : platform.getServerEndpoints())
+                    {
+                        if ((endpoint != null) &&
+                            (endpoint.getRelatedElement() != null) &&
+                            (endpoint.getRelatedElement().getProperties() instanceof EndpointProperties endpointProperties) &&
+                            (platformURLRoot.equals(endpointProperties.getNetworkAddress())))
+                        {
+                            platformGUID = platform.getElementHeader().getGUID();
+
+                            return platformGUID;
+                        }
+                    }
+                }
+            }
+
+            /*
+             * An empty page is one whose elements were all filtered out, so the search carries on.
+             */
+            startFrom = startFrom + pageSize;
+        }
+
+        return null;
     }
 
 

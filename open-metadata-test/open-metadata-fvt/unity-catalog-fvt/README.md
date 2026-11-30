@@ -64,7 +64,9 @@ than after the server asset, so only one test class catalogues each server.
   comes, and with `excludeSchemaNames`) and the schema survey, checking the counts each records.
 * **UnityCatalogSyncFVT** - builds a catalog on the writable server and checks that it is synchronized, that
   a table added in Unity Catalog arrives on the next refresh, and that a table dropped in Unity Catalog is
-  removed.
+  removed.  The fixture catalog also holds a registered model, and the same is checked for its versions: the
+  first version arrives with the model, a version registered later arrives on the next refresh, and a
+  deleted version is removed.
 
 ## Clean-up
 

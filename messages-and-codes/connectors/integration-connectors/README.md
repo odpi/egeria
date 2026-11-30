@@ -6,7 +6,7 @@
 
 Integration connectors run in an integration daemon.  They keep the open metadata ecosystem synchronized with the third party technologies that they monitor.
 
-This directory documents 113 messages in 15 message sets.  Return to the [messages and codes index](../../README.md).
+This directory documents 116 messages in 15 message sets.  Return to the [messages and codes index](../../README.md).
 
 
 ## Message sets
@@ -22,7 +22,7 @@ This directory documents 113 messages in 15 message sets.  Return to the [messag
 | [DcatIntegrationConnectorAuditCode](DcatIntegrationConnectorAuditCode.md) | Audit log messages | `DCAT-INTEGRATION-CONNECTOR-` | 16 | <https://egeria-project.org/concepts/asset/> |
 | [DistributeKafkaAuditCode](DistributeKafkaAuditCode.md) | Audit log messages | `DISTRIBUTE-KAFKA-AUDIT-LOG-` | 2 |  |
 | [JDBCIntegrationConnectorAuditCode](JDBCIntegrationConnectorAuditCode.md) | Audit log messages | `JDBC-INTEGRATION-CONNECTOR-` | 14 | <https://egeria-project.org/concepts/integration-connector/> |
-| [OpenAPIIntegrationConnectorAuditCode](OpenAPIIntegrationConnectorAuditCode.md) | Audit log messages | `OPEN-API-INTEGRATION-CONNECTOR-` | 14 | <https://egeria-project.org/concepts/integration-connector/> |
+| [OpenAPIIntegrationConnectorAuditCode](OpenAPIIntegrationConnectorAuditCode.md) | Audit log messages | `OPEN-API-INTEGRATION-CONNECTOR-` | 17 | <https://egeria-project.org/concepts/integration-connector/> |
 | [OpenAPIIntegrationConnectorErrorCode](OpenAPIIntegrationConnectorErrorCode.md) | Exception messages | `OPEN-API-INTEGRATION-CONNECTOR-` | 2 | <https://egeria-project.org/concepts/integration-connector/> |
 | [OpenLineageIntegrationConnectorAuditCode](OpenLineageIntegrationConnectorAuditCode.md) | Audit log messages | `OPEN-LINEAGE-INTEGRATION-CONNECTOR-` | 16 | <https://egeria-project.org/egeria-solutions/leveraging-open-lineage/overview/> |
 | [OpenLineageIntegrationConnectorErrorCode](OpenLineageIntegrationConnectorErrorCode.md) | Exception messages | `OPEN-LINEAGE-INTEGRATION-CONNECTOR-500-` | 2 | <https://egeria-project.org/egeria-solutions/leveraging-open-lineage/overview/> |

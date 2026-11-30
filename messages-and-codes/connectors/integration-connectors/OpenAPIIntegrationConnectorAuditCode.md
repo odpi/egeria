@@ -9,7 +9,7 @@ The OpenAPIIntegrationConnectorAuditCode is used to define the message content f
 |  |  |
 |---|---|
 | **Type of message** | Audit log messages |
-| **Number of messages** | 14 |
+| **Number of messages** | 17 |
 | **Message identifiers begin** | `OPEN-API-INTEGRATION-CONNECTOR-` |
 | **Java class** | `org.odpi.openmetadata.adapters.connectors.integration.openapis.ffdc.OpenAPIIntegrationConnectorAuditCode` |
 | **Module** | [open-metadata-implementation/adapters/open-connectors/integration-connectors/openapi-integration-connector](../../../open-metadata-implementation/adapters/open-connectors/integration-connectors/openapi-integration-connector) |
@@ -21,8 +21,8 @@ The OpenAPIIntegrationConnectorAuditCode is used to define the message content f
 
 | Message Id | Severity | Message |
 |---|---|---|
-| [OPEN-API-INTEGRATION-CONNECTOR-0001](#open-api-integration-connector-0001) | INFO | The {0} integration connector has been initialized to monitor URL {1} with templateQualifiedName={2} |
-| [OPEN-API-INTEGRATION-CONNECTOR-0002](#open-api-integration-connector-0002) | INFO | The {0} integration connector has been initialized to monitor all Http(s) Endpoints with templateQualifiedName={1} |
+| [OPEN-API-INTEGRATION-CONNECTOR-0001](#open-api-integration-connector-0001) | INFO | The {0} integration connector has been initialized to monitor URL {1} with templateQualifiedName={2} and openAPISpecPath={3} |
+| [OPEN-API-INTEGRATION-CONNECTOR-0002](#open-api-integration-connector-0002) | INFO | The {0} integration connector has been initialized to monitor all Http(s) Endpoints with templateQualifiedName={1} and openAPISpecPath={2} |
 | [OPEN-API-INTEGRATION-CONNECTOR-0003](#open-api-integration-connector-0003) | INFO | The {0} integration connector has been refreshed to monitor URL {1} |
 | [OPEN-API-INTEGRATION-CONNECTOR-0004](#open-api-integration-connector-0004) | INFO | The {0} integration connector has been refreshed to monitor all Http(s) Endpoints.  Currently {1} are known. |
 | [OPEN-API-INTEGRATION-CONNECTOR-0005](#open-api-integration-connector-0005) | INFO | The {0} integration connector has retrieved a new endpoint {1} at URL {2}. |
@@ -32,6 +32,9 @@ The OpenAPIIntegrationConnectorAuditCode is used to define the message content f
 | [OPEN-API-INTEGRATION-CONNECTOR-0009](#open-api-integration-connector-0009) | INFO | The {0} integration connector has stopped its monitoring and is shutting down |
 | [OPEN-API-INTEGRATION-CONNECTOR-0010](#open-api-integration-connector-0010) | INFO | The {0} integration connector created a new DeployedAPI asset {1} ({2}) for the Open API Specification retrieved from URL {3} |
 | [OPEN-API-INTEGRATION-CONNECTOR-0011](#open-api-integration-connector-0011) | INFO | The {0} integration connector created a new APIOperation {1} ({2}) for path {3} and command {4} under DeployedAPI {5} |
+| [OPEN-API-INTEGRATION-CONNECTOR-0012](#open-api-integration-connector-0012) | INFO | The {0} integration connector found no Open API Specification at {1}; the server at URL {2} replied that there is nothing at that address (HTTP status 404) |
+| [OPEN-API-INTEGRATION-CONNECTOR-0013](#open-api-integration-connector-0013) | INFO | The {0} integration connector is not monitoring endpoint {1} at URL {2} because the deployed implementation type of its server is {3}; the connector is configured with includeDeployedImplementationTypes={4} and excludeDeployedImplementationTypes={5} |
+| [OPEN-API-INTEGRATION-CONNECTOR-0014](#open-api-integration-connector-0014) | INFO | The {0} integration connector has attached its endpoint {1} for URL {2} to server {3} |
 | [OPEN-API-INTEGRATION-CONNECTOR-0016](#open-api-integration-connector-0016) | ERROR | The {0} integration connector retrieved an invalid {1} element in method {2}.  Element guid is: {3} |
 | [OPEN-API-INTEGRATION-CONNECTOR-0029](#open-api-integration-connector-0029) | EXCEPTION | The {0} integration connector received an unexpected exception {1} in method {2}; the error message was: {3} |
 | [OPEN-API-INTEGRATION-CONNECTOR-0030](#open-api-integration-connector-0030) | EXCEPTION | A client-side exception was received from API call {0} to OMAG Server {1} at {2}.  The error message was {3} |
@@ -40,13 +43,13 @@ The OpenAPIIntegrationConnectorAuditCode is used to define the message content f
 
 ### OPEN-API-INTEGRATION-CONNECTOR-0001
 
-> The {0} integration connector has been initialized to monitor URL {1} with templateQualifiedName={2}
+> The {0} integration connector has been initialized to monitor URL {1} with templateQualifiedName={2} and openAPISpecPath={3}
 
 |  |  |
 |---|---|
 | **Java constant** | `OpenAPIIntegrationConnectorAuditCode.CONNECTOR_CONFIGURATION_WITH_ENDPOINT` |
 | **Severity** | INFO - The server is providing information about its normal operation. |
-| **Message inserts** | `{0}`, `{1}`, `{2}` |
+| **Message inserts** | `{0}`, `{1}`, `{2}`, `{3}` |
 
 **System action**
 
@@ -61,13 +64,13 @@ No specific action is required.  This message is to confirm the configuration fo
 
 ### OPEN-API-INTEGRATION-CONNECTOR-0002
 
-> The {0} integration connector has been initialized to monitor all Http(s) Endpoints with templateQualifiedName={1}
+> The {0} integration connector has been initialized to monitor all Http(s) Endpoints with templateQualifiedName={1} and openAPISpecPath={2}
 
 |  |  |
 |---|---|
 | **Java constant** | `OpenAPIIntegrationConnectorAuditCode.CONNECTOR_CONFIGURATION_NO_ENDPOINT` |
 | **Severity** | INFO - The server is providing information about its normal operation. |
-| **Message inserts** | `{0}`, `{1}` |
+| **Message inserts** | `{0}`, `{1}`, `{2}` |
 
 **System action**
 
@@ -265,6 +268,69 @@ The connector has catalogued a new APIOperation schema type to represent this pa
 **User action**
 
 No specific action is required.  This message confirms that a new API operation has been catalogued.
+
+
+----
+
+### OPEN-API-INTEGRATION-CONNECTOR-0012
+
+> The {0} integration connector found no Open API Specification at {1}; the server at URL {2} replied that there is nothing at that address (HTTP status 404)
+
+|  |  |
+|---|---|
+| **Java constant** | `OpenAPIIntegrationConnectorAuditCode.NO_OPEN_API_SPEC` |
+| **Severity** | INFO - The server is providing information about its normal operation. |
+| **Message inserts** | `{0}`, `{1}`, `{2}` |
+
+**System action**
+
+The connector has nothing to catalogue for this endpoint.  An endpoint that the connector discovered in open metadata is asked again after an hour, and then at lengthening intervals up to once a day, without repeating this message; it is asked at the next refresh if its Endpoint element is updated.  An endpoint that the connector was configured with is asked at every refresh.
+
+**User action**
+
+No action is required if this service does not publish an Open API Specification.  If it publishes one at a different address, add the openAPISpecPath additional property to its Endpoint element (or, to change the path for every endpoint, the openAPISpecPath configuration property to the connector), set to the path that follows the endpoint's network address.
+
+
+----
+
+### OPEN-API-INTEGRATION-CONNECTOR-0013
+
+> The {0} integration connector is not monitoring endpoint {1} at URL {2} because the deployed implementation type of its server is {3}; the connector is configured with includeDeployedImplementationTypes={4} and excludeDeployedImplementationTypes={5}
+
+|  |  |
+|---|---|
+| **Java constant** | `OpenAPIIntegrationConnectorAuditCode.ENDPOINT_NOT_MONITORED` |
+| **Severity** | INFO - The server is providing information about its normal operation. |
+| **Message inserts** | `{0}`, `{1}`, `{2}`, `{3}`, `{4}`, `{5}` |
+
+**System action**
+
+The connector does not ask this endpoint for an Open API Specification, unless another endpoint with the same URL belongs to a server that is monitored.  This message is logged once for the URL.
+
+**User action**
+
+No action is required if this is intended.  To have this endpoint monitored, change the includeDeployedImplementationTypes or excludeDeployedImplementationTypes configuration property of the connector and restart it, or link the endpoint to a server with a different deployed implementation type.
+
+
+----
+
+### OPEN-API-INTEGRATION-CONNECTOR-0014
+
+> The {0} integration connector has attached its endpoint {1} for URL {2} to server {3}
+
+|  |  |
+|---|---|
+| **Java constant** | `OpenAPIIntegrationConnectorAuditCode.ENDPOINT_LINKED_TO_SERVER` |
+| **Severity** | INFO - The server is providing information about its normal operation. |
+| **Message inserts** | `{0}`, `{1}`, `{2}`, `{3}` |
+
+**System action**
+
+Another endpoint with the same URL is attached to this server, so the connector has attached the endpoint it uses for the API to the same server.  The API can now be traced to the server that provides it.
+
+**User action**
+
+No action is required.
 
 
 ----
