@@ -47,7 +47,7 @@ loadScripts(document, 'script');</script>
 <li>
 <p>Detail:</p>
 <ul>
-<li>Field</li>
+<li><a href="#field-detail">Field</a></li>
 <li><a href="#constructor-detail">Constr</a></li>
 <li>Method</li>
 </ul>
@@ -65,7 +65,7 @@ loadScripts(document, 'script');</script>
 </ul>
 <ul class="sub-nav-list">
 <li>Detail:&nbsp;</li>
-<li>Field&nbsp;|&nbsp;</li>
+<li><a href="#field-detail">Field</a>&nbsp;|&nbsp;</li>
 <li><a href="#constructor-detail">Constr</a>&nbsp;|&nbsp;</li>
 <li>Method</li>
 </ul>
@@ -112,6 +112,32 @@ loadScripts(document, 'script');</script>
 <li>
 <section class="field-summary" id="field-summary">
 <h2>Field Summary</h2>
+<div class="caption"><span>Fields</span></div>
+<div class="summary-table three-column-summary">
+<div class="table-header col-first">Modifier and Type</div>
+<div class="table-header col-second">Field</div>
+<div class="table-header col-last">Description</div>
+<div class="col-first even-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second even-row-color"><code><a href="#DEFAULT_OPEN_API_SPEC_PATH" class="member-name-link">DEFAULT_OPEN_API_SPEC_PATH</a></code></div>
+<div class="col-last even-row-color">
+<div class="block">The path used when none is configured.</div>
+</div>
+<div class="col-first odd-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second odd-row-color"><code><a href="#EXCLUDE_DEPLOYED_IMPLEMENTATION_TYPES_PROPERTY" class="member-name-link">EXCLUDE_DEPLOYED_IMPLEMENTATION_TYPES_PROPERTY</a></code></div>
+<div class="col-last odd-row-color">
+<div class="block">A comma-separated list of deployed implementation types.</div>
+</div>
+<div class="col-first even-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second even-row-color"><code><a href="#INCLUDE_DEPLOYED_IMPLEMENTATION_TYPES_PROPERTY" class="member-name-link">INCLUDE_DEPLOYED_IMPLEMENTATION_TYPES_PROPERTY</a></code></div>
+<div class="col-last even-row-color">
+<div class="block">A comma-separated list of deployed implementation types.</div>
+</div>
+<div class="col-first odd-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second odd-row-color"><code><a href="#OPEN_API_SPEC_PATH_PROPERTY" class="member-name-link">OPEN_API_SPEC_PATH_PROPERTY</a></code></div>
+<div class="col-last odd-row-color">
+<div class="block">The path, added to an endpoint's URL, where its Open API specification is published.</div>
+</div>
+</div>
 <div class="inherited-list">
 <h3 id="fields-inherited-from-class-org.odpi.openmetadata.frameworks.integration.connectors.IntegrationConnectorProvider">Fields inherited from class&nbsp;org.odpi.openmetadata.frameworks.integration.connectors.<a href="../../../../frameworks/integration/connectors/IntegrationConnectorProvider.html" title="class in org.odpi.openmetadata.frameworks.integration.connectors">IntegrationConnectorProvider</a></h3>
 <code><a href="../../../../frameworks/integration/connectors/IntegrationConnectorProvider.html#catalogTargets">catalogTargets</a>, <a href="../../../../frameworks/integration/connectors/IntegrationConnectorProvider.html#supportedAssetTypeName">supportedAssetTypeName</a></code></div>
@@ -161,6 +187,79 @@ loadScripts(document, 'script');</script>
 </section>
 <section class="details">
 <ul class="details-list">
+<!-- ============ FIELD DETAIL =========== -->
+<li>
+<section class="field-details" id="field-detail">
+<h2>Field Details</h2>
+<ul class="member-list">
+<li>
+<section class="detail" id="OPEN_API_SPEC_PATH_PROPERTY">
+<h3>OPEN_API_SPEC_PATH_PROPERTY</h3>
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">OPEN_API_SPEC_PATH_PROPERTY</span></div>
+<div class="block">The path, added to an endpoint's URL, where its Open API specification is published.  As a configuration
+ property of the connector it sets the path for every endpoint.  As an additional property of an Endpoint
+ element it sets the path for that endpoint.</div>
+<dl class="notes">
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list">
+<li><a href="../../../../../../../constant-values.html#org.odpi.openmetadata.adapters.connectors.integration.openapis.OpenAPIMonitorIntegrationProvider.OPEN_API_SPEC_PATH_PROPERTY">Constant Field Values</a></li>
+</ul>
+</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="INCLUDE_DEPLOYED_IMPLEMENTATION_TYPES_PROPERTY">
+<h3>INCLUDE_DEPLOYED_IMPLEMENTATION_TYPES_PROPERTY</h3>
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">INCLUDE_DEPLOYED_IMPLEMENTATION_TYPES_PROPERTY</span></div>
+<div class="block">A comma-separated list of deployed implementation types.  When the connector is monitoring every catalogued
+ endpoint, it only monitors the endpoints of servers with one of these deployed implementation types.
+ It overrides the exclude list.</div>
+<dl class="notes">
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list">
+<li><a href="../../../../../../../constant-values.html#org.odpi.openmetadata.adapters.connectors.integration.openapis.OpenAPIMonitorIntegrationProvider.INCLUDE_DEPLOYED_IMPLEMENTATION_TYPES_PROPERTY">Constant Field Values</a></li>
+</ul>
+</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="EXCLUDE_DEPLOYED_IMPLEMENTATION_TYPES_PROPERTY">
+<h3>EXCLUDE_DEPLOYED_IMPLEMENTATION_TYPES_PROPERTY</h3>
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">EXCLUDE_DEPLOYED_IMPLEMENTATION_TYPES_PROPERTY</span></div>
+<div class="block">A comma-separated list of deployed implementation types.  When the connector is monitoring every catalogued
+ endpoint, it ignores the endpoints of servers with one of these deployed implementation types.</div>
+<dl class="notes">
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list">
+<li><a href="../../../../../../../constant-values.html#org.odpi.openmetadata.adapters.connectors.integration.openapis.OpenAPIMonitorIntegrationProvider.EXCLUDE_DEPLOYED_IMPLEMENTATION_TYPES_PROPERTY">Constant Field Values</a></li>
+</ul>
+</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="DEFAULT_OPEN_API_SPEC_PATH">
+<h3>DEFAULT_OPEN_API_SPEC_PATH</h3>
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">DEFAULT_OPEN_API_SPEC_PATH</span></div>
+<div class="block">The path used when none is configured.  It is the default for services built with springdoc.</div>
+<dl class="notes">
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list">
+<li><a href="../../../../../../../constant-values.html#org.odpi.openmetadata.adapters.connectors.integration.openapis.OpenAPIMonitorIntegrationProvider.DEFAULT_OPEN_API_SPEC_PATH">Constant Field Values</a></li>
+</ul>
+</dd>
+</dl>
+</section>
+</li>
+</ul>
+</section>
+</li>
 <!-- ========= CONSTRUCTOR DETAIL ======== -->
 <li>
 <section class="constructor-details" id="constructor-detail">

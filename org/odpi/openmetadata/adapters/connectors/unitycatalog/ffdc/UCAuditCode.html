@@ -169,33 +169,41 @@ implements <a href="../../../../frameworks/auditlog/messagesets/AuditLogMessageS
 <div class="col-last odd-row-color">
 <div class="block">UNITY-CATALOG-CONNECTOR-0022 - The {0} governance action service has not been passed all the placeholder variables needed to create an element for technology type {1}; the missing placeholder variables are: {2}</div>
 </div>
-<div class="col-first even-row-color"><code><a href="#NEW_CATALOG_TARGET" class="member-name-link">NEW_CATALOG_TARGET</a></code></div>
+<div class="col-first even-row-color"><code><a href="#MODEL_VERSION_NO_SOURCE" class="member-name-link">MODEL_VERSION_NO_SOURCE</a></code></div>
 <div class="col-last even-row-color">
+<div class="block">UNITY-CATALOG-CONNECTOR-0026 - The {0} Connector is unable to create a version of registered model {2} in Unity Catalog (UC) at {4} for open metadata element {1} because the element does not have a {3} additional property</div>
+</div>
+<div class="col-first odd-row-color"><code><a href="#NEW_CATALOG_TARGET" class="member-name-link">NEW_CATALOG_TARGET</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">UNITY-CATALOG-CONNECTOR-0009 - The {0} Connector has added a catalog target relationship {1} from friendship connector {2} to Unity Catalog Server Asset {3} for Unity Catalog (UC) {4}</div>
 </div>
-<div class="col-first odd-row-color"><code><a href="#NEW_ELEMENT_CREATED" class="member-name-link">NEW_ELEMENT_CREATED</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code><a href="#NEW_ELEMENT_CREATED" class="member-name-link">NEW_ELEMENT_CREATED</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">UNITY-CATALOG-CONNECTOR-0019 - The {0} governance action service has created a new {1} element called {2} ({3})</div>
 </div>
-<div class="col-first even-row-color"><code><a href="#NO_TECHNOLOGY_TYPE" class="member-name-link">NO_TECHNOLOGY_TYPE</a></code></div>
-<div class="col-last even-row-color">
+<div class="col-first odd-row-color"><code><a href="#NO_TECHNOLOGY_TYPE" class="member-name-link">NO_TECHNOLOGY_TYPE</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">UNITY-CATALOG-CONNECTOR-0020 - The {0} governance action service has no technology type to work with</div>
 </div>
-<div class="col-first odd-row-color"><code><a href="#SCHEMA_UPDATE" class="member-name-link">SCHEMA_UPDATE</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code><a href="#SCHEMA_UPDATE" class="member-name-link">SCHEMA_UPDATE</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">UNITY-CATALOG-CONNECTOR-0012 - The {0} Connector has detected a change in the open metadata that controls the definition of schema {1} but cannot update the schema in Unity Catalog (UC) at {2}</div>
 </div>
-<div class="col-first even-row-color"><code><a href="#SURVEY_RETRIEVAL_FAILED" class="member-name-link">SURVEY_RETRIEVAL_FAILED</a></code></div>
-<div class="col-last even-row-color">
+<div class="col-first odd-row-color"><code><a href="#SURVEY_RETRIEVAL_FAILED" class="member-name-link">SURVEY_RETRIEVAL_FAILED</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">UNITY-CATALOG-CONNECTOR-0025 - The {0} survey action service is unable to retrieve the {1} for {2} because of a {3} exception with message: {4}</div>
 </div>
-<div class="col-first odd-row-color"><code><a href="#TABLE_UPDATE" class="member-name-link">TABLE_UPDATE</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code><a href="#TABLE_UPDATE" class="member-name-link">TABLE_UPDATE</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">UNITY-CATALOG-CONNECTOR-0013 - The {0} Connector has detected a change in the open metadata that controls the definition of table {1} but cannot update the table in Unity Catalog (UC) at {2}</div>
 </div>
-<div class="col-first even-row-color"><code><a href="#UC_ELEMENT_DELETE" class="member-name-link">UC_ELEMENT_DELETE</a></code></div>
-<div class="col-last even-row-color">
+<div class="col-first odd-row-color"><code><a href="#UC_ELEMENT_DELETE" class="member-name-link">UC_ELEMENT_DELETE</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">UNITY-CATALOG-CONNECTOR-0016 - The {0} Connector has detected that the open metadata element that controls the definition of element {1} in Unity Catalog (UC) at {2} has been deleted</div>
+</div>
+<div class="col-first even-row-color"><code><a href="#UC_ELEMENT_UPDATE" class="member-name-link">UC_ELEMENT_UPDATE</a></code></div>
+<div class="col-last even-row-color">
+<div class="block">UNITY-CATALOG-CONNECTOR-0027 - The {0} Connector has detected a change in the open metadata element {1} and is updating the comment of {2} in Unity Catalog (UC) at {3}</div>
 </div>
 <div class="col-first odd-row-color"><code><a href="#UNEXPECTED_EXCEPTION" class="member-name-link">UNEXPECTED_EXCEPTION</a></code></div>
 <div class="col-last odd-row-color">
@@ -396,6 +404,20 @@ the order they are declared.</div>
 <h3>SURVEY_RETRIEVAL_FAILED</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="UCAuditCode.html" title="enum class in org.odpi.openmetadata.adapters.connectors.unitycatalog.ffdc">UCAuditCode</a></span>&nbsp;<span class="element-name">SURVEY_RETRIEVAL_FAILED</span></div>
 <div class="block">UNITY-CATALOG-CONNECTOR-0025 - The {0} survey action service is unable to retrieve the {1} for {2} because of a {3} exception with message: {4}</div>
+</section>
+</li>
+<li>
+<section class="detail" id="MODEL_VERSION_NO_SOURCE">
+<h3>MODEL_VERSION_NO_SOURCE</h3>
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="UCAuditCode.html" title="enum class in org.odpi.openmetadata.adapters.connectors.unitycatalog.ffdc">UCAuditCode</a></span>&nbsp;<span class="element-name">MODEL_VERSION_NO_SOURCE</span></div>
+<div class="block">UNITY-CATALOG-CONNECTOR-0026 - The {0} Connector is unable to create a version of registered model {2} in Unity Catalog (UC) at {4} for open metadata element {1} because the element does not have a {3} additional property</div>
+</section>
+</li>
+<li>
+<section class="detail" id="UC_ELEMENT_UPDATE">
+<h3>UC_ELEMENT_UPDATE</h3>
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="UCAuditCode.html" title="enum class in org.odpi.openmetadata.adapters.connectors.unitycatalog.ffdc">UCAuditCode</a></span>&nbsp;<span class="element-name">UC_ELEMENT_UPDATE</span></div>
+<div class="block">UNITY-CATALOG-CONNECTOR-0027 - The {0} Connector has detected a change in the open metadata element {1} and is updating the comment of {2} in Unity Catalog (UC) at {3}</div>
 </section>
 </li>
 </ul>
