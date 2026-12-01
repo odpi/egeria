@@ -42,6 +42,19 @@ public enum OpenLineageCataloguerConfigurationProperty
                         false),
 
     /**
+     * How datasets in the file namespace are matched to the catalogued files, folders and data sets.
+     */
+    FILE_MATCHING("fileMatching",
+                  "How a dataset in the OpenLineage file namespace is matched to the files, folders and data sets in open metadata.  " +
+                          "The values are: ignoreHost (the default) - the host name in the namespace is ignored and the dataset is matched by its path name; " +
+                          "fileSystem - as ignoreHost, and the path name is also mapped through the localMountPoint and canonicalMountPoint of each catalogued FileSystem; " +
+                          "hostName - the host name is significant, so a dataset in a file://{host} namespace only matches an element that records " +
+                          "that namespace and the dataset name in its namespacePath and resourceName properties.",
+                  "string",
+                  "ignoreHost",
+                  false),
+
+    /**
      * Create a schema (TabularSchemaType and TabularColumns) for a data asset from the schema dataset facet.
      */
     CATALOG_SCHEMAS("catalogSchemas",

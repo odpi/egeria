@@ -181,13 +181,14 @@ This is its connection definition to use on the [administration commands that co
                         "catalogSchemas" : "true",
                         "captureStatistics" : "true",
                         "captureDataQuality" : "true",
-                        "updateDataScope" : "true"
+                        "updateDataScope" : "true",
+                        "fileMatching" : "ignoreHost"
                     }
                 }
 }
 ```
 
-The configuration properties are all optional booleans.  All default to `true` except `catalogRuns` and `catalogRunLineage`, which default to `false`:
+The configuration properties are all optional.  The boolean properties default to `true` except `catalogRuns` and `catalogRunLineage`, which default to `false`:
 
 | Property | Controls |
 |----------|----------|
@@ -197,6 +198,7 @@ The configuration properties are all optional booleans.  All default to `true` e
 | `captureStatistics` | `ResourceProfileAnnotation`s from the inputStatistics, outputStatistics and dataQualityMetrics facets. |
 | `captureDataQuality` | `QualityAnnotation`s from the dataQualityAssertions and test facets. |
 | `updateDataScope` | The `DataScope` classification on the data assets read and written by each run. |
+| `fileMatching` | How a dataset in the `file` namespace is matched to the catalogued files, folders and data sets.  `ignoreHost` (the default) ignores the host in a `file://{host}` namespace and matches on the path name.  `fileSystem` does the same, and also maps the path name through the `localMountPoint` and `canonicalMountPoint` of each catalogued `FileSystem`, so a file is found whichever mount point its producer sees it through.  `hostName` treats the host as significant: a dataset in a `file://{host}` namespace only matches an element that records that namespace and name in its `namespacePath` and `resourceName`. |
 
 Switch the last three off for high-frequency jobs and derive the equivalent metadata from a log store instead (see the design note).
 

@@ -181,6 +181,16 @@ public enum OpenLineageIntegrationConnectorAuditCode implements AuditLogMessageS
                              "Correct the daysToCleanUp configuration property in the connector's connection, or in the catalog target relationship of the database schema.",
                              "https://egeria-project.org/egeria-solutions/leveraging-open-lineage/overview/"),
 
+    /**
+     * OPEN-LINEAGE-INTEGRATION-CONNECTOR-0035 - The {0} integration connector is ignoring the value {1} of its fileMatching configuration property because it is not one of {2}; it is using {3}
+     */
+    INVALID_FILE_MATCHING("OPEN-LINEAGE-INTEGRATION-CONNECTOR-0035",
+                          AuditLogRecordSeverityLevel.ERROR,
+                          "The {0} integration connector is ignoring the value {1} of its fileMatching configuration property because it is not one of {2}; it is using {3}",
+                          "The connector matches the datasets in the OpenLineage file namespace to the catalogued files using its default matching.",
+                          "Correct the fileMatching configuration property in the connector's connection and restart the connector.",
+                          "https://egeria-project.org/egeria-solutions/leveraging-open-lineage/overview/"),
+
     ;
 
 
