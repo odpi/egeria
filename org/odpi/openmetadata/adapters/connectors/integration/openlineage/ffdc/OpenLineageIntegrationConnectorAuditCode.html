@@ -177,20 +177,24 @@ implements <a href="../../../../../frameworks/auditlog/messagesets/AuditLogMessa
 <div class="col-last odd-row-color">
 <div class="block">OPEN-LINEAGE-INTEGRATION-CONNECTOR-0034 - The {0} integration connector is ignoring the value {1} of its daysToCleanUp configuration property because it is not a whole number of days that is zero or more</div>
 </div>
-<div class="col-first even-row-color"><code><a href="#KAFKA_RECEIVER_CONFIGURATION" class="member-name-link">KAFKA_RECEIVER_CONFIGURATION</a></code></div>
+<div class="col-first even-row-color"><code><a href="#INVALID_FILE_MATCHING" class="member-name-link">INVALID_FILE_MATCHING</a></code></div>
 <div class="col-last even-row-color">
+<div class="block">OPEN-LINEAGE-INTEGRATION-CONNECTOR-0035 - The {0} integration connector is ignoring the value {1} of its fileMatching configuration property because it is not one of {2}; it is using {3}</div>
+</div>
+<div class="col-first odd-row-color"><code><a href="#KAFKA_RECEIVER_CONFIGURATION" class="member-name-link">KAFKA_RECEIVER_CONFIGURATION</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">OPEN-LINEAGE-INTEGRATION-CONNECTOR-0001 - The {0} integration connector has been initialized to monitor Apache Kafka topic {1} with connection: {2}</div>
 </div>
-<div class="col-first odd-row-color"><code><a href="#LINEAGE_CATALOGUED" class="member-name-link">LINEAGE_CATALOGUED</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code><a href="#LINEAGE_CATALOGUED" class="member-name-link">LINEAGE_CATALOGUED</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">OPEN-LINEAGE-INTEGRATION-CONNECTOR-0021 - The {0} integration connector has added a {1} lineage relationship from {2} to {3}</div>
 </div>
-<div class="col-first even-row-color"><code><a href="#OPTIONAL_METADATA_FAILED" class="member-name-link">OPTIONAL_METADATA_FAILED</a></code></div>
-<div class="col-last even-row-color">
+<div class="col-first odd-row-color"><code><a href="#OPTIONAL_METADATA_FAILED" class="member-name-link">OPTIONAL_METADATA_FAILED</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">OPEN-LINEAGE-INTEGRATION-CONNECTOR-0023 - The {0} integration connector was unable to record {1} for open lineage event {2}; the {3} exception message was: {4}</div>
 </div>
-<div class="col-first odd-row-color"><code><a href="#UNEXPECTED_EXCEPTION" class="member-name-link">UNEXPECTED_EXCEPTION</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code><a href="#UNEXPECTED_EXCEPTION" class="member-name-link">UNEXPECTED_EXCEPTION</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">OPEN-LINEAGE-INTEGRATION-CONNECTOR-001 - The {0} integration connector received an unexpected {1} exception in method {2} when working with open lineage events; the error message was: {3}</div>
 </div>
 </div>
@@ -363,6 +367,13 @@ the order they are declared.</div>
 <h3>INVALID_DAYS_TO_CLEAN_UP</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="OpenLineageIntegrationConnectorAuditCode.html" title="enum class in org.odpi.openmetadata.adapters.connectors.integration.openlineage.ffdc">OpenLineageIntegrationConnectorAuditCode</a></span>&nbsp;<span class="element-name">INVALID_DAYS_TO_CLEAN_UP</span></div>
 <div class="block">OPEN-LINEAGE-INTEGRATION-CONNECTOR-0034 - The {0} integration connector is ignoring the value {1} of its daysToCleanUp configuration property because it is not a whole number of days that is zero or more</div>
+</section>
+</li>
+<li>
+<section class="detail" id="INVALID_FILE_MATCHING">
+<h3>INVALID_FILE_MATCHING</h3>
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="OpenLineageIntegrationConnectorAuditCode.html" title="enum class in org.odpi.openmetadata.adapters.connectors.integration.openlineage.ffdc">OpenLineageIntegrationConnectorAuditCode</a></span>&nbsp;<span class="element-name">INVALID_FILE_MATCHING</span></div>
+<div class="block">OPEN-LINEAGE-INTEGRATION-CONNECTOR-0035 - The {0} integration connector is ignoring the value {1} of its fileMatching configuration property because it is not one of {2}; it is using {3}</div>
 </section>
 </li>
 </ul>

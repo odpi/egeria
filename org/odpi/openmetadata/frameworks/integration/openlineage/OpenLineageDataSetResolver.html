@@ -117,7 +117,14 @@ loadScripts(document, 'script');</script>
          collection): the DeployedDatabaseSchema;</li>
          <li>Kafka topics: the topic whose endpoint names the topic and whose connection's bootstrap servers include
          the broker;</li>
-         <li>local files: the data stores whose pathName is the dataset name;</li>
+         <li>files (the file namespace, with or without a host): the data stores whose pathName is the dataset
+         name, and the data sets (such as a DataFileCollection, which has no pathName) whose resourceName is the
+         dataset name.  How the host is treated is set with <a href="OpenLineageFileMatching.html" title="enum class in org.odpi.openmetadata.frameworks.integration.openlineage"><code>OpenLineageFileMatching</code></a>.  By default it is
+         ignored, because the same files are often seen from many machines.  Each machine may also see the files
+         beneath a different mount point, so with FILE_SYSTEM matching the dataset name is also tried with the
+         localMountPoint at its start replaced by the canonicalMountPoint (and the reverse) for each catalogued
+         FileSystem that has both.  With HOST_NAME matching, a dataset in a namespace that names a host is not
+         matched by its path name at all;</li>
          <li>Unity Catalog tables: the table named {deployedImplementationType}::{server URL}::{full name} by the
          Unity Catalog connectors.</li>
      </ul></li>
@@ -197,13 +204,19 @@ loadScripts(document, 'script');</script>
 <div class="block">The dataset is in the egeria namespace and its name is the element's qualified name.</div>
 </div>
 <div class="col-first even-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second even-row-color"><code><a href="#MATCHED_BY_UNITY_CATALOG_NAME" class="member-name-link">MATCHED_BY_UNITY_CATALOG_NAME</a></code></div>
+<div class="col-second even-row-color"><code><a href="#MATCHED_BY_RESOURCE_NAME" class="member-name-link">MATCHED_BY_RESOURCE_NAME</a></code></div>
 <div class="col-last even-row-color">
-<div class="block">The element is the Unity Catalog table named by the dataset.</div>
+<div class="block">The element is a data set whose resourceName is the name of a dataset in the file namespace (for example a
+ DataFileCollection that represents the files in a directory).</div>
 </div>
 <div class="col-first odd-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second odd-row-color"><code><a href="#MATCHED_THROUGH_DATA_SET_ENDPOINT" class="member-name-link">MATCHED_THROUGH_DATA_SET_ENDPOINT</a></code></div>
+<div class="col-second odd-row-color"><code><a href="#MATCHED_BY_UNITY_CATALOG_NAME" class="member-name-link">MATCHED_BY_UNITY_CATALOG_NAME</a></code></div>
 <div class="col-last odd-row-color">
+<div class="block">The element is the Unity Catalog table named by the dataset.</div>
+</div>
+<div class="col-first even-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second even-row-color"><code><a href="#MATCHED_THROUGH_DATA_SET_ENDPOINT" class="member-name-link">MATCHED_THROUGH_DATA_SET_ENDPOINT</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">The dataset is itself a view over physical data (an abstraction), and the element is the physical data that
  the abstraction's own endpoint leads to.</div>
 </div>
@@ -243,23 +256,33 @@ loadScripts(document, 'script');</script>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Forget a cached resolution, for example because an element has been created for the dataset.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#getOpenLineageQualifiedName(java.lang.String,java.lang.String,java.lang.String)" class="member-name-link">getOpenLineageQualifiedName</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;typeName,
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="OpenLineageFileMatching.html" title="enum class in org.odpi.openmetadata.frameworks.integration.openlineage">OpenLineageFileMatching</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getFileMatching()" class="member-name-link">getFileMatching</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Return how datasets in the file namespace are matched to the catalogued files, folders and data sets.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#getOpenLineageQualifiedName(java.lang.String,java.lang.String,java.lang.String)" class="member-name-link">getOpenLineageQualifiedName</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;typeName,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;namespace,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;name)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Return the qualified name that elements created from OpenLineage events are given.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#isAbstraction(org.odpi.openmetadata.frameworks.openmetadata.metadataelements.ElementControlHeader)" class="member-name-link">isAbstraction</a><wbr>(<a href="../../openmetadata/metadataelements/ElementControlHeader.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.metadataelements">ElementControlHeader</a>&nbsp;elementHeader)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#isAbstraction(org.odpi.openmetadata.frameworks.openmetadata.metadataelements.ElementControlHeader)" class="member-name-link">isAbstraction</a><wbr>(<a href="../../openmetadata/metadataelements/ElementControlHeader.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.metadataelements">ElementControlHeader</a>&nbsp;elementHeader)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Is the element an abstraction over physical data (a TabularDataSet or TabularDataSetCollection)?</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="OpenLineageDataSetResolver.ResolvedDataSet.html" title="class in org.odpi.openmetadata.frameworks.integration.openlineage">OpenLineageDataSetResolver.ResolvedDataSet</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#resolve(java.lang.String,java.lang.String)" class="member-name-link">resolve</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;namespace,
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="OpenLineageDataSetResolver.ResolvedDataSet.html" title="class in org.odpi.openmetadata.frameworks.integration.openlineage">OpenLineageDataSetResolver.ResolvedDataSet</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#resolve(java.lang.String,java.lang.String)" class="member-name-link">resolve</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;namespace,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;name)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Find every element that describes an OpenLineage dataset.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#setFileMatching(org.odpi.openmetadata.frameworks.integration.openlineage.OpenLineageFileMatching)" class="member-name-link">setFileMatching</a><wbr>(<a href="OpenLineageFileMatching.html" title="enum class in org.odpi.openmetadata.frameworks.integration.openlineage">OpenLineageFileMatching</a>&nbsp;fileMatching)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Set up how datasets in the file namespace are matched to the catalogued files, folders and data sets.</div>
 </div>
 </div>
 </div>
@@ -318,6 +341,22 @@ loadScripts(document, 'script');</script>
 <dd>
 <ul class="tag-list">
 <li><a href="../../../../../../constant-values.html#org.odpi.openmetadata.frameworks.integration.openlineage.OpenLineageDataSetResolver.MATCHED_BY_PATH_NAME">Constant Field Values</a></li>
+</ul>
+</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="MATCHED_BY_RESOURCE_NAME">
+<h3>MATCHED_BY_RESOURCE_NAME</h3>
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">MATCHED_BY_RESOURCE_NAME</span></div>
+<div class="block">The element is a data set whose resourceName is the name of a dataset in the file namespace (for example a
+ DataFileCollection that represents the files in a directory).</div>
+<dl class="notes">
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list">
+<li><a href="../../../../../../constant-values.html#org.odpi.openmetadata.frameworks.integration.openlineage.OpenLineageDataSetResolver.MATCHED_BY_RESOURCE_NAME">Constant Field Values</a></li>
 </ul>
 </dd>
 </dl>
@@ -430,6 +469,29 @@ loadScripts(document, 'script');</script>
 <section class="method-details" id="method-detail">
 <h2>Method Details</h2>
 <ul class="member-list">
+<li>
+<section class="detail" id="setFileMatching(org.odpi.openmetadata.frameworks.integration.openlineage.OpenLineageFileMatching)">
+<h3>setFileMatching</h3>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">setFileMatching</span><wbr><span class="parameters">(<a href="OpenLineageFileMatching.html" title="enum class in org.odpi.openmetadata.frameworks.integration.openlineage">OpenLineageFileMatching</a>&nbsp;fileMatching)</span></div>
+<div class="block">Set up how datasets in the file namespace are matched to the catalogued files, folders and data sets.
+ The cached resolutions are discarded because they may have been made with different matching.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>fileMatching</code> - matching to use (null for the default, which ignores the host)</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="getFileMatching()">
+<h3>getFileMatching</h3>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="OpenLineageFileMatching.html" title="enum class in org.odpi.openmetadata.frameworks.integration.openlineage">OpenLineageFileMatching</a></span>&nbsp;<span class="element-name">getFileMatching</span>()</div>
+<div class="block">Return how datasets in the file namespace are matched to the catalogued files, folders and data sets.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>matching in use</dd>
+</dl>
+</section>
+</li>
 <li>
 <section class="detail" id="getOpenLineageQualifiedName(java.lang.String,java.lang.String,java.lang.String)">
 <h3>getOpenLineageQualifiedName</h3>
