@@ -65,7 +65,21 @@ Content-Type: application/json
     "additionalProperties" : {
       "propertyName 1" : "property value 1",
       "propertyName 2" : "property value 2"
-    }
+    },
+    "legal" : "add value here",
+    "identifier" : "add value here",
+    "displayName" : "add value here",
+    "versionIdentifier" : "add value here",
+    "category" : "add value here",
+    "url" : "add value here",
+    "fingerprint" : "add value here",
+    "fingerprintAlgorithm" : "add value here",
+    "hash" : 0,
+    "hashAlgorithm" : "add value here",
+    "typeName" : "Comment",
+    "extendedProperties" : {},
+    "effectiveFrom" : "{{$isoTimestamp}}",
+    "effectiveTo" : "{{$isoTimestamp}}"
   }
 }
 
@@ -90,7 +104,21 @@ Content-Type: application/json
     "additionalProperties" : {
       "propertyName 1" : "property value 1",
       "propertyName 2" : "property value 2"
-    }
+    },
+    "legal" : "add value here",
+    "identifier" : "add value here",
+    "displayName" : "add value here",
+    "versionIdentifier" : "add value here",
+    "category" : "add value here",
+    "url" : "add value here",
+    "fingerprint" : "add value here",
+    "fingerprintAlgorithm" : "add value here",
+    "hash" : 0,
+    "hashAlgorithm" : "add value here",
+    "typeName" : "Comment",
+    "extendedProperties" : {},
+    "effectiveFrom" : "{{$isoTimestamp}}",
+    "effectiveTo" : "{{$isoTimestamp}}"
   }
 }
 
@@ -180,7 +208,12 @@ Content-Type: application/json
   "class" : "NewAttachmentRequestBody",
   "properties" : {
     "class" : "LikeProperties",
-    "emoji" : "Add characters here as text"
+    "emoji" : "Add characters here as text",
+    "legal" : "add value here",
+    "typeName" : "Like",
+    "extendedProperties" : {},
+    "effectiveFrom" : "{{$isoTimestamp}}",
+    "effectiveTo" : "{{$isoTimestamp}}"
   }
 }
 
@@ -223,7 +256,12 @@ Content-Type: application/json
   "properties" : {
     "class" : "RatingProperties",
     "starRating" : "TWO_STARS",
-    "review" : "Add comments here"
+    "review" : "Add comments here",
+    "legal" : "add value here",
+    "typeName" : "Rating",
+    "extendedProperties" : {},
+    "effectiveFrom" : "{{$isoTimestamp}}",
+    "effectiveTo" : "{{$isoTimestamp}}"
   }
 }
 
@@ -286,7 +324,22 @@ Content-Type: application/json
     "displayName": "add short name here",
     "description": "add description here",
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "legal" : "add value here",
+    "identifier" : "add value here",
+    "versionIdentifier" : "add value here",
+    "category" : "add value here",
+    "url" : "add value here",
+    "additionalProperties" : {
+        "propertyName1" : "add property value here",
+        "propertyName2" : "add property value here"
+    },
+    "fingerprint" : "add value here",
+    "fingerprintAlgorithm" : "add value here",
+    "hash" : 0,
+    "hashAlgorithm" : "add value here",
+    "typeName" : "InformalTag",
+    "extendedProperties" : {}
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -310,7 +363,24 @@ Content-Type: application/json
     "class" : "InformalTagProperties",
     "description": "add description here",
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "legal" : "add value here",
+    "qualifiedName" : "add value here",
+    "identifier" : "add value here",
+    "displayName" : "add value here",
+    "versionIdentifier" : "add value here",
+    "category" : "add value here",
+    "url" : "add value here",
+    "additionalProperties" : {
+        "propertyName1" : "add property value here",
+        "propertyName2" : "add property value here"
+    },
+    "fingerprint" : "add value here",
+    "fingerprintAlgorithm" : "add value here",
+    "hash" : 0,
+    "hashAlgorithm" : "add value here",
+    "typeName" : "InformalTag",
+    "extendedProperties" : {}
   },
   "mergeUpdate": true,
   "externalSourceGUID": "add guid here",
@@ -499,7 +569,11 @@ Content-Type: application/json
     "initialClassifications": {
       "ZoneMembership" : {
         "class" : "ZoneMembershipProperties",
-        "zoneMembership" : [ "erinoverview", "peterprofile" ]
+        "zoneMembership" : [ "erinoverview", "peterprofile" ],
+        "typeName" : "ZoneMembership",
+        "extendedProperties" : {},
+        "effectiveFrom" : "{{$isoTimestamp}}",
+        "effectiveTo" : "{{$isoTimestamp}}"
       }
     },
     "properties": {
@@ -510,7 +584,20 @@ Content-Type: application/json
       "additionalProperties": {
         "propertyName 1": "property value 1",
         "propertyName 2": "property value 2"
-      }
+      },
+      "legal": "add value here",
+      "identifier": "add value here",
+      "versionIdentifier": "add value here",
+      "category": "add value here",
+      "url": "add value here",
+      "fingerprint": "add value here",
+      "fingerprintAlgorithm": "add value here",
+      "hash": 0,
+      "hashAlgorithm": "add value here",
+      "typeName": "NoteLog",
+      "extendedProperties": {},
+      "effectiveFrom": "{{$isoTimestamp}}",
+      "effectiveTo": "{{$isoTimestamp}}"
     }
 }
 
@@ -550,7 +637,18 @@ Content-Type: application/json
       "propertyName 2": "property value 2"
     },
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "legal": "add value here",
+    "identifier": "add value here",
+    "versionIdentifier": "add value here",
+    "category": "add value here",
+    "url": "add value here",
+    "fingerprint": "add value here",
+    "fingerprintAlgorithm": "add value here",
+    "hash": 0,
+    "hashAlgorithm": "add value here",
+    "typeName": "NoteLog",
+    "extendedProperties": {}
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -579,7 +677,20 @@ Content-Type: application/json
     "additionalProperties" : {
       "propertyName 1" : "property value 1",
       "propertyName 2" : "property value 2"
-    }
+    },
+    "legal" : "add value here",
+    "identifier" : "add value here",
+    "versionIdentifier" : "add value here",
+    "category" : "add value here",
+    "url" : "add value here",
+    "fingerprint" : "add value here",
+    "fingerprintAlgorithm" : "add value here",
+    "hash" : 0,
+    "hashAlgorithm" : "add value here",
+    "typeName" : "NoteLog",
+    "extendedProperties" : {},
+    "effectiveFrom" : "{{$isoTimestamp}}",
+    "effectiveTo" : "{{$isoTimestamp}}"
   }
 }
 
@@ -687,8 +798,6 @@ Content-Type: application/json
     "qualifiedName": "add unique name here",
     "displayName": "add short name here",
     "description": "add description here",
-    "systemAction" : "add optional system action that occurred as part of this notification processing",
-    "userResponse" : "add optional action that the reader should take",
     "priority" : 1,
     "activityStatus" : "FOR_INFO",
     "additionalProperties": {
@@ -700,7 +809,33 @@ Content-Type: application/json
       "property2" : "propertyValue2"
     },
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "legal" : "add value here",
+    "identifier" : "add value here",
+    "versionIdentifier" : "add value here",
+    "category" : "add value here",
+    "url" : "add value here",
+    "fingerprint" : "add value here",
+    "fingerprintAlgorithm" : "add value here",
+    "hash" : 0,
+    "hashAlgorithm" : "add value here",
+    "resourceName" : "add value here",
+    "namespacePath" : "add value here",
+    "deployedImplementationType" : "add value here",
+    "source" : "add value here",
+    "expectedBehaviour" : "add value here",
+    "requestedTime" : "{{$isoTimestamp}}",
+    "requestedStartTime" : "{{$isoTimestamp}}",
+    "startTime" : "{{$isoTimestamp}}",
+    "dueTime" : "{{$isoTimestamp}}",
+    "lastReviewTime" : "{{$isoTimestamp}}",
+    "lastPauseTime" : "{{$isoTimestamp}}",
+    "lastResumeTime" : "{{$isoTimestamp}}",
+    "completionTime" : "{{$isoTimestamp}}",
+    "formula" : "add value here",
+    "formulaType" : "add value here",
+    "userDefinedActivityStatus" : "add value here",
+    "situation" : "add value here"
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -726,8 +861,6 @@ Content-Type: application/json
     "qualifiedName": "add unique name here",
     "displayName": "add short name here",
     "description": "add description here",
-    "systemAction" : "add optional system action that occurred as part of this notification processing",
-    "userResponse" : "add optional action that the reader should take",
     "priority" : 1,
     "activityStatus" : "FOR_INFO",
     "additionalProperties": {
@@ -737,7 +870,35 @@ Content-Type: application/json
     "extendedProperties": {
       "property1" : "propertyValue1",
       "property2" : "propertyValue2"
-    }
+    },
+    "legal" : "add value here",
+    "identifier" : "add value here",
+    "versionIdentifier" : "add value here",
+    "category" : "add value here",
+    "url" : "add value here",
+    "fingerprint" : "add value here",
+    "fingerprintAlgorithm" : "add value here",
+    "hash" : 0,
+    "hashAlgorithm" : "add value here",
+    "resourceName" : "add value here",
+    "namespacePath" : "add value here",
+    "deployedImplementationType" : "add value here",
+    "source" : "add value here",
+    "expectedBehaviour" : "add value here",
+    "requestedTime" : "{{$isoTimestamp}}",
+    "requestedStartTime" : "{{$isoTimestamp}}",
+    "startTime" : "{{$isoTimestamp}}",
+    "dueTime" : "{{$isoTimestamp}}",
+    "lastReviewTime" : "{{$isoTimestamp}}",
+    "lastPauseTime" : "{{$isoTimestamp}}",
+    "lastResumeTime" : "{{$isoTimestamp}}",
+    "completionTime" : "{{$isoTimestamp}}",
+    "formula" : "add value here",
+    "formulaType" : "add value here",
+    "userDefinedActivityStatus" : "add value here",
+    "situation" : "add value here",
+    "effectiveFrom" : "{{$isoTimestamp}}",
+    "effectiveTo" : "{{$isoTimestamp}}"
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",

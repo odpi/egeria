@@ -305,7 +305,9 @@ Content-Type: application/json
     "label": "add label",
     "description": "add description",
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "typeName": "ResourcePermissions",
+    "extendedProperties": {}
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -344,7 +346,9 @@ Content-Type: application/json
     "label": "add label",
     "description": "add description",
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "typeName": "SecretsCollectionSecurityList",
+    "extendedProperties": {}
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -383,7 +387,9 @@ Content-Type: application/json
     "label": "add label",
     "description": "add description",
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "typeName": "UserAccount",
+    "extendedProperties": {}
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -430,7 +436,26 @@ Content-Type: application/json
     "contractorAccountCount": 0,
     "externalAccountCount": 0,
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "digitalAccountCount": 0,
+    "activeAccountCount": 0,
+    "expiredAccountCount": 0,
+    "lockedAccountCount": 0,
+    "disabledAccountCount": 0,
+    "userAccountTypes": {
+        "propertyName1": 0,
+        "propertyName2": 0
+    },
+    "userAccountStatuses": {
+        "propertyName1": 0,
+        "propertyName2": 0
+    },
+    "additionalProperties": {
+        "propertyName1": "add property value here",
+        "propertyName2": "add property value here"
+    },
+    "typeName": "UserAccountProfile",
+    "extendedProperties": {}
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -472,9 +497,26 @@ Content-Type: application/json
   "class" : "NewClassificationRequestBody",
   "properties": {
     "class": "ZoneMembershipProfileProperties",
-    "securityGroups": ["add security group here"],
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "totalMembership": 0,
+    "typeMembership": {
+        "propertyName1": 0,
+        "propertyName2": 0
+    },
+    "anchoredTotalMembership": 0,
+    "anchoredTypeMembership": {
+        "propertyName1": 0,
+        "propertyName2": 0
+    },
+    "allTotalMembership": 0,
+    "allTypeMembership": {
+        "propertyName1": 0,
+        "propertyName2": 0
+    },
+    "analysisTime": "{{$isoTimestamp}}",
+    "typeName": "ZoneMembershipProfile",
+    "extendedProperties": {}
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -528,7 +570,24 @@ Content-Type: application/json
     "scope": "add the scope of the management system here",
     "reviewDate": "{{$isoTimestamp}}",
     "authors": ["add author here"],
-    "contentStatus": "DRAFT"
+    "contentStatus": "DRAFT",
+    "legal": "add value here",
+    "identifier": "add value here",
+    "category": "add value here",
+    "url": "add value here",
+    "additionalProperties": {
+        "propertyName1": "add property value here",
+        "propertyName2": "add property value here"
+    },
+    "fingerprint": "add value here",
+    "fingerprintAlgorithm": "add value here",
+    "hash": 0,
+    "hashAlgorithm": "add value here",
+    "userDefinedContentStatus": "add value here",
+    "typeName": "StatementOfApplicability",
+    "extendedProperties": {},
+    "effectiveFrom": "{{$isoTimestamp}}",
+    "effectiveTo": "{{$isoTimestamp}}"
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -571,7 +630,30 @@ Content-Type: application/json
   "properties": {
     "class": "StatementOfApplicabilityProperties",
     "reviewDate": "{{$isoTimestamp}}",
-    "contentStatus": "APPROVED"
+    "contentStatus": "APPROVED",
+    "legal": "add value here",
+    "qualifiedName": "add value here",
+    "identifier": "add value here",
+    "displayName": "add value here",
+    "description": "add value here",
+    "versionIdentifier": "add value here",
+    "category": "add value here",
+    "url": "add value here",
+    "additionalProperties": {
+        "propertyName1": "add property value here",
+        "propertyName2": "add property value here"
+    },
+    "fingerprint": "add value here",
+    "fingerprintAlgorithm": "add value here",
+    "hash": 0,
+    "hashAlgorithm": "add value here",
+    "authors": [ "add value here" ],
+    "userDefinedContentStatus": "add value here",
+    "scope": "add value here",
+    "typeName": "StatementOfApplicability",
+    "extendedProperties": {},
+    "effectiveFrom": "{{$isoTimestamp}}",
+    "effectiveTo": "{{$isoTimestamp}}"
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -674,7 +756,11 @@ Content-Type: application/json
     "implementationDescription": "add how the control is implemented here",
     "reviewDate": "{{$isoTimestamp}}",
     "label": "add label here",
-    "description": "add notes here"
+    "description": "add notes here",
+    "typeName": "ControlApplicability",
+    "extendedProperties": {},
+    "effectiveFrom": "{{$isoTimestamp}}",
+    "effectiveTo": "{{$isoTimestamp}}"
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",

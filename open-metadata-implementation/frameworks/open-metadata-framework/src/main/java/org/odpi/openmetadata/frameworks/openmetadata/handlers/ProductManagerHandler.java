@@ -246,7 +246,7 @@ public class ProductManagerHandler extends CollectionHandler
                                                                 productManagerGUID,
                                                                 productCommunityGUID,
                                                                 makeAnchorOptions,
-                                                                relationshipBuilder.getNewElementProperties(assignmentScopeProperties));
+                                                                relationshipBuilder.getNewElementProperties(assignmentScopeProperties, newElementOptions));
             }
         }
 
@@ -287,7 +287,7 @@ public class ProductManagerHandler extends CollectionHandler
                                                                     productGUID,
                                                                     questionGUID,
                                                                     makeAnchorOptions,
-                                                                    relationshipBuilder.getNewElementProperties(supplementaryPropertiesProperties));
+                                                                    relationshipBuilder.getNewElementProperties(supplementaryPropertiesProperties, newElementOptions));
                 }
             }
         }
@@ -309,7 +309,7 @@ public class ProductManagerHandler extends CollectionHandler
                                                             productGUID,
                                                             productAssetGUID,
                                                             makeAnchorOptions,
-                                                            relationshipBuilder.getNewElementProperties(implementedByProperties));
+                                                            relationshipBuilder.getNewElementProperties(implementedByProperties, newElementOptions));
         }
 
         if (governanceDefinitionGUIDs != null)
@@ -341,7 +341,7 @@ public class ProductManagerHandler extends CollectionHandler
                                                                     productGUID,
                                                                     governanceDefinitionGUID,
                                                                     makeAnchorOptions,
-                                                                    relationshipBuilder.getNewElementProperties(governedByProperties));
+                                                                    relationshipBuilder.getNewElementProperties(governedByProperties, newElementOptions));
                 }
             }
         }
@@ -1167,7 +1167,7 @@ public class ProductManagerHandler extends CollectionHandler
                                                         subscriptionManagerGUID,
                                                         notificationTypeGUID,
                                                         new MakeAnchorOptions(metadataSourceOptions),
-                                                        relationshipBuilder.getNewElementProperties(catalogTargetProperties));
+                                                        relationshipBuilder.getNewElementProperties(catalogTargetProperties, metadataSourceOptions));
     }
 
 
@@ -1340,7 +1340,7 @@ public class ProductManagerHandler extends CollectionHandler
                                                         digitalProductGUID,
                                                         governanceActionProcessGUID,
                                                         new MakeAnchorOptions(metadataSourceOptions),
-                                                        relationshipBuilder.getNewElementProperties(resourceListProperties));
+                                                        relationshipBuilder.getNewElementProperties(resourceListProperties, metadataSourceOptions));
 
         return governanceActionProcessGUID;
     }

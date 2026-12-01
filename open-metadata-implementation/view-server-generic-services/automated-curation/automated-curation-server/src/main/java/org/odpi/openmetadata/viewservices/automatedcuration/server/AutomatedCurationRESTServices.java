@@ -409,10 +409,10 @@ public class AutomatedCurationRESTServices extends TokenController
                                                                                requestBody.getMetadataElementSubtypeName(),
                                                                                requestBody,
                                                                                requestBody.getTemplateGUID(),
-                                                                               entityBuilder.getElementProperties(requestBody.getReplacementProperties()),
-                                                                               classificationBuilder.getInitialClassifications(requestBody.getReplacementClassifications()),
+                                                                               entityBuilder.getElementProperties(requestBody.getReplacementProperties(), requestBody),
+                                                                               classificationBuilder.getInitialClassifications(requestBody.getReplacementClassifications(), requestBody),
                                                                                requestBody.getPlaceholderPropertyValues(),
-                                                                               relationshipBuilder.getNewElementProperties(requestBody.getParentRelationshipProperties())));
+                                                                               relationshipBuilder.getNewElementProperties(requestBody.getParentRelationshipProperties(), requestBody)));
             }
             else
             {

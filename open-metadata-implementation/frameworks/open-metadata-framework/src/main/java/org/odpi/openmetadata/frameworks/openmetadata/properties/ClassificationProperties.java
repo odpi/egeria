@@ -5,6 +5,8 @@ package org.odpi.openmetadata.frameworks.openmetadata.properties;
 import com.fasterxml.jackson.annotation.*;
 
 import java.util.Date;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Objects;
 
 import static com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE;
@@ -30,6 +32,8 @@ public class ClassificationProperties
     private Date effectiveFrom = null;
     private Date effectiveTo   = null;
 
+    private Map<String, Object> unrecognizedProperties = null;
+
 
     /**
      * Default constructor
@@ -51,6 +55,11 @@ public class ClassificationProperties
         {
             effectiveFrom      = template.getEffectiveFrom();
             effectiveTo        = template.getEffectiveTo();
+
+            if (template.getUnrecognizedProperties() != null)
+            {
+                unrecognizedProperties = new HashMap<>(template.getUnrecognizedProperties());
+            }
         }
     }
 
@@ -98,6 +107,48 @@ public class ClassificationProperties
         this.effectiveTo = effectiveTo;
     }
 
+    /**
+     * Return the properties that were supplied on a request but are not defined for this type of properties bean.
+     * They are captured when the bean is deserialized from JSON so that the caller can be told that the
+     * properties are not supported, rather than having them silently ignored.  Null means that all the supplied
+     * properties were recognized.
+     *
+     * @return map of property name to property value, or null
+     */
+    public Map<String, Object> getUnrecognizedProperties()
+    {
+        return unrecognizedProperties;
+    }
+
+
+    /**
+     * Set up the properties that were supplied on a request but are not defined for this type of properties bean.
+     *
+     * @param unrecognizedProperties map of property name to property value, or null
+     */
+    public void setUnrecognizedProperties(Map<String, Object> unrecognizedProperties)
+    {
+        this.unrecognizedProperties = unrecognizedProperties;
+    }
+
+
+    /**
+     * Capture a property that is not defined for this type of properties bean.  This method is called by Jackson
+     * for each property in the JSON payload that does not match a property of the bean.
+     *
+     * @param propertyName name of the unrecognized property
+     * @param propertyValue value supplied for the unrecognized property
+     */
+    @JsonAnySetter
+    public void setUnrecognizedProperty(String propertyName, Object propertyValue)
+    {
+        if (unrecognizedProperties == null)
+        {
+            unrecognizedProperties = new HashMap<>();
+        }
+
+        unrecognizedProperties.put(propertyName, propertyValue);
+    }
 
 
     /**
@@ -111,6 +162,7 @@ public class ClassificationProperties
         return "ClassificationProperties{" +
                 "effectiveFrom=" + effectiveFrom +
                 ", effectiveTo=" + effectiveTo +
+                ", unrecognizedProperties=" + unrecognizedProperties +
                 '}';
     }
 
@@ -134,7 +186,8 @@ public class ClassificationProperties
         }
         ClassificationProperties that = (ClassificationProperties) objectToCompare;
         return Objects.equals(effectiveFrom, that.effectiveFrom) &&
-                Objects.equals(effectiveTo, that.effectiveTo);
+                Objects.equals(effectiveTo, that.effectiveTo) &&
+                Objects.equals(unrecognizedProperties, that.unrecognizedProperties);
     }
 
 
@@ -146,6 +199,6 @@ public class ClassificationProperties
     @Override
     public int hashCode()
     {
-        return Objects.hash(effectiveFrom, effectiveTo);
+        return Objects.hash(effectiveFrom, effectiveTo, unrecognizedProperties);
     }
 }

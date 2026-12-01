@@ -74,7 +74,7 @@ public class RatingHandler extends FeedbackHandler
                                          OpenMetadataType.RATING.typeName,
                                          OpenMetadataType.ATTACHED_RATING_RELATIONSHIP.typeName,
                                          updateOptions,
-                                         elementBuilder.getNewElementProperties(properties),
+                                         elementBuilder.getNewElementProperties(properties, updateOptions),
                                          methodName);
     }
 

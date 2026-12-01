@@ -74,7 +74,7 @@ public class SoftwareDevelopmentHandler extends OpenMetadataHandlerBase
                                                         techniqueUserGUID,
                                                         reusableTechniqueGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
@@ -144,7 +144,7 @@ public class SoftwareDevelopmentHandler extends OpenMetadataHandlerBase
                                                         dependentComponentGUID,
                                                         dependedOnComponentGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
@@ -214,7 +214,7 @@ public class SoftwareDevelopmentHandler extends OpenMetadataHandlerBase
                                                         assetGUID,
                                                         softwareComponentGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
@@ -279,7 +279,7 @@ public class SoftwareDevelopmentHandler extends OpenMetadataHandlerBase
                                                           elementGUID,
                                                           OpenMetadataType.GENERATED_TARGET_CLASSIFICATION.typeName,
                                                           metadataSourceOptions,
-                                                          classificationBuilder.getNewElementProperties(properties));
+                                                          classificationBuilder.getNewElementProperties(properties, metadataSourceOptions));
     }
 
 
@@ -339,7 +339,7 @@ public class SoftwareDevelopmentHandler extends OpenMetadataHandlerBase
                                                           elementGUID,
                                                           OpenMetadataType.REUSABLE_TECHNIQUE_CLASSIFICATION.typeName,
                                                           metadataSourceOptions,
-                                                          classificationBuilder.getNewElementProperties(properties));
+                                                          classificationBuilder.getNewElementProperties(properties, metadataSourceOptions));
     }
 
 
@@ -400,7 +400,7 @@ public class SoftwareDevelopmentHandler extends OpenMetadataHandlerBase
                                                           elementGUID,
                                                           OpenMetadataType.BRANCH_CLASSIFICATION.typeName,
                                                           metadataSourceOptions,
-                                                          classificationBuilder.getNewElementProperties(properties));
+                                                          classificationBuilder.getNewElementProperties(properties, metadataSourceOptions));
     }
 
 

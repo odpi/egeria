@@ -86,7 +86,22 @@ Content-Type: application/json
       "property2" : "propertyValue2"
     },
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "legal" : "add value here",
+    "identifier" : "add value here",
+    "versionIdentifier" : "add value here",
+    "category" : "add value here",
+    "url" : "add value here",
+    "fingerprint" : "add value here",
+    "fingerprintAlgorithm" : "add value here",
+    "hash" : 0,
+    "hashAlgorithm" : "add value here",
+    "encryptedPassword" : "add value here",
+    "clearPassword" : "add value here",
+    "securedProperties" : {
+        "propertyName1" : "add property value here",
+        "propertyName2" : "add property value here"
+    }
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -187,7 +202,26 @@ Content-Type: application/json
       "property2" : "propertyValue2"
     },
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "legal" : "add value here",
+    "identifier" : "add value here",
+    "versionIdentifier" : "add value here",
+    "category" : "add value here",
+    "url" : "add value here",
+    "fingerprint" : "add value here",
+    "fingerprintAlgorithm" : "add value here",
+    "hash" : 0,
+    "hashAlgorithm" : "add value here",
+    "encryptedPassword" : "add value here",
+    "clearPassword" : "add value here",
+    "configurationProperties" : {
+        "propertyName1" : "add property value here",
+        "propertyName2" : "add property value here"
+    },
+    "securedProperties" : {
+        "propertyName1" : "add property value here",
+        "propertyName2" : "add property value here"
+    }
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -224,7 +258,9 @@ Content-Type: application/json
   "properties": {
     "class": "ConnectionConnectorTypeProperties",
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "typeName": "ConnectionConnectorType",
+    "extendedProperties": {}
   }
 }
 
@@ -345,7 +381,9 @@ Content-Type: application/json
       "argument2" : "argument2Value"
     },
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "typeName": "EmbeddedConnection",
+    "extendedProperties": {}
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -406,7 +444,11 @@ Content-Type: application/json
   "properties": {
     "class": "AssetConnectionProperties",
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "label": "add value here",
+    "description": "add value here",
+    "typeName": "AssetConnection",
+    "extendedProperties": {}
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -467,7 +509,9 @@ Content-Type: application/json
     "label": "add label here",
     "description": "add description here",
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "typeName": "ResourceConnection",
+    "extendedProperties": {}
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -527,7 +571,9 @@ Content-Type: application/json
   "properties": {
     "class": "ServerEndpointProperties",
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "typeName": "ServerEndpoint",
+    "extendedProperties": {}
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -724,7 +770,7 @@ Content-Type: application/json
     "displayName":"add name here",
     "description": "add description here",
     "connectorProviderClassName": "add name here",
-    "supportedAssetType": "add type name here",
+    "supportedAssetTypeName": "add type name here",
     "supportedDeployedImplementationType": "add type name here",
     "additionalProperties": {
       "property1" : "propertyValue1",
@@ -735,7 +781,27 @@ Content-Type: application/json
       "property2" : "propertyValue2"
     },
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "legal" : "add value here",
+    "identifier" : "add value here",
+    "versionIdentifier" : "add value here",
+    "category" : "add value here",
+    "url" : "add value here",
+    "fingerprint" : "add value here",
+    "fingerprintAlgorithm" : "add value here",
+    "hash" : 0,
+    "hashAlgorithm" : "add value here",
+    "expectedDataFormat" : "add value here",
+    "connectorFrameworkName" : "add value here",
+    "connectorInterfaceLanguage" : "add value here",
+    "connectorInterfaces" : [ "add value here" ],
+    "targetTechnologySource" : "add value here",
+    "targetTechnologyName" : "add value here",
+    "targetTechnologyInterfaces" : [ "add value here" ],
+    "targetTechnologyVersions" : [ "add value here" ],
+    "recognizedAdditionalProperties" : [ "add value here" ],
+    "recognizedConfigurationProperties" : [ "add value here" ],
+    "recognizedSecuredProperties" : [ "add value here" ]
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -827,7 +893,7 @@ Content-Type: application/json
     "displayName":"add name here",
     "description": "add description here",
     "connectorProviderClassName": "add name here",
-    "supportedAssetType": "add type name here",
+    "supportedAssetTypeName": "add type name here",
     "supportedDeployedImplementationType": "add type name here",
     "additionalProperties": {
       "property1" : "propertyValue1",
@@ -838,7 +904,27 @@ Content-Type: application/json
       "property2" : "propertyValue2"
     },
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "legal" : "add value here",
+    "identifier" : "add value here",
+    "versionIdentifier" : "add value here",
+    "category" : "add value here",
+    "url" : "add value here",
+    "fingerprint" : "add value here",
+    "fingerprintAlgorithm" : "add value here",
+    "hash" : 0,
+    "hashAlgorithm" : "add value here",
+    "expectedDataFormat" : "add value here",
+    "connectorFrameworkName" : "add value here",
+    "connectorInterfaceLanguage" : "add value here",
+    "connectorInterfaces" : [ "add value here" ],
+    "targetTechnologySource" : "add value here",
+    "targetTechnologyName" : "add value here",
+    "targetTechnologyInterfaces" : [ "add value here" ],
+    "targetTechnologyVersions" : [ "add value here" ],
+    "recognizedAdditionalProperties" : [ "add value here" ],
+    "recognizedConfigurationProperties" : [ "add value here" ],
+    "recognizedSecuredProperties" : [ "add value here" ]
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -1049,7 +1135,16 @@ Content-Type: application/json
       "property2" : "propertyValue2"
     },
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "legal" : "add value here",
+    "identifier" : "add value here",
+    "versionIdentifier" : "add value here",
+    "category" : "add value here",
+    "url" : "add value here",
+    "fingerprint" : "add value here",
+    "fingerprintAlgorithm" : "add value here",
+    "hash" : 0,
+    "hashAlgorithm" : "add value here"
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -1152,7 +1247,16 @@ Content-Type: application/json
       "property2" : "propertyValue2"
     },
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "legal" : "add value here",
+    "identifier" : "add value here",
+    "versionIdentifier" : "add value here",
+    "category" : "add value here",
+    "url" : "add value here",
+    "fingerprint" : "add value here",
+    "fingerprintAlgorithm" : "add value here",
+    "hash" : 0,
+    "hashAlgorithm" : "add value here"
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",

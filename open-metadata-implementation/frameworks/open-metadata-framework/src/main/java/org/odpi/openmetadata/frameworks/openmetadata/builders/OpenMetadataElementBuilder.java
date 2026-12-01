@@ -68,6 +68,8 @@ import org.odpi.openmetadata.frameworks.openmetadata.properties.solutions.Soluti
 import org.odpi.openmetadata.frameworks.openmetadata.properties.surveyreports.*;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.translations.TranslationDetailProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.validvalues.ValidValueDefinitionProperties;
+import org.odpi.openmetadata.frameworks.openmetadata.ffdc.InvalidParameterException;
+import org.odpi.openmetadata.frameworks.openmetadata.search.BasicOptions;
 import org.odpi.openmetadata.frameworks.openmetadata.search.ElementProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.search.NewElementProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.search.PropertyHelper;
@@ -76,6 +78,52 @@ import org.odpi.openmetadata.frameworks.openmetadata.types.OpenMetadataProperty;
 public class OpenMetadataElementBuilder
 {
     protected final PropertyHelper propertyHelper = new PropertyHelper();
+
+
+    /**
+     * Convert the properties bean into a new element properties bean, including the effectivity dates.
+     * The properties bean is first checked for unrecognized properties.
+     *
+     * @param properties properties bean
+     * @param options options from the caller that control whether unrecognized properties are rejected (default) or ignored
+     * @return new element properties
+     * @throws InvalidParameterException the properties bean includes unrecognized properties and strict property validation is requested
+     */
+    public NewElementProperties getNewElementProperties(EntityProperties properties,
+                                                        BasicOptions options) throws InvalidParameterException
+    {
+        final String methodName = "getNewElementProperties";
+
+        if (properties != null)
+        {
+            UnrecognizedPropertiesValidator.validate(properties, properties.getUnrecognizedProperties(), options, OpenMetadataElementBuilder.class.getName(), methodName);
+        }
+
+        return this.getNewElementProperties(properties);
+    }
+
+
+    /**
+     * Convert the specific properties into a set of element properties for the open metadata client.
+     * The properties bean is first checked for unrecognized properties.
+     *
+     * @param properties supplied properties
+     * @param options options from the caller that control whether unrecognized properties are rejected (default) or ignored
+     * @return element properties
+     * @throws InvalidParameterException the properties bean includes unrecognized properties and strict property validation is requested
+     */
+    public ElementProperties getElementProperties(EntityProperties properties,
+                                                  BasicOptions options) throws InvalidParameterException
+    {
+        final String methodName = "getElementProperties";
+
+        if (properties != null)
+        {
+            UnrecognizedPropertiesValidator.validate(properties, properties.getUnrecognizedProperties(), options, OpenMetadataElementBuilder.class.getName(), methodName);
+        }
+
+        return this.getElementProperties(properties);
+    }
 
 
     /**

@@ -66,7 +66,7 @@ public class CommentHandler extends OpenMetadataHandlerBase
     {
         final String methodName = "addCommentToElement";
 
-        NewElementProperties elementProperties = this.getElementPropertiesForComment(properties, methodName);
+        NewElementProperties elementProperties = this.getElementPropertiesForComment(properties, metadataSourceOptions, methodName);
 
         NewElementOptions newElementOptions = new NewElementOptions(metadataSourceOptions);
 
@@ -79,7 +79,7 @@ public class CommentHandler extends OpenMetadataHandlerBase
         return openMetadataClient.createMetadataElementInStore(userId,
                                                                OpenMetadataType.COMMENT.typeName,
                                                                newElementOptions,
-                                                               classificationBuilder.getInitialClassifications(initialClassifications),
+                                                               classificationBuilder.getInitialClassifications(initialClassifications, metadataSourceOptions),
                                                                elementProperties,
                                                                null);
     }
@@ -89,11 +89,13 @@ public class CommentHandler extends OpenMetadataHandlerBase
      * Validate comment properties and construct an element properties object.
      *
      * @param properties comment properties from caller
+     * @param options options from the caller that control whether unrecognized properties are rejected or ignored
      * @param methodName calling method
      * @return element properties
      * @throws InvalidParameterException properties from caller are invalid
      */
     private NewElementProperties getElementPropertiesForComment(CommentProperties properties,
+                                                                BasicOptions      options,
                                                                 String            methodName) throws InvalidParameterException
     {
         final String propertiesParameterName   = "properties";
@@ -104,7 +106,7 @@ public class CommentHandler extends OpenMetadataHandlerBase
         propertyHelper.validateMandatoryName(properties.getQualifiedName(), commentQNameParameterName, methodName);
         propertyHelper.validateText(properties.getDescription(), commentTextParameterName, methodName);
 
-        return elementBuilder.getNewElementProperties(properties);
+        return elementBuilder.getNewElementProperties(properties, options);
     }
 
 
@@ -130,7 +132,7 @@ public class CommentHandler extends OpenMetadataHandlerBase
     {
         final String methodName = "updateComment";
 
-        NewElementProperties elementProperties = this.getElementPropertiesForComment(properties, methodName);
+        NewElementProperties elementProperties = this.getElementPropertiesForComment(properties, updateOptions, methodName);
 
         return openMetadataClient.updateMetadataElementInStore(userId, commentGUID, updateOptions, elementProperties);
     }

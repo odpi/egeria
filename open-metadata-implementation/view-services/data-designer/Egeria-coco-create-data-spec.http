@@ -38,9 +38,8 @@ Content-Type: application/json
   "properties": {
     "class" : "CollectionProperties",
     "qualifiedName": "Coco::DataDictionary::ClinicalTrials",
-    "name" : "Data Dictionary for Clinical Trials",
-    "description" : "Holds details of the data fields and classes for clinical trial data.",
-    "collectionType": "Clinical Trials"
+    "displayName" : "Data Dictionary for Clinical Trials",
+    "description" : "Holds details of the data fields and classes for clinical trial data."
   }
 }
 
@@ -65,9 +64,8 @@ Content-Type: application/json
   "properties": {
     "class" : "CollectionProperties",
     "qualifiedName": "Coco::DataDictionary::ClinicalTrials::General",
-    "name" : "General data definitions",
-    "description" : "These data definitions (data fields and data classes) are used in all types of data structures.",
-    "collectionType": "Clinical Trials"
+    "displayName" : "General data definitions",
+    "description" : "These data definitions (data fields and data classes) are used in all types of data structures."
   }
 }
 
@@ -92,9 +90,8 @@ Content-Type: application/json
   "properties": {
     "class" : "CollectionProperties",
     "qualifiedName": "Coco::DataDictionary::ClinicalTrials::Person",
-    "name" : "Person data definitions",
-    "description" : "These data definitions (data fields and data classes) are used to describe a person.",
-    "collectionType": "Clinical Trials"
+    "displayName" : "Person data definitions",
+    "description" : "These data definitions (data fields and data classes) are used to describe a person."
   }
 }
 
@@ -119,9 +116,8 @@ Content-Type: application/json
   "properties": {
     "class" : "CollectionProperties",
     "qualifiedName": "Coco::DataDictionary::ClinicalTrials::Medical",
-    "name" : "Medical data definitions",
-    "description" : "These data definitions (data fields and data classes) are used to describe medical conditions and measurments.",
-    "collectionType": "Clinical Trials"
+    "displayName" : "Medical data definitions",
+    "description" : "These data definitions (data fields and data classes) are used to describe medical conditions and measurments."
   }
 }
 
@@ -154,7 +150,6 @@ Content-Type: application/json
     "description": "Unique identifier for a patient.",
     "versionIdentifier": "1.0",
     "aliases": ["Patient Id"],
-    "isDeprecated": false,
     "isNullable" : false,
     "defaultValue": "",
     "dataType": "string",
@@ -186,7 +181,6 @@ Content-Type: application/json
     "description": "Address of a physical location.",
     "versionIdentifier": "1.0",
     "aliases": ["Address"],
-    "isDeprecated": false,
     "isNullable" : false,
     "dataType": "struct"
   }
@@ -236,7 +230,6 @@ Content-Type: application/json
     "description": "Building number for a street.",
     "versionIdentifier": "1.0",
     "aliases": ["StreetNumber", "HouseNumber"],
-    "isDeprecated": false,
     "isNullable" : true,
     "dataType": "string"
   }
@@ -285,7 +278,6 @@ Content-Type: application/json
     "description": "Road to access the building.",
     "versionIdentifier": "1.0",
     "aliases": ["Street", "Road"],
-    "isDeprecated": false,
     "isNullable" : true,
     "dataType": "string"
   }
@@ -335,7 +327,6 @@ Content-Type: application/json
     "description": "Local area name.",
     "versionIdentifier": "1.0",
     "aliases": ["District", "Village", "Parish"],
-    "isDeprecated": false,
     "isNullable" : true,
     "dataType": "string"
   }
@@ -386,7 +377,6 @@ Content-Type: application/json
     "description": "City or town.",
     "versionIdentifier": "1.0",
     "aliases": ["Town"],
-    "isDeprecated": false,
     "isNullable" : false,
     "dataType": "string"
   }
@@ -435,7 +425,6 @@ Content-Type: application/json
     "description": "State, County, Province where the city is located",
     "versionIdentifier": "1.0",
     "aliases": ["State", "County", "Province"],
-    "isDeprecated": false,
     "isNullable" : true,
     "dataType": "string"
   }
@@ -484,7 +473,6 @@ Content-Type: application/json
     "description": "Code used to identify location",
     "versionIdentifier": "1.0",
     "aliases": ["Postcode", "Zip Code"],
-    "isDeprecated": false,
     "isNullable" : false,
     "dataType": "string"
   }
@@ -533,7 +521,6 @@ Content-Type: application/json
     "displayName": "Country",
     "description": "Country where the building is located.",
     "versionIdentifier": "1.0",
-    "isDeprecated": false,
     "isNullable" : false,
     "dataType": "string"
   }
@@ -562,11 +549,10 @@ Content-Type: application/json
   "properties": {
     "class" : "AgreementProperties",
     "qualifiedName": "Agreement::ClinicalTrial::PROJ_CT_TBDF::OakDene::DataSharingAgreement",
-    "name" : "Oak Dene Hospital's data sharing agreement for clinical trial: PROJ-CT-TBDF",
+    "displayName" : "Oak Dene Hospital's data sharing agreement for clinical trial: PROJ-CT-TBDF",
     "description" : "This is the basis of the agreement to share data between Oak Dene Hospital and Coco Pharmaceuticals for the purpose of performing the Teddy Bear Drop Foot clinical trial. ",
-    "userDefinedStatus" : "UNDER_DISCUSSION",
+    "userDefinedContentStatus" : "UNDER_DISCUSSION",
     "identifier" : "DSA::ClinicalTrial::PROJ-CT-TBDF::Oak Dene",
-    "collectionType": "Clinical Trials",
     "additionalProperties": {
       "dataSpecCount" : "2",
       "templateCount" : "0"
@@ -601,9 +587,8 @@ Content-Type: application/json
   "properties": {
     "class" : "CollectionProperties",
     "qualifiedName": "DataSpec::ClinicalTrial::PROJ-CT-TBDF::Onboarding",
-    "name" : "Teddy Bear Drop Foot Data Spec for patient (subject) onboarding",
-    "description" : "Provides the description of the data for sending basic patient information.",
-    "collectionType": "Clinical Trials"
+    "displayName" : "Teddy Bear Drop Foot Data Spec for patient (subject) onboarding",
+    "description" : "Provides the description of the data for sending basic patient information."
  }
 }
 
@@ -628,9 +613,8 @@ Content-Type: application/json
   "properties": {
     "class" : "CollectionProperties",
     "qualifiedName": "DataSpec::ClinicalTrial::PROJ-CT-TBDF::WeeklyMeasurements",
-    "name" : "Teddy Bear Drop Foot Data Spec for Weekly Weekly Measurements",
-    "description" : "Provides the description of the data for sending patient weekly measurements.",
-    "collectionType": "Clinical Trials"
+    "displayName" : "Teddy Bear Drop Foot Data Spec for Weekly Weekly Measurements",
+    "description" : "Provides the description of the data for sending patient weekly measurements."
  }
 }
 

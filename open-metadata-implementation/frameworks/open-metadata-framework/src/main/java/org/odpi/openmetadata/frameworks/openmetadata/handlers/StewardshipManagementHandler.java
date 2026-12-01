@@ -1209,7 +1209,7 @@ public class StewardshipManagementHandler extends OpenMetadataHandlerBase
                                                           elementGUID,
                                                           OpenMetadataType.IMPACT_CLASSIFICATION.typeName,
                                                           metadataSourceOptions,
-                                                          classificationBuilder.getNewElementProperties(properties));
+                                                          classificationBuilder.getNewElementProperties(properties, metadataSourceOptions));
     }
 
 
@@ -1262,7 +1262,7 @@ public class StewardshipManagementHandler extends OpenMetadataHandlerBase
                                                           elementGUID,
                                                           OpenMetadataType.CONFIDENCE_CLASSIFICATION.typeName,
                                                           metadataSourceOptions,
-                                                          classificationBuilder.getNewElementProperties(properties));
+                                                          classificationBuilder.getNewElementProperties(properties, metadataSourceOptions));
     }
 
 
@@ -1315,7 +1315,7 @@ public class StewardshipManagementHandler extends OpenMetadataHandlerBase
                                                           elementGUID,
                                                           OpenMetadataType.CRITICALITY_CLASSIFICATION.typeName,
                                                           metadataSourceOptions,
-                                                          classificationBuilder.getNewElementProperties(properties));
+                                                          classificationBuilder.getNewElementProperties(properties, metadataSourceOptions));
     }
 
 
@@ -1370,7 +1370,7 @@ public class StewardshipManagementHandler extends OpenMetadataHandlerBase
                                                           elementGUID,
                                                           OpenMetadataType.CONFIDENTIALITY_CLASSIFICATION.typeName,
                                                           metadataSourceOptions,
-                                                          classificationBuilder.getNewElementProperties(properties));
+                                                          classificationBuilder.getNewElementProperties(properties, metadataSourceOptions));
     }
 
 
@@ -1425,7 +1425,7 @@ public class StewardshipManagementHandler extends OpenMetadataHandlerBase
                                                           elementGUID,
                                                           OpenMetadataType.RETENTION_CLASSIFICATION.typeName,
                                                           metadataSourceOptions,
-                                                          classificationBuilder.getNewElementProperties(properties));
+                                                          classificationBuilder.getNewElementProperties(properties, metadataSourceOptions));
     }
 
 
@@ -1477,7 +1477,7 @@ public class StewardshipManagementHandler extends OpenMetadataHandlerBase
                                                           elementGUID,
                                                           OpenMetadataType.GOVERNANCE_EXPECTATIONS_CLASSIFICATION.typeName,
                                                           metadataSourceOptions,
-                                                          classificationBuilder.getNewElementProperties(properties));
+                                                          classificationBuilder.getNewElementProperties(properties, metadataSourceOptions));
     }
 
 
@@ -1504,7 +1504,7 @@ public class StewardshipManagementHandler extends OpenMetadataHandlerBase
                                                             elementGUID,
                                                             OpenMetadataType.GOVERNANCE_EXPECTATIONS_CLASSIFICATION.typeName,
                                                             updateOptions,
-                                                            classificationBuilder.getNewElementProperties(properties));
+                                                            classificationBuilder.getNewElementProperties(properties, updateOptions));
     }
 
 
@@ -1555,7 +1555,7 @@ public class StewardshipManagementHandler extends OpenMetadataHandlerBase
                                                           elementGUID,
                                                           OpenMetadataType.GOVERNANCE_MEASUREMENTS_CLASSIFICATION.typeName,
                                                           metadataSourceOptions,
-                                                          classificationBuilder.getNewElementProperties(properties));
+                                                          classificationBuilder.getNewElementProperties(properties, metadataSourceOptions));
     }
 
 
@@ -1582,7 +1582,7 @@ public class StewardshipManagementHandler extends OpenMetadataHandlerBase
                                                             elementGUID,
                                                             OpenMetadataType.GOVERNANCE_MEASUREMENTS_CLASSIFICATION.typeName,
                                                             updateOptions,
-                                                            classificationBuilder.getNewElementProperties(properties));
+                                                            classificationBuilder.getNewElementProperties(properties, updateOptions));
     }
 
 
@@ -1633,7 +1633,7 @@ public class StewardshipManagementHandler extends OpenMetadataHandlerBase
                                                           elementGUID,
                                                           OpenMetadataType.DATA_SCOPE_CLASSIFICATION.typeName,
                                                           metadataSourceOptions,
-                                                          classificationBuilder.getNewElementProperties(properties));
+                                                          classificationBuilder.getNewElementProperties(properties, metadataSourceOptions));
     }
 
 
@@ -1660,7 +1660,7 @@ public class StewardshipManagementHandler extends OpenMetadataHandlerBase
                                                             elementGUID,
                                                             OpenMetadataType.DATA_SCOPE_CLASSIFICATION.typeName,
                                                             updateOptions,
-                                                            classificationBuilder.getNewElementProperties(properties));
+                                                            classificationBuilder.getNewElementProperties(properties, updateOptions));
     }
 
 
@@ -1710,7 +1710,7 @@ public class StewardshipManagementHandler extends OpenMetadataHandlerBase
                                                           elementGUID,
                                                           OpenMetadataType.RUN_METRICS_CLASSIFICATION.typeName,
                                                           metadataSourceOptions,
-                                                          classificationBuilder.getNewElementProperties(properties));
+                                                          classificationBuilder.getNewElementProperties(properties, metadataSourceOptions));
     }
 
 
@@ -1736,7 +1736,7 @@ public class StewardshipManagementHandler extends OpenMetadataHandlerBase
                                                             elementGUID,
                                                             OpenMetadataType.RUN_METRICS_CLASSIFICATION.typeName,
                                                             updateOptions,
-                                                            classificationBuilder.getNewElementProperties(properties));
+                                                            classificationBuilder.getNewElementProperties(properties, updateOptions));
     }
 
 
@@ -1785,7 +1785,7 @@ public class StewardshipManagementHandler extends OpenMetadataHandlerBase
                                                           elementGUID,
                                                           OpenMetadataType.USAGE_ACTIVITY_CLASSIFICATION.typeName,
                                                           metadataSourceOptions,
-                                                          classificationBuilder.getNewElementProperties(properties));
+                                                          classificationBuilder.getNewElementProperties(properties, metadataSourceOptions));
     }
 
 
@@ -1811,7 +1811,7 @@ public class StewardshipManagementHandler extends OpenMetadataHandlerBase
                                                             elementGUID,
                                                             OpenMetadataType.USAGE_ACTIVITY_CLASSIFICATION.typeName,
                                                             updateOptions,
-                                                            classificationBuilder.getNewElementProperties(properties));
+                                                            classificationBuilder.getNewElementProperties(properties, updateOptions));
     }
 
 
@@ -1860,7 +1860,7 @@ public class StewardshipManagementHandler extends OpenMetadataHandlerBase
                                                           elementGUID,
                                                           OpenMetadataType.MEMBER_POPULARITY_PROFILE_CLASSIFICATION.typeName,
                                                           metadataSourceOptions,
-                                                          classificationBuilder.getNewElementProperties(properties));
+                                                          classificationBuilder.getNewElementProperties(properties, metadataSourceOptions));
     }
 
 
@@ -1886,7 +1886,7 @@ public class StewardshipManagementHandler extends OpenMetadataHandlerBase
                                                             elementGUID,
                                                             OpenMetadataType.MEMBER_POPULARITY_PROFILE_CLASSIFICATION.typeName,
                                                             updateOptions,
-                                                            classificationBuilder.getNewElementProperties(properties));
+                                                            classificationBuilder.getNewElementProperties(properties, updateOptions));
     }
 
 
@@ -1936,7 +1936,7 @@ public class StewardshipManagementHandler extends OpenMetadataHandlerBase
                                                           elementGUID,
                                                           OpenMetadataType.SECURITY_TAGS_CLASSIFICATION.typeName,
                                                           metadataSourceOptions,
-                                                          classificationBuilder.getNewElementProperties(properties));
+                                                          classificationBuilder.getNewElementProperties(properties, metadataSourceOptions));
     }
 
 
@@ -1987,7 +1987,7 @@ public class StewardshipManagementHandler extends OpenMetadataHandlerBase
                                                           elementGUID,
                                                           OpenMetadataType.ACCOUNTING_CODES_CLASSIFICATION.typeName,
                                                           metadataSourceOptions,
-                                                          classificationBuilder.getNewElementProperties(properties));
+                                                          classificationBuilder.getNewElementProperties(properties, metadataSourceOptions));
     }
 
 
@@ -2038,7 +2038,7 @@ public class StewardshipManagementHandler extends OpenMetadataHandlerBase
                                                           elementGUID,
                                                           OpenMetadataType.OWNERSHIP_CLASSIFICATION.typeName,
                                                           metadataSourceOptions,
-                                                          classificationBuilder.getNewElementProperties(properties));
+                                                          classificationBuilder.getNewElementProperties(properties, metadataSourceOptions));
     }
 
 
@@ -2089,7 +2089,7 @@ public class StewardshipManagementHandler extends OpenMetadataHandlerBase
                                                           elementGUID,
                                                           OpenMetadataType.DIGITAL_RESOURCE_ORIGIN_CLASSIFICATION.typeName,
                                                           metadataSourceOptions,
-                                                          classificationBuilder.getNewElementProperties(properties));
+                                                          classificationBuilder.getNewElementProperties(properties, metadataSourceOptions));
     }
 
 
@@ -2141,7 +2141,7 @@ public class StewardshipManagementHandler extends OpenMetadataHandlerBase
                                                           elementGUID,
                                                           OpenMetadataType.ZONE_MEMBERSHIP_CLASSIFICATION.typeName,
                                                           metadataSourceOptions,
-                                                          classificationBuilder.getNewElementProperties(properties));
+                                                          classificationBuilder.getNewElementProperties(properties, metadataSourceOptions));
     }
 
 
@@ -2196,7 +2196,7 @@ public class StewardshipManagementHandler extends OpenMetadataHandlerBase
                                                         elementGUID,
                                                         glossaryTermGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(properties));
+                                                        relationshipBuilder.getNewElementProperties(properties, makeAnchorOptions));
     }
 
 
@@ -2269,7 +2269,7 @@ public class StewardshipManagementHandler extends OpenMetadataHandlerBase
                                                         elementGUID,
                                                         scopeGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(properties));
+                                                        relationshipBuilder.getNewElementProperties(properties, makeAnchorOptions));
     }
 
 
@@ -2343,7 +2343,7 @@ public class StewardshipManagementHandler extends OpenMetadataHandlerBase
                                                         elementGUID,
                                                         glossaryTermGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(properties));
+                                                        relationshipBuilder.getNewElementProperties(properties, makeAnchorOptions));
     }
 
 
@@ -2415,7 +2415,7 @@ public class StewardshipManagementHandler extends OpenMetadataHandlerBase
                                                         actorGUID,
                                                         elementGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
@@ -2480,7 +2480,7 @@ public class StewardshipManagementHandler extends OpenMetadataHandlerBase
                                                         elementGUID,
                                                         resourceGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(properties));
+                                                        relationshipBuilder.getNewElementProperties(properties, makeAnchorOptions));
     }
 
 
@@ -2545,7 +2545,7 @@ public class StewardshipManagementHandler extends OpenMetadataHandlerBase
                                                         elementGUID,
                                                         moreInformationGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(properties));
+                                                        relationshipBuilder.getNewElementProperties(properties, makeAnchorOptions));
     }
 
 
@@ -3508,7 +3508,7 @@ public class StewardshipManagementHandler extends OpenMetadataHandlerBase
                                                           elementGUID,
                                                           OpenMetadataType.CONSOLIDATED_DUPLICATE_CLASSIFICATION.typeName,
                                                           metadataSourceOptions,
-                                                          classificationBuilder.getNewElementProperties(properties));
+                                                          classificationBuilder.getNewElementProperties(properties, metadataSourceOptions));
     }
 
 
@@ -3569,7 +3569,7 @@ public class StewardshipManagementHandler extends OpenMetadataHandlerBase
                                                         sourceElementGUID,
                                                         elementGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(properties));
+                                                        relationshipBuilder.getNewElementProperties(properties, makeAnchorOptions));
     }
 
 
@@ -3635,7 +3635,7 @@ public class StewardshipManagementHandler extends OpenMetadataHandlerBase
                                                           elementGUID,
                                                           OpenMetadataType.KNOWN_DUPLICATE_CLASSIFICATION.typeName,
                                                           metadataSourceOptions,
-                                                          classificationBuilder.getNewElementProperties(properties));
+                                                          classificationBuilder.getNewElementProperties(properties, metadataSourceOptions));
     }
 
 
@@ -3690,7 +3690,7 @@ public class StewardshipManagementHandler extends OpenMetadataHandlerBase
                                                         elementGUID,
                                                         peerDuplicateGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(properties));
+                                                        relationshipBuilder.getNewElementProperties(properties, makeAnchorOptions));
     }
 
 
@@ -3763,7 +3763,7 @@ public class StewardshipManagementHandler extends OpenMetadataHandlerBase
                                                           elementGUID,
                                                           OpenMetadataType.INCOMPLETE_CLASSIFICATION.typeName,
                                                           metadataSourceOptions,
-                                                          classificationBuilder.getNewElementProperties(properties));
+                                                          classificationBuilder.getNewElementProperties(properties, metadataSourceOptions));
     }
 
 
@@ -3825,7 +3825,7 @@ public class StewardshipManagementHandler extends OpenMetadataHandlerBase
                                                           elementGUID,
                                                           OpenMetadataType.PROMISE_CLASSIFICATION.typeName,
                                                           metadataSourceOptions,
-                                                          classificationBuilder.getNewElementProperties(properties));
+                                                          classificationBuilder.getNewElementProperties(properties, metadataSourceOptions));
     }
 
 
@@ -3888,7 +3888,7 @@ public class StewardshipManagementHandler extends OpenMetadataHandlerBase
                                                           elementGUID,
                                                           OpenMetadataType.OBJECT_IDENTIFIER_CLASSIFICATION.typeName,
                                                           metadataSourceOptions,
-                                                          classificationBuilder.getNewElementProperties(properties));
+                                                          classificationBuilder.getNewElementProperties(properties, metadataSourceOptions));
     }
 
 
@@ -3949,7 +3949,7 @@ public class StewardshipManagementHandler extends OpenMetadataHandlerBase
                                                           elementGUID,
                                                           OpenMetadataType.REFERENCE_DATA_CLASSIFICATION.typeName,
                                                           metadataSourceOptions,
-                                                          classificationBuilder.getNewElementProperties(properties));
+                                                          classificationBuilder.getNewElementProperties(properties, metadataSourceOptions));
     }
 
 
@@ -4010,7 +4010,7 @@ public class StewardshipManagementHandler extends OpenMetadataHandlerBase
                                                           elementGUID,
                                                           OpenMetadataType.MOBILE_RESOURCE_CLASSIFICATION.typeName,
                                                           metadataSourceOptions,
-                                                          classificationBuilder.getNewElementProperties(properties));
+                                                          classificationBuilder.getNewElementProperties(properties, metadataSourceOptions));
     }
 
 
@@ -4071,7 +4071,7 @@ public class StewardshipManagementHandler extends OpenMetadataHandlerBase
                                                           elementGUID,
                                                           OpenMetadataType.INSTANCE_METADATA_CLASSIFICATION.typeName,
                                                           metadataSourceOptions,
-                                                          classificationBuilder.getNewElementProperties(properties));
+                                                          classificationBuilder.getNewElementProperties(properties, metadataSourceOptions));
     }
 
 
@@ -4132,7 +4132,7 @@ public class StewardshipManagementHandler extends OpenMetadataHandlerBase
                                                           elementGUID,
                                                           OpenMetadataType.METAMODEL_INSTANCE_CLASSIFICATION.typeName,
                                                           metadataSourceOptions,
-                                                          classificationBuilder.getNewElementProperties(properties));
+                                                          classificationBuilder.getNewElementProperties(properties, metadataSourceOptions));
     }
 
 

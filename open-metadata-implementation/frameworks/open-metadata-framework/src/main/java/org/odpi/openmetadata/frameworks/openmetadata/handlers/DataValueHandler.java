@@ -281,7 +281,7 @@ public class DataValueHandler extends OpenMetadataHandlerBase
                                                         dataValueGUID,
                                                         assetGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
@@ -352,7 +352,7 @@ public class DataValueHandler extends OpenMetadataHandlerBase
                                                         elementGUID,
                                                         dataValueGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
@@ -423,7 +423,7 @@ public class DataValueHandler extends OpenMetadataHandlerBase
                                                         parentDataValueGUID,
                                                         embeddedDataValueGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 

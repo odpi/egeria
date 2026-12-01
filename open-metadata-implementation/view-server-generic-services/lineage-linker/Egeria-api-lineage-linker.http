@@ -71,7 +71,16 @@ Content-Type: application/json
       "property2" : "propertyValue2"
     },
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "fingerprint" : "add value here",
+    "fingerprintAlgorithm" : "add value here",
+    "hash" : 0,
+    "hashAlgorithm" : "add value here",
+    "oneWay" : false,
+    "integrationStyle" : "add value here",
+    "protocol" : "add value here",
+    "frequency" : "add value here",
+    "dataExchanged" : "add value here"
   }
 }
 
@@ -116,7 +125,11 @@ Content-Type: application/json
       "property2" : "propertyValue2"
     },
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "fingerprint" : "add value here",
+    "fingerprintAlgorithm" : "add value here",
+    "hash" : 0,
+    "hashAlgorithm" : "add value here"
   }
 }
 
@@ -161,7 +174,17 @@ Content-Type: application/json
       "property2" : "propertyValue2"
     },
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "fingerprint" : "add value here",
+    "fingerprintAlgorithm" : "add value here",
+    "hash" : 0,
+    "hashAlgorithm" : "add value here",
+    "oneWay" : false,
+    "integrationStyle" : "add value here",
+    "protocol" : "add value here",
+    "frequency" : "add value here",
+    "dataExchanged" : "add value here",
+    "lineNumber" : "add value here"
   }
 }
 
@@ -204,7 +227,16 @@ Content-Type: application/json
       "property2" : "propertyValue2"
     },
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "fingerprint" : "add value here",
+    "fingerprintAlgorithm" : "add value here",
+    "hash" : 0,
+    "hashAlgorithm" : "add value here",
+    "oneWay" : false,
+    "integrationStyle" : "add value here",
+    "protocol" : "add value here",
+    "frequency" : "add value here",
+    "dataExchanged" : "add value here"
   }
 }
 
@@ -252,7 +284,11 @@ Content-Type: application/json
       "property2" : "propertyValue2"
     },
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "fingerprint" : "add value here",
+    "fingerprintAlgorithm" : "add value here",
+    "hash" : 0,
+    "hashAlgorithm" : "add value here"
   }
 }
 
@@ -296,7 +332,20 @@ Content-Type: application/json
       "property2" : "propertyValue2"
     },
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "fingerprint" : "add value here",
+    "fingerprintAlgorithm" : "add value here",
+    "hash" : 0,
+    "hashAlgorithm" : "add value here",
+    "oneWay" : false,
+    "integrationStyle" : "add value here",
+    "protocol" : "add value here",
+    "frequency" : "add value here",
+    "dataExchanged" : "add value here",
+    "hops" : {
+        "propertyName1" : 0,
+        "propertyName2" : 0
+    }
   }
 }
 
@@ -333,7 +382,20 @@ Content-Type: application/json
     "formula": "add formula here",
     "formulaType": "add type here",
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "fingerprint" : "add value here",
+    "fingerprintAlgorithm" : "add value here",
+    "hash" : 0,
+    "hashAlgorithm" : "add value here",
+    "derivation" : "add value here",
+    "oneWay" : false,
+    "integrationStyle" : "add value here",
+    "protocol" : "add value here",
+    "frequency" : "add value here",
+    "dataExchanged" : "add value here",
+    "iscQualifiedName" : "add value here",
+    "typeName" : "DataFlow",
+    "extendedProperties" : {}
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -407,7 +469,20 @@ Content-Type: application/json
       "property2" : "propertyValue2"
     },
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "fingerprint" : "add value here",
+    "fingerprintAlgorithm" : "add value here",
+    "hash" : 0,
+    "hashAlgorithm" : "add value here",
+    "oneWay" : false,
+    "integrationStyle" : "add value here",
+    "protocol" : "add value here",
+    "frequency" : "add value here",
+    "dataExchanged" : "add value here",
+    "hops" : {
+        "propertyName1" : 0,
+        "propertyName2" : 0
+    }
   }
 }
 

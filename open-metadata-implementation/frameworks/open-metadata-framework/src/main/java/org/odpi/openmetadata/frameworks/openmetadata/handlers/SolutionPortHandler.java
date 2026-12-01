@@ -290,7 +290,7 @@ public class SolutionPortHandler extends OpenMetadataHandlerBase
                                                         solutionComponentGUID,
                                                         solutionPortGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
@@ -362,7 +362,7 @@ public class SolutionPortHandler extends OpenMetadataHandlerBase
                                                         alignsToPortGUID,
                                                         delegationPortGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 

@@ -620,7 +620,11 @@ Content-Type: application/json
   "class" : "NewRelationshipRequestBody",
   "properties" : {
     "class" : "SpecificationPropertyAssignmentProperties",
-    "propertyName" : "add property name here"
+    "propertyName" : "add property name here",
+    "typeName" : "SpecificationPropertyAssignment",
+    "extendedProperties" : {},
+    "effectiveFrom" : "{{$isoTimestamp}}",
+    "effectiveTo" : "{{$isoTimestamp}}"
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",

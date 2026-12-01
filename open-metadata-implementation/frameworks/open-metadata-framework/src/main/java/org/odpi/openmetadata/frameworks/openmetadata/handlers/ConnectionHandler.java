@@ -176,7 +176,7 @@ public class ConnectionHandler extends OpenMetadataHandlerBase
                                                         connectionGUID,
                                                         connectorTypeGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
@@ -248,7 +248,7 @@ public class ConnectionHandler extends OpenMetadataHandlerBase
                                                         connectionGUID,
                                                         endpointGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
@@ -319,7 +319,7 @@ public class ConnectionHandler extends OpenMetadataHandlerBase
                                                         connectionGUID,
                                                         embeddedConnectionGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
@@ -390,7 +390,7 @@ public class ConnectionHandler extends OpenMetadataHandlerBase
                                                         elementGUID,
                                                         connectionGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 

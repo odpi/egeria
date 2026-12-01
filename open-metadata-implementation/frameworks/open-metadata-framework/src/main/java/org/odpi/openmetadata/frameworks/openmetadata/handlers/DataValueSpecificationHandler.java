@@ -177,7 +177,7 @@ public class DataValueSpecificationHandler extends OpenMetadataHandlerBase
                                                         dataDefinitionGUID,
                                                         dataValueSpecificationGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
@@ -249,7 +249,7 @@ public class DataValueSpecificationHandler extends OpenMetadataHandlerBase
                                                         elementGUID,
                                                         dataValueSpecificationGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
@@ -320,7 +320,7 @@ public class DataValueSpecificationHandler extends OpenMetadataHandlerBase
                                                         parentDataValueSpecificationGUID,
                                                         childDataValueSpecificationGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
@@ -392,7 +392,7 @@ public class DataValueSpecificationHandler extends OpenMetadataHandlerBase
                                                         parentDataClassGUID,
                                                         childDataClassGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
@@ -562,7 +562,7 @@ public class DataValueSpecificationHandler extends OpenMetadataHandlerBase
                                                         measurementSpecificationGUID,
                                                         dataFieldGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
@@ -633,7 +633,7 @@ public class DataValueSpecificationHandler extends OpenMetadataHandlerBase
                                                         measurementSpecificationGUID,
                                                         dataFieldGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 

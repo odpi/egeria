@@ -183,7 +183,7 @@ public class StorageVolumeHandler extends OpenMetadataHandlerBase
                                                         itInfrastructureGUID,
                                                         storageVolumeGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
@@ -254,7 +254,7 @@ public class StorageVolumeHandler extends OpenMetadataHandlerBase
                                                         dataStoreGUID,
                                                         storageVolumeGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 

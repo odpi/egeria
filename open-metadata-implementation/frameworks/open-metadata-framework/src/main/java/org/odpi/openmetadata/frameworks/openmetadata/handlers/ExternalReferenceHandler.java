@@ -183,7 +183,7 @@ public class ExternalReferenceHandler extends OpenMetadataHandlerBase
                                                                elementGUID,
                                                                externalReferenceGUID,
                                                                makeAnchorOptions,
-                                                               relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                               relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
@@ -214,7 +214,7 @@ public class ExternalReferenceHandler extends OpenMetadataHandlerBase
         openMetadataClient.updateRelationshipInStore(userId,
                                                      externalReferenceLinkRelationshipGUID,
                                                      updateOptions,
-                                                     relationshipBuilder.getElementProperties(relationshipProperties));
+                                                     relationshipBuilder.getElementProperties(relationshipProperties, updateOptions));
     }
 
 
@@ -278,7 +278,7 @@ public class ExternalReferenceHandler extends OpenMetadataHandlerBase
                                                                elementGUID,
                                                                externalReferenceGUID,
                                                                makeAnchorOptions,
-                                                               relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                               relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
@@ -309,7 +309,7 @@ public class ExternalReferenceHandler extends OpenMetadataHandlerBase
         openMetadataClient.updateRelationshipInStore(userId,
                                                      mediaReferenceRelationshipGUID,
                                                      updateOptions,
-                                                     relationshipBuilder.getElementProperties(relationshipProperties));
+                                                     relationshipBuilder.getElementProperties(relationshipProperties, updateOptions));
     }
 
 
@@ -373,7 +373,7 @@ public class ExternalReferenceHandler extends OpenMetadataHandlerBase
                                                                elementGUID,
                                                                externalReferenceGUID,
                                                                makeAnchorOptions,
-                                                               relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                               relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
@@ -404,7 +404,7 @@ public class ExternalReferenceHandler extends OpenMetadataHandlerBase
         openMetadataClient.updateRelationshipInStore(userId,
                                                      citedDocumentLinkRelationshipGUID,
                                                      updateOptions,
-                                                     relationshipBuilder.getElementProperties(relationshipProperties));
+                                                     relationshipBuilder.getElementProperties(relationshipProperties, updateOptions));
     }
 
 

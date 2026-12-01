@@ -54,7 +54,9 @@ Content-Type: application/json
     "label" : "add label here",
     "description" : "add description here",
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "typeName": "Peer",
+    "extendedProperties": {}
   }
 }
 
@@ -119,7 +121,9 @@ Content-Type: application/json
     "class": "TeamStructureProperties",
     "delegationEscalationAuthority": true,
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "typeName": "TeamStructure",
+    "extendedProperties": {}
   }
 }
 

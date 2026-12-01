@@ -280,7 +280,7 @@ public class DecisionHandler extends OpenMetadataHandlerBase
                                                         decisionGUID,
                                                         outcomeGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
@@ -353,7 +353,7 @@ public class DecisionHandler extends OpenMetadataHandlerBase
                                                                elementGUID,
                                                                decisionGUID,
                                                                makeAnchorOptions,
-                                                               relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                               relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
@@ -384,7 +384,7 @@ public class DecisionHandler extends OpenMetadataHandlerBase
         openMetadataClient.updateRelationshipInStore(userId,
                                                      assessmentGUID,
                                                      updateOptions,
-                                                     relationshipBuilder.getElementProperties(relationshipProperties));
+                                                     relationshipBuilder.getElementProperties(relationshipProperties, updateOptions));
     }
 
 

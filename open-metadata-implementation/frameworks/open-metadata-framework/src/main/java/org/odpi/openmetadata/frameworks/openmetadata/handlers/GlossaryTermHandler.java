@@ -326,7 +326,7 @@ public class GlossaryTermHandler extends OpenMetadataHandlerBase
                                                         glossaryTermOneGUID,
                                                         glossaryTermTwoGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
@@ -367,7 +367,7 @@ public class GlossaryTermHandler extends OpenMetadataHandlerBase
                                                         glossaryTermOneGUID,
                                                         glossaryTermTwoGUID,
                                                         updateOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, updateOptions));
     }
 
 
@@ -438,7 +438,7 @@ public class GlossaryTermHandler extends OpenMetadataHandlerBase
                                                           glossaryTermGUID,
                                                           OpenMetadataType.ABSTRACT_CONCEPT_CLASSIFICATION.typeName,
                                                           metadataSourceOptions,
-                                                          classificationBuilder.getNewElementProperties(properties));
+                                                          classificationBuilder.getNewElementProperties(properties, metadataSourceOptions));
     }
 
 
@@ -499,7 +499,7 @@ public class GlossaryTermHandler extends OpenMetadataHandlerBase
                                                           glossaryTermGUID,
                                                           OpenMetadataType.PRIME_WORD_CLASSIFICATION.typeName,
                                                           metadataSourceOptions,
-                                                          classificationBuilder.getNewElementProperties(properties));
+                                                          classificationBuilder.getNewElementProperties(properties, metadataSourceOptions));
     }
 
 
@@ -560,7 +560,7 @@ public class GlossaryTermHandler extends OpenMetadataHandlerBase
                                                           glossaryTermGUID,
                                                           OpenMetadataType.MODIFIER_CLASSIFICATION.typeName,
                                                           metadataSourceOptions,
-                                                          classificationBuilder.getNewElementProperties(properties));
+                                                          classificationBuilder.getNewElementProperties(properties, metadataSourceOptions));
     }
 
 
@@ -621,7 +621,7 @@ public class GlossaryTermHandler extends OpenMetadataHandlerBase
                                                           glossaryTermGUID,
                                                           OpenMetadataType.CLASS_WORD_CLASSIFICATION.typeName,
                                                           metadataSourceOptions,
-                                                          classificationBuilder.getNewElementProperties(properties));
+                                                          classificationBuilder.getNewElementProperties(properties, metadataSourceOptions));
     }
 
 
@@ -682,7 +682,7 @@ public class GlossaryTermHandler extends OpenMetadataHandlerBase
                                                           glossaryTermGUID,
                                                           OpenMetadataType.DATA_VALUE_MEANING_CLASSIFICATION.typeName,
                                                           metadataSourceOptions,
-                                                          classificationBuilder.getNewElementProperties(properties));
+                                                          classificationBuilder.getNewElementProperties(properties, metadataSourceOptions));
     }
 
 
@@ -743,7 +743,7 @@ public class GlossaryTermHandler extends OpenMetadataHandlerBase
                                                           glossaryTermGUID,
                                                           OpenMetadataType.QUESTION_CLASSIFICATION.typeName,
                                                           metadataSourceOptions,
-                                                          classificationBuilder.getNewElementProperties(properties));
+                                                          classificationBuilder.getNewElementProperties(properties, metadataSourceOptions));
     }
 
 
@@ -804,7 +804,7 @@ public class GlossaryTermHandler extends OpenMetadataHandlerBase
                                                           glossaryTermGUID,
                                                           OpenMetadataType.ACTIVITY_DESCRIPTION_CLASSIFICATION.typeName,
                                                           metadataSourceOptions,
-                                                          classificationBuilder.getNewElementProperties(properties));
+                                                          classificationBuilder.getNewElementProperties(properties, metadataSourceOptions));
     }
 
 
@@ -865,7 +865,7 @@ public class GlossaryTermHandler extends OpenMetadataHandlerBase
                                                           glossaryTermGUID,
                                                           OpenMetadataType.CONTEXT_DEFINITION_CLASSIFICATION.typeName,
                                                           metadataSourceOptions,
-                                                          classificationBuilder.getNewElementProperties(properties));
+                                                          classificationBuilder.getNewElementProperties(properties, metadataSourceOptions));
     }
 
 
@@ -1031,7 +1031,7 @@ public class GlossaryTermHandler extends OpenMetadataHandlerBase
                                                         glossaryTermGUID,
                                                         contextElementGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
@@ -1103,7 +1103,7 @@ public class GlossaryTermHandler extends OpenMetadataHandlerBase
                                                           glossaryTermGUID,
                                                           OpenMetadataType.ELEMENT_SUPPLEMENT_CLASSIFICATION.typeName,
                                                           metadataSourceOptions,
-                                                          classificationBuilder.getNewElementProperties(properties));
+                                                          classificationBuilder.getNewElementProperties(properties, metadataSourceOptions));
     }
 
 

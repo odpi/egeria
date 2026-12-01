@@ -48,7 +48,10 @@ Content-Type: application/json
       "summary": "add translated summary here"
     },
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "legal": "add value here",
+    "typeName": "TranslationDetail",
+    "extendedProperties": {}
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",

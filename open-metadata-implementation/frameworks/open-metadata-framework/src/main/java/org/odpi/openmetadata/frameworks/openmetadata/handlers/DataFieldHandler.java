@@ -173,7 +173,7 @@ public class DataFieldHandler extends OpenMetadataHandlerBase
                                                         parentDataFieldGUID,
                                                         nestedDataFieldGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
@@ -348,7 +348,7 @@ public class DataFieldHandler extends OpenMetadataHandlerBase
                                                         dataFieldOneGUID,
                                                         dataFieldTwoGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
@@ -419,7 +419,7 @@ public class DataFieldHandler extends OpenMetadataHandlerBase
                                                         dataFieldGUID,
                                                         schemaAttributeGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 

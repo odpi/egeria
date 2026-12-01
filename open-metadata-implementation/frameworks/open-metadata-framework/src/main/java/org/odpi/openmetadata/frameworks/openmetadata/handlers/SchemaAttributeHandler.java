@@ -193,7 +193,7 @@ public class SchemaAttributeHandler extends OpenMetadataHandlerBase
                                                         schemaAttributeGUID,
                                                         nestedSchemaAttributeGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
@@ -267,7 +267,7 @@ public class SchemaAttributeHandler extends OpenMetadataHandlerBase
                                                         schemaTypeGUID,
                                                         nestedSchemaAttributeGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
@@ -339,7 +339,7 @@ public class SchemaAttributeHandler extends OpenMetadataHandlerBase
                                                         primaryKeyColumnGUID,
                                                         foreignKeyColumnGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
@@ -413,7 +413,7 @@ public class SchemaAttributeHandler extends OpenMetadataHandlerBase
                                                         schemaElementGUID,
                                                         schemaTypeGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
@@ -486,7 +486,7 @@ public class SchemaAttributeHandler extends OpenMetadataHandlerBase
                                                         schemaElementGUID,
                                                         schemaTypeGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
@@ -559,7 +559,7 @@ public class SchemaAttributeHandler extends OpenMetadataHandlerBase
                                                         schemaElementGUID,
                                                         schemaTypeGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
@@ -633,7 +633,7 @@ public class SchemaAttributeHandler extends OpenMetadataHandlerBase
                                                         graphEdgeGUID,
                                                         graphVertexGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
@@ -706,7 +706,7 @@ public class SchemaAttributeHandler extends OpenMetadataHandlerBase
                                                         schemaElementGUID,
                                                         queryTargetSchemaElementGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
@@ -775,7 +775,7 @@ public class SchemaAttributeHandler extends OpenMetadataHandlerBase
                                                           relationalColumnGUID,
                                                           OpenMetadataType.PRIMARY_KEY_CLASSIFICATION.typeName,
                                                           metadataSourceOptions,
-                                                          classificationBuilder.getNewElementProperties(properties));
+                                                          classificationBuilder.getNewElementProperties(properties, metadataSourceOptions));
     }
 
 
@@ -838,7 +838,7 @@ public class SchemaAttributeHandler extends OpenMetadataHandlerBase
                                                           schemaAttributeGUID,
                                                           OpenMetadataType.TYPE_EMBEDDED_ATTRIBUTE_CLASSIFICATION.typeName,
                                                           metadataSourceOptions,
-                                                          classificationBuilder.getNewElementProperties(properties));
+                                                          classificationBuilder.getNewElementProperties(properties, metadataSourceOptions));
     }
 
 
@@ -872,7 +872,7 @@ public class SchemaAttributeHandler extends OpenMetadataHandlerBase
                                                             schemaAttributeGUID,
                                                             OpenMetadataType.TYPE_EMBEDDED_ATTRIBUTE_CLASSIFICATION.typeName,
                                                             updateOptions,
-                                                            classificationBuilder.getElementProperties(properties));
+                                                            classificationBuilder.getElementProperties(properties, updateOptions));
 
         openMetadataClient.updateClassificationEffectivityInStore(userId,
                                                                   schemaAttributeGUID,
@@ -942,7 +942,7 @@ public class SchemaAttributeHandler extends OpenMetadataHandlerBase
                                                           schemaAttributeGUID,
                                                           OpenMetadataType.CALCULATED_VALUE_CLASSIFICATION.typeName,
                                                           metadataSourceOptions,
-                                                          classificationBuilder.getNewElementProperties(properties));
+                                                          classificationBuilder.getNewElementProperties(properties, metadataSourceOptions));
     }
 
 
@@ -976,7 +976,7 @@ public class SchemaAttributeHandler extends OpenMetadataHandlerBase
                                                             schemaAttributeGUID,
                                                             OpenMetadataType.CALCULATED_VALUE_CLASSIFICATION.typeName,
                                                             updateOptions,
-                                                            classificationBuilder.getElementProperties(properties));
+                                                            classificationBuilder.getElementProperties(properties, updateOptions));
 
         openMetadataClient.updateClassificationEffectivityInStore(userId,
                                                                   schemaAttributeGUID,

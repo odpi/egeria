@@ -183,7 +183,7 @@ public class UserIdentityHandler extends OpenMetadataHandlerBase
                                                         profileGUID,
                                                         userIdentityGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
@@ -255,7 +255,7 @@ public class UserIdentityHandler extends OpenMetadataHandlerBase
                                                           userIdentityGUID,
                                                           OpenMetadataType.SECURITY_LIST_MEMBERSHIP_CLASSIFICATION.typeName,
                                                           metadataSourceOptions,
-                                                          classificationBuilder.getNewElementProperties(properties));
+                                                          classificationBuilder.getNewElementProperties(properties, metadataSourceOptions));
     }
 
 
@@ -291,7 +291,7 @@ public class UserIdentityHandler extends OpenMetadataHandlerBase
                                                             userIdentityGUID,
                                                             OpenMetadataType.SECURITY_LIST_MEMBERSHIP_CLASSIFICATION.typeName,
                                                             updateOptions,
-                                                            classificationBuilder.getElementProperties(properties));
+                                                            classificationBuilder.getElementProperties(properties, updateOptions));
 
         openMetadataClient.updateClassificationEffectivityInStore(userId,
                                                                   userIdentityGUID,

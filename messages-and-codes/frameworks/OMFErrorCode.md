@@ -9,7 +9,7 @@ The OMF error code is used to define first failure data capture (FFDC) for error
 |  |  |
 |---|---|
 | **Type of message** | Exception messages |
-| **Number of messages** | 32 |
+| **Number of messages** | 33 |
 | **Message identifiers begin** | `OPEN-METADATA-` |
 | **Java class** | `org.odpi.openmetadata.frameworks.openmetadata.ffdc.OMFErrorCode` |
 | **Module** | [open-metadata-implementation/frameworks/open-metadata-framework](../../open-metadata-implementation/frameworks/open-metadata-framework) |
@@ -38,6 +38,7 @@ The OMF error code is used to define first failure data capture (FFDC) for error
 | [OPEN-METADATA-400-025](#open-metadata-400-025) | 400 | The number of records to return, {0}, passed on the {1} parameter of the {2} operation, is greater than the allowable maximum of {3} |
 | [OPEN-METADATA-400-026](#open-metadata-400-026) | 400 | The {0} element is of type {1} rather than the expected type of {2} |
 | [OPEN-METADATA-400-027](#open-metadata-400-027) | 400 | The {0} file passed on method {1} by connector {2} is not a directory |
+| [OPEN-METADATA-400-028](#open-metadata-400-028) | 400 | The {0} properties supplied on the request include the following properties that are not supported by this type of properties object: {1} |
 | [OPEN-METADATA-404-002](#open-metadata-404-002) | 404 | Multiple {0} elements where found with the unique name of {1}: the identifiers of the returned elements are {2}; the calling method is {3}, the name parameter is {4} and the server is {5} |
 | [OPEN-METADATA-404-008](#open-metadata-404-008) | 404 | The element {0} passed in parameter {1} to the {2} operation is not known |
 | [OPEN-METADATA-404-007](#open-metadata-404-007) | 404 | The {0} connector can not retrieve the correlation information for {1} open metadata element {2} linked via metadata collection {3} to external element {4} |
@@ -409,6 +410,27 @@ The connector has passed a file rather than a directory when registering a file 
 **User action**
 
 Correct the code in the connector to provide a suitable directory, or use a different service.
+
+
+----
+
+### OPEN-METADATA-400-028
+
+> The {0} properties supplied on the request include the following properties that are not supported by this type of properties object: {1}
+
+|  |  |
+|---|---|
+| **Java constant** | `OMFErrorCode.UNRECOGNIZED_PROPERTIES` |
+| **HTTP error code** | 400 - Bad Request - the caller has supplied invalid parameters |
+| **Message inserts** | `{0}`, `{1}` |
+
+**System action**
+
+The request is rejected because the unrecognized properties would be ignored, and the resulting metadata would not match the caller's intent.
+
+**User action**
+
+Check the names of the listed properties.  They may be misspelt, or belong to a different type of properties object.  Correct the request and retry.  Alternatively, set strictPropertyValidation to false in the request options to have unrecognized properties ignored.
 
 
 ----

@@ -80,7 +80,13 @@ Content-Type: application/json
 {
    "class" : "NewRelationshipRequestBody",
    "relationshipProperties" : {
-     "class": "CatalogTemplateProperties"
+     "class": "CatalogTemplateProperties",
+     "label": "add value here",
+     "description": "add value here",
+     "typeName": "CatalogTemplate",
+     "extendedProperties": {},
+     "effectiveFrom": "{{$isoTimestamp}}",
+     "effectiveTo": "{{$isoTimestamp}}"
   },
    "externalSourceGUID": "Add guid here",
    "externalSourceName": "Add qualified name here",
@@ -127,7 +133,11 @@ Content-Type: application/json
        "displayName" : "Add value here",
        "description" : "Add value here",
        "versionIdentifier" : "Add value here",
-       "additionalProperties" : {}
+       "additionalProperties" : {},
+       "typeName" : "Template",
+       "extendedProperties" : {},
+       "effectiveFrom" : "{{$isoTimestamp}}",
+       "effectiveTo" : "{{$isoTimestamp}}"
    },
    "externalSourceGUID": "Add guid here",
    "externalSourceName": "Add qualified name here",
@@ -173,7 +183,11 @@ Content-Type: application/json
 {
    "class" : "NewClassificationRequestBody",
    "properties" : {
-       "class" : "TemplateSubstituteProperties"
+       "class" : "TemplateSubstituteProperties",
+       "typeName" : "TemplateSubstitute",
+       "extendedProperties" : {},
+       "effectiveFrom" : "{{$isoTimestamp}}",
+       "effectiveTo" : "{{$isoTimestamp}}"
    },
    "externalSourceGUID": "Add guid here",
    "externalSourceName": "Add qualified name here",

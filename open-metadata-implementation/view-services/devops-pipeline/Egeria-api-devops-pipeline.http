@@ -50,7 +50,18 @@ Content-Type: application/json
       "property2": "propertyValue2"
     },
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "legal": "add value here",
+    "identifier": "add value here",
+    "versionIdentifier": "add value here",
+    "category": "add value here",
+    "url": "add value here",
+    "fingerprint": "add value here",
+    "fingerprintAlgorithm": "add value here",
+    "hash": 0,
+    "hashAlgorithm": "add value here",
+    "typeName": "StorageVolume",
+    "extendedProperties": {}
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -95,7 +106,27 @@ Content-Type: application/json
     "displayName": "add short name here",
     "description": "add description here",
     "storageCapacity": 0,
-    "units": "add units here"
+    "units": "add units here",
+    "legal": "add value here",
+    "qualifiedName": "add value here",
+    "identifier": "add value here",
+    "versionIdentifier": "add value here",
+    "category": "add value here",
+    "url": "add value here",
+    "additionalProperties": {
+        "propertyName1": "add property value here",
+        "propertyName2": "add property value here"
+    },
+    "fingerprint": "add value here",
+    "fingerprintAlgorithm": "add value here",
+    "hash": 0,
+    "hashAlgorithm": "add value here",
+    "relativeUncertainty": 0,
+    "absoluteUncertainty": 0,
+    "typeName": "StorageVolume",
+    "extendedProperties": {},
+    "effectiveFrom": "{{$isoTimestamp}}",
+    "effectiveTo": "{{$isoTimestamp}}"
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -190,7 +221,9 @@ Content-Type: application/json
   "properties": {
     "class": "AttachedStorageProperties",
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "typeName": "AttachedStorage",
+    "extendedProperties": {}
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -229,7 +262,9 @@ Content-Type: application/json
     "label": "add label",
     "description": "add description",
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "typeName": "StoredOn",
+    "extendedProperties": {}
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -285,7 +320,22 @@ Content-Type: application/json
       "property1": "propertyValue1"
     },
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "legal": "add value here",
+    "category": "add value here",
+    "url": "add value here",
+    "fingerprint": "add value here",
+    "fingerprintAlgorithm": "add value here",
+    "hash": 0,
+    "hashAlgorithm": "add value here",
+    "resourceName": "add value here",
+    "namespacePath": "add value here",
+    "source": "add value here",
+    "deploymentStatus": "PROPOSED",
+    "userDefinedDeploymentStatus": "add value here",
+    "userId": "add value here",
+    "typeName": "Network",
+    "extendedProperties": {}
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -333,7 +383,26 @@ Content-Type: application/json
     "identifier": "add identifier here",
     "versionIdentifier": "add version here",
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "legal": "add value here",
+    "category": "add value here",
+    "url": "add value here",
+    "additionalProperties": {
+        "propertyName1": "add property value here",
+        "propertyName2": "add property value here"
+    },
+    "fingerprint": "add value here",
+    "fingerprintAlgorithm": "add value here",
+    "hash": 0,
+    "hashAlgorithm": "add value here",
+    "resourceName": "add value here",
+    "namespacePath": "add value here",
+    "source": "add value here",
+    "deploymentStatus": "PROPOSED",
+    "userDefinedDeploymentStatus": "add value here",
+    "userId": "add value here",
+    "typeName": "Network",
+    "extendedProperties": {}
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -431,14 +500,28 @@ Content-Type: application/json
     "displayName": "add short name here",
     "description": "add description here",
     "deployedImplementationType": "add technology type here",
-    "version": "add version here",
+    "versionIdentifier": "add version here",
     "patchLevel": "add patch level here",
     "source": "add source here",
     "additionalProperties": {
       "property1": "propertyValue1"
     },
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "legal": "add value here",
+    "identifier": "add value here",
+    "category": "add value here",
+    "url": "add value here",
+    "fingerprint": "add value here",
+    "fingerprintAlgorithm": "add value here",
+    "hash": 0,
+    "hashAlgorithm": "add value here",
+    "resourceName": "add value here",
+    "namespacePath": "add value here",
+    "deploymentStatus": "PROPOSED",
+    "userDefinedDeploymentStatus": "add value here",
+    "typeName": "NetworkGateway",
+    "extendedProperties": {}
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -483,11 +566,29 @@ Content-Type: application/json
     "displayName": "add short name here",
     "description": "add description here",
     "deployedImplementationType": "add technology type here",
-    "version": "add version here",
+    "versionIdentifier": "add version here",
     "patchLevel": "add patch level here",
     "source": "add source here",
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "legal": "add value here",
+    "identifier": "add value here",
+    "category": "add value here",
+    "url": "add value here",
+    "additionalProperties": {
+        "propertyName1": "add property value here",
+        "propertyName2": "add property value here"
+    },
+    "fingerprint": "add value here",
+    "fingerprintAlgorithm": "add value here",
+    "hash": 0,
+    "hashAlgorithm": "add value here",
+    "resourceName": "add value here",
+    "namespacePath": "add value here",
+    "deploymentStatus": "PROPOSED",
+    "userDefinedDeploymentStatus": "add value here",
+    "typeName": "NetworkGateway",
+    "extendedProperties": {}
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -586,7 +687,9 @@ Content-Type: application/json
   "properties": {
     "class": "VisibleEndpointProperties",
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "typeName": "VisibleEndpoint",
+    "extendedProperties": {}
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -632,7 +735,9 @@ Content-Type: application/json
     "externalEndpointAddresses": [ "add external address here" ],
     "internalEndpointAddresses": [ "add internal address here" ],
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "typeName": "NetworkGatewayLink",
+    "extendedProperties": {}
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -656,7 +761,11 @@ Content-Type: application/json
     "displayName": "add display name here",
     "description": "add description here",
     "externalEndpointAddresses": [ "add external address here" ],
-    "internalEndpointAddresses": [ "add internal address here" ]
+    "internalEndpointAddresses": [ "add internal address here" ],
+    "typeName": "NetworkGatewayLink",
+    "extendedProperties": {},
+    "effectiveFrom": "{{$isoTimestamp}}",
+    "effectiveTo": "{{$isoTimestamp}}"
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -705,7 +814,9 @@ Content-Type: application/json
       "property1": "propertyValue1"
     },
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "typeName": "HostClusterMember",
+    "extendedProperties": {}
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -759,7 +870,21 @@ Content-Type: application/json
       "property1": "propertyValue1"
     },
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "legal": "add value here",
+    "identifier": "add value here",
+    "versionIdentifier": "add value here",
+    "category": "add value here",
+    "url": "add value here",
+    "fingerprint": "add value here",
+    "fingerprintAlgorithm": "add value here",
+    "hash": 0,
+    "hashAlgorithm": "add value here",
+    "authors": [ "add value here" ],
+    "contentStatus": "DRAFT",
+    "userDefinedContentStatus": "add value here",
+    "typeName": "OperatingPlatform",
+    "extendedProperties": {}
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -807,7 +932,25 @@ Content-Type: application/json
     "operatingSystemPatchLevel": "add patch level here",
     "byteOrdering": "BIG_ENDIAN",
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "legal": "add value here",
+    "identifier": "add value here",
+    "versionIdentifier": "add value here",
+    "category": "add value here",
+    "url": "add value here",
+    "additionalProperties": {
+        "propertyName1": "add property value here",
+        "propertyName2": "add property value here"
+    },
+    "fingerprint": "add value here",
+    "fingerprintAlgorithm": "add value here",
+    "hash": 0,
+    "hashAlgorithm": "add value here",
+    "authors": [ "add value here" ],
+    "contentStatus": "DRAFT",
+    "userDefinedContentStatus": "add value here",
+    "typeName": "OperatingPlatform",
+    "extendedProperties": {}
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -906,7 +1049,9 @@ Content-Type: application/json
     "deployerTypeName": "add deployer type name here",
     "deployerPropertyName": "add deployer property name here",
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "typeName": "OperatingPlatformUse",
+    "extendedProperties": {}
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -943,7 +1088,9 @@ Content-Type: application/json
   "properties": {
     "class": "OperatingPlatformManifestProperties",
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "typeName": "OperatingPlatformManifest",
+    "extendedProperties": {}
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -980,7 +1127,9 @@ Content-Type: application/json
   "properties": {
     "class": "SoftwarePackageDependencyProperties",
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "typeName": "SoftwarePackageDependency",
+    "extendedProperties": {}
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -1021,7 +1170,9 @@ Content-Type: application/json
   "properties": {
     "class": "SoftwarePackageManifestProperties",
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "typeName": "SoftwarePackageManifest",
+    "extendedProperties": {}
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -1066,7 +1217,9 @@ Content-Type: application/json
     "class": "CloudPlatformProperties",
     "deployedImplementationType": "add technology type here",
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "typeName": "CloudPlatform",
+    "extendedProperties": {}
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -1110,7 +1263,9 @@ Content-Type: application/json
     "class": "CloudProviderProperties",
     "providerName": "add provider name here",
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "typeName": "CloudProvider",
+    "extendedProperties": {}
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -1156,7 +1311,9 @@ Content-Type: application/json
     "tenantName": "add tenant name here",
     "tenantType": "add tenant type here",
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "typeName": "CloudTenant",
+    "extendedProperties": {}
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -1202,7 +1359,9 @@ Content-Type: application/json
     "offeringName": "add offering name here",
     "serviceType": "add service type here",
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "typeName": "CloudService",
+    "extendedProperties": {}
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -1245,7 +1404,9 @@ Content-Type: application/json
   "properties": {
     "class": "ReusableTechniqueUseProperties",
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "typeName": "ReusableTechniqueUse",
+    "extendedProperties": {}
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -1288,7 +1449,9 @@ Content-Type: application/json
   "properties": {
     "class": "DependentSoftwareComponentProperties",
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "typeName": "DependentSoftwareComponent",
+    "extendedProperties": {}
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -1331,7 +1494,9 @@ Content-Type: application/json
   "properties": {
     "class": "SoftwareSourceProperties",
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "typeName": "SoftwareSource",
+    "extendedProperties": {}
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -1375,7 +1540,9 @@ Content-Type: application/json
     "buildTool": "add build tool name here",
     "buildToolVersion": "add build tool version here",
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "typeName": "GeneratedTarget",
+    "extendedProperties": {}
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -1412,7 +1579,9 @@ Content-Type: application/json
   "properties": {
     "class": "ReusableTechniqueProperties",
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "typeName": "ReusableTechnique",
+    "extendedProperties": {}
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -1460,7 +1629,9 @@ Content-Type: application/json
     "purpose": "add purpose here",
     "url": "add url here",
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "typeName" : "Branch",
+    "extendedProperties" : {}
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",

@@ -7,7 +7,6 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import org.odpi.openmetadata.frameworks.openmetadata.types.OpenMetadataType;
 
-import java.util.Objects;
 
 import static com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE;
 import static com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.PUBLIC_ONLY;
@@ -21,8 +20,6 @@ import static com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.PUBLIC_
 
 public class EnumSchemaTypeProperties extends SimpleSchemaTypeProperties
 {
-    private String validValueSetGUID = null;
-
     /**
      * Default constructor
      */
@@ -41,33 +38,6 @@ public class EnumSchemaTypeProperties extends SimpleSchemaTypeProperties
     public EnumSchemaTypeProperties(EnumSchemaTypeProperties template)
     {
         super(template);
-
-        if (template != null)
-        {
-            validValueSetGUID = template.getValidValueSetGUID();
-        }
-    }
-
-
-    /**
-     * Return the unique identifier of the valid value set that describes the enum values for this schema element.
-     *
-     * @return string guid
-     */
-    public String getValidValueSetGUID()
-    {
-        return validValueSetGUID;
-    }
-
-
-    /**
-     * Set up the unique identifier of the value set that describes the enum values for this schema element.
-     *
-     * @param validValueSetGUID string guid
-     */
-    public void setValidValueSetGUID(String validValueSetGUID)
-    {
-        this.validValueSetGUID = validValueSetGUID;
     }
 
 
@@ -79,46 +49,6 @@ public class EnumSchemaTypeProperties extends SimpleSchemaTypeProperties
     @Override
     public String toString()
     {
-        return "EnumSchemaTypeProperties{" +
-                "validValueSetGUID='" + validValueSetGUID + '\'' +
-                "} " + super.toString();
-    }
-
-
-    /**
-     * Compare the values of the supplied object with those stored in the current object.
-     *
-     * @param objectToCompare supplied object
-     * @return boolean result of comparison
-     */
-    @Override
-    public boolean equals(Object objectToCompare)
-    {
-        if (this == objectToCompare)
-        {
-            return true;
-        }
-        if (objectToCompare == null || getClass() != objectToCompare.getClass())
-        {
-            return false;
-        }
-        if (!super.equals(objectToCompare))
-        {
-            return false;
-        }
-        EnumSchemaTypeProperties that = (EnumSchemaTypeProperties) objectToCompare;
-        return Objects.equals(validValueSetGUID, that.validValueSetGUID);
-    }
-
-
-    /**
-     * Return hash code for this object
-     *
-     * @return int hash code
-     */
-    @Override
-    public int hashCode()
-    {
-        return Objects.hash(super.hashCode(), validValueSetGUID);
+        return "EnumSchemaTypeProperties{} " + super.toString();
     }
 }

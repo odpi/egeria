@@ -222,7 +222,7 @@ public class GovernanceDefinitionHandler extends OpenMetadataHandlerBase
                                                         governanceDefinitionOneGUID,
                                                         governanceDefinitionTwoGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
@@ -298,7 +298,7 @@ public class GovernanceDefinitionHandler extends OpenMetadataHandlerBase
                                                         governanceDefinitionOneGUID,
                                                         governanceDefinitionTwoGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
 
     }
 
@@ -365,7 +365,7 @@ public class GovernanceDefinitionHandler extends OpenMetadataHandlerBase
                                                         elementGUID,
                                                         definitionGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(properties));
+                                                        relationshipBuilder.getNewElementProperties(properties, makeAnchorOptions));
     }
 
 
@@ -429,7 +429,7 @@ public class GovernanceDefinitionHandler extends OpenMetadataHandlerBase
                                                         regulationGUID,
                                                         regulatorGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(properties));
+                                                        relationshipBuilder.getNewElementProperties(properties, makeAnchorOptions));
     }
 
 
@@ -501,7 +501,7 @@ public class GovernanceDefinitionHandler extends OpenMetadataHandlerBase
                                                         actorGUID,
                                                         scopeElementGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
@@ -573,7 +573,7 @@ public class GovernanceDefinitionHandler extends OpenMetadataHandlerBase
                                                         notificationTypeGUID,
                                                         elementGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
@@ -645,7 +645,7 @@ public class GovernanceDefinitionHandler extends OpenMetadataHandlerBase
                                                         notificationTypeGUID,
                                                         elementGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
@@ -717,7 +717,7 @@ public class GovernanceDefinitionHandler extends OpenMetadataHandlerBase
                                                         governanceMetricGUID,
                                                         dataSourceGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
@@ -789,7 +789,7 @@ public class GovernanceDefinitionHandler extends OpenMetadataHandlerBase
                                                         governanceZoneGUID,
                                                         nestedGovernanceZoneGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
@@ -861,7 +861,7 @@ public class GovernanceDefinitionHandler extends OpenMetadataHandlerBase
                                                         subjectAreaGUID,
                                                         nestedSubjectAreaGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
@@ -933,7 +933,7 @@ public class GovernanceDefinitionHandler extends OpenMetadataHandlerBase
                                                         elementGUID,
                                                         dataProcessingPurposeGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
@@ -1005,7 +1005,7 @@ public class GovernanceDefinitionHandler extends OpenMetadataHandlerBase
                                                         governanceActionGUID,
                                                         elementGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
@@ -1078,7 +1078,7 @@ public class GovernanceDefinitionHandler extends OpenMetadataHandlerBase
                                                         governanceActionTypeGUID,
                                                         governanceEngineGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
@@ -1151,7 +1151,7 @@ public class GovernanceDefinitionHandler extends OpenMetadataHandlerBase
                                                         governanceActionProcessGUID,
                                                         firstProcessStepGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
@@ -1217,7 +1217,7 @@ public class GovernanceDefinitionHandler extends OpenMetadataHandlerBase
                                                                processStepGUID,
                                                                nextProcessStepGUID,
                                                                makeAnchorOptions,
-                                                               relationshipBuilder.getNewElementProperties(properties));
+                                                               relationshipBuilder.getNewElementProperties(properties, makeAnchorOptions));
     }
 
 
@@ -1242,7 +1242,7 @@ public class GovernanceDefinitionHandler extends OpenMetadataHandlerBase
         openMetadataClient.updateRelationshipInStore(userId,
                                                      relationshipGUID,
                                                      updateOptions,
-                                                     relationshipBuilder.getElementProperties(properties));
+                                                     relationshipBuilder.getElementProperties(properties, updateOptions));
     }
 
 
@@ -1294,7 +1294,7 @@ public class GovernanceDefinitionHandler extends OpenMetadataHandlerBase
                                                                elementGUID,
                                                                licenseTypeGUID,
                                                                makeAnchorOptions,
-                                                               relationshipBuilder.getNewElementProperties(properties));
+                                                               relationshipBuilder.getNewElementProperties(properties, makeAnchorOptions));
     }
 
 
@@ -1319,7 +1319,7 @@ public class GovernanceDefinitionHandler extends OpenMetadataHandlerBase
         openMetadataClient.updateRelationshipInStore(userId,
                                                      licenseGUID,
                                                      updateOptions,
-                                                     relationshipBuilder.getElementProperties(properties));
+                                                     relationshipBuilder.getElementProperties(properties, updateOptions));
     }
 
 
@@ -1371,7 +1371,7 @@ public class GovernanceDefinitionHandler extends OpenMetadataHandlerBase
                                                                elementGUID,
                                                                certificationTypeGUID,
                                                                metadataSourceOptions,
-                                                               relationshipBuilder.getNewElementProperties(properties));
+                                                               relationshipBuilder.getNewElementProperties(properties, metadataSourceOptions));
     }
 
 
@@ -1397,7 +1397,7 @@ public class GovernanceDefinitionHandler extends OpenMetadataHandlerBase
         openMetadataClient.updateRelationshipInStore(userId,
                                                      certificationGUID,
                                                      updateOptions,
-                                                     relationshipBuilder.getElementProperties(properties));
+                                                     relationshipBuilder.getElementProperties(properties, updateOptions));
     }
 
 
@@ -1555,7 +1555,7 @@ public class GovernanceDefinitionHandler extends OpenMetadataHandlerBase
                                                         designGUID,
                                                         implementationGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
@@ -1627,7 +1627,7 @@ public class GovernanceDefinitionHandler extends OpenMetadataHandlerBase
                                                         designGUID,
                                                         implementationResourceGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
@@ -1699,7 +1699,7 @@ public class GovernanceDefinitionHandler extends OpenMetadataHandlerBase
                                                         regulationGUID,
                                                         certificationTypeGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
@@ -1771,7 +1771,7 @@ public class GovernanceDefinitionHandler extends OpenMetadataHandlerBase
                                                                elementGUID,
                                                                exceptionTypeGUID,
                                                                makeAnchorOptions,
-                                                               relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                               relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
@@ -1802,7 +1802,7 @@ public class GovernanceDefinitionHandler extends OpenMetadataHandlerBase
         openMetadataClient.updateRelationshipInStore(userId,
                                                      exceptionGUID,
                                                      updateOptions,
-                                                     relationshipBuilder.getElementProperties(relationshipProperties));
+                                                     relationshipBuilder.getElementProperties(relationshipProperties, updateOptions));
     }
 
 
@@ -1865,7 +1865,7 @@ public class GovernanceDefinitionHandler extends OpenMetadataHandlerBase
                                                         elementGUID,
                                                         dataProcessingDescriptionGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
@@ -1936,7 +1936,7 @@ public class GovernanceDefinitionHandler extends OpenMetadataHandlerBase
                                                         parentProcessingActionGUID,
                                                         childProcessingActionGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
@@ -2010,7 +2010,7 @@ public class GovernanceDefinitionHandler extends OpenMetadataHandlerBase
                                                                securityAccessControlGUID,
                                                                securityListGUID,
                                                                makeAnchorOptions,
-                                                               relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                               relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
@@ -2041,7 +2041,7 @@ public class GovernanceDefinitionHandler extends OpenMetadataHandlerBase
         openMetadataClient.updateRelationshipInStore(userId,
                                                      associatedSecurityListRelationshipGUID,
                                                      updateOptions,
-                                                     relationshipBuilder.getElementProperties(relationshipProperties));
+                                                     relationshipBuilder.getElementProperties(relationshipProperties, updateOptions));
     }
 
 
@@ -2105,7 +2105,7 @@ public class GovernanceDefinitionHandler extends OpenMetadataHandlerBase
                                                           elementGUID,
                                                           OpenMetadataType.CONTROL_POINT_CLASSIFICATION.typeName,
                                                           metadataSourceOptions,
-                                                          classificationBuilder.getNewElementProperties(properties));
+                                                          classificationBuilder.getNewElementProperties(properties, metadataSourceOptions));
     }
 
 
@@ -2166,7 +2166,7 @@ public class GovernanceDefinitionHandler extends OpenMetadataHandlerBase
                                                           elementGUID,
                                                           OpenMetadataType.VERIFICATION_POINT_CLASSIFICATION.typeName,
                                                           metadataSourceOptions,
-                                                          classificationBuilder.getNewElementProperties(properties));
+                                                          classificationBuilder.getNewElementProperties(properties, metadataSourceOptions));
     }
 
 
@@ -2227,7 +2227,7 @@ public class GovernanceDefinitionHandler extends OpenMetadataHandlerBase
                                                           elementGUID,
                                                           OpenMetadataType.ENFORCEMENT_POINT_CLASSIFICATION.typeName,
                                                           metadataSourceOptions,
-                                                          classificationBuilder.getNewElementProperties(properties));
+                                                          classificationBuilder.getNewElementProperties(properties, metadataSourceOptions));
     }
 
 
@@ -2288,7 +2288,7 @@ public class GovernanceDefinitionHandler extends OpenMetadataHandlerBase
                                                           elementGUID,
                                                           OpenMetadataType.EXECUTION_POINT_CLASSIFICATION.typeName,
                                                           metadataSourceOptions,
-                                                          classificationBuilder.getNewElementProperties(properties));
+                                                          classificationBuilder.getNewElementProperties(properties, metadataSourceOptions));
     }
 
 
@@ -2349,7 +2349,7 @@ public class GovernanceDefinitionHandler extends OpenMetadataHandlerBase
                                                           elementGUID,
                                                           OpenMetadataType.POLICY_ADMINISTRATION_POINT_CLASSIFICATION.typeName,
                                                           metadataSourceOptions,
-                                                          classificationBuilder.getNewElementProperties(properties));
+                                                          classificationBuilder.getNewElementProperties(properties, metadataSourceOptions));
     }
 
 
@@ -2410,7 +2410,7 @@ public class GovernanceDefinitionHandler extends OpenMetadataHandlerBase
                                                           elementGUID,
                                                           OpenMetadataType.POLICY_DECISION_POINT_CLASSIFICATION.typeName,
                                                           metadataSourceOptions,
-                                                          classificationBuilder.getNewElementProperties(properties));
+                                                          classificationBuilder.getNewElementProperties(properties, metadataSourceOptions));
     }
 
 
@@ -2471,7 +2471,7 @@ public class GovernanceDefinitionHandler extends OpenMetadataHandlerBase
                                                           elementGUID,
                                                           OpenMetadataType.POLICY_ENFORCEMENT_POINT_CLASSIFICATION.typeName,
                                                           metadataSourceOptions,
-                                                          classificationBuilder.getNewElementProperties(properties));
+                                                          classificationBuilder.getNewElementProperties(properties, metadataSourceOptions));
     }
 
 
@@ -2532,7 +2532,7 @@ public class GovernanceDefinitionHandler extends OpenMetadataHandlerBase
                                                           elementGUID,
                                                           OpenMetadataType.POLICY_INFORMATION_POINT_CLASSIFICATION.typeName,
                                                           metadataSourceOptions,
-                                                          classificationBuilder.getNewElementProperties(properties));
+                                                          classificationBuilder.getNewElementProperties(properties, metadataSourceOptions));
     }
 
 
@@ -2593,7 +2593,7 @@ public class GovernanceDefinitionHandler extends OpenMetadataHandlerBase
                                                           elementGUID,
                                                           OpenMetadataType.POLICY_MANAGEMENT_POINT_CLASSIFICATION.typeName,
                                                           metadataSourceOptions,
-                                                          classificationBuilder.getNewElementProperties(properties));
+                                                          classificationBuilder.getNewElementProperties(properties, metadataSourceOptions));
     }
 
 
@@ -2654,7 +2654,7 @@ public class GovernanceDefinitionHandler extends OpenMetadataHandlerBase
                                                           elementGUID,
                                                           OpenMetadataType.POLICY_RETRIEVAL_POINT_CLASSIFICATION.typeName,
                                                           metadataSourceOptions,
-                                                          classificationBuilder.getNewElementProperties(properties));
+                                                          classificationBuilder.getNewElementProperties(properties, metadataSourceOptions));
     }
 
 
@@ -2721,7 +2721,7 @@ public class GovernanceDefinitionHandler extends OpenMetadataHandlerBase
                                                           governanceZoneGUID,
                                                           OpenMetadataType.ZONE_MEMBERSHIP_PROFILE_CLASSIFICATION.typeName,
                                                           metadataSourceOptions,
-                                                          classificationBuilder.getNewElementProperties(properties));
+                                                          classificationBuilder.getNewElementProperties(properties, metadataSourceOptions));
     }
 
 

@@ -178,7 +178,7 @@ public class SolutionComponentHandler extends OpenMetadataHandlerBase
                                                         parentSolutionComponentGUID,
                                                         childSolutionComponentGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
@@ -251,7 +251,7 @@ public class SolutionComponentHandler extends OpenMetadataHandlerBase
                                                                solutionComponentOneGUID,
                                                                solutionComponentTwoGUID,
                                                                makeAnchorOptions,
-                                                               relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                               relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
@@ -276,7 +276,7 @@ public class SolutionComponentHandler extends OpenMetadataHandlerBase
         openMetadataClient.updateRelationshipInStore(userId,
                                                      relationshipGUID,
                                                      updateOptions,
-                                                     relationshipBuilder.getElementProperties(properties));
+                                                     relationshipBuilder.getElementProperties(properties, updateOptions));
     }
 
 
@@ -375,7 +375,7 @@ public class SolutionComponentHandler extends OpenMetadataHandlerBase
                                                         solutionRoleGUID,
                                                         solutionComponentGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
