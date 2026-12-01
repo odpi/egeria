@@ -18,6 +18,7 @@ import org.odpi.openmetadata.frameworks.openmetadata.properties.assets.infrastru
 import org.odpi.openmetadata.frameworks.openmetadata.properties.assets.infrastructure.DeployedOnProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.assets.infrastructure.HostClusterMemberProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.assets.infrastructure.OperatingPlatformUseProperties;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.assets.processes.ProcessHierarchyProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.assets.processes.actions.ActionTargetProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.assets.processes.connectors.CatalogTargetProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.assets.processes.connectors.RegisteredIntegrationConnectorProperties;
@@ -61,6 +62,8 @@ import org.odpi.openmetadata.frameworks.openmetadata.properties.solutions.Soluti
 import org.odpi.openmetadata.frameworks.openmetadata.properties.surveyreports.AnnotationMatchProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.surveyreports.RequestForActionTargetProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.validvalues.*;
+import org.odpi.openmetadata.frameworks.openmetadata.ffdc.InvalidParameterException;
+import org.odpi.openmetadata.frameworks.openmetadata.search.BasicOptions;
 import org.odpi.openmetadata.frameworks.openmetadata.search.ElementProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.search.NewElementProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.search.PropertyHelper;
@@ -72,6 +75,52 @@ import org.odpi.openmetadata.frameworks.openmetadata.types.OpenMetadataProperty;
 public class OpenMetadataRelationshipBuilder
 {
     private final PropertyHelper propertyHelper = new PropertyHelper();
+
+
+    /**
+     * Convert the properties bean into a new element properties bean, including the effectivity dates.
+     * The properties bean is first checked for unrecognized properties.
+     *
+     * @param properties properties bean
+     * @param options options from the caller that control whether unrecognized properties are rejected (default) or ignored
+     * @return new element properties
+     * @throws InvalidParameterException the properties bean includes unrecognized properties and strict property validation is requested
+     */
+    public NewElementProperties getNewElementProperties(RelationshipProperties properties,
+                                                        BasicOptions options) throws InvalidParameterException
+    {
+        final String methodName = "getNewElementProperties";
+
+        if (properties != null)
+        {
+            UnrecognizedPropertiesValidator.validate(properties, properties.getUnrecognizedProperties(), options, OpenMetadataRelationshipBuilder.class.getName(), methodName);
+        }
+
+        return this.getNewElementProperties(properties);
+    }
+
+
+    /**
+     * Convert the specific properties into a set of element properties for the open metadata client.
+     * The properties bean is first checked for unrecognized properties.
+     *
+     * @param properties supplied properties
+     * @param options options from the caller that control whether unrecognized properties are rejected (default) or ignored
+     * @return element properties
+     * @throws InvalidParameterException the properties bean includes unrecognized properties and strict property validation is requested
+     */
+    public ElementProperties getElementProperties(RelationshipProperties properties,
+                                                  BasicOptions options) throws InvalidParameterException
+    {
+        final String methodName = "getElementProperties";
+
+        if (properties != null)
+        {
+            UnrecognizedPropertiesValidator.validate(properties, properties.getUnrecognizedProperties(), options, OpenMetadataRelationshipBuilder.class.getName(), methodName);
+        }
+
+        return this.getElementProperties(properties);
+    }
 
 
     /**
@@ -1313,6 +1362,16 @@ public class OpenMetadataRelationshipBuilder
                 elementProperties = propertyHelper.addIntProperty(elementProperties,
                                                                   OpenMetadataProperty.EXPECTED_TIME_ALLOCATION_PERCENT.name,
                                                                   personRoleAppointmentProperties.getExpectedTimeAllocationPercent());
+            }
+            else if (properties instanceof ProcessHierarchyProperties processHierarchyProperties)
+            {
+                if (processHierarchyProperties.getContainmentType() != null)
+                {
+                    elementProperties = propertyHelper.addEnumProperty(elementProperties,
+                                                                       OpenMetadataProperty.CONTAINMENT_TYPE.name,
+                                                                       ProcessContainmentType.getOpenTypeName(),
+                                                                       processHierarchyProperties.getContainmentType().name());
+                }
             }
             else if (properties instanceof ProfileIdentityProperties profileIdentityProperties)
             {

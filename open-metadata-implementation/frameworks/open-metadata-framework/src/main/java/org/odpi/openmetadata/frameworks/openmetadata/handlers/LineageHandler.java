@@ -67,7 +67,7 @@ public class LineageHandler extends OpenMetadataHandlerBase
                                                                elementOneGUID,
                                                                elementTwoGUID,
                                                                makeAnchorOptions,
-                                                               relationshipBuilder.getNewElementProperties(properties));
+                                                               relationshipBuilder.getNewElementProperties(properties, makeAnchorOptions));
     }
 
 
@@ -92,7 +92,7 @@ public class LineageHandler extends OpenMetadataHandlerBase
         openMetadataClient.updateRelationshipInStore(userId,
                                                      lineageRelationshipGUID,
                                                      updateOptions,
-                                                     relationshipBuilder.getElementProperties(properties));
+                                                     relationshipBuilder.getElementProperties(properties, updateOptions));
     }
 
 

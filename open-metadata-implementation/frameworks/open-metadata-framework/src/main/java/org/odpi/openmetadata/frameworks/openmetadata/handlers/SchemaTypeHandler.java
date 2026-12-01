@@ -263,7 +263,7 @@ public class SchemaTypeHandler extends OpenMetadataHandlerBase
                                                         elementGUID,
                                                         schemaTypeGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
@@ -483,7 +483,7 @@ public class SchemaTypeHandler extends OpenMetadataHandlerBase
                                                         databaseSchemaTypeListGUID,
                                                         relationalDBSchemaTypeGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
@@ -560,7 +560,7 @@ public class SchemaTypeHandler extends OpenMetadataHandlerBase
                                                         apiSchemaTypeGUID,
                                                         apiOperationGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
@@ -631,7 +631,7 @@ public class SchemaTypeHandler extends OpenMetadataHandlerBase
                                                         apiOperationGUID,
                                                         schemaTypeGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
@@ -702,7 +702,7 @@ public class SchemaTypeHandler extends OpenMetadataHandlerBase
                                                         apiOperationGUID,
                                                         schemaTypeGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
@@ -773,7 +773,7 @@ public class SchemaTypeHandler extends OpenMetadataHandlerBase
                                                         apiOperationGUID,
                                                         schemaTypeGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
@@ -844,7 +844,7 @@ public class SchemaTypeHandler extends OpenMetadataHandlerBase
                                                         schemaElementGUID,
                                                         schemaTypeGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
@@ -916,7 +916,7 @@ public class SchemaTypeHandler extends OpenMetadataHandlerBase
                                                         elementGUID,
                                                         schemaTypeGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 

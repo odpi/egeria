@@ -183,7 +183,7 @@ public class ConceptModelElementHandler extends OpenMetadataHandlerBase
                                                         elementGUID,
                                                         conceptModelGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
@@ -254,7 +254,7 @@ public class ConceptModelElementHandler extends OpenMetadataHandlerBase
                                                         conceptBeadRelationshipGUID,
                                                         conceptBeadGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
@@ -325,7 +325,7 @@ public class ConceptModelElementHandler extends OpenMetadataHandlerBase
                                                         conceptBeadAttributeGUID,
                                                         conceptBeadGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
@@ -396,7 +396,7 @@ public class ConceptModelElementHandler extends OpenMetadataHandlerBase
                                                         inheritingBeadGUID,
                                                         inheritedBeadGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
@@ -467,7 +467,7 @@ public class ConceptModelElementHandler extends OpenMetadataHandlerBase
                                                         conceptBeadGUID,
                                                         conceptBeadAttributeGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
@@ -538,7 +538,7 @@ public class ConceptModelElementHandler extends OpenMetadataHandlerBase
                                                         extendedBeadGUID,
                                                         extensionBeadGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 

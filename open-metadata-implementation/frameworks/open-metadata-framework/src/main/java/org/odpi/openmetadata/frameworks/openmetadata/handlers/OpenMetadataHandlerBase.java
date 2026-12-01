@@ -268,9 +268,9 @@ public class OpenMetadataHandlerBase
         return openMetadataClient.createMetadataElementInStore(userId,
                                                                typeName,
                                                                newElementOptions,
-                                                               classificationBuilder.getInitialClassifications(initialClassifications),
-                                                               elementBuilder.getNewElementProperties(properties),
-                                                               relationshipBuilder.getNewElementProperties(parentRelationshipProperties));
+                                                               classificationBuilder.getInitialClassifications(initialClassifications, newElementOptions),
+                                                               elementBuilder.getNewElementProperties(properties, newElementOptions),
+                                                               relationshipBuilder.getNewElementProperties(parentRelationshipProperties, newElementOptions));
     }
 
 
@@ -326,10 +326,10 @@ public class OpenMetadataHandlerBase
                                                                     newElementTypeName,
                                                                     templateOptions,
                                                                     templateGUID,
-                                                                    elementBuilder.getElementProperties(replacementProperties),
-                                                                    classificationBuilder.getInitialClassifications(replacementClassifications),
+                                                                    elementBuilder.getElementProperties(replacementProperties, templateOptions),
+                                                                    classificationBuilder.getInitialClassifications(replacementClassifications, templateOptions),
                                                                     placeholderProperties,
-                                                                    relationshipBuilder.getNewElementProperties(parentRelationshipProperties));
+                                                                    relationshipBuilder.getNewElementProperties(parentRelationshipProperties, templateOptions));
     }
 
 
@@ -535,7 +535,7 @@ public class OpenMetadataHandlerBase
         return openMetadataClient.updateMetadataElementInStore(userId,
                                                                elementGUID,
                                                                updateOptions,
-                                                               elementBuilder.getElementProperties(properties));
+                                                               elementBuilder.getElementProperties(properties, updateOptions));
     }
 
 

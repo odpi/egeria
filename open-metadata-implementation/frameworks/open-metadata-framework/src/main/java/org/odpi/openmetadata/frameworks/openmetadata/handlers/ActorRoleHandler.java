@@ -208,7 +208,7 @@ public class ActorRoleHandler extends OpenMetadataHandlerBase
                                                         personRoleGUID,
                                                         personProfileGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
@@ -279,7 +279,7 @@ public class ActorRoleHandler extends OpenMetadataHandlerBase
                                                         teamRoleGUID,
                                                         teamProfileGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
@@ -350,7 +350,7 @@ public class ActorRoleHandler extends OpenMetadataHandlerBase
                                                         itProfileRoleGUID,
                                                         itProfileGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 

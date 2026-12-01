@@ -78,7 +78,14 @@ Content-Type: application/json
       "property2" : "propertyValue2"
 },
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "versionIdentifier" : "add value here",
+    "category" : "add value here",
+    "url" : "add value here",
+    "fingerprint" : "add value here",
+    "fingerprintAlgorithm" : "add value here",
+    "hash" : 0,
+    "hashAlgorithm" : "add value here"
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -178,7 +185,16 @@ Content-Type: application/json
       "property2" : "propertyValue2"
 },
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "legal" : "add value here",
+    "identifier" : "add value here",
+    "versionIdentifier" : "add value here",
+    "category" : "add value here",
+    "url" : "add value here",
+    "fingerprint" : "add value here",
+    "fingerprintAlgorithm" : "add value here",
+    "hash" : 0,
+    "hashAlgorithm" : "add value here"
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -214,7 +230,9 @@ Content-Type: application/json
   "properties": {
     "class": "ITInfrastructureProfileProperties",
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "typeName": "ITInfrastructureProfile",
+    "extendedProperties": {}
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -427,7 +445,14 @@ Content-Type: application/json
       "property2" : "propertyValue2"
     },
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "legal" : "add value here",
+    "versionIdentifier" : "add value here",
+    "fingerprint" : "add value here",
+    "fingerprintAlgorithm" : "add value here",
+    "hash" : 0,
+    "hashAlgorithm" : "add value here",
+    "typeName" : "ContributionRecord"
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -475,7 +500,14 @@ Content-Type: application/json
       "property2" : "propertyValue2"
     },
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "legal" : "add value here",
+    "versionIdentifier" : "add value here",
+    "fingerprint" : "add value here",
+    "fingerprintAlgorithm" : "add value here",
+    "hash" : 0,
+    "hashAlgorithm" : "add value here",
+    "typeName" : "ContributionRecord"
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -689,7 +721,16 @@ Content-Type: application/json
       "property2" : "propertyValue2"
     },
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "legal" : "add value here",
+    "versionIdentifier" : "add value here",
+    "category" : "add value here",
+    "url" : "add value here",
+    "fingerprint" : "add value here",
+    "fingerprintAlgorithm" : "add value here",
+    "hash" : 0,
+    "hashAlgorithm" : "add value here",
+    "actorRoleGroups" : [ "add value here" ]
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -791,7 +832,16 @@ Content-Type: application/json
       "property2" : "propertyValue2"
 },
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "legal" : "add value here",
+    "versionIdentifier" : "add value here",
+    "category" : "add value here",
+    "url" : "add value here",
+    "fingerprint" : "add value here",
+    "fingerprintAlgorithm" : "add value here",
+    "hash" : 0,
+    "hashAlgorithm" : "add value here",
+    "actorRoleGroups" : [ "add value here" ]
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -826,10 +876,11 @@ Content-Type: application/json
   "class" : "NewRelationshipRequestBody",
   "properties": {
     "class": "PersonRoleAppointmentProperties",
-    "isPublic": true,
     "expectedTimeAllocationPercent": 100,
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "typeName": "PersonRoleAppointment",
+    "extendedProperties": {}
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -894,7 +945,9 @@ Content-Type: application/json
     "class": "TeamRoleAppointmentProperties",
     "expectedTimeAllocationPercent": 100,
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "typeName": "TeamRoleAppointment",
+    "extendedProperties": {}
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -954,7 +1007,9 @@ Content-Type: application/json
   "properties": {
     "class": "ITProfileRoleAppointmentProperties",
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "typeName": "ITProfileRoleAppointment",
+    "extendedProperties": {}
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -1167,7 +1222,18 @@ Content-Type: application/json
       "property2" : "propertyValue2"
     },
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "legal" : "add value here",
+    "identifier" : "add value here",
+    "displayName" : "add value here",
+    "description" : "add value here",
+    "versionIdentifier" : "add value here",
+    "category" : "add value here",
+    "url" : "add value here",
+    "fingerprint" : "add value here",
+    "fingerprintAlgorithm" : "add value here",
+    "hash" : 0,
+    "hashAlgorithm" : "add value here"
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -1267,7 +1333,18 @@ Content-Type: application/json
       "property2" : "propertyValue2"
 },
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "legal" : "add value here",
+    "identifier" : "add value here",
+    "displayName" : "add value here",
+    "description" : "add value here",
+    "versionIdentifier" : "add value here",
+    "category" : "add value here",
+    "url" : "add value here",
+    "fingerprint" : "add value here",
+    "fingerprintAlgorithm" : "add value here",
+    "hash" : 0,
+    "hashAlgorithm" : "add value here"
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -1302,7 +1379,9 @@ Content-Type: application/json
     "roleGUID": "",
     "description": "",
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "typeName": "ProfileIdentity",
+    "extendedProperties": {}
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -1361,9 +1440,12 @@ Content-Type: application/json
   "class" : "NewClassificationRequestBody",
   "properties": {
     "class": "SecurityListMembershipProperties",
-    "groups": [""],
+    "securityGroups": [""],
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "securityRoles": [ "add value here" ],
+    "typeName": "SecurityListMembership",
+    "extendedProperties": {}
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -1395,9 +1477,12 @@ Content-Type: application/json
   "mergeUpdate" : true,
   "properties": {
     "class": "SecurityListMembershipProperties",
-    "groups": [""],
+    "securityGroups": [""],
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "securityRoles": [ "add value here" ],
+    "typeName": "SecurityListMembership",
+    "extendedProperties": {}
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -1608,7 +1693,16 @@ Content-Type: application/json
       "property2" : "propertyValue2"
     },
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "legal" : "add value here",
+    "identifier" : "add value here",
+    "versionIdentifier" : "add value here",
+    "category" : "add value here",
+    "url" : "add value here",
+    "fingerprint" : "add value here",
+    "fingerprintAlgorithm" : "add value here",
+    "hash" : 0,
+    "hashAlgorithm" : "add value here"
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -1661,7 +1755,23 @@ Content-Type: application/json
     "contactType" : "add contact type",
     "contactMethodService" : "",
     "contactMethodValue" : "",
-    "contactMethodType" : "EMAIL"
+    "contactMethodType" : "EMAIL",
+    "legal" : "add value here",
+    "identifier" : "add value here",
+    "versionIdentifier" : "add value here",
+    "category" : "add value here",
+    "url" : "add value here",
+    "additionalProperties" : {
+        "propertyName1" : "add property value here",
+        "propertyName2" : "add property value here"
+    },
+    "fingerprint" : "add value here",
+    "fingerprintAlgorithm" : "add value here",
+    "hash" : 0,
+    "hashAlgorithm" : "add value here",
+    "extendedProperties" : {},
+    "effectiveFrom" : "{{$isoTimestamp}}",
+    "effectiveTo" : "{{$isoTimestamp}}"
   },
   "placeholderPropertyValues":  {
     "placeholder1" : "propertyValue1",
@@ -1713,7 +1823,16 @@ Content-Type: application/json
       "property2" : "propertyValue2"
 },
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "legal" : "add value here",
+    "identifier" : "add value here",
+    "versionIdentifier" : "add value here",
+    "category" : "add value here",
+    "url" : "add value here",
+    "fingerprint" : "add value here",
+    "fingerprintAlgorithm" : "add value here",
+    "hash" : 0,
+    "hashAlgorithm" : "add value here"
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -1745,7 +1864,9 @@ Content-Type: application/json
   "properties": {
     "class": "ContactThroughProperties",
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "typeName": "ContactThrough",
+    "extendedProperties": {}
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -1915,7 +2036,10 @@ Content-Type: application/json
     "class": "AssignmentScopeProperties",
     "description": "",
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "assignmentType": "add value here",
+    "typeName": "AssignmentScope",
+    "extendedProperties": {}
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -1997,7 +2121,16 @@ Content-Type: application/json
       "property2" : "propertyValue2"
     },
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "legal" : "add value here",
+    "identifier" : "add value here",
+    "versionIdentifier" : "add value here",
+    "category" : "add value here",
+    "url" : "add value here",
+    "fingerprint" : "add value here",
+    "fingerprintAlgorithm" : "add value here",
+    "hash" : 0,
+    "hashAlgorithm" : "add value here"
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -2097,7 +2230,16 @@ Content-Type: application/json
       "property2" : "propertyValue2"
     },
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "legal" : "add value here",
+    "identifier" : "add value here",
+    "versionIdentifier" : "add value here",
+    "category" : "add value here",
+    "url" : "add value here",
+    "fingerprint" : "add value here",
+    "fingerprintAlgorithm" : "add value here",
+    "hash" : 0,
+    "hashAlgorithm" : "add value here"
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -2279,7 +2421,19 @@ Content-Type: application/json
       "property2" : "propertyValue2"
     },
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "legal" : "add value here",
+    "identifier" : "add value here",
+    "versionIdentifier" : "add value here",
+    "category" : "add value here",
+    "url" : "add value here",
+    "fingerprint" : "add value here",
+    "fingerprintAlgorithm" : "add value here",
+    "hash" : 0,
+    "hashAlgorithm" : "add value here",
+    "authors" : [ "add value here" ],
+    "contentStatus" : "DRAFT",
+    "userDefinedContentStatus" : "add value here"
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -2379,7 +2533,19 @@ Content-Type: application/json
       "property2" : "propertyValue2"
     },
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "legal" : "add value here",
+    "identifier" : "add value here",
+    "versionIdentifier" : "add value here",
+    "category" : "add value here",
+    "url" : "add value here",
+    "fingerprint" : "add value here",
+    "fingerprintAlgorithm" : "add value here",
+    "hash" : 0,
+    "hashAlgorithm" : "add value here",
+    "authors" : [ "add value here" ],
+    "contentStatus" : "DRAFT",
+    "userDefinedContentStatus" : "add value here"
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",

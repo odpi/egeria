@@ -160,7 +160,6 @@ Content-Type: application/json
   "class" : "NewRelationshipRequestBody",
   "properties": {
     "class": "PersonRoleAppointmentProperties",
-    "isPublic": true,
     "expectedTimeAllocationPercent": 10
   }
 }

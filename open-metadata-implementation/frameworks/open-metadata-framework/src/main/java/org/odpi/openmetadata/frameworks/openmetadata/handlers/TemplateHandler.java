@@ -76,7 +76,7 @@ public class TemplateHandler extends OpenMetadataHandlerBase
                                                           elementGUID,
                                                           OpenMetadataType.TEMPLATE_CLASSIFICATION.typeName,
                                                           metadataSourceOptions,
-                                                          classificationBuilder.getNewElementProperties(properties));
+                                                          classificationBuilder.getNewElementProperties(properties, metadataSourceOptions));
     }
 
 
@@ -138,7 +138,7 @@ public class TemplateHandler extends OpenMetadataHandlerBase
                                                           elementGUID,
                                                           OpenMetadataType.TEMPLATE_SUBSTITUTE_CLASSIFICATION.typeName,
                                                           metadataSourceOptions,
-                                                          classificationBuilder.getNewElementProperties(properties));
+                                                          classificationBuilder.getNewElementProperties(properties, metadataSourceOptions));
     }
 
 
@@ -202,7 +202,7 @@ public class TemplateHandler extends OpenMetadataHandlerBase
                                                         elementGUID,
                                                         templateGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
@@ -274,7 +274,7 @@ public class TemplateHandler extends OpenMetadataHandlerBase
                                                         elementGUID,
                                                         templateGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 

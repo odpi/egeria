@@ -82,7 +82,28 @@ Content-Type: application/json
       "property2" : "propertyValue2"
     },
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "versionIdentifier" : "add value here",
+    "category" : "add value here",
+    "url" : "add value here",
+    "fingerprint" : "add value here",
+    "fingerprintAlgorithm" : "add value here",
+    "hash" : 0,
+    "hashAlgorithm" : "add value here",
+    "authors" : [ "add value here" ],
+    "contentStatus" : "DRAFT",
+    "userDefinedContentStatus" : "add value here",
+    "referenceTitle" : "add value here",
+    "referenceAbstract" : "add value here",
+    "organization" : "add value here",
+    "sources" : {
+        "propertyName1" : "add property value here",
+        "propertyName2" : "add property value here"
+    },
+    "license" : "add value here",
+    "copyright" : "add value here",
+    "attribution" : "add value here",
+    "typeName" : "ExternalReference"
   }
 }
 
@@ -109,7 +130,36 @@ Content-Type: application/json
     "qualifiedName": "add unique name here",
     "displayName": "add short name here",
     "description": "add description here",
-    "authors": ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l"]
+    "authors": ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l"],
+    "legal" : "add value here",
+    "identifier" : "add value here",
+    "versionIdentifier" : "add value here",
+    "category" : "add value here",
+    "url" : "add value here",
+    "additionalProperties" : {
+        "propertyName1" : "add property value here",
+        "propertyName2" : "add property value here"
+    },
+    "fingerprint" : "add value here",
+    "fingerprintAlgorithm" : "add value here",
+    "hash" : 0,
+    "hashAlgorithm" : "add value here",
+    "contentStatus" : "DRAFT",
+    "userDefinedContentStatus" : "add value here",
+    "referenceTitle" : "add value here",
+    "referenceAbstract" : "add value here",
+    "organization" : "add value here",
+    "sources" : {
+        "propertyName1" : "add property value here",
+        "propertyName2" : "add property value here"
+    },
+    "license" : "add value here",
+    "copyright" : "add value here",
+    "attribution" : "add value here",
+    "typeName" : "ExternalReference",
+    "extendedProperties" : {},
+    "effectiveFrom" : "{{$isoTimestamp}}",
+    "effectiveTo" : "{{$isoTimestamp}}"
   }
 }
 
@@ -202,7 +252,29 @@ Content-Type: application/json
       "property2" : "propertyValue2"
     },
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "legal" : "add value here",
+    "identifier" : "add value here",
+    "versionIdentifier" : "add value here",
+    "category" : "add value here",
+    "url" : "add value here",
+    "fingerprint" : "add value here",
+    "fingerprintAlgorithm" : "add value here",
+    "hash" : 0,
+    "hashAlgorithm" : "add value here",
+    "authors" : [ "add value here" ],
+    "contentStatus" : "DRAFT",
+    "userDefinedContentStatus" : "add value here",
+    "referenceTitle" : "add value here",
+    "referenceAbstract" : "add value here",
+    "organization" : "add value here",
+    "sources" : {
+        "propertyName1" : "add property value here",
+        "propertyName2" : "add property value here"
+    },
+    "license" : "add value here",
+    "copyright" : "add value here",
+    "attribution" : "add value here"
   },
   "mergeUpdate": true,
   "externalSourceGUID": "add guid here",
@@ -245,7 +317,9 @@ Content-Type: application/json
     "label": "",
     "description": "",
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "typeName": "ExternalReferenceLink",
+    "extendedProperties": {}
   }
 }
 
@@ -307,7 +381,9 @@ Content-Type: application/json
     "mediaUsage": "ICON",
     "mediaUsageOtherId": "",
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "typeName": "MediaReference",
+    "extendedProperties": {}
   }
 }
 
@@ -369,7 +445,9 @@ Content-Type: application/json
     "description": "",
     "pages": "",
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "typeName": "CitedDocumentLink",
+    "extendedProperties": {}
   }
 }
 
@@ -537,7 +615,25 @@ Content-Type: application/json
     "externalInstanceCreationTime": "When was the instance created in the third party",
     "externalInstanceLastUpdatedBy": "Add userId used in third Party",
     "externalInstanceLastUpdateTime": "When was the instance last updated in the third party",
-    "externalInstanceVersion": 1
+    "externalInstanceVersion": 1,
+    "legal" : "add value here",
+    "qualifiedName" : "add value here",
+    "identifier" : "add value here",
+    "versionIdentifier" : "add value here",
+    "category" : "add value here",
+    "url" : "add value here",
+    "additionalProperties" : {
+        "propertyName1" : "add property value here",
+        "propertyName2" : "add property value here"
+    },
+    "fingerprint" : "add value here",
+    "fingerprintAlgorithm" : "add value here",
+    "hash" : 0,
+    "hashAlgorithm" : "add value here",
+    "typeName" : "ExternalId",
+    "extendedProperties" : {},
+    "effectiveFrom" : "{{$isoTimestamp}}",
+    "effectiveTo" : "{{$isoTimestamp}}"
   },
   "parentRelationshipProperties": {
     "class" : "ExternalIdLinkProperties",
@@ -548,7 +644,11 @@ Content-Type: application/json
     "mappingProperties": {
       "propertyName1" : "propertyValue1",
       "propertyName2" : "propertyValue2"
-    }
+    },
+    "typeName" : "ExternalIdLink",
+    "extendedProperties" : {},
+    "effectiveFrom" : "{{$isoTimestamp}}",
+    "effectiveTo" : "{{$isoTimestamp}}"
   },
   "effectiveFrom" : "{{$isoTimestamp}}",
   "effectiveTo" : "{{$isoTimestamp}}",
@@ -579,7 +679,25 @@ Content-Type: application/json
     "externalInstanceCreationTime": "When was the instance created in the third party",
     "externalInstanceLastUpdatedBy": "Add userId used in third Party",
     "externalInstanceLastUpdateTime": "When was the instance last updated in the third party",
-    "externalInstanceVersion": 1
+    "externalInstanceVersion": 1,
+    "legal" : "add value here",
+    "qualifiedName" : "add value here",
+    "identifier" : "add value here",
+    "versionIdentifier" : "add value here",
+    "category" : "add value here",
+    "url" : "add value here",
+    "additionalProperties" : {
+        "propertyName1" : "add property value here",
+        "propertyName2" : "add property value here"
+    },
+    "fingerprint" : "add value here",
+    "fingerprintAlgorithm" : "add value here",
+    "hash" : 0,
+    "hashAlgorithm" : "add value here",
+    "typeName" : "ExternalId",
+    "extendedProperties" : {},
+    "effectiveFrom" : "{{$isoTimestamp}}",
+    "effectiveTo" : "{{$isoTimestamp}}"
   },
   "effectiveFrom" : "{{$isoTimestamp}}",
   "effectiveTo" : "{{$isoTimestamp}}",
@@ -732,7 +850,13 @@ Content-Type: application/json
     "lastSynchronized": "{{$isoTimestamp}}",
     "permittedSynchronization": "BOTH_DIRECTIONS",
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "mappingProperties": {
+        "propertyName1": "add property value here",
+        "propertyName2": "add property value here"
+    },
+    "typeName": "ExternalIdLink",
+    "extendedProperties": {}
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -785,7 +909,9 @@ Content-Type: application/json
     "description": "add description here",
     "pages": "add pages here",
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "typeName": "CitedDocumentLink",
+    "extendedProperties": {}
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -831,7 +957,9 @@ Content-Type: application/json
     "label": "add label here",
     "description": "add description here",
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "typeName": "ExternalReferenceLink",
+    "extendedProperties": {}
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -878,7 +1006,10 @@ Content-Type: application/json
     "description": "add description here",
     "mediaUsage": "add usage here",
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "mediaUsageOtherId": "add value here",
+    "typeName": "MediaReference",
+    "extendedProperties": {}
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",

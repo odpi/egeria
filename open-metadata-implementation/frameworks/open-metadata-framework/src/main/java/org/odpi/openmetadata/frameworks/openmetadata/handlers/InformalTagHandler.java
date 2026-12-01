@@ -76,8 +76,8 @@ public class InformalTagHandler extends OpenMetadataHandlerBase
         return openMetadataClient.createMetadataElementInStore(userId,
                                                                OpenMetadataType.INFORMAL_TAG.typeName,
                                                                requestedNewElementOptions,
-                                                               classificationBuilder.getInitialClassifications(initialClassifications),
-                                                               elementBuilder.getNewElementProperties(properties),
+                                                               classificationBuilder.getInitialClassifications(initialClassifications, requestedNewElementOptions),
+                                                               elementBuilder.getNewElementProperties(properties, requestedNewElementOptions),
                                                                null);
     }
 
@@ -142,7 +142,7 @@ public class InformalTagHandler extends OpenMetadataHandlerBase
         return openMetadataClient.updateMetadataElementInStore(userId,
                                                                tagGUID,
                                                                updateOptions,
-                                                               elementBuilder.getNewElementProperties(properties));
+                                                               elementBuilder.getNewElementProperties(properties, updateOptions));
     }
 
 

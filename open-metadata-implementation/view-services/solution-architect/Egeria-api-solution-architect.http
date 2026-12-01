@@ -77,7 +77,19 @@ Content-Type: application/json
       "property2" : "propertyValue2"
     },
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "versionIdentifier" : "add value here",
+    "category" : "add value here",
+    "url" : "add value here",
+    "fingerprint" : "add value here",
+    "fingerprintAlgorithm" : "add value here",
+    "hash" : 0,
+    "hashAlgorithm" : "add value here",
+    "authors" : [ "add value here" ],
+    "contentStatus" : "DRAFT",
+    "userDefinedContentStatus" : "add value here",
+    "typeName" : "DesignPattern",
+    "extendedProperties" : {}
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -162,7 +174,21 @@ Content-Type: application/json
       "property2" : "propertyValue2"
     },
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "legal" : "add value here",
+    "identifier" : "add value here",
+    "versionIdentifier" : "add value here",
+    "category" : "add value here",
+    "url" : "add value here",
+    "fingerprint" : "add value here",
+    "fingerprintAlgorithm" : "add value here",
+    "hash" : 0,
+    "hashAlgorithm" : "add value here",
+    "authors" : [ "add value here" ],
+    "contentStatus" : "DRAFT",
+    "userDefinedContentStatus" : "add value here",
+    "typeName" : "DesignPattern",
+    "extendedProperties" : {}
   },
   "mergeUpdate": true,
   "externalSourceGUID": "add guid here",
@@ -187,7 +213,9 @@ Content-Type: application/json
     "label": "add label here",
     "description": "add description here",
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "typeName": "NestedDesignPattern",
+    "extendedProperties": {}
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -228,7 +256,9 @@ Content-Type: application/json
     "label": "add label here",
     "description": "add description here",
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "typeName": "SpecializedDesignPattern",
+    "extendedProperties": {}
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -269,7 +299,9 @@ Content-Type: application/json
     "label": "add label here",
     "description": "add description here",
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "typeName": "RelatedDesignPattern",
+    "extendedProperties": {}
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -407,7 +439,25 @@ Content-Type: application/json
       "property2" : "propertyValue2"
     },
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "versionIdentifier" : "add value here",
+    "category" : "add value here",
+    "url" : "add value here",
+    "fingerprint" : "add value here",
+    "fingerprintAlgorithm" : "add value here",
+    "hash" : 0,
+    "hashAlgorithm" : "add value here",
+    "authors" : [ "add value here" ],
+    "contentStatus" : "DRAFT",
+    "userDefinedContentStatus" : "add value here",
+    "purpose" : "add value here",
+    "integrationStyle" : "add value here",
+    "estimatedVolumetrics" : {
+        "propertyName1" : "add property value here",
+        "propertyName2" : "add property value here"
+    },
+    "typeName" : "InformationSupplyChain",
+    "extendedProperties" : {}
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -485,7 +535,27 @@ Content-Type: application/json
       "property2" : "propertyValue2"
     },
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "legal" : "add value here",
+    "identifier" : "add value here",
+    "versionIdentifier" : "add value here",
+    "category" : "add value here",
+    "url" : "add value here",
+    "fingerprint" : "add value here",
+    "fingerprintAlgorithm" : "add value here",
+    "hash" : 0,
+    "hashAlgorithm" : "add value here",
+    "authors" : [ "add value here" ],
+    "contentStatus" : "DRAFT",
+    "userDefinedContentStatus" : "add value here",
+    "purpose" : "add value here",
+    "integrationStyle" : "add value here",
+    "estimatedVolumetrics" : {
+        "propertyName1" : "add property value here",
+        "propertyName2" : "add property value here"
+    },
+    "typeName" : "InformationSupplyChain",
+    "extendedProperties" : {}
   },
   "mergeUpdate": true,
   "externalSourceGUID": "add guid here",
@@ -514,7 +584,9 @@ Content-Type: application/json
     "label": "add label here",
     "description": "add description here",
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "typeName": "InformationSupplyChainLink",
+    "extendedProperties": {}
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -751,7 +823,19 @@ Content-Type: application/json
       "property2" : "propertyValue2"
     },
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "category" : "add value here",
+    "url" : "add value here",
+    "fingerprint" : "add value here",
+    "fingerprintAlgorithm" : "add value here",
+    "hash" : 0,
+    "hashAlgorithm" : "add value here",
+    "authors" : [ "add value here" ],
+    "contentStatus" : "DRAFT",
+    "userDefinedContentStatus" : "add value here",
+    "purpose" : "add value here",
+    "typeName" : "SolutionBlueprint",
+    "extendedProperties" : {}
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -828,7 +912,21 @@ Content-Type: application/json
       "property2" : "propertyValue2"
     },
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "legal" : "add value here",
+    "identifier" : "add value here",
+    "category" : "add value here",
+    "url" : "add value here",
+    "fingerprint" : "add value here",
+    "fingerprintAlgorithm" : "add value here",
+    "hash" : 0,
+    "hashAlgorithm" : "add value here",
+    "authors" : [ "add value here" ],
+    "contentStatus" : "DRAFT",
+    "userDefinedContentStatus" : "add value here",
+    "purpose" : "add value here",
+    "typeName" : "SolutionBlueprint",
+    "extendedProperties" : {}
   },
   "mergeUpdate": true,
   "externalSourceGUID": "add guid here",
@@ -850,7 +948,29 @@ Content-Type: application/json
   "class" : "UpdateElementRequestBody",
   "properties": {
     "class" : "AuthoredReferenceableProperties",
-    "contentStatus": "ACTIVE"
+    "contentStatus": "ACTIVE",
+    "legal" : "add value here",
+    "qualifiedName" : "add value here",
+    "identifier" : "add value here",
+    "displayName" : "add value here",
+    "description" : "add value here",
+    "versionIdentifier" : "add value here",
+    "category" : "add value here",
+    "url" : "add value here",
+    "additionalProperties" : {
+        "propertyName1" : "add property value here",
+        "propertyName2" : "add property value here"
+    },
+    "fingerprint" : "add value here",
+    "fingerprintAlgorithm" : "add value here",
+    "hash" : 0,
+    "hashAlgorithm" : "add value here",
+    "authors" : [ "add value here" ],
+    "userDefinedContentStatus" : "add value here",
+    "typeName" : "AuthoredReferenceable",
+    "extendedProperties" : {},
+    "effectiveFrom" : "{{$isoTimestamp}}",
+    "effectiveTo" : "{{$isoTimestamp}}"
   },
   "mergeUpdate": true
 }
@@ -884,7 +1004,9 @@ Content-Type: application/json
     "label": "Add label for this design",
     "description": "Add description of the solution .",
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "typeName": "SolutionDesign",
+    "extendedProperties": {}
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -1104,7 +1226,19 @@ Content-Type: application/json
       "property2" : "propertyValue2"
     },
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "category" : "add value here",
+    "url" : "add value here",
+    "fingerprint" : "add value here",
+    "fingerprintAlgorithm" : "add value here",
+    "hash" : 0,
+    "hashAlgorithm" : "add value here",
+    "authors" : [ "add value here" ],
+    "contentStatus" : "DRAFT",
+    "userDefinedContentStatus" : "add value here",
+    "purpose" : "add value here",
+    "typeName" : "SolutionBoundary",
+    "extendedProperties" : {}
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -1181,7 +1315,21 @@ Content-Type: application/json
       "property2" : "propertyValue2"
     },
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "legal" : "add value here",
+    "identifier" : "add value here",
+    "category" : "add value here",
+    "url" : "add value here",
+    "fingerprint" : "add value here",
+    "fingerprintAlgorithm" : "add value here",
+    "hash" : 0,
+    "hashAlgorithm" : "add value here",
+    "authors" : [ "add value here" ],
+    "contentStatus" : "DRAFT",
+    "userDefinedContentStatus" : "add value here",
+    "purpose" : "add value here",
+    "typeName" : "SolutionBoundary",
+    "extendedProperties" : {}
   },
   "mergeUpdate": true,
   "externalSourceGUID": "add guid here",
@@ -1203,7 +1351,29 @@ Content-Type: application/json
   "class" : "UpdateElementRequestBody",
   "properties": {
     "class" : "AuthoredReferenceableProperties",
-    "contentStatus": "ACTIVE"
+    "contentStatus": "ACTIVE",
+    "legal" : "add value here",
+    "qualifiedName" : "add value here",
+    "identifier" : "add value here",
+    "displayName" : "add value here",
+    "description" : "add value here",
+    "versionIdentifier" : "add value here",
+    "category" : "add value here",
+    "url" : "add value here",
+    "additionalProperties" : {
+        "propertyName1" : "add property value here",
+        "propertyName2" : "add property value here"
+    },
+    "fingerprint" : "add value here",
+    "fingerprintAlgorithm" : "add value here",
+    "hash" : 0,
+    "hashAlgorithm" : "add value here",
+    "authors" : [ "add value here" ],
+    "userDefinedContentStatus" : "add value here",
+    "typeName" : "AuthoredReferenceable",
+    "extendedProperties" : {},
+    "effectiveFrom" : "{{$isoTimestamp}}",
+    "effectiveTo" : "{{$isoTimestamp}}"
   },
   "mergeUpdate": true
 }
@@ -1372,7 +1542,9 @@ Content-Type: application/json
     "role": "Add role here",
     "description": "Add description here",
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "typeName": "SolutionComponentActor",
+    "extendedProperties": {}
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -1600,7 +1772,21 @@ Content-Type: application/json
       "property2" : "propertyValue2"
     },
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "category" : "add value here",
+    "url" : "add value here",
+    "fingerprint" : "add value here",
+    "fingerprintAlgorithm" : "add value here",
+    "hash" : 0,
+    "hashAlgorithm" : "add value here",
+    "authors" : [ "add value here" ],
+    "contentStatus" : "DRAFT",
+    "userDefinedContentStatus" : "add value here",
+    "canonicalName" : "add value here",
+    "deploymentStatus" : "PROPOSED",
+    "userDefinedDeploymentStatus" : "add value here",
+    "typeName" : "SolutionComponent",
+    "extendedProperties" : {}
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -1681,7 +1867,23 @@ Content-Type: application/json
       "property2" : "propertyValue2"
     },
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "legal" : "add value here",
+    "identifier" : "add value here",
+    "category" : "add value here",
+    "url" : "add value here",
+    "fingerprint" : "add value here",
+    "fingerprintAlgorithm" : "add value here",
+    "hash" : 0,
+    "hashAlgorithm" : "add value here",
+    "authors" : [ "add value here" ],
+    "contentStatus" : "DRAFT",
+    "userDefinedContentStatus" : "add value here",
+    "canonicalName" : "add value here",
+    "deploymentStatus" : "PROPOSED",
+    "userDefinedDeploymentStatus" : "add value here",
+    "typeName" : "SolutionComponent",
+    "extendedProperties" : {}
   },
   "mergeUpdate": true,
   "externalSourceGUID": "add guid here",
@@ -1748,7 +1950,12 @@ Content-Type: application/json
      "frequency" : "",
      "protocol" : "",
      "dataExchanged" : "",
-     "iscQualifiedNames" : []
+     "iscQualifiedNames" : [],
+     "integrationStyle" : "add value here",
+     "typeName" : "SolutionLinkingWire",
+     "extendedProperties" : {},
+     "effectiveFrom" : "{{$isoTimestamp}}",
+     "effectiveTo" : "{{$isoTimestamp}}"
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -1814,7 +2021,12 @@ Content-Type: application/json
      "frequency" : "",
      "protocol" : "",
      "dataExchanged" : "",
-     "iscQualifiedNames" : []
+     "iscQualifiedNames" : [],
+     "integrationStyle" : "add value here",
+     "typeName" : "SolutionLinkingWire",
+     "extendedProperties" : {},
+     "effectiveFrom" : "{{$isoTimestamp}}",
+     "effectiveTo" : "{{$isoTimestamp}}"
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -2095,7 +2307,20 @@ Content-Type: application/json
       "property1": "propertyValue1"
     },
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "legal": "add value here",
+    "identifier": "add value here",
+    "versionIdentifier": "add value here",
+    "category": "add value here",
+    "url": "add value here",
+    "fingerprint": "add value here",
+    "fingerprintAlgorithm": "add value here",
+    "hash": 0,
+    "hashAlgorithm": "add value here",
+    "authors": [ "add value here" ],
+    "contentStatus": "DRAFT",
+    "userDefinedContentStatus": "add value here",
+    "extendedProperties": {}
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -2142,7 +2367,24 @@ Content-Type: application/json
     "description": "add description here",
     "canonicalName": "add canonical name here",
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "legal": "add value here",
+    "identifier": "add value here",
+    "versionIdentifier": "add value here",
+    "category": "add value here",
+    "url": "add value here",
+    "additionalProperties": {
+        "propertyName1": "add property value here",
+        "propertyName2": "add property value here"
+    },
+    "fingerprint": "add value here",
+    "fingerprintAlgorithm": "add value here",
+    "hash": 0,
+    "hashAlgorithm": "add value here",
+    "authors": [ "add value here" ],
+    "contentStatus": "DRAFT",
+    "userDefinedContentStatus": "add value here",
+    "extendedProperties": {}
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -2239,7 +2481,9 @@ Content-Type: application/json
     "label": "add label",
     "description": "add description",
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "typeName": "ConceptDesign",
+    "extendedProperties": {}
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -2284,7 +2528,9 @@ Content-Type: application/json
     "orderedValues": false,
     "navigable": true,
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "typeName": "ConceptBeadRelationshipEnd",
+    "extendedProperties": {}
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -2321,7 +2567,9 @@ Content-Type: application/json
   "properties": {
     "class": "TypedByConceptBeadProperties",
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "typeName": "TypedByConceptBead",
+    "extendedProperties": {}
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -2358,7 +2606,9 @@ Content-Type: application/json
   "properties": {
     "class": "IsAConceptBeadProperties",
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "typeName": "IsAConceptBead",
+    "extendedProperties": {}
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -2401,7 +2651,9 @@ Content-Type: application/json
     "uniqueValues": false,
     "orderedValues": false,
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "typeName": "ConceptBeadAttributeLink",
+    "extendedProperties": {}
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -2440,7 +2692,9 @@ Content-Type: application/json
     "role": "add role here",
     "description": "add description here",
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "typeName": "ConceptBeadExtension",
+    "extendedProperties": {}
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -2488,7 +2742,9 @@ Content-Type: application/json
     "role": "add role here",
     "description": "add description here",
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "typeName": "SolutionComponentPort",
+    "extendedProperties": {}
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -2527,7 +2783,9 @@ Content-Type: application/json
     "role": "add role here",
     "description": "add description here",
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "typeName": "SolutionPortDelegation",
+    "extendedProperties": {}
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",

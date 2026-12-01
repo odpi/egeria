@@ -95,7 +95,20 @@ Content-Type: application/json
       "property2" : "propertyValue2"
     },
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "legal" : "add value here",
+    "versionIdentifier" : "add value here",
+    "category" : "add value here",
+    "url" : "add value here",
+    "resourceName" : "add value here",
+    "namespacePath" : "add value here",
+    "deployedImplementationType" : "add value here",
+    "source" : "add value here",
+    "authors" : [ "add value here" ],
+    "contentStatus" : "DRAFT",
+    "userDefinedContentStatus" : "add value here",
+    "typeName" : "DataValue",
+    "extendedProperties" : {}
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -179,7 +192,20 @@ Content-Type: application/json
       "property2" : "propertyValue2"
     },
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "legal" : "add value here",
+    "versionIdentifier" : "add value here",
+    "category" : "add value here",
+    "url" : "add value here",
+    "resourceName" : "add value here",
+    "namespacePath" : "add value here",
+    "deployedImplementationType" : "add value here",
+    "source" : "add value here",
+    "authors" : [ "add value here" ],
+    "contentStatus" : "DRAFT",
+    "userDefinedContentStatus" : "add value here",
+    "typeName" : "DataValue",
+    "extendedProperties" : {}
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -264,7 +290,9 @@ Content-Type: application/json
     "label": "add label here",
     "description": "add description here",
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "typeName" : "DataValueSource",
+    "extendedProperties" : {}
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -304,7 +332,9 @@ Content-Type: application/json
     "description": "add description here",
     "position": 0,
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "typeName" : "ProcessingVariable",
+    "extendedProperties" : {}
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -344,7 +374,9 @@ Content-Type: application/json
     "description": "add description here",
     "position": 0,
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "typeName" : "EmbeddedDataValue",
+    "extendedProperties" : {}
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",

@@ -220,7 +220,7 @@ public class ProjectHandler extends OpenMetadataHandlerBase
                                                         projectGUID,
                                                         dependsOnProjectGUID,
                                                         metadataSourceOptions,
-                                                        relationshipBuilder.getNewElementProperties(properties));
+                                                        relationshipBuilder.getNewElementProperties(properties, metadataSourceOptions));
     }
 
 
@@ -293,7 +293,7 @@ public class ProjectHandler extends OpenMetadataHandlerBase
                                                         projectGUID,
                                                         managedProjectGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(properties));
+                                                        relationshipBuilder.getNewElementProperties(properties, makeAnchorOptions));
     }
 
 
@@ -366,7 +366,7 @@ public class ProjectHandler extends OpenMetadataHandlerBase
                                                         actorGUID,
                                                         projectGUID,
                                                         metadataSourceOptions,
-                                                        relationshipBuilder.getNewElementProperties(properties));
+                                                        relationshipBuilder.getNewElementProperties(properties, metadataSourceOptions));
     }
 
 
@@ -1011,7 +1011,7 @@ public class ProjectHandler extends OpenMetadataHandlerBase
                                                           elementGUID,
                                                           OpenMetadataType.PROJECT_CLASSIFICATION_CLASSIFICATION.typeName,
                                                           metadataSourceOptions,
-                                                          classificationBuilder.getNewElementProperties(properties));
+                                                          classificationBuilder.getNewElementProperties(properties, metadataSourceOptions));
     }
 
 
@@ -1073,7 +1073,7 @@ public class ProjectHandler extends OpenMetadataHandlerBase
                                                           projectGUID,
                                                           OpenMetadataType.CAMPAIGN_CLASSIFICATION.typeName,
                                                           metadataSourceOptions,
-                                                          classificationBuilder.getNewElementProperties(properties));
+                                                          classificationBuilder.getNewElementProperties(properties, metadataSourceOptions));
     }
 
 
@@ -1134,7 +1134,7 @@ public class ProjectHandler extends OpenMetadataHandlerBase
                                                           projectGUID,
                                                           OpenMetadataType.TASK_CLASSIFICATION.typeName,
                                                           metadataSourceOptions,
-                                                          classificationBuilder.getNewElementProperties(properties));
+                                                          classificationBuilder.getNewElementProperties(properties, metadataSourceOptions));
     }
 
 
@@ -1195,7 +1195,7 @@ public class ProjectHandler extends OpenMetadataHandlerBase
                                                           projectGUID,
                                                           OpenMetadataType.PERSONAL_PROJECT_CLASSIFICATION.typeName,
                                                           metadataSourceOptions,
-                                                          classificationBuilder.getNewElementProperties(properties));
+                                                          classificationBuilder.getNewElementProperties(properties, metadataSourceOptions));
     }
 
 
@@ -1256,7 +1256,7 @@ public class ProjectHandler extends OpenMetadataHandlerBase
                                                           projectGUID,
                                                           OpenMetadataType.STUDY_PROJECT_CLASSIFICATION.typeName,
                                                           metadataSourceOptions,
-                                                          classificationBuilder.getNewElementProperties(properties));
+                                                          classificationBuilder.getNewElementProperties(properties, metadataSourceOptions));
     }
 
 
@@ -1317,7 +1317,7 @@ public class ProjectHandler extends OpenMetadataHandlerBase
                                                           projectGUID,
                                                           OpenMetadataType.EXPERIMENT_CLASSIFICATION.typeName,
                                                           metadataSourceOptions,
-                                                          classificationBuilder.getNewElementProperties(properties));
+                                                          classificationBuilder.getNewElementProperties(properties, metadataSourceOptions));
     }
 
 
@@ -1378,7 +1378,7 @@ public class ProjectHandler extends OpenMetadataHandlerBase
                                                           projectGUID,
                                                           OpenMetadataType.INVESTIGATION_CLASSIFICATION.typeName,
                                                           metadataSourceOptions,
-                                                          classificationBuilder.getNewElementProperties(properties));
+                                                          classificationBuilder.getNewElementProperties(properties, metadataSourceOptions));
     }
 
 
@@ -1439,7 +1439,7 @@ public class ProjectHandler extends OpenMetadataHandlerBase
                                                           projectGUID,
                                                           OpenMetadataType.GLOSSARY_PROJECT_CLASSIFICATION.typeName,
                                                           metadataSourceOptions,
-                                                          classificationBuilder.getNewElementProperties(properties));
+                                                          classificationBuilder.getNewElementProperties(properties, metadataSourceOptions));
     }
 
 
@@ -1500,7 +1500,7 @@ public class ProjectHandler extends OpenMetadataHandlerBase
                                                           projectGUID,
                                                           OpenMetadataType.GOVERNANCE_PROJECT_CLASSIFICATION.typeName,
                                                           metadataSourceOptions,
-                                                          classificationBuilder.getNewElementProperties(properties));
+                                                          classificationBuilder.getNewElementProperties(properties, metadataSourceOptions));
     }
 
 
@@ -1561,7 +1561,7 @@ public class ProjectHandler extends OpenMetadataHandlerBase
                                                           projectGUID,
                                                           OpenMetadataType.PROJECT_KIND_CLASSIFICATION.typeName,
                                                           metadataSourceOptions,
-                                                          classificationBuilder.getNewElementProperties(properties));
+                                                          classificationBuilder.getNewElementProperties(properties, metadataSourceOptions));
     }
 
 
@@ -1627,7 +1627,7 @@ public class ProjectHandler extends OpenMetadataHandlerBase
                                                         projectGUID,
                                                         targetGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 

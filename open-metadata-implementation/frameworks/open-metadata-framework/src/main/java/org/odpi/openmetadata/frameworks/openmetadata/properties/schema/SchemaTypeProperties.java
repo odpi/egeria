@@ -36,12 +36,6 @@ public class SchemaTypeProperties extends SchemaElementProperties
     private String encodingStandard = null;
     private String namespacePath    = null;
 
-    /*
-     * Values for when the schemaType is derived from other values rather than stored
-     */
-    private String formula     = null;
-    private String formulaType = null;
-
     /**
      * Default constructor
      */
@@ -66,8 +60,6 @@ public class SchemaTypeProperties extends SchemaElementProperties
             usage            = template.getUsage();
             encodingStandard = template.getEncodingStandard();
             namespacePath    = template.getNamespacePath();
-            formula          = template.getFormula();
-            formulaType      = template.getFormulaType();
         }
     }
 
@@ -135,49 +127,6 @@ public class SchemaTypeProperties extends SchemaElementProperties
 
 
     /**
-     * Return the formula used to combine the values of the queries.  Each query is numbers 0, 1, ... and the
-     * formula has placeholders in it to show how the query results are combined.
-     *
-     * @return String formula
-     */
-    public String getFormula() { return formula; }
-
-
-    /**
-     * Set up the formula used to combine the values of the queries.  Each query is numbers 0, 1, ... and the
-     * formula has placeholders in it to show how the query results are combined.
-     *
-     * @param formula String formula
-     */
-    public void setFormula(String formula)
-    {
-        this.formula = formula;
-    }
-
-
-    /**
-     * Return the specification language for the formula.
-     *
-     * @return string description
-     */
-    public String getFormulaType()
-    {
-        return formulaType;
-    }
-
-
-    /**
-     * Set up  the specification language for the formula.
-     *
-     * @param formulaType string description
-     */
-    public void setFormulaType(String formulaType)
-    {
-        this.formulaType = formulaType;
-    }
-
-
-    /**
      * Standard toString method.
      *
      * @return print out of variables in a JSON-style
@@ -189,8 +138,6 @@ public class SchemaTypeProperties extends SchemaElementProperties
                 "usage='" + usage + '\'' +
                 ", encodingStandard='" + encodingStandard + '\'' +
                 ", namespacePath='" + namespacePath + '\'' +
-                ", formula='" + formula + '\'' +
-                ", formulaType='" + formulaType + '\'' +
                 "} " + super.toString();
     }
 
@@ -219,9 +166,7 @@ public class SchemaTypeProperties extends SchemaElementProperties
         SchemaTypeProperties that = (SchemaTypeProperties) objectToCompare;
         return Objects.equals(usage, that.usage) &&
                 Objects.equals(encodingStandard, that.encodingStandard) &&
-                Objects.equals(namespacePath, that.namespacePath) &&
-                Objects.equals(formula, that.formula) &&
-                Objects.equals(formulaType, that.formulaType);
+                Objects.equals(namespacePath, that.namespacePath);
     }
 
 
@@ -233,6 +178,6 @@ public class SchemaTypeProperties extends SchemaElementProperties
     @Override
     public int hashCode()
     {
-        return Objects.hash(super.hashCode(), usage, encodingStandard, namespacePath, formula, formulaType);
+        return Objects.hash(super.hashCode(), usage, encodingStandard, namespacePath);
     }
 }

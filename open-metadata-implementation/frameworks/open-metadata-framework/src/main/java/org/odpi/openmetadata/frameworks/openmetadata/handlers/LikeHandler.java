@@ -68,7 +68,7 @@ public class LikeHandler extends FeedbackHandler
                                    OpenMetadataType.LIKE.typeName,
                                    OpenMetadataType.ATTACHED_LIKE_RELATIONSHIP.typeName,
                                    updateOptions,
-                                   elementBuilder.getNewElementProperties(properties),
+                                   elementBuilder.getNewElementProperties(properties, updateOptions),
                                    methodName);
     }
 

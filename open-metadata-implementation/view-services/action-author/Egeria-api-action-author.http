@@ -49,7 +49,9 @@ Content-Type: application/json
     "actionTargetFilter": [],
     "actionTargetMap": {},
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "typeName": "GovernanceActionExecutor",
+    "extendedProperties": {}
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -92,7 +94,9 @@ Content-Type: application/json
     "class": "TargetForGovernanceActionProperties",
     "actionTargetName": "add name here",
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "typeName": "TargetForGovernanceAction",
+    "extendedProperties": {}
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -162,7 +166,10 @@ Content-Type: application/json
     "class" : "GovernanceActionProcessFlowProperties",
     "guard" : "Add name of guard that could trigger the next step",
     "requestParameters" : {},
-    "mandatoryGuard" : false
+    "typeName" : "GovernanceActionProcessFlow",
+    "extendedProperties" : {},
+    "effectiveFrom" : "{{$isoTimestamp}}",
+    "effectiveTo" : "{{$isoTimestamp}}"
   }
 }
 
@@ -198,7 +205,11 @@ Content-Type: application/json
   "properties" : {
     "class" : "NextGovernanceActionProcessStepProperties",
     "guard" : "Add name of guard that could trigger the next step",
-    "mandatoryGuard" : false
+    "mandatoryGuard" : false,
+    "typeName" : "NextGovernanceActionProcessStep",
+    "extendedProperties" : {},
+    "effectiveFrom" : "{{$isoTimestamp}}",
+    "effectiveTo" : "{{$isoTimestamp}}"
   }
 }
 
@@ -217,7 +228,11 @@ Content-Type: application/json
   "properties" : {
     "class" : "NextGovernanceActionProcessStepProperties",
     "guard" : "Add name of guard that could trigger the next step",
-    "mandatoryGuard" : false
+    "mandatoryGuard" : false,
+    "typeName" : "NextGovernanceActionProcessStep",
+    "extendedProperties" : {},
+    "effectiveFrom" : "{{$isoTimestamp}}",
+    "effectiveTo" : "{{$isoTimestamp}}"
   }
 }
 

@@ -190,8 +190,33 @@ Content-Type: application/json
     "projectStatus": "Add appropriate valid value for type",
     "projectHealth" : "Add how well the project is tracking to plan",
     "priority" : 0,
-    "startDate" : "date/time",
-    "plannedEndDate" : "date/time"
+    "plannedStartDate" : "date/time",
+    "plannedCompletionDate" : "date/time",
+    "legal" : "add value here",
+    "versionIdentifier" : "add value here",
+    "category" : "add value here",
+    "url" : "add value here",
+    "additionalProperties" : {
+        "propertyName1" : "add property value here",
+        "propertyName2" : "add property value here"
+    },
+    "fingerprint" : "add value here",
+    "fingerprintAlgorithm" : "add value here",
+    "hash" : 0,
+    "hashAlgorithm" : "add value here",
+    "authors" : [ "add value here" ],
+    "contentStatus" : "DRAFT",
+    "userDefinedContentStatus" : "add value here",
+    "mission" : "add value here",
+    "scope" : "add value here",
+    "dataProcessingPurposes" : [ "add value here" ],
+    "successCriteria" : [ "add value here" ],
+    "actualStartDate" : "{{$isoTimestamp}}",
+    "actualCompletionDate" : "{{$isoTimestamp}}",
+    "typeName" : "Project",
+    "extendedProperties" : {},
+    "effectiveFrom" : "{{$isoTimestamp}}",
+    "effectiveTo" : "{{$isoTimestamp}}"
   }
 }
 
@@ -222,8 +247,33 @@ Content-Type: application/json
     "projectStatus": "Add appropriate valid value for type",
     "projectHealth" : "Add how well the project is tracking to plan",
     "priority" : 0,
-    "startDate" : "date/time",
-    "plannedEndDate" : "date/time"
+    "plannedStartDate" : "date/time",
+    "plannedCompletionDate" : "date/time",
+    "legal" : "add value here",
+    "versionIdentifier" : "add value here",
+    "category" : "add value here",
+    "url" : "add value here",
+    "additionalProperties" : {
+        "propertyName1" : "add property value here",
+        "propertyName2" : "add property value here"
+    },
+    "fingerprint" : "add value here",
+    "fingerprintAlgorithm" : "add value here",
+    "hash" : 0,
+    "hashAlgorithm" : "add value here",
+    "authors" : [ "add value here" ],
+    "contentStatus" : "DRAFT",
+    "userDefinedContentStatus" : "add value here",
+    "mission" : "add value here",
+    "scope" : "add value here",
+    "dataProcessingPurposes" : [ "add value here" ],
+    "successCriteria" : [ "add value here" ],
+    "actualStartDate" : "{{$isoTimestamp}}",
+    "actualCompletionDate" : "{{$isoTimestamp}}",
+    "typeName" : "Project",
+    "extendedProperties" : {},
+    "effectiveFrom" : "{{$isoTimestamp}}",
+    "effectiveTo" : "{{$isoTimestamp}}"
   }
 }
 
@@ -250,8 +300,33 @@ Content-Type: application/json
     "projectStatus": "Add appropriate valid value for type",
     "projectHealth" : "Add how well the project is tracking to plan",
     "priority" : 0,
-    "startDate" : "date/time",
-    "plannedEndDate" : "date/time"
+    "plannedStartDate" : "date/time",
+    "plannedCompletionDate" : "date/time",
+    "legal" : "add value here",
+    "versionIdentifier" : "add value here",
+    "category" : "add value here",
+    "url" : "add value here",
+    "additionalProperties" : {
+        "propertyName1" : "add property value here",
+        "propertyName2" : "add property value here"
+    },
+    "fingerprint" : "add value here",
+    "fingerprintAlgorithm" : "add value here",
+    "hash" : 0,
+    "hashAlgorithm" : "add value here",
+    "authors" : [ "add value here" ],
+    "contentStatus" : "DRAFT",
+    "userDefinedContentStatus" : "add value here",
+    "mission" : "add value here",
+    "scope" : "add value here",
+    "dataProcessingPurposes" : [ "add value here" ],
+    "successCriteria" : [ "add value here" ],
+    "actualStartDate" : "{{$isoTimestamp}}",
+    "actualCompletionDate" : "{{$isoTimestamp}}",
+    "typeName" : "Project",
+    "extendedProperties" : {},
+    "effectiveFrom" : "{{$isoTimestamp}}",
+    "effectiveTo" : "{{$isoTimestamp}}"
   }
 }
 
@@ -275,8 +350,33 @@ Content-Type: application/json
         "projectStatus": "Add appropriate valid value for type",
         "projectHealth": "Add how well the task is tracking to plan",
         "priority": 0,
-        "startDate": "date/time",
-        "plannedEndDate": "date/time"
+        "plannedStartDate": "date/time",
+        "plannedCompletionDate": "date/time",
+        "legal" : "add value here",
+        "versionIdentifier" : "add value here",
+        "category" : "add value here",
+        "url" : "add value here",
+        "additionalProperties" : {
+            "propertyName1" : "add property value here",
+            "propertyName2" : "add property value here"
+        },
+        "fingerprint" : "add value here",
+        "fingerprintAlgorithm" : "add value here",
+        "hash" : 0,
+        "hashAlgorithm" : "add value here",
+        "authors" : [ "add value here" ],
+        "contentStatus" : "DRAFT",
+        "userDefinedContentStatus" : "add value here",
+        "mission" : "add value here",
+        "scope" : "add value here",
+        "dataProcessingPurposes" : [ "add value here" ],
+        "successCriteria" : [ "add value here" ],
+        "actualStartDate" : "{{$isoTimestamp}}",
+        "actualCompletionDate" : "{{$isoTimestamp}}",
+        "typeName" : "Project",
+        "extendedProperties" : {},
+        "effectiveFrom" : "{{$isoTimestamp}}",
+        "effectiveTo" : "{{$isoTimestamp}}"
     }
 }
 
@@ -332,8 +432,33 @@ Content-Type: application/json
       "projectStatus": "Add appropriate valid value for type",
       "projectHealth" : "Add how well the project is tracking to plan",
       "priority" : 0,
-      "startDate" : "date/time",
-      "plannedEndDate" : "date/time"
+      "plannedStartDate" : "date/time",
+      "plannedCompletionDate" : "date/time",
+      "legal" : "add value here",
+      "versionIdentifier" : "add value here",
+      "category" : "add value here",
+      "url" : "add value here",
+      "additionalProperties" : {
+        "propertyName1" : "add property value here",
+        "propertyName2" : "add property value here"
+      },
+      "fingerprint" : "add value here",
+      "fingerprintAlgorithm" : "add value here",
+      "hash" : 0,
+      "hashAlgorithm" : "add value here",
+      "authors" : [ "add value here" ],
+      "contentStatus" : "DRAFT",
+      "userDefinedContentStatus" : "add value here",
+      "mission" : "add value here",
+      "scope" : "add value here",
+      "dataProcessingPurposes" : [ "add value here" ],
+      "successCriteria" : [ "add value here" ],
+      "actualStartDate" : "{{$isoTimestamp}}",
+      "actualCompletionDate" : "{{$isoTimestamp}}",
+      "typeName" : "Project",
+      "extendedProperties" : {},
+      "effectiveFrom" : "{{$isoTimestamp}}",
+      "effectiveTo" : "{{$isoTimestamp}}"
     },
   "mergeUpdate": true,
   "externalSourceGUID": "add guid here",
@@ -374,7 +499,11 @@ Content-Type: application/json
   "properties" : {
     "class": "AssignmentScopeProperties",
     "assignmentType": "xxx",
-    "description": "xxx"
+    "description": "xxx",
+    "typeName": "AssignmentScope",
+    "extendedProperties": {},
+    "effectiveFrom": "{{$isoTimestamp}}",
+    "effectiveTo": "{{$isoTimestamp}}"
   }
 }
 
@@ -407,7 +536,9 @@ Content-Type: application/json
     "managementStyle": "",
     "resultsUsage": "",
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "typeName": "ProjectClassification",
+    "extendedProperties": {}
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -525,7 +656,9 @@ Content-Type: application/json
   "properties": {
     "class": "CampaignProperties",
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "typeName": "Campaign",
+    "extendedProperties": {}
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -562,7 +695,9 @@ Content-Type: application/json
   "properties": {
     "class": "TaskProperties",
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "typeName": "Task",
+    "extendedProperties": {}
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -599,7 +734,9 @@ Content-Type: application/json
   "properties": {
     "class": "PersonalProjectProperties",
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "typeName": "PersonalProject",
+    "extendedProperties": {}
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -636,7 +773,9 @@ Content-Type: application/json
   "properties": {
     "class": "StudyProjectProperties",
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "typeName": "StudyProject",
+    "extendedProperties": {}
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -674,7 +813,9 @@ Content-Type: application/json
     "class": "ExperimentProperties",
     "hypothesis": "add the hypothesis being tested here",
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "typeName": "Experiment",
+    "extendedProperties": {}
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -711,7 +852,9 @@ Content-Type: application/json
   "properties": {
     "class": "InvestigationProperties",
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "typeName": "Investigation",
+    "extendedProperties": {}
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -748,7 +891,9 @@ Content-Type: application/json
   "properties": {
     "class": "GlossaryProjectProperties",
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "typeName": "GlossaryProject",
+    "extendedProperties": {}
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -785,7 +930,9 @@ Content-Type: application/json
   "properties": {
     "class": "GovernanceProjectProperties",
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "typeName": "GovernanceProject",
+    "extendedProperties": {}
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -822,7 +969,9 @@ Content-Type: application/json
   "properties": {
     "class": "ProjectKindProperties",
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "typeName": "ProjectKind",
+    "extendedProperties": {}
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -868,7 +1017,9 @@ Content-Type: application/json
     "label": "add label here",
     "description": "add description here",
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "typeName" : "ProjectTarget",
+    "extendedProperties" : {}
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",

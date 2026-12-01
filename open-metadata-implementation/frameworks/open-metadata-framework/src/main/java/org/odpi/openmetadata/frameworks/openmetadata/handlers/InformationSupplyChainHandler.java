@@ -86,7 +86,7 @@ public class InformationSupplyChainHandler extends CollectionHandler
                                                         peerOneGUID,
                                                         peerTwoGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(linkProperties));
+                                                        relationshipBuilder.getNewElementProperties(linkProperties, makeAnchorOptions));
 
     }
 

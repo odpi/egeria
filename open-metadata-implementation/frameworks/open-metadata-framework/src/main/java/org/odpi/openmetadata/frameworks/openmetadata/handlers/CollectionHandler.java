@@ -481,7 +481,7 @@ public class CollectionHandler extends OpenMetadataHandlerBase
                                                         parentGUID,
                                                         collectionGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(properties));
+                                                        relationshipBuilder.getNewElementProperties(properties, makeAnchorOptions));
     }
 
 
@@ -554,7 +554,7 @@ public class CollectionHandler extends OpenMetadataHandlerBase
                                                         parentGUID,
                                                         dataDescriptionCollectionGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(properties));
+                                                        relationshipBuilder.getNewElementProperties(properties, makeAnchorOptions));
     }
 
 
@@ -626,7 +626,7 @@ public class CollectionHandler extends OpenMetadataHandlerBase
                                                         resultsSetGUID,
                                                         savedQueryGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(properties));
+                                                        relationshipBuilder.getNewElementProperties(properties, makeAnchorOptions));
     }
 
 
@@ -697,7 +697,7 @@ public class CollectionHandler extends OpenMetadataHandlerBase
                                                         actorGUID,
                                                         skillSetGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(properties));
+                                                        relationshipBuilder.getNewElementProperties(properties, makeAnchorOptions));
     }
 
 
@@ -769,7 +769,7 @@ public class CollectionHandler extends OpenMetadataHandlerBase
                                                         parentGUID,
                                                         solutionBlueprintGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
@@ -842,7 +842,7 @@ public class CollectionHandler extends OpenMetadataHandlerBase
                                                                consumerDigitalProductGUID,
                                                                consumedDigitalProductGUID,
                                                                makeAnchorOptions,
-                                                               relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                               relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
@@ -873,7 +873,7 @@ public class CollectionHandler extends OpenMetadataHandlerBase
         openMetadataClient.updateRelationshipInStore(userId,
                                                      digitalProductDependencyRelationshipGUID,
                                                      updateOptions,
-                                                     relationshipBuilder.getElementProperties(relationshipProperties));
+                                                     relationshipBuilder.getElementProperties(relationshipProperties, updateOptions));
     }
 
 
@@ -936,7 +936,7 @@ public class CollectionHandler extends OpenMetadataHandlerBase
                                                         digitalSubscriberGUID,
                                                         digitalSubscriptionGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
@@ -1008,7 +1008,7 @@ public class CollectionHandler extends OpenMetadataHandlerBase
                                                         digitalProductManagerRoleGUID,
                                                         digitalProductGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
@@ -1081,7 +1081,7 @@ public class CollectionHandler extends OpenMetadataHandlerBase
                                                                agreementGUID,
                                                                actorGUID,
                                                                makeAnchorOptions,
-                                                               relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                               relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
@@ -1112,7 +1112,7 @@ public class CollectionHandler extends OpenMetadataHandlerBase
         openMetadataClient.updateRelationshipInStore(userId,
                                                      agreementActorRelationshipGUID,
                                                      updateOptions,
-                                                     relationshipBuilder.getElementProperties(relationshipProperties));
+                                                     relationshipBuilder.getElementProperties(relationshipProperties, updateOptions));
     }
 
 
@@ -1179,7 +1179,7 @@ public class CollectionHandler extends OpenMetadataHandlerBase
                                                                agreementGUID,
                                                                agreementItemGUID,
                                                                makeAnchorOptions,
-                                                               relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                               relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
@@ -1210,7 +1210,7 @@ public class CollectionHandler extends OpenMetadataHandlerBase
         openMetadataClient.updateRelationshipInStore(userId,
                                                      agreementItemRelationshipGUID,
                                                      updateOptions,
-                                                     relationshipBuilder.getElementProperties(relationshipProperties));
+                                                     relationshipBuilder.getElementProperties(relationshipProperties, updateOptions));
     }
 
 
@@ -1273,7 +1273,7 @@ public class CollectionHandler extends OpenMetadataHandlerBase
                                                         agreementGUID,
                                                         externalReferenceGUID,
                                                         metadataSourceOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, metadataSourceOptions));
     }
 
 
@@ -1345,7 +1345,7 @@ public class CollectionHandler extends OpenMetadataHandlerBase
                                                         businessCapabilityGUID,
                                                         supportingBusinessCapabilityGUID,
                                                         metadataSourceOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, metadataSourceOptions));
     }
 
 
@@ -1417,7 +1417,7 @@ public class CollectionHandler extends OpenMetadataHandlerBase
                                                         businessCapabilityGUID,
                                                         elementGUID,
                                                         metadataSourceOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, metadataSourceOptions));
     }
 
 
@@ -1488,7 +1488,7 @@ public class CollectionHandler extends OpenMetadataHandlerBase
                                                         dataProcessingPurposeGUID,
                                                         dataProcessingDescriptionGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
@@ -1558,7 +1558,7 @@ public class CollectionHandler extends OpenMetadataHandlerBase
                                                         dataProcessingActionGUID,
                                                         targetGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
@@ -1626,7 +1626,7 @@ public class CollectionHandler extends OpenMetadataHandlerBase
                                                           elementGUID,
                                                           OpenMetadataType.BUSINESS_SIGNIFICANT_CLASSIFICATION.typeName,
                                                           metadataSourceOptions,
-                                                          classificationBuilder.getNewElementProperties(properties));
+                                                          classificationBuilder.getNewElementProperties(properties, metadataSourceOptions));
     }
 
 
@@ -1690,7 +1690,7 @@ public class CollectionHandler extends OpenMetadataHandlerBase
                                                           collectionGUID,
                                                           OpenMetadataType.EDITING_COLLECTION_CLASSIFICATION.typeName,
                                                           metadataSourceOptions,
-                                                          classificationBuilder.getNewElementProperties(properties));
+                                                          classificationBuilder.getNewElementProperties(properties, metadataSourceOptions));
     }
 
 
@@ -1753,7 +1753,7 @@ public class CollectionHandler extends OpenMetadataHandlerBase
                                                           collectionGUID,
                                                           OpenMetadataType.STAGING_COLLECTION_CLASSIFICATION.typeName,
                                                           metadataSourceOptions,
-                                                          classificationBuilder.getNewElementProperties(properties));
+                                                          classificationBuilder.getNewElementProperties(properties, metadataSourceOptions));
     }
 
 
@@ -1816,7 +1816,7 @@ public class CollectionHandler extends OpenMetadataHandlerBase
                                                           collectionGUID,
                                                           OpenMetadataType.SCOPING_COLLECTION_CLASSIFICATION.typeName,
                                                           metadataSourceOptions,
-                                                          classificationBuilder.getNewElementProperties(properties));
+                                                          classificationBuilder.getNewElementProperties(properties, metadataSourceOptions));
     }
 
 
@@ -1883,7 +1883,7 @@ public class CollectionHandler extends OpenMetadataHandlerBase
                                                           glossaryGUID,
                                                           OpenMetadataType.TAXONOMY_CLASSIFICATION.typeName,
                                                           metadataSourceOptions,
-                                                          classificationBuilder.getNewElementProperties(properties));
+                                                          classificationBuilder.getNewElementProperties(properties, metadataSourceOptions));
     }
 
 
@@ -1950,7 +1950,7 @@ public class CollectionHandler extends OpenMetadataHandlerBase
                                                           glossaryGUID,
                                                           OpenMetadataType.CANONICAL_VOCABULARY_CLASSIFICATION.typeName,
                                                           metadataSourceOptions,
-                                                          classificationBuilder.getNewElementProperties(properties));
+                                                          classificationBuilder.getNewElementProperties(properties, metadataSourceOptions));
     }
 
 
@@ -2013,7 +2013,7 @@ public class CollectionHandler extends OpenMetadataHandlerBase
                                                           glossaryGUID,
                                                           OpenMetadataType.NAMING_STANDARDS_VOCABULARY_CLASSIFICATION.typeName,
                                                           metadataSourceOptions,
-                                                          classificationBuilder.getNewElementProperties(properties));
+                                                          classificationBuilder.getNewElementProperties(properties, metadataSourceOptions));
     }
 
 
@@ -2315,7 +2315,7 @@ public class CollectionHandler extends OpenMetadataHandlerBase
                                                             collectionGUID,
                                                             elementGUID,
                                                             makeAnchorOptions,
-                                                            relationshipBuilder.getNewElementProperties(membershipProperties));
+                                                            relationshipBuilder.getNewElementProperties(membershipProperties, makeAnchorOptions));
         }
         else
         {
@@ -2387,7 +2387,7 @@ public class CollectionHandler extends OpenMetadataHandlerBase
         openMetadataClient.updateRelationshipInStore(userId,
                                                      relationshipGUID,
                                                      updateOptions,
-                                                     relationshipBuilder.getElementProperties(membershipProperties));
+                                                     relationshipBuilder.getElementProperties(membershipProperties, updateOptions));
     }
 
 
@@ -2536,7 +2536,7 @@ public class CollectionHandler extends OpenMetadataHandlerBase
                                                           collectionGUID,
                                                           OpenMetadataType.COLLECTION_KIND_CLASSIFICATION.typeName,
                                                           metadataSourceOptions,
-                                                          classificationBuilder.getNewElementProperties(properties));
+                                                          classificationBuilder.getNewElementProperties(properties, metadataSourceOptions));
     }
 
 
@@ -2603,7 +2603,7 @@ public class CollectionHandler extends OpenMetadataHandlerBase
                                                           agreementGUID,
                                                           OpenMetadataType.DATA_SHARING_AGREEMENT_CLASSIFICATION.typeName,
                                                           metadataSourceOptions,
-                                                          classificationBuilder.getNewElementProperties(properties));
+                                                          classificationBuilder.getNewElementProperties(properties, metadataSourceOptions));
     }
 
 

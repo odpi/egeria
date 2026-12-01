@@ -188,7 +188,7 @@ public class StatementOfApplicabilityHandler extends OpenMetadataHandlerBase
                                                         statementOfApplicabilityGUID,
                                                         controlGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 

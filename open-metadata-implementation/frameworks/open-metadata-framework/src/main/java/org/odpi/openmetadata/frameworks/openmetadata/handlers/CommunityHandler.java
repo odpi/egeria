@@ -183,7 +183,7 @@ public class CommunityHandler extends OpenMetadataHandlerBase
                                                         elementGUID,
                                                         contributorGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 

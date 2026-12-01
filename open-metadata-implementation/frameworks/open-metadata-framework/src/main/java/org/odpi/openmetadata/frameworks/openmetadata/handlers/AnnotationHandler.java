@@ -663,7 +663,7 @@ public class AnnotationHandler extends OpenMetadataHandlerBase
                                                         surveyReportGUID,
                                                         newAnnotationGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
@@ -735,7 +735,7 @@ public class AnnotationHandler extends OpenMetadataHandlerBase
                                                         elementGUID,
                                                         annotationGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
@@ -806,7 +806,7 @@ public class AnnotationHandler extends OpenMetadataHandlerBase
                                                         previousAnnotationGUID,
                                                         newAnnotationGUID,
                                                         metadataSourceOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, metadataSourceOptions));
     }
 
 
@@ -877,7 +877,7 @@ public class AnnotationHandler extends OpenMetadataHandlerBase
                                                         annotationGUID,
                                                         assetGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
@@ -948,7 +948,7 @@ public class AnnotationHandler extends OpenMetadataHandlerBase
                                                         annotationGUID,
                                                         elementGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
@@ -1019,7 +1019,7 @@ public class AnnotationHandler extends OpenMetadataHandlerBase
                                                         annotationGUID,
                                                         elementGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 

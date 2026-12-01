@@ -84,8 +84,8 @@ public class SearchKeywordHandler extends OpenMetadataHandlerBase
         return openMetadataClient.createMetadataElementInStore(userId,
                                                                OpenMetadataType.SEARCH_KEYWORD.typeName,
                                                                newElementOptions,
-                                                               classificationBuilder.getInitialClassifications(initialClassifications),
-                                                               elementBuilder.getNewElementProperties(properties),
+                                                               classificationBuilder.getInitialClassifications(initialClassifications, metadataSourceOptions),
+                                                               elementBuilder.getNewElementProperties(properties, metadataSourceOptions),
                                                                null);
     }
 
@@ -115,7 +115,7 @@ public class SearchKeywordHandler extends OpenMetadataHandlerBase
 
         propertyHelper.validateObject(properties, propertiesParameterName, methodName);
 
-        return openMetadataClient.updateMetadataElementInStore(userId, searchKeywordGUID, updateOptions, elementBuilder.getNewElementProperties(properties));
+        return openMetadataClient.updateMetadataElementInStore(userId, searchKeywordGUID, updateOptions, elementBuilder.getNewElementProperties(properties, updateOptions));
     }
 
 

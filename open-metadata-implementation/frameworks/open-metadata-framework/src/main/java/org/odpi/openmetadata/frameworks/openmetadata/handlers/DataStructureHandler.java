@@ -179,7 +179,7 @@ public class DataStructureHandler extends OpenMetadataHandlerBase
                                                         dataStructureGUID,
                                                         dataFieldGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
@@ -364,7 +364,7 @@ public class DataStructureHandler extends OpenMetadataHandlerBase
                                                         dataDefinitionGUID,
                                                         dataClassGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
@@ -437,7 +437,7 @@ public class DataStructureHandler extends OpenMetadataHandlerBase
                                                         dataDefinitionGUID,
                                                         glossaryTermGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
@@ -513,7 +513,7 @@ public class DataStructureHandler extends OpenMetadataHandlerBase
                                                         certificationTypeGUID,
                                                         dataStructureGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
@@ -585,7 +585,7 @@ public class DataStructureHandler extends OpenMetadataHandlerBase
                                                         dataStructureGUID,
                                                         schemaTypeGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 

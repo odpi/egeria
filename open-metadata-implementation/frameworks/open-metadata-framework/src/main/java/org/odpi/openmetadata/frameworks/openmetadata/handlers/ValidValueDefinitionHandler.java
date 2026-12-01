@@ -219,7 +219,7 @@ public class ValidValueDefinitionHandler extends OpenMetadataHandlerBase
                                                         validValueDefinitionGUID,
                                                         elementGUID,
                                                                makeAnchorOptions,
-                                                               relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                               relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
@@ -250,7 +250,7 @@ public class ValidValueDefinitionHandler extends OpenMetadataHandlerBase
         openMetadataClient.updateRelationshipInStore(userId,
                                                      validValuesImplementationRelationshipGUID,
                                                      updateOptions,
-                                                     relationshipBuilder.getElementProperties(relationshipProperties));
+                                                     relationshipBuilder.getElementProperties(relationshipProperties, updateOptions));
     }
 
 
@@ -313,7 +313,7 @@ public class ValidValueDefinitionHandler extends OpenMetadataHandlerBase
                                                         elementGUID,
                                                         validValueDefinitionGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
@@ -385,7 +385,7 @@ public class ValidValueDefinitionHandler extends OpenMetadataHandlerBase
                                                         elementGUID,
                                                         validValueDefinitionGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
@@ -457,7 +457,7 @@ public class ValidValueDefinitionHandler extends OpenMetadataHandlerBase
                                                         validValueOneGUID,
                                                         validValueTwoGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
@@ -528,7 +528,7 @@ public class ValidValueDefinitionHandler extends OpenMetadataHandlerBase
                                                         validValueOneGUID,
                                                         validValueTwoGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
@@ -599,7 +599,7 @@ public class ValidValueDefinitionHandler extends OpenMetadataHandlerBase
                                                         validValueOneGUID,
                                                         validValueTwoGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
@@ -670,7 +670,7 @@ public class ValidValueDefinitionHandler extends OpenMetadataHandlerBase
                                                         valueValueSetGUID,
                                                         valueValueMemberGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
@@ -741,7 +741,7 @@ public class ValidValueDefinitionHandler extends OpenMetadataHandlerBase
                                                         referenceableGUID,
                                                         validValueDefinitionGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 

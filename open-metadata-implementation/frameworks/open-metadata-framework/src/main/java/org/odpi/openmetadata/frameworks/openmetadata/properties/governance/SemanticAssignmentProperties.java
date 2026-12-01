@@ -27,7 +27,6 @@ public class SemanticAssignmentProperties extends RelationshipBeanProperties
     private String               description          = null;
     private TermAssignmentStatus termAssignmentStatus = null;
     private Integer              confidence           = null;
-    private String               createdBy            = null;
     private String               steward              = null;
     private String               stewardTypeName      = null;
     private String               stewardPropertyName  = null;
@@ -60,7 +59,6 @@ public class SemanticAssignmentProperties extends RelationshipBeanProperties
             description          = template.getDescription();
             termAssignmentStatus = template.getTermAssignmentStatus();
             confidence           = template.getConfidence();
-            createdBy = template.getCreatedBy();
             steward = template.getSteward();
             stewardTypeName = template.getStewardTypeName();
             stewardPropertyName = template.getStewardPropertyName();
@@ -157,30 +155,6 @@ public class SemanticAssignmentProperties extends RelationshipBeanProperties
     public void setConfidence(Integer confidence)
     {
         this.confidence = confidence;
-    }
-
-
-    /**
-     * Return the name/description of the creator of the relationship.  The relationship includes the userId of the creator, so this field is for
-     * a more business friendly name.
-     *
-     * @return string name
-     */
-    public String getCreatedBy()
-    {
-        return createdBy;
-    }
-
-
-    /**
-     * Set up the name/description of the creator of the relationship.  The relationship includes the userId of the creator, so this field is for
-     * a more business friendly name.
-     *
-     * @param createdBy string name
-     */
-    public void setCreatedBy(String createdBy)
-    {
-        this.createdBy = createdBy;
     }
 
 
@@ -307,7 +281,6 @@ public class SemanticAssignmentProperties extends RelationshipBeanProperties
                 ", description='" + description + '\'' +
                 ", termAssignmentStatus=" + termAssignmentStatus +
                 ", confidence=" + confidence +
-                ", createdBy='" + createdBy + '\'' +
                 ", steward='" + steward + '\'' +
                 ", stewardTypeName='" + stewardTypeName + '\'' +
                 ", stewardPropertyName='" + stewardPropertyName + '\'' +
@@ -342,7 +315,6 @@ public class SemanticAssignmentProperties extends RelationshipBeanProperties
                 Objects.equals(expression, that.expression) &&
                 Objects.equals(description, that.description) &&
                 termAssignmentStatus == that.termAssignmentStatus &&
-                Objects.equals(createdBy, that.createdBy) &&
                 Objects.equals(steward, that.steward) &&
                 Objects.equals(stewardTypeName, that.stewardTypeName) &&
                 Objects.equals(stewardPropertyName, that.stewardPropertyName) &&
@@ -359,6 +331,6 @@ public class SemanticAssignmentProperties extends RelationshipBeanProperties
     @Override
     public int hashCode()
     {
-        return Objects.hash(super.hashCode(), expression, description, termAssignmentStatus, confidence, createdBy, steward, stewardTypeName, stewardPropertyName, notes, source);
+        return Objects.hash(super.hashCode(), expression, description, termAssignmentStatus, confidence, steward, stewardTypeName, stewardPropertyName, notes, source);
     }
 }

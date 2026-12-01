@@ -165,7 +165,7 @@ public class ContextEventHandler extends OpenMetadataHandlerBase
             String contextEventGUID = openMetadataClient.createMetadataElementInStore(userId,
                                                                                       OpenMetadataType.CONTEXT_EVENT.typeName,
                                                                                       newElementOptions,
-                                                                                      classificationBuilder.getInitialClassifications(initialClassifications),
+                                                                                      classificationBuilder.getInitialClassifications(initialClassifications, newElementOptions),
                                                                                       newElementProperties,
                                                                                       null);
 
@@ -181,7 +181,7 @@ public class ContextEventHandler extends OpenMetadataHandlerBase
 
                             if (suppliedRelationshipProperties != null)
                             {
-                                ElementProperties elementProperties = relationshipBuilder.getElementProperties(suppliedRelationshipProperties);
+                                ElementProperties elementProperties = relationshipBuilder.getElementProperties(suppliedRelationshipProperties, metadataSourceOptions);
 
                                 NewElementProperties relationshipProperties = new NewElementProperties(elementProperties);
                                 relationshipProperties.setEffectiveFrom(suppliedRelationshipProperties.getEffectiveFrom());
@@ -217,7 +217,7 @@ public class ContextEventHandler extends OpenMetadataHandlerBase
 
                             if (suppliedRelationshipProperties != null)
                             {
-                                ElementProperties elementProperties = relationshipBuilder.getElementProperties(suppliedRelationshipProperties);
+                                ElementProperties elementProperties = relationshipBuilder.getElementProperties(suppliedRelationshipProperties, metadataSourceOptions);
 
                                 NewElementProperties relationshipProperties = new NewElementProperties(elementProperties);
                                 relationshipProperties.setEffectiveFrom(suppliedRelationshipProperties.getEffectiveFrom());
@@ -253,7 +253,7 @@ public class ContextEventHandler extends OpenMetadataHandlerBase
 
                             if (suppliedRelationshipProperties != null)
                             {
-                                ElementProperties elementProperties = relationshipBuilder.getElementProperties(suppliedRelationshipProperties);
+                                ElementProperties elementProperties = relationshipBuilder.getElementProperties(suppliedRelationshipProperties, metadataSourceOptions);
 
                                 NewElementProperties relationshipProperties = new NewElementProperties(elementProperties);
                                 relationshipProperties.setEffectiveFrom(suppliedRelationshipProperties.getEffectiveFrom());
@@ -289,7 +289,7 @@ public class ContextEventHandler extends OpenMetadataHandlerBase
 
                             if (suppliedRelationshipProperties != null)
                             {
-                                ElementProperties elementProperties = relationshipBuilder.getElementProperties(suppliedRelationshipProperties);
+                                ElementProperties elementProperties = relationshipBuilder.getElementProperties(suppliedRelationshipProperties, metadataSourceOptions);
 
                                 NewElementProperties relationshipProperties = new NewElementProperties(elementProperties);
                                 relationshipProperties.setEffectiveFrom(suppliedRelationshipProperties.getEffectiveFrom());
@@ -323,7 +323,7 @@ public class ContextEventHandler extends OpenMetadataHandlerBase
                         {
                             RelationshipProperties suppliedRelationshipProperties = effectedDataResourceGUIDs.get(guid);
 
-                            NewElementProperties relationshipProperties = relationshipBuilder.getNewElementProperties(suppliedRelationshipProperties);
+                            NewElementProperties relationshipProperties = relationshipBuilder.getNewElementProperties(suppliedRelationshipProperties, metadataSourceOptions);
                             relationshipProperties.setEffectiveFrom(suppliedRelationshipProperties.getEffectiveFrom());
                             relationshipProperties.setEffectiveTo(suppliedRelationshipProperties.getEffectiveTo());
 
@@ -345,7 +345,7 @@ public class ContextEventHandler extends OpenMetadataHandlerBase
                         {
                             RelationshipProperties suppliedRelationshipProperties = contextEventEvidenceGUIDs.get(guid);
 
-                            NewElementProperties relationshipProperties = relationshipBuilder.getNewElementProperties(suppliedRelationshipProperties);
+                            NewElementProperties relationshipProperties = relationshipBuilder.getNewElementProperties(suppliedRelationshipProperties, metadataSourceOptions);
                             relationshipProperties.setEffectiveFrom(suppliedRelationshipProperties.getEffectiveFrom());
                             relationshipProperties.setEffectiveTo(suppliedRelationshipProperties.getEffectiveTo());
 
@@ -467,7 +467,7 @@ public class ContextEventHandler extends OpenMetadataHandlerBase
                                                         parentContextEventGUID,
                                                         childContextEventGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
@@ -539,7 +539,7 @@ public class ContextEventHandler extends OpenMetadataHandlerBase
                                                         contextEventOneGUID,
                                                         contextEventTwoGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
@@ -611,7 +611,7 @@ public class ContextEventHandler extends OpenMetadataHandlerBase
                                                         contextEventGUID,
                                                         evidenceGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
@@ -683,7 +683,7 @@ public class ContextEventHandler extends OpenMetadataHandlerBase
                                                         impactedElementGUID,
                                                         contextEventGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
@@ -755,7 +755,7 @@ public class ContextEventHandler extends OpenMetadataHandlerBase
                                                         timelineAffectedElementGUID,
                                                         contextEventGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
