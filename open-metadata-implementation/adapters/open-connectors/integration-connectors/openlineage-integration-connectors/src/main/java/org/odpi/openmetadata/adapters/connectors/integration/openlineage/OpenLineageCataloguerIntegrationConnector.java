@@ -190,6 +190,7 @@ public class OpenLineageCataloguerIntegrationConnector extends IntegrationConnec
 
     private boolean catalogRuns          = false;
     private boolean catalogRunLineage    = false;
+    private OpenLineageFileMatching fileMatching = OpenLineageFileMatching.getDefault();
     private boolean catalogSchemas       = true;
     private boolean captureStatistics    = true;
     private boolean captureDataQuality   = true;
@@ -364,6 +365,8 @@ public class OpenLineageCataloguerIntegrationConnector extends IntegrationConnec
             captureDataQuality   = getBooleanConfigurationProperty(OpenLineageCataloguerConfigurationProperty.CAPTURE_DATA_QUALITY.getName(), configurationProperties, true);
             updateDataScope      = getBooleanConfigurationProperty(OpenLineageCataloguerConfigurationProperty.UPDATE_DATA_SCOPE.getName(), configurationProperties, true);
 
+            fileMatching         = getFileMatching(configurationProperties);
+
             /*
              * The lineage of a run is attached to the run's element, so the runs must be catalogued.
              */
@@ -378,6 +381,7 @@ public class OpenLineageCataloguerIntegrationConnector extends IntegrationConnec
         if (myContext != null)
         {
             resolver                 = new OpenLineageDataSetResolver(myContext, connectorName);
+            resolver.setFileMatching(fileMatching);
             governanceActionResolver = new OpenLineageGovernanceActionResolver(myContext, connectorName);
 
             /*
@@ -387,6 +391,48 @@ public class OpenLineageCataloguerIntegrationConnector extends IntegrationConnec
 
             myContext.registerOpenLineageListener(this);
         }
+    }
+
+
+    /**
+     * Retrieve the file matching configuration property.  A value that is not recognized is reported and the
+     * default is used.
+     *
+     * @param configurationProperties configuration properties from the connection
+     * @return file matching to use
+     */
+    private OpenLineageFileMatching getFileMatching(Map<String, Object> configurationProperties)
+    {
+        final String methodName = "getFileMatching";
+
+        Object value = (configurationProperties == null) ? null : configurationProperties.get(OpenLineageCataloguerConfigurationProperty.FILE_MATCHING.getName());
+
+        if ((value == null) || (value.toString().isBlank()))
+        {
+            return OpenLineageFileMatching.getDefault();
+        }
+
+        OpenLineageFileMatching configuredMatching = OpenLineageFileMatching.fromName(value.toString());
+
+        if (configuredMatching == null)
+        {
+            List<String> validValues = new ArrayList<>();
+
+            for (OpenLineageFileMatching validMatching : OpenLineageFileMatching.values())
+            {
+                validValues.add(validMatching.getName());
+            }
+
+            logRecord(methodName,
+                      OpenLineageIntegrationConnectorAuditCode.INVALID_FILE_MATCHING.getMessageDefinition(connectorName,
+                                                                                                          value.toString(),
+                                                                                                          validValues.toString(),
+                                                                                                          OpenLineageFileMatching.getDefault().getName()));
+
+            return OpenLineageFileMatching.getDefault();
+        }
+
+        return configuredMatching;
     }
 
 
@@ -2126,6 +2172,8 @@ public class OpenLineageCataloguerIntegrationConnector extends IntegrationConnec
      *     to the asset that the table belongs to (see CataloguedElement.parentAsset).</li>
      *     <li>If there is no physical element but the dataset is itself an abstraction (for example a tabular data set
      *     collection named in the egeria namespace), the abstraction is used rather than creating a new asset.</li>
+     *     <li>If nothing is catalogued under the dataset's namespace and name, each identifier in its symlinks facet
+     *     is looked up in the same way and the first that is catalogued is used.</li>
      *     <li>Otherwise a new asset is created with the qualified name {typeName}::{namespace}::{name}, from the
      *     catalog template for the technology in the namespace (see getDataSetTemplate), or as a generic DataStore
      *     if the technology is not known.</li>
@@ -2193,19 +2241,34 @@ public class OpenLineageCataloguerIntegrationConnector extends IntegrationConnec
         }
 
         OpenLineageDataSetResolver.ResolvedDataSet resolvedDataSet = resolveDataSet(namespace, name, eventDescription);
-        OpenLineageDataSetResolver.MatchedElement  primary         = resolvedDataSet.primary();
+        OpenLineageDataSetResolver.MatchedElement  primary         = getPrimaryElement(resolvedDataSet);
 
         /*
-         * With no physical element, an abstraction that is the dataset itself is used rather than a new asset.
+         * Nothing is catalogued under the dataset's own identity.  The symlinks facet lists the other identities
+         * that the producer knows the dataset by (for example, its table name in a catalog as well as its
+         * location), so the dataset may already be catalogued under one of them.
          */
-        if (primary == null)
+        if ((primary == null) && (facets != null) && (facets.getSymlinks() != null) && (facets.getSymlinks().getIdentifiers() != null))
         {
-            for (OpenLineageDataSetResolver.MatchedElement abstraction : resolvedDataSet.abstractions())
+            for (OpenLineageSymlinksDataSetFacetIdentifier identifier : facets.getSymlinks().getIdentifiers())
             {
-                if (! abstraction.coversParent())
+                if ((identifier != null) && (identifier.getName() != null))
                 {
-                    primary = abstraction;
-                    break;
+                    OpenLineageDataSetResolver.ResolvedDataSet symlinkDataSet = resolveDataSet(identifier.getNamespace(), identifier.getName(), eventDescription);
+                    OpenLineageDataSetResolver.MatchedElement  symlinkPrimary = getPrimaryElement(symlinkDataSet);
+
+                    if (symlinkPrimary != null)
+                    {
+                        resolvedDataSet = symlinkDataSet;
+                        primary         = symlinkPrimary;
+
+                        /*
+                         * The element found is given the dataset's own identity below (if it has none), so the
+                         * empty resolution that has just been cached for the dataset is no longer valid.
+                         */
+                        resolver.forget(namespace, name);
+                        break;
+                    }
                 }
             }
         }
@@ -2536,6 +2599,32 @@ public class OpenLineageCataloguerIntegrationConnector extends IntegrationConnec
         {
             logOptionalMetadataFailed(methodName, "drop of " + asset.qualifiedName(), eventDescription, error);
         }
+    }
+
+
+    /**
+     * Return the element to use for a dataset: the first physical element or, when there is none, an abstraction
+     * that is the dataset itself (rather than a view over the dataset's parent).
+     *
+     * @param resolvedDataSet elements that describe the dataset
+     * @return element to use, or null if there is none
+     */
+    private OpenLineageDataSetResolver.MatchedElement getPrimaryElement(OpenLineageDataSetResolver.ResolvedDataSet resolvedDataSet)
+    {
+        if (resolvedDataSet.primary() != null)
+        {
+            return resolvedDataSet.primary();
+        }
+
+        for (OpenLineageDataSetResolver.MatchedElement abstraction : resolvedDataSet.abstractions())
+        {
+            if (! abstraction.coversParent())
+            {
+                return abstraction;
+            }
+        }
+
+        return null;
     }
 
 

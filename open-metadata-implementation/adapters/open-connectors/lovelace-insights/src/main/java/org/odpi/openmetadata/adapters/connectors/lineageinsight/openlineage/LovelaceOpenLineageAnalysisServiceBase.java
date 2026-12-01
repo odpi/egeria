@@ -15,6 +15,7 @@ import org.odpi.openmetadata.frameworks.opengovernance.GeneralGovernanceActionSe
 import org.odpi.openmetadata.frameworks.opengovernance.controls.Guard;
 import org.odpi.openmetadata.frameworks.opengovernance.properties.ActionTargetElement;
 import org.odpi.openmetadata.frameworks.integration.openlineage.OpenLineageDataSetResolver;
+import org.odpi.openmetadata.frameworks.integration.openlineage.OpenLineageFileMatching;
 import org.odpi.openmetadata.frameworks.integration.openlineage.OpenLineageGovernanceActionResolver;
 import org.odpi.openmetadata.frameworks.openmetadata.connectorcontext.ClassificationExplorerClient;
 import org.odpi.openmetadata.frameworks.openmetadata.connectorcontext.AssetClient;
@@ -437,6 +438,16 @@ public abstract class LovelaceOpenLineageAnalysisServiceBase extends GeneralGove
         if (dataSetResolver == null)
         {
             dataSetResolver = new OpenLineageDataSetResolver(governanceContext, governanceServiceName);
+
+            /*
+             * A value that is not recognized results in the default matching.
+             */
+            Map<String, String> requestParameters = governanceContext.getRequestParameters();
+
+            if (requestParameters != null)
+            {
+                dataSetResolver.setFileMatching(OpenLineageFileMatching.fromName(requestParameters.get(OpenLineageAnalysisRequestParameter.FILE_MATCHING.getName())));
+            }
         }
 
         OpenLineageDataSetResolver.ResolvedDataSet resolvedDataSet = dataSetResolver.resolve(dataset.namespace(), dataset.name());

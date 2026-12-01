@@ -30,6 +30,16 @@ public enum OpenLineageAnalysisRequestParameter
                                  "Set to 0 to analyse the whole log store.",
                          "integer",
                          "30"),
+
+    /**
+     * How datasets in the file namespace are matched to the catalogued files, folders and data sets.
+     */
+    FILE_MATCHING("fileMatching",
+                  "How a dataset in the OpenLineage file namespace is matched to the files, folders and data sets in open metadata: " +
+                          "ignoreHost (the default), fileSystem or hostName.  Use the same value as the fileMatching configuration property " +
+                          "of the Open Lineage Cataloguer so that the analysis is attached to the assets that the cataloguer used.",
+                  "string",
+                  "ignoreHost"),
     ;
 
     public final String name;

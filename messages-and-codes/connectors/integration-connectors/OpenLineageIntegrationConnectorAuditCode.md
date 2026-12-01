@@ -9,7 +9,7 @@ The OpenLineageIntegrationConnectorAuditCode is used to define the message conte
 |  |  |
 |---|---|
 | **Type of message** | Audit log messages |
-| **Number of messages** | 16 |
+| **Number of messages** | 17 |
 | **Message identifiers begin** | `OPEN-LINEAGE-INTEGRATION-CONNECTOR-` |
 | **Java class** | `org.odpi.openmetadata.adapters.connectors.integration.openlineage.ffdc.OpenLineageIntegrationConnectorAuditCode` |
 | **Module** | [open-metadata-implementation/adapters/open-connectors/integration-connectors/openlineage-integration-connectors](../../../open-metadata-implementation/adapters/open-connectors/integration-connectors/openlineage-integration-connectors) |
@@ -37,6 +37,7 @@ The OpenLineageIntegrationConnectorAuditCode is used to define the message conte
 | [OPEN-LINEAGE-INTEGRATION-CONNECTOR-0032](#open-lineage-integration-connector-0032) | ERROR | The {0} integration connector is not able to store open lineage events in catalog target {1} because {2} |
 | [OPEN-LINEAGE-INTEGRATION-CONNECTOR-0033](#open-lineage-integration-connector-0033) | ERROR | The {0} integration connector was unable to store the {1} open lineage event for run {2} of job {3} in database schema {4}; the {5} exception message was: {6} |
 | [OPEN-LINEAGE-INTEGRATION-CONNECTOR-0034](#open-lineage-integration-connector-0034) | ERROR | The {0} integration connector is ignoring the value {1} of its daysToCleanUp configuration property because it is not a whole number of days that is zero or more |
+| [OPEN-LINEAGE-INTEGRATION-CONNECTOR-0035](#open-lineage-integration-connector-0035) | ERROR | The {0} integration connector is ignoring the value {1} of its fileMatching configuration property because it is not one of {2}; it is using {3} |
 
 ----
 
@@ -372,6 +373,27 @@ No records are deleted from the log store, so it grows without bound.
 **User action**
 
 Correct the daysToCleanUp configuration property in the connector's connection, or in the catalog target relationship of the database schema.
+
+
+----
+
+### OPEN-LINEAGE-INTEGRATION-CONNECTOR-0035
+
+> The {0} integration connector is ignoring the value {1} of its fileMatching configuration property because it is not one of {2}; it is using {3}
+
+|  |  |
+|---|---|
+| **Java constant** | `OpenLineageIntegrationConnectorAuditCode.INVALID_FILE_MATCHING` |
+| **Severity** | ERROR - An error occurred. This may restrict some of the server's operations. |
+| **Message inserts** | `{0}`, `{1}`, `{2}`, `{3}` |
+
+**System action**
+
+The connector matches the datasets in the OpenLineage file namespace to the catalogued files using its default matching.
+
+**User action**
+
+Correct the fileMatching configuration property in the connector's connection and restart the connector.
 
 
 ----

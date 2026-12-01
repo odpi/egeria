@@ -56,7 +56,14 @@ import java.util.concurrent.ConcurrentHashMap;
  *         collection): the DeployedDatabaseSchema;</li>
  *         <li>Kafka topics: the topic whose endpoint names the topic and whose connection's bootstrap servers include
  *         the broker;</li>
- *         <li>local files: the data stores whose pathName is the dataset name;</li>
+ *         <li>files (the file namespace, with or without a host): the data stores whose pathName is the dataset
+ *         name, and the data sets (such as a DataFileCollection, which has no pathName) whose resourceName is the
+ *         dataset name.  How the host is treated is set with {@link OpenLineageFileMatching}.  By default it is
+ *         ignored, because the same files are often seen from many machines.  Each machine may also see the files
+ *         beneath a different mount point, so with FILE_SYSTEM matching the dataset name is also tried with the
+ *         localMountPoint at its start replaced by the canonicalMountPoint (and the reverse) for each catalogued
+ *         FileSystem that has both.  With HOST_NAME matching, a dataset in a namespace that names a host is not
+ *         matched by its path name at all;</li>
  *         <li>Unity Catalog tables: the table named {deployedImplementationType}::{server URL}::{full name} by the
  *         Unity Catalog connectors.</li>
  *     </ul></li>
@@ -120,6 +127,12 @@ public class OpenLineageDataSetResolver
      * The element is a data store whose pathName is the dataset's name.
      */
     public static final String MATCHED_BY_PATH_NAME               = "matched by path name";
+
+    /**
+     * The element is a data set whose resourceName is the name of a dataset in the file namespace (for example a
+     * DataFileCollection that represents the files in a directory).
+     */
+    public static final String MATCHED_BY_RESOURCE_NAME           = "matched by resource name";
 
     /**
      * The element's endpoint names the dataset's database server and database, and the element is (or is a view over)
@@ -209,6 +222,8 @@ public class OpenLineageDataSetResolver
 
     private final Map<String, CachedElements> plumbingCache = new ConcurrentHashMap<>();
 
+    private volatile OpenLineageFileMatching fileMatching = OpenLineageFileMatching.getDefault();
+
 
     /**
      * Constructor.
@@ -221,6 +236,31 @@ public class OpenLineageDataSetResolver
     {
         this.context    = context;
         this.sourceName = sourceName;
+    }
+
+
+    /**
+     * Set up how datasets in the file namespace are matched to the catalogued files, folders and data sets.
+     * The cached resolutions are discarded because they may have been made with different matching.
+     *
+     * @param fileMatching matching to use (null for the default, which ignores the host)
+     */
+    public void setFileMatching(OpenLineageFileMatching fileMatching)
+    {
+        this.fileMatching = (fileMatching == null) ? OpenLineageFileMatching.getDefault() : fileMatching;
+
+        cache.clear();
+    }
+
+
+    /**
+     * Return how datasets in the file namespace are matched to the catalogued files, folders and data sets.
+     *
+     * @return matching in use
+     */
+    public OpenLineageFileMatching getFileMatching()
+    {
+        return fileMatching;
     }
 
 
@@ -513,17 +553,222 @@ public class OpenLineageDataSetResolver
         {
             addTopicMatches(location, namespace, name, physical, abstractions);
         }
-        else if (("file".equals(location.scheme())) && (location.host() == null))
+        else if ("file".equals(location.scheme()))
         {
-            for (OpenMetadataElement dataStore : findElements(OpenMetadataType.DATA_STORE.typeName, OpenMetadataProperty.PATH_NAME.name, name, PropertyComparisonOperator.EQ))
-            {
-                addMatch(dataStore, namespace, name, false, MATCHED_BY_PATH_NAME, null, null, physical, abstractions);
-            }
+            addFileMatches(location, namespace, name, physical, abstractions);
         }
         else if ("unitycatalog".equals(location.scheme()))
         {
             addUnityCatalogMatches(location, namespace, name, physical, abstractions);
         }
+    }
+
+
+    /**
+     * Add the catalogued files, folders and data sets for a dataset in the file namespace.  The dataset name is
+     * the path name of the file as its producer sees it.  The file matching determines whether a dataset in a
+     * namespace that names a host is matched by its path name, and whether the path names that the catalogued
+     * file systems map it to are tried as well (the file may be beneath a different mount point to the one
+     * recorded in the catalog).
+     *
+     * @param location parsed namespace
+     * @param namespace dataset namespace
+     * @param name dataset name
+     * @param physical physical elements found so far
+     * @param abstractions abstractions found so far
+     * @throws InvalidParameterException invalid parameter
+     * @throws PropertyServerException repository problem
+     * @throws UserNotAuthorizedException security problem
+     */
+    private void addFileMatches(OpenLineageNamespace        location,
+                                String                      namespace,
+                                String                      name,
+                                Map<String, MatchedElement> physical,
+                                Map<String, MatchedElement> abstractions) throws InvalidParameterException,
+                                                                                 PropertyServerException,
+                                                                                 UserNotAuthorizedException
+    {
+        OpenLineageFileMatching matching = fileMatching;
+
+        /*
+         * When the host name is significant, an element only describes a dataset from a named host if it
+         * records that namespace - which is the match by OpenLineage identity that has already been made.
+         */
+        if ((matching == OpenLineageFileMatching.HOST_NAME) && (location.host() != null))
+        {
+            return;
+        }
+
+        List<MountPoint> mountPoints = (matching == OpenLineageFileMatching.FILE_SYSTEM) ? getMountPoints() : null;
+
+        for (String pathName : getFilePathNames(name, mountPoints))
+        {
+            for (OpenMetadataElement dataStore : findElements(OpenMetadataType.DATA_STORE.typeName, OpenMetadataProperty.PATH_NAME.name, pathName, PropertyComparisonOperator.EQ))
+            {
+                addMatch(dataStore, namespace, name, false, MATCHED_BY_PATH_NAME, null, null, physical, abstractions);
+            }
+
+            for (OpenMetadataElement dataSet : findElements(OpenMetadataType.DATA_SET.typeName, OpenMetadataProperty.RESOURCE_NAME.name, pathName, PropertyComparisonOperator.EQ))
+            {
+                addMatch(dataSet, namespace, name, false, MATCHED_BY_RESOURCE_NAME, null, null, physical, abstractions);
+            }
+        }
+    }
+
+
+    /**
+     * A mount point mapping from a catalogued file system.
+     *
+     * @param localMountPoint root of the path names as a machine sees the file system
+     * @param canonicalMountPoint value that replaces the local mount point in the catalog
+     */
+    record MountPoint(String localMountPoint,
+                      String canonicalMountPoint) {}
+
+
+    /**
+     * Return the mount point mappings of the catalogued file systems that have both a local and a canonical
+     * mount point.
+     *
+     * @return list of mount points
+     * @throws InvalidParameterException invalid parameter
+     * @throws PropertyServerException repository problem
+     * @throws UserNotAuthorizedException security problem
+     */
+    private List<MountPoint> getMountPoints() throws InvalidParameterException,
+                                                     PropertyServerException,
+                                                     UserNotAuthorizedException
+    {
+        final String   cacheKey = "fileSystems";
+        CachedElements cached   = plumbingCache.get(cacheKey);
+
+        List<OpenMetadataElement> fileSystems;
+
+        if ((cached != null) && (cached.expiryTime() > System.currentTimeMillis()))
+        {
+            fileSystems = cached.elements();
+        }
+        else
+        {
+            fileSystems = findElements(OpenMetadataType.FILE_SYSTEM.typeName, (SearchProperties) null);
+
+            plumbingCache.put(cacheKey, new CachedElements(new ArrayList<>(fileSystems), System.currentTimeMillis() + CACHE_MILLISECONDS));
+        }
+
+        List<MountPoint> mountPoints = new ArrayList<>();
+
+        for (OpenMetadataElement fileSystem : fileSystems)
+        {
+            if ((fileSystem != null) && (! isArchived(fileSystem)))
+            {
+                String localMountPoint     = getStringProperty(fileSystem, OpenMetadataProperty.LOCAL_MOUNT_POINT.name);
+                String canonicalMountPoint = getStringProperty(fileSystem, OpenMetadataProperty.CANONICAL_MOUNT_POINT.name);
+
+                if ((localMountPoint != null) && (canonicalMountPoint != null))
+                {
+                    mountPoints.add(new MountPoint(localMountPoint, canonicalMountPoint));
+                }
+            }
+        }
+
+        return mountPoints;
+    }
+
+
+    /**
+     * Return the path names that a file dataset may be catalogued under.  The first is the dataset name itself.
+     * The others are the dataset name with a mount point at its start replaced by the other mount point of the
+     * same file system: local to canonical, because the catalog may hold canonical path names for files that the
+     * producer sees through its local mount point; and canonical to local, because the producer may report the
+     * canonical path name for files that were catalogued with a local one.
+     *
+     * @param name dataset name
+     * @param mountPoints mount point mappings of the catalogued file systems
+     * @return path names to look for, in the order to try them
+     */
+    static Set<String> getFilePathNames(String           name,
+                                        List<MountPoint> mountPoints)
+    {
+        Set<String> pathNames = new LinkedHashSet<>();
+
+        if ((name == null) || (name.isBlank()))
+        {
+            return pathNames;
+        }
+
+        pathNames.add(name);
+
+        if (mountPoints != null)
+        {
+            for (MountPoint mountPoint : mountPoints)
+            {
+                if (mountPoint != null)
+                {
+                    addMappedPathName(name, mountPoint.localMountPoint(), mountPoint.canonicalMountPoint(), pathNames);
+                    addMappedPathName(name, mountPoint.canonicalMountPoint(), mountPoint.localMountPoint(), pathNames);
+                }
+            }
+        }
+
+        return pathNames;
+    }
+
+
+    /**
+     * Add the path name that results from replacing one mount point at the start of a path name with another.
+     * Nothing is added if the path name is not beneath the mount point.
+     *
+     * @param pathName path name
+     * @param fromMountPoint mount point to look for at the start of the path name
+     * @param toMountPoint mount point to replace it with
+     * @param pathNames path names found so far
+     */
+    private static void addMappedPathName(String      pathName,
+                                          String      fromMountPoint,
+                                          String      toMountPoint,
+                                          Set<String> pathNames)
+    {
+        if ((fromMountPoint == null) || (toMountPoint == null) || (fromMountPoint.isBlank()) || (toMountPoint.isBlank()))
+        {
+            return;
+        }
+
+        String from = stripTrailingSeparator(fromMountPoint);
+        String to   = stripTrailingSeparator(toMountPoint);
+
+        if (from.equals(to))
+        {
+            return;
+        }
+
+        if (pathName.equals(from))
+        {
+            pathNames.add(to.isEmpty() ? "/" : to);
+        }
+        else if (pathName.startsWith(from + "/"))
+        {
+            pathNames.add(to + pathName.substring(from.length()));
+        }
+    }
+
+
+    /**
+     * Remove the separator from the end of a mount point so that /mnt/data/ and /mnt/data are treated alike.
+     * The root directory becomes an empty string.
+     *
+     * @param mountPoint mount point
+     * @return mount point without a trailing separator
+     */
+    private static String stripTrailingSeparator(String mountPoint)
+    {
+        String result = mountPoint.trim();
+
+        while (result.endsWith("/"))
+        {
+            result = result.substring(0, result.length() - 1);
+        }
+
+        return result;
     }
 
 
