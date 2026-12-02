@@ -42,6 +42,18 @@ public enum OpenLineageCataloguerConfigurationProperty
                         false),
 
     /**
+     * Whether a file inside a compound asset is bound to the compound asset's data set.
+     */
+    BIND_TO_COMPOUND_ASSETS("bindToCompoundAssets",
+                            "Controls the lineage for a file that is not catalogued itself but is stored inside a compound asset (a data set stored as many files, " +
+                                    "such as a Zarr store, that is catalogued as a single DataFileCollection).  If true (the default), the lineage is attached to the " +
+                                    "DataFileCollection and the path of the file inside it is added to the innerPaths property of the lineage relationship.  " +
+                                    "If false, a new asset is catalogued for the file.",
+                            "boolean",
+                            "true",
+                            false),
+
+    /**
      * How datasets in the file namespace are matched to the catalogued files, folders and data sets.
      */
     FILE_MATCHING("fileMatching",

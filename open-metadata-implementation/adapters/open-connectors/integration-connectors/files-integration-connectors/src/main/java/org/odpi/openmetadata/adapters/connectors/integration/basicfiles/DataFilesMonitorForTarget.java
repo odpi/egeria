@@ -475,6 +475,7 @@ public class DataFilesMonitorForTarget extends DirectoryToMonitor
                     properties.setQualifiedName(qualifiedName);
                     properties.setDisplayName(compoundAsset.getLocation().getName());
                     properties.setResourceName(pathName);
+                    properties.setNamespacePath(openLineageNamespace);
                     properties.setContentStatus(ContentStatus.ACTIVE);
                     properties.setAdditionalProperties(additionalProperties);
 
@@ -542,6 +543,13 @@ public class DataFilesMonitorForTarget extends DirectoryToMonitor
                 else
                 {
                     String collectionGUID = cataloguedElement.getElementHeader().getGUID();
+
+                    integrationConnector.ensureOpenLineageIdentity(collectionClient,
+                                                                   cataloguedElement,
+                                                                   new DataFileCollectionProperties(),
+                                                                   pathName,
+                                                                   openLineageNamespace,
+                                                                   methodName);
 
                     if ((cataloguedElement.getProperties() instanceof DataFileCollectionProperties collectionProperties) &&
                         (! additionalProperties.equals(collectionProperties.getAdditionalProperties())))
@@ -637,6 +645,7 @@ public class DataFilesMonitorForTarget extends DirectoryToMonitor
 
                             properties.setQualifiedName(fileClassification.getQualifiedName());
                             properties.setResourceName(fileClassification.getResourceName());
+                            properties.setNamespacePath(openLineageNamespace);
                             properties.setTypeName(fileClassification.getAssetTypeName());
                             properties.setContentStatus(ContentStatus.ACTIVE);
                             properties.setDeployedImplementationType(fileClassification.getDeployedImplementationType());
@@ -749,6 +758,19 @@ public class DataFilesMonitorForTarget extends DirectoryToMonitor
 
                             this.linkToParentFolder(fileClient, newFileGUID, fileClassification.getCanonicalPathName(), parentFolder, methodName);
 
+                            /*
+                             * The templates record the default namespace.
+                             */
+                            if (! BasicFilesMonitoringConfigurationProperty.OPEN_LINEAGE_NAMESPACE.getExample().equals(openLineageNamespace))
+                            {
+                                integrationConnector.ensureOpenLineageIdentity(fileClient,
+                                                                               fileClient.getAssetByGUID(newFileGUID, getOptions),
+                                                                               new DataFileProperties(),
+                                                                               fileClassification.getCanonicalPathName(),
+                                                                               openLineageNamespace,
+                                                                               methodName);
+                            }
+
 
                             if (newFileProcessName != null)
                             {
@@ -792,6 +814,13 @@ public class DataFilesMonitorForTarget extends DirectoryToMonitor
                 }
                 else if ((cataloguedElement.getProperties() instanceof DataFileProperties dataFileProperties) && (dataFileProperties.getPathName() != null))
                 {
+                    integrationConnector.ensureOpenLineageIdentity(fileClient,
+                                                                   cataloguedElement,
+                                                                   new DataFileProperties(),
+                                                                   fileClassification.getCanonicalPathName(),
+                                                                   openLineageNamespace,
+                                                                   methodName);
+
                     DataFileProperties properties = new DataFileProperties();
 
                     Date fileLastModifiedDate = new Date(file.lastModified());

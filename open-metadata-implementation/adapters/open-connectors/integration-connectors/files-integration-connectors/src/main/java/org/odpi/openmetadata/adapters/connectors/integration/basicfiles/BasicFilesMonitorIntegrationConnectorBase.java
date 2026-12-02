@@ -27,6 +27,8 @@ import org.odpi.openmetadata.frameworks.openmetadata.fileclassifier.FileClassifi
 import org.odpi.openmetadata.frameworks.openmetadata.fileclassifier.FileClassifier;
 import org.odpi.openmetadata.frameworks.openmetadata.metadataelements.OpenMetadataRootElement;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.ClassificationProperties;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.assets.AssetProperties;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.assets.filesandfolders.FileFolderProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.assets.processes.connectors.CatalogTargetProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.softwarecapabilities.FileSystemProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.search.DeleteOptions;
@@ -505,6 +507,50 @@ public abstract class BasicFilesMonitorIntegrationConnectorBase extends Integrat
 
 
     /**
+     * Make sure a catalogued file, folder or compound asset records its OpenLineage identity: the canonical path
+     * name in resourceName and the namespace in namespacePath.  Only these two properties are changed.
+     *
+     * @param assetClient client for the element
+     * @param element catalogued element
+     * @param update empty properties object of the right class for the element
+     * @param canonicalPathName canonical path name of the file or directory
+     * @param openLineageNamespace namespace to record
+     * @param methodName calling method
+     * @throws InvalidParameterException invalid parameter
+     * @throws PropertyServerException unable to communicate with the repository
+     * @throws UserNotAuthorizedException access problem for userId
+     */
+    void ensureOpenLineageIdentity(AssetClient             assetClient,
+                                   OpenMetadataRootElement element,
+                                   AssetProperties         update,
+                                   String                  canonicalPathName,
+                                   String                  openLineageNamespace,
+                                   String                  methodName) throws InvalidParameterException,
+                                                                              PropertyServerException,
+                                                                              UserNotAuthorizedException
+    {
+        if ((element != null) &&
+            (element.getElementHeader() != null) &&
+            (element.getProperties() instanceof AssetProperties assetProperties) &&
+            (OpenLineageIdentity.needsOpenLineageIdentity(assetProperties, canonicalPathName, openLineageNamespace)))
+        {
+            update.setResourceName(canonicalPathName);
+            update.setNamespacePath(openLineageNamespace);
+
+            if (assetClient.updateAsset(element.getElementHeader().getGUID(), assetClient.getUpdateOptions(true), update))
+            {
+                logRecord(methodName,
+                          BasicFilesIntegrationConnectorsAuditCode.OPEN_LINEAGE_IDENTITY_SET.getMessageDefinition(connectorName,
+                                                                                                                  canonicalPathName,
+                                                                                                                  element.getElementHeader().getGUID(),
+                                                                                                                  openLineageNamespace,
+                                                                                                                  canonicalPathName));
+            }
+        }
+    }
+
+
+    /**
      * Retrieve the Folder element from the open metadata repositories, creating it if it is not catalogued.
      *
      * @param dataFolderFile the directory to retrieve the folder from
@@ -578,8 +624,17 @@ public abstract class BasicFilesMonitorIntegrationConnectorBase extends Integrat
                                                                                                  OpenMetadataProperty.QUALIFIED_NAME.name,
                                                                                                  getOptions);
 
+                String openLineageNamespace = OpenLineageIdentity.getOpenLineageNamespace(configurationProperties);
+
                 if (cataloguedFolder != null)
                 {
+                    this.ensureOpenLineageIdentity(fileFolderClient,
+                                                   cataloguedFolder,
+                                                   new FileFolderProperties(),
+                                                   fileClassification.getCanonicalPathName(),
+                                                   openLineageNamespace,
+                                                   methodName);
+
                     return cataloguedFolder;
                 }
 
@@ -631,7 +686,19 @@ public abstract class BasicFilesMonitorIntegrationConnectorBase extends Integrat
                                                                                                                     OpenMetadataType.FOLDER_HIERARCHY_RELATIONSHIP.typeName));
                 }
 
-                return this.getFolderElement(folderGUID);
+                OpenMetadataRootElement newFolder = this.getFolderElement(folderGUID);
+
+                /*
+                 * The template records the default namespace.
+                 */
+                this.ensureOpenLineageIdentity(fileFolderClient,
+                                               newFolder,
+                                               new FileFolderProperties(),
+                                               fileClassification.getCanonicalPathName(),
+                                               openLineageNamespace,
+                                               methodName);
+
+                return newFolder;
             }
             catch (Exception error)
             {

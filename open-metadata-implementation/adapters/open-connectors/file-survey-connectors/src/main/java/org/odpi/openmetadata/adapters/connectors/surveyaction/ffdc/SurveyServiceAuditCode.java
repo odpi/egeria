@@ -198,6 +198,16 @@ public enum SurveyServiceAuditCode implements AuditLogMessageSet
                             "The figures for an unchanged directory are taken from the change fingerprint annotation recorded by the earlier survey.  A directory is unchanged if the names, sizes and last modified times of everything beneath it are the same.",
                             "No action is required.  To profile every directory again, for example after adding to the file reference data, set the changeDetection request parameter to FULL_RESCAN."),
 
+
+    /**
+     * SURVEY-ACTION-SERVICE-0020 - The {0} survey action service is recording path names beneath {2} for the files it finds in local directory {1}
+     */
+    CANONICAL_PATH_NAMES("SURVEY-ACTION-SERVICE-0020",
+                         AuditLogRecordSeverityLevel.INFO,
+                         "The {0} survey action service is recording path names beneath {2} for the files it finds in local directory {1}",
+                         "The surveyed directory is catalogued with a path name that is different from the place it is mounted on this machine.  The path names in the survey report use the catalogued path name so that they match the catalogued files, and the results of surveys run on other machines.",
+                         "No action is required.  To use a different path name, set the canonicalPathName request parameter.",
+                         "https://egeria-project.org/concepts/survey-action-service/")
     ;
 
     private final String                     logMessageId;

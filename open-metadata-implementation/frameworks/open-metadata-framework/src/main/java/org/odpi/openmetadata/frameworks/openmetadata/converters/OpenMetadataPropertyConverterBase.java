@@ -14366,6 +14366,28 @@ public class OpenMetadataPropertyConverterBase
 
 
     /**
+     * Extract and delete the innerPaths property from the supplied element properties.
+     *
+     * @param elementProperties properties from element
+     * @return list of relative paths or null
+     */
+    public List<String> removeInnerPaths(ElementProperties  elementProperties)
+    {
+        final String methodName = "removeInnerPaths";
+
+        if (elementProperties != null)
+        {
+            return propertyHelper.removeStringArrayProperty(localServiceName,
+                                                            OpenMetadataProperty.INNER_PATHS.name,
+                                                            elementProperties,
+                                                            methodName);
+        }
+
+        return null;
+    }
+
+
+    /**
      * Extract and delete the derivation property from the supplied element properties.
      *
      * @param elementProperties properties from element
@@ -16267,6 +16289,7 @@ public class OpenMetadataPropertyConverterBase
                 ((LabeledRelationshipProperties)relationshipBeanProperties).setDescription(this.removeDescription(elementProperties));
                 ((LineageRelationshipProperties)relationshipBeanProperties).setISCQualifiedName(this.removeISCQualifiedName(elementProperties));
                 ((LineageRelationshipProperties)relationshipBeanProperties).setDerivation(this.removeDerivation(elementProperties));
+                ((LineageRelationshipProperties)relationshipBeanProperties).setInnerPaths(this.removeInnerPaths(elementProperties));
             }
             else if (propertyHelper.isTypeOf(relationshipHeader, OpenMetadataType.ACTIONS_RELATIONSHIP.typeName))
             {
@@ -16635,6 +16658,7 @@ public class OpenMetadataPropertyConverterBase
                 ((LabeledRelationshipProperties)relationshipBeanProperties).setDescription(this.removeDescription(elementProperties));
                 ((LineageRelationshipProperties)relationshipBeanProperties).setISCQualifiedName(this.removeISCQualifiedName(elementProperties));
                 ((LineageRelationshipProperties)relationshipBeanProperties).setDerivation(this.removeDerivation(elementProperties));
+                ((LineageRelationshipProperties)relationshipBeanProperties).setInnerPaths(this.removeInnerPaths(elementProperties));
                 ((ControlFlowProperties)relationshipBeanProperties).setGuard(this.removeGuard(elementProperties));
                 ((ControlFlowProperties)relationshipBeanProperties).setMandatoryGuard(this.removeMandatoryGuard(elementProperties));
             }
@@ -16695,6 +16719,7 @@ public class OpenMetadataPropertyConverterBase
                 ((LabeledRelationshipProperties)relationshipBeanProperties).setDescription(this.removeDescription(elementProperties));
                 ((LineageRelationshipProperties)relationshipBeanProperties).setISCQualifiedName(this.removeISCQualifiedName(elementProperties));
                 ((LineageRelationshipProperties)relationshipBeanProperties).setDerivation(this.removeDerivation(elementProperties));
+                ((LineageRelationshipProperties)relationshipBeanProperties).setInnerPaths(this.removeInnerPaths(elementProperties));
                 ((DataLineageRelationshipProperties)relationshipBeanProperties).setOneWay(this.removeOneWay(elementProperties));
                 ((DataLineageRelationshipProperties)relationshipBeanProperties).setIntegrationStyle(this.removeIntegrationStyle(elementProperties));
                 ((DataLineageRelationshipProperties)relationshipBeanProperties).setProtocol(this.removeProtocol(elementProperties));
@@ -16711,6 +16736,7 @@ public class OpenMetadataPropertyConverterBase
                 ((LabeledRelationshipProperties)relationshipBeanProperties).setDescription(this.removeDescription(elementProperties));
                 ((LineageRelationshipProperties)relationshipBeanProperties).setISCQualifiedName(this.removeISCQualifiedName(elementProperties));
                 ((LineageRelationshipProperties)relationshipBeanProperties).setDerivation(this.removeDerivation(elementProperties));
+                ((LineageRelationshipProperties)relationshipBeanProperties).setInnerPaths(this.removeInnerPaths(elementProperties));
                 ((DataMappingProperties)relationshipBeanProperties).setFormula(this.removeFormula(elementProperties));
                 ((DataMappingProperties)relationshipBeanProperties).setFormulaType(this.removeFormulaType(elementProperties));
                 ((DataMappingProperties)relationshipBeanProperties).setQueryType(this.removeQueryType(elementProperties));
@@ -16739,6 +16765,7 @@ public class OpenMetadataPropertyConverterBase
                 ((LabeledRelationshipProperties)relationshipBeanProperties).setDescription(this.removeDescription(elementProperties));
                 ((LineageRelationshipProperties)relationshipBeanProperties).setISCQualifiedName(this.removeISCQualifiedName(elementProperties));
                 ((LineageRelationshipProperties)relationshipBeanProperties).setDerivation(this.removeDerivation(elementProperties));
+                ((LineageRelationshipProperties)relationshipBeanProperties).setInnerPaths(this.removeInnerPaths(elementProperties));
                 ((DataSetContentProperties)relationshipBeanProperties).setQueryType(this.removeQueryType(elementProperties));
                 ((DataSetContentProperties)relationshipBeanProperties).setQuery(this.removeQuery(elementProperties));
                 ((DataSetContentProperties)relationshipBeanProperties).setQueryId(this.removeQueryId(elementProperties));
@@ -16774,6 +16801,7 @@ public class OpenMetadataPropertyConverterBase
                 ((LabeledRelationshipProperties)relationshipBeanProperties).setDescription(this.removeDescription(elementProperties));
                 ((LineageRelationshipProperties)relationshipBeanProperties).setISCQualifiedName(this.removeISCQualifiedName(elementProperties));
                 ((LineageRelationshipProperties)relationshipBeanProperties).setDerivation(this.removeDerivation(elementProperties));
+                ((LineageRelationshipProperties)relationshipBeanProperties).setInnerPaths(this.removeInnerPaths(elementProperties));
                 ((DerivedSchemaTypeQueryTargetProperties)relationshipBeanProperties).setQueryId(this.removeQueryId(elementProperties));
                 ((DerivedSchemaTypeQueryTargetProperties)relationshipBeanProperties).setQuery(this.removeQuery(elementProperties));
                 ((DerivedSchemaTypeQueryTargetProperties)relationshipBeanProperties).setQueryType(this.removeQueryType(elementProperties));
@@ -16793,6 +16821,7 @@ public class OpenMetadataPropertyConverterBase
                 ((LabeledRelationshipProperties)relationshipBeanProperties).setDescription(this.removeDescription(elementProperties));
                 ((LineageRelationshipProperties)relationshipBeanProperties).setISCQualifiedName(this.removeISCQualifiedName(elementProperties));
                 ((LineageRelationshipProperties)relationshipBeanProperties).setDerivation(this.removeDerivation(elementProperties));
+                ((LineageRelationshipProperties)relationshipBeanProperties).setInnerPaths(this.removeInnerPaths(elementProperties));
             }
             else if (propertyHelper.isTypeOf(relationshipHeader, OpenMetadataType.DIGITAL_SUBSCRIBER_RELATIONSHIP.typeName))
             {
@@ -17040,6 +17069,7 @@ public class OpenMetadataPropertyConverterBase
                 ((LabeledRelationshipProperties)relationshipBeanProperties).setDescription(this.removeDescription(elementProperties));
                 ((LineageRelationshipProperties)relationshipBeanProperties).setISCQualifiedName(this.removeISCQualifiedName(elementProperties));
                 ((LineageRelationshipProperties)relationshipBeanProperties).setDerivation(this.removeDerivation(elementProperties));
+                ((LineageRelationshipProperties)relationshipBeanProperties).setInnerPaths(this.removeInnerPaths(elementProperties));
                 ((DataLineageRelationshipProperties)relationshipBeanProperties).setOneWay(this.removeOneWay(elementProperties));
                 ((DataLineageRelationshipProperties)relationshipBeanProperties).setIntegrationStyle(this.removeIntegrationStyle(elementProperties));
                 ((DataLineageRelationshipProperties)relationshipBeanProperties).setProtocol(this.removeProtocol(elementProperties));
@@ -17253,6 +17283,7 @@ public class OpenMetadataPropertyConverterBase
                 ((LabeledRelationshipProperties)relationshipBeanProperties).setDescription(this.removeDescription(elementProperties));
                 ((LineageRelationshipProperties)relationshipBeanProperties).setISCQualifiedName(this.removeISCQualifiedName(elementProperties));
                 ((LineageRelationshipProperties)relationshipBeanProperties).setDerivation(this.removeDerivation(elementProperties));
+                ((LineageRelationshipProperties)relationshipBeanProperties).setInnerPaths(this.removeInnerPaths(elementProperties));
                 ((DataLineageRelationshipProperties)relationshipBeanProperties).setOneWay(this.removeOneWay(elementProperties));
                 ((DataLineageRelationshipProperties)relationshipBeanProperties).setIntegrationStyle(this.removeIntegrationStyle(elementProperties));
                 ((DataLineageRelationshipProperties)relationshipBeanProperties).setProtocol(this.removeProtocol(elementProperties));
@@ -17807,6 +17838,7 @@ public class OpenMetadataPropertyConverterBase
                 ((LabeledRelationshipProperties)relationshipBeanProperties).setDescription(this.removeDescription(elementProperties));
                 ((LineageRelationshipProperties)relationshipBeanProperties).setISCQualifiedName(this.removeISCQualifiedName(elementProperties));
                 ((LineageRelationshipProperties)relationshipBeanProperties).setDerivation(this.removeDerivation(elementProperties));
+                ((LineageRelationshipProperties)relationshipBeanProperties).setInnerPaths(this.removeInnerPaths(elementProperties));
                 ((DataLineageRelationshipProperties)relationshipBeanProperties).setOneWay(this.removeOneWay(elementProperties));
                 ((DataLineageRelationshipProperties)relationshipBeanProperties).setIntegrationStyle(this.removeIntegrationStyle(elementProperties));
                 ((DataLineageRelationshipProperties)relationshipBeanProperties).setProtocol(this.removeProtocol(elementProperties));
@@ -17822,6 +17854,7 @@ public class OpenMetadataPropertyConverterBase
                 ((LabeledRelationshipProperties)relationshipBeanProperties).setDescription(this.removeDescription(elementProperties));
                 ((LineageRelationshipProperties)relationshipBeanProperties).setISCQualifiedName(this.removeISCQualifiedName(elementProperties));
                 ((LineageRelationshipProperties)relationshipBeanProperties).setDerivation(this.removeDerivation(elementProperties));
+                ((LineageRelationshipProperties)relationshipBeanProperties).setInnerPaths(this.removeInnerPaths(elementProperties));
                 ((DataLineageRelationshipProperties)relationshipBeanProperties).setOneWay(this.removeOneWay(elementProperties));
                 ((DataLineageRelationshipProperties)relationshipBeanProperties).setIntegrationStyle(this.removeIntegrationStyle(elementProperties));
                 ((DataLineageRelationshipProperties)relationshipBeanProperties).setProtocol(this.removeProtocol(elementProperties));
@@ -17919,6 +17952,7 @@ public class OpenMetadataPropertyConverterBase
 
                         ((LineageRelationshipProperties)relationshipBeanProperties).setISCQualifiedName(this.removeISCQualifiedName(elementProperties));
                         ((LineageRelationshipProperties)relationshipBeanProperties).setDerivation(this.removeDerivation(elementProperties));
+                        ((LineageRelationshipProperties)relationshipBeanProperties).setInnerPaths(this.removeInnerPaths(elementProperties));
                     }
                     else
                     {

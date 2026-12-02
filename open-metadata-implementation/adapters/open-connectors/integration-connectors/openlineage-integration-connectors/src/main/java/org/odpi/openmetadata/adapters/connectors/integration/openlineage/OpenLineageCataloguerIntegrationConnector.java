@@ -223,6 +223,14 @@ public class OpenLineageCataloguerIntegrationConnector extends IntegrationConnec
     private boolean catalogRuns          = false;
     private boolean catalogRunLineage    = false;
     private OpenLineageFileMatching fileMatching = OpenLineageFileMatching.getDefault();
+    private boolean                 bindToCompoundAssets = true;
+
+    /*
+     * The inner paths already recorded on lineage relationships (relationship key and inner path), and the most
+     * that one relationship records - a compound asset can have many thousands of files.
+     */
+    private final Set<String> knownInnerPaths = ConcurrentHashMap.newKeySet();
+    private static final int  MAX_INNER_PATHS = 100;
     private boolean catalogSchemas       = true;
     private boolean captureStatistics    = true;
     private boolean captureDataQuality   = true;
@@ -346,13 +354,35 @@ public class OpenLineageCataloguerIntegrationConnector extends IntegrationConnec
      * @param schemaAttribute the element is a schema attribute (for example a RelationalTable) rather than an asset
      * @param parentAsset for a schema attribute, the asset it belongs to (for example its DeployedDatabaseSchema);
      *                    lineage is recorded at this asset level as well as on the schema attribute
+     * @param innerPath when the element is a compound asset standing in for one of the files inside it, the path of
+     *                  that file relative to the compound asset; otherwise null
      */
     private record CataloguedElement(String                  guid,
                                      String                  qualifiedName,
                                      OpenMetadataRootElement element,
                                      boolean                 schemaAttribute,
-                                     CataloguedElement       parentAsset)
+                                     CataloguedElement       parentAsset,
+                                     String                  innerPath)
     {
+        /**
+         * Constructor for an element that is the dataset itself.
+         *
+         * @param guid unique identifier of the element
+         * @param qualifiedName qualified name of the element
+         * @param element full element (null if it has just been created, or is a schema attribute)
+         * @param schemaAttribute the element is a schema attribute
+         * @param parentAsset for a schema attribute, the asset it belongs to
+         */
+        CataloguedElement(String                  guid,
+                          String                  qualifiedName,
+                          OpenMetadataRootElement element,
+                          boolean                 schemaAttribute,
+                          CataloguedElement       parentAsset)
+        {
+            this(guid, qualifiedName, element, schemaAttribute, parentAsset, null);
+        }
+
+
         /**
          * Constructor for an asset or process.
          *
@@ -414,6 +444,7 @@ public class OpenLineageCataloguerIntegrationConnector extends IntegrationConnec
             escalateFailures     = getBooleanConfigurationProperty(OpenLineageCataloguerConfigurationProperty.ESCALATE_FAILURES.getName(), configurationProperties, true);
 
             fileMatching         = getFileMatching(configurationProperties);
+            bindToCompoundAssets = getBooleanConfigurationProperty(OpenLineageCataloguerConfigurationProperty.BIND_TO_COMPOUND_ASSETS.getName(), configurationProperties, true);
 
             parameterMaterialization  = getParameterMaterialization(configurationProperties);
             runRetryFacetNames        = getFacetNames(configurationProperties, OpenLineageCataloguerConfigurationProperty.RUN_RETRY_FACET_NAMES.getName());
@@ -434,6 +465,7 @@ public class OpenLineageCataloguerIntegrationConnector extends IntegrationConnec
         {
             resolver                 = new OpenLineageDataSetResolver(myContext, connectorName);
             resolver.setFileMatching(fileMatching);
+            resolver.setBindToEnclosingDataSets(bindToCompoundAssets);
             governanceActionResolver = new OpenLineageGovernanceActionResolver(myContext, connectorName);
 
             /*
@@ -2480,8 +2512,16 @@ public class OpenLineageCataloguerIntegrationConnector extends IntegrationConnec
         {
             OpenMetadataRootElement existingAsset = assetClient.getAssetByGUID(primary.guid(), elementOnly(assetClient.getGetOptions()));
 
-            asset                = new CataloguedElement(primary.guid(), primary.qualifiedName(), existingAsset);
+            asset                = new CataloguedElement(primary.guid(), primary.qualifiedName(), existingAsset, false, null, primary.innerPath());
             ownedByThisConnector = primary.createdFromOpenLineage();
+
+            /*
+             * A compound asset standing in for one of its files is not changed by what is reported for the file.
+             */
+            if (primary.innerPath() != null)
+            {
+                return asset;
+            }
 
             if ((facets != null) && (existingAsset != null))
             {
@@ -4579,12 +4619,35 @@ public class OpenLineageCataloguerIntegrationConnector extends IntegrationConnec
 
         properties.setDerivation(derivation);
 
+        List<String> innerPaths = new ArrayList<>();
+
+        if (end1.innerPath() != null)
+        {
+            innerPaths.add(end1.innerPath());
+        }
+
+        if ((end2.innerPath() != null) && (! innerPaths.contains(end2.innerPath())))
+        {
+            innerPaths.add(end2.innerPath());
+        }
+
+        properties.setInnerPaths(innerPaths.isEmpty() ? null : innerPaths);
+
         for (String iscQualifiedName : getLineageSupplyChains(iscQualifiedNames))
         {
             properties.setISCQualifiedName(iscQualifiedName);
 
-            if (! isRelationshipKnown(end1.guid(), end2.guid(), relationshipTypeName, iscQualifiedName))
+            if (isRelationshipKnown(end1.guid(), end2.guid(), relationshipTypeName, iscQualifiedName))
             {
+                addInnerPaths(end1.guid(), end2.guid(), relationshipTypeName, iscQualifiedName, innerPaths);
+            }
+            else
+            {
+                for (String innerPath : innerPaths)
+                {
+                    knownInnerPaths.add(getRelationshipKey(end1.guid(), end2.guid(), relationshipTypeName, iscQualifiedName) + "|" + innerPath);
+                }
+
                 LineageClient lineageClient = myContext.getLineageClient();
 
                 lineageClient.linkLineage(end1.guid(),
@@ -4597,6 +4660,109 @@ public class OpenLineageCataloguerIntegrationConnector extends IntegrationConnec
 
                 logLineageCatalogued(relationshipTypeName, end1.qualifiedName(), end2.qualifiedName());
             }
+        }
+    }
+
+
+    /**
+     * Add the paths of files inside a compound asset to the innerPaths of an existing lineage relationship.  A
+     * relationship records at most MAX_INNER_PATHS paths.
+     *
+     * @param end1GUID element at end 1
+     * @param end2GUID element at end 2
+     * @param relationshipTypeName type of lineage relationship
+     * @param iscQualifiedName qualified name of the information supply chain (may be null)
+     * @param innerPaths paths to add (may be empty)
+     * @throws InvalidParameterException invalid parameter
+     * @throws PropertyServerException repository problem
+     * @throws UserNotAuthorizedException security problem
+     */
+    private void addInnerPaths(String       end1GUID,
+                               String       end2GUID,
+                               String       relationshipTypeName,
+                               String       iscQualifiedName,
+                               List<String> innerPaths) throws InvalidParameterException,
+                                                               PropertyServerException,
+                                                               UserNotAuthorizedException
+    {
+        final String methodName = "addInnerPaths";
+
+        String       key      = getRelationshipKey(end1GUID, end2GUID, relationshipTypeName, iscQualifiedName);
+        List<String> newPaths = new ArrayList<>();
+
+        for (String innerPath : innerPaths)
+        {
+            if (! knownInnerPaths.contains(key + "|" + innerPath))
+            {
+                newPaths.add(innerPath);
+            }
+        }
+
+        if (newPaths.isEmpty())
+        {
+            return;
+        }
+
+        OpenMetadataStore            openMetadataStore = myContext.getOpenMetadataStore();
+        int                          pageSize          = myContext.getMaxPageSize();
+        int                          startFrom         = 0;
+        OpenMetadataRelationshipList relationships     = openMetadataStore.getMetadataElementRelationships(end1GUID, end2GUID, relationshipTypeName, startFrom, pageSize);
+
+        while ((relationships != null) && (relationships.getRelationships() != null) && (! relationships.getRelationships().isEmpty()))
+        {
+            for (OpenMetadataRelationship relationship : relationships.getRelationships())
+            {
+                if ((relationship != null) && (end1GUID.equals(relationship.getElementGUIDAtEnd1())) &&
+                    ((iscQualifiedName == null) ||
+                     (iscQualifiedName.equals(propertyHelper.getStringProperty(connectorName,
+                                                                               OpenMetadataProperty.ISC_QUALIFIED_NAME.name,
+                                                                               relationship.getRelationshipProperties(),
+                                                                               methodName)))))
+                {
+                    List<String> recordedPaths = propertyHelper.getStringArrayProperty(connectorName,
+                                                                                       OpenMetadataProperty.INNER_PATHS.name,
+                                                                                       relationship.getRelationshipProperties(),
+                                                                                       methodName);
+
+                    List<String> allPaths = (recordedPaths == null) ? new ArrayList<>() : new ArrayList<>(recordedPaths);
+                    boolean      changed  = false;
+
+                    for (String newPath : newPaths)
+                    {
+                        if ((! allPaths.contains(newPath)) && (allPaths.size() < MAX_INNER_PATHS))
+                        {
+                            allPaths.add(newPath);
+                            changed = true;
+                        }
+                    }
+
+                    if (changed)
+                    {
+                        LineageClient                 lineageClient    = myContext.getLineageClient();
+                        LineageRelationshipProperties updateProperties = new LineageRelationshipProperties();
+
+                        updateProperties.setTypeName(relationshipTypeName);
+                        updateProperties.setInnerPaths(allPaths);
+
+                        lineageClient.updateLineage(relationship.getRelationshipGUID(), lineageClient.getUpdateOptions(true), updateProperties);
+                    }
+
+                    for (String newPath : newPaths)
+                    {
+                        knownInnerPaths.add(key + "|" + newPath);
+                    }
+
+                    return;
+                }
+            }
+
+            if (relationships.getRelationships().size() < pageSize)
+            {
+                break;
+            }
+
+            startFrom     = startFrom + pageSize;
+            relationships = openMetadataStore.getMetadataElementRelationships(end1GUID, end2GUID, relationshipTypeName, startFrom, pageSize);
         }
     }
 

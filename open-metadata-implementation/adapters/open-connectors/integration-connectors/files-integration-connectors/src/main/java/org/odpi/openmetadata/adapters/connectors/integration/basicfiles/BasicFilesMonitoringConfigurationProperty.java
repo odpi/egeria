@@ -45,6 +45,14 @@ public enum BasicFilesMonitoringConfigurationProperty
                           "Additional rules for recognizing compound assets.  They are added to the rules stored in the open metadata reference data, and a rule with the same name as a stored rule replaces it.  There is one rule per line (or separated by '|'), written as the rule's name, a colon and then its conditions separated by semicolons.",
                           "string",
                           "mesh-case: ruleType=directorySignature; requiredDirectories=mesh,results; deployedImplementationType=Mesh Case"),
+
+    /**
+     * The OpenLineage namespace recorded with each catalogued file, folder and compound asset.
+     */
+    OPEN_LINEAGE_NAMESPACE ("openLineageNamespace",
+                            "The OpenLineage namespace that the files in this directory are reported in.  It is stored in the namespacePath property of each file, folder and compound asset that the connector catalogues, alongside the canonical path name in the resourceName property.  Together they are the OpenLineage identity of the element, so that lineage from any machine that reports this namespace and the canonical path name is attached to it.  The default value is 'file'.",
+                            "string",
+                            "file"),
     ;
 
     public final String           name;

@@ -112,6 +112,12 @@ public abstract class DirectoryToMonitor extends AuditLoggingBase implements Fil
     protected List<String> fallbackZones = null;
 
     /**
+     * The OpenLineage namespace recorded in the namespacePath of the files, folders and compound assets that
+     * are catalogued for this directory.
+     */
+    protected String openLineageNamespace = BasicFilesMonitoringConfigurationProperty.OPEN_LINEAGE_NAMESPACE.getExample();
+
+    /**
      * Is a compound asset - a single data set that is stored as many files - catalogued as one
      * DataFileCollection?  If not, each of its files is catalogued.
      */
@@ -206,6 +212,8 @@ public abstract class DirectoryToMonitor extends AuditLoggingBase implements Fil
             }
 
             fallbackZones = ParentFolder.getZoneNames(configurationProperties.get(BasicFilesMonitoringConfigurationProperty.FALLBACK_ZONES.getName()));
+
+            openLineageNamespace = OpenLineageIdentity.getOpenLineageNamespace(configurationProperties);
 
             if (configurationProperties.get(BasicFilesMonitoringConfigurationProperty.COMPOUND_ASSET_FOLDING.getName()) != null)
             {

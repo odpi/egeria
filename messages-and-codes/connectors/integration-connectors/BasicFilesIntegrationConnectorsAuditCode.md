@@ -9,7 +9,7 @@ The BasicFilesIntegrationConnectorsAuditCode is used to define the message conte
 |  |  |
 |---|---|
 | **Type of message** | Audit log messages |
-| **Number of messages** | 29 |
+| **Number of messages** | 30 |
 | **Message identifiers begin** | `BASIC-FILES-INTEGRATION-CONNECTORS-` |
 | **Java class** | `org.odpi.openmetadata.adapters.connectors.integration.basicfiles.ffdc.BasicFilesIntegrationConnectorsAuditCode` |
 | **Module** | [open-metadata-implementation/adapters/open-connectors/integration-connectors/files-integration-connectors](../../../open-metadata-implementation/adapters/open-connectors/integration-connectors/files-integration-connectors) |
@@ -50,6 +50,7 @@ The BasicFilesIntegrationConnectorsAuditCode is used to define the message conte
 | [BASIC-FILES-INTEGRATION-CONNECTORS-0034](#basic-files-integration-connectors-0034) | INFO | The {0} integration connector has removed the DataFileCollection {1} ({2}) because the real-world compound asset no longer exists |
 | [BASIC-FILES-INTEGRATION-CONNECTORS-0035](#basic-files-integration-connectors-0035) | ERROR | The {0} integration connector is ignoring a compound asset rule from the open metadata reference data because it is not valid: {1} |
 | [BASIC-FILES-INTEGRATION-CONNECTORS-0036](#basic-files-integration-connectors-0036) | EXCEPTION | The {0} integration connector is unable to set up the compound asset rules for directory {1}; the {2} exception had message: {3} |
+| [BASIC-FILES-INTEGRATION-CONNECTORS-0037](#basic-files-integration-connectors-0037) | INFO | The {0} integration connector has set the OpenLineage identity of {1} ({2}) to namespace {3} and name {4} |
 
 ----
 
@@ -658,6 +659,27 @@ The connector does not catalogue anything in this directory until the rules can 
 **User action**
 
 Use the exception message to correct the compoundAssetRules configuration property, or the access to the open metadata reference data.  The connector tries again at the next refresh.
+
+
+----
+
+### BASIC-FILES-INTEGRATION-CONNECTORS-0037
+
+> The {0} integration connector has set the OpenLineage identity of {1} ({2}) to namespace {3} and name {4}
+
+|  |  |
+|---|---|
+| **Java constant** | `BasicFilesIntegrationConnectorsAuditCode.OPEN_LINEAGE_IDENTITY_SET` |
+| **Severity** | INFO - The server is providing information about its normal operation. |
+| **Message inserts** | `{0}`, `{1}`, `{2}`, `{3}`, `{4}` |
+
+**System action**
+
+The element was catalogued with a different resourceName or namespacePath.  The connector has updated these two properties so that lineage reported for the canonical path name in this namespace is attached to the element, whichever machine reports it.
+
+**User action**
+
+No action is required.  If the namespace is not the one that your OpenLineage producers report, set the openLineageNamespace configuration property.
 
 
 ----

@@ -24,6 +24,18 @@ Return to [open-connectors](..) module.
     * If it set to 'TOP_LEVEL_AND_FILES' then statistics are created for the top-level directory and all files that are encountered.
     * Finally, if it is set to 'ALL_FOLDERS_AND_FILES' then statistics are created for all directories and files encountered.
 
+### Path names
+
+The path names in a survey report are written beneath the catalogued path name of the surveyed folder (the
+`pathName` of its asset), not the place where the survey's machine mounts the files.  Surveys of the same
+files run on different machines therefore record the same path names, and they match the path names of the
+catalogued files.
+
+- Set the `canonicalPathName` request parameter to use a different path name for the surveyed folder.
+- If the asset has no `pathName` and the request parameter is not set, the local path names are recorded.
+- Audit log message `SURVEY-ACTION-SERVICE-0020` records the mapping when the two path names differ.
+- The relative paths in the compound asset, change fingerprint and path violation annotations are not affected.
+
 ### Compound assets
 
 A compound asset is a single data set that is stored as many files: an OpenFOAM case, a Zarr store, or an XDMF file with its HDF5 data file.  The service recognizes them with the `CompoundAssetDetector` from the Open Metadata Framework (OMF), which the Data Files Monitor Integration Connector also uses.

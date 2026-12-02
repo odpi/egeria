@@ -279,7 +279,9 @@ public class OpenMetadataTypesArchive
 
 
     /**
-     * LineageRelationship becomes a StampedRelationship so that it can carry a fingerprint and/or hash.
+     * LineageRelationship becomes a StampedRelationship so that it can carry a fingerprint and/or hash.  It also
+     * gains the innerPaths attribute, which names the files inside a data set that is stored as many files (a
+     * compound asset) that the relationship is about.
      *
      * @return patch
      */
@@ -290,6 +292,12 @@ public class OpenMetadataTypesArchive
         typeDefPatch.setUpdatedBy(originatorName);
         typeDefPatch.setUpdateTime(creationDate);
         typeDefPatch.setSuperType(this.archiveBuilder.getRelationshipDef(OpenMetadataType.STAMPED_RELATIONSHIP.typeName));
+
+        List<TypeDefAttribute> properties = new ArrayList<>();
+
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.INNER_PATHS));
+
+        typeDefPatch.setPropertyDefinitions(properties);
 
         return typeDefPatch;
     }

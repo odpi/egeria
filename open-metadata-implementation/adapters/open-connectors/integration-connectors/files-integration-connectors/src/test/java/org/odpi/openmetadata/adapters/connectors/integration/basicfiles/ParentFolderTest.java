@@ -9,6 +9,7 @@ import org.odpi.openmetadata.frameworks.openmetadata.properties.ClassificationPr
 import org.odpi.openmetadata.frameworks.openmetadata.properties.assets.DataAssetEncodingProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.security.ZoneMembershipProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.types.OpenMetadataType;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.assets.filesandfolders.DataFileProperties;
 import org.testng.annotations.Test;
 
 import java.io.File;
@@ -229,5 +230,43 @@ public class ParentFolderTest
     {
         assertEquals(BasicFilesMonitoringConfigurationProperty.FALLBACK_ZONES.getName(), "fallbackZones");
         assertEquals(ParentFolder.getZoneNames(BasicFilesMonitoringConfigurationProperty.FALLBACK_ZONES.getExample()), Arrays.asList("quarantine", "landing-area"));
+    }
+
+
+    /**
+     * The OpenLineage identity of a file is its canonical path name and the configured namespace.
+     */
+    @Test
+    public void testOpenLineageIdentity()
+    {
+        assertEquals(BasicFilesMonitoringConfigurationProperty.OPEN_LINEAGE_NAMESPACE.getName(), "openLineageNamespace");
+        assertEquals(OpenLineageIdentity.getOpenLineageNamespace(null), "file");
+        assertEquals(OpenLineageIdentity.getOpenLineageNamespace(new HashMap<>()), "file");
+
+        Map<String, Object> configurationProperties = new HashMap<>();
+
+        configurationProperties.put("openLineageNamespace", " file://hpc-store ");
+        assertEquals(OpenLineageIdentity.getOpenLineageNamespace(configurationProperties), "file://hpc-store");
+
+        configurationProperties.put("openLineageNamespace", "  ");
+        assertEquals(OpenLineageIdentity.getOpenLineageNamespace(configurationProperties), "file");
+
+        DataFileProperties properties = new DataFileProperties();
+
+        /*
+         * The identity recorded by earlier releases: the file system name before the path name, and no namespace.
+         */
+        properties.setResourceName("shared:/data/run=7/kpi.csv");
+        assertTrue(OpenLineageIdentity.needsOpenLineageIdentity(properties, "/data/run=7/kpi.csv", "file"));
+
+        properties.setResourceName("/data/run=7/kpi.csv");
+        assertTrue(OpenLineageIdentity.needsOpenLineageIdentity(properties, "/data/run=7/kpi.csv", "file"));
+
+        properties.setNamespacePath("file");
+        assertFalse(OpenLineageIdentity.needsOpenLineageIdentity(properties, "/data/run=7/kpi.csv", "file"));
+        assertTrue(OpenLineageIdentity.needsOpenLineageIdentity(properties, "/data/run=7/kpi.csv", "file://hpc-store"));
+
+        assertFalse(OpenLineageIdentity.needsOpenLineageIdentity(null, "/data/run=7/kpi.csv", "file"));
+        assertFalse(OpenLineageIdentity.needsOpenLineageIdentity(properties, null, "file"));
     }
 }
