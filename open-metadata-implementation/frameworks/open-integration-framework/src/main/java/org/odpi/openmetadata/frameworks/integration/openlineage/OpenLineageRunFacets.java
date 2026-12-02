@@ -42,6 +42,8 @@ public class OpenLineageRunFacets
     private OpenLineageGcpDataprocRunFacet          gcpDataproc = null;
     private OpenLineageEgeriaGovernanceActionRunFacet egeriaGovernanceAction = null;
     private OpenLineageEgeriaInformationSupplyChainRunFacet egeriaInformationSupplyChain = null;
+    private OpenLineageEgeriaRunRetryRunFacet        egeriaRunRetry = null;
+    private OpenLineageEgeriaParametricSweepRunFacet egeriaParametricSweep = null;
     private Map<String, OpenLineageRunFacet>        additionalProperties = new LinkedHashMap<>();
 
 
@@ -394,6 +396,54 @@ public class OpenLineageRunFacets
 
 
     /**
+     * Return Egeria's egeria_runRetry facet.
+     *
+     * @return facet bean
+     */
+    @JsonProperty(OpenLineageEgeriaRunRetryRunFacet.FACET_NAME)
+    public OpenLineageEgeriaRunRetryRunFacet getEgeriaRunRetry()
+    {
+        return egeriaRunRetry;
+    }
+
+
+    /**
+     * Set up Egeria's egeria_runRetry facet.
+     *
+     * @param egeriaRunRetry facet bean
+     */
+    @JsonProperty(OpenLineageEgeriaRunRetryRunFacet.FACET_NAME)
+    public void setEgeriaRunRetry(OpenLineageEgeriaRunRetryRunFacet egeriaRunRetry)
+    {
+        this.egeriaRunRetry = egeriaRunRetry;
+    }
+
+
+    /**
+     * Return Egeria's egeria_parametricSweep facet.
+     *
+     * @return facet bean
+     */
+    @JsonProperty(OpenLineageEgeriaParametricSweepRunFacet.FACET_NAME)
+    public OpenLineageEgeriaParametricSweepRunFacet getEgeriaParametricSweep()
+    {
+        return egeriaParametricSweep;
+    }
+
+
+    /**
+     * Set up Egeria's egeria_parametricSweep facet.
+     *
+     * @param egeriaParametricSweep facet bean
+     */
+    @JsonProperty(OpenLineageEgeriaParametricSweepRunFacet.FACET_NAME)
+    public void setEgeriaParametricSweep(OpenLineageEgeriaParametricSweepRunFacet egeriaParametricSweep)
+    {
+        this.egeriaParametricSweep = egeriaParametricSweep;
+    }
+
+
+    /**
      * Return any additional facets that are not modelled as named properties.  They are serialized as
      * top-level facet entries alongside the named facets.
      *
@@ -459,6 +509,8 @@ public class OpenLineageRunFacets
                        ", gcpDataproc=" + gcpDataproc +
                        ", egeriaGovernanceAction=" + egeriaGovernanceAction +
                        ", egeriaInformationSupplyChain=" + egeriaInformationSupplyChain +
+                       ", egeriaRunRetry=" + egeriaRunRetry +
+                       ", egeriaParametricSweep=" + egeriaParametricSweep +
                        ", additionalProperties=" + additionalProperties +
                        '}';
     }
@@ -497,6 +549,8 @@ public class OpenLineageRunFacets
                        Objects.equals(gcpDataproc, that.gcpDataproc) &&
                        Objects.equals(egeriaGovernanceAction, that.egeriaGovernanceAction) &&
                        Objects.equals(egeriaInformationSupplyChain, that.egeriaInformationSupplyChain) &&
+                       Objects.equals(egeriaRunRetry, that.egeriaRunRetry) &&
+                       Objects.equals(egeriaParametricSweep, that.egeriaParametricSweep) &&
                        Objects.equals(additionalProperties, that.additionalProperties);
     }
 
@@ -509,6 +563,6 @@ public class OpenLineageRunFacets
     @Override
     public int hashCode()
     {
-        return Objects.hash(parent, nominalTime, environmentVariables, errorMessage, executionParameters, externalQuery, extractionError, jobDependencies, processingEngine, tags, test, gcpComposerRun, gcpDataproc, egeriaGovernanceAction, egeriaInformationSupplyChain, additionalProperties);
+        return Objects.hash(parent, nominalTime, environmentVariables, errorMessage, executionParameters, externalQuery, extractionError, jobDependencies, processingEngine, tags, test, gcpComposerRun, gcpDataproc, egeriaGovernanceAction, egeriaInformationSupplyChain, egeriaRunRetry, egeriaParametricSweep, additionalProperties);
     }
 }

@@ -9,12 +9,11 @@ The OpenLineageIntegrationConnectorAuditCode is used to define the message conte
 |  |  |
 |---|---|
 | **Type of message** | Audit log messages |
-| **Number of messages** | 17 |
+| **Number of messages** | 19 |
 | **Message identifiers begin** | `OPEN-LINEAGE-INTEGRATION-CONNECTOR-` |
 | **Java class** | `org.odpi.openmetadata.adapters.connectors.integration.openlineage.ffdc.OpenLineageIntegrationConnectorAuditCode` |
 | **Module** | [open-metadata-implementation/adapters/open-connectors/integration-connectors/openlineage-integration-connectors](../../../open-metadata-implementation/adapters/open-connectors/integration-connectors/openlineage-integration-connectors) |
 | **Source** | [OpenLineageIntegrationConnectorAuditCode.java](../../../open-metadata-implementation/adapters/open-connectors/integration-connectors/openlineage-integration-connectors/src/main/java/org/odpi/openmetadata/adapters/connectors/integration/openlineage/ffdc/OpenLineageIntegrationConnectorAuditCode.java) |
-| **Further reading** | <https://egeria-project.org/egeria-solutions/leveraging-open-lineage/overview/> |
 
 
 ## Messages
@@ -38,6 +37,8 @@ The OpenLineageIntegrationConnectorAuditCode is used to define the message conte
 | [OPEN-LINEAGE-INTEGRATION-CONNECTOR-0033](#open-lineage-integration-connector-0033) | ERROR | The {0} integration connector was unable to store the {1} open lineage event for run {2} of job {3} in database schema {4}; the {5} exception message was: {6} |
 | [OPEN-LINEAGE-INTEGRATION-CONNECTOR-0034](#open-lineage-integration-connector-0034) | ERROR | The {0} integration connector is ignoring the value {1} of its daysToCleanUp configuration property because it is not a whole number of days that is zero or more |
 | [OPEN-LINEAGE-INTEGRATION-CONNECTOR-0035](#open-lineage-integration-connector-0035) | ERROR | The {0} integration connector is ignoring the value {1} of its fileMatching configuration property because it is not one of {2}; it is using {3} |
+| [OPEN-LINEAGE-INTEGRATION-CONNECTOR-0036](#open-lineage-integration-connector-0036) | ERROR | The {0} integration connector is ignoring the value {1} of its parameterMaterialization configuration property because it is not one of {2}; it is using {3} |
+| [OPEN-LINEAGE-INTEGRATION-CONNECTOR-0037](#open-lineage-integration-connector-0037) | INFO | The {0} integration connector has classified element {1} as Superseded by {2} because run {3} lists dataset {4} in its run retry facet |
 
 ----
 
@@ -50,6 +51,7 @@ The OpenLineageIntegrationConnectorAuditCode is used to define the message conte
 | **Java constant** | `OpenLineageIntegrationConnectorAuditCode.KAFKA_RECEIVER_CONFIGURATION` |
 | **Severity** | INFO - The server is providing information about its normal operation. |
 | **Message inserts** | `{0}`, `{1}`, `{2}` |
+| **Further reading** | <https://egeria-project.org/egeria-solutions/leveraging-open-lineage/overview/> |
 
 **System action**
 
@@ -71,6 +73,7 @@ No specific action is required.  This message is to confirm the configuration fo
 | **Java constant** | `OpenLineageIntegrationConnectorAuditCode.UNEXPECTED_EXCEPTION` |
 | **Severity** | EXCEPTION - An unexpected exception occurred. Details of the exception and stack trace are included in the log record. |
 | **Message inserts** | `{0}`, `{1}`, `{2}`, `{3}` |
+| **Further reading** | <https://egeria-project.org/egeria-solutions/leveraging-open-lineage/overview/> |
 
 **System action**
 
@@ -92,6 +95,7 @@ Use the details from the error message to determine the cause of the error and r
 | **Java constant** | `OpenLineageIntegrationConnectorAuditCode.ELEMENT_CATALOGUED` |
 | **Severity** | INFO - The server is providing information about its normal operation. |
 | **Message inserts** | `{0}`, `{1}`, `{2}`, `{3}`, `{4}`, `{5}` |
+| **Further reading** | <https://egeria-project.org/egeria-solutions/leveraging-open-lineage/overview/> |
 
 **System action**
 
@@ -113,6 +117,7 @@ No specific action is required.  This message is to record the new element in th
 | **Java constant** | `OpenLineageIntegrationConnectorAuditCode.LINEAGE_CATALOGUED` |
 | **Severity** | INFO - The server is providing information about its normal operation. |
 | **Message inserts** | `{0}`, `{1}`, `{2}`, `{3}` |
+| **Further reading** | <https://egeria-project.org/egeria-solutions/leveraging-open-lineage/overview/> |
 
 **System action**
 
@@ -134,6 +139,7 @@ No specific action is required.  This message is to record the new relationship 
 | **Java constant** | `OpenLineageIntegrationConnectorAuditCode.EVENT_IGNORED` |
 | **Severity** | INFO - The server is providing information about its normal operation. |
 | **Message inserts** | `{0}`, `{1}`, `{2}` |
+| **Further reading** | <https://egeria-project.org/egeria-solutions/leveraging-open-lineage/overview/> |
 
 **System action**
 
@@ -155,6 +161,7 @@ Review the event and, if it is expected to be catalogued, correct the producer o
 | **Java constant** | `OpenLineageIntegrationConnectorAuditCode.DATASET_RENAMED` |
 | **Severity** | INFO - The server is providing information about its normal operation. |
 | **Message inserts** | `{0}`, `{1}`, `{2}`, `{3}`, `{4}` |
+| **Further reading** | <https://egeria-project.org/egeria-solutions/leveraging-open-lineage/overview/> |
 
 **System action**
 
@@ -176,6 +183,7 @@ No specific action is required.  Use the element's history to see the names it h
 | **Java constant** | `OpenLineageIntegrationConnectorAuditCode.DATASET_DROPPED` |
 | **Severity** | INFO - The server is providing information about its normal operation. |
 | **Message inserts** | `{0}`, `{1}`, `{2}`, `{3}`, `{4}` |
+| **Further reading** | <https://egeria-project.org/egeria-solutions/leveraging-open-lineage/overview/> |
 
 **System action**
 
@@ -197,6 +205,7 @@ No specific action is required.  Change the connector's delete method if archive
 | **Java constant** | `OpenLineageIntegrationConnectorAuditCode.OPTIONAL_METADATA_FAILED` |
 | **Severity** | ERROR - An error occurred. This may restrict some of the server's operations. |
 | **Message inserts** | `{0}`, `{1}`, `{2}`, `{3}`, `{4}` |
+| **Further reading** | <https://egeria-project.org/egeria-solutions/leveraging-open-lineage/overview/> |
 
 **System action**
 
@@ -218,6 +227,7 @@ Use the details from the error message to determine the cause of the error.  The
 | **Java constant** | `OpenLineageIntegrationConnectorAuditCode.CLASSIFICATIONS_WRITTEN` |
 | **Severity** | INFO - The server is providing information about its normal operation. |
 | **Message inserts** | `{0}`, `{1}` |
+| **Further reading** | <https://egeria-project.org/egeria-solutions/leveraging-open-lineage/overview/> |
 
 **System action**
 
@@ -239,6 +249,7 @@ No specific action is required.  The interval between refreshes sets how up to d
 | **Java constant** | `OpenLineageIntegrationConnectorAuditCode.CATALOG_TARGET_TEMPLATES` |
 | **Severity** | INFO - The server is providing information about its normal operation. |
 | **Message inserts** | `{0}`, `{1}` |
+| **Further reading** | <https://egeria-project.org/egeria-solutions/leveraging-open-lineage/overview/> |
 
 **System action**
 
@@ -260,6 +271,7 @@ No specific action is required.  Check that the list of names and templates is t
 | **Java constant** | `OpenLineageIntegrationConnectorAuditCode.CATALOG_TARGET_TEMPLATE_IGNORED` |
 | **Severity** | ERROR - An error occurred. This may restrict some of the server's operations. |
 | **Message inserts** | `{0}`, `{1}`, `{2}`, `{3}` |
+| **Further reading** | <https://egeria-project.org/egeria-solutions/leveraging-open-lineage/overview/> |
 
 **System action**
 
@@ -281,6 +293,7 @@ Correct the unique identifier of the template in the templates property of the c
 | **Java constant** | `OpenLineageIntegrationConnectorAuditCode.DATABASE_LOG_STORE_READY` |
 | **Severity** | INFO - The server is providing information about its normal operation. |
 | **Message inserts** | `{0}`, `{1}`, `{2}`, `{3}` |
+| **Further reading** | <https://egeria-project.org/egeria-solutions/leveraging-open-lineage/overview/> |
 
 **System action**
 
@@ -302,6 +315,7 @@ No specific action is required.  The number of days is set by the daysToCleanUp 
 | **Java constant** | `OpenLineageIntegrationConnectorAuditCode.DATABASE_LOG_STORE_PURGED` |
 | **Severity** | INFO - The server is providing information about its normal operation. |
 | **Message inserts** | `{0}`, `{1}`, `{2}`, `{3}`, `{4}`, `{5}`, `{6}` |
+| **Further reading** | <https://egeria-project.org/egeria-solutions/leveraging-open-lineage/overview/> |
 
 **System action**
 
@@ -323,6 +337,7 @@ No specific action is required.  The analysis services that read the log store c
 | **Java constant** | `OpenLineageIntegrationConnectorAuditCode.DATABASE_LOG_STORE_UNUSABLE` |
 | **Severity** | ERROR - An error occurred. This may restrict some of the server's operations. |
 | **Message inserts** | `{0}`, `{1}`, `{2}` |
+| **Further reading** | <https://egeria-project.org/egeria-solutions/leveraging-open-lineage/overview/> |
 
 **System action**
 
@@ -344,6 +359,7 @@ The catalog target must be a PostgreSQL database schema asset whose connection u
 | **Java constant** | `OpenLineageIntegrationConnectorAuditCode.DATABASE_LOG_STORE_WRITE_FAILED` |
 | **Severity** | ERROR - An error occurred. This may restrict some of the server's operations. |
 | **Message inserts** | `{0}`, `{1}`, `{2}`, `{3}`, `{4}`, `{5}`, `{6}` |
+| **Further reading** | <https://egeria-project.org/egeria-solutions/leveraging-open-lineage/overview/> |
 
 **System action**
 
@@ -365,6 +381,7 @@ Use the details from the error message to determine the cause of the error.  Eve
 | **Java constant** | `OpenLineageIntegrationConnectorAuditCode.INVALID_DAYS_TO_CLEAN_UP` |
 | **Severity** | ERROR - An error occurred. This may restrict some of the server's operations. |
 | **Message inserts** | `{0}`, `{1}` |
+| **Further reading** | <https://egeria-project.org/egeria-solutions/leveraging-open-lineage/overview/> |
 
 **System action**
 
@@ -386,6 +403,7 @@ Correct the daysToCleanUp configuration property in the connector's connection, 
 | **Java constant** | `OpenLineageIntegrationConnectorAuditCode.INVALID_FILE_MATCHING` |
 | **Severity** | ERROR - An error occurred. This may restrict some of the server's operations. |
 | **Message inserts** | `{0}`, `{1}`, `{2}`, `{3}` |
+| **Further reading** | <https://egeria-project.org/egeria-solutions/leveraging-open-lineage/overview/> |
 
 **System action**
 
@@ -394,6 +412,49 @@ The connector matches the datasets in the OpenLineage file namespace to the cata
 **User action**
 
 Correct the fileMatching configuration property in the connector's connection and restart the connector.
+
+
+----
+
+### OPEN-LINEAGE-INTEGRATION-CONNECTOR-0036
+
+> The {0} integration connector is ignoring the value {1} of its parameterMaterialization configuration property because it is not one of {2}; it is using {3}
+
+|  |  |
+|---|---|
+| **Java constant** | `OpenLineageIntegrationConnectorAuditCode.INVALID_PARAMETER_MATERIALIZATION` |
+| **Severity** | ERROR - An error occurred. This may restrict some of the server's operations. |
+| **Message inserts** | `{0}`, `{1}`, `{2}`, `{3}` |
+| **Further reading** | <https://egeria-project.org/egeria-solutions/leveraging-open-lineage/overview/> |
+
+**System action**
+
+The connector records the parameter values of the runs it catalogues using its default materialization.
+
+**User action**
+
+Correct the parameterMaterialization configuration property in the connector's connection and restart the connector.
+
+
+----
+
+### OPEN-LINEAGE-INTEGRATION-CONNECTOR-0037
+
+> The {0} integration connector has classified element {1} as Superseded by {2} because run {3} lists dataset {4} in its run retry facet
+
+|  |  |
+|---|---|
+| **Java constant** | `OpenLineageIntegrationConnectorAuditCode.DATA_SET_SUPERSEDED` |
+| **Severity** | INFO - The server is providing information about its normal operation. |
+| **Message inserts** | `{0}`, `{1}`, `{2}`, `{3}`, `{4}` |
+
+**System action**
+
+The element that describes the dataset is kept, and is marked as superseded from the time that the run completed.
+
+**User action**
+
+No action is required.  This message records that results reported earlier have been replaced.
 
 
 ----

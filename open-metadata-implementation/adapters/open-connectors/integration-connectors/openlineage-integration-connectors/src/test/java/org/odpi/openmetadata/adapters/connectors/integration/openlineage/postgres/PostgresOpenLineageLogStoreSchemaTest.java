@@ -36,6 +36,20 @@ public class PostgresOpenLineageLogStoreSchemaTest
         assertTrue(schema.getDDLStatements().get(0).contains("CREATE SCHEMA IF NOT EXISTS \"Open Lineage\""));
         assertTrue(schema.getDDLStatements().stream().allMatch(ddl -> ddl.contains("IF NOT EXISTS")), "every statement must be safe to rerun");
         assertEquals(schema.getPurgeSQL().size(), 4);
+
+        /*
+         * The columns added after the first release are in the table definition, and are added to a table
+         * that an earlier release created.
+         */
+        for (String column : new String[]{"prior_run_id", "retry_attempt", "sweep_name", "design_point"})
+        {
+            assertTrue(schema.getDDLStatements().stream().anyMatch(ddl -> ddl.startsWith("CREATE TABLE") && ddl.contains(column)), column);
+            assertTrue(schema.getDDLStatements().stream().anyMatch(ddl -> ddl.startsWith("ALTER TABLE \"Open Lineage\".ol_run ADD COLUMN IF NOT EXISTS " + column)), column);
+            assertTrue(schema.getUpsertRunSQL().contains(column + " = COALESCE(EXCLUDED." + column), column);
+            assertTrue(schema.getRunsInWindowSQL().contains(column), column);
+        }
+
+        assertEquals(schema.getUpsertRunSQL().chars().filter(character -> character == '?').count(), 13L);
     }
 
 

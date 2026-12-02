@@ -3720,6 +3720,49 @@ public class AssetHandler extends OpenMetadataHandlerBase
 
 
     /**
+     * Should the walk include this element?  The walk leaves out an element that has one of the classifications
+     * that the caller asked to skip, or that does not have all of the classifications that the caller asked
+     * for.  The starting asset is always included.
+     *
+     * @param relatedElement element at the far end of a lineage relationship
+     * @param queryOptions options from the caller, holding any classifications to skip or require
+     * @return true if the walk includes this element
+     */
+    boolean isRequestedLineageElement(MetadataElementSummary relatedElement,
+                                      QueryOptions           queryOptions)
+    {
+        if ((relatedElement == null) || (queryOptions == null))
+        {
+            return true;
+        }
+
+        if (queryOptions.getSkipClassifiedElements() != null)
+        {
+            for (String forbiddenClassificationName : queryOptions.getSkipClassifiedElements())
+            {
+                if (propertyHelper.isClassified(relatedElement.getElementHeader(), forbiddenClassificationName))
+                {
+                    return false;
+                }
+            }
+        }
+
+        if (queryOptions.getIncludeOnlyClassifiedElements() != null)
+        {
+            for (String requiredClassificationName : queryOptions.getIncludeOnlyClassifiedElements())
+            {
+                if ((requiredClassificationName != null) && (! propertyHelper.isClassified(relatedElement.getElementHeader(), requiredClassificationName)))
+                {
+                    return false;
+                }
+            }
+        }
+
+        return true;
+    }
+
+
+    /**
      * Work out which relationship type to retrieve each element's lineage relationships with.  The repository
      * returns a type's subtypes with it, so when every requested type is a LineageRelationship, a single query
      * for LineageRelationship retrieves just the lineage relationships, and the far-end elements of the other
@@ -4053,6 +4096,14 @@ public class AssetHandler extends OpenMetadataHandlerBase
                         if (! assetGUID.equals(relationship.getStartingElementGUID()))
                         {
                             internalRelationship.add(relationship);
+                        }
+                        else if (! isRequestedLineageElement(relationship.getRelatedElement(), queryOptions))
+                        {
+                            /*
+                             * The caller has asked for elements with this element's classifications to be left
+                             * out (superseded results for example), so the walk does not go to it, or beyond it.
+                             */
+                            continue;
                         }
                         else if (relationship.getRelatedElementAtEnd1())
                         {

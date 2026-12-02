@@ -97,7 +97,12 @@ are parsed and delivered through new default methods on `OpenLineageEventListene
 | Abstractions over a dataset (`TabularDataSet`, `TabularDataSetCollection`) | `DataSetContent` from the abstraction to the element it is a view over | One relationship for each information supply chain (DataSetContent is multi-link).  The `derivation` records how the abstraction was matched: `matched by OpenLineage identity`, `matched by endpoint and table name`, `matched by endpoint and schema name`, `matched by endpoint and topic name`, `matched by path name`, `matched by Unity Catalog table name`, or - when the dataset is the abstraction itself, named in the `egeria` namespace - `matched through the data set's endpoint`. |
 | `inputStatistics`, `outputStatistics`, `dataQualityMetrics` | `ResourceProfileAnnotation` (profileCounts, profileDoubles, profileDates) | Optional (`captureStatistics`). |
 | `dataQualityAssertions`, `test` run facet | `QualityAnnotation` (dimension = assertion/test type, score 100/0, expected/actual/severity in the description, SQL in `expression`) | Optional (`captureDataQuality`). |
-| Annotations | `SurveyReport` per event, anchored to the run (or job), `ReportOriginator` → run/job, `ReportSubject` → dataset, `AssociatedAnnotation` → dataset/process | Created only when the event carries statistics or quality results. |
+| `FAIL` and `ABORT` events (with the `errorMessage` and `extractionError` run facets) | `RequestForActionAnnotation` (annotation type `OpenLineage Failed Run` or `OpenLineage Aborted Run`; the error message is in the summary; the run id, job, error message, programming language, stack trace (first 4000 characters) and extraction task counts are in `actionProperties`), with a `RequestForActionTarget` to the job's process (`failedJob`) and, if runs are catalogued, to the run (`failedRun`) | Optional (`escalateFailures`, on by default).  Not created for runs of governance action processes, whose failures are recorded by the engine action. |
+| `egeria_runRetry` run facet: `priorRunId` | `ControlFlow` from the earlier run to this run, with `guard` = `RETRY`, `label` = `attempt {n}` and the reason in the `description` | Only when runs are catalogued and the earlier run is in the catalog.  The prior run id, attempt and reason are always in the run's `additionalProperties`. |
+| `egeria_runRetry` run facet: `supersededDatasets` | `Superseded` classification on the element that represents each dataset: `supersededBy` is the GUID of this run (or of the job's process if runs are not catalogued), `reason` comes from the dataset entry or the facet, and the classification is effective from the time of the event | Applied when the run's `COMPLETE` event arrives, so a retry that fails supersedes nothing.  The dataset is kept.  A dataset that is not catalogued is ignored. |
+| `egeria_parametricSweep` run facet | `ParametricSweep` collection (qualified name `ParametricSweep::{job namespace}::{sweepName}`), with a `CollectionMembership` to the run (membership type `design point`), or to the job's process (membership type `job`) if runs are not catalogued | The sweep is created by the first run that names it.  The sweep name and design point are in the run's `additionalProperties`. |
+| `executionParameters` run facet and the `parameters` of `egeria_parametricSweep` | `LiteralDataValue` linked to the run with `ProcessingVariable` (`label` = parameter name) | Only when runs are catalogued; controlled by `parameterMaterialization` - see below.  Always recorded as `parameter:{name}` in the run's `additionalProperties`. |
+| Annotations | `SurveyReport` per event, anchored to the run (or job), `ReportOriginator` → run/job, `ReportSubject` → dataset, `AssociatedAnnotation` → dataset/process | Created only when the event carries statistics or quality results, or reports a failure that is escalated. |
 | Write times and statistics | `DataScope` classification on output assets | Optional (`updateDataScope`); see below. |
 | Run frequency and volume | `RunMetrics` classification on the job's process | Always maintained; see below. |
 
@@ -254,17 +259,20 @@ none).  A relationship is only reused if it is tagged with the same one.
 
 ### Egeria's custom facets
 
-Both are run facets, named with the `egeria_` prefix as the OpenLineage spec requires for custom facets.  Their
+They are run facets, named with the `egeria_` prefix as the OpenLineage spec requires for custom facets.  Their
 schemas are in the Open Integration Framework
 (`src/main/resources/openlineage/facets/{version}/`) and their `_schemaURL`s point at
 `https://egeria-project.org/openlineage/facets/{version}/{facet}.json`.  A published schema version is never changed:
 `egeria_governanceAction` is at 1-0-0, and `egeria_informationSupplyChain` is at 1-1-0, which added
 `iscQualifiedNames`.  Events using 1-0-0 of `egeria_informationSupplyChain` are still accepted.
+`egeria_runRetry` and `egeria_parametricSweep` are at 1-0-0.
 
 | Facet | Schema | Content |
 |-------|--------|---------|
 | `egeria_governanceAction` | `EgeriaGovernanceActionRunFacet.json` | Added by the governance action publisher: `iscQualifiedName`, `engineActionGUID`, `governanceEngineName`, `requestType`, `governanceActionTypeName`, `processName`, `processStepName`. |
 | `egeria_informationSupplyChain` | `EgeriaInformationSupplyChainRunFacet.json` | `iscQualifiedName` - the information supply chain the run is part of, and/or `iscQualifiedNames` - the information supply chains it is part of, when it moves data along several.  For producers outside Egeria, such as Apache Airflow DAGs. |
+| `egeria_runRetry` | `EgeriaRunRetryRunFacet.json` | Added by a producer to a run that repeats an earlier run: `priorRunId` (the run it retries), `priorJobNamespace` and `priorJobName` (only needed if the earlier run was of a different job), `attempt` (2 for the first retry), `reason`, and `supersededDatasets` - the datasets (`namespace`, `name`, optional `reason`) from earlier attempts that this run's results replace. |
+| `egeria_parametricSweep` | `EgeriaParametricSweepRunFacet.json` | Added by a producer to a run that evaluates one design point of a parameter study: `sweepName`, `sweepDescription`, `designPoint` (the identifier of the point within the sweep) and `parameters` (a map of parameter name to value for this point). |
 
 An Apache Airflow DAG can add `egeria_informationSupplyChain` to its run events with the OpenLineage provider's
 custom run facets option (`[openlineage] custom_run_facets`, which names functions that return extra run facets).
@@ -295,6 +303,68 @@ A run that moves data along several information supply chains lists them instead
   ]
 }
 ```
+
+### Retries, superseded results and parameter studies
+
+Engineering simulation and other compute-heavy work re-runs a job until it succeeds, and runs the same job many
+times with different parameter values.  OpenLineage has no standard facets for either, so Egeria defines two.  A
+solver run that is the second attempt at design point 17 of a study looks like this:
+
+```json
+"run": {
+  "runId": "0190a8f2-3c4d-7e5f-8a9b-0c1d2e3f4a5c",
+  "facets": {
+    "egeria_runRetry": {
+      "_producer": "https://example.org/solver",
+      "_schemaURL": "https://egeria-project.org/openlineage/facets/1-0-0/EgeriaRunRetryRunFacet.json#/$defs/EgeriaRunRetryRunFacet",
+      "priorRunId": "0190a8f2-3c4d-7e5f-8a9b-0c1d2e3f4a5b",
+      "attempt": 2,
+      "reason": "non-convergence after 500 iterations",
+      "supersededDatasets": [
+        { "namespace": "file", "name": "/studies/thickness/17/attempt-1/results.h5" }
+      ]
+    },
+    "egeria_parametricSweep": {
+      "_producer": "https://example.org/solver",
+      "_schemaURL": "https://egeria-project.org/openlineage/facets/1-0-0/EgeriaParametricSweepRunFacet.json#/$defs/EgeriaParametricSweepRunFacet",
+      "sweepName": "thickness study",
+      "designPoint": "17",
+      "parameters": { "thickness": "1.2", "angle": "45" }
+    }
+  }
+}
+```
+
+A producer that already emits its own facets with the same fields does not need to change: list the names of
+those facets in the `runRetryFacetNames` and `parametricSweepFacetNames` configuration properties.  Egeria's own
+facet is used if a run has both.
+
+**Retries.**  The earlier run is linked to its retry with a `ControlFlow` relationship whose `guard` is `RETRY`,
+so the chain of attempts can be followed in either direction.  This needs both runs in the catalog
+(`catalogRuns` or `catalogRunLineage`).  A failed attempt also has its request for action (`escalateFailures`).
+
+**Superseded results.**  A retry does not delete what the earlier attempts wrote, and neither does Egeria.  When
+the retry completes, each dataset named in `supersededDatasets` is classified as `Superseded`, with `supersededBy`
+naming the run that replaced it and the time of the `COMPLETE` event as the start of the classification's
+effectivity.  The producer names the datasets because only it knows which earlier outputs are replaced - a
+retry may write to the same dataset as the earlier attempt (nothing is superseded) or to a new one.  Queries
+that should see only current results pass `Superseded` in `skipClassifiedElements`; this works for the lineage
+graph too (`getAssetLineageGraph`), which then stops at a superseded element and shows nothing beyond it.  The
+classification can also be set and removed through the Classification Explorer
+(`/elements/{elementGUID}/superseded`).
+
+**Parameter studies.**  Runs that name the same sweep in the same job namespace are members of one
+`ParametricSweep` collection.  The parameter values of a run come from the standard `executionParameters` facet
+and from the sweep facet's `parameters` (the sweep's value wins if both give one).  `parameterMaterialization`
+sets what they cost:
+
+| Value | Elements | Use when |
+|-------|----------|----------|
+| `perParameter` (default) | One `LiteralDataValue` for each distinct value of each parameter in a job namespace (qualified name `OpenLineageParameter::{job namespace}::{name}={value}`), shared by every run that used it; one `ProcessingVariable` relationship for each parameter of each run. | "Which runs used thickness 1.2?" should be a navigation from the value.  Cost: a relationship for each parameter of each run, and an element for each new value. |
+| `composite` | One `LiteralDataValue` for each run, anchored to the run, with all of the values in `dataValueMap`; one `ProcessingVariable` relationship. | Runs have many parameters, or values rarely repeat.  Cost: one element and one relationship for each run. |
+| `none` | None. | The values in the run's `additionalProperties` are enough. |
+
+Data values are only created when runs are catalogued, because they describe one run.
 
 ### Parent jobs and containment
 
@@ -361,8 +431,11 @@ not to the size of the estate.
   write-once.
 - Lifecycle events for datasets: RENAME updates the asset's names in place (history is kept by the bi-temporal
   repository) and DROP archives or deletes the asset according to the connector's delete method.
-- Failures (`errorMessage`, `extractionError`) — arguably worth an immediate, visible record (for example a
-  `RequestForAction` annotation or an incident report) rather than only a property on the run element.
+- Failures (`errorMessage`, `extractionError`).  A `FAIL` or `ABORT` event creates a `RequestForActionAnnotation`
+  linked to the job's process, so the failure is visible whether or not runs are catalogued (`escalateFailures`).
+- Retries and superseded results (`egeria_runRetry`).  Marking a result as superseded changes what a lineage
+  query should return, so it is done when the retry completes.
+- Sweep membership (`egeria_parametricSweep`).  Write-once for each run.
 
 **Better derived from the log store (statistical, high churn, needs history)**
 
@@ -414,9 +487,15 @@ identify uniquely by namespace and resource name:
 
 | Service | Reads | Writes |
 |---------|-------|--------|
-| Profile OpenLineage Runs | the START/COMPLETE/FAIL/ABORT series of each job | `RunMetrics.additionalProperties` on the process: runs, completions, failures and failure rate in the window, runs per day, mean/median/min/max interval between runs, interval regularity and an inferred schedule label (HOURLY, DAILY, ...), mean/median/max/p95 duration, mean rows and bytes per run, distinct inputs and outputs.  If the process has no `RunMetrics` yet (events only ever reached the log store) the typed counts are filled from the history too. |
+| Profile OpenLineage Runs | the START/COMPLETE/FAIL/ABORT series of each job | `RunMetrics.additionalProperties` on the process: runs, completions, failures and failure rate in the window, runs per day, mean/median/min/max interval between runs, interval regularity and an inferred schedule label (HOURLY, DAILY, ...), mean/median/max/p95 duration, mean rows and bytes per run, distinct inputs and outputs.  If the process has no `RunMetrics` yet (events only ever reached the log store) the typed counts are filled from the history too.  For jobs whose runs carry the run retry facet: `retryRunsInWindow`, `retriedRunsInWindow`, `retryRate` (retries as a share of the runs), `maxRetryAttempt`, `wastedRunDuration` and `wastedRunDurationShare` (the time spent in runs that were later retried, in milliseconds and as a share of all run time), `wastedRunTime` (the same, formatted) and `abandonedRunsInWindow` (failed or aborted runs that were not retried).  For jobs whose runs carry the parametric sweep facet: `designPointsInWindow` and `abandonedDesignPointsInWindow` (design points whose runs all failed or were aborted). |
 | Refine OpenLineage Data Scope | the writes (with `lifecycleStateChange`, `subset` and statistics) and reads of each dataset | `DataScope` on the asset: the write pattern (REPLACED, PARTITIONED or APPENDED), the collection start time restarted at the latest replacement or moved back to the earliest known write, the end time, writes/readers/writers per window and per day, mean and maximum rows per write. |
 | Summarise OpenLineage Data Quality | the `dataQualityAssertions` of each dataset and the `test` facet of each job | one `SurveyReport` per dataset (subject) or job (originator) with a `QualityAnnotation` per dimension (assertion type, qualified by column) whose score is the pass rate, plus an overall annotation. |
+
+The retry and sweep values are read from `egeria_runRetry` and `egeria_parametricSweep`.  For a producer's own
+facets, set `runRetryFacetNames` and `parametricSweepFacetNames`: as request parameters of the service when the
+log store is a directory of event files, or as configuration properties of the PostgreSQL log store connector,
+which resolves the names when it stores each event (in the `prior_run_id`, `retry_attempt`, `sweep_name` and
+`design_point` columns of `ol_run`; they are added to an existing log store the next time the connector starts).
 
 ## Limitations and open questions
 
