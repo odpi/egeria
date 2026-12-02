@@ -168,6 +168,7 @@ public class OpenMetadataTypesArchive
         add0538DirectorySchemas();
         add0565DesignModelBoundaries();
         update0615SchemaExtraction();
+        update0620ResourceProfiling();
         update0690RequestForAction();
         add0740SolutionBoundaries();
     }
@@ -1145,6 +1146,45 @@ public class OpenMetadataTypesArchive
         entityDef.setPropertiesDefinition(properties);
 
         return entityDef;
+    }
+
+
+    /*
+     * -------------------------------------------------------------------------------------------------------
+     */
+
+    /**
+     * A fingerprint annotation can record a value that detects change in the files beneath a directory.
+     */
+    private void update0620ResourceProfiling()
+    {
+        this.archiveBuilder.addTypeDefPatch(updateFingerprintAnnotationEntity());
+    }
+
+
+    /**
+     * FingerprintAnnotation gains the changeFingerprint attribute.  This is calculated from the names, sizes and
+     * modification times of files, so that a survey can tell whether a directory has changed since it was last
+     * surveyed.  It is separate from the fingerprint and hash attributes inherited from Referenceable, which
+     * are reserved for values calculated from content.
+     *
+     * @return patch
+     */
+    private TypeDefPatch updateFingerprintAnnotationEntity()
+    {
+        TypeDefPatch typeDefPatch = archiveBuilder.getPatchForType(OpenMetadataType.FINGERPRINT_ANNOTATION.typeName);
+
+        typeDefPatch.setUpdatedBy(originatorName);
+        typeDefPatch.setUpdateTime(creationDate);
+
+        List<TypeDefAttribute> properties = new ArrayList<>();
+
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.CHANGE_FINGERPRINT));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.CHANGE_FINGERPRINT_ALGORITHM));
+
+        typeDefPatch.setPropertyDefinitions(properties);
+
+        return typeDefPatch;
     }
 
 

@@ -96,6 +96,20 @@ public enum SurveyFolderAnnotationType implements AnnotationType
                    "The layout standard of the surveyed directory is enforced.  This annotation requests action on one file or directory that is missing, unexpected or badly named.",
                    null),
 
+    COMPOUND_ASSET("Compound Asset",
+                   OpenMetadataType.RESOURCE_MEASURE_ANNOTATION.typeName,
+                   AnalysisStep.PROFILING_ASSOCIATED_RESOURCES,
+                   "A directory, or group of files, under the surveyed directory that is a single data set.",
+                   "A compound asset is a single data set that is stored as many files, such as an OpenFOAM case or a Zarr store.  It is recognized by a compound asset rule.  This annotation names the rule, records what the rule found (the fold evidence) and summarizes the files inside the compound asset.  Those files are not surveyed individually.",
+                   null),
+
+    CHANGE_FINGERPRINT("Change Fingerprint",
+                       OpenMetadataType.FINGERPRINT_ANNOTATION.typeName,
+                       AnalysisStep.PROFILING_ASSOCIATED_RESOURCES,
+                       "A fingerprint of the names, sizes and last modified times of the files and directories under a directory.",
+                       "The change fingerprint of a directory is the same in two surveys if nothing beneath it has been added, removed, renamed, resized or rewritten.  A later survey uses it to skip a directory that has not changed.  The files are not opened: it is a change detector, not a hash of the content of the files, and it is not evidence that the content is unaltered.",
+                       null),
+
     ;
 
 

@@ -289,6 +289,56 @@ public enum BasicFilesIntegrationConnectorsAuditCode implements AuditLogMessageS
                    "The connector archived or deleted the FileFolder, depending on its delete method, as part of its monitoring of the file directory.",
                    "No action is required.  This message records why the FileFolder was removed.",
                    "https://egeria-project.org/concepts/integration-connector/"),
+
+    /**
+     * BASIC-FILES-INTEGRATION-CONNECTORS-0032 - The {0} integration connector has catalogued {1} as a single DataFileCollection ({2}) because it matches the compound asset rule {3}: {4}
+     */
+    COMPOUND_ASSET_CATALOGUED("BASIC-FILES-INTEGRATION-CONNECTORS-0032",
+                              AuditLogRecordSeverityLevel.INFO,
+                              "The {0} integration connector has catalogued {1} as a single DataFileCollection ({2}) because it matches the compound asset rule {3}: {4}",
+                              "The connector created one DataFileCollection for the compound asset.  The files inside it are counted in its additional properties and are not catalogued individually.",
+                              "No action is required.  If these files should be catalogued individually, change or remove the compound asset rule, or set the compoundAssetFolding configuration property to NONE.",
+                              "https://egeria-project.org/concepts/integration-connector/"),
+
+    /**
+     * BASIC-FILES-INTEGRATION-CONNECTORS-0033 - The {0} integration connector has updated the DataFileCollection {1} ({2}) because the files in the compound asset have changed
+     */
+    COMPOUND_ASSET_UPDATED("BASIC-FILES-INTEGRATION-CONNECTORS-0033",
+                           AuditLogRecordSeverityLevel.INFO,
+                           "The {0} integration connector has updated the DataFileCollection {1} ({2}) because the files in the compound asset have changed",
+                           "The connector updated the counts, total size and last modification time in the additional properties of the DataFileCollection.",
+                           "No action is required.  This message records that the content of the compound asset changed.",
+                           "https://egeria-project.org/concepts/integration-connector/"),
+
+    /**
+     * BASIC-FILES-INTEGRATION-CONNECTORS-0034 - The {0} integration connector has removed the DataFileCollection {1} ({2}) because the real-world compound asset no longer exists
+     */
+    COMPOUND_ASSET_REMOVED("BASIC-FILES-INTEGRATION-CONNECTORS-0034",
+                           AuditLogRecordSeverityLevel.INFO,
+                           "The {0} integration connector has removed the DataFileCollection {1} ({2}) because the real-world compound asset no longer exists",
+                           "The connector archived or deleted the DataFileCollection, depending on its delete method, as part of its monitoring of the file directory.",
+                           "No action is required.  This message records why the DataFileCollection was removed.",
+                           "https://egeria-project.org/concepts/integration-connector/"),
+
+    /**
+     * BASIC-FILES-INTEGRATION-CONNECTORS-0035 - The {0} integration connector is ignoring a compound asset rule from the open metadata reference data because it is not valid: {1}
+     */
+    INVALID_COMPOUND_ASSET_RULE("BASIC-FILES-INTEGRATION-CONNECTORS-0035",
+                                AuditLogRecordSeverityLevel.ERROR,
+                                "The {0} integration connector is ignoring a compound asset rule from the open metadata reference data because it is not valid: {1}",
+                                "The connector continues with the other rules.  The files in a directory that this rule was intended to recognize are catalogued individually.",
+                                "Correct the additional properties of the valid metadata value for the compoundAssetRule property that is named in the message.  The corrected rule is used at the next refresh.",
+                                "https://egeria-project.org/concepts/integration-connector/"),
+
+    /**
+     * BASIC-FILES-INTEGRATION-CONNECTORS-0036 - The {0} integration connector is unable to set up the compound asset rules for directory {1}; the {2} exception had message: {3}
+     */
+    COMPOUND_ASSET_RULES_NOT_SET_UP("BASIC-FILES-INTEGRATION-CONNECTORS-0036",
+                                    AuditLogRecordSeverityLevel.EXCEPTION,
+                                    "The {0} integration connector is unable to set up the compound asset rules for directory {1}; the {2} exception had message: {3}",
+                                    "The connector does not catalogue anything in this directory until the rules can be set up, so that the files of a compound asset are not catalogued individually by mistake.",
+                                    "Use the exception message to correct the compoundAssetRules configuration property, or the access to the open metadata reference data.  The connector tries again at the next refresh.",
+                                    "https://egeria-project.org/concepts/integration-connector/"),
     ;
 
     private final String                      logMessageId;

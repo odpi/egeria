@@ -30,6 +30,7 @@ dependencies {
     testCompileOnly project(':open-metadata-implementation:frameworks:audit-log-framework')
     testImplementation 'org.mockito:mockito-core'
     testCompileOnly 'com.fasterxml.jackson.core:jackson-annotations'
+    testImplementation 'com.fasterxml.jackson.core:jackson-databind'
     testImplementation project(':open-metadata-implementation:adapters:open-connectors:data-store-connectors:file-connectors:basic-file-connector')
     testRuntimeOnly 'commons-io:commons-io'
     testRuntimeOnly 'org.duckdb:duckdb_jdbc'

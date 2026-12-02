@@ -4086,6 +4086,16 @@ public enum OpenMetadataProperty
     CONFORMANCE_SCORE("conformanceScore", DataType.INT, DataType.INT.getDisplayName(), "Percentage of the files and directories checked that conform to the layout standard.  100=no violations.", "92", "3af5327d-7ba2-446b-ab1f-d4e36c29d137", "0"),
 
     /**
+     * A value that changes when the names, sizes or modification times of the files beneath a directory change.
+     */
+    CHANGE_FINGERPRINT("changeFingerprint", DataType.STRING, DataType.STRING.getDisplayName(), "A value that changes when the names, sizes or modification times of the files beneath a directory change.  It is calculated from the file system's own records, not from the content of the files, so it is used to detect change and is not evidence that the content is unaltered.", "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08", "c3135cb0-fc2c-4942-b469-ad7f5d2ab139"),
+
+    /**
+     * The algorithm used to calculate the change fingerprint.
+     */
+    CHANGE_FINGERPRINT_ALGORITHM("changeFingerprintAlgorithm", DataType.STRING, DataType.STRING.getDisplayName(), "The algorithm used to calculate the change fingerprint.", "MerkleTree(name,size,lastModified)/SHA-256", "7173f38f-b40f-4559-b9aa-52d8400b4876"),
+
+    /**
      * Qualified name of the rule that has been broken.
      */
     RULE_VIOLATED("ruleViolated", DataType.STRING, DataType.STRING.getDisplayName(), "Qualified name of the rule that has been broken.", null, "5a8fab8a-4c4f-438a-900c-4ffa6fff3d19"),

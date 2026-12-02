@@ -14,6 +14,7 @@ import org.odpi.openmetadata.frameworks.openmetadata.ffdc.PropertyServerExceptio
 import org.odpi.openmetadata.frameworks.openmetadata.ffdc.UserNotAuthorizedException;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.assets.filesandfolders.FileFolderProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.metadataelements.OpenMetadataRootElement;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.assets.filesandfolders.DataFileCollectionProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.assets.filesandfolders.DataFileProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.softwarecapabilities.FileSystemProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.refdata.DeployedImplementationType;
@@ -202,6 +203,44 @@ public class DataFilesMonitorIntegrationConnector extends BasicFilesMonitorInteg
             cataloguedFolders.addAll(page);
             startFrom = startFrom + pageSize;
             page      = assetClient.getNestedFolders(folderGUID, this.getFileQueryOptions(assetClient, startFrom, pageSize));
+        }
+
+        /*
+         * The compound assets in the folder's directory are data sets that are linked to the folder
+         * with DataSetContent.  Only the ones that this connector catalogued are considered.
+         */
+        List<OpenMetadataRootElement> cataloguedDataSets = new ArrayList<>();
+
+        startFrom = 0;
+        page      = assetClient.getSupportedDataSets(folderGUID, this.getFileQueryOptions(assetClient, startFrom, pageSize));
+
+        while ((page != null) && (! page.isEmpty()))
+        {
+            cataloguedDataSets.addAll(page);
+            startFrom = startFrom + pageSize;
+            page      = assetClient.getSupportedDataSets(folderGUID, this.getFileQueryOptions(assetClient, startFrom, pageSize));
+        }
+
+        for (OpenMetadataRootElement dataSet : cataloguedDataSets)
+        {
+            if ((dataSet != null) &&
+                (dataSet.getProperties() instanceof DataFileCollectionProperties collectionProperties) &&
+                (collectionProperties.getResourceName() != null) &&
+                (collectionProperties.getAdditionalProperties() != null) &&
+                (collectionProperties.getAdditionalProperties().get(DataFilesMonitorForTarget.COMPOUND_ASSET_RULE_PROPERTY) != null))
+            {
+                File compoundAssetLocation = directoryToMonitor.getLocalFile(collectionProperties.getResourceName());
+
+                if (! compoundAssetLocation.exists())
+                {
+                    assetClient.deleteAsset(dataSet.getElementHeader().getGUID(), assetClient.getDeleteOptions(true));
+
+                    logRecord(methodName,
+                              BasicFilesIntegrationConnectorsAuditCode.COMPOUND_ASSET_REMOVED.getMessageDefinition(connectorName,
+                                                                                                                   collectionProperties.getResourceName(),
+                                                                                                                   dataSet.getElementHeader().getGUID()));
+                }
+            }
         }
 
         for (OpenMetadataRootElement dataFile : cataloguedFiles)

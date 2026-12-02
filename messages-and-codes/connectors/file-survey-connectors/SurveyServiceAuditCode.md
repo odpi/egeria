@@ -9,7 +9,7 @@ The SurveyServiceAuditCode is used to define the message content for the OMRS Au
 |  |  |
 |---|---|
 | **Type of message** | Audit log messages |
-| **Number of messages** | 15 |
+| **Number of messages** | 18 |
 | **Message identifiers begin** | `SURVEY-ACTION-SERVICE-` |
 | **Java class** | `org.odpi.openmetadata.adapters.connectors.surveyaction.ffdc.SurveyServiceAuditCode` |
 | **Module** | [open-metadata-implementation/adapters/open-connectors/file-survey-connectors](../../../open-metadata-implementation/adapters/open-connectors/file-survey-connectors) |
@@ -35,6 +35,9 @@ The SurveyServiceAuditCode is used to define the message content for the OMRS Au
 | [SURVEY-ACTION-SERVICE-0014](#survey-action-service-0014) | EXCEPTION | The survey action service {0} was not able to retrieve the layout standard for directory {1}; the exception was {2} with message: {3} |
 | [SURVEY-ACTION-SERVICE-0015](#survey-action-service-0015) | INFO | The governance action service {0} has adopted layout {1} as the layout standard for directory {2}; the rule is {3} and the enforcement mode is {4} |
 | [SURVEY-ACTION-SERVICE-0016](#survey-action-service-0016) | INFO | The governance action service {0} has not adopted a layout for element {1}; the guard is {2} and the reason is: {3} |
+| [SURVEY-ACTION-SERVICE-0017](#survey-action-service-0017) | INFO | The survey action service {0} is using {1} compound asset rules to survey directory {2}: {3} |
+| [SURVEY-ACTION-SERVICE-0018](#survey-action-service-0018) | ERROR | The survey action service {0} is ignoring a compound asset rule from the open metadata reference data because it is not valid: {1} |
+| [SURVEY-ACTION-SERVICE-0019](#survey-action-service-0019) | INFO | The survey action service {0} found {1} compound assets in directory {2}; of the {3} directories checked for change, {4} were unchanged since an earlier survey and their {5} files were not profiled again |
 
 ----
 
@@ -364,6 +367,69 @@ The governance action service makes no change for this element and returns the g
 **User action**
 
 Use the reason in the message to decide what to change, then run the governance action again.
+
+
+----
+
+### SURVEY-ACTION-SERVICE-0017
+
+> The survey action service {0} is using {1} compound asset rules to survey directory {2}: {3}
+
+|  |  |
+|---|---|
+| **Java constant** | `SurveyServiceAuditCode.COMPOUND_ASSET_RULES` |
+| **Severity** | INFO - The server is providing information about its normal operation. |
+| **Message inserts** | `{0}`, `{1}`, `{2}`, `{3}` |
+
+**System action**
+
+A directory, or group of files, that matches one of the rules is reported as a single data set.  The files inside it are counted and measured but are not surveyed individually.
+
+**User action**
+
+No action is required.  To survey every file individually, set the compoundAssetFolding request parameter to NONE.  To add a rule, add a valid metadata value for the compoundAssetRule property or use the compoundAssetRules request parameter.
+
+
+----
+
+### SURVEY-ACTION-SERVICE-0018
+
+> The survey action service {0} is ignoring a compound asset rule from the open metadata reference data because it is not valid: {1}
+
+|  |  |
+|---|---|
+| **Java constant** | `SurveyServiceAuditCode.INVALID_COMPOUND_ASSET_RULE` |
+| **Severity** | ERROR - An error occurred. This may restrict some of the server's operations. |
+| **Message inserts** | `{0}`, `{1}` |
+
+**System action**
+
+The survey continues with the other rules.  Directories that this rule was intended to recognize are surveyed file by file.
+
+**User action**
+
+Correct the additional properties of the valid metadata value for the compoundAssetRule property that is named in the message, then run the survey again.
+
+
+----
+
+### SURVEY-ACTION-SERVICE-0019
+
+> The survey action service {0} found {1} compound assets in directory {2}; of the {3} directories checked for change, {4} were unchanged since an earlier survey and their {5} files were not profiled again
+
+|  |  |
+|---|---|
+| **Java constant** | `SurveyServiceAuditCode.CHANGE_DETECTION_RESULT` |
+| **Severity** | INFO - The server is providing information about its normal operation. |
+| **Message inserts** | `{0}`, `{1}`, `{2}`, `{3}`, `{4}`, `{5}` |
+
+**System action**
+
+The figures for an unchanged directory are taken from the change fingerprint annotation recorded by the earlier survey.  A directory is unchanged if the names, sizes and last modified times of everything beneath it are the same.
+
+**User action**
+
+No action is required.  To profile every directory again, for example after adding to the file reference data, set the changeDetection request parameter to FULL\_RESCAN.
 
 
 ----
