@@ -239,6 +239,56 @@ public enum BasicFilesIntegrationConnectorsAuditCode implements AuditLogMessageS
                       "The connector skips the unknown name continues processing.",
                       "Update the catalog target properties so it is identifying a correct metadata source.",
                       "https://egeria-project.org/concepts/integration-connector/"),
+
+    /**
+     * BASIC-FILES-INTEGRATION-CONNECTORS-0027 - The {0} integration connector is cataloguing {1} in governance zones {2}, which are the zones of its nearest catalogued parent folder {3} ({4})
+     */
+    ZONES_FROM_PARENT_FOLDER("BASIC-FILES-INTEGRATION-CONNECTORS-0027",
+                             AuditLogRecordSeverityLevel.INFO,
+                             "The {0} integration connector is cataloguing {1} in governance zones {2}, which are the zones of its nearest catalogued parent folder {3} ({4})",
+                             "The new element is created with exactly these zones, so it is visible to the same people as the parent folder from the moment it is catalogued.  The connector's defaultZones configuration property is not used.",
+                             "No action is required.  If the new element needs different zones from its parent folder, change them once it is catalogued.",
+                             "https://egeria-project.org/concepts/integration-connector/"),
+
+    /**
+     * BASIC-FILES-INTEGRATION-CONNECTORS-0028 - The {0} integration connector is cataloguing {1} in governance zones {2} from its defaultZones configuration property because it has no catalogued parent folder with zones
+     */
+    ZONES_FROM_DEFAULT("BASIC-FILES-INTEGRATION-CONNECTORS-0028",
+                       AuditLogRecordSeverityLevel.INFO,
+                       "The {0} integration connector is cataloguing {1} in governance zones {2} from its defaultZones configuration property because it has no catalogued parent folder with zones",
+                       "The new element is created with the zones from the connector's configuration.",
+                       "No action is required if these are the right zones for the new element.  If it belongs with the contents of a particular folder, catalogue that folder, give it the zones that its contents need and then change the zones of this element.",
+                       "https://egeria-project.org/concepts/integration-connector/"),
+
+    /**
+     * BASIC-FILES-INTEGRATION-CONNECTORS-0029 - The {0} integration connector has linked {1} ({2}) to its parent folder {3} ({4}) with a {5} relationship
+     */
+    LINKED_TO_PARENT_FOLDER("BASIC-FILES-INTEGRATION-CONNECTORS-0029",
+                            AuditLogRecordSeverityLevel.INFO,
+                            "The {0} integration connector has linked {1} ({2}) to its parent folder {3} ({4}) with a {5} relationship",
+                            "The new element can be found by navigating from the folder that holds it.",
+                            "No action is required.  This message records the relationship that the connector created.",
+                            "https://egeria-project.org/concepts/integration-connector/"),
+
+    /**
+     * BASIC-FILES-INTEGRATION-CONNECTORS-0030 - The {0} integration connector created the FileFolder {1} ({2}) for a directory that holds files it is cataloguing
+     */
+    FOLDER_CREATED("BASIC-FILES-INTEGRATION-CONNECTORS-0030",
+                   AuditLogRecordSeverityLevel.INFO,
+                   "The {0} integration connector created the FileFolder {1} ({2}) for a directory that holds files it is cataloguing",
+                   "The connector catalogues each directory between the directory it is monitoring and a new file, so that the file can be linked to the folder that holds it.",
+                   "No action is required.  This message records why the FileFolder was created.",
+                   "https://egeria-project.org/concepts/integration-connector/"),
+
+    /**
+     * BASIC-FILES-INTEGRATION-CONNECTORS-0031 - The {0} integration connector has removed the FileFolder {1} ({2}) because the real-world directory no longer exists
+     */
+    FOLDER_REMOVED("BASIC-FILES-INTEGRATION-CONNECTORS-0031",
+                   AuditLogRecordSeverityLevel.INFO,
+                   "The {0} integration connector has removed the FileFolder {1} ({2}) because the real-world directory no longer exists",
+                   "The connector archived or deleted the FileFolder, depending on its delete method, as part of its monitoring of the file directory.",
+                   "No action is required.  This message records why the FileFolder was removed.",
+                   "https://egeria-project.org/concepts/integration-connector/"),
     ;
 
     private final String                      logMessageId;

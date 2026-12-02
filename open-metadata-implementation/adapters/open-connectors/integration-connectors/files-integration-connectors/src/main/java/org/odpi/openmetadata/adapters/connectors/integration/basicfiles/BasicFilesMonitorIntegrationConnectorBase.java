@@ -26,6 +26,7 @@ import org.odpi.openmetadata.frameworks.openmetadata.ffdc.UserNotAuthorizedExcep
 import org.odpi.openmetadata.frameworks.openmetadata.fileclassifier.FileClassification;
 import org.odpi.openmetadata.frameworks.openmetadata.fileclassifier.FileClassifier;
 import org.odpi.openmetadata.frameworks.openmetadata.metadataelements.OpenMetadataRootElement;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.ClassificationProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.assets.processes.connectors.CatalogTargetProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.softwarecapabilities.FileSystemProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.search.DeleteOptions;
@@ -499,6 +500,29 @@ public abstract class BasicFilesMonitorIntegrationConnectorBase extends Integrat
                                                           FileSystemProperties fileSystemProperties,
                                                           Map<String, Object>  configurationProperties) throws ConnectorCheckedException
     {
+        return this.getFolderElement(dataFolderFile, assetTypeName, deployedImplementationType, fileSystemProperties, configurationProperties, new HashMap<>());
+    }
+
+
+    /**
+     * Retrieve the Folder element from the open metadata repositories, creating it if it is not catalogued.
+     *
+     * @param dataFolderFile the directory to retrieve the folder from
+     * @param assetTypeName name of the asset type to use if the folder is not catalogued
+     * @param deployedImplementationType deployed implementation type to use if the folder is not catalogued
+     * @param fileSystemProperties    properties of the file system
+     * @param configurationProperties parameters to further modify the behaviour of the connector.
+     * @param parentFolders parent folders already found, keyed by the canonical path name of a directory
+     * @return folder element, or null if the directory does not exist
+     * @throws ConnectorCheckedException a problem retrieving the folder element.
+     */
+    synchronized OpenMetadataRootElement getFolderElement(File                      dataFolderFile,
+                                                          String                    assetTypeName,
+                                                          String                    deployedImplementationType,
+                                                          FileSystemProperties      fileSystemProperties,
+                                                          Map<String, Object>       configurationProperties,
+                                                          Map<String, ParentFolder> parentFolders) throws ConnectorCheckedException
+    {
         final String methodName = "getFolderElement";
 
         if ((dataFolderFile != null) && (dataFolderFile.exists()))
@@ -543,6 +567,35 @@ public abstract class BasicFilesMonitorIntegrationConnectorBase extends Integrat
                 placeholderProperties.put(PlaceholderProperty.DESCRIPTION.getName(), null);
                 placeholderProperties.put(PlaceholderProperty.DEPLOYED_IMPLEMENTATION_TYPE.getName(), deployedImplementationType);
 
+                /*
+                 * If the folder is already catalogued, it is used as it is.
+                 */
+                GetOptions getOptions = fileFolderClient.getGetOptions();
+
+                getOptions.setGraphQueryDepth(0);
+
+                OpenMetadataRootElement cataloguedFolder = fileFolderClient.getAssetByUniqueName(assetTypeName + "::" + fileClassification.getFileSystemName() + ":" + fileClassification.getCanonicalPathName(),
+                                                                                                 OpenMetadataProperty.QUALIFIED_NAME.name,
+                                                                                                 getOptions);
+
+                if (cataloguedFolder != null)
+                {
+                    return cataloguedFolder;
+                }
+
+                /*
+                 * The new folder is given the governance zones of the nearest catalogued folder above it, so
+                 * that a directory that appears inside a restricted directory is restricted from the moment it
+                 * is catalogued.
+                 */
+                ParentFolder parentFolder = this.getParentFolder(dataFolderFile, fileClassifier, parentFolders);
+                List<String> zones        = this.getNewElementZones(methodName,
+                                                                    fileClassification.getCanonicalPathName(),
+                                                                    parentFolder,
+                                                                    this.getDefaultZones(configurationProperties));
+
+                Map<String, ClassificationProperties> replacementClassifications = ParentFolder.addZoneMembership(null, zones);
+
                 TemplateOptions templateOptions = new TemplateOptions(fileFolderClient.getMetadataSourceOptions());
 
                 /*
@@ -553,9 +606,30 @@ public abstract class BasicFilesMonitorIntegrationConnectorBase extends Integrat
                 String folderGUID = fileFolderClient.createAssetFromTemplate(templateOptions,
                                                                              FilesTemplateType.getDefaultTemplateGUID(assetTypeName),
                                                                              null,
-                                                                             null,
+                                                                             replacementClassifications,
                                                                              placeholderProperties,
                                                                              null);
+
+                if (folderGUID != null)
+                {
+                    logRecord(methodName,
+                              BasicFilesIntegrationConnectorsAuditCode.FOLDER_CREATED.getMessageDefinition(connectorName,
+                                                                                                           fileClassification.getCanonicalPathName(),
+                                                                                                           folderGUID));
+                }
+
+                if ((folderGUID != null) && (parentFolder != null) && (parentFolder.isDirectParent()))
+                {
+                    fileFolderClient.linkFolderHierarchy(parentFolder.getGUID(), folderGUID, fileFolderClient.getMakeAnchorOptions(false), null);
+
+                    logRecord(methodName,
+                              BasicFilesIntegrationConnectorsAuditCode.LINKED_TO_PARENT_FOLDER.getMessageDefinition(connectorName,
+                                                                                                                    fileClassification.getCanonicalPathName(),
+                                                                                                                    folderGUID,
+                                                                                                                    parentFolder.getPathName(),
+                                                                                                                    parentFolder.getGUID(),
+                                                                                                                    OpenMetadataType.FOLDER_HIERARCHY_RELATIONSHIP.typeName));
+                }
 
                 return this.getFolderElement(folderGUID);
             }
@@ -586,6 +660,177 @@ public abstract class BasicFilesMonitorIntegrationConnectorBase extends Integrat
         }
 
         return null;
+    }
+
+
+    /**
+     * Find the nearest catalogued folder above a file or directory.  The search starts with the directory
+     * that holds the file and works up the directory tree until it finds a folder that is catalogued with a
+     * matching path name.
+     * <br>
+     * The folder is retrieved with the connector's userId.  A folder that this user is not able to see is
+     * treated as if it is not catalogued.  If more than one folder is catalogued for a path name the
+     * retrieval fails, and so does the cataloguing of the new element.  This is deliberate: the connector does
+     * not guess which zones to use.
+     *
+     * @param file file or directory that is about to be catalogued
+     * @param fileClassifier used to convert a local path name into the canonical path name used in the catalog
+     * @param cache parent folders already found, keyed by the canonical path name of a directory.  It is updated by this method.
+     * @return description of the parent folder or null if there is no catalogued folder above the file
+     * @throws InvalidParameterException invalid parameter
+     * @throws PropertyServerException unable to communicate with the repository
+     * @throws UserNotAuthorizedException access problem for userId
+     * @throws IOException unable to work with the directory
+     */
+    ParentFolder getParentFolder(File                      file,
+                                 FileClassifier            fileClassifier,
+                                 Map<String, ParentFolder> cache) throws InvalidParameterException,
+                                                                         PropertyServerException,
+                                                                         UserNotAuthorizedException,
+                                                                         IOException
+    {
+        return this.getFolderAtOrAbove(file.getAbsoluteFile().getParentFile(), fileClassifier, cache);
+    }
+
+
+    /**
+     * Find the catalogued folder for a directory or, if it is not catalogued, the nearest catalogued folder
+     * above it.
+     *
+     * @param startingDirectory directory to start at (may be null)
+     * @param fileClassifier used to convert a local path name into the canonical path name used in the catalog
+     * @param cache parent folders already found, keyed by the canonical path name of a directory.  It is updated by this method.
+     * @return description of the folder as seen by an element in the starting directory, or null if there is no catalogued folder
+     * @throws InvalidParameterException invalid parameter
+     * @throws PropertyServerException unable to communicate with the repository
+     * @throws UserNotAuthorizedException access problem for userId
+     * @throws IOException unable to work with the directory
+     */
+    ParentFolder getFolderAtOrAbove(File                      startingDirectory,
+                                    FileClassifier            fileClassifier,
+                                    Map<String, ParentFolder> cache) throws InvalidParameterException,
+                                                                            PropertyServerException,
+                                                                            UserNotAuthorizedException,
+                                                                            IOException
+    {
+        AssetClient folderClient = integrationContext.getAssetClient(OpenMetadataType.FILE_FOLDER.typeName);
+        GetOptions  getOptions   = folderClient.getGetOptions();
+
+        /*
+         * Only the folder's header is used.
+         */
+        getOptions.setGraphQueryDepth(0);
+
+        List<String> uncataloguedPathNames = new ArrayList<>();
+        ParentFolder parentFolder          = ParentFolder.NONE;
+        File         directory             = startingDirectory;
+        boolean      directParent          = true;
+
+        while (directory != null)
+        {
+            String       pathName     = fileClassifier.classifyFile(directory).getCanonicalPathName();
+            ParentFolder cachedFolder = cache.get(pathName);
+
+            if (cachedFolder != null)
+            {
+                parentFolder = directParent ? cachedFolder : cachedFolder.asAncestor();
+                break;
+            }
+
+            OpenMetadataRootElement folder = folderClient.getAssetByUniqueName(pathName,
+                                                                               OpenMetadataProperty.PATH_NAME.name,
+                                                                               getOptions);
+
+            if (folder != null)
+            {
+                ParentFolder cataloguedFolder = new ParentFolder(folder.getElementHeader().getGUID(),
+                                                                 pathName,
+                                                                 ParentFolder.getZones(folder),
+                                                                 true);
+
+                cache.put(pathName, cataloguedFolder);
+
+                parentFolder = directParent ? cataloguedFolder : cataloguedFolder.asAncestor();
+                break;
+            }
+
+            uncataloguedPathNames.add(pathName);
+
+            directory    = directory.getParentFile();
+            directParent = false;
+        }
+
+        /*
+         * Anything in one of the uncatalogued directories has the same parent folder, further up the tree.
+         */
+        for (String uncataloguedPathName : uncataloguedPathNames)
+        {
+            cache.put(uncataloguedPathName, parentFolder.asAncestor());
+        }
+
+        if (parentFolder == ParentFolder.NONE)
+        {
+            return null;
+        }
+
+        return parentFolder;
+    }
+
+
+    /**
+     * Return the governance zones from the defaultZones configuration property.
+     *
+     * @param configurationProperties configuration properties for the connector or catalog target
+     * @return list of zone names or null
+     */
+    List<String> getDefaultZones(Map<String, Object> configurationProperties)
+    {
+        if (configurationProperties != null)
+        {
+            return ParentFolder.getZoneNames(configurationProperties.get(BasicFilesMonitoringConfigurationProperty.DEFAULT_ZONES.getName()));
+        }
+
+        return null;
+    }
+
+
+    /**
+     * Return the governance zones to request for a new element, and record where they came from.
+     *
+     * @param methodName calling method
+     * @param pathName path name of the new element
+     * @param parentFolder nearest catalogued folder above the new element (may be null)
+     * @param defaultZones zones from the defaultZones configuration property (may be null)
+     * @return list of zone names, or null if no zones are to be requested
+     */
+    List<String> getNewElementZones(String       methodName,
+                                    String       pathName,
+                                    ParentFolder parentFolder,
+                                    List<String> defaultZones)
+    {
+        List<String> zones = ParentFolder.getNewElementZones(parentFolder, defaultZones);
+
+        if (zones != null)
+        {
+            if ((parentFolder != null) && (parentFolder.getZones() != null) && (! parentFolder.getZones().isEmpty()))
+            {
+                logRecord(methodName,
+                          BasicFilesIntegrationConnectorsAuditCode.ZONES_FROM_PARENT_FOLDER.getMessageDefinition(connectorName,
+                                                                                                                 pathName,
+                                                                                                                 zones.toString(),
+                                                                                                                 parentFolder.getPathName(),
+                                                                                                                 parentFolder.getGUID()));
+            }
+            else
+            {
+                logRecord(methodName,
+                          BasicFilesIntegrationConnectorsAuditCode.ZONES_FROM_DEFAULT.getMessageDefinition(connectorName,
+                                                                                                           pathName,
+                                                                                                           zones.toString()));
+            }
+        }
+
+        return zones;
     }
 
 

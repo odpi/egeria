@@ -3395,6 +3395,37 @@ public class AssetHandler extends OpenMetadataHandlerBase
 
 
     /**
+     * Returns the list of folder assets catalogued directly under the folder asset.
+     *
+     * @param userId                 userId of the user making the request
+     * @param folderGUID              unique identifier of the starting element
+     * @param queryOptions           multiple options to control the query
+     * @return a list of elements
+     * @throws InvalidParameterException  one of the parameters is null or invalid.
+     * @throws PropertyServerException    a problem retrieving information from the property server(s).
+     * @throws UserNotAuthorizedException the requesting user is not authorized to issue this request.
+     */
+    public List<OpenMetadataRootElement> getNestedFolders(String       userId,
+                                                          String       folderGUID,
+                                                          QueryOptions queryOptions) throws InvalidParameterException,
+                                                                                            PropertyServerException,
+                                                                                            UserNotAuthorizedException
+    {
+        final String methodName = "getNestedFolders";
+        final String guidPropertyName = "folderGUID";
+
+        return super.getRelatedRootElements(userId,
+                                            folderGUID,
+                                            guidPropertyName,
+                                            1,
+                                            OpenMetadataType.FOLDER_HIERARCHY_RELATIONSHIP.typeName,
+                                            OpenMetadataType.FILE_FOLDER.typeName,
+                                            queryOptions,
+                                            methodName);
+    }
+
+
+    /**
      * Returns the list of file assets catalogued under the folder asset.
      *
      * @param userId                 userId of the user making the request

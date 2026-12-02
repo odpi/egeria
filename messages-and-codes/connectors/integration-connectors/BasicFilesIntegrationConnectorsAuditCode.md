@@ -9,7 +9,7 @@ The BasicFilesIntegrationConnectorsAuditCode is used to define the message conte
 |  |  |
 |---|---|
 | **Type of message** | Audit log messages |
-| **Number of messages** | 19 |
+| **Number of messages** | 24 |
 | **Message identifiers begin** | `BASIC-FILES-INTEGRATION-CONNECTORS-` |
 | **Java class** | `org.odpi.openmetadata.adapters.connectors.integration.basicfiles.ffdc.BasicFilesIntegrationConnectorsAuditCode` |
 | **Module** | [open-metadata-implementation/adapters/open-connectors/integration-connectors/files-integration-connectors](../../../open-metadata-implementation/adapters/open-connectors/integration-connectors/files-integration-connectors) |
@@ -40,6 +40,11 @@ The BasicFilesIntegrationConnectorsAuditCode is used to define the message conte
 | [BASIC-FILES-INTEGRATION-CONNECTORS-0024](#basic-files-integration-connectors-0024) | EXCEPTION | The {0} connector received an unexpected {1} exception during method {2}; the error message was: {3} |
 | [BASIC-FILES-INTEGRATION-CONNECTORS-0025](#basic-files-integration-connectors-0025) | SECURITY | The {0} connector detected an unknown list name {1} nested in list {2} in secrets collection {3} ({4}); the associated security list element is: {5} |
 | [BASIC-FILES-INTEGRATION-CONNECTORS-0026](#basic-files-integration-connectors-0026) | SECURITY | The {0} connector detected that catalog target {1} has a metadataSourceQualifiedName {2} that is either unknown, or not of type FileSystem.  This value should be providing details of the file system where the files are located. |
+| [BASIC-FILES-INTEGRATION-CONNECTORS-0027](#basic-files-integration-connectors-0027) | INFO | The {0} integration connector is cataloguing {1} in governance zones {2}, which are the zones of its nearest catalogued parent folder {3} ({4}) |
+| [BASIC-FILES-INTEGRATION-CONNECTORS-0028](#basic-files-integration-connectors-0028) | INFO | The {0} integration connector is cataloguing {1} in governance zones {2} from its defaultZones configuration property because it has no catalogued parent folder with zones |
+| [BASIC-FILES-INTEGRATION-CONNECTORS-0029](#basic-files-integration-connectors-0029) | INFO | The {0} integration connector has linked {1} ({2}) to its parent folder {3} ({4}) with a {5} relationship |
+| [BASIC-FILES-INTEGRATION-CONNECTORS-0030](#basic-files-integration-connectors-0030) | INFO | The {0} integration connector created the FileFolder {1} ({2}) for a directory that holds files it is cataloguing |
+| [BASIC-FILES-INTEGRATION-CONNECTORS-0031](#basic-files-integration-connectors-0031) | INFO | The {0} integration connector has removed the FileFolder {1} ({2}) because the real-world directory no longer exists |
 
 ----
 
@@ -438,6 +443,111 @@ The connector skips the unknown name continues processing.
 **User action**
 
 Update the catalog target properties so it is identifying a correct metadata source.
+
+
+----
+
+### BASIC-FILES-INTEGRATION-CONNECTORS-0027
+
+> The {0} integration connector is cataloguing {1} in governance zones {2}, which are the zones of its nearest catalogued parent folder {3} ({4})
+
+|  |  |
+|---|---|
+| **Java constant** | `BasicFilesIntegrationConnectorsAuditCode.ZONES_FROM_PARENT_FOLDER` |
+| **Severity** | INFO - The server is providing information about its normal operation. |
+| **Message inserts** | `{0}`, `{1}`, `{2}`, `{3}`, `{4}` |
+
+**System action**
+
+The new element is created with exactly these zones, so it is visible to the same people as the parent folder from the moment it is catalogued.  The connector's defaultZones configuration property is not used.
+
+**User action**
+
+No action is required.  If the new element needs different zones from its parent folder, change them once it is catalogued.
+
+
+----
+
+### BASIC-FILES-INTEGRATION-CONNECTORS-0028
+
+> The {0} integration connector is cataloguing {1} in governance zones {2} from its defaultZones configuration property because it has no catalogued parent folder with zones
+
+|  |  |
+|---|---|
+| **Java constant** | `BasicFilesIntegrationConnectorsAuditCode.ZONES_FROM_DEFAULT` |
+| **Severity** | INFO - The server is providing information about its normal operation. |
+| **Message inserts** | `{0}`, `{1}`, `{2}` |
+
+**System action**
+
+The new element is created with the zones from the connector's configuration.
+
+**User action**
+
+No action is required if these are the right zones for the new element.  If it belongs with the contents of a particular folder, catalogue that folder, give it the zones that its contents need and then change the zones of this element.
+
+
+----
+
+### BASIC-FILES-INTEGRATION-CONNECTORS-0029
+
+> The {0} integration connector has linked {1} ({2}) to its parent folder {3} ({4}) with a {5} relationship
+
+|  |  |
+|---|---|
+| **Java constant** | `BasicFilesIntegrationConnectorsAuditCode.LINKED_TO_PARENT_FOLDER` |
+| **Severity** | INFO - The server is providing information about its normal operation. |
+| **Message inserts** | `{0}`, `{1}`, `{2}`, `{3}`, `{4}`, `{5}` |
+
+**System action**
+
+The new element can be found by navigating from the folder that holds it.
+
+**User action**
+
+No action is required.  This message records the relationship that the connector created.
+
+
+----
+
+### BASIC-FILES-INTEGRATION-CONNECTORS-0030
+
+> The {0} integration connector created the FileFolder {1} ({2}) for a directory that holds files it is cataloguing
+
+|  |  |
+|---|---|
+| **Java constant** | `BasicFilesIntegrationConnectorsAuditCode.FOLDER_CREATED` |
+| **Severity** | INFO - The server is providing information about its normal operation. |
+| **Message inserts** | `{0}`, `{1}`, `{2}` |
+
+**System action**
+
+The connector catalogues each directory between the directory it is monitoring and a new file, so that the file can be linked to the folder that holds it.
+
+**User action**
+
+No action is required.  This message records why the FileFolder was created.
+
+
+----
+
+### BASIC-FILES-INTEGRATION-CONNECTORS-0031
+
+> The {0} integration connector has removed the FileFolder {1} ({2}) because the real-world directory no longer exists
+
+|  |  |
+|---|---|
+| **Java constant** | `BasicFilesIntegrationConnectorsAuditCode.FOLDER_REMOVED` |
+| **Severity** | INFO - The server is providing information about its normal operation. |
+| **Message inserts** | `{0}`, `{1}`, `{2}` |
+
+**System action**
+
+The connector archived or deleted the FileFolder, depending on its delete method, as part of its monitoring of the file directory.
+
+**User action**
+
+No action is required.  This message records why the FileFolder was removed.
 
 
 ----

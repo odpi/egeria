@@ -28,6 +28,7 @@ import org.odpi.openmetadata.frameworks.openmetadata.fileclassifier.FileClassifi
 import org.odpi.openmetadata.frameworks.openmetadata.enums.DeleteMethod;
 import org.odpi.openmetadata.frameworks.openmetadata.search.GetOptions;
 import org.odpi.openmetadata.frameworks.openmetadata.search.NewElementOptions;
+import org.odpi.openmetadata.frameworks.openmetadata.search.NewElementProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.types.OpenMetadataProperty;
 import org.odpi.openmetadata.frameworks.openmetadata.types.OpenMetadataType;
 import org.slf4j.Logger;
@@ -42,6 +43,12 @@ import java.util.*;
 public class DataFilesMonitorForTarget extends DirectoryToMonitor
 {
     private static final Logger log = LoggerFactory.getLogger(DataFilesMonitorIntegrationConnector.class);
+
+    /**
+     * The governance zones for the file that is being catalogued.  It is set up by catalogFile, which is
+     * synchronized, and used by the methods that create the file's element.
+     */
+    private List<String> newFileZones = null;
 
     /**
      * Construct the monitor for a specific catalog target.
@@ -99,6 +106,8 @@ public class DataFilesMonitorForTarget extends DirectoryToMonitor
     {
         final String methodName = "refresh";
 
+        parentFolders.clear();
+
         catalogDirectory(directoryFile, methodName);
     }
 
@@ -112,6 +121,8 @@ public class DataFilesMonitorForTarget extends DirectoryToMonitor
     public void onFileCreate(File file)
     {
         final String methodName = "onFileCreate";
+
+        parentFolders.clear();
 
         log.debug("File created: " + file.getName());
         this.catalogFile(file, methodName);
@@ -137,6 +148,8 @@ public class DataFilesMonitorForTarget extends DirectoryToMonitor
     public void onFileChange(File file)
     {
         final String methodName = "onFileChange";
+
+        parentFolders.clear();
 
         log.debug("File changed: " + file.getName());
         this.catalogFile(file, methodName);
@@ -252,6 +265,15 @@ public class DataFilesMonitorForTarget extends DirectoryToMonitor
 
                 if (cataloguedElement == null)
                 {
+                    /*
+                     * The new file is given the governance zones of the nearest catalogued folder above it, so
+                     * that a file that appears in a restricted directory is restricted from the moment it is
+                     * catalogued.  The zones are part of the request to create the file.
+                     */
+                    ParentFolder parentFolder = this.getParentFolder(file, fileClassifier);
+
+                    newFileZones = null;
+
                     String fileTemplateGUID = templates.get(fileClassification.getDeployedImplementationType());
                     if (fileTemplateGUID == null)
                     {
@@ -292,6 +314,11 @@ public class DataFilesMonitorForTarget extends DirectoryToMonitor
 
                             properties.setAdditionalProperties(additionalProperties);
 
+                            newFileZones = integrationConnector.getNewElementZones(methodName,
+                                                                                   fileClassification.getCanonicalPathName(),
+                                                                                   parentFolder,
+                                                                                   defaultZones);
+
                             String guid = this.addDataFileToCatalog(fileClassification.getAssetTypeName(),
                                                                     fileClassification.getFileAddress(),
                                                                     properties,
@@ -304,6 +331,8 @@ public class DataFilesMonitorForTarget extends DirectoryToMonitor
                                           BasicFilesIntegrationConnectorsAuditCode.DATA_FILE_CREATED.getMessageDefinition(connectorName,
                                                                                                                           properties.getPathName(),
                                                                                                                           guid));
+
+                                this.linkToParentFolder(fileClient, guid, properties.getPathName(), parentFolder, methodName);
                             }
 
                             return guid;
@@ -350,6 +379,11 @@ public class DataFilesMonitorForTarget extends DirectoryToMonitor
                         placeholderProperties.put(PlaceholderProperty.VERSION_IDENTIFIER.getName(), null);
                         placeholderProperties.put(PlaceholderProperty.DESCRIPTION.getName(), null);
 
+                        newFileZones = integrationConnector.getNewElementZones(methodName,
+                                                                               fileClassification.getCanonicalPathName(),
+                                                                               parentFolder,
+                                                                               defaultZones);
+
                         String newFileGUID = this.addDataFileViaTemplate(fileClassification.getAssetTypeName(),
                                                                          fileTemplateGUID,
                                                                          null,
@@ -364,6 +398,8 @@ public class DataFilesMonitorForTarget extends DirectoryToMonitor
                                               newFileGUID,
                                               fileClassification.getDeployedImplementationType(),
                                               fileTemplateGUID));
+
+                            this.linkToParentFolder(fileClient, newFileGUID, fileClassification.getCanonicalPathName(), parentFolder, methodName);
 
 
                             if (newFileProcessName != null)
@@ -451,6 +487,42 @@ public class DataFilesMonitorForTarget extends DirectoryToMonitor
 
 
     /**
+     * Link a newly catalogued file to the folder for the directory that holds it.  Nothing is done if that
+     * directory is not catalogued.
+     *
+     * @param fileClient client for working with files
+     * @param fileGUID unique identifier of the new file
+     * @param filePathName path name of the new file
+     * @param parentFolder nearest catalogued folder above the file (may be null)
+     * @param methodName calling method
+     * @throws InvalidParameterException invalid parameter
+     * @throws PropertyServerException unable to communicate with the repository
+     * @throws UserNotAuthorizedException access problem for userId
+     */
+    private void linkToParentFolder(AssetClient  fileClient,
+                                    String       fileGUID,
+                                    String       filePathName,
+                                    ParentFolder parentFolder,
+                                    String       methodName) throws InvalidParameterException,
+                                                                    PropertyServerException,
+                                                                    UserNotAuthorizedException
+    {
+        if ((parentFolder != null) && (parentFolder.isDirectParent()))
+        {
+            fileClient.linkNestedFiles(parentFolder.getGUID(), fileGUID, fileClient.getMakeAnchorOptions(false), null);
+
+            logRecord(methodName,
+                      BasicFilesIntegrationConnectorsAuditCode.LINKED_TO_PARENT_FOLDER.getMessageDefinition(connectorName,
+                                                                                                            filePathName,
+                                                                                                            fileGUID,
+                                                                                                            parentFolder.getPathName(),
+                                                                                                            parentFolder.getGUID(),
+                                                                                                            OpenMetadataType.NESTED_FILE_RELATIONSHIP.typeName));
+        }
+    }
+
+
+    /**
      * Return the unique identifier of a new metadata element describing the file.
      *
      * @param typeName subtype name for the file asset
@@ -482,6 +554,8 @@ public class DataFilesMonitorForTarget extends DirectoryToMonitor
             initialClassifications.put(OpenMetadataType.DATA_ASSET_ENCODING_CLASSIFICATION.typeName,
                                        encodingProperties);
         }
+
+        initialClassifications = ParentFolder.addZoneMembership(initialClassifications, newFileZones);
 
         NewElementOptions newElementOptions = new NewElementOptions(fileClient.getMetadataSourceOptions());
 
@@ -560,6 +634,20 @@ public class DataFilesMonitorForTarget extends DirectoryToMonitor
     {
         OpenMetadataStore openMetadataStore = integrationConnector.integrationContext.getOpenMetadataStore();
 
+        /*
+         * Zones supplied here take the place of any zones in the template.
+         */
+        Map<String, NewElementProperties> replacementClassifications = null;
+
+        if ((newFileZones != null) && (! newFileZones.isEmpty()))
+        {
+            replacementClassifications = new HashMap<>();
+            replacementClassifications.put(OpenMetadataType.ZONE_MEMBERSHIP_CLASSIFICATION.typeName,
+                                           new NewElementProperties(propertyHelper.addStringArrayProperty(null,
+                                                                                                          OpenMetadataProperty.ZONE_MEMBERSHIP.name,
+                                                                                                          newFileZones)));
+        }
+
         return openMetadataStore.getMetadataElementFromTemplate(assetTypeName,
                                                                  null,
                                                                  true,
@@ -568,7 +656,7 @@ public class DataFilesMonitorForTarget extends DirectoryToMonitor
                                                                  null,
                                                                  fileTemplateGUID,
                                                                  replacementProperties,
-                                                                 null,
+                                                                 replacementClassifications,
                                                                  placeholderProperties,
                                                                  null,
                                                                  null,
