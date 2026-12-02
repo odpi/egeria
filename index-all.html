@@ -4426,6 +4426,10 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Add the ZoneMembership classification for an element.</div>
 </dd>
+<dt><a href="org/odpi/openmetadata/adapters/connectors/integration/basicfiles/ParentFolder.html#addZoneMembership(java.util.Map,java.util.List)" class="member-name-link">addZoneMembership(Map&lt;String, ClassificationProperties&gt;, List&lt;String&gt;)</a> - Static method in class org.odpi.openmetadata.adapters.connectors.integration.basicfiles.<a href="org/odpi/openmetadata/adapters/connectors/integration/basicfiles/ParentFolder.html" title="class in org.odpi.openmetadata.adapters.connectors.integration.basicfiles">ParentFolder</a></dt>
+<dd>
+<div class="block">Add the ZoneMembership classification for a new element to its initial classifications.</div>
+</dd>
 <dt><a href="org/odpi/openmetadata/frameworks/openmetadata/types/OpenMetadataType.html#ADJACENT_LOCATION_RELATIONSHIP" class="member-name-link">ADJACENT_LOCATION_RELATIONSHIP</a> - Enum constant in enum class org.odpi.openmetadata.frameworks.openmetadata.types.<a href="org/odpi/openmetadata/frameworks/openmetadata/types/OpenMetadataType.html" title="enum class in org.odpi.openmetadata.frameworks.openmetadata.types">OpenMetadataType</a></dt>
 <dd>
 <div class="block">Link between two locations that are next to one another.</div>
@@ -42304,6 +42308,14 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Mrs Faith Charity Jean Broker</div>
 </dd>
+<dt><a href="org/odpi/openmetadata/adapters/connectors/integration/basicfiles/BasicFilesMonitoringConfigurationProperty.html#FALLBACK_ZONES" class="member-name-link">FALLBACK_ZONES</a> - Enum constant in enum class org.odpi.openmetadata.adapters.connectors.integration.basicfiles.<a href="org/odpi/openmetadata/adapters/connectors/integration/basicfiles/BasicFilesMonitoringConfigurationProperty.html" title="enum class in org.odpi.openmetadata.adapters.connectors.integration.basicfiles">BasicFilesMonitoringConfigurationProperty</a></dt>
+<dd>
+<div class="block">The governance zones for a new file or folder that has no catalogued parent folder with zones of its own.</div>
+</dd>
+<dt><a href="org/odpi/openmetadata/adapters/connectors/integration/basicfiles/DirectoryToMonitor.html#fallbackZones" class="member-name-link">fallbackZones</a> - Variable in class org.odpi.openmetadata.adapters.connectors.integration.basicfiles.<a href="org/odpi/openmetadata/adapters/connectors/integration/basicfiles/DirectoryToMonitor.html" title="class in org.odpi.openmetadata.adapters.connectors.integration.basicfiles">DirectoryToMonitor</a></dt>
+<dd>
+<div class="block">Governance zones for a new file that has no catalogued parent folder with zones.</div>
+</dd>
 <dt><a href="org/odpi/openmetadata/adapters/connectors/jacquard/tabulardatasets/ffdc/TabularDataAuditCode.html#FAMILY_MEMBER_DUPLICATE_TABLE" class="member-name-link">FAMILY_MEMBER_DUPLICATE_TABLE</a> - Enum constant in enum class org.odpi.openmetadata.adapters.connectors.jacquard.tabulardatasets.ffdc.<a href="org/odpi/openmetadata/adapters/connectors/jacquard/tabulardatasets/ffdc/TabularDataAuditCode.html" title="enum class in org.odpi.openmetadata.adapters.connectors.jacquard.tabulardatasets.ffdc">TabularDataAuditCode</a></dt>
 <dd>
 <div class="block">TABULAR-METADATA-CONNECTORS-0004 - The {0} connector found that asset {1} of product {2} in digital product family {3} is a copy of asset {4} - both carry qualified name {5}; the copies have been linked as peer duplicates for the duplicate manager and only the first is presented</div>
@@ -45625,6 +45637,10 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Bring a different table into focus.</div>
 </dd>
+<dt><a href="org/odpi/openmetadata/adapters/connectors/integration/basicfiles/ffdc/BasicFilesIntegrationConnectorsAuditCode.html#FOLDER_CREATED" class="member-name-link">FOLDER_CREATED</a> - Enum constant in enum class org.odpi.openmetadata.adapters.connectors.integration.basicfiles.ffdc.<a href="org/odpi/openmetadata/adapters/connectors/integration/basicfiles/ffdc/BasicFilesIntegrationConnectorsAuditCode.html" title="enum class in org.odpi.openmetadata.adapters.connectors.integration.basicfiles.ffdc">BasicFilesIntegrationConnectorsAuditCode</a></dt>
+<dd>
+<div class="block">BASIC-FILES-INTEGRATION-CONNECTORS-0030 - The {0} integration connector created the FileFolder {1} ({2}) for a directory that holds files it is cataloguing</div>
+</dd>
 <dt><a href="org/odpi/openmetadata/adapters/connectors/governanceactions/ffdc/GovernanceActionConnectorsErrorCode.html#FOLDER_ELEMENT_NOT_FOUND" class="member-name-link">FOLDER_ELEMENT_NOT_FOUND</a> - Enum constant in enum class org.odpi.openmetadata.adapters.connectors.governanceactions.ffdc.<a href="org/odpi/openmetadata/adapters/connectors/governanceactions/ffdc/GovernanceActionConnectorsErrorCode.html" title="enum class in org.odpi.openmetadata.adapters.connectors.governanceactions.ffdc">GovernanceActionConnectorsErrorCode</a></dt>
 <dd>
 <div class="block">A FileFolder element with a path name of {0} is not found in the open metadata ecosystem</div>
@@ -45652,6 +45668,10 @@ loadScripts(document, 'script');</script>
 <dt><a href="org/odpi/openmetadata/adapters/connectors/datastore/basicfile/ffdc/BasicFileConnectorErrorCode.html#FOLDER_NOT_SPECIFIED" class="member-name-link">FOLDER_NOT_SPECIFIED</a> - Enum constant in enum class org.odpi.openmetadata.adapters.connectors.datastore.basicfile.ffdc.<a href="org/odpi/openmetadata/adapters/connectors/datastore/basicfile/ffdc/BasicFileConnectorErrorCode.html" title="enum class in org.odpi.openmetadata.adapters.connectors.datastore.basicfile.ffdc">BasicFileConnectorErrorCode</a></dt>
 <dd>
 <div class="block">BASIC-FILE-CONNECTOR-400-005 - The folder name is null in the Connection object {0}</div>
+</dd>
+<dt><a href="org/odpi/openmetadata/adapters/connectors/integration/basicfiles/ffdc/BasicFilesIntegrationConnectorsAuditCode.html#FOLDER_REMOVED" class="member-name-link">FOLDER_REMOVED</a> - Enum constant in enum class org.odpi.openmetadata.adapters.connectors.integration.basicfiles.ffdc.<a href="org/odpi/openmetadata/adapters/connectors/integration/basicfiles/ffdc/BasicFilesIntegrationConnectorsAuditCode.html" title="enum class in org.odpi.openmetadata.adapters.connectors.integration.basicfiles.ffdc">BasicFilesIntegrationConnectorsAuditCode</a></dt>
+<dd>
+<div class="block">BASIC-FILES-INTEGRATION-CONNECTORS-0031 - The {0} integration connector has removed the FileFolder {1} ({2}) because the real-world directory no longer exists</div>
 </dd>
 <dt><a href="org/odpi/openmetadata/contentpacks/core/GovernanceServiceDefinition.html#FOLDER_SURVEY" class="member-name-link">FOLDER_SURVEY</a> - Enum constant in enum class org.odpi.openmetadata.contentpacks.core.<a href="org/odpi/openmetadata/contentpacks/core/GovernanceServiceDefinition.html" title="enum class in org.odpi.openmetadata.contentpacks.core">GovernanceServiceDefinition</a></dt>
 <dd>
@@ -66877,6 +66897,10 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Return the GUID for the element.</div>
 </dd>
+<dt><a href="org/odpi/openmetadata/adapters/connectors/integration/basicfiles/ParentFolder.html#getGUID()" class="member-name-link">getGUID()</a> - Method in class org.odpi.openmetadata.adapters.connectors.integration.basicfiles.<a href="org/odpi/openmetadata/adapters/connectors/integration/basicfiles/ParentFolder.html" title="class in org.odpi.openmetadata.adapters.connectors.integration.basicfiles">ParentFolder</a></dt>
+<dd>
+<div class="block">Return the unique identifier of the folder element.</div>
+</dd>
 <dt><a href="org/odpi/openmetadata/adapters/connectors/jacquard/productcatalog/ProductPerspectiveDefinition.html#getGUID()" class="member-name-link">getGUID()</a> - Method in enum class org.odpi.openmetadata.adapters.connectors.jacquard.productcatalog.<a href="org/odpi/openmetadata/adapters/connectors/jacquard/productcatalog/ProductPerspectiveDefinition.html" title="enum class in org.odpi.openmetadata.adapters.connectors.jacquard.productcatalog">ProductPerspectiveDefinition</a></dt>
 <dd>
 <div class="block">Return the unique identifier for the enum.</div>
@@ -70061,6 +70085,10 @@ loadScripts(document, 'script');</script>
 <dt><a href="org/odpi/openmetadata/frameworks/openmetadata/properties/translations/TranslationDetailProperties.html#getLocale()" class="member-name-link">getLocale()</a> - Method in class org.odpi.openmetadata.frameworks.openmetadata.properties.translations.<a href="org/odpi/openmetadata/frameworks/openmetadata/properties/translations/TranslationDetailProperties.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.properties.translations">TranslationDetailProperties</a></dt>
 <dd>
 <div class="block">Return the locale that this translation is using.</div>
+</dd>
+<dt><a href="org/odpi/openmetadata/adapters/connectors/integration/basicfiles/DirectoryToMonitor.html#getLocalFile(java.lang.String)" class="member-name-link">getLocalFile(String)</a> - Method in class org.odpi.openmetadata.adapters.connectors.integration.basicfiles.<a href="org/odpi/openmetadata/adapters/connectors/integration/basicfiles/DirectoryToMonitor.html" title="class in org.odpi.openmetadata.adapters.connectors.integration.basicfiles">DirectoryToMonitor</a></dt>
+<dd>
+<div class="block">Return the file on this machine for a path name from the catalog.</div>
 </dd>
 <dt><a href="org/odpi/openmetadata/frameworks/openmetadata/mermaid/AssetGraphMermaidGraphBuilder.html#getLocalLineageGraph()" class="member-name-link">getLocalLineageGraph()</a> - Method in class org.odpi.openmetadata.frameworks.openmetadata.mermaid.<a href="org/odpi/openmetadata/frameworks/openmetadata/mermaid/AssetGraphMermaidGraphBuilder.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.mermaid">AssetGraphMermaidGraphBuilder</a></dt>
 <dd>
@@ -75079,6 +75107,14 @@ loadScripts(document, 'script');</script>
 </dd>
 <dt><a href="org/odpi/openmetadata/frameworks/openmetadata/metadataelements/AttributedMetadataElement.html#getNestedFolders()" class="member-name-link">getNestedFolders()</a> - Method in class org.odpi.openmetadata.frameworks.openmetadata.metadataelements.<a href="org/odpi/openmetadata/frameworks/openmetadata/metadataelements/AttributedMetadataElement.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.metadataelements">AttributedMetadataElement</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="org/odpi/openmetadata/frameworks/openmetadata/handlers/AssetHandler.html#getNestedFolders(java.lang.String,java.lang.String,org.odpi.openmetadata.frameworks.openmetadata.search.QueryOptions)" class="member-name-link">getNestedFolders(String, String, QueryOptions)</a> - Method in class org.odpi.openmetadata.frameworks.openmetadata.handlers.<a href="org/odpi/openmetadata/frameworks/openmetadata/handlers/AssetHandler.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.handlers">AssetHandler</a></dt>
+<dd>
+<div class="block">Returns the list of folder assets catalogued directly under the folder asset.</div>
+</dd>
+<dt><a href="org/odpi/openmetadata/frameworks/openmetadata/connectorcontext/AssetClient.html#getNestedFolders(java.lang.String,org.odpi.openmetadata.frameworks.openmetadata.search.QueryOptions)" class="member-name-link">getNestedFolders(String, QueryOptions)</a> - Method in class org.odpi.openmetadata.frameworks.openmetadata.connectorcontext.<a href="org/odpi/openmetadata/frameworks/openmetadata/connectorcontext/AssetClient.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.connectorcontext">AssetClient</a></dt>
+<dd>
+<div class="block">Returns the list of folder assets catalogued directly under the folder asset.</div>
+</dd>
 <dt><a href="org/odpi/openmetadata/frameworks/openmetadata/metadataelements/AttributedMetadataElement.html#getNestedLocations()" class="member-name-link">getNestedLocations()</a> - Method in class org.odpi.openmetadata.frameworks.openmetadata.metadataelements.<a href="org/odpi/openmetadata/frameworks/openmetadata/metadataelements/AttributedMetadataElement.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.metadataelements">AttributedMetadataElement</a></dt>
 <dd>
 <div class="block">Return location that is nested in this location.</div>
@@ -75543,6 +75579,10 @@ loadScripts(document, 'script');</script>
 <dt><a href="org/odpi/openmetadata/frameworks/openmetadata/builders/OpenMetadataRelationshipBuilder.html#getNewElementProperties(org.odpi.openmetadata.frameworks.openmetadata.properties.RelationshipProperties,org.odpi.openmetadata.frameworks.openmetadata.search.BasicOptions)" class="member-name-link">getNewElementProperties(RelationshipProperties, BasicOptions)</a> - Method in class org.odpi.openmetadata.frameworks.openmetadata.builders.<a href="org/odpi/openmetadata/frameworks/openmetadata/builders/OpenMetadataRelationshipBuilder.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.builders">OpenMetadataRelationshipBuilder</a></dt>
 <dd>
 <div class="block">Convert the properties bean into a new element properties bean, including the effectivity dates.</div>
+</dd>
+<dt><a href="org/odpi/openmetadata/adapters/connectors/integration/basicfiles/ParentFolder.html#getNewElementZones(org.odpi.openmetadata.adapters.connectors.integration.basicfiles.ParentFolder,java.util.List)" class="member-name-link">getNewElementZones(ParentFolder, List&lt;String&gt;)</a> - Static method in class org.odpi.openmetadata.adapters.connectors.integration.basicfiles.<a href="org/odpi/openmetadata/adapters/connectors/integration/basicfiles/ParentFolder.html" title="class in org.odpi.openmetadata.adapters.connectors.integration.basicfiles">ParentFolder</a></dt>
+<dd>
+<div class="block">Return the governance zones to request for a new element.</div>
 </dd>
 <dt><a href="org/odpi/openmetadata/repositoryservices/enterprise/repositoryconnector/executors/AddEntityExecutor.html#getNewEntity()" class="member-name-link">getNewEntity()</a> - Method in class org.odpi.openmetadata.repositoryservices.enterprise.repositoryconnector.executors.<a href="org/odpi/openmetadata/repositoryservices/enterprise/repositoryconnector/executors/AddEntityExecutor.html" title="class in org.odpi.openmetadata.repositoryservices.enterprise.repositoryconnector.executors">AddEntityExecutor</a></dt>
 <dd>
@@ -79204,6 +79244,10 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Return parent folder.</div>
 </dd>
+<dt><a href="org/odpi/openmetadata/adapters/connectors/integration/basicfiles/DirectoryToMonitor.html#getParentFolder(java.io.File,org.odpi.openmetadata.frameworks.openmetadata.fileclassifier.FileClassifier)" class="member-name-link">getParentFolder(File, FileClassifier)</a> - Method in class org.odpi.openmetadata.adapters.connectors.integration.basicfiles.<a href="org/odpi/openmetadata/adapters/connectors/integration/basicfiles/DirectoryToMonitor.html" title="class in org.odpi.openmetadata.adapters.connectors.integration.basicfiles">DirectoryToMonitor</a></dt>
+<dd>
+<div class="block">Find the nearest catalogued folder above a file.</div>
+</dd>
 <dt><a href="org/odpi/openmetadata/frameworks/openmetadata/search/NewLinkedElementOptions.html#getParentGUID()" class="member-name-link">getParentGUID()</a> - Method in class org.odpi.openmetadata.frameworks.openmetadata.search.<a href="org/odpi/openmetadata/frameworks/openmetadata/search/NewLinkedElementOptions.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.search">NewLinkedElementOptions</a></dt>
 <dd>
 <div class="block">Return the optional unique identifier for an element that should be connected to the newly created element.</div>
@@ -79369,6 +79413,10 @@ loadScripts(document, 'script');</script>
 <dt><a href="org/odpi/openmetadata/adapters/connectors/datastore/parquetfile/properties/ParquetSchemaElement.html#getPathName()" class="member-name-link">getPathName()</a> - Method in class org.odpi.openmetadata.adapters.connectors.datastore.parquetfile.properties.<a href="org/odpi/openmetadata/adapters/connectors/datastore/parquetfile/properties/ParquetSchemaElement.html" title="class in org.odpi.openmetadata.adapters.connectors.datastore.parquetfile.properties">ParquetSchemaElement</a></dt>
 <dd>
 <div class="block">Return the names of each of the fields from the top-level field to this field, separated by dots.</div>
+</dd>
+<dt><a href="org/odpi/openmetadata/adapters/connectors/integration/basicfiles/ParentFolder.html#getPathName()" class="member-name-link">getPathName()</a> - Method in class org.odpi.openmetadata.adapters.connectors.integration.basicfiles.<a href="org/odpi/openmetadata/adapters/connectors/integration/basicfiles/ParentFolder.html" title="class in org.odpi.openmetadata.adapters.connectors.integration.basicfiles">ParentFolder</a></dt>
+<dd>
+<div class="block">Return the canonical path name of the folder.</div>
 </dd>
 <dt><a href="org/odpi/openmetadata/frameworks/openmetadata/properties/assets/DataStoreProperties.html#getPathName()" class="member-name-link">getPathName()</a> - Method in class org.odpi.openmetadata.frameworks.openmetadata.properties.assets.<a href="org/odpi/openmetadata/frameworks/openmetadata/properties/assets/DataStoreProperties.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.properties.assets">DataStoreProperties</a></dt>
 <dd>
@@ -96251,6 +96299,10 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Returns the unique name for the zone.</div>
 </dd>
+<dt><a href="org/odpi/openmetadata/adapters/connectors/integration/basicfiles/ParentFolder.html#getZoneNames(java.lang.Object)" class="member-name-link">getZoneNames(Object)</a> - Static method in class org.odpi.openmetadata.adapters.connectors.integration.basicfiles.<a href="org/odpi/openmetadata/adapters/connectors/integration/basicfiles/ParentFolder.html" title="class in org.odpi.openmetadata.adapters.connectors.integration.basicfiles">ParentFolder</a></dt>
+<dd>
+<div class="block">Turn the value of the fallbackZones configuration property into a list of zone names.</div>
+</dd>
 <dt><a href="org/odpi/openmetadata/frameworks/openmetadata/metadataelements/OpenMetadataRootElement.html#getZoneProfileAllMermaidPieChart()" class="member-name-link">getZoneProfileAllMermaidPieChart()</a> - Method in class org.odpi.openmetadata.frameworks.openmetadata.metadataelements.<a href="org/odpi/openmetadata/frameworks/openmetadata/metadataelements/OpenMetadataRootElement.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.metadataelements">OpenMetadataRootElement</a></dt>
 <dd>
 <div class="block">Return the mermaid pie chart of a zone profile showing all elements included in the zone.</div>
@@ -96263,6 +96315,10 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Return the mermaid pie chart of a zone profile.</div>
 </dd>
+<dt><a href="org/odpi/openmetadata/adapters/connectors/integration/basicfiles/ParentFolder.html#getZones()" class="member-name-link">getZones()</a> - Method in class org.odpi.openmetadata.adapters.connectors.integration.basicfiles.<a href="org/odpi/openmetadata/adapters/connectors/integration/basicfiles/ParentFolder.html" title="class in org.odpi.openmetadata.adapters.connectors.integration.basicfiles">ParentFolder</a></dt>
+<dd>
+<div class="block">Return the governance zones of the folder.</div>
+</dd>
 <dt><a href="org/odpi/openmetadata/samples/archiveutilities/businesssystems/DataStoreDefinition.html#getZones()" class="member-name-link">getZones()</a> - Method in enum class org.odpi.openmetadata.samples.archiveutilities.businesssystems.<a href="org/odpi/openmetadata/samples/archiveutilities/businesssystems/DataStoreDefinition.html" title="enum class in org.odpi.openmetadata.samples.archiveutilities.businesssystems">DataStoreDefinition</a></dt>
 <dd>
 <div class="block">Return the list of zones that this data store belongs to.</div>
@@ -96274,6 +96330,10 @@ loadScripts(document, 'script');</script>
 <dt><a href="org/odpi/openmetadata/samples/archiveutilities/businesssystems/SystemDefinition.html#getZones()" class="member-name-link">getZones()</a> - Method in enum class org.odpi.openmetadata.samples.archiveutilities.businesssystems.<a href="org/odpi/openmetadata/samples/archiveutilities/businesssystems/SystemDefinition.html" title="enum class in org.odpi.openmetadata.samples.archiveutilities.businesssystems">SystemDefinition</a></dt>
 <dd>
 <div class="block">Return the list of zones that this server belongs to.</div>
+</dd>
+<dt><a href="org/odpi/openmetadata/adapters/connectors/integration/basicfiles/ParentFolder.html#getZones(org.odpi.openmetadata.frameworks.openmetadata.metadataelements.OpenMetadataRootElement)" class="member-name-link">getZones(OpenMetadataRootElement)</a> - Static method in class org.odpi.openmetadata.adapters.connectors.integration.basicfiles.<a href="org/odpi/openmetadata/adapters/connectors/integration/basicfiles/ParentFolder.html" title="class in org.odpi.openmetadata.adapters.connectors.integration.basicfiles">ParentFolder</a></dt>
+<dd>
+<div class="block">Return the governance zones of a catalogued folder.</div>
 </dd>
 <dt><a href="org/odpi/openmetadata/samples/archiveutilities/sustainability/GlossaryTermDefinition.html#GHG_ACCOUNTING" class="member-name-link">GHG_ACCOUNTING</a> - Enum constant in enum class org.odpi.openmetadata.samples.archiveutilities.sustainability.<a href="org/odpi/openmetadata/samples/archiveutilities/sustainability/GlossaryTermDefinition.html" title="enum class in org.odpi.openmetadata.samples.archiveutilities.sustainability">GlossaryTermDefinition</a></dt>
 <dd>&nbsp;</dd>
@@ -107336,6 +107396,10 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Returns true if the value mapped to the provided name differs, otherwise false if it is the same in both.</div>
 </dd>
+<dt><a href="org/odpi/openmetadata/adapters/connectors/integration/basicfiles/ParentFolder.html#isDirectParent()" class="member-name-link">isDirectParent()</a> - Method in class org.odpi.openmetadata.adapters.connectors.integration.basicfiles.<a href="org/odpi/openmetadata/adapters/connectors/integration/basicfiles/ParentFolder.html" title="class in org.odpi.openmetadata.adapters.connectors.integration.basicfiles">ParentFolder</a></dt>
+<dd>
+<div class="block">Return whether the folder is the directory that holds the new element.</div>
+</dd>
 <dt><a href="org/odpi/openmetadata/repositoryservices/events/future/CompletedFuture.html#isDone()" class="member-name-link">isDone()</a> - Method in class org.odpi.openmetadata.repositoryservices.events.future.<a href="org/odpi/openmetadata/repositoryservices/events/future/CompletedFuture.html" title="class in org.odpi.openmetadata.repositoryservices.events.future">CompletedFuture</a></dt>
 <dd>
 <div class="block">Is the action completed?</div>
@@ -111174,6 +111238,10 @@ loadScripts(document, 'script');</script>
 <dt><a href="org/odpi/openmetadata/frameworks/openmetadata/types/OpenMetadataType.html#LINKED_MEDIA_RELATIONSHIP" class="member-name-link">LINKED_MEDIA_RELATIONSHIP</a> - Enum constant in enum class org.odpi.openmetadata.frameworks.openmetadata.types.<a href="org/odpi/openmetadata/frameworks/openmetadata/types/OpenMetadataType.html" title="enum class in org.odpi.openmetadata.frameworks.openmetadata.types">OpenMetadataType</a></dt>
 <dd>
 <div class="block">Links a media file to another media file and describes relationship.</div>
+</dd>
+<dt><a href="org/odpi/openmetadata/adapters/connectors/integration/basicfiles/ffdc/BasicFilesIntegrationConnectorsAuditCode.html#LINKED_TO_PARENT_FOLDER" class="member-name-link">LINKED_TO_PARENT_FOLDER</a> - Enum constant in enum class org.odpi.openmetadata.adapters.connectors.integration.basicfiles.ffdc.<a href="org/odpi/openmetadata/adapters/connectors/integration/basicfiles/ffdc/BasicFilesIntegrationConnectorsAuditCode.html" title="enum class in org.odpi.openmetadata.adapters.connectors.integration.basicfiles.ffdc">BasicFilesIntegrationConnectorsAuditCode</a></dt>
+<dd>
+<div class="block">BASIC-FILES-INTEGRATION-CONNECTORS-0029 - The {0} integration connector has linked {1} ({2}) to its parent folder {3} ({4}) with a {5} relationship</div>
 </dd>
 <dt><a href="org/odpi/openmetadata/frameworks/openmetadata/properties/datadictionaries/LinkedDataFieldProperties.html" class="type-name-link" title="class in org.odpi.openmetadata.frameworks.openmetadata.properties.datadictionaries">LinkedDataFieldProperties</a> - Class in <a href="org/odpi/openmetadata/frameworks/openmetadata/properties/datadictionaries/package-summary.html">org.odpi.openmetadata.frameworks.openmetadata.properties.datadictionaries</a></dt>
 <dd>
@@ -132248,6 +132316,19 @@ loadScripts(document, 'script');</script>
 <dd>&nbsp;</dd>
 <dt><a href="org/odpi/openmetadata/frameworks/openmetadata/connectorcontext/ConnectorContextClientBase.html#parentContext" class="member-name-link">parentContext</a> - Variable in class org.odpi.openmetadata.frameworks.openmetadata.connectorcontext.<a href="org/odpi/openmetadata/frameworks/openmetadata/connectorcontext/ConnectorContextClientBase.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.connectorcontext">ConnectorContextClientBase</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="org/odpi/openmetadata/adapters/connectors/integration/basicfiles/ParentFolder.html" class="type-name-link" title="class in org.odpi.openmetadata.adapters.connectors.integration.basicfiles">ParentFolder</a> - Class in <a href="org/odpi/openmetadata/adapters/connectors/integration/basicfiles/package-summary.html">org.odpi.openmetadata.adapters.connectors.integration.basicfiles</a></dt>
+<dd>
+<div class="block">ParentFolder describes the nearest catalogued folder above a file (or directory) that is about to be
+ catalogued.</div>
+</dd>
+<dt><a href="org/odpi/openmetadata/adapters/connectors/integration/basicfiles/ParentFolder.html#%3Cinit%3E(java.lang.String,java.lang.String,java.util.List,boolean)" class="member-name-link">ParentFolder(String, String, List&lt;String&gt;, boolean)</a> - Constructor for class org.odpi.openmetadata.adapters.connectors.integration.basicfiles.<a href="org/odpi/openmetadata/adapters/connectors/integration/basicfiles/ParentFolder.html" title="class in org.odpi.openmetadata.adapters.connectors.integration.basicfiles">ParentFolder</a></dt>
+<dd>
+<div class="block">Constructor.</div>
+</dd>
+<dt><a href="org/odpi/openmetadata/adapters/connectors/integration/basicfiles/DirectoryToMonitor.html#parentFolders" class="member-name-link">parentFolders</a> - Variable in class org.odpi.openmetadata.adapters.connectors.integration.basicfiles.<a href="org/odpi/openmetadata/adapters/connectors/integration/basicfiles/DirectoryToMonitor.html" title="class in org.odpi.openmetadata.adapters.connectors.integration.basicfiles">DirectoryToMonitor</a></dt>
+<dd>
+<div class="block">The nearest catalogued folder for each directory, keyed by the directory's canonical path name.</div>
+</dd>
 <dt><a href="org/odpi/openmetadata/samples/archiveutilities/sustainability/GlossaryTermDefinition.html#PARIS_AGREEMENT" class="member-name-link">PARIS_AGREEMENT</a> - Enum constant in enum class org.odpi.openmetadata.samples.archiveutilities.sustainability.<a href="org/odpi/openmetadata/samples/archiveutilities/sustainability/GlossaryTermDefinition.html" title="enum class in org.odpi.openmetadata.samples.archiveutilities.sustainability">GlossaryTermDefinition</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="org/odpi/openmetadata/adapters/connectors/unitycatalog/properties/DataSourceFormat.html#PARQUET" class="member-name-link">PARQUET</a> - Enum constant in enum class org.odpi.openmetadata.adapters.connectors.unitycatalog.properties.<a href="org/odpi/openmetadata/adapters/connectors/unitycatalog/properties/DataSourceFormat.html" title="enum class in org.odpi.openmetadata.adapters.connectors.unitycatalog.properties">DataSourceFormat</a></dt>
@@ -208566,6 +208647,14 @@ the order they are declared.</div>
 <dd>&nbsp;</dd>
 <dt><a href="org/odpi/openmetadata/adapters/connectors/governanceactions/remediation/AnchorsZoneResynchronizerGuard.html#ZONES_CORRECTED" class="member-name-link">ZONES_CORRECTED</a> - Enum constant in enum class org.odpi.openmetadata.adapters.connectors.governanceactions.remediation.<a href="org/odpi/openmetadata/adapters/connectors/governanceactions/remediation/AnchorsZoneResynchronizerGuard.html" title="enum class in org.odpi.openmetadata.adapters.connectors.governanceactions.remediation">AnchorsZoneResynchronizerGuard</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="org/odpi/openmetadata/adapters/connectors/integration/basicfiles/ffdc/BasicFilesIntegrationConnectorsAuditCode.html#ZONES_FROM_FALLBACK" class="member-name-link">ZONES_FROM_FALLBACK</a> - Enum constant in enum class org.odpi.openmetadata.adapters.connectors.integration.basicfiles.ffdc.<a href="org/odpi/openmetadata/adapters/connectors/integration/basicfiles/ffdc/BasicFilesIntegrationConnectorsAuditCode.html" title="enum class in org.odpi.openmetadata.adapters.connectors.integration.basicfiles.ffdc">BasicFilesIntegrationConnectorsAuditCode</a></dt>
+<dd>
+<div class="block">BASIC-FILES-INTEGRATION-CONNECTORS-0028 - The {0} integration connector is cataloguing {1} in governance zones {2} from its fallbackZones configuration property because it has no catalogued parent folder with zones</div>
+</dd>
+<dt><a href="org/odpi/openmetadata/adapters/connectors/integration/basicfiles/ffdc/BasicFilesIntegrationConnectorsAuditCode.html#ZONES_FROM_PARENT_FOLDER" class="member-name-link">ZONES_FROM_PARENT_FOLDER</a> - Enum constant in enum class org.odpi.openmetadata.adapters.connectors.integration.basicfiles.ffdc.<a href="org/odpi/openmetadata/adapters/connectors/integration/basicfiles/ffdc/BasicFilesIntegrationConnectorsAuditCode.html" title="enum class in org.odpi.openmetadata.adapters.connectors.integration.basicfiles.ffdc">BasicFilesIntegrationConnectorsAuditCode</a></dt>
+<dd>
+<div class="block">BASIC-FILES-INTEGRATION-CONNECTORS-0027 - The {0} integration connector is cataloguing {1} in governance zones {2}, which are the zones of its nearest catalogued parent folder {3} ({4})</div>
+</dd>
 <dt><a href="org/odpi/openmetadata/adapters/connectors/governanceactions/remediation/AnchorsZoneResynchronizerGuard.html#ZONES_UP_TO_DATE" class="member-name-link">ZONES_UP_TO_DATE</a> - Enum constant in enum class org.odpi.openmetadata.adapters.connectors.governanceactions.remediation.<a href="org/odpi/openmetadata/adapters/connectors/governanceactions/remediation/AnchorsZoneResynchronizerGuard.html" title="enum class in org.odpi.openmetadata.adapters.connectors.governanceactions.remediation">AnchorsZoneResynchronizerGuard</a></dt>
 <dd>&nbsp;</dd>
 </dl>

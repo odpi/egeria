@@ -153,42 +153,52 @@ implements <a href="../../../../frameworks/openmetadata/filelistener/FileDirecto
 <div class="col-last even-row-color">
 <div class="block">What is the short name for this directory?</div>
 </div>
-<div class="col-first odd-row-color"><code>protected <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second odd-row-color"><code><a href="#fileSystemName" class="member-name-link">fileSystemName</a></code></div>
+<div class="col-first odd-row-color"><code>protected <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;</code></div>
+<div class="col-second odd-row-color"><code><a href="#fallbackZones" class="member-name-link">fallbackZones</a></code></div>
 <div class="col-last odd-row-color">
+<div class="block">Governance zones for a new file that has no catalogued parent folder with zones.</div>
+</div>
+<div class="col-first even-row-color"><code>protected <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second even-row-color"><code><a href="#fileSystemName" class="member-name-link">fileSystemName</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">Default values for the file system name and mount point.</div>
 </div>
-<div class="col-first even-row-color"><code>protected final <a href="../../../../frameworks/openmetadata/properties/softwarecapabilities/FileSystemProperties.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.properties.softwarecapabilities">FileSystemProperties</a></code></div>
-<div class="col-second even-row-color"><code><a href="#fileSystemProperties" class="member-name-link">fileSystemProperties</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
-<div class="col-first odd-row-color"><code>protected <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second odd-row-color"><code><a href="#incidentReportTemplateGUID" class="member-name-link">incidentReportTemplateGUID</a></code></div>
+<div class="col-first odd-row-color"><code>protected final <a href="../../../../frameworks/openmetadata/properties/softwarecapabilities/FileSystemProperties.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.properties.softwarecapabilities">FileSystemProperties</a></code></div>
+<div class="col-second odd-row-color"><code><a href="#fileSystemProperties" class="member-name-link">fileSystemProperties</a></code></div>
 <div class="col-last odd-row-color">&nbsp;</div>
 <div class="col-first even-row-color"><code>protected <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second even-row-color"><code><a href="#incidentReportTemplateQualifiedName" class="member-name-link">incidentReportTemplateQualifiedName</a></code></div>
-<div class="col-last even-row-color">
+<div class="col-second even-row-color"><code><a href="#incidentReportTemplateGUID" class="member-name-link">incidentReportTemplateGUID</a></code></div>
+<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-first odd-row-color"><code>protected <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second odd-row-color"><code><a href="#incidentReportTemplateQualifiedName" class="member-name-link">incidentReportTemplateQualifiedName</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">Template for creating incident reports</div>
 </div>
-<div class="col-first odd-row-color"><code>protected final <a href="BasicFilesMonitorIntegrationConnectorBase.html" title="class in org.odpi.openmetadata.adapters.connectors.integration.basicfiles">BasicFilesMonitorIntegrationConnectorBase</a></code></div>
-<div class="col-second odd-row-color"><code><a href="#integrationConnector" class="member-name-link">integrationConnector</a></code></div>
-<div class="col-last odd-row-color">&nbsp;</div>
-<div class="col-first even-row-color"><code>protected boolean</code></div>
-<div class="col-second even-row-color"><code><a href="#isListening" class="member-name-link">isListening</a></code></div>
-<div class="col-last even-row-color">
+<div class="col-first even-row-color"><code>protected final <a href="BasicFilesMonitorIntegrationConnectorBase.html" title="class in org.odpi.openmetadata.adapters.connectors.integration.basicfiles">BasicFilesMonitorIntegrationConnectorBase</a></code></div>
+<div class="col-second even-row-color"><code><a href="#integrationConnector" class="member-name-link">integrationConnector</a></code></div>
+<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-first odd-row-color"><code>protected boolean</code></div>
+<div class="col-second odd-row-color"><code><a href="#isListening" class="member-name-link">isListening</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">This boolean indicates that the connector is registered to listen for changes in the directory.</div>
 </div>
-<div class="col-first odd-row-color"><code>protected <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second odd-row-color"><code><a href="#localMountPoint" class="member-name-link">localMountPoint</a></code></div>
-<div class="col-last odd-row-color">&nbsp;</div>
 <div class="col-first even-row-color"><code>protected <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second even-row-color"><code><a href="#metadataSourceGUID" class="member-name-link">metadataSourceGUID</a></code></div>
+<div class="col-second even-row-color"><code><a href="#localMountPoint" class="member-name-link">localMountPoint</a></code></div>
 <div class="col-last even-row-color">&nbsp;</div>
 <div class="col-first odd-row-color"><code>protected <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second odd-row-color"><code><a href="#metadataSourceName" class="member-name-link">metadataSourceName</a></code></div>
+<div class="col-second odd-row-color"><code><a href="#metadataSourceGUID" class="member-name-link">metadataSourceGUID</a></code></div>
 <div class="col-last odd-row-color">&nbsp;</div>
 <div class="col-first even-row-color"><code>protected <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second even-row-color"><code><a href="#newFileProcessName" class="member-name-link">newFileProcessName</a></code></div>
+<div class="col-second even-row-color"><code><a href="#metadataSourceName" class="member-name-link">metadataSourceName</a></code></div>
 <div class="col-last even-row-color">&nbsp;</div>
+<div class="col-first odd-row-color"><code>protected <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second odd-row-color"><code><a href="#newFileProcessName" class="member-name-link">newFileProcessName</a></code></div>
+<div class="col-last odd-row-color">&nbsp;</div>
+<div class="col-first even-row-color"><code>protected final <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a><wbr>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>,<wbr><a href="ParentFolder.html" title="class in org.odpi.openmetadata.adapters.connectors.integration.basicfiles">ParentFolder</a>&gt;</code></div>
+<div class="col-second even-row-color"><code><a href="#parentFolders" class="member-name-link">parentFolders</a></code></div>
+<div class="col-last even-row-color">
+<div class="block">The nearest catalogued folder for each directory, keyed by the directory's canonical path name.</div>
+</div>
 <div class="col-first odd-row-color"><code>protected final <a href="../../../../frameworks/openmetadata/search/PropertyHelper.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.search">PropertyHelper</a></code></div>
 <div class="col-second odd-row-color"><code><a href="#propertyHelper" class="member-name-link">propertyHelper</a></code></div>
 <div class="col-last odd-row-color">&nbsp;</div>
@@ -261,6 +271,17 @@ implements <a href="../../../../frameworks/openmetadata/filelistener/FileDirecto
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getDataFolderElement()" class="member-name-link">getDataFolderElement</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Return the data folder element for this directory.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/File.html" title="class or interface in java.io" class="external-link">File</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getLocalFile(java.lang.String)" class="member-name-link">getLocalFile</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;cataloguedPathName)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Return the file on this machine for a path name from the catalog.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected <a href="ParentFolder.html" title="class in org.odpi.openmetadata.adapters.connectors.integration.basicfiles">ParentFolder</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getParentFolder(java.io.File,org.odpi.openmetadata.frameworks.openmetadata.fileclassifier.FileClassifier)" class="member-name-link">getParentFolder</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/File.html" title="class or interface in java.io" class="external-link">File</a>&nbsp;file,
+ <a href="../../../../frameworks/openmetadata/fileclassifier/FileClassifier.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.fileclassifier">FileClassifier</a>&nbsp;fileClassifier)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Find the nearest catalogued folder above a file.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>abstract void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#refresh()" class="member-name-link">refresh</a>()</code></div>
@@ -445,6 +466,22 @@ implements <a href="../../../../frameworks/openmetadata/filelistener/FileDirecto
 </section>
 </li>
 <li>
+<section class="detail" id="fallbackZones">
+<h3>fallbackZones</h3>
+<div class="member-signature"><span class="modifiers">protected</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;</span>&nbsp;<span class="element-name">fallbackZones</span></div>
+<div class="block">Governance zones for a new file that has no catalogued parent folder with zones.</div>
+</section>
+</li>
+<li>
+<section class="detail" id="parentFolders">
+<h3>parentFolders</h3>
+<div class="member-signature"><span class="modifiers">protected final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>,<wbr><a href="ParentFolder.html" title="class in org.odpi.openmetadata.adapters.connectors.integration.basicfiles">ParentFolder</a>&gt;</span>&nbsp;<span class="element-name">parentFolders</span></div>
+<div class="block">The nearest catalogued folder for each directory, keyed by the directory's canonical path name.  It is
+ emptied at the start of each refresh, and each file event, so that a change to a folder's zones is
+ picked up.</div>
+</section>
+</li>
+<li>
 <section class="detail" id="metadataSourceGUID">
 <h3>metadataSourceGUID</h3>
 <div class="member-signature"><span class="modifiers">protected</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">metadataSourceGUID</span></div>
@@ -514,6 +551,51 @@ implements <a href="../../../../frameworks/openmetadata/filelistener/FileDirecto
 <dd>root element for the data folder</dd>
 <dt>Throws:</dt>
 <dd><code><a href="../../../../frameworks/connectors/ffdc/ConnectorCheckedException.html" title="class in org.odpi.openmetadata.frameworks.connectors.ffdc">ConnectorCheckedException</a></code> - problem accessing information</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="getLocalFile(java.lang.String)">
+<h3>getLocalFile</h3>
+<div class="member-signature"><span class="modifiers">protected</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/File.html" title="class or interface in java.io" class="external-link">File</a></span>&nbsp;<span class="element-name">getLocalFile</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;cataloguedPathName)</span>
+                     throws <span class="exceptions"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></span></div>
+<div class="block">Return the file on this machine for a path name from the catalog.  Path names in the catalog start at
+ the canonical mount point, which is not necessarily where the file system is mounted on this machine.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>cataloguedPathName</code> - path name from a catalogued file or folder</dd>
+<dt>Returns:</dt>
+<dd>file to use on this machine</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></code> - unable to resolve the local mount point</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="getParentFolder(java.io.File,org.odpi.openmetadata.frameworks.openmetadata.fileclassifier.FileClassifier)">
+<h3>getParentFolder</h3>
+<div class="member-signature"><span class="modifiers">protected</span>&nbsp;<span class="return-type"><a href="ParentFolder.html" title="class in org.odpi.openmetadata.adapters.connectors.integration.basicfiles">ParentFolder</a></span>&nbsp;<span class="element-name">getParentFolder</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/File.html" title="class or interface in java.io" class="external-link">File</a>&nbsp;file,
+ <a href="../../../../frameworks/openmetadata/fileclassifier/FileClassifier.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.fileclassifier">FileClassifier</a>&nbsp;fileClassifier)</span>
+                                throws <span class="exceptions"><a href="../../../../frameworks/openmetadata/ffdc/InvalidParameterException.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.ffdc">InvalidParameterException</a>,
+<a href="../../../../frameworks/openmetadata/ffdc/PropertyServerException.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.ffdc">PropertyServerException</a>,
+<a href="../../../../frameworks/openmetadata/ffdc/UserNotAuthorizedException.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.ffdc">UserNotAuthorizedException</a>,
+<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a>,
+<a href="../../../../frameworks/connectors/ffdc/ConnectorCheckedException.html" title="class in org.odpi.openmetadata.frameworks.connectors.ffdc">ConnectorCheckedException</a></span></div>
+<div class="block">Find the nearest catalogued folder above a file.  The folder that is this monitor's catalog target
+ is the folder for the directory being monitored, whatever path name it was catalogued with.  Other
+ folders are found by their path name.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>file</code> - file that is about to be catalogued</dd>
+<dd><code>fileClassifier</code> - used to convert a local path name into the canonical path name used in the catalog</dd>
+<dt>Returns:</dt>
+<dd>description of the parent folder or null if there is no catalogued folder above the file</dd>
+<dt>Throws:</dt>
+<dd><code><a href="../../../../frameworks/openmetadata/ffdc/InvalidParameterException.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.ffdc">InvalidParameterException</a></code> - invalid parameter</dd>
+<dd><code><a href="../../../../frameworks/openmetadata/ffdc/PropertyServerException.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.ffdc">PropertyServerException</a></code> - unable to communicate with the repository</dd>
+<dd><code><a href="../../../../frameworks/openmetadata/ffdc/UserNotAuthorizedException.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.ffdc">UserNotAuthorizedException</a></code> - access problem for userId</dd>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/IOException.html" title="class or interface in java.io" class="external-link">IOException</a></code> - unable to work with the directory</dd>
+<dd><code><a href="../../../../frameworks/connectors/ffdc/ConnectorCheckedException.html" title="class in org.odpi.openmetadata.frameworks.connectors.ffdc">ConnectorCheckedException</a></code> - unable to retrieve the catalog target</dd>
 </dl>
 </section>
 </li>
