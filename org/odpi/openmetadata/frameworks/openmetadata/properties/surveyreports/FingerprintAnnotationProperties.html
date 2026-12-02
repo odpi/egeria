@@ -107,7 +107,8 @@ loadScripts(document, 'script');</script>
 <div class="block">FingerprintAnnotationProperties describes properties that describe a fingerprint that captures the characteristics
  of a data source in a single value.   The aim is to be able to quickly identify if the data has changed since the
  last survey.  The fingerprint, fingerprintAlgorithm, hash and hashAlgorithm properties are inherited from
- ReferenceableProperties.</div>
+ ReferenceableProperties and are calculated from content.  The changeFingerprint is calculated from the names, sizes
+ and modification times of files: it detects change cheaply but is not evidence that content is unaltered.</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -150,6 +151,38 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-first">Modifier and Type</div>
 <div class="table-header col-second">Method</div>
 <div class="table-header col-last">Description</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#equals(java.lang.Object)" class="member-name-link">equals</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;objectToCompare)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Compare the values of the supplied object with those stored in the current object.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getChangeFingerprint()" class="member-name-link">getChangeFingerprint</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Return the value that changes when the names, sizes or modification times of the files beneath a
+ directory change.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getChangeFingerprintAlgorithm()" class="member-name-link">getChangeFingerprintAlgorithm</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Return the algorithm used to calculate the change fingerprint.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>int</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#hashCode()" class="member-name-link">hashCode</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Return hash code based on properties.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#setChangeFingerprint(java.lang.String)" class="member-name-link">setChangeFingerprint</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;changeFingerprint)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Set up the value that changes when the names, sizes or modification times of the files beneath a
+ directory change.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#setChangeFingerprintAlgorithm(java.lang.String)" class="member-name-link">setChangeFingerprintAlgorithm</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;changeFingerprintAlgorithm)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Set up the algorithm used to calculate the change fingerprint.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#toString()" class="member-name-link">toString</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
@@ -160,7 +193,7 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="inherited-list">
 <h3 id="methods-inherited-from-class-org.odpi.openmetadata.frameworks.openmetadata.properties.surveyreports.DataFieldAnnotationProperties">Methods inherited from class&nbsp;org.odpi.openmetadata.frameworks.openmetadata.properties.surveyreports.<a href="DataFieldAnnotationProperties.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.properties.surveyreports">DataFieldAnnotationProperties</a></h3>
-<code><a href="DataFieldAnnotationProperties.html#equals(java.lang.Object)">equals</a>, <a href="DataFieldAnnotationProperties.html#getDataType()">getDataType</a>, <a href="DataFieldAnnotationProperties.html#getMatchingValues()">getMatchingValues</a>, <a href="DataFieldAnnotationProperties.html#getNonMatchingValues()">getNonMatchingValues</a>, <a href="DataFieldAnnotationProperties.html#hashCode()">hashCode</a>, <a href="DataFieldAnnotationProperties.html#setDataType(java.lang.String)">setDataType</a>, <a href="DataFieldAnnotationProperties.html#setMatchingValues(java.lang.Long)">setMatchingValues</a>, <a href="DataFieldAnnotationProperties.html#setNonMatchingValues(java.lang.Long)">setNonMatchingValues</a></code></div>
+<code><a href="DataFieldAnnotationProperties.html#getDataType()">getDataType</a>, <a href="DataFieldAnnotationProperties.html#getMatchingValues()">getMatchingValues</a>, <a href="DataFieldAnnotationProperties.html#getNonMatchingValues()">getNonMatchingValues</a>, <a href="DataFieldAnnotationProperties.html#setDataType(java.lang.String)">setDataType</a>, <a href="DataFieldAnnotationProperties.html#setMatchingValues(java.lang.Long)">setMatchingValues</a>, <a href="DataFieldAnnotationProperties.html#setNonMatchingValues(java.lang.Long)">setNonMatchingValues</a></code></div>
 <div class="inherited-list">
 <h3 id="methods-inherited-from-class-org.odpi.openmetadata.frameworks.openmetadata.properties.surveyreports.AnnotationProperties">Methods inherited from class&nbsp;org.odpi.openmetadata.frameworks.openmetadata.properties.surveyreports.<a href="AnnotationProperties.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.properties.surveyreports">AnnotationProperties</a></h3>
 <code><a href="AnnotationProperties.html#getAbsoluteUncertainty()">getAbsoluteUncertainty</a>, <a href="AnnotationProperties.html#getAnalysisStep()">getAnalysisStep</a>, <a href="AnnotationProperties.html#getAnnotationType()">getAnnotationType</a>, <a href="AnnotationProperties.html#getConfidence()">getConfidence</a>, <a href="AnnotationProperties.html#getExplanation()">getExplanation</a>, <a href="AnnotationProperties.html#getExpression()">getExpression</a>, <a href="AnnotationProperties.html#getJsonProperties()">getJsonProperties</a>, <a href="AnnotationProperties.html#getRelativeUncertainty()">getRelativeUncertainty</a>, <a href="AnnotationProperties.html#getSamplePercent()">getSamplePercent</a>, <a href="AnnotationProperties.html#getSampleSize()">getSampleSize</a>, <a href="AnnotationProperties.html#getSamplingMethod()">getSamplingMethod</a>, <a href="AnnotationProperties.html#getSummary()">getSummary</a>, <a href="AnnotationProperties.html#getUnits()">getUnits</a>, <a href="AnnotationProperties.html#setAbsoluteUncertainty(java.lang.Long)">setAbsoluteUncertainty</a>, <a href="AnnotationProperties.html#setAnalysisStep(java.lang.String)">setAnalysisStep</a>, <a href="AnnotationProperties.html#setAnnotationType(java.lang.String)">setAnnotationType</a>, <a href="AnnotationProperties.html#setConfidence(java.lang.Integer)">setConfidence</a>, <a href="AnnotationProperties.html#setExplanation(java.lang.String)">setExplanation</a>, <a href="AnnotationProperties.html#setExpression(java.lang.String)">setExpression</a>, <a href="AnnotationProperties.html#setJsonProperties(java.lang.String)">setJsonProperties</a>, <a href="AnnotationProperties.html#setRelativeUncertainty(java.lang.Long)">setRelativeUncertainty</a>, <a href="AnnotationProperties.html#setSamplePercent(java.lang.Integer)">setSamplePercent</a>, <a href="AnnotationProperties.html#setSampleSize(java.lang.Long)">setSampleSize</a>, <a href="AnnotationProperties.html#setSamplingMethod(java.lang.String)">setSamplingMethod</a>, <a href="AnnotationProperties.html#setSummary(java.lang.String)">setSummary</a>, <a href="AnnotationProperties.html#setUnits(java.lang.String)">setUnits</a></code></div>
@@ -217,6 +250,53 @@ loadScripts(document, 'script');</script>
 <h2>Method Details</h2>
 <ul class="member-list">
 <li>
+<section class="detail" id="getChangeFingerprint()">
+<h3>getChangeFingerprint</h3>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">getChangeFingerprint</span>()</div>
+<div class="block">Return the value that changes when the names, sizes or modification times of the files beneath a
+ directory change.  It is not calculated from the content of the files - that is the role of the
+ fingerprint and hash properties.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>string</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="setChangeFingerprint(java.lang.String)">
+<h3>setChangeFingerprint</h3>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">setChangeFingerprint</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;changeFingerprint)</span></div>
+<div class="block">Set up the value that changes when the names, sizes or modification times of the files beneath a
+ directory change.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>changeFingerprint</code> - string</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="getChangeFingerprintAlgorithm()">
+<h3>getChangeFingerprintAlgorithm</h3>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">getChangeFingerprintAlgorithm</span>()</div>
+<div class="block">Return the algorithm used to calculate the change fingerprint.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>string</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="setChangeFingerprintAlgorithm(java.lang.String)">
+<h3>setChangeFingerprintAlgorithm</h3>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">setChangeFingerprintAlgorithm</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;changeFingerprintAlgorithm)</span></div>
+<div class="block">Set up the algorithm used to calculate the change fingerprint.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>changeFingerprintAlgorithm</code> - string</dd>
+</dl>
+</section>
+</li>
+<li>
 <section class="detail" id="toString()">
 <h3>toString</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">toString</span>()</div>
@@ -226,6 +306,34 @@ loadScripts(document, 'script');</script>
 <dd><code><a href="DataFieldAnnotationProperties.html#toString()">toString</a></code>&nbsp;in class&nbsp;<code><a href="DataFieldAnnotationProperties.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.properties.surveyreports">DataFieldAnnotationProperties</a></code></dd>
 <dt>Returns:</dt>
 <dd>print out of variables in a JSON-style</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="equals(java.lang.Object)">
+<h3>equals</h3>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">equals</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&nbsp;objectToCompare)</span></div>
+<div class="block">Compare the values of the supplied object with those stored in the current object.</div>
+<dl class="notes">
+<dt>Overrides:</dt>
+<dd><code><a href="DataFieldAnnotationProperties.html#equals(java.lang.Object)">equals</a></code>&nbsp;in class&nbsp;<code><a href="DataFieldAnnotationProperties.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.properties.surveyreports">DataFieldAnnotationProperties</a></code></dd>
+<dt>Parameters:</dt>
+<dd><code>objectToCompare</code> - supplied object</dd>
+<dt>Returns:</dt>
+<dd>boolean result of comparison</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="hashCode()">
+<h3>hashCode</h3>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">hashCode</span>()</div>
+<div class="block">Return hash code based on properties.</div>
+<dl class="notes">
+<dt>Overrides:</dt>
+<dd><code><a href="DataFieldAnnotationProperties.html#hashCode()">hashCode</a></code>&nbsp;in class&nbsp;<code><a href="DataFieldAnnotationProperties.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.properties.surveyreports">DataFieldAnnotationProperties</a></code></dd>
+<dt>Returns:</dt>
+<dd>int</dd>
 </dl>
 </section>
 </li>
