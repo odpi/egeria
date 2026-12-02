@@ -182,6 +182,17 @@ public enum OpenMetadataType
                            OpenMetadataClassificationPurpose.MANAGEMENT),
 
     /**
+     * An element that describes something that has been replaced by a later version, a restatement or a correction.
+     */
+    SUPERSEDED_CLASSIFICATION("70b071cf-be18-4f81-900f-6e9ab5602137",
+                              "Superseded",
+                              OpenMetadataWikiPages.MODEL_0010_BASE_MODEL,
+                              "0d6e80e0-6a27-4b7f-9ab1-98c835d9b92e",
+                              "An element that describes something that has been replaced by a later version, a restatement or a correction.",
+                              SupersededProperties.class,
+                              OpenMetadataClassificationPurpose.MANAGEMENT),
+
+    /**
      * A promise to deliver a real-world digital resource/artifact.  It is only visible in lineage requests (forLineage=true).
      */
     PROMISE_CLASSIFICATION("bb8da6cc-7868-4f13-808e-faf78e77ec40",

@@ -8341,6 +8341,50 @@ public class OpenMetadataPropertyConverterBase
 
 
     /**
+     * Extract and delete the supersededBy property from the supplied element properties.
+     *
+     * @param elementProperties properties from element
+     * @return string text or null
+     */
+    protected String removeSupersededBy(ElementProperties elementProperties)
+    {
+        final String methodName = "removeSupersededBy";
+
+        if (elementProperties != null)
+        {
+            return propertyHelper.removeStringProperty(localServiceName,
+                                                       OpenMetadataProperty.SUPERSEDED_BY.name,
+                                                       elementProperties,
+                                                       methodName);
+        }
+
+        return null;
+    }
+
+
+    /**
+     * Extract and delete the reason property from the supplied element properties.
+     *
+     * @param elementProperties properties from element
+     * @return string text or null
+     */
+    protected String removeReason(ElementProperties elementProperties)
+    {
+        final String methodName = "removeReason";
+
+        if (elementProperties != null)
+        {
+            return propertyHelper.removeStringProperty(localServiceName,
+                                                       OpenMetadataProperty.REASON.name,
+                                                       elementProperties,
+                                                       methodName);
+        }
+
+        return null;
+    }
+
+
+    /**
      * Extract and delete the scope property from the supplied element properties.
      *
      * @param elementProperties properties from element
@@ -15706,6 +15750,13 @@ public class OpenMetadataPropertyConverterBase
                 ((SecurityLogProperties)beanProperties).setNotes(this.removeNotes(elementProperties));
                 ((SecurityLogProperties)beanProperties).setProcess(this.removeProcess(elementProperties));
                 ((SecurityLogProperties)beanProperties).setSource(this.removeSource(elementProperties));
+            }
+            else if (propertyHelper.isTypeOf(attachedClassification, OpenMetadataType.SUPERSEDED_CLASSIFICATION.typeName))
+            {
+                beanProperties = new SupersededProperties();
+
+                ((SupersededProperties)beanProperties).setSupersededBy(this.removeSupersededBy(elementProperties));
+                ((SupersededProperties)beanProperties).setReason(this.removeReason(elementProperties));
             }
             else if (propertyHelper.isTypeOf(attachedClassification, OpenMetadataType.BRANCH_CLASSIFICATION.typeName))
             {

@@ -80,6 +80,40 @@ public class OpenLineageEventParsingTest
         assertEquals(runFacets.getEgeriaInformationSupplyChain().getIscQualifiedName(), "InformationSupplyChain::Orders");
         assertEquals(runFacets.getEgeriaInformationSupplyChain().getIscQualifiedNames(), List.of("InformationSupplyChain::Orders", "InformationSupplyChain::Invoicing"));
         assertEquals(runFacets.getEgeriaInformationSupplyChain().get_schemaURL(), URI.create(OpenLineageEgeriaInformationSupplyChainRunFacet.SCHEMA_URL));
+
+        assertEquals(runFacets.getEgeriaRunRetry().getPriorRunId(), "0190a8f2-3c4d-7e5f-8a9b-0c1d2e3f4a5b");
+        assertEquals(runFacets.getEgeriaRunRetry().getAttempt(), Integer.valueOf(2));
+        assertEquals(runFacets.getEgeriaRunRetry().getReason(), "non-convergence");
+        assertEquals(runFacets.getEgeriaRunRetry().getSupersededDatasets().size(), 1);
+        assertEquals(runFacets.getEgeriaRunRetry().getSupersededDatasets().get(0).getNamespace(), "file");
+        assertEquals(runFacets.getEgeriaRunRetry().getSupersededDatasets().get(0).getName(), "/data/campaign/dp=007/attempt=01/kpis.json");
+        assertEquals(runFacets.getEgeriaRunRetry().getSupersededDatasets().get(0).getReason(), "restated");
+        assertEquals(runFacets.getEgeriaRunRetry().get_schemaURL(), URI.create(OpenLineageEgeriaRunRetryRunFacet.SCHEMA_URL));
+        assertEquals(runFacets.getEgeriaParametricSweep().getSweepName(), "campaign=2026-11-qbd-v1");
+        assertEquals(runFacets.getEgeriaParametricSweep().getSweepDescription(), "Tablet compaction sweep");
+        assertEquals(runFacets.getEgeriaParametricSweep().getDesignPoint(), "dp=007");
+        assertEquals(runFacets.getEgeriaParametricSweep().getParameters().get("pressure"), "185.0");
+        assertEquals(runFacets.getEgeriaParametricSweep().get_schemaURL(), URI.create(OpenLineageEgeriaParametricSweepRunFacet.SCHEMA_URL));
+
+        /*
+         * The facet under Egeria's name wins; a facet under an alternative name is read when Egeria's is absent.
+         */
+        assertEquals(OpenLineageEgeriaFacetReader.getRunRetry(runFacets, List.of("acme_retry")).getAttempt(), Integer.valueOf(2));
+        assertTrue(runFacets.getAdditionalProperties().containsKey("acme_retry"));
+
+        OpenLineageEgeriaRunRetryRunFacet egeriaRunRetry = runFacets.getEgeriaRunRetry();
+
+        runFacets.setEgeriaRunRetry(null);
+
+        assertNull(OpenLineageEgeriaFacetReader.getRunRetry(runFacets, null));
+        assertNull(OpenLineageEgeriaFacetReader.getRunRetry(runFacets, List.of("unknown_facet")));
+        assertEquals(OpenLineageEgeriaFacetReader.getRunRetry(runFacets, List.of("unknown_facet", "acme_retry")).getAttempt(), Integer.valueOf(3));
+        assertEquals(OpenLineageEgeriaFacetReader.getRunRetry(runFacets, List.of("acme_retry")).getPriorRunId(), "0190a8f2-0000-7e5f-8a9b-0c1d2e3f4a5b");
+        assertNull(OpenLineageEgeriaFacetReader.getParametricSweep(null, List.of("acme_retry")));
+        assertEquals(OpenLineageEgeriaFacetReader.parseFacetNames(" acme_retry , ,other_retry,acme_retry"), List.of("acme_retry", "other_retry"));
+        assertTrue(OpenLineageEgeriaFacetReader.parseFacetNames(null).isEmpty());
+
+        runFacets.setEgeriaRunRetry(egeriaRunRetry);
         assertTrue((runFacets.getAdditionalProperties() == null) || (! runFacets.getAdditionalProperties().containsKey(OpenLineageEgeriaInformationSupplyChainRunFacet.FACET_NAME)), "The Egeria facet should be parsed into its own bean");
 
         assertEquals(runFacets.getEnvironmentVariables().getEnvironmentVariables().size(), 2);

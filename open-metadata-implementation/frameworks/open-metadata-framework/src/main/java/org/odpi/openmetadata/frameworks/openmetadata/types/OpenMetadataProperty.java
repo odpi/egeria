@@ -2197,6 +2197,16 @@ public enum OpenMetadataProperty
     LINE_NUMBER("lineNumber", DataType.STRING, DataType.STRING.getDisplayName(), "Location of the call in the implementation.", "21", "942f07c9-54ba-44c4-8b9b-78753bc4fef2"),
 
     /**
+     * Unique identifier of the element that supersedes this element.
+     */
+    SUPERSEDED_BY("supersededBy", DataType.STRING, DataType.STRING.getDisplayName(), "Unique identifier (GUID) of the element that supersedes this element - for example, the replacement data, or the run of the process that restated it.", "f6c9b8c2-6d7b-4c59-9a43-0f0c2a5d3e11", "591c81a0-1cb7-456d-be86-ac853de8c752"),
+
+    /**
+     * Reason why something happened, or is the way that it is.
+     */
+    REASON("reason", DataType.STRING, DataType.STRING.getDisplayName(), "Reason why something happened, or is the way that it is.", "Results restated in the correct units.", "8d347a7a-3032-4dc9-bb62-08ab3aa176b3"),
+
+    /**
      * Function that must be true to travel down this control flow.
      */
     GUARD("guard", DataType.STRING, DataType.STRING.getDisplayName(), "Function, or value that must be true to travel down this control flow.", "x>4", "ca2d3fd9-3c6a-4771-9e9c-7bb623f62ba2"),

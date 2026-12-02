@@ -196,6 +196,16 @@ public class OpenLineageDatabaseLogStoreReader
                 run.endTime        = toDate(resultSet.getTimestamp("end_time"));
                 run.firstEventTime = toDate(resultSet.getTimestamp("first_event_time"));
                 run.lastEventTime  = toDate(resultSet.getTimestamp("last_event_time"));
+                run.priorRunId     = resultSet.getString("prior_run_id");
+                run.sweepName      = history.shared(resultSet.getString("sweep_name"));
+                run.designPoint    = resultSet.getString("design_point");
+
+                int retryAttempt = resultSet.getInt("retry_attempt");
+
+                if (! resultSet.wasNull())
+                {
+                    run.retryAttempt = retryAttempt;
+                }
 
                 jobHistory.runs.put(runId, run);
 

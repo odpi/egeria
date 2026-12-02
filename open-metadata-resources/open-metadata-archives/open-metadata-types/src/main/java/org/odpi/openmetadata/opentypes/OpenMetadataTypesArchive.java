@@ -179,6 +179,7 @@ public class OpenMetadataTypesArchive
      */
     private void update0010BaseModel()
     {
+        this.archiveBuilder.addClassificationDef(getSupersededClassification());
         this.archiveBuilder.addTypeDefPatch(updateReferenceableEntity());
 
         this.archiveBuilder.addRelationshipDef(getStampedRelationship());
@@ -788,6 +789,37 @@ public class OpenMetadataTypesArchive
         relationshipDef.setPropertiesDefinition(properties);
 
         return relationshipDef;
+    }
+
+
+    /*
+     * -------------------------------------------------------------------------------------------------------
+     */
+
+    /**
+     * Superseded marks an element that describes something that has been replaced by a later version,
+     * a restatement or a correction.
+     *
+     * @return classification def
+     */
+    private ClassificationDef getSupersededClassification()
+    {
+        ClassificationDef classificationDef = archiveHelper.getClassificationDef(OpenMetadataType.SUPERSEDED_CLASSIFICATION,
+                                                                                 null,
+                                                                                 this.archiveBuilder.getEntityDef(OpenMetadataType.REFERENCEABLE.typeName),
+                                                                                 false);
+
+        /*
+         * Build the attributes
+         */
+        List<TypeDefAttribute> properties = new ArrayList<>();
+
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.SUPERSEDED_BY));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.REASON));
+
+        classificationDef.setPropertiesDefinition(properties);
+
+        return classificationDef;
     }
 
 
