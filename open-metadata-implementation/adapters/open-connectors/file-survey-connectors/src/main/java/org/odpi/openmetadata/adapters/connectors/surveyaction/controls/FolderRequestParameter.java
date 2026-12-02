@@ -22,6 +22,18 @@ public enum FolderRequestParameter
 
     MAX_PATH_VIOLATIONS ("maxPathViolations",
                          "The maximum number of path violation annotations to create when the layout standard of the surveyed directory is enforced.  All of the violations are counted in the conformance score.  The default value is 100.", "int", "250"),
+
+    COMPOUND_ASSET_FOLDING ("compoundAssetFolding",
+                            "Determines whether compound assets are recognized.  A compound asset is a single data set that is stored as many files, such as an OpenFOAM case or a Zarr store.  The default value is 'FOLD', which reports each compound asset as one data set, with measurements that summarize the files inside it, and does not survey those files individually.  If it is set to 'NONE' then every file is surveyed individually.", "string", "FOLD"),
+
+    COMPOUND_ASSET_RULES ("compoundAssetRules",
+                          "Additional rules for recognizing compound assets.  They are added to the rules stored in the open metadata reference data, and a rule with the same name as a stored rule replaces it.  There is one rule per line (or separated by '|'), written as the rule's name, a colon and then its conditions separated by semicolons.", "string", "mesh-case: ruleType=directorySignature; requiredDirectories=mesh,results; deployedImplementationType=Mesh Case"),
+
+    CHANGE_DETECTION ("changeDetection",
+                      "Determines how the survey uses the change fingerprints recorded by earlier surveys of the same directory.  The default value is 'SKIP_UNCHANGED': a directory whose change fingerprint is the same as in an earlier survey is not profiled again - its figures are taken from that survey.  If it is set to 'FULL_RESCAN' then every directory is profiled again and new change fingerprints are recorded.  If it is set to 'NONE' then change fingerprints are neither used nor recorded.  Nothing is skipped when the analysisLevel asks for measurements of every folder or file.", "string", "FULL_RESCAN"),
+
+    CHANGE_DETECTION_DEPTH ("changeDetectionDepth",
+                            "The number of levels of directory, beneath the surveyed directory, that a change fingerprint is recorded for.  The default value is 2: the surveyed directory, the directories in it and the directories in those.  A larger value allows smaller parts of a changed directory tree to be skipped, at the cost of more annotations.", "int", "3"),
     ;
 
 

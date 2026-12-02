@@ -171,6 +171,33 @@ public enum SurveyServiceAuditCode implements AuditLogMessageSet
                        "Use the reason in the message to decide what to change, then run the governance action again.",
                        "https://egeria-project.org/concepts/governance-action-service/"),
 
+    /**
+     * SURVEY-ACTION-SERVICE-0017 - The survey action service {0} is using {1} compound asset rules to survey directory {2}: {3}
+     */
+    COMPOUND_ASSET_RULES("SURVEY-ACTION-SERVICE-0017",
+                         AuditLogRecordSeverityLevel.INFO,
+                         "The survey action service {0} is using {1} compound asset rules to survey directory {2}: {3}",
+                         "A directory, or group of files, that matches one of the rules is reported as a single data set.  The files inside it are counted and measured but are not surveyed individually.",
+                         "No action is required.  To survey every file individually, set the compoundAssetFolding request parameter to NONE.  To add a rule, add a valid metadata value for the compoundAssetRule property or use the compoundAssetRules request parameter."),
+
+    /**
+     * SURVEY-ACTION-SERVICE-0018 - The survey action service {0} is ignoring a compound asset rule from the open metadata reference data because it is not valid: {1}
+     */
+    INVALID_COMPOUND_ASSET_RULE("SURVEY-ACTION-SERVICE-0018",
+                                AuditLogRecordSeverityLevel.ERROR,
+                                "The survey action service {0} is ignoring a compound asset rule from the open metadata reference data because it is not valid: {1}",
+                                "The survey continues with the other rules.  Directories that this rule was intended to recognize are surveyed file by file.",
+                                "Correct the additional properties of the valid metadata value for the compoundAssetRule property that is named in the message, then run the survey again."),
+
+    /**
+     * SURVEY-ACTION-SERVICE-0019 - The survey action service {0} found {1} compound assets in directory {2}; of the {3} directories checked for change, {4} were unchanged since an earlier survey and their {5} files were not profiled again
+     */
+    CHANGE_DETECTION_RESULT("SURVEY-ACTION-SERVICE-0019",
+                            AuditLogRecordSeverityLevel.INFO,
+                            "The survey action service {0} found {1} compound assets in directory {2}; of the {3} directories checked for change, {4} were unchanged since an earlier survey and their {5} files were not profiled again",
+                            "The figures for an unchanged directory are taken from the change fingerprint annotation recorded by the earlier survey.  A directory is unchanged if the names, sizes and last modified times of everything beneath it are the same.",
+                            "No action is required.  To profile every directory again, for example after adding to the file reference data, set the changeDetection request parameter to FULL_RESCAN."),
+
     ;
 
     private final String                     logMessageId;

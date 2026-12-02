@@ -13705,6 +13705,50 @@ public class OpenMetadataPropertyConverterBase
 
 
     /**
+     * Extract and delete the changeFingerprint property from the supplied element properties.
+     *
+     * @param elementProperties properties from element
+     * @return value or null
+     */
+    protected String removeChangeFingerprint(ElementProperties  elementProperties)
+    {
+        final String methodName = "removeChangeFingerprint";
+
+        if (elementProperties != null)
+        {
+            return propertyHelper.removeStringProperty(localServiceName,
+                                                    OpenMetadataProperty.CHANGE_FINGERPRINT.name,
+                                                    elementProperties,
+                                                    methodName);
+        }
+
+        return null;
+    }
+
+
+    /**
+     * Extract and delete the changeFingerprintAlgorithm property from the supplied element properties.
+     *
+     * @param elementProperties properties from element
+     * @return value or null
+     */
+    protected String removeChangeFingerprintAlgorithm(ElementProperties  elementProperties)
+    {
+        final String methodName = "removeChangeFingerprintAlgorithm";
+
+        if (elementProperties != null)
+        {
+            return propertyHelper.removeStringProperty(localServiceName,
+                                                    OpenMetadataProperty.CHANGE_FINGERPRINT_ALGORITHM.name,
+                                                    elementProperties,
+                                                    methodName);
+        }
+
+        return null;
+    }
+
+
+    /**
      * Extract and delete the ruleViolated property from the supplied element properties.
      *
      * @param elementProperties properties from element
@@ -18028,6 +18072,9 @@ public class OpenMetadataPropertyConverterBase
                             else if (propertyHelper.isTypeOf(openMetadataElement, OpenMetadataType.FINGERPRINT_ANNOTATION.typeName))
                             {
                                 beanProperties = new FingerprintAnnotationProperties();
+
+                                ((FingerprintAnnotationProperties)beanProperties).setChangeFingerprint(this.removeChangeFingerprint(elementProperties));
+                                ((FingerprintAnnotationProperties)beanProperties).setChangeFingerprintAlgorithm(this.removeChangeFingerprintAlgorithm(elementProperties));
                             }
                             else if (propertyHelper.isTypeOf(openMetadataElement, OpenMetadataType.RESOURCE_PROFILE_ANNOTATION.typeName))
                             {

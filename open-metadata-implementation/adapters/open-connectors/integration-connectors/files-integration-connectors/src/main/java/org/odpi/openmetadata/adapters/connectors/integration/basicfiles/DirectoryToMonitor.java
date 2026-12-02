@@ -112,6 +112,17 @@ public abstract class DirectoryToMonitor extends AuditLoggingBase implements Fil
     protected List<String> fallbackZones = null;
 
     /**
+     * Is a compound asset - a single data set that is stored as many files - catalogued as one
+     * DataFileCollection?  If not, each of its files is catalogued.
+     */
+    protected boolean foldCompoundAssets = true;
+
+    /**
+     * Additional rules for recognizing compound assets, from the compoundAssetRules configuration property.
+     */
+    protected String  compoundAssetRules = null;
+
+    /**
      * The nearest catalogued folder for each directory, keyed by the directory's canonical path name.  It is
      * emptied at the start of each refresh, and each file event, so that a change to a folder's zones is
      * picked up.
@@ -195,6 +206,16 @@ public abstract class DirectoryToMonitor extends AuditLoggingBase implements Fil
             }
 
             fallbackZones = ParentFolder.getZoneNames(configurationProperties.get(BasicFilesMonitoringConfigurationProperty.FALLBACK_ZONES.getName()));
+
+            if (configurationProperties.get(BasicFilesMonitoringConfigurationProperty.COMPOUND_ASSET_FOLDING.getName()) != null)
+            {
+                foldCompoundAssets = ! "NONE".equalsIgnoreCase(configurationProperties.get(BasicFilesMonitoringConfigurationProperty.COMPOUND_ASSET_FOLDING.getName()).toString().trim());
+            }
+
+            if (configurationProperties.get(BasicFilesMonitoringConfigurationProperty.COMPOUND_ASSET_RULES.getName()) != null)
+            {
+                compoundAssetRules = configurationProperties.get(BasicFilesMonitoringConfigurationProperty.COMPOUND_ASSET_RULES.getName()).toString();
+            }
 
             if (configurationProperties.containsKey(BasicFilesMonitorIntegrationProviderBase.CATALOG_ALL_FILES_CONFIGURATION_PROPERTY))
             {

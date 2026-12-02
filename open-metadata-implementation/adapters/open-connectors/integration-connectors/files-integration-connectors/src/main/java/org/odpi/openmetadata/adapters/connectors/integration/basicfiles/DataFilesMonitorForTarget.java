@@ -19,10 +19,15 @@ import org.odpi.openmetadata.frameworks.openmetadata.properties.softwarecapabili
 import org.odpi.openmetadata.frameworks.openmetadata.search.ElementProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.controls.PlaceholderProperty;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.NewActionTarget;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.assets.filesandfolders.DataFileCollectionProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.assets.filesandfolders.DataFileProperties;
+import org.odpi.openmetadata.frameworks.openmetadata.refdata.DeployedImplementationType;
 import org.odpi.openmetadata.adapters.connectors.integration.basicfiles.ffdc.BasicFilesIntegrationConnectorsAuditCode;
 import org.odpi.openmetadata.frameworks.auditlog.AuditLog;
 import org.odpi.openmetadata.frameworks.connectors.ffdc.ConnectorCheckedException;
+import org.odpi.openmetadata.frameworks.openmetadata.fileclassifier.CompoundAsset;
+import org.odpi.openmetadata.frameworks.openmetadata.fileclassifier.CompoundAssetDetector;
+import org.odpi.openmetadata.frameworks.openmetadata.fileclassifier.CompoundAssetRuleDefinition;
 import org.odpi.openmetadata.frameworks.openmetadata.fileclassifier.FileClassification;
 import org.odpi.openmetadata.frameworks.openmetadata.fileclassifier.FileClassifier;
 import org.odpi.openmetadata.frameworks.openmetadata.enums.DeleteMethod;
@@ -35,6 +40,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.File;
+import java.time.Instant;
 import java.util.*;
 
 /**
@@ -49,6 +55,31 @@ public class DataFilesMonitorForTarget extends DirectoryToMonitor
      * synchronized, and used by the methods that create the file's element.
      */
     private List<String> newFileZones = null;
+
+    /**
+     * Recognizes compound assets: single data sets that are stored as many files.  It is set up at the start
+     * of each refresh, so that a change to the rules is picked up, and is null if compound assets are not
+     * being folded.
+     */
+    private CompoundAssetDetector compoundAssetDetector = null;
+
+    /**
+     * False if the compound asset rules could not be set up.  Nothing is catalogued until they are, so that
+     * the files of a compound asset are not catalogued individually by mistake.
+     */
+    private boolean compoundAssetRulesReady = false;
+
+    /**
+     * Names of the additional properties of the DataFileCollection that is catalogued for a compound asset.
+     */
+    public static final String COMPOUND_ASSET_RULE_PROPERTY = CompoundAssetRuleDefinition.VALID_VALUE_PROPERTY_NAME;
+    static final String RULE_TYPE_PROPERTY                  = "ruleType";
+    static final String FOLD_EVIDENCE_PROPERTY              = "foldEvidence";
+    static final String FILE_COUNT_PROPERTY                 = "fileCount";
+    static final String DIRECTORY_COUNT_PROPERTY            = "directoryCount";
+    static final String TOTAL_FILE_SIZE_PROPERTY            = "totalFileSize";
+    static final String LAST_FILE_MODIFICATION_PROPERTY     = "lastFileModificationTime";
+    static final String MEMBER_FILES_PROPERTY               = "memberFiles";
 
     /**
      * Construct the monitor for a specific catalog target.
@@ -108,7 +139,93 @@ public class DataFilesMonitorForTarget extends DirectoryToMonitor
 
         parentFolders.clear();
 
-        catalogDirectory(directoryFile, methodName);
+        this.setUpCompoundAssetDetector(methodName);
+
+        if (compoundAssetRulesReady)
+        {
+            catalogDirectory(directoryFile, methodName);
+        }
+    }
+
+
+    /**
+     * Set up the detector that recognizes compound assets, unless the compoundAssetFolding configuration
+     * property turns it off.
+     *
+     * @param methodName calling method
+     */
+    private synchronized void setUpCompoundAssetDetector(String methodName)
+    {
+        compoundAssetDetector   = null;
+        compoundAssetRulesReady = true;
+
+        if (! foldCompoundAssets)
+        {
+            return;
+        }
+
+        try
+        {
+            CompoundAssetDetector detector = integrationConnector.integrationContext.getCompoundAssetDetector(compoundAssetRules);
+
+            if (detector != null)
+            {
+                for (String invalidRule : detector.getInvalidRules())
+                {
+                    logRecord(methodName,
+                              BasicFilesIntegrationConnectorsAuditCode.INVALID_COMPOUND_ASSET_RULE.getMessageDefinition(connectorName,
+                                                                                                                        invalidRule));
+                }
+
+                if (detector.hasRules())
+                {
+                    compoundAssetDetector = detector;
+                }
+            }
+        }
+        catch (Exception error)
+        {
+            compoundAssetRulesReady = false;
+
+            logExceptionRecord(methodName,
+                               BasicFilesIntegrationConnectorsAuditCode.COMPOUND_ASSET_RULES_NOT_SET_UP.getMessageDefinition(connectorName,
+                                                                                                                             directoryFile.getAbsolutePath(),
+                                                                                                                             error.getClass().getName(),
+                                                                                                                             error.getMessage()),
+                               error);
+        }
+    }
+
+
+    /**
+     * Catalogue a file that has been created or changed.  If the file is part of a compound asset, it is
+     * the compound asset that is catalogued or updated.
+     *
+     * @param file the file
+     * @param methodName calling method
+     */
+    private void catalogChangedFile(File   file,
+                                    String methodName)
+    {
+        parentFolders.clear();
+
+        this.setUpCompoundAssetDetector(methodName);
+
+        if (! compoundAssetRulesReady)
+        {
+            return;
+        }
+
+        CompoundAsset compoundAsset = (compoundAssetDetector == null) ? null : compoundAssetDetector.findCompoundAsset(directoryFile, file);
+
+        if (compoundAsset != null)
+        {
+            this.catalogCompoundAsset(compoundAsset, methodName);
+        }
+        else
+        {
+            this.catalogFile(file, methodName);
+        }
     }
 
 
@@ -122,10 +239,8 @@ public class DataFilesMonitorForTarget extends DirectoryToMonitor
     {
         final String methodName = "onFileCreate";
 
-        parentFolders.clear();
-
         log.debug("File created: " + file.getName());
-        this.catalogFile(file, methodName);
+        this.catalogChangedFile(file, methodName);
     }
 
 
@@ -135,7 +250,28 @@ public class DataFilesMonitorForTarget extends DirectoryToMonitor
         final String methodName = "onFileDelete";
 
         log.debug("File deleted: " + file.getName());
-        integrationConnector.deleteFileInCatalog(file,  methodName);
+
+        this.setUpCompoundAssetDetector(methodName);
+
+        if (! compoundAssetRulesReady)
+        {
+            return;
+        }
+
+        /*
+         * If the file was part of a compound asset that is still there, the compound asset has changed.
+         */
+        CompoundAsset compoundAsset = (compoundAssetDetector == null) ? null : compoundAssetDetector.findCompoundAsset(directoryFile, file);
+
+        if (compoundAsset != null)
+        {
+            parentFolders.clear();
+            this.catalogCompoundAsset(compoundAsset, methodName);
+        }
+        else
+        {
+            integrationConnector.deleteFileInCatalog(file,  methodName);
+        }
     }
 
 
@@ -149,10 +285,8 @@ public class DataFilesMonitorForTarget extends DirectoryToMonitor
     {
         final String methodName = "onFileChange";
 
-        parentFolders.clear();
-
         log.debug("File changed: " + file.getName());
-        this.catalogFile(file, methodName);
+        this.catalogChangedFile(file, methodName);
     }
 
 
@@ -205,15 +339,42 @@ public class DataFilesMonitorForTarget extends DirectoryToMonitor
 
         if (filesArray != null)
         {
+            /*
+             * Files in this directory that together form a compound asset are catalogued once, as a group.
+             */
+            Set<File> groupedFiles = new HashSet<>();
+
+            if ((compoundAssetDetector != null) && (integrationConnector.isActive()))
+            {
+                for (CompoundAsset compoundAsset : compoundAssetDetector.matchSiblingFiles(directory))
+                {
+                    this.catalogCompoundAsset(compoundAsset, methodName);
+                    groupedFiles.addAll(compoundAsset.getMemberFiles());
+                }
+            }
+
             for (File file : filesArray)
             {
                 if (integrationConnector.isActive())
                 {
-                    if (file != null)
+                    if ((file != null) && (! groupedFiles.contains(file)))
                     {
                         if (file.isDirectory())
                         {
-                            this.catalogDirectory(file, localMethodName);
+                            CompoundAsset compoundAsset = (compoundAssetDetector == null) ? null : compoundAssetDetector.matchDirectory(file);
+
+                            if (compoundAsset != null)
+                            {
+                                /*
+                                 * The directory is a single data set.  It is catalogued as one element and
+                                 * the files inside it are not catalogued.
+                                 */
+                                this.catalogCompoundAsset(compoundAsset, methodName);
+                            }
+                            else
+                            {
+                                this.catalogDirectory(file, localMethodName);
+                            }
                         }
                         else
                         {
@@ -227,6 +388,193 @@ public class DataFilesMonitorForTarget extends DirectoryToMonitor
                 }
             }
         }
+    }
+
+
+    /**
+     * Return the additional properties that describe a compound asset.
+     *
+     * @param compoundAsset the compound asset
+     * @return map of property name to value
+     */
+    static Map<String, String> getCompoundAssetProperties(CompoundAsset compoundAsset)
+    {
+        Map<String, String> additionalProperties = new HashMap<>();
+
+        additionalProperties.put(COMPOUND_ASSET_RULE_PROPERTY, compoundAsset.getRule().getName());
+        additionalProperties.put(RULE_TYPE_PROPERTY, compoundAsset.getRule().getRuleType().getName());
+        additionalProperties.put(FOLD_EVIDENCE_PROPERTY, compoundAsset.getEvidence());
+        additionalProperties.put(FILE_COUNT_PROPERTY, Long.toString(compoundAsset.getFileCount()));
+        additionalProperties.put(DIRECTORY_COUNT_PROPERTY, Long.toString(compoundAsset.getDirectoryCount()));
+        additionalProperties.put(TOTAL_FILE_SIZE_PROPERTY, Long.toString(compoundAsset.getTotalSize()));
+
+        if (compoundAsset.getLastModifiedTime() != null)
+        {
+            additionalProperties.put(LAST_FILE_MODIFICATION_PROPERTY, Instant.ofEpochMilli(compoundAsset.getLastModifiedTime().getTime()).toString());
+        }
+
+        if (compoundAsset.getMemberFiles() != null)
+        {
+            List<String> memberFileNames = new ArrayList<>();
+
+            for (File memberFile : compoundAsset.getMemberFiles())
+            {
+                memberFileNames.add(memberFile.getName());
+            }
+
+            additionalProperties.put(MEMBER_FILES_PROPERTY, String.join(",", memberFileNames));
+        }
+
+        return additionalProperties;
+    }
+
+
+    /**
+     * Create, or update, the catalog entry for a compound asset: a single data set that is stored as many
+     * files.  It is catalogued as one DataFileCollection.  The files inside it are counted in its additional
+     * properties.  It takes its governance zones from the nearest catalogued folder above it, in the same
+     * way as a file, and is linked to the folder for the directory that holds it.
+     *
+     * @param compoundAsset description of the compound asset
+     * @param methodName calling method
+     * @return unique identifier of the catalogued element
+     */
+    protected synchronized String catalogCompoundAsset(CompoundAsset compoundAsset,
+                                                       String        methodName)
+    {
+        if (integrationConnector.isActive())
+        {
+            try
+            {
+                AssetClient collectionClient = integrationConnector.integrationContext.getAssetClient(OpenMetadataType.DATA_FILE_COLLECTION.typeName);
+
+                FileClassifier fileClassifier = integrationConnector.integrationContext.getFileClassifier(fileSystemName,
+                                                                                                          canonicalMountPoint,
+                                                                                                          localMountPoint);
+
+                FileClassification location      = fileClassifier.classifyFile(compoundAsset.getLocation());
+                String             pathName      = location.getCanonicalPathName();
+                String             qualifiedName = OpenMetadataType.DATA_FILE_COLLECTION.typeName + "::" + location.getFileSystemName() + ":" + pathName;
+
+                Map<String, String> additionalProperties = getCompoundAssetProperties(compoundAsset);
+
+                GetOptions getOptions = collectionClient.getGetOptions();
+
+                getOptions.setGraphQueryDepth(0);
+
+                OpenMetadataRootElement cataloguedElement = collectionClient.getAssetByUniqueName(qualifiedName,
+                                                                                                  OpenMetadataProperty.QUALIFIED_NAME.name,
+                                                                                                  getOptions);
+
+                if (cataloguedElement == null)
+                {
+                    ParentFolder parentFolder = this.getParentFolder(compoundAsset.getLocation(), fileClassifier);
+
+                    DataFileCollectionProperties properties = new DataFileCollectionProperties();
+
+                    properties.setQualifiedName(qualifiedName);
+                    properties.setDisplayName(compoundAsset.getLocation().getName());
+                    properties.setResourceName(pathName);
+                    properties.setContentStatus(ContentStatus.ACTIVE);
+                    properties.setAdditionalProperties(additionalProperties);
+
+                    if (compoundAsset.getRule().getDisplayName() != null)
+                    {
+                        properties.setDescription(compoundAsset.getRule().getDisplayName() + ": " + compoundAsset.getEvidence());
+                    }
+                    else
+                    {
+                        properties.setDescription(compoundAsset.getEvidence());
+                    }
+
+                    if (compoundAsset.getRule().getDeployedImplementationType() != null)
+                    {
+                        properties.setDeployedImplementationType(compoundAsset.getRule().getDeployedImplementationType());
+                    }
+                    else
+                    {
+                        properties.setDeployedImplementationType(DeployedImplementationType.DATA_FILE_COLLECTION.getDeployedImplementationType());
+                    }
+
+                    List<String> zones = integrationConnector.getNewElementZones(methodName, pathName, parentFolder, fallbackZones);
+
+                    NewElementOptions newElementOptions = new NewElementOptions(collectionClient.getMetadataSourceOptions());
+
+                    newElementOptions.setIsOwnAnchor(true);
+
+                    String collectionGUID = collectionClient.createAsset(newElementOptions,
+                                                                         ParentFolder.addZoneMembership(null, zones),
+                                                                         properties,
+                                                                         null);
+
+                    if (collectionGUID != null)
+                    {
+                        logRecord(methodName,
+                                  BasicFilesIntegrationConnectorsAuditCode.COMPOUND_ASSET_CATALOGUED.getMessageDefinition(connectorName,
+                                                                                                                          pathName,
+                                                                                                                          collectionGUID,
+                                                                                                                          compoundAsset.getRule().getName(),
+                                                                                                                          compoundAsset.getEvidence()));
+
+                        if ((parentFolder != null) && (parentFolder.isDirectParent()))
+                        {
+                            /*
+                             * The folder holds the files that make up the data set.  This link is also how
+                             * the connector finds the data set again, to remove it if the files are deleted.
+                             */
+                            collectionClient.linkDataSetContent(collectionGUID,
+                                                                parentFolder.getGUID(),
+                                                                collectionClient.getMakeAnchorOptions(false),
+                                                                null);
+
+                            logRecord(methodName,
+                                      BasicFilesIntegrationConnectorsAuditCode.LINKED_TO_PARENT_FOLDER.getMessageDefinition(connectorName,
+                                                                                                                            pathName,
+                                                                                                                            collectionGUID,
+                                                                                                                            parentFolder.getPathName(),
+                                                                                                                            parentFolder.getGUID(),
+                                                                                                                            OpenMetadataType.DATA_SET_CONTENT_RELATIONSHIP.typeName));
+                        }
+                    }
+
+                    return collectionGUID;
+                }
+                else
+                {
+                    String collectionGUID = cataloguedElement.getElementHeader().getGUID();
+
+                    if ((cataloguedElement.getProperties() instanceof DataFileCollectionProperties collectionProperties) &&
+                        (! additionalProperties.equals(collectionProperties.getAdditionalProperties())))
+                    {
+                        DataFileCollectionProperties properties = new DataFileCollectionProperties();
+
+                        properties.setAdditionalProperties(additionalProperties);
+
+                        if (collectionClient.updateAsset(collectionGUID, collectionClient.getUpdateOptions(true), properties))
+                        {
+                            logRecord(methodName,
+                                      BasicFilesIntegrationConnectorsAuditCode.COMPOUND_ASSET_UPDATED.getMessageDefinition(connectorName,
+                                                                                                                           pathName,
+                                                                                                                           collectionGUID));
+                        }
+                    }
+
+                    return collectionGUID;
+                }
+            }
+            catch (Exception error)
+            {
+                logExceptionRecord(methodName,
+                                   BasicFilesIntegrationConnectorsAuditCode.UNEXPECTED_EXC_DATA_FILE_UPDATE.getMessageDefinition(
+                                           error.getClass().getName(),
+                                           connectorName,
+                                           compoundAsset.getLocation().getAbsolutePath(),
+                                           error.getMessage()),
+                                   error);
+            }
+        }
+
+        return null;
     }
 
 

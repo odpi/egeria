@@ -76,6 +76,36 @@ for any that has gone.  The audit log messages `BASIC-FILES-INTEGRATION-CONNECTO
 the links, and the folders created and removed.
 
 
+### Compound assets
+
+A compound asset is a single data set that is stored as many files: an OpenFOAM case, a Zarr store, or an XDMF
+file with its HDF5 data file.  The connector catalogues each one as a single `DataFileCollection` and does not
+catalogue the files inside it.
+
+- Compound assets are recognized by the `CompoundAssetDetector` from the Open Metadata Framework (OMF), which
+  the Folder Survey Service also uses.  The rules are the valid metadata values for the property name
+  `compoundAssetRule` (the Files Content Pack supplies 8), plus any in the connector's `compoundAssetRules`
+  configuration property.  This holds one rule per line, or rules separated by `|`.  A rule with the same name
+  as a stored rule replaces it.  Both configuration properties can be set for one catalog target.
+- The rules are read at the start of each refresh.  If they cannot be read, the connector catalogues nothing in
+  that refresh, so that the files of a compound asset are not catalogued individually by mistake.
+- The data set's `qualifiedName` is `DataFileCollection::{fileSystemName}:{pathName}`, its `resourceName` is the
+  path name, and its `deployedImplementationType` comes from the rule.  Its `additionalProperties` hold
+  `compoundAssetRule`, `ruleType`, `foldEvidence`, `fileCount`, `directoryCount`, `totalFileSize`,
+  `lastFileModificationTime` and, for a group of files, `memberFiles`.
+- It is given the governance zones of the nearest catalogued folder above it, as a file is, and is linked to
+  the folder for its directory with a `DataSetContent` relationship.
+- On each refresh, the additional properties are updated if the files have changed, and the data set is
+  archived (or deleted) if the compound asset no longer exists.
+- A compound asset inside another is part of the outer one.  The monitored directory is never treated as a
+  compound asset.
+- Set `compoundAssetFolding` to `NONE` to catalogue every file individually.  `DataFile` assets that already
+  exist for files inside a compound asset are not removed.
+- The Open Metadata Archive and Secrets Store monitors do not fold compound assets.
+
+The audit log messages `BASIC-FILES-INTEGRATION-CONNECTORS-0032` to `-0036` record the compound assets
+catalogued, updated and removed, and any problem with the rules.
+
 ## Data Folder Monitor Integration Connector
 
 

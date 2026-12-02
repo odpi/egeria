@@ -29,6 +29,22 @@ public enum BasicFilesMonitoringConfigurationProperty
                     "Comma-separated list of the governance zones for a new file or folder that has no catalogued parent folder with zones of its own.  When the nearest catalogued parent folder has zones, the new element is given exactly those zones and this property is not used.",
                     "array<string>",
                     "quarantine,landing-area"),
+
+    /**
+     * Controls whether a compound asset is catalogued as a single data set.
+     */
+    COMPOUND_ASSET_FOLDING ("compoundAssetFolding",
+                            "Controls how compound assets are catalogued.  A compound asset is a single data set that is stored as many files, such as an OpenFOAM case or a Zarr store.  The default value is 'FOLD': each compound asset is catalogued as one DataFileCollection and the files inside it are not catalogued.  If it is set to 'NONE' then every file is catalogued individually.",
+                            "string",
+                            "NONE"),
+
+    /**
+     * Additional rules for recognizing compound assets.
+     */
+    COMPOUND_ASSET_RULES ("compoundAssetRules",
+                          "Additional rules for recognizing compound assets.  They are added to the rules stored in the open metadata reference data, and a rule with the same name as a stored rule replaces it.  There is one rule per line (or separated by '|'), written as the rule's name, a colon and then its conditions separated by semicolons.",
+                          "string",
+                          "mesh-case: ruleType=directorySignature; requiredDirectories=mesh,results; deployedImplementationType=Mesh Case"),
     ;
 
     public final String           name;

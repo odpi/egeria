@@ -64,6 +64,8 @@ class BasicFilesMonitorIntegrationProviderBase extends IntegrationConnectorProvi
                       TO_DO_TEMPLATE_CONFIGURATION_PROPERTY,
                       INCIDENT_REPORT_TEMPLATE_CONFIGURATION_PROPERTY,
                       WAIT_FOR_DIRECTORY_CONFIGURATION_PROPERTY,
-                      BasicFilesMonitoringConfigurationProperty.FALLBACK_ZONES.getName()));
+                      BasicFilesMonitoringConfigurationProperty.FALLBACK_ZONES.getName(),
+                      BasicFilesMonitoringConfigurationProperty.COMPOUND_ASSET_FOLDING.getName(),
+                      BasicFilesMonitoringConfigurationProperty.COMPOUND_ASSET_RULES.getName()));
     }
 }

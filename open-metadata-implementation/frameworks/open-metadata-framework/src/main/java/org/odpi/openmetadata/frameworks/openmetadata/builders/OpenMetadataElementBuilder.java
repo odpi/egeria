@@ -1049,6 +1049,16 @@ public class OpenMetadataElementBuilder
                                                                                              pathViolationAnnotationProperties.getExpectedPattern());
                                     }
                                 }
+                                else if (properties instanceof FingerprintAnnotationProperties fingerprintAnnotationProperties)
+                                {
+                                    elementProperties = propertyHelper.addStringProperty(elementProperties,
+                                                                                         OpenMetadataProperty.CHANGE_FINGERPRINT.name,
+                                                                                         fingerprintAnnotationProperties.getChangeFingerprint());
+
+                                    elementProperties = propertyHelper.addStringProperty(elementProperties,
+                                                                                         OpenMetadataProperty.CHANGE_FINGERPRINT_ALGORITHM.name,
+                                                                                         fingerprintAnnotationProperties.getChangeFingerprintAlgorithm());
+                                }
                                 else if (properties instanceof ResourceProfileAnnotationProperties resourceProfileAnnotationProperties)
                                 {
                                     elementProperties = propertyHelper.addStringArrayProperty(elementProperties,
