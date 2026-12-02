@@ -514,10 +514,11 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">getUpsertRunSQL</span>()</div>
 <div class="block">Add an event to its run.  The rules match those of the original file-based reader: the earliest START sets the
  start time; the latest COMPLETE, FAIL or ABORT sets the end time and the final status; RUNNING replaces only
- a START status; and the egeria governance action facet is kept from the last event that carried it.
+ a START status; and the egeria governance action facet, and the values from the run retry and parametric
+ sweep facets, are kept from the last event that carried them.
  PostgreSQL's LEAST and GREATEST ignore nulls, so an event that does not set a time leaves it unchanged.
  Parameters: run_id, job_namespace, job_name, status, start_time, end_time, first_event_time, last_event_time,
- governance_action.</div>
+ governance_action, prior_run_id, retry_attempt, sweep_name, design_point.</div>
 <dl class="notes">
 <dt>Returns:</dt>
 <dd>SQL</dd>

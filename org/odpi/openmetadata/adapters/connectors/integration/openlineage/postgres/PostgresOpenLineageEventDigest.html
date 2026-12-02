@@ -147,15 +147,29 @@ loadScripts(document, 'script');</script>
 <div class="block">Return the digest of an event, or null if the event can not be stored because it has no job name, run
  identifier or readable event time.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;<a href="PostgresOpenLineageEventDigest.AssertionRow.html" title="class in org.odpi.openmetadata.adapters.connectors.integration.openlineage.postgres">PostgresOpenLineageEventDigest.AssertionRow</a>&gt;</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getAssertions()" class="member-name-link">getAssertions</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="PostgresOpenLineageEventDigest.html" title="class in org.odpi.openmetadata.adapters.connectors.integration.openlineage.postgres">PostgresOpenLineageEventDigest</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#digest(org.odpi.openmetadata.frameworks.integration.openlineage.OpenLineageRunEvent,java.util.List,java.util.List)" class="member-name-link">digest</a><wbr>(<a href="../../../../../frameworks/integration/openlineage/OpenLineageRunEvent.html" title="class in org.odpi.openmetadata.frameworks.integration.openlineage">OpenLineageRunEvent</a>&nbsp;event,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;runRetryFacetNames,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;parametricSweepFacetNames)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Return the digest of an event, or null if the event can not be stored because it has no job name, run
+ identifier or readable event time.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;<a href="PostgresOpenLineageEventDigest.AssertionRow.html" title="class in org.odpi.openmetadata.adapters.connectors.integration.openlineage.postgres">PostgresOpenLineageEventDigest.AssertionRow</a>&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getAssertions()" class="member-name-link">getAssertions</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Return the data quality assertions.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;<a href="PostgresOpenLineageEventDigest.DatasetRow.html" title="class in org.odpi.openmetadata.adapters.connectors.integration.openlineage.postgres">PostgresOpenLineageEventDigest.DatasetRow</a>&gt;</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getDatasets()" class="member-name-link">getDatasets</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;<a href="PostgresOpenLineageEventDigest.DatasetRow.html" title="class in org.odpi.openmetadata.adapters.connectors.integration.openlineage.postgres">PostgresOpenLineageEventDigest.DatasetRow</a>&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getDatasets()" class="member-name-link">getDatasets</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Return the datasets read and written.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getDesignPoint()" class="member-name-link">getDesignPoint</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Return the design point of the parametric sweep that the run evaluates, if the event has a parametric
+ sweep facet that gives it.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Date.html" title="class or interface in java.util" class="external-link">Date</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getEventTime()" class="member-name-link">getEventTime</a>()</code></div>
@@ -183,9 +197,19 @@ loadScripts(document, 'script');</script>
 <div class="block">Return the job namespace (empty if the event had none).</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getProducer()" class="member-name-link">getProducer</a>()</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getPriorRunId()" class="member-name-link">getPriorRunId</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Return the identifier of the run that this run retries, if the event has a run retry facet.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getProducer()" class="member-name-link">getProducer</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Return the producer of the event.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Integer.html" title="class or interface in java.lang" class="external-link">Integer</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getRetryAttempt()" class="member-name-link">getRetryAttempt</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Return the number of this attempt, if the event has a run retry facet that gives it.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="PostgresOpenLineageEventDigest.RunRow.html" title="class in org.odpi.openmetadata.adapters.connectors.integration.openlineage.postgres">PostgresOpenLineageEventDigest.RunRow</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getRun()" class="member-name-link">getRun</a>()</code></div>
@@ -197,14 +221,19 @@ loadScripts(document, 'script');</script>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Return the run identifier.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;<a href="PostgresOpenLineageEventDigest.TestRow.html" title="class in org.odpi.openmetadata.adapters.connectors.integration.openlineage.postgres">PostgresOpenLineageEventDigest.TestRow</a>&gt;</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getTests()" class="member-name-link">getTests</a>()</code></div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getSweepName()" class="member-name-link">getSweepName</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Return the name of the parametric sweep that the run belongs to, if the event has a parametric sweep facet.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;<a href="PostgresOpenLineageEventDigest.TestRow.html" title="class in org.odpi.openmetadata.adapters.connectors.integration.openlineage.postgres">PostgresOpenLineageEventDigest.TestRow</a>&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getTests()" class="member-name-link">getTests</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Return the tests.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Date.html" title="class or interface in java.util" class="external-link">Date</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#parseTimestamp(java.lang.String)" class="member-name-link">parseTimestamp</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;timestamp)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Date.html" title="class or interface in java.util" class="external-link">Date</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#parseTimestamp(java.lang.String)" class="member-name-link">parseTimestamp</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;timestamp)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Parse an ISO-8601 timestamp from an OpenLineage event.</div>
 </div>
 </div>
@@ -233,6 +262,24 @@ loadScripts(document, 'script');</script>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>event</code> - event formatted using the Egeria beans</dd>
+<dt>Returns:</dt>
+<dd>digest or null</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="digest(org.odpi.openmetadata.frameworks.integration.openlineage.OpenLineageRunEvent,java.util.List,java.util.List)">
+<h3>digest</h3>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="PostgresOpenLineageEventDigest.html" title="class in org.odpi.openmetadata.adapters.connectors.integration.openlineage.postgres">PostgresOpenLineageEventDigest</a></span>&nbsp;<span class="element-name">digest</span><wbr><span class="parameters">(<a href="../../../../../frameworks/integration/openlineage/OpenLineageRunEvent.html" title="class in org.odpi.openmetadata.frameworks.integration.openlineage">OpenLineageRunEvent</a>&nbsp;event,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;runRetryFacetNames,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;parametricSweepFacetNames)</span></div>
+<div class="block">Return the digest of an event, or null if the event can not be stored because it has no job name, run
+ identifier or readable event time.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>event</code> - event formatted using the Egeria beans</dd>
+<dd><code>runRetryFacetNames</code> - other facet names that carry the content of the egeria_runRetry facet (may be null)</dd>
+<dd><code>parametricSweepFacetNames</code> - other facet names that carry the content of the egeria_parametricSweep facet (may be null)</dd>
 <dt>Returns:</dt>
 <dd>digest or null</dd>
 </dl>
@@ -325,6 +372,51 @@ loadScripts(document, 'script');</script>
 <dl class="notes">
 <dt>Returns:</dt>
 <dd>facet or null</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="getPriorRunId()">
+<h3>getPriorRunId</h3>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">getPriorRunId</span>()</div>
+<div class="block">Return the identifier of the run that this run retries, if the event has a run retry facet.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>run identifier or null</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="getRetryAttempt()">
+<h3>getRetryAttempt</h3>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Integer.html" title="class or interface in java.lang" class="external-link">Integer</a></span>&nbsp;<span class="element-name">getRetryAttempt</span>()</div>
+<div class="block">Return the number of this attempt, if the event has a run retry facet that gives it.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>attempt or null</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="getSweepName()">
+<h3>getSweepName</h3>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">getSweepName</span>()</div>
+<div class="block">Return the name of the parametric sweep that the run belongs to, if the event has a parametric sweep facet.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>name or null</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="getDesignPoint()">
+<h3>getDesignPoint</h3>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">getDesignPoint</span>()</div>
+<div class="block">Return the design point of the parametric sweep that the run evaluates, if the event has a parametric
+ sweep facet that gives it.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>design point or null</dd>
 </dl>
 </section>
 </li>

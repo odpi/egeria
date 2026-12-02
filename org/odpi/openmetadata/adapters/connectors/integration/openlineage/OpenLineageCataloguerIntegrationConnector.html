@@ -157,16 +157,24 @@ implements <a href="../../../../frameworks/integration/openlineage/OpenLineageEv
 <div class="table-header col-second">Field</div>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second even-row-color"><code><a href="#DERIVED_FROM_COLUMN_LINEAGE_FACET" class="member-name-link">DERIVED_FROM_COLUMN_LINEAGE_FACET</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-second even-row-color"><code><a href="#COMPOSITE_PARAMETERS_LABEL" class="member-name-link">COMPOSITE_PARAMETERS_LABEL</a></code></div>
+<div class="col-last even-row-color">
+<div class="block">Label on the ProcessingVariable relationship that links a run to the data value holding all of its parameters.</div>
+</div>
 <div class="col-first odd-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second odd-row-color"><code><a href="#DERIVED_FROM_JOB_DEPENDENCIES_FACET" class="member-name-link">DERIVED_FROM_JOB_DEPENDENCIES_FACET</a></code></div>
+<div class="col-second odd-row-color"><code><a href="#DERIVED_FROM_COLUMN_LINEAGE_FACET" class="member-name-link">DERIVED_FROM_COLUMN_LINEAGE_FACET</a></code></div>
 <div class="col-last odd-row-color">&nbsp;</div>
 <div class="col-first even-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second even-row-color"><code><a href="#DERIVED_FROM_LINEAGE_FACET" class="member-name-link">DERIVED_FROM_LINEAGE_FACET</a></code></div>
+<div class="col-second even-row-color"><code><a href="#DERIVED_FROM_JOB_DEPENDENCIES_FACET" class="member-name-link">DERIVED_FROM_JOB_DEPENDENCIES_FACET</a></code></div>
 <div class="col-last even-row-color">&nbsp;</div>
 <div class="col-first odd-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second odd-row-color"><code><a href="#DERIVED_FROM_RUN_INPUTS_AND_OUTPUTS" class="member-name-link">DERIVED_FROM_RUN_INPUTS_AND_OUTPUTS</a></code></div>
+<div class="col-second odd-row-color"><code><a href="#DERIVED_FROM_LINEAGE_FACET" class="member-name-link">DERIVED_FROM_LINEAGE_FACET</a></code></div>
+<div class="col-last odd-row-color">&nbsp;</div>
+<div class="col-first even-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second even-row-color"><code><a href="#DERIVED_FROM_RUN_INPUTS_AND_OUTPUTS" class="member-name-link">DERIVED_FROM_RUN_INPUTS_AND_OUTPUTS</a></code></div>
+<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-first odd-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second odd-row-color"><code><a href="#DERIVED_FROM_RUN_RETRY_FACET" class="member-name-link">DERIVED_FROM_RUN_RETRY_FACET</a></code></div>
 <div class="col-last odd-row-color">&nbsp;</div>
 <div class="col-first even-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
 <div class="col-second even-row-color"><code><a href="#DERIVED_FROM_TABLE_LINEAGE" class="member-name-link">DERIVED_FROM_TABLE_LINEAGE</a></code></div>
@@ -174,9 +182,24 @@ implements <a href="../../../../frameworks/integration/openlineage/OpenLineageEv
 <div class="col-first odd-row-color"><code>protected <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
 <div class="col-second odd-row-color"><code><a href="#destinationName" class="member-name-link">destinationName</a></code></div>
 <div class="col-last odd-row-color">&nbsp;</div>
+<div class="col-first even-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second even-row-color"><code><a href="#FAILED_JOB_ACTION_TARGET" class="member-name-link">FAILED_JOB_ACTION_TARGET</a></code></div>
+<div class="col-last even-row-color">
+<div class="block">Name of the action target that links a failure's request for action to the job's process.</div>
+</div>
+<div class="col-first odd-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second odd-row-color"><code><a href="#FAILED_RUN_ACTION_TARGET" class="member-name-link">FAILED_RUN_ACTION_TARGET</a></code></div>
+<div class="col-last odd-row-color">
+<div class="block">Name of the action target that links a failure's request for action to the run.</div>
+</div>
 <div class="col-first even-row-color"><code>protected <a href="../../../../frameworks/integration/context/IntegrationContext.html" title="class in org.odpi.openmetadata.frameworks.integration.context">IntegrationContext</a></code></div>
 <div class="col-second even-row-color"><code><a href="#myContext" class="member-name-link">myContext</a></code></div>
 <div class="col-last even-row-color">&nbsp;</div>
+<div class="col-first odd-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second odd-row-color"><code><a href="#RETRY_GUARD" class="member-name-link">RETRY_GUARD</a></code></div>
+<div class="col-last odd-row-color">
+<div class="block">Guard on the ControlFlow relationship that links a run to the run that retried it.</div>
+</div>
 </div>
 <div class="inherited-list">
 <h3 id="fields-inherited-from-class-org.odpi.openmetadata.frameworks.integration.connectors.IntegrationConnectorBase">Fields inherited from class&nbsp;org.odpi.openmetadata.frameworks.integration.connectors.<a href="../../../../frameworks/integration/connectors/IntegrationConnectorBase.html" title="class in org.odpi.openmetadata.frameworks.integration.connectors">IntegrationConnectorBase</a></h3>
@@ -346,6 +369,50 @@ implements <a href="../../../../frameworks/integration/openlineage/OpenLineageEv
 </section>
 </li>
 <li>
+<section class="detail" id="DERIVED_FROM_RUN_RETRY_FACET">
+<h3>DERIVED_FROM_RUN_RETRY_FACET</h3>
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">DERIVED_FROM_RUN_RETRY_FACET</span></div>
+<dl class="notes">
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list">
+<li><a href="../../../../../../../constant-values.html#org.odpi.openmetadata.adapters.connectors.integration.openlineage.OpenLineageCataloguerIntegrationConnector.DERIVED_FROM_RUN_RETRY_FACET">Constant Field Values</a></li>
+</ul>
+</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="RETRY_GUARD">
+<h3>RETRY_GUARD</h3>
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">RETRY_GUARD</span></div>
+<div class="block">Guard on the ControlFlow relationship that links a run to the run that retried it.</div>
+<dl class="notes">
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list">
+<li><a href="../../../../../../../constant-values.html#org.odpi.openmetadata.adapters.connectors.integration.openlineage.OpenLineageCataloguerIntegrationConnector.RETRY_GUARD">Constant Field Values</a></li>
+</ul>
+</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="COMPOSITE_PARAMETERS_LABEL">
+<h3>COMPOSITE_PARAMETERS_LABEL</h3>
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">COMPOSITE_PARAMETERS_LABEL</span></div>
+<div class="block">Label on the ProcessingVariable relationship that links a run to the data value holding all of its parameters.</div>
+<dl class="notes">
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list">
+<li><a href="../../../../../../../constant-values.html#org.odpi.openmetadata.adapters.connectors.integration.openlineage.OpenLineageCataloguerIntegrationConnector.COMPOSITE_PARAMETERS_LABEL">Constant Field Values</a></li>
+</ul>
+</dd>
+</dl>
+</section>
+</li>
+<li>
 <section class="detail" id="destinationName">
 <h3>destinationName</h3>
 <div class="member-signature"><span class="modifiers">protected</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">destinationName</span></div>
@@ -355,6 +422,36 @@ implements <a href="../../../../frameworks/integration/openlineage/OpenLineageEv
 <section class="detail" id="myContext">
 <h3>myContext</h3>
 <div class="member-signature"><span class="modifiers">protected</span>&nbsp;<span class="return-type"><a href="../../../../frameworks/integration/context/IntegrationContext.html" title="class in org.odpi.openmetadata.frameworks.integration.context">IntegrationContext</a></span>&nbsp;<span class="element-name">myContext</span></div>
+</section>
+</li>
+<li>
+<section class="detail" id="FAILED_JOB_ACTION_TARGET">
+<h3>FAILED_JOB_ACTION_TARGET</h3>
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">FAILED_JOB_ACTION_TARGET</span></div>
+<div class="block">Name of the action target that links a failure's request for action to the job's process.</div>
+<dl class="notes">
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list">
+<li><a href="../../../../../../../constant-values.html#org.odpi.openmetadata.adapters.connectors.integration.openlineage.OpenLineageCataloguerIntegrationConnector.FAILED_JOB_ACTION_TARGET">Constant Field Values</a></li>
+</ul>
+</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="FAILED_RUN_ACTION_TARGET">
+<h3>FAILED_RUN_ACTION_TARGET</h3>
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">FAILED_RUN_ACTION_TARGET</span></div>
+<div class="block">Name of the action target that links a failure's request for action to the run.</div>
+<dl class="notes">
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list">
+<li><a href="../../../../../../../constant-values.html#org.odpi.openmetadata.adapters.connectors.integration.openlineage.OpenLineageCataloguerIntegrationConnector.FAILED_RUN_ACTION_TARGET">Constant Field Values</a></li>
+</ul>
+</dd>
+</dl>
 </section>
 </li>
 </ul>
