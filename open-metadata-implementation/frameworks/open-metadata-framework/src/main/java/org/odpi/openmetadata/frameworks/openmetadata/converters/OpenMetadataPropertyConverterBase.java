@@ -13529,6 +13529,248 @@ public class OpenMetadataPropertyConverterBase
 
 
     /**
+     * Extract and delete the segmentType property from the supplied element properties.
+     *
+     * @param elementProperties properties from element
+     * @return value or null
+     */
+    protected String removeSegmentType(ElementProperties  elementProperties)
+    {
+        final String methodName = "removeSegmentType";
+
+        if (elementProperties != null)
+        {
+            return propertyHelper.removeStringProperty(localServiceName,
+                                                    OpenMetadataProperty.SEGMENT_TYPE.name,
+                                                    elementProperties,
+                                                    methodName);
+        }
+
+        return null;
+    }
+
+
+    /**
+     * Extract and delete the namePattern property from the supplied element properties.
+     *
+     * @param elementProperties properties from element
+     * @return value or null
+     */
+    protected String removeNamePattern(ElementProperties  elementProperties)
+    {
+        final String methodName = "removeNamePattern";
+
+        if (elementProperties != null)
+        {
+            return propertyHelper.removeStringProperty(localServiceName,
+                                                    OpenMetadataProperty.NAME_PATTERN.name,
+                                                    elementProperties,
+                                                    methodName);
+        }
+
+        return null;
+    }
+
+
+    /**
+     * Extract and delete the multiple property from the supplied element properties.
+     *
+     * @param elementProperties properties from element
+     * @return value or null
+     */
+    protected Boolean removeMultiple(ElementProperties  elementProperties)
+    {
+        final String methodName = "removeMultiple";
+
+        if (elementProperties != null)
+        {
+            return propertyHelper.removeNullableBooleanProperty(localServiceName,
+                                                             OpenMetadataProperty.MULTIPLE.name,
+                                                             elementProperties,
+                                                             methodName);
+        }
+
+        return null;
+    }
+
+
+    /**
+     * Extract and delete the artifactRole property from the supplied element properties.
+     *
+     * @param elementProperties properties from element
+     * @return value or null
+     */
+    protected String removeArtifactRole(ElementProperties  elementProperties)
+    {
+        final String methodName = "removeArtifactRole";
+
+        if (elementProperties != null)
+        {
+            return propertyHelper.removeStringProperty(localServiceName,
+                                                    OpenMetadataProperty.ARTIFACT_ROLE.name,
+                                                    elementProperties,
+                                                    methodName);
+        }
+
+        return null;
+    }
+
+
+    /**
+     * Extract and delete the enforcementMode property from the supplied element properties.
+     *
+     * @param elementProperties properties from element
+     * @return value or null
+     */
+    protected String removeEnforcementMode(ElementProperties  elementProperties)
+    {
+        final String methodName = "removeEnforcementMode";
+
+        if (elementProperties != null)
+        {
+            return propertyHelper.removeStringProperty(localServiceName,
+                                                    OpenMetadataProperty.ENFORCEMENT_MODE.name,
+                                                    elementProperties,
+                                                    methodName);
+        }
+
+        return null;
+    }
+
+
+    /**
+     * Extract and delete the proposedTemplate property from the supplied element properties.
+     *
+     * @param elementProperties properties from element
+     * @return value or null
+     */
+    protected String removeProposedTemplate(ElementProperties  elementProperties)
+    {
+        final String methodName = "removeProposedTemplate";
+
+        if (elementProperties != null)
+        {
+            return propertyHelper.removeStringProperty(localServiceName,
+                                                    OpenMetadataProperty.PROPOSED_TEMPLATE.name,
+                                                    elementProperties,
+                                                    methodName);
+        }
+
+        return null;
+    }
+
+
+    /**
+     * Extract and delete the homogeneity property from the supplied element properties.
+     *
+     * @param elementProperties properties from element
+     * @return value or null
+     */
+    protected Integer removeHomogeneity(ElementProperties  elementProperties)
+    {
+        final String methodName = "removeHomogeneity";
+
+        if (elementProperties != null)
+        {
+            return propertyHelper.removeNullableIntProperty(localServiceName,
+                                                         OpenMetadataProperty.HOMOGENEITY.name,
+                                                         elementProperties,
+                                                         methodName);
+        }
+
+        return null;
+    }
+
+
+    /**
+     * Extract and delete the conformanceScore property from the supplied element properties.
+     *
+     * @param elementProperties properties from element
+     * @return value or null
+     */
+    protected Integer removeConformanceScore(ElementProperties  elementProperties)
+    {
+        final String methodName = "removeConformanceScore";
+
+        if (elementProperties != null)
+        {
+            return propertyHelper.removeNullableIntProperty(localServiceName,
+                                                         OpenMetadataProperty.CONFORMANCE_SCORE.name,
+                                                         elementProperties,
+                                                         methodName);
+        }
+
+        return null;
+    }
+
+
+    /**
+     * Extract and delete the ruleViolated property from the supplied element properties.
+     *
+     * @param elementProperties properties from element
+     * @return value or null
+     */
+    protected String removeRuleViolated(ElementProperties  elementProperties)
+    {
+        final String methodName = "removeRuleViolated";
+
+        if (elementProperties != null)
+        {
+            return propertyHelper.removeStringProperty(localServiceName,
+                                                    OpenMetadataProperty.RULE_VIOLATED.name,
+                                                    elementProperties,
+                                                    methodName);
+        }
+
+        return null;
+    }
+
+
+    /**
+     * Extract and delete the offendingPath property from the supplied element properties.
+     *
+     * @param elementProperties properties from element
+     * @return value or null
+     */
+    protected String removeOffendingPath(ElementProperties  elementProperties)
+    {
+        final String methodName = "removeOffendingPath";
+
+        if (elementProperties != null)
+        {
+            return propertyHelper.removeStringProperty(localServiceName,
+                                                    OpenMetadataProperty.OFFENDING_PATH.name,
+                                                    elementProperties,
+                                                    methodName);
+        }
+
+        return null;
+    }
+
+
+    /**
+     * Extract and delete the expectedPattern property from the supplied element properties.
+     *
+     * @param elementProperties properties from element
+     * @return value or null
+     */
+    protected String removeExpectedPattern(ElementProperties  elementProperties)
+    {
+        final String methodName = "removeExpectedPattern";
+
+        if (elementProperties != null)
+        {
+            return propertyHelper.removeStringProperty(localServiceName,
+                                                    OpenMetadataProperty.EXPECTED_PATTERN.name,
+                                                    elementProperties,
+                                                    methodName);
+        }
+
+        return null;
+    }
+
+
+    /**
      * Extract and delete the actionRequested standing property from the supplied element properties.
      *
      * @param elementProperties properties from element
@@ -17834,7 +18076,18 @@ public class OpenMetadataPropertyConverterBase
                             }
                             else if (propertyHelper.isTypeOf(openMetadataElement, OpenMetadataType.REQUEST_FOR_ACTION_ANNOTATION.typeName))
                             {
-                                beanProperties = new RequestForActionProperties();
+                                if (propertyHelper.isTypeOf(openMetadataElement, OpenMetadataType.PATH_VIOLATION_ANNOTATION.typeName))
+                                {
+                                    beanProperties = new PathViolationAnnotationProperties();
+
+                                    ((PathViolationAnnotationProperties)beanProperties).setRuleViolated(this.removeRuleViolated(elementProperties));
+                                    ((PathViolationAnnotationProperties)beanProperties).setOffendingPath(this.removeOffendingPath(elementProperties));
+                                    ((PathViolationAnnotationProperties)beanProperties).setExpectedPattern(this.removeExpectedPattern(elementProperties));
+                                }
+                                else
+                                {
+                                    beanProperties = new RequestForActionProperties();
+                                }
 
                                 ((RequestForActionProperties)beanProperties).setActionSourceName(this.removeActionSourceName(elementProperties));
                                 ((RequestForActionProperties)beanProperties).setActionRequested(this.removeActionRequested(elementProperties));
@@ -17885,6 +18138,14 @@ public class OpenMetadataPropertyConverterBase
                                 beanProperties = new ResourceMeasureAnnotationProperties();
                             }
                             ((ResourceMeasureAnnotationProperties)beanProperties).setResourceProperties(this.removeResourceProperties(elementProperties));
+                        }
+                        else if (propertyHelper.isTypeOf(openMetadataElement, OpenMetadataType.DIRECTORY_STRUCTURE_ANNOTATION.typeName))
+                        {
+                            beanProperties = new DirectoryStructureAnnotationProperties();
+
+                            ((DirectoryStructureAnnotationProperties)beanProperties).setProposedTemplate(this.removeProposedTemplate(elementProperties));
+                            ((DirectoryStructureAnnotationProperties)beanProperties).setHomogeneity(this.removeHomogeneity(elementProperties));
+                            ((DirectoryStructureAnnotationProperties)beanProperties).setConformanceScore(this.removeConformanceScore(elementProperties));
                         }
                         else if (propertyHelper.isTypeOf(openMetadataElement, OpenMetadataType.SCHEMA_ANALYSIS_ANNOTATION.typeName))
                         {
@@ -18578,6 +18839,12 @@ public class OpenMetadataPropertyConverterBase
 
                                     ((NamingStandardRuleProperties) beanProperties).setNamePatterns(this.removeNamePatterns(elementProperties));
                                 }
+                                else if (propertyHelper.isTypeOf(openMetadataElement, OpenMetadataType.LAYOUT_STANDARD_RULE.typeName))
+                                {
+                                    beanProperties = new LayoutStandardRuleProperties();
+
+                                    ((LayoutStandardRuleProperties) beanProperties).setEnforcementMode(this.removeEnforcementMode(elementProperties));
+                                }
                                 else if (propertyHelper.isTypeOf(openMetadataElement, OpenMetadataType.DATA_QUALITY_RULE.typeName))
                                 {
                                     beanProperties = new DataQualityRuleProperties();
@@ -18845,6 +19112,10 @@ public class OpenMetadataPropertyConverterBase
 
                                     ((APIParameterListProperties)beanProperties).setRequired(this.removeRequired(elementProperties));
                                 }
+                                else if (propertyHelper.isTypeOf(openMetadataElement, OpenMetadataType.DIRECTORY_SCHEMA_TYPE.typeName))
+                                {
+                                    beanProperties = new DirectorySchemaTypeProperties();
+                                }
                                 else if (propertyHelper.isTypeOf(openMetadataElement, OpenMetadataType.STRUCT_SCHEMA_TYPE.typeName))
                                 {
                                     beanProperties = new StructSchemaTypeProperties();
@@ -18983,6 +19254,16 @@ public class OpenMetadataPropertyConverterBase
                                 ((DisplayDataFieldProperties)beanProperties).setSpan(this.removeSpan(elementProperties));
                                 ((DisplayDataFieldProperties)beanProperties).setPresentationStyle(this.removePresentationStyle(elementProperties));
                                 ((DisplayDataFieldProperties)beanProperties).setMarkdownContent(this.removeMarkdownContent(elementProperties));
+                            }
+                            else if (propertyHelper.isTypeOf(openMetadataElement, OpenMetadataType.PATH_SEGMENT_ATTRIBUTE.typeName))
+                            {
+                                beanProperties = new PathSegmentAttributeProperties();
+
+                                ((PathSegmentAttributeProperties)beanProperties).setSegmentType(this.removeSegmentType(elementProperties));
+                                ((PathSegmentAttributeProperties)beanProperties).setNamePattern(this.removeNamePattern(elementProperties));
+                                ((PathSegmentAttributeProperties)beanProperties).setRequired(this.removeRequired(elementProperties));
+                                ((PathSegmentAttributeProperties)beanProperties).setMultiple(this.removeMultiple(elementProperties));
+                                ((PathSegmentAttributeProperties)beanProperties).setArtifactRole(this.removeArtifactRole(elementProperties));
                             }
                             else if (propertyHelper.isTypeOf(openMetadataElement, OpenMetadataType.QUERY_DATA_CONTAINER.typeName))
                             {

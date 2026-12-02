@@ -15,7 +15,13 @@ import java.util.List;
 public enum FolderRequestParameter
 {
     ANALYSIS_LEVEL ("analysisLevel",
-                    "Determines the level of analysis to perform.  The default value is 'TOP_LEVEL_ONLY' which produces summary statistics for the top-level directory only. If it is set to 'ALL_FOLDERS' then there are statistics created for the top level directory, and all subdirectories.  If it set to 'TOP_LEVEL_AND_FILES' then statistics are created for the top-level directory and all files that are encountered.  Finally, if it is set to 'ALL_FOLDERS_AND_FILES' then statistics are created for all directories and files encountered.", "string", "myFile.csv"),
+                    "Determines the level of analysis to perform.  The default value is 'TOP_LEVEL_ONLY' which produces summary statistics for the top-level directory only. If it is set to 'ALL_FOLDERS' then there are statistics created for the top level directory, and all subdirectories.  If it set to 'TOP_LEVEL_AND_FILES' then statistics are created for the top-level directory and all files that are encountered.  Finally, if it is set to 'ALL_FOLDERS_AND_FILES' then statistics are created for all directories and files encountered.", "string", "ALL_FOLDERS"),
+
+    LAYOUT_ANALYSIS ("layoutAnalysis",
+                     "Determines how the layout of the files and directories under the surveyed directory is analysed.  The default value is 'VALIDATE', which checks the directory against its layout standard if it has one.  If it is set to 'VALIDATE_OR_PROPOSE' then a directory with no layout standard has a layout proposed for it.  If it is set to 'NONE' the layout is not analysed.", "string", "VALIDATE_OR_PROPOSE"),
+
+    MAX_PATH_VIOLATIONS ("maxPathViolations",
+                         "The maximum number of path violation annotations to create when the layout standard of the surveyed directory is enforced.  All of the violations are counted in the conformance score.  The default value is 100.", "int", "250"),
     ;
 
 

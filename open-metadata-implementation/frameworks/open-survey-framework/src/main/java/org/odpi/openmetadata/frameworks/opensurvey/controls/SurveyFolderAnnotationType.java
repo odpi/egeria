@@ -75,6 +75,27 @@ public enum SurveyFolderAnnotationType implements AnnotationType
                      "The survey service retrieves the basic attributes of a file as part of its profiling effort.  A file I/O error uses reference data to classify the purpose of files based on their file name.  This annotation captures all of the file names that could not be matched to the reference data. If any of these reveal files that are important to your organization then the reference data should be enhanced to include these files.",
                      null),
 
+    DIRECTORY_LAYOUT_CONFORMANCE("Directory Layout Conformance",
+                                 OpenMetadataType.DIRECTORY_STRUCTURE_ANNOTATION.typeName,
+                                 AnalysisStep.PROFILING_ASSOCIATED_RESOURCES,
+                                 "How well the files and directories under the surveyed directory conform to its layout standard.",
+                                 "The surveyed directory has a layout standard: a DirectorySchemaType that describes the files and directories expected beneath it.  This annotation records the conformance score, which is the percentage of the files and directories checked that conform to it, and lists the violations.",
+                                 null),
+
+    PROPOSED_DIRECTORY_LAYOUT("Proposed Directory Layout",
+                              OpenMetadataType.DIRECTORY_STRUCTURE_ANNOTATION.typeName,
+                              AnalysisStep.PROFILING_ASSOCIATED_RESOURCES,
+                              "The layout that the files and directories under the surveyed directory appear to follow.",
+                              "The surveyed directory has no layout standard.  This annotation proposes one, based on the structure shared by most of the directories that sit in the same place in the directory tree.  The homogeneity is the percentage of those directories that share the structure.  The proposal is for a steward to review - nothing is enforced until it is set up as the layout standard for the directory.",
+                              null),
+
+    PATH_VIOLATION("Path Violation",
+                   OpenMetadataType.PATH_VIOLATION_ANNOTATION.typeName,
+                   AnalysisStep.PRODUCE_ACTIONS,
+                   "A file or directory that breaks the layout standard of the surveyed directory.",
+                   "The layout standard of the surveyed directory is enforced.  This annotation requests action on one file or directory that is missing, unexpected or badly named.",
+                   null),
+
     ;
 
 
@@ -149,7 +170,7 @@ public enum SurveyFolderAnnotationType implements AnnotationType
     @Override
     public String getAnalysisStep()
     {
-        return AnalysisStep.PROFILING_ASSOCIATED_RESOURCES.getName();
+        return analysisStep.getName();
     }
 
 

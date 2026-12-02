@@ -1,0 +1,714 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* Copyright Contributors to the ODPi Egeria project. */
+package org.odpi.openmetadata.filesfvt;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.odpi.openmetadata.adapters.connectors.surveyaction.controls.AdoptDirectoryLayoutActionTarget;
+import org.odpi.openmetadata.adapters.connectors.surveyaction.controls.AdoptDirectoryLayoutGuard;
+import org.odpi.openmetadata.adapters.connectors.surveyaction.controls.AdoptDirectoryLayoutRequestParameter;
+import org.odpi.openmetadata.adapters.connectors.surveyaction.controls.FolderRequestParameter;
+import org.odpi.openmetadata.adapters.connectors.surveyaction.surveyfolder.DirectoryLayoutCataloguer;
+import org.odpi.openmetadata.adapters.connectors.surveyaction.surveyfolder.layout.DirectoryLayout;
+import org.odpi.openmetadata.contentpacks.core.RequestTypeDefinition;
+import org.odpi.openmetadata.frameworks.opengovernance.controls.ActionTarget;
+import org.odpi.openmetadata.frameworks.opengovernance.properties.EngineActionElement;
+import org.odpi.openmetadata.frameworks.openmetadata.connectorcontext.ConnectorContextBase;
+import org.odpi.openmetadata.frameworks.openmetadata.connectorcontext.GovernanceDefinitionClient;
+import org.odpi.openmetadata.frameworks.openmetadata.connectorcontext.OpenMetadataStore;
+import org.odpi.openmetadata.frameworks.openmetadata.enums.ActivityStatus;
+import org.odpi.openmetadata.frameworks.openmetadata.enums.DeleteMethod;
+import org.odpi.openmetadata.frameworks.openmetadata.metadataelements.OpenMetadataRootElement;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.OpenMetadataElement;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.RelatedMetadataElement;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.RelatedMetadataElementList;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.governance.LayoutStandardRuleProperties;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.surveyreports.DirectoryStructureAnnotationProperties;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.surveyreports.PathViolationAnnotationProperties;
+import org.odpi.openmetadata.frameworks.openmetadata.search.ElementProperties;
+import org.odpi.openmetadata.frameworks.openmetadata.search.NewElementOptions;
+import org.odpi.openmetadata.frameworks.openmetadata.types.OpenMetadataProperty;
+import org.odpi.openmetadata.frameworks.openmetadata.types.OpenMetadataType;
+import org.odpi.openmetadata.frameworks.opensurvey.controls.SurveyFolderAnnotationType;
+
+import java.io.File;
+import java.nio.file.Files;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/**
+ * DirectoryLayoutSurveyFVT checks the folder survey's analysis of directory layouts against a running server.
+ * <br><br>
+ * The first test gives a directory a layout standard - a LayoutStandardRule linked to the folder with
+ * GovernedBy, implemented by a DirectorySchemaType with its PathSegmentAttributes - and surveys a simulation
+ * campaign that breaks it in four known ways.  It checks the conformance score and that each violation is
+ * raised as a PathViolationAnnotation.
+ * <br><br>
+ * The second test surveys a vendor archive that has no layout standard and asks for one to be proposed: 9 of
+ * its 12 runs have the same structure.  It then adopts the proposal as the directory's layout, surveys again,
+ * and checks that the three runs that differ are now counted as violations.
+ * <br><br>
+ * Everything is created through the same clients that a connector uses, so the tests also show that the new
+ * types can be created, linked and read back through the open metadata services.
+ */
+@ExtendWith(OMAGPlatformExtension.class)
+public class DirectoryLayoutSurveyFVT
+{
+    private static final RequestTypeDefinition CREATE_FILE_FOLDER = RequestTypeDefinition.CREATE_FILE_FOLDER;
+    private static final RequestTypeDefinition SURVEY_FOLDER      = RequestTypeDefinition.SURVEY_FOLDER;
+    private static final RequestTypeDefinition ADOPT_LAYOUT       = RequestTypeDefinition.ADOPT_DIRECTORY_LAYOUT;
+
+    /**
+     * The layout for the campaign folder.  The first four lines describe what every folder under test is given
+     * by the suite; the rest describe the campaign.
+     */
+    private static final String CAMPAIGN_TEMPLATE = """
+            measurements.csv
+            notes.txt
+            settings.json
+            nested/
+            campaign={id}/ [multiple]
+            campaign={id}/dp={n}_pressure={p}/ [multiple]
+            campaign={id}/dp={n}_pressure={p}/deck.inp [role=input deck]
+            campaign={id}/dp={n}_pressure={p}/solver.log [role=solver log]
+            campaign={id}/dp={n}_pressure={p}/kpis.json [role=results summary]
+            campaign={id}/dp={n}_pressure={p}/restart_{step:\\d+}.bin [optional] [multiple]
+            """;
+
+
+    @Test
+    @DisplayName("A directory is checked against its layout standard and each violation is raised as a request for action")
+    public void testEnforcedLayoutStandard() throws Exception
+    {
+        File folder = FilesFvtTestSupport.folderUnderTest("layout");
+
+        createCampaignTree(folder);
+
+        ConnectorContextBase context           = ConnectorContextFactory.newContext(DeleteMethod.PURGE);
+        OpenMetadataStore    openMetadataStore = context.getOpenMetadataStore();
+
+        String ruleQualifiedName   = OpenMetadataType.LAYOUT_STANDARD_RULE.typeName + "::" + FilesFvtTestSupport.TEST_MARKER + "-campaign-layout";
+        String schemaQualifiedName = OpenMetadataType.DIRECTORY_SCHEMA_TYPE.typeName + "::" + FilesFvtTestSupport.TEST_MARKER + "-campaign-layout";
+
+        String folderAssetGUID = null;
+        String ruleGUID        = null;
+        String schemaTypeGUID  = null;
+
+        try
+        {
+            folderAssetGUID = catalogueFolder(openMetadataStore, folder);
+
+            /*
+             * The layout standard: a rule that governs the folder, implemented by a layout that could be
+             * shared with other folders.
+             */
+            GovernanceDefinitionClient ruleClient = context.getGovernanceDefinitionClient(OpenMetadataType.LAYOUT_STANDARD_RULE.typeName);
+
+            NewElementOptions newElementOptions = new NewElementOptions(ruleClient.getMetadataSourceOptions());
+
+            newElementOptions.setIsOwnAnchor(true);
+
+            LayoutStandardRuleProperties ruleProperties = new LayoutStandardRuleProperties();
+
+            ruleProperties.setQualifiedName(ruleQualifiedName);
+            ruleProperties.setDisplayName("Simulation campaign layout");
+            ruleProperties.setDescription("Each campaign holds one directory for each design point, with its deck, log and KPIs.");
+            ruleProperties.setEnforcementMode("enforced");
+
+            ruleGUID = ruleClient.createGovernanceDefinition(newElementOptions, null, ruleProperties, null);
+
+            schemaTypeGUID = new DirectoryLayoutCataloguer(context).catalogLayout(schemaQualifiedName,
+                                                                                  "Simulation campaign layout",
+                                                                                  "Layout of a simulation campaign directory.",
+                                                                                  DirectoryLayout.fromTemplate(CAMPAIGN_TEMPLATE),
+                                                                                  null);
+
+            openMetadataStore.createRelatedElementsInStore(OpenMetadataType.IMPLEMENTED_BY_RELATIONSHIP.typeName,
+                                                           ruleGUID,
+                                                           schemaTypeGUID,
+                                                           null,
+                                                           null,
+                                                           (ElementProperties) null);
+
+            ruleClient.addGovernanceDefinitionToElement(folderAssetGUID, ruleGUID, ruleClient.getMakeAnchorOptions(false), null);
+
+            /*
+             * The rule is read back as a LayoutStandardRule with its enforcement mode.
+             */
+            OpenMetadataRootElement retrievedRule = ruleClient.getGovernanceDefinitionByGUID(ruleGUID, ruleClient.getGetOptions());
+
+            assertInstanceOf(LayoutStandardRuleProperties.class, retrievedRule.getProperties());
+            assertEquals("enforced", ((LayoutStandardRuleProperties) retrievedRule.getProperties()).getEnforcementMode());
+
+            /*
+             * Survey the folder.
+             */
+            List<OpenMetadataElement> annotations = survey(openMetadataStore, folderAssetGUID, new HashMap<>());
+
+            OpenMetadataElement structureAnnotation = getSingleAnnotation(annotations, OpenMetadataType.DIRECTORY_STRUCTURE_ANNOTATION.typeName);
+
+            assertNotNull(structureAnnotation, "The survey of a folder with a layout standard produced no " + OpenMetadataType.DIRECTORY_STRUCTURE_ANNOTATION.typeName);
+
+            OpenMetadataRootElement structure = context.getAnnotationClient().getAnnotationByGUID(structureAnnotation.getElementGUID(), context.getAnnotationClient().getGetOptions());
+
+            DirectoryStructureAnnotationProperties structureProperties = assertInstanceOf(DirectoryStructureAnnotationProperties.class, structure.getProperties());
+
+            /*
+             * 30 checks: the 4 entries the suite gives every folder, the campaign, its 7 directories, the 17
+             * files in the 5 well-named design points and the missing kpis.json.  4 violations.
+             */
+            assertEquals(SurveyFolderAnnotationType.DIRECTORY_LAYOUT_CONFORMANCE.getName(), structureProperties.getAnnotationType());
+            assertEquals(86, structureProperties.getConformanceScore(), "Unexpected conformance score.  Details: " + structureProperties.getJsonProperties());
+            assertNull(structureProperties.getProposedTemplate());
+            assertTrue(structureProperties.getJsonProperties().contains("\"violationCount\":4"), structureProperties.getJsonProperties());
+            assertTrue(structureProperties.getJsonProperties().contains("\"rule\":\"" + ruleQualifiedName + "\""), structureProperties.getJsonProperties());
+            assertTrue(structureProperties.getJsonProperties().contains("\"layoutStandard\":\"" + schemaQualifiedName + "\""), structureProperties.getJsonProperties());
+
+            /*
+             * The four violations.
+             */
+            Set<String> found = new HashSet<>();
+
+            for (OpenMetadataElement annotation : annotations)
+            {
+                if (OpenMetadataType.PATH_VIOLATION_ANNOTATION.typeName.equals(annotation.getType().getTypeName()))
+                {
+                    OpenMetadataRootElement violation = context.getAnnotationClient().getAnnotationByGUID(annotation.getElementGUID(), context.getAnnotationClient().getGetOptions());
+
+                    PathViolationAnnotationProperties violationProperties = assertInstanceOf(PathViolationAnnotationProperties.class, violation.getProperties());
+
+                    assertEquals(ruleQualifiedName, violationProperties.getRuleViolated());
+                    assertTrue(violationProperties.getOffendingPath().startsWith(folder.getCanonicalPath()), violationProperties.getOffendingPath());
+
+                    found.add(violationProperties.getActionRequested() + " | " + violationProperties.getOffendingPath().substring(folder.getCanonicalPath().length()) + " | " + violationProperties.getExpectedPattern());
+
+                    /*
+                     * The request for action targets the surveyed folder.
+                     */
+                    assertEquals(folderAssetGUID,
+                                 FilesFvtTestSupport.getRelatedGUID(openMetadataStore, annotation.getElementGUID(), OpenMetadataType.REQUEST_FOR_ACTION_TARGET_RELATIONSHIP.typeName));
+                }
+            }
+
+            assertEquals(Set.of("Required file or directory is missing | /campaign=7/dp=004_pressure=153 | kpis.json",
+                                "Unexpected or badly named directory | /campaign=7/dp_006_pressure152 | dp={n}_pressure={p}/",
+                                "Unexpected or badly named directory | /campaign=7/copy_of_dp003 | dp={n}_pressure={p}/",
+                                "Unexpected or badly named file | /campaign=7/dp=005_pressure=154/debug_scratch.tmp | deck.inp | solver.log | kpis.json | restart_{step:\\d+}.bin"),
+                         found);
+
+            /*
+             * A second survey of the unchanged directory reports the same annotations rather than new ones.
+             */
+            List<OpenMetadataElement> secondAnnotations = survey(openMetadataStore, folderAssetGUID, new HashMap<>());
+
+            assertEquals(structureAnnotation.getElementGUID(),
+                         getSingleAnnotation(secondAnnotations, OpenMetadataType.DIRECTORY_STRUCTURE_ANNOTATION.typeName).getElementGUID(),
+                         "The second survey created a new directory structure annotation for an unchanged directory.");
+            assertEquals(getGUIDs(annotations, OpenMetadataType.PATH_VIOLATION_ANNOTATION.typeName),
+                         getGUIDs(secondAnnotations, OpenMetadataType.PATH_VIOLATION_ANNOTATION.typeName),
+                         "The second survey created new path violation annotations for an unchanged directory.");
+        }
+        finally
+        {
+            purge(openMetadataStore, folderAssetGUID);
+            purge(openMetadataStore, ruleGUID);
+            purge(openMetadataStore, schemaTypeGUID);
+        }
+    }
+
+
+    @Test
+    @DisplayName("A layout is proposed for a directory with no layout standard, and can then be adopted")
+    public void testProposedLayout() throws Exception
+    {
+        File folder = FilesFvtTestSupport.folderUnderTest("layoutproposal");
+
+        createVendorArchive(folder);
+
+        ConnectorContextBase context           = ConnectorContextFactory.newContext(DeleteMethod.PURGE);
+        OpenMetadataStore    openMetadataStore = context.getOpenMetadataStore();
+
+        String schemaQualifiedName = OpenMetadataType.DIRECTORY_SCHEMA_TYPE.typeName + "::" + FilesFvtTestSupport.folderAssetQualifiedName(folder);
+
+        String folderAssetGUID = null;
+
+        try
+        {
+            folderAssetGUID = catalogueFolder(openMetadataStore, folder);
+
+            /*
+             * There is nothing to adopt until a survey has proposed a layout.
+             */
+            EngineActionElement adoption = adoptLayout(folderAssetGUID, new HashMap<>());
+
+            assertEquals(ActivityStatus.INVALID, adoption.getActionStatus(), adoption.getCompletionMessage());
+            assertEquals(List.of(AdoptDirectoryLayoutGuard.NO_PROPOSED_LAYOUT.getName()), adoption.getCompletionGuards());
+
+            /*
+             * By default a folder with no layout standard has no layout analysis.
+             */
+            List<OpenMetadataElement> annotations = survey(openMetadataStore, folderAssetGUID, new HashMap<>());
+
+            assertNull(getSingleAnnotation(annotations, OpenMetadataType.DIRECTORY_STRUCTURE_ANNOTATION.typeName));
+
+            /*
+             * Ask for a proposal.
+             */
+            Map<String, String> requestParameters = new HashMap<>();
+
+            requestParameters.put(FolderRequestParameter.LAYOUT_ANALYSIS.getName(), "VALIDATE_OR_PROPOSE");
+
+            annotations = survey(openMetadataStore, folderAssetGUID, requestParameters);
+
+            OpenMetadataElement structureAnnotation = getSingleAnnotation(annotations, OpenMetadataType.DIRECTORY_STRUCTURE_ANNOTATION.typeName);
+
+            assertNotNull(structureAnnotation, "No layout was proposed for the vendor archive.");
+
+            DirectoryStructureAnnotationProperties proposal =
+                    assertInstanceOf(DirectoryStructureAnnotationProperties.class,
+                                     context.getAnnotationClient().getAnnotationByGUID(structureAnnotation.getElementGUID(), context.getAnnotationClient().getGetOptions()).getProperties());
+
+            assertEquals(SurveyFolderAnnotationType.PROPOSED_DIRECTORY_LAYOUT.getName(), proposal.getAnnotationType());
+            assertEquals(75, proposal.getHomogeneity(), "9 of the 12 runs have the same structure.  Details: " + proposal.getJsonProperties());
+            assertEquals(75, proposal.getConfidence());
+            assertNull(proposal.getConformanceScore());
+            assertTrue(proposal.getProposedTemplate().contains("run_{n:\\d+}/ [multiple]\n"), proposal.getProposedTemplate());
+            assertTrue(proposal.getProposedTemplate().contains("run_{n:\\d+}/report.pdf\n"), proposal.getProposedTemplate());
+            assertTrue(proposal.getJsonProperties().contains("\"memberCount\":12,\"matchingCount\":9,\"outliers\":[\"run_004\",\"run_009\",\"run_011\"]"), proposal.getJsonProperties());
+            assertTrue(getGUIDs(annotations, OpenMetadataType.PATH_VIOLATION_ANNOTATION.typeName).isEmpty(), "A proposal must not raise violations.");
+
+            /*
+             * A steward who wants a more uniform directory than this one is turned down.
+             */
+            Map<String, String> adoptionParameters = new HashMap<>();
+
+            adoptionParameters.put(AdoptDirectoryLayoutRequestParameter.MINIMUM_HOMOGENEITY.getName(), "90");
+
+            adoption = adoptLayout(folderAssetGUID, adoptionParameters);
+
+            assertEquals(ActivityStatus.INVALID, adoption.getActionStatus(), adoption.getCompletionMessage());
+            assertEquals(List.of(AdoptDirectoryLayoutGuard.HOMOGENEITY_TOO_LOW.getName()), adoption.getCompletionGuards());
+            assertNull(FilesFvtTestSupport.getRelatedGUID(openMetadataStore, folderAssetGUID, OpenMetadataType.SCHEMA_RELATIONSHIP.typeName),
+                       "A layout was attached to the folder although its proposal was turned down.");
+
+            /*
+             * The steward adopts the proposal as the layout for this directory.  With no rule it is advisory:
+             * the three runs that differ are counted but no requests for action are raised.
+             */
+            adoption = adoptLayout(folderAssetGUID, new HashMap<>());
+
+            assertEquals(ActivityStatus.COMPLETED, adoption.getActionStatus(), adoption.getCompletionMessage());
+            assertEquals(List.of(AdoptDirectoryLayoutGuard.LAYOUT_ADOPTED.getName()), adoption.getCompletionGuards());
+
+            String schemaTypeGUID = FilesFvtTestSupport.getRelatedGUID(openMetadataStore, folderAssetGUID, OpenMetadataType.SCHEMA_RELATIONSHIP.typeName);
+
+            assertNotNull(schemaTypeGUID, "The adopted layout is not attached to the folder.");
+            assertEquals(schemaQualifiedName,
+                         FilesFvtTestSupport.getStringProperty(openMetadataStore.getMetadataElementByGUID(schemaTypeGUID), OpenMetadataProperty.QUALIFIED_NAME.name),
+                         "The layout attached to the folder is not the one adopted for it.");
+
+            /*
+             * A second request does not replace the layout.
+             */
+            adoption = adoptLayout(folderAssetGUID, new HashMap<>());
+
+            assertEquals(ActivityStatus.INVALID, adoption.getActionStatus(), adoption.getCompletionMessage());
+            assertEquals(List.of(AdoptDirectoryLayoutGuard.LAYOUT_ALREADY_DEFINED.getName()), adoption.getCompletionGuards());
+
+            annotations = survey(openMetadataStore, folderAssetGUID, requestParameters);
+
+            DirectoryStructureAnnotationProperties conformance = null;
+
+            for (OpenMetadataElement annotation : annotations)
+            {
+                if (OpenMetadataType.DIRECTORY_STRUCTURE_ANNOTATION.typeName.equals(annotation.getType().getTypeName()))
+                {
+                    DirectoryStructureAnnotationProperties properties =
+                            assertInstanceOf(DirectoryStructureAnnotationProperties.class,
+                                             context.getAnnotationClient().getAnnotationByGUID(annotation.getElementGUID(), context.getAnnotationClient().getGetOptions()).getProperties());
+
+                    assertEquals(SurveyFolderAnnotationType.DIRECTORY_LAYOUT_CONFORMANCE.getName(), properties.getAnnotationType(),
+                                 "A folder with a layout must be checked against it, not given another proposal.");
+
+                    conformance = properties;
+                }
+            }
+
+            assertNotNull(conformance, "The folder was not checked against the layout it was given.");
+            assertTrue(conformance.getJsonProperties().contains("\"violationCount\":3"), conformance.getJsonProperties());
+            assertTrue(conformance.getJsonProperties().contains("\"enforcementMode\":\"advisory\""), conformance.getJsonProperties());
+            assertTrue(conformance.getJsonProperties().contains("\"layoutStandard\":\"" + schemaQualifiedName + "\""), conformance.getJsonProperties());
+            assertTrue(conformance.getConformanceScore() < 100);
+            assertTrue(getGUIDs(annotations, OpenMetadataType.PATH_VIOLATION_ANNOTATION.typeName).isEmpty(), "An advisory layout must not raise requests for action.");
+        }
+        finally
+        {
+            purge(openMetadataStore, folderAssetGUID);
+        }
+    }
+
+
+    /**
+     * The steward adopts a proposal with an enforcement mode.  The layout is then shared through a rule that
+     * governs the directory, and the next survey raises a request for action for each run that differs.
+     *
+     * @throws Exception any failure
+     */
+    @Test
+    @DisplayName("A proposed layout adopted with an enforcement mode is enforced through a new rule")
+    public void testAdoptProposedLayoutWithRule() throws Exception
+    {
+        File folder = FilesFvtTestSupport.folderUnderTest("layoutadoption");
+
+        createVendorArchive(folder);
+
+        ConnectorContextBase context           = ConnectorContextFactory.newContext(DeleteMethod.PURGE);
+        OpenMetadataStore    openMetadataStore = context.getOpenMetadataStore();
+
+        String ruleQualifiedName = OpenMetadataType.LAYOUT_STANDARD_RULE.typeName + "::" + FilesFvtTestSupport.folderAssetQualifiedName(folder);
+
+        String folderAssetGUID = null;
+        String ruleGUID        = null;
+        String schemaTypeGUID  = null;
+
+        try
+        {
+            folderAssetGUID = catalogueFolder(openMetadataStore, folder);
+
+            Map<String, String> requestParameters = new HashMap<>();
+
+            requestParameters.put(FolderRequestParameter.LAYOUT_ANALYSIS.getName(), "VALIDATE_OR_PROPOSE");
+
+            List<OpenMetadataElement> annotations = survey(openMetadataStore, folderAssetGUID, requestParameters);
+
+            assertNotNull(getSingleAnnotation(annotations, OpenMetadataType.DIRECTORY_STRUCTURE_ANNOTATION.typeName), "No layout was proposed for the vendor archive.");
+
+            /*
+             * Adopt the proposal as an enforced standard.
+             */
+            Map<String, String> adoptionParameters = new HashMap<>();
+
+            adoptionParameters.put(AdoptDirectoryLayoutRequestParameter.ENFORCEMENT_MODE.getName(), "enforced");
+
+            EngineActionElement adoption = adoptLayout(folderAssetGUID, adoptionParameters);
+
+            assertEquals(ActivityStatus.COMPLETED, adoption.getActionStatus(), adoption.getCompletionMessage());
+            assertEquals(List.of(AdoptDirectoryLayoutGuard.LAYOUT_ADOPTED.getName()), adoption.getCompletionGuards());
+
+            /*
+             * The new rule and layout are handed to the next step of a governance action process as action
+             * targets; a request run on its own leaves them to be found from the folder.
+             */
+            ruleGUID = FilesFvtTestSupport.getRelatedGUID(openMetadataStore, folderAssetGUID, OpenMetadataType.GOVERNED_BY_RELATIONSHIP.typeName);
+
+            assertNotNull(ruleGUID, "The folder is not governed by a new rule.");
+
+            schemaTypeGUID = FilesFvtTestSupport.getRelatedGUID(openMetadataStore, ruleGUID, OpenMetadataType.IMPLEMENTED_BY_RELATIONSHIP.typeName);
+
+            assertNotNull(schemaTypeGUID, "The new rule is not implemented by the adopted layout.");
+            assertNull(FilesFvtTestSupport.getRelatedGUID(openMetadataStore, folderAssetGUID, OpenMetadataType.SCHEMA_RELATIONSHIP.typeName),
+                       "A layout that is shared through a rule must not also be attached to the folder.");
+
+            GovernanceDefinitionClient ruleClient = context.getGovernanceDefinitionClient(OpenMetadataType.LAYOUT_STANDARD_RULE.typeName);
+
+            LayoutStandardRuleProperties ruleProperties =
+                    assertInstanceOf(LayoutStandardRuleProperties.class, ruleClient.getGovernanceDefinitionByGUID(ruleGUID, ruleClient.getGetOptions()).getProperties());
+
+            assertEquals("enforced", ruleProperties.getEnforcementMode());
+            assertEquals(ruleQualifiedName, ruleProperties.getQualifiedName());
+
+            /*
+             * The next survey checks the directory against the adopted layout and raises the three runs that differ.
+             */
+            annotations = survey(openMetadataStore, folderAssetGUID, new HashMap<>());
+
+            Set<String> violationGUIDs = getGUIDs(annotations, OpenMetadataType.PATH_VIOLATION_ANNOTATION.typeName);
+
+            assertEquals(3, violationGUIDs.size(), "Each of the three runs that differ from the adopted layout should be raised once.");
+
+            for (String violationGUID : violationGUIDs)
+            {
+                PathViolationAnnotationProperties violation =
+                        assertInstanceOf(PathViolationAnnotationProperties.class,
+                                         context.getAnnotationClient().getAnnotationByGUID(violationGUID, context.getAnnotationClient().getGetOptions()).getProperties());
+
+                assertEquals(ruleQualifiedName, violation.getRuleViolated());
+            }
+        }
+        finally
+        {
+            purge(openMetadataStore, folderAssetGUID);
+            purge(openMetadataStore, ruleGUID);
+            purge(openMetadataStore, schemaTypeGUID);
+        }
+    }
+
+
+    /**
+     * Ask the Adopt Directory Layout governance action service to adopt a layout for a folder.
+     *
+     * @param folderAssetGUID folder that is to have a layout standard
+     * @param requestParameters request parameters for the service
+     * @return the finished engine action, whatever its status
+     * @throws Exception problem running the governance action
+     */
+    private EngineActionElement adoptLayout(String              folderAssetGUID,
+                                            Map<String, String> requestParameters) throws Exception
+    {
+        String actionName = FilesFvtTestSupport.governanceActionTypeQualifiedName(ADOPT_LAYOUT);
+
+        String engineActionGUID = new AutomatedCurationClient().initiateGovernanceActionType(actionName,
+                                                                                              requestParameters,
+                                                                                              List.of(FilesFvtTestSupport.newActionTarget(AdoptDirectoryLayoutActionTarget.DIRECTORY.getName(), folderAssetGUID)));
+
+        return new EngineActionWaiter().waitForTerminalStatus(engineActionGUID, actionName);
+    }
+
+
+    /**
+     * Catalogue a folder from the FileFolder template, so that it has the connection a survey needs.
+     *
+     * @param openMetadataStore store to read through
+     * @param folder folder to catalogue
+     * @return unique identifier of the folder asset
+     * @throws Exception problem cataloguing the folder
+     */
+    private String catalogueFolder(OpenMetadataStore openMetadataStore,
+                                   File              folder) throws Exception
+    {
+        String createActionGUID = new AutomatedCurationClient().initiateGovernanceActionType(FilesFvtTestSupport.governanceActionTypeQualifiedName(CREATE_FILE_FOLDER),
+                                                                                              new HashMap<>(FilesFvtTestSupport.folderTemplatePlaceholders(folder)),
+                                                                                              null);
+
+        new EngineActionWaiter().waitForCompletion(createActionGUID, FilesFvtTestSupport.governanceActionTypeQualifiedName(CREATE_FILE_FOLDER));
+
+        OpenMetadataElement folderAsset = FilesFvtTestSupport.waitForElement(openMetadataStore,
+                                                                             FilesFvtTestSupport.folderAssetQualifiedName(folder),
+                                                                             "the folder asset for " + folder.getName());
+
+        assertNotNull(folderAsset, "No asset was catalogued for " + folder.getAbsolutePath());
+
+        return folderAsset.getElementGUID();
+    }
+
+
+    /**
+     * Survey a folder and return the annotations that the survey report links to.
+     *
+     * @param openMetadataStore store to read through
+     * @param folderAssetGUID folder to survey
+     * @param requestParameters request parameters for the survey
+     * @return annotations reported by the survey
+     * @throws Exception problem running the survey
+     */
+    private List<OpenMetadataElement> survey(OpenMetadataStore   openMetadataStore,
+                                             String              folderAssetGUID,
+                                             Map<String, String> requestParameters) throws Exception
+    {
+        String surveyActionGUID = new AutomatedCurationClient().initiateGovernanceActionType(FilesFvtTestSupport.governanceActionTypeQualifiedName(SURVEY_FOLDER),
+                                                                                              requestParameters,
+                                                                                              List.of(FilesFvtTestSupport.newActionTarget(ActionTarget.ANY_ASSET.getName(), folderAssetGUID)));
+
+        new EngineActionWaiter().waitForCompletion(surveyActionGUID, FilesFvtTestSupport.governanceActionTypeQualifiedName(SURVEY_FOLDER));
+
+        String surveyReportGUID = FilesFvtTestSupport.getRelatedGUID(openMetadataStore, surveyActionGUID, OpenMetadataType.REPORT_ORIGINATOR_RELATIONSHIP.typeName);
+
+        assertNotNull(surveyReportGUID, "The survey completed but no survey report is linked to its engine action.");
+
+        List<OpenMetadataElement> annotations = new ArrayList<>();
+        int                       startFrom   = 0;
+
+        RelatedMetadataElementList page = openMetadataStore.getRelatedMetadataElements(surveyReportGUID,
+                                                                                       1,
+                                                                                       OpenMetadataType.REPORTED_ANNOTATION_RELATIONSHIP.typeName,
+                                                                                       startFrom,
+                                                                                       FilesFvtTestSupport.MAX_PAGE_SIZE);
+
+        while ((page != null) && (page.getElementList() != null) && (! page.getElementList().isEmpty()))
+        {
+            for (RelatedMetadataElement annotation : page.getElementList())
+            {
+                annotations.add(annotation.getElement());
+            }
+
+            if (page.getElementList().size() < FilesFvtTestSupport.MAX_PAGE_SIZE)
+            {
+                break;
+            }
+
+            startFrom = startFrom + FilesFvtTestSupport.MAX_PAGE_SIZE;
+            page      = openMetadataStore.getRelatedMetadataElements(surveyReportGUID,
+                                                                     1,
+                                                                     OpenMetadataType.REPORTED_ANNOTATION_RELATIONSHIP.typeName,
+                                                                     startFrom,
+                                                                     FilesFvtTestSupport.MAX_PAGE_SIZE);
+        }
+
+        assertFalse(annotations.isEmpty(), "The folder survey reported no annotations.");
+
+        return annotations;
+    }
+
+
+    /**
+     * Return the one annotation of a type, or null if there is none.
+     *
+     * @param annotations annotations reported by a survey
+     * @param typeName type of annotation
+     * @return annotation or null
+     */
+    private OpenMetadataElement getSingleAnnotation(List<OpenMetadataElement> annotations,
+                                                    String                    typeName)
+    {
+        OpenMetadataElement found = null;
+
+        for (OpenMetadataElement annotation : annotations)
+        {
+            if (typeName.equals(annotation.getType().getTypeName()))
+            {
+                assertNull(found, "The survey reported more than one " + typeName);
+                found = annotation;
+            }
+        }
+
+        return found;
+    }
+
+
+    /**
+     * Return the unique identifiers of the annotations of a type.
+     *
+     * @param annotations annotations reported by a survey
+     * @param typeName type of annotation
+     * @return set of unique identifiers
+     */
+    private Set<String> getGUIDs(List<OpenMetadataElement> annotations,
+                                 String                    typeName)
+    {
+        Set<String> guids = new HashSet<>();
+
+        for (OpenMetadataElement annotation : annotations)
+        {
+            if (typeName.equals(annotation.getType().getTypeName()))
+            {
+                guids.add(annotation.getElementGUID());
+            }
+        }
+
+        return guids;
+    }
+
+
+    /**
+     * Purge an element if it was created.
+     *
+     * @param openMetadataStore store to delete through
+     * @param elementGUID element to purge (may be null)
+     */
+    private void purge(OpenMetadataStore openMetadataStore,
+                       String            elementGUID)
+    {
+        if (elementGUID != null)
+        {
+            FilesFvtTestSupport.purgeElement(openMetadataStore, elementGUID);
+        }
+    }
+
+
+    /**
+     * Create a file, and the directories above it.
+     *
+     * @param root root of the tree
+     * @param relativePath path of the file
+     * @throws Exception unable to create the file
+     */
+    private static void createFile(File root, String relativePath) throws Exception
+    {
+        File file = new File(root, relativePath);
+
+        Files.createDirectories(file.getParentFile().toPath());
+        Files.writeString(file.toPath(), relativePath);
+    }
+
+
+    /**
+     * Create a design point directory with its three standard files.
+     *
+     * @param root root of the tree
+     * @param designPointPath path of the design point directory
+     * @throws Exception unable to create the files
+     */
+    private static void createDesignPoint(File root, String designPointPath) throws Exception
+    {
+        createFile(root, designPointPath + "/deck.inp");
+        createFile(root, designPointPath + "/solver.log");
+        createFile(root, designPointPath + "/kpis.json");
+    }
+
+
+    /**
+     * Create the campaign with its four violations: dp=004 has no kpis.json, dp_006_pressure152 is badly
+     * named, debug_scratch.tmp is a stray file and copy_of_dp003 is a stray directory.
+     *
+     * @param root directory to create the tree in
+     * @throws Exception unable to create the files
+     */
+    private static void createCampaignTree(File root) throws Exception
+    {
+        createDesignPoint(root, "campaign=7/dp=001_pressure=150");
+        createDesignPoint(root, "campaign=7/dp=002_pressure=151");
+        createDesignPoint(root, "campaign=7/dp=003_pressure=152");
+        createFile(root, "campaign=7/dp=003_pressure=152/restart_100.bin");
+        createFile(root, "campaign=7/dp=003_pressure=152/restart_200.bin");
+
+        createFile(root, "campaign=7/dp=004_pressure=153/deck.inp");
+        createFile(root, "campaign=7/dp=004_pressure=153/solver.log");
+
+        createDesignPoint(root, "campaign=7/dp=005_pressure=154");
+        createFile(root, "campaign=7/dp=005_pressure=154/debug_scratch.tmp");
+
+        createDesignPoint(root, "campaign=7/dp_006_pressure152");
+        createDesignPoint(root, "campaign=7/copy_of_dp003");
+    }
+
+
+    /**
+     * Create a vendor archive of 12 runs: 9 have the same three files, 2 have no report and 1 has an extra
+     * directory.
+     *
+     * @param root directory to create the tree in
+     * @throws Exception unable to create the files
+     */
+    private static void createVendorArchive(File root) throws Exception
+    {
+        for (int run = 1; run <= 12; run++)
+        {
+            String runPath = String.format("run_%03d", run);
+
+            createFile(root, runPath + "/model.dat");
+            createFile(root, runPath + "/" + String.format("output_%03d.csv", run));
+
+            if ((run != 4) && (run != 9))
+            {
+                createFile(root, runPath + "/report.pdf");
+            }
+
+            if (run == 11)
+            {
+                createFile(root, runPath + "/scratch/notes.txt");
+            }
+        }
+    }
+}

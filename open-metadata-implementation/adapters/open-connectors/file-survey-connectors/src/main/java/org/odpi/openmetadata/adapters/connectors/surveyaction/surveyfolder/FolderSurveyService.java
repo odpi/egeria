@@ -5,6 +5,13 @@ package org.odpi.openmetadata.adapters.connectors.surveyaction.surveyfolder;
 import org.apache.commons.io.FileUtils;
 import org.odpi.openmetadata.adapters.connectors.datastore.basicfile.BasicFolderConnector;
 import org.odpi.openmetadata.adapters.connectors.surveyaction.controls.FolderRequestParameter;
+import org.odpi.openmetadata.adapters.connectors.surveyaction.surveyfolder.layout.DirectoryLayout;
+import org.odpi.openmetadata.adapters.connectors.surveyaction.surveyfolder.layout.LayoutInference;
+import org.odpi.openmetadata.adapters.connectors.surveyaction.surveyfolder.layout.LayoutValidation;
+import org.odpi.openmetadata.adapters.connectors.surveyaction.surveyfolder.layout.PathViolation;
+import org.odpi.openmetadata.adapters.connectors.surveyaction.surveyfolder.layout.ProposedLayout;
+import org.odpi.openmetadata.frameworks.openmetadata.connectorcontext.OpenMetadataStore;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.assets.DataStoreProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.metadataelements.OpenMetadataRootElement;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.surveyreports.*;
 import org.odpi.openmetadata.frameworks.openmetadata.search.NewElementOptions;
@@ -39,7 +46,15 @@ import java.util.*;
  *     <li>The default value is 'TOP_LEVEL_ONLY' which produces summary statistics for the top-level directory only.</li>
  *     <li>If it is set to 'ALL_FOLDERS' then there are statistics created for the top level directory, and all subdirectories.</li>
  *     <li>If it set to 'TOP_LEVEL_AND_FILES' then statistics are created for the top-level directory and all files that are encountered.</li>
- *     <li>Finally, if it is set to 'ALL_FOLDERS_AND_FILES' then statistics are created for all directories and files encountered.", "string", "myFile.csv".</li>
+ *     <li>Finally, if it is set to 'ALL_FOLDERS_AND_FILES' then statistics are created for all directories and files encountered.</li>
+ * </ul>
+ * The service also analyses the layout of the files and directories beneath the folder.  This is controlled by the
+ * layoutAnalysis request parameter.
+ * <ul>
+ *     <li>The default value is 'VALIDATE' which checks the folder against its layout standard (a DirectorySchemaType
+ *     attached to the folder, or shared through a LayoutStandardRule), if it has one.</li>
+ *     <li>If it is set to 'VALIDATE_OR_PROPOSE' then a folder with no layout standard has a layout proposed for it.</li>
+ *     <li>If it is set to 'NONE' the layout is not analysed.</li>
  * </ul>
  */
 public class FolderSurveyService extends SurveyActionServiceConnector
@@ -49,6 +64,15 @@ public class FolderSurveyService extends SurveyActionServiceConnector
      * path relative to it.
      */
     private File rootFolder = null;
+
+    /*
+     * Values of the layoutAnalysis request parameter.
+     */
+    static final String LAYOUT_NONE                = "NONE";
+    static final String LAYOUT_VALIDATE            = "VALIDATE";
+    static final String LAYOUT_VALIDATE_OR_PROPOSE = "VALIDATE_OR_PROPOSE";
+
+    static final int    DEFAULT_MAX_PATH_VIOLATIONS = 100;
 
 
     /**
@@ -182,6 +206,14 @@ public class FolderSurveyService extends SurveyActionServiceConnector
             this.storeAnnotations(folderProfile.getProfileAnnotations(), annotationStore);
 
             /*
+             * Check the layout of the files and directories against the folder's layout standard, or propose
+             * a layout if it has none and one is asked for.
+             */
+            LayoutAnalysis layoutAnalysis = this.analyseLayout(assetElement);
+
+            this.storeAnnotations(layoutAnalysis.profileAnnotations, annotationStore);
+
+            /*
              * Stopping here records the folder's measurements and profiles without writing out the files that
              * could not be classified or accessed, or the inventory of file names.
              */
@@ -193,6 +225,7 @@ public class FolderSurveyService extends SurveyActionServiceConnector
             annotationStore.setAnalysisStep(AnalysisStep.PRODUCE_ACTIONS.getName());
 
             this.storeAnnotations(folderProfile.getActionAnnotations(annotationStore.getSurveyReportGUID()), annotationStore);
+            this.storeAnnotations(layoutAnalysis.actionAnnotations, annotationStore);
 
             /*
              * Stopping here records the requests for action without writing the inventory of file names.
@@ -247,6 +280,364 @@ public class FolderSurveyService extends SurveyActionServiceConnector
                                                            requestForActionTargetProperties);
             }
         }
+    }
+
+
+    /**
+     * The annotations produced by the analysis of the layout of the surveyed folder.
+     */
+    static class LayoutAnalysis
+    {
+        final List<Annotation> profileAnnotations = new ArrayList<>();
+        final List<Annotation> actionAnnotations  = new ArrayList<>();
+    }
+
+
+    /**
+     * Analyse the layout of the files and directories beneath the surveyed folder.  If the folder has a
+     * layout standard, the directory tree is checked against it.  If it has none, and the layoutAnalysis
+     * request parameter asks for it, a layout is proposed.
+     *
+     * @param assetElement the surveyed folder
+     * @return the annotations to store in the Profiling Associated Resources and Produce Actions analysis steps
+     * @throws UserNotAuthorizedException the service was disconnected
+     * @throws IOException unable to resolve the path of the surveyed folder
+     */
+    private LayoutAnalysis analyseLayout(OpenMetadataRootElement assetElement) throws UserNotAuthorizedException,
+                                                                                     IOException
+    {
+        final String methodName = "analyseLayout";
+
+        LayoutAnalysis layoutAnalysis = new LayoutAnalysis();
+        String         analysisType   = LAYOUT_VALIDATE;
+
+        if ((surveyContext.getRequestParameters() != null) &&
+            (surveyContext.getRequestParameters().get(FolderRequestParameter.LAYOUT_ANALYSIS.getName()) != null))
+        {
+            analysisType = surveyContext.getRequestParameters().get(FolderRequestParameter.LAYOUT_ANALYSIS.getName()).trim();
+        }
+
+        OpenMetadataStore openMetadataStore = surveyContext.getOpenMetadataStore();
+
+        if ((LAYOUT_NONE.equalsIgnoreCase(analysisType)) || (openMetadataStore == null))
+        {
+            return layoutAnalysis;
+        }
+
+        String folderGUID     = assetElement.getElementHeader().getGUID();
+        String folderPathName = rootFolder.getCanonicalPath();
+
+        LayoutStandard layoutStandard;
+
+        try
+        {
+            layoutStandard = new LayoutStandardReader(openMetadataStore, surveyActionServiceName).getLayoutStandard(folderGUID);
+        }
+        catch (IllegalArgumentException error)
+        {
+            logRecord(methodName, SurveyServiceAuditCode.INVALID_LAYOUT.getMessageDefinition(surveyActionServiceName,
+                                                                                             folderGUID,
+                                                                                             folderPathName,
+                                                                                             error.getMessage()));
+            return layoutAnalysis;
+        }
+        catch (InvalidParameterException | PropertyServerException | UserNotAuthorizedException error)
+        {
+            logExceptionRecord(methodName,
+                               SurveyServiceAuditCode.LAYOUT_NOT_READ.getMessageDefinition(surveyActionServiceName,
+                                                                                           folderPathName,
+                                                                                           error.getClass().getName(),
+                                                                                           error.getMessage()),
+                               error);
+            return layoutAnalysis;
+        }
+
+        if ((layoutStandard != null) && (! layoutStandard.layout().isEmpty()))
+        {
+            this.validateLayout(layoutStandard, folderGUID, folderPathName, layoutAnalysis);
+        }
+        else if (LAYOUT_VALIDATE_OR_PROPOSE.equalsIgnoreCase(analysisType))
+        {
+            this.proposeLayout(folderPathName, layoutAnalysis);
+        }
+
+        return layoutAnalysis;
+    }
+
+
+    /**
+     * Check the surveyed folder against its layout standard.  The conformance score is recorded in a
+     * DirectoryStructureAnnotation.  If the layout standard is enforced, each violation is also recorded as
+     * a PathViolationAnnotation.
+     *
+     * @param layoutStandard the layout standard for the folder
+     * @param folderGUID unique identifier of the surveyed folder
+     * @param folderPathName path name of the surveyed folder
+     * @param layoutAnalysis receives the annotations
+     * @throws UserNotAuthorizedException the service was disconnected
+     */
+    private void validateLayout(LayoutStandard layoutStandard,
+                                String         folderGUID,
+                                String         folderPathName,
+                                LayoutAnalysis layoutAnalysis) throws UserNotAuthorizedException
+    {
+        final String methodName = "validateLayout";
+
+        logRecord(methodName, SurveyServiceAuditCode.VALIDATING_LAYOUT.getMessageDefinition(surveyActionServiceName,
+                                                                                            folderPathName,
+                                                                                            layoutStandard.schemaTypeQualifiedName(),
+                                                                                            (layoutStandard.ruleQualifiedName() == null) ? "<none>" : layoutStandard.ruleQualifiedName(),
+                                                                                            layoutStandard.getEffectiveEnforcementMode()));
+
+        LayoutValidation    validation    = layoutStandard.layout().validate(rootFolder);
+        List<PathViolation> violations    = validation.getViolations();
+        int                 maxViolations = this.getMaxPathViolations();
+
+        logRecord(methodName, SurveyServiceAuditCode.LAYOUT_VALIDATED.getMessageDefinition(surveyActionServiceName,
+                                                                                           folderPathName,
+                                                                                           Long.toString(validation.getCheckedCount()),
+                                                                                           Integer.toString(violations.size()),
+                                                                                           Integer.toString(validation.getConformanceScore())));
+
+        DirectoryStructureAnnotationProperties structureAnnotation = new DirectoryStructureAnnotationProperties();
+
+        setUpAnnotation(structureAnnotation, SurveyFolderAnnotationType.DIRECTORY_LAYOUT_CONFORMANCE);
+
+        structureAnnotation.setConformanceScore(validation.getConformanceScore());
+        structureAnnotation.setConfidence(100);
+        structureAnnotation.setExpression(layoutStandard.layout().toTemplate());
+
+        StringBuilder jsonProperties = new StringBuilder();
+
+        jsonProperties.append("{\"layoutStandard\":").append(jsonString(layoutStandard.schemaTypeQualifiedName()));
+        jsonProperties.append(",\"rule\":").append(jsonString(layoutStandard.ruleQualifiedName()));
+        jsonProperties.append(",\"enforcementMode\":").append(jsonString(layoutStandard.getEffectiveEnforcementMode()));
+        jsonProperties.append(",\"checkedCount\":").append(validation.getCheckedCount());
+        jsonProperties.append(",\"violationCount\":").append(violations.size());
+        jsonProperties.append(",\"violations\":[");
+
+        for (int i = 0; (i < violations.size()) && (i < maxViolations); i++)
+        {
+            PathViolation violation = violations.get(i);
+
+            if (i > 0)
+            {
+                jsonProperties.append(",");
+            }
+
+            jsonProperties.append("{\"violationType\":").append(jsonString(violation.violationType().name()));
+            jsonProperties.append(",\"offendingPath\":").append(jsonString(violation.offendingPath()));
+            jsonProperties.append(",\"expectedPattern\":").append(jsonString(violation.expectedPattern())).append("}");
+        }
+
+        jsonProperties.append("]}");
+
+        structureAnnotation.setJsonProperties(jsonProperties.toString());
+
+        layoutAnalysis.profileAnnotations.add(new Annotation(structureAnnotation));
+
+        if (! layoutStandard.isEnforced())
+        {
+            return;
+        }
+
+        if (violations.size() > maxViolations)
+        {
+            logRecord(methodName, SurveyServiceAuditCode.PATH_VIOLATIONS_CAPPED.getMessageDefinition(surveyActionServiceName,
+                                                                                                     Integer.toString(violations.size()),
+                                                                                                     folderPathName,
+                                                                                                     Integer.toString(maxViolations)));
+        }
+
+        for (int i = 0; (i < violations.size()) && (i < maxViolations); i++)
+        {
+            PathViolation                     violation     = violations.get(i);
+            PathViolationAnnotationProperties pathViolation = new PathViolationAnnotationProperties();
+
+            /*
+             * Two files can be missing from the same directory, so the expected pattern is part of the subject.
+             */
+            setUpAnnotation(pathViolation,
+                            SurveyFolderAnnotationType.PATH_VIOLATION,
+                            violation.violationType().name() + "::" + violation.offendingPath() + "::" + violation.expectedPattern());
+
+            pathViolation.setSummary(violation.getDescription());
+            pathViolation.setRuleViolated(layoutStandard.ruleQualifiedName());
+            pathViolation.setOffendingPath(violation.offendingPath().isEmpty() ? folderPathName : folderPathName + "/" + violation.offendingPath());
+            pathViolation.setExpectedPattern(violation.expectedPattern());
+            pathViolation.setActionSourceName(surveyActionServiceName);
+            pathViolation.setActionRequested(violation.violationType().getDisplayName());
+
+            Map<String, String> actionProperties = new HashMap<>();
+
+            actionProperties.put("violationType", violation.violationType().name());
+            actionProperties.put("relativePath", violation.offendingPath());
+            actionProperties.put("layoutStandard", layoutStandard.schemaTypeQualifiedName());
+
+            pathViolation.setActionProperties(actionProperties);
+
+            /*
+             * The surveyed folder is the element to act on - the offending file or directory may not be catalogued.
+             */
+            Annotation annotation = new Annotation(pathViolation);
+
+            annotation.actionTargetGUID = folderGUID;
+            annotation.actionTargetName = "surveyedDirectory";
+
+            layoutAnalysis.actionAnnotations.add(annotation);
+        }
+    }
+
+
+    /**
+     * Propose a layout for the surveyed folder, which has no layout standard.  The proposal is recorded in a
+     * DirectoryStructureAnnotation for a steward to review.
+     *
+     * @param folderPathName path name of the surveyed folder
+     * @param layoutAnalysis receives the annotation
+     * @throws UserNotAuthorizedException the service was disconnected
+     */
+    private void proposeLayout(String         folderPathName,
+                               LayoutAnalysis layoutAnalysis) throws UserNotAuthorizedException
+    {
+        final String methodName = "proposeLayout";
+
+        ProposedLayout proposal = new LayoutInference().infer(rootFolder);
+
+        logRecord(methodName, SurveyServiceAuditCode.LAYOUT_PROPOSED.getMessageDefinition(surveyActionServiceName,
+                                                                                          folderPathName,
+                                                                                          Integer.toString(proposal.getMatchingCount()),
+                                                                                          Integer.toString(proposal.getMemberCount()),
+                                                                                          Integer.toString(proposal.getHomogeneity()),
+                                                                                          Integer.toString(proposal.getConfidence())));
+
+        if (proposal.getLayout().isEmpty())
+        {
+            return;
+        }
+
+        DirectoryStructureAnnotationProperties structureAnnotation = new DirectoryStructureAnnotationProperties();
+
+        setUpAnnotation(structureAnnotation, SurveyFolderAnnotationType.PROPOSED_DIRECTORY_LAYOUT);
+
+        structureAnnotation.setProposedTemplate(proposal.getProposedTemplate());
+        structureAnnotation.setHomogeneity(proposal.getHomogeneity());
+        structureAnnotation.setConfidence(proposal.getConfidence());
+
+        StringBuilder jsonProperties = new StringBuilder();
+
+        jsonProperties.append("{\"siblingDirectoryCount\":").append(proposal.getMemberCount());
+        jsonProperties.append(",\"matchingDirectoryCount\":").append(proposal.getMatchingCount());
+        jsonProperties.append(",\"siblingGroups\":[");
+
+        boolean firstGroup = true;
+
+        for (ProposedLayout.SiblingGroup siblingGroup : proposal.getSiblingGroups())
+        {
+            if (! firstGroup)
+            {
+                jsonProperties.append(",");
+            }
+
+            firstGroup = false;
+
+            jsonProperties.append("{\"pathPattern\":").append(jsonString(siblingGroup.pathPattern()));
+            jsonProperties.append(",\"memberCount\":").append(siblingGroup.memberCount());
+            jsonProperties.append(",\"matchingCount\":").append(siblingGroup.matchingCount());
+            jsonProperties.append(",\"outliers\":[");
+
+            for (int i = 0; i < siblingGroup.outliers().size(); i++)
+            {
+                if (i > 0)
+                {
+                    jsonProperties.append(",");
+                }
+
+                jsonProperties.append(jsonString(siblingGroup.outliers().get(i)));
+            }
+
+            jsonProperties.append("]}");
+        }
+
+        jsonProperties.append("]}");
+
+        structureAnnotation.setJsonProperties(jsonProperties.toString());
+
+        layoutAnalysis.profileAnnotations.add(new Annotation(structureAnnotation));
+    }
+
+
+    /**
+     * Return the maximum number of path violation annotations to create.
+     *
+     * @return value of the maxPathViolations request parameter, or the default
+     * @throws UserNotAuthorizedException the service was disconnected
+     */
+    private int getMaxPathViolations() throws UserNotAuthorizedException
+    {
+        if ((surveyContext.getRequestParameters() != null) &&
+            (surveyContext.getRequestParameters().get(FolderRequestParameter.MAX_PATH_VIOLATIONS.getName()) != null))
+        {
+            try
+            {
+                int maxPathViolations = Integer.parseInt(surveyContext.getRequestParameters().get(FolderRequestParameter.MAX_PATH_VIOLATIONS.getName()).trim());
+
+                if (maxPathViolations >= 0)
+                {
+                    return maxPathViolations;
+                }
+            }
+            catch (NumberFormatException notANumber)
+            {
+                /*
+                 * The default is used.
+                 */
+            }
+        }
+
+        return DEFAULT_MAX_PATH_VIOLATIONS;
+    }
+
+
+    /**
+     * Write a string as a JSON value.
+     *
+     * @param value string or null
+     * @return quoted and escaped string, or null
+     */
+    static String jsonString(String value)
+    {
+        if (value == null)
+        {
+            return "null";
+        }
+
+        StringBuilder json = new StringBuilder("\"");
+
+        for (char character : value.toCharArray())
+        {
+            switch (character)
+            {
+                case '"'  -> json.append("\\\"");
+                case '\\' -> json.append("\\\\");
+                case '\n' -> json.append("\\n");
+                case '\r' -> json.append("\\r");
+                case '\t' -> json.append("\\t");
+                default   ->
+                {
+                    if (character < 0x20)
+                    {
+                        json.append(String.format("\\u%04x", (int) character));
+                    }
+                    else
+                    {
+                        json.append(character);
+                    }
+                }
+            }
+        }
+
+        return json.append("\"").toString();
     }
 
 

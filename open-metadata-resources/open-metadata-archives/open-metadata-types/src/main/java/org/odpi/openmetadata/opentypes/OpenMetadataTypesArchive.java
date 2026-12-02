@@ -163,8 +163,12 @@ public class OpenMetadataTypesArchive
         add0208DataValues();
         update0265AnalyticsAssets();
         update0280SoftwareDevelopmentAssets();
+        update0438NamingStandards();
         add0520ProcessSchemas();
+        add0538DirectorySchemas();
         add0565DesignModelBoundaries();
+        update0615SchemaExtraction();
+        update0690RequestForAction();
         add0740SolutionBoundaries();
     }
 
@@ -1007,5 +1011,178 @@ public class OpenMetadataTypesArchive
     {
         return archiveHelper.getDefaultEntityDef(OpenMetadataType.SOLUTION_BOUNDARY,
                                                  this.archiveBuilder.getEntityDef(OpenMetadataType.DESIGN_MODEL_BOUNDARY.typeName));
+    }
+
+
+    /*
+     * -------------------------------------------------------------------------------------------------------
+     */
+
+    /**
+     * A layout standard rule requires the files and directories beneath a directory to follow a defined layout.
+     */
+    private void update0438NamingStandards()
+    {
+        this.archiveBuilder.addEntityDef(getLayoutStandardRuleEntity());
+    }
+
+
+    /**
+     * LayoutStandardRule is a governance rule that requires the files and directories beneath a directory to follow
+     * the layout described by a DirectorySchemaType.  The rule is linked to the DirectorySchemaType using the
+     * ImplementedBy relationship and to each directory it applies to using the GovernedBy relationship.
+     *
+     * @return entity definition
+     */
+    private EntityDef getLayoutStandardRuleEntity()
+    {
+        EntityDef entityDef = archiveHelper.getDefaultEntityDef(OpenMetadataType.LAYOUT_STANDARD_RULE,
+                                                                this.archiveBuilder.getEntityDef(OpenMetadataType.GOVERNANCE_RULE.typeName));
+
+        /*
+         * Build the attributes
+         */
+        List<TypeDefAttribute> properties = new ArrayList<>();
+
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.ENFORCEMENT_MODE));
+
+        entityDef.setPropertiesDefinition(properties);
+
+        return entityDef;
+    }
+
+
+    /*
+     * -------------------------------------------------------------------------------------------------------
+     */
+
+    /**
+     * A directory schema describes the layout of the files and directories beneath a directory.
+     */
+    private void add0538DirectorySchemas()
+    {
+        this.archiveBuilder.addEntityDef(getDirectorySchemaTypeEntity());
+        this.archiveBuilder.addEntityDef(getPathSegmentAttributeEntity());
+    }
+
+
+    /**
+     * DirectorySchemaType describes the layout of the files and directories beneath a directory.  It is attached
+     * to the FileFolder for the directory using the Schema relationship, and its top-level path segments are
+     * attached to it using the AttributeForSchema relationship.
+     *
+     * @return entity definition
+     */
+    private EntityDef getDirectorySchemaTypeEntity()
+    {
+        return archiveHelper.getDefaultEntityDef(OpenMetadataType.DIRECTORY_SCHEMA_TYPE,
+                                                 this.archiveBuilder.getEntityDef(OpenMetadataType.COMPLEX_SCHEMA_TYPE.typeName));
+    }
+
+
+    /**
+     * PathSegmentAttribute describes a file or directory that is expected at one level of a directory layout.
+     * The segments for the next level down are attached to it using the NestedSchemaAttribute relationship.
+     *
+     * @return entity definition
+     */
+    private EntityDef getPathSegmentAttributeEntity()
+    {
+        EntityDef entityDef = archiveHelper.getDefaultEntityDef(OpenMetadataType.PATH_SEGMENT_ATTRIBUTE,
+                                                                this.archiveBuilder.getEntityDef(OpenMetadataType.SCHEMA_ATTRIBUTE.typeName));
+
+        /*
+         * Build the attributes
+         */
+        List<TypeDefAttribute> properties = new ArrayList<>();
+
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.SEGMENT_TYPE));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.NAME_PATTERN));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.REQUIRED));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.MULTIPLE));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.ARTIFACT_ROLE));
+
+        entityDef.setPropertiesDefinition(properties);
+
+        return entityDef;
+    }
+
+
+    /*
+     * -------------------------------------------------------------------------------------------------------
+     */
+
+    /**
+     * A directory structure annotation describes the layout found beneath a directory.
+     */
+    private void update0615SchemaExtraction()
+    {
+        this.archiveBuilder.addEntityDef(getDirectoryStructureAnnotationEntity());
+    }
+
+
+    /**
+     * DirectoryStructureAnnotation describes the layout of the files and directories found beneath a directory.
+     * For a directory with a layout standard it records the conformance score.  For a directory with none it records
+     * the proposed layout, with the homogeneity of the directory tree, for a steward to confirm.
+     *
+     * @return entity definition
+     */
+    private EntityDef getDirectoryStructureAnnotationEntity()
+    {
+        EntityDef entityDef = archiveHelper.getDefaultEntityDef(OpenMetadataType.DIRECTORY_STRUCTURE_ANNOTATION,
+                                                                this.archiveBuilder.getEntityDef(OpenMetadataType.ANNOTATION.typeName));
+
+        /*
+         * Build the attributes
+         */
+        List<TypeDefAttribute> properties = new ArrayList<>();
+
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.PROPOSED_TEMPLATE));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.HOMOGENEITY));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.CONFORMANCE_SCORE));
+
+        entityDef.setPropertiesDefinition(properties);
+
+        return entityDef;
+    }
+
+
+    /*
+     * -------------------------------------------------------------------------------------------------------
+     */
+
+    /**
+     * A path violation annotation requests action on a file or directory that breaks a layout standard.
+     */
+    private void update0690RequestForAction()
+    {
+        this.archiveBuilder.addEntityDef(getPathViolationAnnotationEntity());
+    }
+
+
+    /**
+     * PathViolationAnnotation is a request for action on a file or directory that breaks the layout standard for
+     * its parent directory.
+     *
+     * @return entity definition
+     */
+    private EntityDef getPathViolationAnnotationEntity()
+    {
+        EntityDef entityDef = archiveHelper.getDefaultEntityDef(OpenMetadataType.PATH_VIOLATION_ANNOTATION,
+                                                                this.archiveBuilder.getEntityDef(OpenMetadataType.REQUEST_FOR_ACTION_ANNOTATION.typeName));
+
+        /*
+         * Build the attributes
+         */
+        List<TypeDefAttribute> properties = new ArrayList<>();
+
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.RULE_VIOLATED));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.OFFENDING_PATH));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.EXPECTED_PATTERN));
+
+        entityDef.setPropertiesDefinition(properties);
+
+        return entityDef;
     }
 }
