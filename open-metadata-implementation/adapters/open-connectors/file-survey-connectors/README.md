@@ -22,7 +22,35 @@ Return to [open-connectors](..) module.
     * The default value is 'TOP_LEVEL_ONLY' which produces summary statistics for the top-level directory only.
     * If it is set to 'ALL_FOLDERS' then there are statistics created for the top level directory, and all subdirectories.
     * If it set to 'TOP_LEVEL_AND_FILES' then statistics are created for the top-level directory and all files that are encountered.
-    * Finally, if it is set to 'ALL_FOLDERS_AND_FILES' then statistics are created for all directories and files encountered.", "string", "myFile.csv".
+    * Finally, if it is set to 'ALL_FOLDERS_AND_FILES' then statistics are created for all directories and files encountered.
+
+### Directory layout standards
+
+The service also analyses the layout of the files and directories beneath the folder.  This is controlled by the `layoutAnalysis` request parameter:
+
+* `VALIDATE` (the default) checks the folder against its layout standard, if it has one.
+* `VALIDATE_OR_PROPOSE` also proposes a layout for a folder that has none.
+* `NONE` turns the analysis off.
+
+A layout standard is a `DirectorySchemaType` with a `PathSegmentAttribute` for each expected file or directory (linked with `AttributeForSchema` and `NestedSchemaAttribute`; the relationship's `position` orders them).  The service finds it through the folder's `Schema` relationship, or through a `LayoutStandardRule` that the folder is linked to with `GovernedBy` and that is linked to the layout with `ImplementedBy`.  A layout attached to the folder is used in preference to the rule's.
+
+Each segment has a `namePattern`: literal text, `{name}` for any text, or `{name:regex}`.  A segment is `required` unless it says otherwise, and may match only one file or directory unless it is `multiple`.
+
+* The result is a `DirectoryStructureAnnotation` (annotation type *Directory Layout Conformance*) with the `conformanceScore`, the layout as a template in `expression`, and the violations in `jsonProperties`.  The violation types are `MISSING_REQUIRED`, `UNEXPECTED_FILE`, `UNEXPECTED_DIRECTORY` and `TOO_MANY`.
+* If the folder has a `LayoutStandardRule` and its `enforcementMode` is not `advisory`, the service also creates a `PathViolationAnnotation` (*Path Violation*) for each violation, up to `maxPathViolations` (default 100).  Each is a request for action whose target is the surveyed folder.
+* A proposal is a `DirectoryStructureAnnotation` (*Proposed Directory Layout*) with the `proposedTemplate` and the `homogeneity`: the percentage of sibling directories that share the proposed structure.  The outliers are listed in `jsonProperties`.
+
+`DirectoryLayout.fromTemplate()` reads a layout from a template with one path per line, and `DirectoryLayoutCataloguer` stores a layout in open metadata, attached to a folder or standing alone for a rule to share.
+
+### Adopt Directory Layout Governance Action Service
+
+*AdoptDirectoryLayoutGovernanceActionConnector* is a governance action service (not a survey action service) that turns a proposed layout into the layout standard for a folder.  It is in this module because it shares the layout classes with the folder survey.  The Files content pack registers it with the *FileGovernance* engine as the `adopt-directory-layout` request type.
+
+* The action target is the `FileFolder` (its most recent proposal is used) or the `DirectoryStructureAnnotation` that holds the proposal.
+* Request parameters: `enforcementMode` (`enforced` or `advisory`; when set, a `LayoutStandardRule` is created, linked to the layout with `ImplementedBy` and to the folder with `GovernedBy`; when not set the layout is attached to the folder with `Schema`), `minimumHomogeneity` (default 0) and `layoutTemplate` (a layout to use in place of the proposal).
+* Guards: `layout-adopted`, `no-proposed-layout`, `homogeneity-too-low`, `layout-already-defined`, `invalid-request-parameter`, `invalid-action-target-type` and `no-targets-detected`.
+* Produced action targets: `directoryLayout` (the new `DirectorySchemaType`) and `layoutStandardRule` (the new rule, if one was created).
+* A folder that already has a layout standard is not changed.
 
 ![Architecture](docs/folder-survey-action-service.png)
 > Figure 1: Folder Survey Service

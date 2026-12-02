@@ -174,6 +174,27 @@ public enum RequestTypeDefinition
                 ContentPackDefinition.FILES_CONTENT_PACK),
 
     /**
+     * adopt-directory-layout
+     */
+    ADOPT_DIRECTORY_LAYOUT("adopt-directory-layout",
+                           null,
+                           null,
+                           null,
+                           GovernanceEngineDefinition.FILE_GOVERNANCE_ENGINE,
+                           GovernanceServiceDefinition.ADOPT_DIRECTORY_LAYOUT,
+                           "146aa4cb-6661-486f-9ab6-8c660d7f3ac1",
+                           GovernanceDomain.UNCLASSIFIED.getOrdinal(),
+                           DeployedImplementationType.FILE_SYSTEM_DIRECTORY.getQualifiedName(),
+                           "c3e277ea-cc0b-44d4-b0ab-3126f30bc8da",
+                           "Adopt Directory Layout",
+                           "Adopt the layout that the folder survey proposed for a directory (folder) as its layout standard, so that later surveys check the directory against it.",
+                           DeployedImplementationType.FILE_SYSTEM_DIRECTORY,
+                           null,
+                           true,
+                           ContentCollectionDefinition.FILE_ACTIONS,
+                           ContentPackDefinition.FILES_CONTENT_PACK),
+
+    /**
      * profile-open-lineage-runs
      */
     PROFILE_OPEN_LINEAGE_RUNS(GovernanceActionTypeDefinition.PROFILE_OPEN_LINEAGE_RUNS.getGovernanceRequestType(),

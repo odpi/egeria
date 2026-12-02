@@ -4272,6 +4272,16 @@ public enum OpenMetadataType
                          NamingStandardRuleProperties.class),
 
     /**
+     * A rule that requires the files and directories beneath a directory to follow a defined layout.
+     */
+    LAYOUT_STANDARD_RULE("b5b771b6-791e-4f2e-998d-0d8a9d009b3c",
+                         "LayoutStandardRule",
+                         OpenMetadataWikiPages.MODEL_0438_NAMING_STANDARDS,
+                         "6091f501-63ca-4d5f-89e7-d82a567a71e2",
+                         "A rule that requires the files and directories beneath a directory to follow a defined layout.",
+                         LayoutStandardRuleProperties.class),
+
+    /**
      * A rule that checks the quality of data, for example that a data field has no null values or that a data set has an expected number of rows.
      */
     DATA_QUALITY_RULE("b0546c6b-c364-47d7-9efa-4b07d542594a",
@@ -5403,6 +5413,16 @@ public enum OpenMetadataType
                        "A schema type that has a list of attributes, typically of different types.",
                        StructSchemaTypeProperties.class),
 
+    /**
+     * A schema type that describes the layout of the files and directories beneath a directory.
+     */
+    DIRECTORY_SCHEMA_TYPE("1a202572-ce39-43bf-b06f-64f27905614c",
+                          "DirectorySchemaType",
+                          OpenMetadataWikiPages.MODEL_0538_DIRECTORY_SCHEMAS,
+                          "5a7570d4-3477-48f6-8051-6f2f9287c5e7",
+                          "A schema type that describes the layout of the files and directories beneath a directory.",
+                          DirectorySchemaTypeProperties.class),
+
 
     /**
      * Link between a complex schema type and its attributes.
@@ -5574,6 +5594,16 @@ public enum OpenMetadataType
                         "ebe8d246-9c59-415b-b920-ea251a02185f",
                         "A column in a tabular file.",
                         TabularFileColumnProperties.class),
+
+    /**
+     * A schema attribute that describes a file or directory expected at one level of a directory layout.
+     */
+    PATH_SEGMENT_ATTRIBUTE("0a0e8be7-335a-4b62-83e6-dff30b6117e2",
+                           "PathSegmentAttribute",
+                           OpenMetadataWikiPages.MODEL_0538_DIRECTORY_SCHEMAS,
+                           "d4e24b9d-e953-45c6-8928-c0edca25f611",
+                           "A schema attribute that describes a file or directory expected at one level of a directory layout.",
+                           PathSegmentAttributeProperties.class),
 
     /**
      * A schema type for a document.
@@ -6638,6 +6668,16 @@ public enum OpenMetadataType
                                SchemaAnalysisAnnotationProperties.class),
 
     /**
+     * A description of the layout of the files and directories found beneath a directory, and how well they conform to its layout standard.
+     */
+    DIRECTORY_STRUCTURE_ANNOTATION("3317c49f-eb5e-439f-8914-cd68c7864cb6",
+                                   "DirectoryStructureAnnotation",
+                                   OpenMetadataWikiPages.MODEL_0615_SCHEMA_EXTRACTION,
+                                   "984dbc78-4dad-4ae3-8796-4adc530f82cf",
+                                   "A description of the layout of the files and directories found beneath a directory, and how well they conform to its layout standard.",
+                                   DirectoryStructureAnnotationProperties.class),
+
+    /**
      * Attached data field level annotations.
      */
     CLASSIFICATION_ANNOTATION("23e8287f-5c7e-4e03-8bd3-471fc7fc029c",
@@ -6816,6 +6856,16 @@ public enum OpenMetadataType
                                   "2a94d1d6-ead8-4d57-a419-90c8704a27a2",
                                   "A request for a stewardship action to be initiated against an element.",
                                   RequestForActionProperties.class),
+
+    /**
+     * A request for action on a file or directory that breaks the layout standard for its parent directory.
+     */
+    PATH_VIOLATION_ANNOTATION("d93db46c-d925-4320-83e8-828bca0bb794",
+                              "PathViolationAnnotation",
+                              OpenMetadataWikiPages.MODEL_0690_REQUEST_FOR_ACTION,
+                              "f2df6de5-3487-428c-acf5-03b7f901539b",
+                              "A request for action on a file or directory that breaks the layout standard for its parent directory.",
+                              PathViolationAnnotationProperties.class),
 
     /**
      * A link to the element that should be acted upon by the resulting action.

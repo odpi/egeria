@@ -4046,6 +4046,61 @@ public enum OpenMetadataProperty
     ABSENCE_SENTENCES("absenceSentences", DataType.MAP_STRING_STRING, DataType.MAP_STRING_STRING.getDisplayName(), "A map from an absence state (nothing_found, not_measured, not_permitted, not_applicable) to the sentence to show in place of a value when there isn't one, so \"measured and found nothing\" never looks like \"never measured\".", null, "009a4c3e-b954-4b54-adf4-b7b9af7909f7"),
 
     /**
+     * Whether this segment of a path is a directory or a file.
+     */
+    SEGMENT_TYPE("segmentType", DataType.STRING, DataType.STRING.getDisplayName(), "Whether this segment of a path is a directory or a file.  Valid values are directory and file.", "directory", "71736fb5-7b32-4d91-9741-7d6e1e2134e0"),
+
+    /**
+     * Pattern that a name must match.
+     */
+    NAME_PATTERN("namePattern", DataType.STRING, DataType.STRING.getDisplayName(), "Pattern that a name must match.  Literal text matches itself; {name} matches a variable value and {name:regex} matches a variable value that also matches the regular expression.", "dp={n}_pressure={p}", "cbe73e06-f94b-44a2-98a1-5da8734d12db"),
+
+    /**
+     * Can more than one instance match this definition within the same parent?.
+     */
+    MULTIPLE("multiple", DataType.BOOLEAN, DataType.BOOLEAN.getDisplayName(), "Can more than one instance match this definition within the same parent?", "true", "9dce6808-a750-4ee6-9e20-1f68aeceff25", "false"),
+
+    /**
+     * The role that the file or directory matching this definition plays, for example input deck, solver log or results summary.
+     */
+    ARTIFACT_ROLE("artifactRole", DataType.STRING, DataType.STRING.getDisplayName(), "The role that the file or directory matching this definition plays, for example input deck, solver log or results summary.", "results summary", "bff33c13-a2e6-4846-8ed5-0f77341b98a7"),
+
+    /**
+     * How a breach of the rule is handled.
+     */
+    ENFORCEMENT_MODE("enforcementMode", DataType.STRING, DataType.STRING.getDisplayName(), "How a breach of the rule is handled.  Valid values are advisory (the breach is counted in the conformance score) and enforced (the breach is also raised as a request for action).", "enforced", "3456dc04-8754-4077-b699-1740e6edcd2b"),
+
+    /**
+     * The layout that the analysis proposes for the directory tree, written as one path pattern per line.
+     */
+    PROPOSED_TEMPLATE("proposedTemplate", DataType.STRING, DataType.STRING.getDisplayName(), "The layout that the analysis proposes for the directory tree, written as one path pattern per line.", "campaign={id}/dp={n}_pressure={p}/kpis.json", "d15b1ade-9eeb-40d6-a838-b26c46128a94"),
+
+    /**
+     * Percentage of the sibling directories that share the most common structure.
+     */
+    HOMOGENEITY("homogeneity", DataType.INT, DataType.INT.getDisplayName(), "Percentage of the sibling directories that share the most common structure.  0=no shared structure; 100=all the same.", "75", "4b40a00b-8dd3-43e0-927b-a45eb48fa490", "0"),
+
+    /**
+     * Percentage of the files and directories checked that conform to the layout standard.
+     */
+    CONFORMANCE_SCORE("conformanceScore", DataType.INT, DataType.INT.getDisplayName(), "Percentage of the files and directories checked that conform to the layout standard.  100=no violations.", "92", "3af5327d-7ba2-446b-ab1f-d4e36c29d137", "0"),
+
+    /**
+     * Qualified name of the rule that has been broken.
+     */
+    RULE_VIOLATED("ruleViolated", DataType.STRING, DataType.STRING.getDisplayName(), "Qualified name of the rule that has been broken.", null, "5a8fab8a-4c4f-438a-900c-4ffa6fff3d19"),
+
+    /**
+     * Path name of the file or directory that breaks the rule (or of the directory where a required file or directory is missing).
+     */
+    OFFENDING_PATH("offendingPath", DataType.STRING, DataType.STRING.getDisplayName(), "Path name of the file or directory that breaks the rule (or of the directory where a required file or directory is missing).", "/data/campaign=7/dp_006_pressure152", "4732cb01-a117-48b6-9ad7-f4a07691d11e"),
+
+    /**
+     * The pattern that was expected at the offending path.
+     */
+    EXPECTED_PATTERN("expectedPattern", DataType.STRING, DataType.STRING.getDisplayName(), "The pattern that was expected at the offending path.", "dp={n}_pressure={p}", "1fcc72a2-10fc-4b0d-82d7-1cb7ac34fdc0"),
+
+    /**
      * Status of the results.
      */
     RESULT_STATE("resultState", DataType.STRING, DataType.STRING.getDisplayName(), "Status of the results.", "complete", "ff878977-e7aa-4b7b-8749-6ba60f6fe68f"),
