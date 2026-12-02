@@ -106,6 +106,26 @@ catalogue the files inside it.
 The audit log messages `BASIC-FILES-INTEGRATION-CONNECTORS-0032` to `-0036` record the compound assets
 catalogued, updated and removed, and any problem with the rules.
 
+### OpenLineage identity
+
+Each file, folder and compound asset that the connector catalogues records its OpenLineage identity, so that
+lineage reported for the file is attached to its asset, whichever machine reports it:
+
+- `resourceName` is the canonical path name of the file or directory (the same value as `pathName` for a file
+  or folder).  This is the path name with the local mount point replaced by the canonical mount point of the
+  file system, so it does not depend on where this machine mounts the files.
+- `namespacePath` is the OpenLineage namespace.  The default is `file`.  Set the `openLineageNamespace`
+  configuration property, for the connector or for one catalog target, if your producers report the files in
+  another namespace, such as `file://hpc-store`.
+
+Producers that report a file in this namespace with its canonical path name are matched on these two
+properties.  Producers that report the path name that their own machine sees are matched through the
+`fileMatching` configuration property of the Open Lineage Cataloguer.
+
+In earlier releases, `resourceName` was the file system name, a colon and the path name, and `namespacePath`
+was not set.  When the connector next meets an element that it catalogued in this way, it updates the two
+properties and writes audit log message `BASIC-FILES-INTEGRATION-CONNECTORS-0037`.  No other property changes.
+
 ## Data Folder Monitor Integration Connector
 
 

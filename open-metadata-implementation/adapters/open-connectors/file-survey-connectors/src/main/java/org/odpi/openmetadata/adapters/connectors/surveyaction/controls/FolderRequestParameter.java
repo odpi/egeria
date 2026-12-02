@@ -34,6 +34,9 @@ public enum FolderRequestParameter
 
     CHANGE_DETECTION_DEPTH ("changeDetectionDepth",
                             "The number of levels of directory, beneath the surveyed directory, that a change fingerprint is recorded for.  The default value is 2: the surveyed directory, the directories in it and the directories in those.  A larger value allows smaller parts of a changed directory tree to be skipped, at the cost of more annotations.", "int", "3"),
+
+    CANONICAL_PATH_NAME ("canonicalPathName",
+                         "The path name of the surveyed directory that is used in the survey's results.  Every path name that the survey records is this value followed by the path beneath the surveyed directory, so that surveys run on machines that mount the files in different places describe the same files.  The default value is the pathName of the asset being surveyed.", "string", "/shared/cae/campaigns"),
     ;
 
 

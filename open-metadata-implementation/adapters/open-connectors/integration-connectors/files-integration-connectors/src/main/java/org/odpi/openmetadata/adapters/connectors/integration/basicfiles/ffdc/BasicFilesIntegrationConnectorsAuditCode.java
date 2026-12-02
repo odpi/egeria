@@ -339,6 +339,16 @@ public enum BasicFilesIntegrationConnectorsAuditCode implements AuditLogMessageS
                                     "The connector does not catalogue anything in this directory until the rules can be set up, so that the files of a compound asset are not catalogued individually by mistake.",
                                     "Use the exception message to correct the compoundAssetRules configuration property, or the access to the open metadata reference data.  The connector tries again at the next refresh.",
                                     "https://egeria-project.org/concepts/integration-connector/"),
+
+    /**
+     * BASIC-FILES-INTEGRATION-CONNECTORS-0037 - The {0} integration connector has set the OpenLineage identity of {1} ({2}) to namespace {3} and name {4}
+     */
+    OPEN_LINEAGE_IDENTITY_SET("BASIC-FILES-INTEGRATION-CONNECTORS-0037",
+                              AuditLogRecordSeverityLevel.INFO,
+                              "The {0} integration connector has set the OpenLineage identity of {1} ({2}) to namespace {3} and name {4}",
+                              "The element was catalogued with a different resourceName or namespacePath.  The connector has updated these two properties so that lineage reported for the canonical path name in this namespace is attached to the element, whichever machine reports it.",
+                              "No action is required.  If the namespace is not the one that your OpenLineage producers report, set the openLineageNamespace configuration property.",
+                              "https://egeria-project.org/concepts/integration-connector/"),
     ;
 
     private final String                      logMessageId;

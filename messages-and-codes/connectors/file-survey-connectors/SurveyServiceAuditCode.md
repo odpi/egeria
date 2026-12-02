@@ -9,7 +9,7 @@ The SurveyServiceAuditCode is used to define the message content for the OMRS Au
 |  |  |
 |---|---|
 | **Type of message** | Audit log messages |
-| **Number of messages** | 18 |
+| **Number of messages** | 19 |
 | **Message identifiers begin** | `SURVEY-ACTION-SERVICE-` |
 | **Java class** | `org.odpi.openmetadata.adapters.connectors.surveyaction.ffdc.SurveyServiceAuditCode` |
 | **Module** | [open-metadata-implementation/adapters/open-connectors/file-survey-connectors](../../../open-metadata-implementation/adapters/open-connectors/file-survey-connectors) |
@@ -38,6 +38,7 @@ The SurveyServiceAuditCode is used to define the message content for the OMRS Au
 | [SURVEY-ACTION-SERVICE-0017](#survey-action-service-0017) | INFO | The survey action service {0} is using {1} compound asset rules to survey directory {2}: {3} |
 | [SURVEY-ACTION-SERVICE-0018](#survey-action-service-0018) | ERROR | The survey action service {0} is ignoring a compound asset rule from the open metadata reference data because it is not valid: {1} |
 | [SURVEY-ACTION-SERVICE-0019](#survey-action-service-0019) | INFO | The survey action service {0} found {1} compound assets in directory {2}; of the {3} directories checked for change, {4} were unchanged since an earlier survey and their {5} files were not profiled again |
+| [SURVEY-ACTION-SERVICE-0020](#survey-action-service-0020) | INFO | The {0} survey action service is recording path names beneath {2} for the files it finds in local directory {1} |
 
 ----
 
@@ -430,6 +431,28 @@ The figures for an unchanged directory are taken from the change fingerprint ann
 **User action**
 
 No action is required.  To profile every directory again, for example after adding to the file reference data, set the changeDetection request parameter to FULL\_RESCAN.
+
+
+----
+
+### SURVEY-ACTION-SERVICE-0020
+
+> The {0} survey action service is recording path names beneath {2} for the files it finds in local directory {1}
+
+|  |  |
+|---|---|
+| **Java constant** | `SurveyServiceAuditCode.CANONICAL_PATH_NAMES` |
+| **Severity** | INFO - The server is providing information about its normal operation. |
+| **Message inserts** | `{0}`, `{1}`, `{2}` |
+| **Further reading** | <https://egeria-project.org/concepts/survey-action-service/> |
+
+**System action**
+
+The surveyed directory is catalogued with a path name that is different from the place it is mounted on this machine.  The path names in the survey report use the catalogued path name so that they match the catalogued files, and the results of surveys run on other machines.
+
+**User action**
+
+No action is required.  To use a different path name, set the canonicalPathName request parameter.
 
 
 ----

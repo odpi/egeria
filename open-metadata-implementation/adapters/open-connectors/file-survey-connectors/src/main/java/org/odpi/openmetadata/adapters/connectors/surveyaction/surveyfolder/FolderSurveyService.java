@@ -117,6 +117,15 @@ public class FolderSurveyService extends SurveyActionServiceConnector
     static final String RELATIVE_PATH_PROPERTY             = "relativePath";
 
     /*
+     * Path names are recorded as they are catalogued rather than as this machine sees them, so that surveys
+     * run on machines that mount the files in different places describe the same files.  The local root is
+     * the surveyed directory on this machine; the canonical root is its catalogued path name.
+     */
+    private String         localRootPathName     = null;
+    private String         canonicalRootPathName = null;
+    private FileClassifier fileClassifier        = null;
+
+    /*
      * Recognizes compound assets.  Null if they are not being folded.
      */
     private CompoundAssetDetector compoundAssetDetector = null;
@@ -134,6 +143,123 @@ public class FolderSurveyService extends SurveyActionServiceConnector
     private long                            checkedDirectoryCount  = 0L;
     private long                            unchangedDirectoryCount = 0L;
     private long                            unchangedFileCount     = 0L;
+
+
+    /**
+     * Work out how path names are recorded.  The surveyed directory's canonical path name is the
+     * canonicalPathName request parameter or, if that is not supplied, the pathName of the asset being surveyed.
+     * Every path name that the survey records is this value followed by the path beneath the surveyed directory.
+     * If neither is available, the path names are recorded as this machine sees them.
+     *
+     * @param assetElement the asset being surveyed
+     * @throws IOException unable to access the directory
+     * @throws UserNotAuthorizedException the service has been disconnected
+     */
+    private void setUpCanonicalPathNames(OpenMetadataRootElement assetElement) throws IOException,
+                                                                                      UserNotAuthorizedException
+    {
+        final String methodName = "setUpCanonicalPathNames";
+
+        localRootPathName     = rootFolder.getCanonicalPath();
+        canonicalRootPathName = null;
+
+        if (surveyContext.getRequestParameters() != null)
+        {
+            canonicalRootPathName = surveyContext.getRequestParameters().get(FolderRequestParameter.CANONICAL_PATH_NAME.getName());
+        }
+
+        if (((canonicalRootPathName == null) || (canonicalRootPathName.isBlank())) &&
+            (assetElement != null) &&
+            (assetElement.getProperties() instanceof DataStoreProperties dataStoreProperties))
+        {
+            canonicalRootPathName = dataStoreProperties.getPathName();
+        }
+
+        if ((canonicalRootPathName == null) || (canonicalRootPathName.isBlank()))
+        {
+            canonicalRootPathName = localRootPathName;
+        }
+        else
+        {
+            canonicalRootPathName = canonicalRootPathName.trim();
+
+            while ((canonicalRootPathName.length() > 1) && (canonicalRootPathName.endsWith("/")))
+            {
+                canonicalRootPathName = canonicalRootPathName.substring(0, canonicalRootPathName.length() - 1);
+            }
+        }
+
+        if (canonicalRootPathName.equals(localRootPathName))
+        {
+            fileClassifier = surveyContext.getFileClassifier(null, null, null);
+        }
+        else
+        {
+            fileClassifier = surveyContext.getFileClassifier(null, canonicalRootPathName, localRootPathName);
+
+            logRecord(methodName, SurveyServiceAuditCode.CANONICAL_PATH_NAMES.getMessageDefinition(surveyActionServiceName,
+                                                                                                   localRootPathName,
+                                                                                                   canonicalRootPathName));
+        }
+    }
+
+
+    /**
+     * Return the path name to record for a file or directory in the surveyed directory: its place beneath the
+     * canonical path name of the surveyed directory.
+     *
+     * @param file file or directory
+     * @return path name
+     */
+    String getCanonicalPathName(File file)
+    {
+        String localPathName;
+
+        try
+        {
+            localPathName = file.getCanonicalPath();
+        }
+        catch (IOException notAccessible)
+        {
+            localPathName = file.getAbsolutePath();
+        }
+
+        return mapPathName(localPathName, localRootPathName, canonicalRootPathName);
+    }
+
+
+    /**
+     * Replace the local root at the start of a path name with the canonical root.  A path name that is not
+     * beneath the local root is returned unchanged.
+     *
+     * @param localPathName path name on this machine
+     * @param localRoot the surveyed directory on this machine
+     * @param canonicalRoot the catalogued path name of the surveyed directory
+     * @return path name to record
+     */
+    static String mapPathName(String localPathName,
+                              String localRoot,
+                              String canonicalRoot)
+    {
+        if ((localPathName == null) || (localRoot == null) || (canonicalRoot == null) || (localRoot.equals(canonicalRoot)))
+        {
+            return localPathName;
+        }
+
+        if (localPathName.equals(localRoot))
+        {
+            return canonicalRoot;
+        }
+
+        if (localPathName.startsWith(localRoot + File.separator))
+        {
+            String remainder = localPathName.substring(localRoot.length() + 1).replace(File.separatorChar, '/');
+
+            return canonicalRoot.endsWith("/") ? canonicalRoot + remainder : canonicalRoot + "/" + remainder;
+        }
+
+        return localPathName;
+    }
 
 
     /**
@@ -249,6 +375,8 @@ public class FolderSurveyService extends SurveyActionServiceConnector
                                      rootFolder.getName(),
                                      methodName);
             }
+
+            this.setUpCanonicalPathNames(assetElement);
 
             /*
              * Scan the folder (and sub-folders) and count up its contents
@@ -656,7 +784,7 @@ public class FolderSurveyService extends SurveyActionServiceConnector
         }
 
         String folderGUID     = assetElement.getElementHeader().getGUID();
-        String folderPathName = rootFolder.getCanonicalPath();
+        String folderPathName = (canonicalRootPathName != null) ? canonicalRootPathName : rootFolder.getCanonicalPath();
 
         LayoutStandard layoutStandard;
 
@@ -1016,7 +1144,7 @@ public class FolderSurveyService extends SurveyActionServiceConnector
                                                                                          ConnectorCheckedException
     {
         FolderProfile folderProfile = new FolderProfile(auditLog,
-                                                        fileFolder.getPath(),
+                                                        this.getCanonicalPathName(fileFolder),
                                                         getSubjectName(fileFolder),
                                                         this,
                                                         surveyActionServiceName,
@@ -1126,7 +1254,6 @@ public class FolderSurveyService extends SurveyActionServiceConnector
                 {
                     try
                     {
-                        FileClassifier     fileClassifier     = surveyContext.getFileClassifier(null, null, null);
                         FileClassification fileClassification = fileClassifier.classifyFile(nestedFile);
 
                         if (deepFileAnalysis)
@@ -1209,7 +1336,7 @@ public class FolderSurveyService extends SurveyActionServiceConnector
                                                                                                                  invalidFile.getMessage()),
                                            invalidFile);
 
-                        folderProfile.saveInaccessibleFile(nestedFile.getPath(),
+                        folderProfile.saveInaccessibleFile(this.getCanonicalPathName(nestedFile),
                                                            invalidFile.getClass().getName(),
                                                            invalidFile.getMessage());
                     }

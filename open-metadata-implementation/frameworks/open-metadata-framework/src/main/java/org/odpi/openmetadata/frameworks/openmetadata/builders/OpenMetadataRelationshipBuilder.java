@@ -210,6 +210,9 @@ public class OpenMetadataRelationshipBuilder
                         elementProperties = propertyHelper.addStringProperty(elementProperties,
                                                                              OpenMetadataProperty.DERIVATION.name,
                                                                              lineageRelationshipProperties.getDerivation());
+                        elementProperties = propertyHelper.addStringArrayProperty(elementProperties,
+                                                                                  OpenMetadataProperty.INNER_PATHS.name,
+                                                                                  lineageRelationshipProperties.getInnerPaths());
 
                         if (properties instanceof DataLineageRelationshipProperties dataLineageRelationshipProperties)
                         {

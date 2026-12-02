@@ -153,6 +153,15 @@ public class ParentFolderZonesFVT
                 assertEquals(RESTRICTED_ZONES, getZones(file),
                              pathName + " was not created in the zones of the catalogued folder above it.");
 
+                /*
+                 * The file's OpenLineage identity is its path name in the file namespace, so that lineage
+                 * reported for the file from any machine is attached to it.
+                 */
+                assertEquals(pathName, FilesFvtTestSupport.getStringProperty(file, OpenMetadataProperty.RESOURCE_NAME.name),
+                             pathName + " does not record its path name as its resourceName.");
+                assertEquals("file", FilesFvtTestSupport.getStringProperty(file, OpenMetadataProperty.NAMESPACE_PATH.name),
+                             pathName + " does not record the file namespace as its namespacePath.");
+
                 List<String> parentFolderGUIDs = getLinkedFolderGUIDs(openMetadataStore, file.getElementGUID(), OpenMetadataType.NESTED_FILE_RELATIONSHIP.typeName);
 
                 /*
@@ -179,6 +188,12 @@ public class ParentFolderZonesFVT
 
                     assertEquals(RESTRICTED_ZONES, getZones(nestedFolderElement),
                                  "The folder created for the nested directory was not created in the zones of the folder above it.");
+
+                    assertEquals(FilesFvtTestSupport.getStringProperty(nestedFolderElement, OpenMetadataProperty.PATH_NAME.name),
+                                 FilesFvtTestSupport.getStringProperty(nestedFolderElement, OpenMetadataProperty.RESOURCE_NAME.name),
+                                 "The folder created for the nested directory does not record its path name as its resourceName.");
+                    assertEquals("file", FilesFvtTestSupport.getStringProperty(nestedFolderElement, OpenMetadataProperty.NAMESPACE_PATH.name),
+                                 "The folder created for the nested directory does not record the file namespace as its namespacePath.");
 
                     assertEquals(List.of(folderAssetGUID),
                                  getLinkedFolderGUIDs(openMetadataStore, nestedFolderGUID, OpenMetadataType.FOLDER_HIERARCHY_RELATIONSHIP.typeName),

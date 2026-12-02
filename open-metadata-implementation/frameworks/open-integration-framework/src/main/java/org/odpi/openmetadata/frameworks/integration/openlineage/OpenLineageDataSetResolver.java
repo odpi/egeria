@@ -63,7 +63,9 @@ import java.util.concurrent.ConcurrentHashMap;
  *         beneath a different mount point, so with FILE_SYSTEM matching the dataset name is also tried with the
  *         localMountPoint at its start replaced by the canonicalMountPoint (and the reverse) for each catalogued
  *         FileSystem that has both.  With HOST_NAME matching, a dataset in a namespace that names a host is not
- *         matched by its path name at all;</li>
+ *         matched by its path name at all.  A file that is not catalogued itself is matched to the
+ *         DataFileCollection whose resourceName is a directory above it - the compound asset (such as a Zarr store)
+ *         that the file is part of - and the match records the file's path inside the data set;</li>
  *         <li>Unity Catalog tables: the table named {deployedImplementationType}::{server URL}::{full name} by the
  *         Unity Catalog connectors.</li>
  *     </ul></li>
@@ -95,6 +97,9 @@ public class OpenLineageDataSetResolver
      * @param coversParent for an abstraction, it is a view over the dataset's parent (for example a tabular data set
      *                     collection over the schema that holds the table) rather than over the dataset itself
      * @param matchedBy how the element was found to describe the dataset - one of the MATCHED_BY constants
+     * @param innerPath when the element is a data set that is stored as many files (a compound asset) and the
+     *                  dataset is one of those files, the path of the file relative to the data set's location;
+     *                  otherwise null
      */
     public record MatchedElement(String  guid,
                                  String  qualifiedName,
@@ -105,7 +110,8 @@ public class OpenLineageDataSetResolver
                                  String  parentAssetGUID,
                                  String  parentAssetQualifiedName,
                                  boolean coversParent,
-                                 String  matchedBy) {}
+                                 String  matchedBy,
+                                 String  innerPath) {}
 
 
     /*
@@ -133,6 +139,13 @@ public class OpenLineageDataSetResolver
      * DataFileCollection that represents the files in a directory).
      */
     public static final String MATCHED_BY_RESOURCE_NAME           = "matched by resource name";
+
+    /**
+     * The dataset is a file that is not catalogued itself, and the element is the data set (a compound asset such
+     * as a Zarr store or an OpenFOAM case, catalogued as a DataFileCollection) whose location is a directory above
+     * the file.
+     */
+    public static final String MATCHED_BY_ENCLOSING_DATA_SET      = "matched by enclosing data set";
 
     /**
      * The element's endpoint names the dataset's database server and database, and the element is (or is a view over)
@@ -224,6 +237,8 @@ public class OpenLineageDataSetResolver
 
     private volatile OpenLineageFileMatching fileMatching = OpenLineageFileMatching.getDefault();
 
+    private volatile boolean bindToEnclosingDataSets = true;
+
 
     /**
      * Constructor.
@@ -250,6 +265,34 @@ public class OpenLineageDataSetResolver
         this.fileMatching = (fileMatching == null) ? OpenLineageFileMatching.getDefault() : fileMatching;
 
         cache.clear();
+    }
+
+
+    /**
+     * Set up whether a file that is not catalogued itself is matched to the data set that it is stored inside
+     * (a compound asset such as a Zarr store, catalogued as a DataFileCollection).  The default is true.
+     *
+     * @param bindToEnclosingDataSets boolean
+     */
+    public void setBindToEnclosingDataSets(boolean bindToEnclosingDataSets)
+    {
+        if (this.bindToEnclosingDataSets != bindToEnclosingDataSets)
+        {
+            this.bindToEnclosingDataSets = bindToEnclosingDataSets;
+
+            cache.clear();
+        }
+    }
+
+
+    /**
+     * Return whether a file that is not catalogued itself is matched to the data set that it is stored inside.
+     *
+     * @return boolean
+     */
+    public boolean getBindToEnclosingDataSets()
+    {
+        return bindToEnclosingDataSets;
     }
 
 
@@ -405,6 +448,35 @@ public class OpenLineageDataSetResolver
                           Map<String, MatchedElement> physical,
                           Map<String, MatchedElement> abstractions)
     {
+        addMatch(element, namespace, name, coversParent, matchedBy, parentAssetGUID, parentAssetQualifiedName, null, physical, abstractions);
+    }
+
+
+    /**
+     * Classify a matching element and add it to the physical or abstraction list.
+     *
+     * @param element matching element
+     * @param namespace dataset namespace
+     * @param name dataset name
+     * @param coversParent the element is an abstraction over the dataset's parent
+     * @param matchedBy how the element was found to describe the dataset
+     * @param parentAssetGUID parent asset of a schema attribute
+     * @param parentAssetQualifiedName qualified name of the parent asset
+     * @param innerPath path of the dataset inside the element (null unless the element is an enclosing data set)
+     * @param physical physical elements found so far
+     * @param abstractions abstractions found so far
+     */
+    private void addMatch(OpenMetadataElement         element,
+                          String                      namespace,
+                          String                      name,
+                          boolean                     coversParent,
+                          String                      matchedBy,
+                          String                      parentAssetGUID,
+                          String                      parentAssetQualifiedName,
+                          String                      innerPath,
+                          Map<String, MatchedElement> physical,
+                          Map<String, MatchedElement> abstractions)
+    {
         if ((element == null) || (element.getElementGUID() == null) || (element.getType() == null) || (isArchived(element)))
         {
             return;
@@ -424,7 +496,8 @@ public class OpenLineageDataSetResolver
                                                            parentAssetGUID,
                                                            parentAssetQualifiedName,
                                                            isAbstraction && coversParent,
-                                                           matchedBy);
+                                                           matchedBy,
+                                                           innerPath);
 
         /*
          * An element created from OpenLineage events for the dataset is always the physical element, whatever its
@@ -600,8 +673,9 @@ public class OpenLineageDataSetResolver
         }
 
         List<MountPoint> mountPoints = (matching == OpenLineageFileMatching.FILE_SYSTEM) ? getMountPoints() : null;
+        Set<String>      pathNames   = getFilePathNames(name, mountPoints);
 
-        for (String pathName : getFilePathNames(name, mountPoints))
+        for (String pathName : pathNames)
         {
             for (OpenMetadataElement dataStore : findElements(OpenMetadataType.DATA_STORE.typeName, OpenMetadataProperty.PATH_NAME.name, pathName, PropertyComparisonOperator.EQ))
             {
@@ -613,6 +687,81 @@ public class OpenLineageDataSetResolver
                 addMatch(dataSet, namespace, name, false, MATCHED_BY_RESOURCE_NAME, null, null, physical, abstractions);
             }
         }
+
+        /*
+         * Nothing describes the file itself.  It may be one of the many files of a compound asset (such as a chunk
+         * of a Zarr store), which is catalogued as a single DataFileCollection whose resourceName is the directory
+         * that holds the files.  The nearest such directory above the file is used.
+         */
+        if ((bindToEnclosingDataSets) && (physical.isEmpty()) && (abstractions.isEmpty()))
+        {
+            for (String pathName : pathNames)
+            {
+                for (String directoryPathName : getEnclosingDirectories(pathName))
+                {
+                    List<OpenMetadataElement> dataSets = findElements(OpenMetadataType.DATA_FILE_COLLECTION.typeName,
+                                                                      OpenMetadataProperty.RESOURCE_NAME.name,
+                                                                      directoryPathName,
+                                                                      PropertyComparisonOperator.EQ);
+
+                    for (OpenMetadataElement dataSet : dataSets)
+                    {
+                        addMatch(dataSet,
+                                 namespace,
+                                 name,
+                                 false,
+                                 MATCHED_BY_ENCLOSING_DATA_SET,
+                                 null,
+                                 null,
+                                 pathName.substring(directoryPathName.length() + 1),
+                                 physical,
+                                 abstractions);
+                    }
+
+                    if (! physical.isEmpty())
+                    {
+                        return;
+                    }
+                }
+            }
+        }
+    }
+
+
+    /**
+     * Return the directories above a file, nearest first.  The root directory is not included.
+     *
+     * @param pathName path name of the file
+     * @return path names of the directories
+     */
+    static List<String> getEnclosingDirectories(String pathName)
+    {
+        List<String> directories = new ArrayList<>();
+
+        if (pathName == null)
+        {
+            return directories;
+        }
+
+        String remaining = pathName;
+
+        while (remaining.endsWith("/"))
+        {
+            remaining = remaining.substring(0, remaining.length() - 1);
+        }
+
+        int separator = remaining.lastIndexOf('/');
+
+        while (separator > 0)
+        {
+            remaining = remaining.substring(0, separator);
+
+            directories.add(remaining);
+
+            separator = remaining.lastIndexOf('/');
+        }
+
+        return directories;
     }
 
 

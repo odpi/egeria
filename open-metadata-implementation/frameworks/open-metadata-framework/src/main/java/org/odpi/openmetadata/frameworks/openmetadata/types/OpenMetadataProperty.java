@@ -4091,6 +4091,12 @@ public enum OpenMetadataProperty
     CHANGE_FINGERPRINT("changeFingerprint", DataType.STRING, DataType.STRING.getDisplayName(), "A value that changes when the names, sizes or modification times of the files beneath a directory change.  It is calculated from the file system's own records, not from the content of the files, so it is used to detect change and is not evidence that the content is unaltered.", "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08", "c3135cb0-fc2c-4942-b469-ad7f5d2ab139"),
 
     /**
+     * The paths, within a data set that is stored as many files, of the files that a lineage relationship is
+     * about.  Each path is relative to the location of the data set.
+     */
+    INNER_PATHS("innerPaths", DataType.ARRAY_STRING, DataType.ARRAY_STRING.getDisplayName(), "The paths of the files, inside a data set that is stored as many files, that this lineage relationship is about.  Each path is relative to the location of the data set.  It is used when lineage is reported for a file inside a compound asset (such as a chunk of a Zarr store) and the relationship is attached to the data set as a whole.", "[\"c/0/0\", \"c/0/1\"]", "4229578f-bfa4-47b6-ac86-b765489ea4c5"),
+
+    /**
      * The algorithm used to calculate the change fingerprint.
      */
     CHANGE_FINGERPRINT_ALGORITHM("changeFingerprintAlgorithm", DataType.STRING, DataType.STRING.getDisplayName(), "The algorithm used to calculate the change fingerprint.", "MerkleTree(name,size,lastModified)/SHA-256", "7173f38f-b40f-4559-b9aa-52d8400b4876"),

@@ -355,6 +355,9 @@ public class CompoundAssetFVT
                 assertEquals(RESTRICTED_ZONES, getZones(collection),
                              resourceName + " was not created in the zones of the catalogued folder above it.");
 
+                assertEquals("file", FilesFvtTestSupport.getStringProperty(collection, OpenMetadataProperty.NAMESPACE_PATH.name),
+                             resourceName + " does not record the file namespace as its namespacePath.");
+
                 /*
                  * It is linked to the folder for its directory, which the cataloguer created.
                  */
