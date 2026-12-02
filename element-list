@@ -175,6 +175,7 @@ org.odpi.openmetadata.adapters.connectors.surveyaction.ffdc
 org.odpi.openmetadata.adapters.connectors.surveyaction.surveycsv
 org.odpi.openmetadata.adapters.connectors.surveyaction.surveyfile
 org.odpi.openmetadata.adapters.connectors.surveyaction.surveyfolder
+org.odpi.openmetadata.adapters.connectors.surveyaction.surveyfolder.layout
 org.odpi.openmetadata.adapters.connectors.surveyaction.surveyparquet
 org.odpi.openmetadata.adapters.connectors.unitycatalog.controls
 org.odpi.openmetadata.adapters.connectors.unitycatalog.ffdc

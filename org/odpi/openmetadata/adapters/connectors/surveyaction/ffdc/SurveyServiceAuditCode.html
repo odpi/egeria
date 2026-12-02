@@ -137,6 +137,30 @@ implements <a href="../../../../frameworks/auditlog/messagesets/AuditLogMessageS
 <div class="col-last odd-row-color">
 <div class="block">SURVEY-ACTION-SERVICE-0001 - The survey action service received an unexpected exception {0} during method {1}; the error message was: {2}</div>
 </div>
+<div class="col-first even-row-color"><code><a href="#INVALID_LAYOUT" class="member-name-link">INVALID_LAYOUT</a></code></div>
+<div class="col-last even-row-color">
+<div class="block">SURVEY-ACTION-SERVICE-0013 - The survey action service {0} is not able to use the layout {1} attached to directory {2}; the problem is: {3}</div>
+</div>
+<div class="col-first odd-row-color"><code><a href="#LAYOUT_ADOPTED" class="member-name-link">LAYOUT_ADOPTED</a></code></div>
+<div class="col-last odd-row-color">
+<div class="block">SURVEY-ACTION-SERVICE-0015 - The governance action service {0} has adopted layout {1} as the layout standard for directory {2}; the rule is {3} and the enforcement mode is {4}</div>
+</div>
+<div class="col-first even-row-color"><code><a href="#LAYOUT_NOT_ADOPTED" class="member-name-link">LAYOUT_NOT_ADOPTED</a></code></div>
+<div class="col-last even-row-color">
+<div class="block">SURVEY-ACTION-SERVICE-0016 - The governance action service {0} has not adopted a layout for element {1}; the guard is {2} and the reason is: {3}</div>
+</div>
+<div class="col-first odd-row-color"><code><a href="#LAYOUT_NOT_READ" class="member-name-link">LAYOUT_NOT_READ</a></code></div>
+<div class="col-last odd-row-color">
+<div class="block">SURVEY-ACTION-SERVICE-0014 - The survey action service {0} was not able to retrieve the layout standard for directory {1}; the exception was {2} with message: {3}</div>
+</div>
+<div class="col-first even-row-color"><code><a href="#LAYOUT_PROPOSED" class="member-name-link">LAYOUT_PROPOSED</a></code></div>
+<div class="col-last even-row-color">
+<div class="block">SURVEY-ACTION-SERVICE-0011 - The survey action service {0} has proposed a layout for directory {1}: {2} of {3} sibling directories share the most common structure, giving a homogeneity of {4} and a confidence of {5}</div>
+</div>
+<div class="col-first odd-row-color"><code><a href="#LAYOUT_VALIDATED" class="member-name-link">LAYOUT_VALIDATED</a></code></div>
+<div class="col-last odd-row-color">
+<div class="block">SURVEY-ACTION-SERVICE-0010 - The survey action service {0} has checked directory {1} against its layout: {2} checks were made, {3} violations were found and the conformance score is {4}</div>
+</div>
 <div class="col-first even-row-color"><code><a href="#PARQUET_VALUES_NOT_READ" class="member-name-link">PARQUET_VALUES_NOT_READ</a></code></div>
 <div class="col-last even-row-color">
 <div class="block">SURVEY-ACTION-SERVICE-0007 - The survey action service {0} is not counting the values in the columns of Parquet file {1} because the DuckDB JDBC driver is not available</div>
@@ -145,17 +169,25 @@ implements <a href="../../../../frameworks/auditlog/messagesets/AuditLogMessageS
 <div class="col-last odd-row-color">
 <div class="block">SURVEY-ACTION-SERVICE-0008 - The survey action service {0} was not able to count the values in column {1} of Parquet file {2}; the exception was {3} with message: {4}</div>
 </div>
-<div class="col-first even-row-color"><code><a href="#PROGRESS_REPORT" class="member-name-link">PROGRESS_REPORT</a></code></div>
+<div class="col-first even-row-color"><code><a href="#PATH_VIOLATIONS_CAPPED" class="member-name-link">PATH_VIOLATIONS_CAPPED</a></code></div>
 <div class="col-last even-row-color">
+<div class="block">SURVEY-ACTION-SERVICE-0012 - The survey action service {0} found {1} layout violations in directory {2}; path violation annotations are created for the first {3} only</div>
+</div>
+<div class="col-first odd-row-color"><code><a href="#PROGRESS_REPORT" class="member-name-link">PROGRESS_REPORT</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">SURVEY-ACTION-SERVICE-0003 - The survey action service {0} is has surveyed {1} files and folders (directories)</div>
 </div>
-<div class="col-first odd-row-color"><code><a href="#REUSING_LOG_FILE" class="member-name-link">REUSING_LOG_FILE</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code><a href="#REUSING_LOG_FILE" class="member-name-link">REUSING_LOG_FILE</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">SURVEY-ACTION-SERVICE-0003 - The survey action service {0} is overriding log file {1}</div>
 </div>
-<div class="col-first even-row-color"><code><a href="#SURVEYING_FOLDER" class="member-name-link">SURVEYING_FOLDER</a></code></div>
-<div class="col-last even-row-color">
+<div class="col-first odd-row-color"><code><a href="#SURVEYING_FOLDER" class="member-name-link">SURVEYING_FOLDER</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">SURVEY-ACTION-SERVICE-0004 - The survey action service {0} is surveying the {1} folder (directory) with an analysis level of {2}</div>
+</div>
+<div class="col-first even-row-color"><code><a href="#VALIDATING_LAYOUT" class="member-name-link">VALIDATING_LAYOUT</a></code></div>
+<div class="col-last even-row-color">
+<div class="block">SURVEY-ACTION-SERVICE-0009 - The survey action service {0} is checking directory {1} against the layout described by {2}; the layout standard rule is {3} and the enforcement mode is {4}</div>
 </div>
 </div>
 </section>
@@ -264,6 +296,62 @@ the order they are declared.</div>
 <h3>PARQUET_VALUES_READ_FAILED</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="SurveyServiceAuditCode.html" title="enum class in org.odpi.openmetadata.adapters.connectors.surveyaction.ffdc">SurveyServiceAuditCode</a></span>&nbsp;<span class="element-name">PARQUET_VALUES_READ_FAILED</span></div>
 <div class="block">SURVEY-ACTION-SERVICE-0008 - The survey action service {0} was not able to count the values in column {1} of Parquet file {2}; the exception was {3} with message: {4}</div>
+</section>
+</li>
+<li>
+<section class="detail" id="VALIDATING_LAYOUT">
+<h3>VALIDATING_LAYOUT</h3>
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="SurveyServiceAuditCode.html" title="enum class in org.odpi.openmetadata.adapters.connectors.surveyaction.ffdc">SurveyServiceAuditCode</a></span>&nbsp;<span class="element-name">VALIDATING_LAYOUT</span></div>
+<div class="block">SURVEY-ACTION-SERVICE-0009 - The survey action service {0} is checking directory {1} against the layout described by {2}; the layout standard rule is {3} and the enforcement mode is {4}</div>
+</section>
+</li>
+<li>
+<section class="detail" id="LAYOUT_VALIDATED">
+<h3>LAYOUT_VALIDATED</h3>
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="SurveyServiceAuditCode.html" title="enum class in org.odpi.openmetadata.adapters.connectors.surveyaction.ffdc">SurveyServiceAuditCode</a></span>&nbsp;<span class="element-name">LAYOUT_VALIDATED</span></div>
+<div class="block">SURVEY-ACTION-SERVICE-0010 - The survey action service {0} has checked directory {1} against its layout: {2} checks were made, {3} violations were found and the conformance score is {4}</div>
+</section>
+</li>
+<li>
+<section class="detail" id="LAYOUT_PROPOSED">
+<h3>LAYOUT_PROPOSED</h3>
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="SurveyServiceAuditCode.html" title="enum class in org.odpi.openmetadata.adapters.connectors.surveyaction.ffdc">SurveyServiceAuditCode</a></span>&nbsp;<span class="element-name">LAYOUT_PROPOSED</span></div>
+<div class="block">SURVEY-ACTION-SERVICE-0011 - The survey action service {0} has proposed a layout for directory {1}: {2} of {3} sibling directories share the most common structure, giving a homogeneity of {4} and a confidence of {5}</div>
+</section>
+</li>
+<li>
+<section class="detail" id="PATH_VIOLATIONS_CAPPED">
+<h3>PATH_VIOLATIONS_CAPPED</h3>
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="SurveyServiceAuditCode.html" title="enum class in org.odpi.openmetadata.adapters.connectors.surveyaction.ffdc">SurveyServiceAuditCode</a></span>&nbsp;<span class="element-name">PATH_VIOLATIONS_CAPPED</span></div>
+<div class="block">SURVEY-ACTION-SERVICE-0012 - The survey action service {0} found {1} layout violations in directory {2}; path violation annotations are created for the first {3} only</div>
+</section>
+</li>
+<li>
+<section class="detail" id="INVALID_LAYOUT">
+<h3>INVALID_LAYOUT</h3>
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="SurveyServiceAuditCode.html" title="enum class in org.odpi.openmetadata.adapters.connectors.surveyaction.ffdc">SurveyServiceAuditCode</a></span>&nbsp;<span class="element-name">INVALID_LAYOUT</span></div>
+<div class="block">SURVEY-ACTION-SERVICE-0013 - The survey action service {0} is not able to use the layout {1} attached to directory {2}; the problem is: {3}</div>
+</section>
+</li>
+<li>
+<section class="detail" id="LAYOUT_NOT_READ">
+<h3>LAYOUT_NOT_READ</h3>
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="SurveyServiceAuditCode.html" title="enum class in org.odpi.openmetadata.adapters.connectors.surveyaction.ffdc">SurveyServiceAuditCode</a></span>&nbsp;<span class="element-name">LAYOUT_NOT_READ</span></div>
+<div class="block">SURVEY-ACTION-SERVICE-0014 - The survey action service {0} was not able to retrieve the layout standard for directory {1}; the exception was {2} with message: {3}</div>
+</section>
+</li>
+<li>
+<section class="detail" id="LAYOUT_ADOPTED">
+<h3>LAYOUT_ADOPTED</h3>
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="SurveyServiceAuditCode.html" title="enum class in org.odpi.openmetadata.adapters.connectors.surveyaction.ffdc">SurveyServiceAuditCode</a></span>&nbsp;<span class="element-name">LAYOUT_ADOPTED</span></div>
+<div class="block">SURVEY-ACTION-SERVICE-0015 - The governance action service {0} has adopted layout {1} as the layout standard for directory {2}; the rule is {3} and the enforcement mode is {4}</div>
+</section>
+</li>
+<li>
+<section class="detail" id="LAYOUT_NOT_ADOPTED">
+<h3>LAYOUT_NOT_ADOPTED</h3>
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="SurveyServiceAuditCode.html" title="enum class in org.odpi.openmetadata.adapters.connectors.surveyaction.ffdc">SurveyServiceAuditCode</a></span>&nbsp;<span class="element-name">LAYOUT_NOT_ADOPTED</span></div>
+<div class="block">SURVEY-ACTION-SERVICE-0016 - The governance action service {0} has not adopted a layout for element {1}; the guard is {2} and the reason is: {3}</div>
 </section>
 </li>
 </ul>

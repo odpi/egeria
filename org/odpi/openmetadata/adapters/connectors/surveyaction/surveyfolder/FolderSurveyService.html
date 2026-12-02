@@ -108,7 +108,15 @@ loadScripts(document, 'script');</script>
      <li>The default value is 'TOP_LEVEL_ONLY' which produces summary statistics for the top-level directory only.</li>
      <li>If it is set to 'ALL_FOLDERS' then there are statistics created for the top level directory, and all subdirectories.</li>
      <li>If it set to 'TOP_LEVEL_AND_FILES' then statistics are created for the top-level directory and all files that are encountered.</li>
-     <li>Finally, if it is set to 'ALL_FOLDERS_AND_FILES' then statistics are created for all directories and files encountered.", "string", "myFile.csv".</li>
+     <li>Finally, if it is set to 'ALL_FOLDERS_AND_FILES' then statistics are created for all directories and files encountered.</li>
+ </ul>
+ The service also analyses the layout of the files and directories beneath the folder.  This is controlled by the
+ layoutAnalysis request parameter.
+ <ul>
+     <li>The default value is 'VALIDATE' which checks the folder against its layout standard (a DirectorySchemaType
+     attached to the folder, or shared through a LayoutStandardRule), if it has one.</li>
+     <li>If it is set to 'VALIDATE_OR_PROPOSE' then a folder with no layout standard has a layout proposed for it.</li>
+     <li>If it is set to 'NONE' the layout is not analysed.</li>
  </ul></div>
 </section>
 <section class="summary">
