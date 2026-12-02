@@ -124,7 +124,9 @@ loadScripts(document, 'script');</script>
          beneath a different mount point, so with FILE_SYSTEM matching the dataset name is also tried with the
          localMountPoint at its start replaced by the canonicalMountPoint (and the reverse) for each catalogued
          FileSystem that has both.  With HOST_NAME matching, a dataset in a namespace that names a host is not
-         matched by its path name at all;</li>
+         matched by its path name at all.  A file that is not catalogued itself is matched to the
+         DataFileCollection whose resourceName is a directory above it - the compound asset (such as a Zarr store)
+         that the file is part of - and the match records the file's path inside the data set;</li>
          <li>Unity Catalog tables: the table named {deployedImplementationType}::{server URL}::{full name} by the
          Unity Catalog connectors.</li>
      </ul></li>
@@ -172,51 +174,58 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-second">Field</div>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second even-row-color"><code><a href="#MATCHED_BY_ENDPOINT_AND_SCHEMA" class="member-name-link">MATCHED_BY_ENDPOINT_AND_SCHEMA</a></code></div>
+<div class="col-second even-row-color"><code><a href="#MATCHED_BY_ENCLOSING_DATA_SET" class="member-name-link">MATCHED_BY_ENCLOSING_DATA_SET</a></code></div>
 <div class="col-last even-row-color">
+<div class="block">The dataset is a file that is not catalogued itself, and the element is the data set (a compound asset such
+ as a Zarr store or an OpenFOAM case, catalogued as a DataFileCollection) whose location is a directory above
+ the file.</div>
+</div>
+<div class="col-first odd-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second odd-row-color"><code><a href="#MATCHED_BY_ENDPOINT_AND_SCHEMA" class="member-name-link">MATCHED_BY_ENDPOINT_AND_SCHEMA</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">The element's endpoint names the dataset's database server and database, and the element is (or is a view over)
  the schema named in the dataset.</div>
 </div>
-<div class="col-first odd-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second odd-row-color"><code><a href="#MATCHED_BY_ENDPOINT_AND_TABLE" class="member-name-link">MATCHED_BY_ENDPOINT_AND_TABLE</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second even-row-color"><code><a href="#MATCHED_BY_ENDPOINT_AND_TABLE" class="member-name-link">MATCHED_BY_ENDPOINT_AND_TABLE</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">The element's endpoint names the dataset's database server and database, and the element is (or is a view over)
  the table named in the dataset.</div>
 </div>
-<div class="col-first even-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second even-row-color"><code><a href="#MATCHED_BY_ENDPOINT_AND_TOPIC" class="member-name-link">MATCHED_BY_ENDPOINT_AND_TOPIC</a></code></div>
-<div class="col-last even-row-color">
+<div class="col-first odd-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second odd-row-color"><code><a href="#MATCHED_BY_ENDPOINT_AND_TOPIC" class="member-name-link">MATCHED_BY_ENDPOINT_AND_TOPIC</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">The element is a topic whose endpoint names the dataset's topic and whose bootstrap servers include the broker.</div>
 </div>
-<div class="col-first odd-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second odd-row-color"><code><a href="#MATCHED_BY_OPENLINEAGE_IDENTITY" class="member-name-link">MATCHED_BY_OPENLINEAGE_IDENTITY</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second even-row-color"><code><a href="#MATCHED_BY_OPENLINEAGE_IDENTITY" class="member-name-link">MATCHED_BY_OPENLINEAGE_IDENTITY</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">The element's resourceName and namespacePath are the dataset's OpenLineage name and namespace.</div>
 </div>
-<div class="col-first even-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second even-row-color"><code><a href="#MATCHED_BY_PATH_NAME" class="member-name-link">MATCHED_BY_PATH_NAME</a></code></div>
-<div class="col-last even-row-color">
+<div class="col-first odd-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second odd-row-color"><code><a href="#MATCHED_BY_PATH_NAME" class="member-name-link">MATCHED_BY_PATH_NAME</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">The element is a data store whose pathName is the dataset's name.</div>
 </div>
-<div class="col-first odd-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second odd-row-color"><code><a href="#MATCHED_BY_QUALIFIED_NAME" class="member-name-link">MATCHED_BY_QUALIFIED_NAME</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second even-row-color"><code><a href="#MATCHED_BY_QUALIFIED_NAME" class="member-name-link">MATCHED_BY_QUALIFIED_NAME</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">The dataset is in the egeria namespace and its name is the element's qualified name.</div>
 </div>
-<div class="col-first even-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second even-row-color"><code><a href="#MATCHED_BY_RESOURCE_NAME" class="member-name-link">MATCHED_BY_RESOURCE_NAME</a></code></div>
-<div class="col-last even-row-color">
+<div class="col-first odd-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second odd-row-color"><code><a href="#MATCHED_BY_RESOURCE_NAME" class="member-name-link">MATCHED_BY_RESOURCE_NAME</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">The element is a data set whose resourceName is the name of a dataset in the file namespace (for example a
  DataFileCollection that represents the files in a directory).</div>
 </div>
-<div class="col-first odd-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second odd-row-color"><code><a href="#MATCHED_BY_UNITY_CATALOG_NAME" class="member-name-link">MATCHED_BY_UNITY_CATALOG_NAME</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second even-row-color"><code><a href="#MATCHED_BY_UNITY_CATALOG_NAME" class="member-name-link">MATCHED_BY_UNITY_CATALOG_NAME</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">The element is the Unity Catalog table named by the dataset.</div>
 </div>
-<div class="col-first even-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second even-row-color"><code><a href="#MATCHED_THROUGH_DATA_SET_ENDPOINT" class="member-name-link">MATCHED_THROUGH_DATA_SET_ENDPOINT</a></code></div>
-<div class="col-last even-row-color">
+<div class="col-first odd-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second odd-row-color"><code><a href="#MATCHED_THROUGH_DATA_SET_ENDPOINT" class="member-name-link">MATCHED_THROUGH_DATA_SET_ENDPOINT</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">The dataset is itself a view over physical data (an abstraction), and the element is the physical data that
  the abstraction's own endpoint leads to.</div>
 </div>
@@ -256,28 +265,39 @@ loadScripts(document, 'script');</script>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Forget a cached resolution, for example because an element has been created for the dataset.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="OpenLineageFileMatching.html" title="enum class in org.odpi.openmetadata.frameworks.integration.openlineage">OpenLineageFileMatching</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getFileMatching()" class="member-name-link">getFileMatching</a>()</code></div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getBindToEnclosingDataSets()" class="member-name-link">getBindToEnclosingDataSets</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Return whether a file that is not catalogued itself is matched to the data set that it is stored inside.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="OpenLineageFileMatching.html" title="enum class in org.odpi.openmetadata.frameworks.integration.openlineage">OpenLineageFileMatching</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getFileMatching()" class="member-name-link">getFileMatching</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Return how datasets in the file namespace are matched to the catalogued files, folders and data sets.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#getOpenLineageQualifiedName(java.lang.String,java.lang.String,java.lang.String)" class="member-name-link">getOpenLineageQualifiedName</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;typeName,
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#getOpenLineageQualifiedName(java.lang.String,java.lang.String,java.lang.String)" class="member-name-link">getOpenLineageQualifiedName</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;typeName,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;namespace,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;name)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Return the qualified name that elements created from OpenLineage events are given.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#isAbstraction(org.odpi.openmetadata.frameworks.openmetadata.metadataelements.ElementControlHeader)" class="member-name-link">isAbstraction</a><wbr>(<a href="../../openmetadata/metadataelements/ElementControlHeader.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.metadataelements">ElementControlHeader</a>&nbsp;elementHeader)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#isAbstraction(org.odpi.openmetadata.frameworks.openmetadata.metadataelements.ElementControlHeader)" class="member-name-link">isAbstraction</a><wbr>(<a href="../../openmetadata/metadataelements/ElementControlHeader.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.metadataelements">ElementControlHeader</a>&nbsp;elementHeader)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Is the element an abstraction over physical data (a TabularDataSet or TabularDataSetCollection)?</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="OpenLineageDataSetResolver.ResolvedDataSet.html" title="class in org.odpi.openmetadata.frameworks.integration.openlineage">OpenLineageDataSetResolver.ResolvedDataSet</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#resolve(java.lang.String,java.lang.String)" class="member-name-link">resolve</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;namespace,
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="OpenLineageDataSetResolver.ResolvedDataSet.html" title="class in org.odpi.openmetadata.frameworks.integration.openlineage">OpenLineageDataSetResolver.ResolvedDataSet</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#resolve(java.lang.String,java.lang.String)" class="member-name-link">resolve</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;namespace,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;name)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Find every element that describes an OpenLineage dataset.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#setBindToEnclosingDataSets(boolean)" class="member-name-link">setBindToEnclosingDataSets</a><wbr>(boolean&nbsp;bindToEnclosingDataSets)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Set up whether a file that is not catalogued itself is matched to the data set that it is stored inside
+ (a compound asset such as a Zarr store, catalogued as a DataFileCollection).</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#setFileMatching(org.odpi.openmetadata.frameworks.integration.openlineage.OpenLineageFileMatching)" class="member-name-link">setFileMatching</a><wbr>(<a href="OpenLineageFileMatching.html" title="enum class in org.odpi.openmetadata.frameworks.integration.openlineage">OpenLineageFileMatching</a>&nbsp;fileMatching)</code></div>
@@ -357,6 +377,23 @@ loadScripts(document, 'script');</script>
 <dd>
 <ul class="tag-list">
 <li><a href="../../../../../../constant-values.html#org.odpi.openmetadata.frameworks.integration.openlineage.OpenLineageDataSetResolver.MATCHED_BY_RESOURCE_NAME">Constant Field Values</a></li>
+</ul>
+</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="MATCHED_BY_ENCLOSING_DATA_SET">
+<h3>MATCHED_BY_ENCLOSING_DATA_SET</h3>
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">MATCHED_BY_ENCLOSING_DATA_SET</span></div>
+<div class="block">The dataset is a file that is not catalogued itself, and the element is the data set (a compound asset such
+ as a Zarr store or an OpenFOAM case, catalogued as a DataFileCollection) whose location is a directory above
+ the file.</div>
+<dl class="notes">
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list">
+<li><a href="../../../../../../constant-values.html#org.odpi.openmetadata.frameworks.integration.openlineage.OpenLineageDataSetResolver.MATCHED_BY_ENCLOSING_DATA_SET">Constant Field Values</a></li>
 </ul>
 </dd>
 </dl>
@@ -478,6 +515,29 @@ loadScripts(document, 'script');</script>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>fileMatching</code> - matching to use (null for the default, which ignores the host)</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="setBindToEnclosingDataSets(boolean)">
+<h3>setBindToEnclosingDataSets</h3>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">setBindToEnclosingDataSets</span><wbr><span class="parameters">(boolean&nbsp;bindToEnclosingDataSets)</span></div>
+<div class="block">Set up whether a file that is not catalogued itself is matched to the data set that it is stored inside
+ (a compound asset such as a Zarr store, catalogued as a DataFileCollection).  The default is true.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>bindToEnclosingDataSets</code> - boolean</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="getBindToEnclosingDataSets()">
+<h3>getBindToEnclosingDataSets</h3>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">getBindToEnclosingDataSets</span>()</div>
+<div class="block">Return whether a file that is not catalogued itself is matched to the data set that it is stored inside.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>boolean</dd>
 </dl>
 </section>
 </li>

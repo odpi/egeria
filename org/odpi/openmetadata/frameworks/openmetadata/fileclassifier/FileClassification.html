@@ -300,7 +300,9 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="getResourceName()">
 <h3>getResourceName</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">getResourceName</span>()</div>
-<div class="block">Return the resource name of the file asset.  This is the combination of the file system name, and the canonical path name.</div>
+<div class="block">Return the resource name of the file asset.  This is the canonical path name, which is the name of the
+ file whichever machine (and mount point) it is seen from.  With the OpenLineage namespace in the asset's
+ namespacePath, it is the asset's OpenLineage identity.</div>
 <dl class="notes">
 <dt>Returns:</dt>
 <dd>string name</dd>

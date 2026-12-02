@@ -123,48 +123,52 @@ loadScripts(document, 'script');</script>
 <div class="summary-table two-column-summary">
 <div class="table-header col-first">Enum Constant</div>
 <div class="table-header col-last">Description</div>
-<div class="col-first even-row-color"><code><a href="#CAPTURE_DATA_QUALITY" class="member-name-link">CAPTURE_DATA_QUALITY</a></code></div>
+<div class="col-first even-row-color"><code><a href="#BIND_TO_COMPOUND_ASSETS" class="member-name-link">BIND_TO_COMPOUND_ASSETS</a></code></div>
 <div class="col-last even-row-color">
+<div class="block">Whether a file inside a compound asset is bound to the compound asset's data set.</div>
+</div>
+<div class="col-first odd-row-color"><code><a href="#CAPTURE_DATA_QUALITY" class="member-name-link">CAPTURE_DATA_QUALITY</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">Capture data quality assertions and test results as quality annotations in a survey report.</div>
 </div>
-<div class="col-first odd-row-color"><code><a href="#CAPTURE_STATISTICS" class="member-name-link">CAPTURE_STATISTICS</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code><a href="#CAPTURE_STATISTICS" class="member-name-link">CAPTURE_STATISTICS</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">Capture input/output statistics and data quality metrics as annotations in a survey report.</div>
 </div>
-<div class="col-first even-row-color"><code><a href="#CATALOG_RUN_LINEAGE" class="member-name-link">CATALOG_RUN_LINEAGE</a></code></div>
-<div class="col-last even-row-color">
+<div class="col-first odd-row-color"><code><a href="#CATALOG_RUN_LINEAGE" class="member-name-link">CATALOG_RUN_LINEAGE</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">Link each run element to the datasets that the run read and wrote, as well as linking them to the job's process.</div>
 </div>
-<div class="col-first odd-row-color"><code><a href="#CATALOG_RUNS" class="member-name-link">CATALOG_RUNS</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code><a href="#CATALOG_RUNS" class="member-name-link">CATALOG_RUNS</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">Create a TransientEmbeddedProcess element for each run of a job (linked to the job's process via ProcessHierarchy).</div>
 </div>
-<div class="col-first even-row-color"><code><a href="#CATALOG_SCHEMAS" class="member-name-link">CATALOG_SCHEMAS</a></code></div>
-<div class="col-last even-row-color">
+<div class="col-first odd-row-color"><code><a href="#CATALOG_SCHEMAS" class="member-name-link">CATALOG_SCHEMAS</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">Create a schema (TabularSchemaType and TabularColumns) for a data asset from the schema dataset facet.</div>
 </div>
-<div class="col-first odd-row-color"><code><a href="#ESCALATE_FAILURES" class="member-name-link">ESCALATE_FAILURES</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code><a href="#ESCALATE_FAILURES" class="member-name-link">ESCALATE_FAILURES</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">Create a request for action annotation when a run fails or is aborted.</div>
 </div>
-<div class="col-first even-row-color"><code><a href="#FILE_MATCHING" class="member-name-link">FILE_MATCHING</a></code></div>
-<div class="col-last even-row-color">
+<div class="col-first odd-row-color"><code><a href="#FILE_MATCHING" class="member-name-link">FILE_MATCHING</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">How datasets in the file namespace are matched to the catalogued files, folders and data sets.</div>
 </div>
-<div class="col-first odd-row-color"><code><a href="#PARAMETER_MATERIALIZATION" class="member-name-link">PARAMETER_MATERIALIZATION</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code><a href="#PARAMETER_MATERIALIZATION" class="member-name-link">PARAMETER_MATERIALIZATION</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">How the parameter values of a run are recorded as data values.</div>
 </div>
-<div class="col-first even-row-color"><code><a href="#PARAMETRIC_SWEEP_FACET_NAMES" class="member-name-link">PARAMETRIC_SWEEP_FACET_NAMES</a></code></div>
-<div class="col-last even-row-color">
+<div class="col-first odd-row-color"><code><a href="#PARAMETRIC_SWEEP_FACET_NAMES" class="member-name-link">PARAMETRIC_SWEEP_FACET_NAMES</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">Other facet names that carry the content of the egeria_parametricSweep run facet.</div>
 </div>
-<div class="col-first odd-row-color"><code><a href="#RUN_RETRY_FACET_NAMES" class="member-name-link">RUN_RETRY_FACET_NAMES</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code><a href="#RUN_RETRY_FACET_NAMES" class="member-name-link">RUN_RETRY_FACET_NAMES</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">Other facet names that carry the content of the egeria_runRetry run facet.</div>
 </div>
-<div class="col-first even-row-color"><code><a href="#UPDATE_DATA_SCOPE" class="member-name-link">UPDATE_DATA_SCOPE</a></code></div>
-<div class="col-last even-row-color">
+<div class="col-first odd-row-color"><code><a href="#UPDATE_DATA_SCOPE" class="member-name-link">UPDATE_DATA_SCOPE</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">Maintain the DataScope classification on data assets written by the runs.</div>
 </div>
 </div>
@@ -296,6 +300,13 @@ the order they are declared.</div>
 <h3>CATALOG_RUN_LINEAGE</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="OpenLineageCataloguerConfigurationProperty.html" title="enum class in org.odpi.openmetadata.adapters.connectors.integration.openlineage.controls">OpenLineageCataloguerConfigurationProperty</a></span>&nbsp;<span class="element-name">CATALOG_RUN_LINEAGE</span></div>
 <div class="block">Link each run element to the datasets that the run read and wrote, as well as linking them to the job's process.</div>
+</section>
+</li>
+<li>
+<section class="detail" id="BIND_TO_COMPOUND_ASSETS">
+<h3>BIND_TO_COMPOUND_ASSETS</h3>
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="OpenLineageCataloguerConfigurationProperty.html" title="enum class in org.odpi.openmetadata.adapters.connectors.integration.openlineage.controls">OpenLineageCataloguerConfigurationProperty</a></span>&nbsp;<span class="element-name">BIND_TO_COMPOUND_ASSETS</span></div>
+<div class="block">Whether a file inside a compound asset is bound to the compound asset's data set.</div>
 </section>
 </li>
 <li>
