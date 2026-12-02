@@ -246,16 +246,16 @@ public enum BasicFilesIntegrationConnectorsAuditCode implements AuditLogMessageS
     ZONES_FROM_PARENT_FOLDER("BASIC-FILES-INTEGRATION-CONNECTORS-0027",
                              AuditLogRecordSeverityLevel.INFO,
                              "The {0} integration connector is cataloguing {1} in governance zones {2}, which are the zones of its nearest catalogued parent folder {3} ({4})",
-                             "The new element is created with exactly these zones, so it is visible to the same people as the parent folder from the moment it is catalogued.  The connector's defaultZones configuration property is not used.",
+                             "The new element is created with exactly these zones, so it is visible to the same people as the parent folder from the moment it is catalogued.  The connector's fallbackZones configuration property is not used.",
                              "No action is required.  If the new element needs different zones from its parent folder, change them once it is catalogued.",
                              "https://egeria-project.org/concepts/integration-connector/"),
 
     /**
-     * BASIC-FILES-INTEGRATION-CONNECTORS-0028 - The {0} integration connector is cataloguing {1} in governance zones {2} from its defaultZones configuration property because it has no catalogued parent folder with zones
+     * BASIC-FILES-INTEGRATION-CONNECTORS-0028 - The {0} integration connector is cataloguing {1} in governance zones {2} from its fallbackZones configuration property because it has no catalogued parent folder with zones
      */
-    ZONES_FROM_DEFAULT("BASIC-FILES-INTEGRATION-CONNECTORS-0028",
+    ZONES_FROM_FALLBACK("BASIC-FILES-INTEGRATION-CONNECTORS-0028",
                        AuditLogRecordSeverityLevel.INFO,
-                       "The {0} integration connector is cataloguing {1} in governance zones {2} from its defaultZones configuration property because it has no catalogued parent folder with zones",
+                       "The {0} integration connector is cataloguing {1} in governance zones {2} from its fallbackZones configuration property because it has no catalogued parent folder with zones",
                        "The new element is created with the zones from the connector's configuration.",
                        "No action is required if these are the right zones for the new element.  If it belongs with the contents of a particular folder, catalogue that folder, give it the zones that its contents need and then change the zones of this element.",
                        "https://egeria-project.org/concepts/integration-connector/"),

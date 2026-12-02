@@ -45,7 +45,7 @@ of the nearest catalogued folder above the file:
   folder for `postproc_attempt=02` in the zones of `results`, and then the file in the zones of that new
   folder.  Directories that hold no files are not catalogued.
 - If there is no catalogued folder above the file, or the nearest one has no zones, the new file is given the
-  zones from the connector's `defaultZones` configuration property.  This is a comma-separated list of zone
+  zones from the connector's `fallbackZones` configuration property.  This is a comma-separated list of zone
   names.  It may be set on the connector, or on a catalog target.  It is not used when the folder has zones.
 - If neither supplies any zones, none are requested.
 

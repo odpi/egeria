@@ -41,7 +41,7 @@ The BasicFilesIntegrationConnectorsAuditCode is used to define the message conte
 | [BASIC-FILES-INTEGRATION-CONNECTORS-0025](#basic-files-integration-connectors-0025) | SECURITY | The {0} connector detected an unknown list name {1} nested in list {2} in secrets collection {3} ({4}); the associated security list element is: {5} |
 | [BASIC-FILES-INTEGRATION-CONNECTORS-0026](#basic-files-integration-connectors-0026) | SECURITY | The {0} connector detected that catalog target {1} has a metadataSourceQualifiedName {2} that is either unknown, or not of type FileSystem.  This value should be providing details of the file system where the files are located. |
 | [BASIC-FILES-INTEGRATION-CONNECTORS-0027](#basic-files-integration-connectors-0027) | INFO | The {0} integration connector is cataloguing {1} in governance zones {2}, which are the zones of its nearest catalogued parent folder {3} ({4}) |
-| [BASIC-FILES-INTEGRATION-CONNECTORS-0028](#basic-files-integration-connectors-0028) | INFO | The {0} integration connector is cataloguing {1} in governance zones {2} from its defaultZones configuration property because it has no catalogued parent folder with zones |
+| [BASIC-FILES-INTEGRATION-CONNECTORS-0028](#basic-files-integration-connectors-0028) | INFO | The {0} integration connector is cataloguing {1} in governance zones {2} from its fallbackZones configuration property because it has no catalogued parent folder with zones |
 | [BASIC-FILES-INTEGRATION-CONNECTORS-0029](#basic-files-integration-connectors-0029) | INFO | The {0} integration connector has linked {1} ({2}) to its parent folder {3} ({4}) with a {5} relationship |
 | [BASIC-FILES-INTEGRATION-CONNECTORS-0030](#basic-files-integration-connectors-0030) | INFO | The {0} integration connector created the FileFolder {1} ({2}) for a directory that holds files it is cataloguing |
 | [BASIC-FILES-INTEGRATION-CONNECTORS-0031](#basic-files-integration-connectors-0031) | INFO | The {0} integration connector has removed the FileFolder {1} ({2}) because the real-world directory no longer exists |
@@ -459,7 +459,7 @@ Update the catalog target properties so it is identifying a correct metadata sou
 
 **System action**
 
-The new element is created with exactly these zones, so it is visible to the same people as the parent folder from the moment it is catalogued.  The connector's defaultZones configuration property is not used.
+The new element is created with exactly these zones, so it is visible to the same people as the parent folder from the moment it is catalogued.  The connector's fallbackZones configuration property is not used.
 
 **User action**
 
@@ -470,11 +470,11 @@ No action is required.  If the new element needs different zones from its parent
 
 ### BASIC-FILES-INTEGRATION-CONNECTORS-0028
 
-> The {0} integration connector is cataloguing {1} in governance zones {2} from its defaultZones configuration property because it has no catalogued parent folder with zones
+> The {0} integration connector is cataloguing {1} in governance zones {2} from its fallbackZones configuration property because it has no catalogued parent folder with zones
 
 |  |  |
 |---|---|
-| **Java constant** | `BasicFilesIntegrationConnectorsAuditCode.ZONES_FROM_DEFAULT` |
+| **Java constant** | `BasicFilesIntegrationConnectorsAuditCode.ZONES_FROM_FALLBACK` |
 | **Severity** | INFO - The server is providing information about its normal operation. |
 | **Message inserts** | `{0}`, `{1}`, `{2}` |
 

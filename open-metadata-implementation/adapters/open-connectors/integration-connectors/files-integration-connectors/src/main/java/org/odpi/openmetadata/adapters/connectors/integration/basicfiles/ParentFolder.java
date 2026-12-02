@@ -136,24 +136,24 @@ public class ParentFolder
 
     /**
      * Return the governance zones to request for a new element.  The zones of the parent folder are used
-     * exactly as they are.  The connector's default zones are used only when there is no catalogued parent
+     * exactly as they are.  The connector's fallback zones are used only when there is no catalogued parent
      * folder, or it has no zones.
      *
      * @param parentFolder nearest catalogued folder above the new element (may be null)
-     * @param defaultZones the connector's default zones (may be null)
+     * @param fallbackZones the connector's fallback zones (may be null)
      * @return list of zone names, or null if no zones are to be requested
      */
     public static List<String> getNewElementZones(ParentFolder parentFolder,
-                                                  List<String> defaultZones)
+                                                  List<String> fallbackZones)
     {
         if ((parentFolder != null) && (parentFolder.getZones() != null) && (! parentFolder.getZones().isEmpty()))
         {
             return new ArrayList<>(parentFolder.getZones());
         }
 
-        if ((defaultZones != null) && (! defaultZones.isEmpty()))
+        if ((fallbackZones != null) && (! fallbackZones.isEmpty()))
         {
-            return new ArrayList<>(defaultZones);
+            return new ArrayList<>(fallbackZones);
         }
 
         return null;
@@ -161,7 +161,7 @@ public class ParentFolder
 
 
     /**
-     * Turn the value of the defaultZones configuration property into a list of zone names.  The value may be
+     * Turn the value of the fallbackZones configuration property into a list of zone names.  The value may be
      * a list, or a string of comma-separated names.
      *
      * @param propertyValue value from the configuration properties (may be null)

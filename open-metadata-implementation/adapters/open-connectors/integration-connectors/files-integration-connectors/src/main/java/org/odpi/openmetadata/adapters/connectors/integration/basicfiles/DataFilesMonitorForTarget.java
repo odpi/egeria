@@ -317,7 +317,7 @@ public class DataFilesMonitorForTarget extends DirectoryToMonitor
                             newFileZones = integrationConnector.getNewElementZones(methodName,
                                                                                    fileClassification.getCanonicalPathName(),
                                                                                    parentFolder,
-                                                                                   defaultZones);
+                                                                                   fallbackZones);
 
                             String guid = this.addDataFileToCatalog(fileClassification.getAssetTypeName(),
                                                                     fileClassification.getFileAddress(),
@@ -382,7 +382,7 @@ public class DataFilesMonitorForTarget extends DirectoryToMonitor
                         newFileZones = integrationConnector.getNewElementZones(methodName,
                                                                                fileClassification.getCanonicalPathName(),
                                                                                parentFolder,
-                                                                               defaultZones);
+                                                                               fallbackZones);
 
                         String newFileGUID = this.addDataFileViaTemplate(fileClassification.getAssetTypeName(),
                                                                          fileTemplateGUID,

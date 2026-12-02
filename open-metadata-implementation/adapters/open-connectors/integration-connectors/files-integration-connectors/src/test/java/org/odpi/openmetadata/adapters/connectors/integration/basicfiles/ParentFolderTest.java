@@ -33,7 +33,7 @@ import static org.testng.Assert.assertTrue;
 public class ParentFolderTest
 {
     private static final List<String> RESTRICTED = List.of("restricted", "project-x");
-    private static final List<String> DEFAULTS   = List.of("quarantine");
+    private static final List<String> FALLBACK   = List.of("quarantine");
 
 
     /**
@@ -87,25 +87,25 @@ public class ParentFolderTest
 
 
     /**
-     * The zones of the parent folder are used exactly as they are - the default zones are not added.
+     * The zones of the parent folder are used exactly as they are - the fallback zones are not added.
      */
-    @Test public void testParentZonesReplaceDefaults()
+    @Test public void testParentZonesReplaceFallback()
     {
         ParentFolder parentFolder = new ParentFolder("folder-guid", "/data/restricted", RESTRICTED, true);
 
-        assertEquals(ParentFolder.getNewElementZones(parentFolder, DEFAULTS), RESTRICTED);
+        assertEquals(ParentFolder.getNewElementZones(parentFolder, FALLBACK), RESTRICTED);
         assertEquals(ParentFolder.getNewElementZones(parentFolder, null), RESTRICTED);
     }
 
 
     /**
-     * The default zones are used when there is no catalogued parent folder, or it has no zones.
+     * The fallback zones are used when there is no catalogued parent folder, or it has no zones.
      */
-    @Test public void testDefaultZonesWhenParentHasNone()
+    @Test public void testFallbackZonesWhenParentHasNone()
     {
-        assertEquals(ParentFolder.getNewElementZones(null, DEFAULTS), DEFAULTS);
-        assertEquals(ParentFolder.getNewElementZones(new ParentFolder("folder-guid", "/data/open", null, true), DEFAULTS), DEFAULTS);
-        assertEquals(ParentFolder.getNewElementZones(new ParentFolder("folder-guid", "/data/open", new ArrayList<>(), true), DEFAULTS), DEFAULTS);
+        assertEquals(ParentFolder.getNewElementZones(null, FALLBACK), FALLBACK);
+        assertEquals(ParentFolder.getNewElementZones(new ParentFolder("folder-guid", "/data/open", null, true), FALLBACK), FALLBACK);
+        assertEquals(ParentFolder.getNewElementZones(new ParentFolder("folder-guid", "/data/open", new ArrayList<>(), true), FALLBACK), FALLBACK);
     }
 
 
@@ -139,7 +139,7 @@ public class ParentFolderTest
 
 
     /**
-     * The defaultZones configuration property may be a comma-separated string or a list.
+     * The fallbackZones configuration property may be a comma-separated string or a list.
      */
     @Test public void testZoneNamesFromConfiguration()
     {
@@ -227,7 +227,7 @@ public class ParentFolderTest
      */
     @Test public void testConfigurationProperty()
     {
-        assertEquals(BasicFilesMonitoringConfigurationProperty.DEFAULT_ZONES.getName(), "defaultZones");
-        assertEquals(ParentFolder.getZoneNames(BasicFilesMonitoringConfigurationProperty.DEFAULT_ZONES.getExample()), Arrays.asList("quarantine", "landing-area"));
+        assertEquals(BasicFilesMonitoringConfigurationProperty.FALLBACK_ZONES.getName(), "fallbackZones");
+        assertEquals(ParentFolder.getZoneNames(BasicFilesMonitoringConfigurationProperty.FALLBACK_ZONES.getExample()), Arrays.asList("quarantine", "landing-area"));
     }
 }

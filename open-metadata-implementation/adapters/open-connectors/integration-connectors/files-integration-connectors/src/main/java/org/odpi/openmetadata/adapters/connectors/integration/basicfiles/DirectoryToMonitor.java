@@ -109,7 +109,7 @@ public abstract class DirectoryToMonitor extends AuditLoggingBase implements Fil
     /**
      * Governance zones for a new file that has no catalogued parent folder with zones.
      */
-    protected List<String> defaultZones = null;
+    protected List<String> fallbackZones = null;
 
     /**
      * The nearest catalogued folder for each directory, keyed by the directory's canonical path name.  It is
@@ -194,7 +194,7 @@ public abstract class DirectoryToMonitor extends AuditLoggingBase implements Fil
                 newFileProcessName = configurationProperties.get(BasicFilesMonitoringConfigurationProperty.NEW_FILE_PROCESS_NAME.getName()).toString();
             }
 
-            defaultZones = ParentFolder.getZoneNames(configurationProperties.get(BasicFilesMonitoringConfigurationProperty.DEFAULT_ZONES.getName()));
+            fallbackZones = ParentFolder.getZoneNames(configurationProperties.get(BasicFilesMonitoringConfigurationProperty.FALLBACK_ZONES.getName()));
 
             if (configurationProperties.containsKey(BasicFilesMonitorIntegrationProviderBase.CATALOG_ALL_FILES_CONFIGURATION_PROPERTY))
             {

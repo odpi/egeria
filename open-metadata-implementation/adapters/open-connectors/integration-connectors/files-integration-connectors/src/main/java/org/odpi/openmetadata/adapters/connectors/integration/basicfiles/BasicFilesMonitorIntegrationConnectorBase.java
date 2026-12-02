@@ -592,7 +592,7 @@ public abstract class BasicFilesMonitorIntegrationConnectorBase extends Integrat
                 List<String> zones        = this.getNewElementZones(methodName,
                                                                     fileClassification.getCanonicalPathName(),
                                                                     parentFolder,
-                                                                    this.getDefaultZones(configurationProperties));
+                                                                    this.getFallbackZones(configurationProperties));
 
                 Map<String, ClassificationProperties> replacementClassifications = ParentFolder.addZoneMembership(null, zones);
 
@@ -778,16 +778,16 @@ public abstract class BasicFilesMonitorIntegrationConnectorBase extends Integrat
 
 
     /**
-     * Return the governance zones from the defaultZones configuration property.
+     * Return the governance zones from the fallbackZones configuration property.
      *
      * @param configurationProperties configuration properties for the connector or catalog target
      * @return list of zone names or null
      */
-    List<String> getDefaultZones(Map<String, Object> configurationProperties)
+    List<String> getFallbackZones(Map<String, Object> configurationProperties)
     {
         if (configurationProperties != null)
         {
-            return ParentFolder.getZoneNames(configurationProperties.get(BasicFilesMonitoringConfigurationProperty.DEFAULT_ZONES.getName()));
+            return ParentFolder.getZoneNames(configurationProperties.get(BasicFilesMonitoringConfigurationProperty.FALLBACK_ZONES.getName()));
         }
 
         return null;
@@ -800,15 +800,15 @@ public abstract class BasicFilesMonitorIntegrationConnectorBase extends Integrat
      * @param methodName calling method
      * @param pathName path name of the new element
      * @param parentFolder nearest catalogued folder above the new element (may be null)
-     * @param defaultZones zones from the defaultZones configuration property (may be null)
+     * @param fallbackZones zones from the fallbackZones configuration property (may be null)
      * @return list of zone names, or null if no zones are to be requested
      */
     List<String> getNewElementZones(String       methodName,
                                     String       pathName,
                                     ParentFolder parentFolder,
-                                    List<String> defaultZones)
+                                    List<String> fallbackZones)
     {
-        List<String> zones = ParentFolder.getNewElementZones(parentFolder, defaultZones);
+        List<String> zones = ParentFolder.getNewElementZones(parentFolder, fallbackZones);
 
         if (zones != null)
         {
@@ -824,7 +824,7 @@ public abstract class BasicFilesMonitorIntegrationConnectorBase extends Integrat
             else
             {
                 logRecord(methodName,
-                          BasicFilesIntegrationConnectorsAuditCode.ZONES_FROM_DEFAULT.getMessageDefinition(connectorName,
+                          BasicFilesIntegrationConnectorsAuditCode.ZONES_FROM_FALLBACK.getMessageDefinition(connectorName,
                                                                                                            pathName,
                                                                                                            zones.toString()));
             }
