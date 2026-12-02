@@ -442,7 +442,7 @@ final class FilesFvtTestSupport
      */
     static final List<String> FOLDER_PURPOSES = List.of("survey", "catalog", "template", "actions", "destination",
                                                         "datafolder", "filetypes", "watchdog", "liskov", "hubfiles", "hubmounts",
-                                                        "hubfilesystem");
+                                                        "hubfilesystem", "zones");
 
     /**
      * Name of the folder nested inside each folder under test.

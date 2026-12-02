@@ -21,6 +21,14 @@ public enum BasicFilesMonitoringConfigurationProperty
                             "Qualified name of the process to run each time a new file is detected and catalogued.",
                             "string",
                             "Coco:GovernanceActionProcess:ClinicalTrials:WeeklyMeasurements:Onboarding"),
+
+    /**
+     * The governance zones for a new file or folder that has no catalogued parent folder with zones of its own.
+     */
+    FALLBACK_ZONES ("fallbackZones",
+                    "Comma-separated list of the governance zones for a new file or folder that has no catalogued parent folder with zones of its own.  When the nearest catalogued parent folder has zones, the new element is given exactly those zones and this property is not used.",
+                    "array<string>",
+                    "quarantine,landing-area"),
     ;
 
     public final String           name;
