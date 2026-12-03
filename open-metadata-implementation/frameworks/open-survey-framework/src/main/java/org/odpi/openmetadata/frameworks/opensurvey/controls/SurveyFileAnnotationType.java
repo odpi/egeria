@@ -32,6 +32,20 @@ public enum SurveyFileAnnotationType implements AnnotationType
                  "Extract schema from column names and values.",
                  "The schema is built using the values in the first line of the CSV file.  The survey action service will attempt to derive the type of data in each column based on the values stored. If this is not possible the type of the column is assumed to be string.",
                  null),
+
+    FORMAT_METADATA("Format Metadata",
+                 OpenMetadataType.RESOURCE_MEASURE_ANNOTATION.typeName,
+                 AnalysisStep.MEASURE_RESOURCE,
+                 "The description of the data that a manifest, or the header of a scientific file, holds.",
+                 "The file is a manifest (such as an RO-Crate, a Frictionless data package or a DVC pipeline) or is in a scientific format (such as HDF5, Zarr, STEP, an OpenFOAM dictionary or a CalculiX input deck).  A format extractor has read the description it carries: its title, the properties it declares and the files or groups it names.  Only the manifest or header is read, up to a byte budget; the data is not read.  The resourceProperties hold the main values and the jsonProperties hold the whole description, including any notes on what could not be read.",
+                 null),
+
+    DECLARED_SCHEMA("Declared Schema",
+                 OpenMetadataType.SCHEMA_ANALYSIS_ANNOTATION.typeName,
+                 AnalysisStep.MEASURE_RESOURCE,
+                 "The fields, variables or data sets that a manifest, or the header of a scientific file, declares.",
+                 "The manifest or header names the fields in the data: the columns of the tables in a data package, the variables of a clinical data set, the arrays of a Zarr store or the data sets of an HDF5 file.  The jsonProperties list each field with its container, data type and shape.  The schema is what the file declares; the data is not read to check it.",
+                 null),
     ;
 
 
@@ -77,10 +91,8 @@ public enum SurveyFileAnnotationType implements AnnotationType
     {
         List<AnnotationTypeType> annotationTypeTypes = new ArrayList<>();
 
-        for (SurveyFileAnnotationType annotationType : SurveyFileAnnotationType.values())
-        {
-            annotationTypeTypes.add(annotationType.getAnnotationTypeType());
-        }
+        annotationTypeTypes.add(MEASUREMENTS.getAnnotationTypeType());
+        annotationTypeTypes.add(DERIVE_SCHEMA_FROM_DATA.getAnnotationTypeType());
 
         return annotationTypeTypes;
     }
@@ -96,6 +108,8 @@ public enum SurveyFileAnnotationType implements AnnotationType
         List<AnnotationTypeType> annotationTypeTypes = new ArrayList<>();
 
         annotationTypeTypes.add(MEASUREMENTS.getAnnotationTypeType());
+        annotationTypeTypes.add(FORMAT_METADATA.getAnnotationTypeType());
+        annotationTypeTypes.add(DECLARED_SCHEMA.getAnnotationTypeType());
 
         return annotationTypeTypes;
     }
