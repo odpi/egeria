@@ -121,35 +121,46 @@ implements <a href="../../../../frameworks/openmetadata/filelistener/FileDirecto
 <div class="col-last even-row-color">
 <div class="block">Policy for deleting</div>
 </div>
-<div class="col-first odd-row-color"><code>protected <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second odd-row-color"><code><a href="#canonicalMountPoint" class="member-name-link">canonicalMountPoint</a></code></div>
-<div class="col-last odd-row-color">&nbsp;</div>
-<div class="col-first even-row-color"><code>protected boolean</code></div>
-<div class="col-second even-row-color"><code><a href="#catalogClassifiedFiles" class="member-name-link">catalogClassifiedFiles</a></code></div>
-<div class="col-last even-row-color">
-<div class="block">Should only file types that are recognized by the classifier be catalogued.</div>
-</div>
-<div class="col-first odd-row-color"><code>protected final <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second odd-row-color"><code><a href="#catalogTargetGUID" class="member-name-link">catalogTargetGUID</a></code></div>
+<div class="col-first odd-row-color"><code>protected boolean</code></div>
+<div class="col-second odd-row-color"><code><a href="#assignContentRelevance" class="member-name-link">assignContentRelevance</a></code></div>
 <div class="col-last odd-row-color">
-<div class="block">This is the unique identifier of the CatalogTarget relationship that this directory matches.</div>
+<div class="block">Does the connector work out the content relevance (scratch, intermediate, backup and so on) of each file
+ that it catalogues?  From the contentRelevanceAssignment configuration property.</div>
 </div>
 <div class="col-first even-row-color"><code>protected <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second even-row-color"><code><a href="#compoundAssetRules" class="member-name-link">compoundAssetRules</a></code></div>
+<div class="col-second even-row-color"><code><a href="#canonicalMountPoint" class="member-name-link">canonicalMountPoint</a></code></div>
+<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-first odd-row-color"><code>protected boolean</code></div>
+<div class="col-second odd-row-color"><code><a href="#catalogClassifiedFiles" class="member-name-link">catalogClassifiedFiles</a></code></div>
+<div class="col-last odd-row-color">
+<div class="block">Should only file types that are recognized by the classifier be catalogued.</div>
+</div>
+<div class="col-first even-row-color"><code>protected final <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second even-row-color"><code><a href="#catalogTargetGUID" class="member-name-link">catalogTargetGUID</a></code></div>
 <div class="col-last even-row-color">
+<div class="block">This is the unique identifier of the CatalogTarget relationship that this directory matches.</div>
+</div>
+<div class="col-first odd-row-color"><code>protected <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second odd-row-color"><code><a href="#compoundAssetRules" class="member-name-link">compoundAssetRules</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">Additional rules for recognizing compound assets, from the compoundAssetRules configuration property.</div>
 </div>
-<div class="col-first odd-row-color"><code>protected final <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a><wbr>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>,<wbr><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&gt;</code></div>
-<div class="col-second odd-row-color"><code><a href="#configurationProperties" class="member-name-link">configurationProperties</a></code></div>
-<div class="col-last odd-row-color">&nbsp;</div>
-<div class="col-first even-row-color"><code>protected boolean</code></div>
-<div class="col-second even-row-color"><code><a href="#confirmMissingResources" class="member-name-link">confirmMissingResources</a></code></div>
-<div class="col-last even-row-color">
+<div class="col-first even-row-color"><code>protected final <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a><wbr>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>,<wbr><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&gt;</code></div>
+<div class="col-second even-row-color"><code><a href="#configurationProperties" class="member-name-link">configurationProperties</a></code></div>
+<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-first odd-row-color"><code>protected boolean</code></div>
+<div class="col-second odd-row-color"><code><a href="#confirmMissingResources" class="member-name-link">confirmMissingResources</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">Is a catalog entry kept, with a request for action, the first time that its resource can not be found?</div>
 </div>
-<div class="col-first odd-row-color"><code>protected final <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second odd-row-color"><code><a href="#connectorName" class="member-name-link">connectorName</a></code></div>
-<div class="col-last odd-row-color">&nbsp;</div>
+<div class="col-first even-row-color"><code>protected final <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second even-row-color"><code><a href="#connectorName" class="member-name-link">connectorName</a></code></div>
+<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-first odd-row-color"><code>protected <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second odd-row-color"><code><a href="#contentRelevanceRules" class="member-name-link">contentRelevanceRules</a></code></div>
+<div class="col-last odd-row-color">
+<div class="block">Additional rules for working out content relevance, from the contentRelevanceRules configuration property.</div>
+</div>
 <div class="col-first even-row-color"><code>protected <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
 <div class="col-second even-row-color"><code><a href="#dataFolderGUID" class="member-name-link">dataFolderGUID</a></code></div>
 <div class="col-last even-row-color">&nbsp;</div>
@@ -522,6 +533,21 @@ implements <a href="../../../../frameworks/openmetadata/filelistener/FileDirecto
 <h3>compoundAssetRules</h3>
 <div class="member-signature"><span class="modifiers">protected</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">compoundAssetRules</span></div>
 <div class="block">Additional rules for recognizing compound assets, from the compoundAssetRules configuration property.</div>
+</section>
+</li>
+<li>
+<section class="detail" id="assignContentRelevance">
+<h3>assignContentRelevance</h3>
+<div class="member-signature"><span class="modifiers">protected</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">assignContentRelevance</span></div>
+<div class="block">Does the connector work out the content relevance (scratch, intermediate, backup and so on) of each file
+ that it catalogues?  From the contentRelevanceAssignment configuration property.</div>
+</section>
+</li>
+<li>
+<section class="detail" id="contentRelevanceRules">
+<h3>contentRelevanceRules</h3>
+<div class="member-signature"><span class="modifiers">protected</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">contentRelevanceRules</span></div>
+<div class="block">Additional rules for working out content relevance, from the contentRelevanceRules configuration property.</div>
 </section>
 </li>
 <li>
