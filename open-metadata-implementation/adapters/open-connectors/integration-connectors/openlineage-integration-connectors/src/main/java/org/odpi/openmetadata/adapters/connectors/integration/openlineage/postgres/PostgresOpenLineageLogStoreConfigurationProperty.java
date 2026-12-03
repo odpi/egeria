@@ -25,6 +25,24 @@ public enum PostgresOpenLineageLogStoreConfigurationProperty
                      "30",
                      false),
 
+    /**
+     * Other facet names that carry the content of the egeria_runRetry run facet.
+     */
+    RUN_RETRY_FACET_NAMES("runRetryFacetNames",
+                          "A comma-separated list of the names of run facets that have the same fields as Egeria's egeria_runRetry facet.  A facet with one of these names is used when a run has no egeria_runRetry facet.  Use the same value as the Open Lineage Cataloguer.",
+                          DataType.STRING.getDisplayName(),
+                          "acme_retry",
+                          false),
+
+    /**
+     * Other facet names that carry the content of the egeria_parametricSweep run facet.
+     */
+    PARAMETRIC_SWEEP_FACET_NAMES("parametricSweepFacetNames",
+                                 "A comma-separated list of the names of run facets that have the same fields as Egeria's egeria_parametricSweep facet.  A facet with one of these names is used when a run has no egeria_parametricSweep facet.  Use the same value as the Open Lineage Cataloguer.",
+                                 DataType.STRING.getDisplayName(),
+                                 "acme_sweep",
+                                 false),
+
     ;
 
     public final String  name;

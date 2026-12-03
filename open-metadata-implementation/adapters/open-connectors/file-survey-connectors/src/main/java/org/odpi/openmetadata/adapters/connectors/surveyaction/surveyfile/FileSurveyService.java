@@ -3,6 +3,11 @@
 package org.odpi.openmetadata.adapters.connectors.surveyaction.surveyfile;
 
 import org.odpi.openmetadata.adapters.connectors.datastore.basicfile.BasicFileStore;
+import org.odpi.openmetadata.adapters.connectors.surveyaction.controls.FormatExtractionRequestParameter;
+import org.odpi.openmetadata.adapters.connectors.surveyaction.extractors.format.FormatAnnotationBuilder;
+import org.odpi.openmetadata.adapters.connectors.surveyaction.extractors.format.FormatExtractors;
+import org.odpi.openmetadata.adapters.connectors.surveyaction.extractors.format.FormatMetadata;
+import org.odpi.openmetadata.frameworks.opensurvey.controls.SurveyFileAnnotationType;
 import org.odpi.openmetadata.adapters.connectors.surveyaction.extractors.FileStatsExtractor;
 import org.odpi.openmetadata.frameworks.connectors.ffdc.ConnectorCheckedException;
 import org.odpi.openmetadata.frameworks.openmetadata.ffdc.UserNotAuthorizedException;
@@ -63,6 +68,25 @@ public class FileSurveyService extends SurveyActionServiceConnector
             if (measurementAnnotation != null)
             {
                 annotationStore.addAnnotation(measurementAnnotation, surveyContext.getAssetGUID());
+            }
+
+            /*
+             * If the file is a manifest, or is in a scientific format that describes itself, report what it says.
+             */
+            if (FormatExtractionRequestParameter.isExtractionRequested(surveyContext.getRequestParameters()))
+            {
+                FormatMetadata formatMetadata = FormatExtractors.extract(file, FormatExtractionRequestParameter.getByteBudget(surveyContext.getRequestParameters()));
+
+                for (AnnotationProperties formatAnnotation : FormatAnnotationBuilder.getAnnotations(this,
+                                                                                                    formatMetadata,
+                                                                                                    file.getName(),
+                                                                                                    null,
+                                                                                                    null,
+                                                                                                    SurveyFileAnnotationType.FORMAT_METADATA,
+                                                                                                    SurveyFileAnnotationType.DECLARED_SCHEMA))
+                {
+                    annotationStore.addAnnotation(formatAnnotation, surveyContext.getAssetGUID());
+                }
             }
         }
         catch (ConnectorCheckedException error)

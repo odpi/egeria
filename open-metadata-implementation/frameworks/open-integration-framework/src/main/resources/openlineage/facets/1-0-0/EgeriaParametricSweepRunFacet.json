@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://egeria-project.org/openlineage/facets/1-0-0/EgeriaParametricSweepRunFacet.json",
+  "$defs": {
+    "EgeriaParametricSweepRunFacet": {
+      "allOf": [
+        {
+          "$ref": "https://openlineage.io/spec/2-0-2/OpenLineage.json#/$defs/RunFacet"
+        },
+        {
+          "type": "object",
+          "description": "Says that a run is one design point of a parametric sweep and gives the parameter values for that design point.  Egeria records the sweep as a ParametricSweep collection with the run (or the job's process) as a member, and records the parameter values according to the cataloguer's parameterMaterialization option.",
+          "properties": {
+            "sweepName": {
+              "description": "Name of the parametric sweep.  Runs with the same sweep name, in the same job namespace, belong to the same sweep.",
+              "type": "string"
+            },
+            "sweepDescription": {
+              "description": "Description of the parametric sweep.",
+              "type": "string"
+            },
+            "designPoint": {
+              "description": "Identifier of this run's design point within the sweep.",
+              "type": "string"
+            },
+            "parameters": {
+              "description": "Parameter values for this design point (parameter name to value).",
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "sweepName"
+          ],
+          "additionalProperties": true
+        }
+      ],
+      "type": "object"
+    }
+  },
+  "type": "object",
+  "properties": {
+    "egeria_parametricSweep": {
+      "$ref": "#/$defs/EgeriaParametricSweepRunFacet"
+    }
+  }
+}

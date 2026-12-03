@@ -91,6 +91,123 @@ public enum SurveyServiceAuditCode implements AuditLogMessageSet
                                "Use the details from the exception to determine why the values could not be read.  The file may have been changed or removed while the survey was running, in which case rerun the survey.",
                                "https://egeria-project.org/concepts/survey-action-service/"),
 
+    /**
+     * SURVEY-ACTION-SERVICE-0009 - The survey action service {0} is checking directory {1} against the layout described by {2}; the layout standard rule is {3} and the enforcement mode is {4}
+     */
+    VALIDATING_LAYOUT("SURVEY-ACTION-SERVICE-0009",
+                      AuditLogRecordSeverityLevel.INFO,
+                      "The survey action service {0} is checking directory {1} against the layout described by {2}; the layout standard rule is {3} and the enforcement mode is {4}",
+                      "The survey compares each file and directory beneath the surveyed directory with the layout.",
+                      "No action is required.  This message shows which layout standard applies to the surveyed directory.",
+                      "https://egeria-project.org/concepts/survey-action-service/"),
+
+    /**
+     * SURVEY-ACTION-SERVICE-0010 - The survey action service {0} has checked directory {1} against its layout: {2} checks were made, {3} violations were found and the conformance score is {4}
+     */
+    LAYOUT_VALIDATED("SURVEY-ACTION-SERVICE-0010",
+                     AuditLogRecordSeverityLevel.INFO,
+                     "The survey action service {0} has checked directory {1} against its layout: {2} checks were made, {3} violations were found and the conformance score is {4}",
+                     "The conformance score and the violations are recorded in a directory structure annotation.  If the layout standard is enforced, a path violation annotation is created for each violation in the Produce Actions analysis step.",
+                     "If there are violations, review the directory structure annotation in the survey report and either correct the files and directories or change the layout.",
+                     "https://egeria-project.org/concepts/survey-action-service/"),
+
+    /**
+     * SURVEY-ACTION-SERVICE-0011 - The survey action service {0} has proposed a layout for directory {1}: {2} of {3} sibling directories share the most common structure, giving a homogeneity of {4} and a confidence of {5}
+     */
+    LAYOUT_PROPOSED("SURVEY-ACTION-SERVICE-0011",
+                    AuditLogRecordSeverityLevel.INFO,
+                    "The survey action service {0} has proposed a layout for directory {1}: {2} of {3} sibling directories share the most common structure, giving a homogeneity of {4} and a confidence of {5}",
+                    "The proposed layout is recorded in a directory structure annotation.  Nothing is enforced.",
+                    "Review the proposed layout in the survey report.  To adopt it, set it up as a DirectorySchemaType attached to the directory.",
+                    "https://egeria-project.org/concepts/survey-action-service/"),
+
+    /**
+     * SURVEY-ACTION-SERVICE-0012 - The survey action service {0} found {1} layout violations in directory {2}; path violation annotations are created for the first {3} only
+     */
+    PATH_VIOLATIONS_CAPPED("SURVEY-ACTION-SERVICE-0012",
+                           AuditLogRecordSeverityLevel.INFO,
+                           "The survey action service {0} found {1} layout violations in directory {2}; path violation annotations are created for the first {3} only",
+                           "The survey continues.  Every violation is counted in the conformance score, but only the first ones each have a path violation annotation.",
+                           "Correct the violations and rerun the survey to see the others, or increase the maxPathViolations request parameter.",
+                           "https://egeria-project.org/concepts/survey-action-service/"),
+
+    /**
+     * SURVEY-ACTION-SERVICE-0013 - The survey action service {0} is not able to use the layout {1} attached to directory {2}; the problem is: {3}
+     */
+    INVALID_LAYOUT("SURVEY-ACTION-SERVICE-0013",
+                   AuditLogRecordSeverityLevel.ERROR,
+                   "The survey action service {0} is not able to use the layout {1} attached to directory {2}; the problem is: {3}",
+                   "The survey continues without checking the layout of the directory.",
+                   "Correct the name pattern of the path segment named in the message and rerun the survey.",
+                   "https://egeria-project.org/concepts/survey-action-service/"),
+
+    /**
+     * SURVEY-ACTION-SERVICE-0014 - The survey action service {0} was not able to retrieve the layout standard for directory {1}; the exception was {2} with message: {3}
+     */
+    LAYOUT_NOT_READ("SURVEY-ACTION-SERVICE-0014",
+                    AuditLogRecordSeverityLevel.EXCEPTION,
+                    "The survey action service {0} was not able to retrieve the layout standard for directory {1}; the exception was {2} with message: {3}",
+                    "The survey continues.  No directory structure annotation or path violation annotations are produced for the directory.",
+                    "Use the details from the exception to determine why the layout standard could not be retrieved.  The userId of the survey action service may not have access to the layout or its rule.",
+                    "https://egeria-project.org/concepts/survey-action-service/"),
+
+    /**
+     * SURVEY-ACTION-SERVICE-0015 - The governance action service {0} has adopted layout {1} as the layout standard for directory {2}; the rule is {3} and the enforcement mode is {4}
+     */
+    LAYOUT_ADOPTED("SURVEY-ACTION-SERVICE-0015",
+                   AuditLogRecordSeverityLevel.INFO,
+                   "The governance action service {0} has adopted layout {1} as the layout standard for directory {2}; the rule is {3} and the enforcement mode is {4}",
+                   "The layout is stored as a DirectorySchemaType.  Either it is attached to the directory, or it is attached to a new LayoutStandardRule that governs the directory.",
+                   "No action is required.  The next folder survey checks the directory against this layout.",
+                   "https://egeria-project.org/concepts/governance-action-service/"),
+
+    /**
+     * SURVEY-ACTION-SERVICE-0016 - The governance action service {0} has not adopted a layout for element {1}; the guard is {2} and the reason is: {3}
+     */
+    LAYOUT_NOT_ADOPTED("SURVEY-ACTION-SERVICE-0016",
+                       AuditLogRecordSeverityLevel.INFO,
+                       "The governance action service {0} has not adopted a layout for element {1}; the guard is {2} and the reason is: {3}",
+                       "The governance action service makes no change for this element and returns the guard.",
+                       "Use the reason in the message to decide what to change, then run the governance action again.",
+                       "https://egeria-project.org/concepts/governance-action-service/"),
+
+    /**
+     * SURVEY-ACTION-SERVICE-0017 - The survey action service {0} is using {1} compound asset rules to survey directory {2}: {3}
+     */
+    COMPOUND_ASSET_RULES("SURVEY-ACTION-SERVICE-0017",
+                         AuditLogRecordSeverityLevel.INFO,
+                         "The survey action service {0} is using {1} compound asset rules to survey directory {2}: {3}",
+                         "A directory, or group of files, that matches one of the rules is reported as a single data set.  The files inside it are counted and measured but are not surveyed individually.",
+                         "No action is required.  To survey every file individually, set the compoundAssetFolding request parameter to NONE.  To add a rule, add a valid metadata value for the compoundAssetRule property or use the compoundAssetRules request parameter."),
+
+    /**
+     * SURVEY-ACTION-SERVICE-0018 - The survey action service {0} is ignoring a compound asset rule from the open metadata reference data because it is not valid: {1}
+     */
+    INVALID_COMPOUND_ASSET_RULE("SURVEY-ACTION-SERVICE-0018",
+                                AuditLogRecordSeverityLevel.ERROR,
+                                "The survey action service {0} is ignoring a compound asset rule from the open metadata reference data because it is not valid: {1}",
+                                "The survey continues with the other rules.  Directories that this rule was intended to recognize are surveyed file by file.",
+                                "Correct the additional properties of the valid metadata value for the compoundAssetRule property that is named in the message, then run the survey again."),
+
+    /**
+     * SURVEY-ACTION-SERVICE-0019 - The survey action service {0} found {1} compound assets in directory {2}; of the {3} directories checked for change, {4} were unchanged since an earlier survey and their {5} files were not profiled again
+     */
+    CHANGE_DETECTION_RESULT("SURVEY-ACTION-SERVICE-0019",
+                            AuditLogRecordSeverityLevel.INFO,
+                            "The survey action service {0} found {1} compound assets in directory {2}; of the {3} directories checked for change, {4} were unchanged since an earlier survey and their {5} files were not profiled again",
+                            "The figures for an unchanged directory are taken from the change fingerprint annotation recorded by the earlier survey.  A directory is unchanged if the names, sizes and last modified times of everything beneath it are the same.",
+                            "No action is required.  To profile every directory again, for example after adding to the file reference data, set the changeDetection request parameter to FULL_RESCAN."),
+
+
+    /**
+     * SURVEY-ACTION-SERVICE-0020 - The {0} survey action service is recording path names beneath {2} for the files it finds in local directory {1}
+     */
+    CANONICAL_PATH_NAMES("SURVEY-ACTION-SERVICE-0020",
+                         AuditLogRecordSeverityLevel.INFO,
+                         "The {0} survey action service is recording path names beneath {2} for the files it finds in local directory {1}",
+                         "The surveyed directory is catalogued with a path name that is different from the place it is mounted on this machine.  The path names in the survey report use the catalogued path name so that they match the catalogued files, and the results of surveys run on other machines.",
+                         "No action is required.  To use a different path name, set the canonicalPathName request parameter.",
+                         "https://egeria-project.org/concepts/survey-action-service/")
     ;
 
     private final String                     logMessageId;

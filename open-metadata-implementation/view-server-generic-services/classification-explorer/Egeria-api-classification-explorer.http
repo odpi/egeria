@@ -1013,6 +1013,89 @@ Content-Type: application/json
 
 ###
 #==================================================
+# Superseded
+#==================================================
+
+###
+# @name addSuperseded
+# Add the superseded classification to an element.
+#
+# Superseded: https://egeria-project.org/types/0/0010-Base-Model/
+
+POST {{baseURL}}/servers/{{viewServer}}/api/open-metadata/classification-explorer/elements/{{elementGUID}}/superseded
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+   "class" : "NewClassificationRequestBody",
+   "properties" : {
+       "class" : "SupersededProperties",
+       "supersededBy" : "add guid here",
+       "reason" : "add value here",
+       "typeName" : "Superseded",
+       "extendedProperties" : {},
+       "effectiveFrom" : "{{$isoTimestamp}}",
+       "effectiveTo" : "{{$isoTimestamp}}"
+   },
+   "externalSourceGUID": "Add guid here",
+   "externalSourceName": "Add qualified name here",
+   "forLineage": false,
+   "forDuplicateProcessing": false,
+   "effectiveTime" : "{{$isoTimestamp}}"
+}
+
+
+###
+# @name updateSuperseded
+# Update the superseded classification to an element.
+#
+# Superseded: https://egeria-project.org/types/0/0010-Base-Model/
+
+POST {{baseURL}}/servers/{{viewServer}}/api/open-metadata/classification-explorer/elements/{{elementGUID}}/superseded/update
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+   "class" : "UpdateClassificationRequestBody",
+   "mergeUpdate" : true,
+   "properties" : {
+       "class" : "SupersededProperties",
+       "supersededBy" : "add guid here",
+       "reason" : "add value here",
+       "typeName" : "Superseded",
+       "extendedProperties" : {},
+       "effectiveFrom" : "{{$isoTimestamp}}",
+       "effectiveTo" : "{{$isoTimestamp}}"
+   },
+   "externalSourceGUID": "Add guid here",
+   "externalSourceName": "Add qualified name here",
+   "forLineage": false,
+   "forDuplicateProcessing": false,
+   "effectiveTime" : "{{$isoTimestamp}}"
+}
+
+
+###
+# @name clearSuperseded
+# Remove the superseded classification from an element.
+#
+# Superseded: https://egeria-project.org/types/0/0010-Base-Model/
+
+POST {{baseURL}}/servers/{{viewServer}}/api/open-metadata/classification-explorer/elements/{{elementGUID}}/superseded/remove
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+   "class" : "DeleteClassificationRequestBody",
+   "externalSourceGUID": "Add guid here",
+   "externalSourceName": "Add qualified name here",
+   "forLineage": false,
+   "forDuplicateProcessing": false,
+   "effectiveTime" : "{{$isoTimestamp}}"
+}
+
+###
+#==================================================
 # UsageActivity
 #==================================================
 

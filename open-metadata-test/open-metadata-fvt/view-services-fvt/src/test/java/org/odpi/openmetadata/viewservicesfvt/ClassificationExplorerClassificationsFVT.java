@@ -23,6 +23,7 @@ import org.odpi.openmetadata.frameworks.openmetadata.properties.MemberPopularity
 import org.odpi.openmetadata.frameworks.openmetadata.properties.MetamodelInstanceProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.PromiseProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.UsageActivityProperties;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.SupersededProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.assets.DataScopeProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.assets.referencedata.ReferenceDataProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.datadictionaries.ObjectIdentifierProperties;
@@ -353,6 +354,43 @@ public class ClassificationExplorerClassificationsFVT
         assertNull(classification(elementGUID, OpenMetadataType.DATA_SCOPE_CLASSIFICATION.typeName));
         assertNull(classification(elementGUID, OpenMetadataType.USAGE_ACTIVITY_CLASSIFICATION.typeName));
         assertNull(classification(elementGUID, OpenMetadataType.MEMBER_POPULARITY_PROFILE_CLASSIFICATION.typeName));
+    }
+
+
+    /**
+     * Superseded: add, update (merge), found by the classification, remove.
+     */
+    @Test
+    @Order(9)
+    void superseded()
+    {
+        SupersededProperties superseded = new SupersededProperties();
+        superseded.setSupersededBy(otherGUID);
+        superseded.setReason("non-convergence");
+
+        classify(elementGUID, "/superseded", superseded);
+
+        SupersededProperties storedSuperseded = assertInstanceOf(SupersededProperties.class,
+                                                                 classificationProperties(OpenMetadataType.SUPERSEDED_CLASSIFICATION.typeName));
+        assertEquals(otherGUID, storedSuperseded.getSupersededBy());
+        assertEquals("non-convergence", storedSuperseded.getReason());
+
+        assertTrue(byClassification(OpenMetadataType.SUPERSEDED_CLASSIFICATION.typeName).contains(elementGUID));
+
+        SupersededProperties newSuperseded = new SupersededProperties();
+        newSuperseded.setReason("mesh refined");
+
+        update(elementGUID, "/superseded", newSuperseded);
+
+        storedSuperseded = assertInstanceOf(SupersededProperties.class,
+                                            classificationProperties(OpenMetadataType.SUPERSEDED_CLASSIFICATION.typeName));
+        assertEquals(otherGUID, storedSuperseded.getSupersededBy());
+        assertEquals("mesh refined", storedSuperseded.getReason());
+
+        declassify(elementGUID, "/superseded");
+
+        assertNull(classification(elementGUID, OpenMetadataType.SUPERSEDED_CLASSIFICATION.typeName));
+        assertFalse(byClassification(OpenMetadataType.SUPERSEDED_CLASSIFICATION.typeName).contains(elementGUID));
     }
 
 

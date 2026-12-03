@@ -9,7 +9,9 @@ import org.odpi.openmetadata.contentpacks.core.IntegrationGroupDefinition;
 import org.odpi.openmetadata.contentpacks.core.RequestTypeDefinition;
 import org.odpi.openmetadata.contentpacks.core.base.ContentPackBaseArchiveWriter;
 import org.odpi.openmetadata.contentpacks.core.core.CorePackArchiveWriter;
+import org.odpi.openmetadata.frameworks.openmetadata.fileclassifier.CompoundAssetRuleDefinition;
 import org.odpi.openmetadata.frameworks.openmetadata.mapper.OpenMetadataValidValues;
+import org.odpi.openmetadata.frameworks.openmetadata.refdata.CompoundAssetRule;
 import org.odpi.openmetadata.frameworks.openmetadata.refdata.DeployedImplementationType;
 import org.odpi.openmetadata.frameworks.openmetadata.refdata.FileExtension;
 import org.odpi.openmetadata.frameworks.openmetadata.refdata.FileName;
@@ -97,15 +99,6 @@ public class FilesArchiveWriter extends ContentPackBaseArchiveWriter
         for (FileExtension fileExtension : FileExtension.values())
         {
             this.addFileExtension(fileExtension.getFileExtension(), fileExtension.getFileTypes());
-        }
-
-
-        /*
-         * Add the annotation types
-         */
-        for (SurveyFileAnnotationType annotationType : SurveyFileAnnotationType.values())
-        {
-
         }
 
 
@@ -202,6 +195,25 @@ public class FilesArchiveWriter extends ContentPackBaseArchiveWriter
          * Saving the GUIDs means that the guids in the archive are stable between runs of the archive writer.
          */
         archiveHelper.saveGUIDs();
+        /*
+         * Add the starter rules for recognizing compound assets: single data sets that are stored as many files.
+         */
+        for (CompoundAssetRule compoundAssetRule : CompoundAssetRule.values())
+        {
+            super.addValidMetadataValue(null,
+                                        compoundAssetRule.getDisplayName(),
+                                        compoundAssetRule.getDescription(),
+                                        CompoundAssetRuleDefinition.VALID_VALUE_PROPERTY_NAME,
+                                        DataType.STRING.getDisplayName(),
+                                        null,
+                                        null,
+                                        compoundAssetRule.getRuleName(),
+                                        compoundAssetRule.ordinal(),
+                                        false,
+                                        true,
+                                        compoundAssetRule.getConditions());
+        }
+
         archiveHelper.saveUsedGUIDs();
     }
 

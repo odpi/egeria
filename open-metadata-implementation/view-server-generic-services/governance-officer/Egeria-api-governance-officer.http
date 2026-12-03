@@ -539,6 +539,75 @@ Content-Type: application/json
 }
 
 ###
+# @name createLayoutStandardRule (with parent)
+# Create an anchored governance definition linked to a parent of type LayoutStandardRule.
+# The rule is linked to its DirectorySchemaType with ImplementedBy and to each folder it governs with GovernedBy.
+# enforcementMode is "enforced" (the default) or "advisory".
+POST {{baseURL}}/servers/{{viewServer}}/api/open-metadata/governance-officer/governance-definitions
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "class" : "NewElementRequestBody",
+  "anchorGUID" : "add guid here",
+  "isOwnAnchor": false,
+  "parentGUID": "add guid here",
+  "parentRelationshipTypeName": "add type name here",
+  "parentRelationshipProperties": {
+    "class": "RelationshipElementProperties",
+    "propertyValueMap" : {
+      "description" : {
+        "class": "PrimitiveTypePropertyValue",
+        "typeName": "string",
+        "primitiveValue" : "New description"
+      }
+    }
+  },
+  "parentAtEnd1": false,
+  "properties": {
+    "class" : "LayoutStandardRuleProperties",
+    "domainIdentifier": 0,
+    "qualifiedName": "add unique name here",
+    "displayName": "add short name here",
+    "summary": "add summary here",
+    "description": "add description here",
+    "scope": "add scope of effect for this definition",
+    "importance": "add importance for this definition",
+    "implications": [],
+    "implementationDescription" : "Describe how this control will be implemented",
+    "enforcementMode" : "enforced",
+    "outcomes": [],
+    "results": [],
+    "additionalProperties": {
+      "property1" : "propertyValue1",
+      "property2" : "propertyValue2"
+    },
+    "effectiveFrom": "{{$isoTimestamp}}",
+    "effectiveTo": "{{$isoTimestamp}}",
+    "legal" : "add value here",
+    "identifier" : "add value here",
+    "versionIdentifier" : "add value here",
+    "category" : "add value here",
+    "url" : "add value here",
+    "fingerprint" : "add value here",
+    "fingerprintAlgorithm" : "add value here",
+    "hash" : 0,
+    "hashAlgorithm" : "add value here",
+    "authors" : [ "add value here" ],
+    "contentStatus" : "DRAFT",
+    "userDefinedContentStatus" : "add value here",
+    "usage" : "add value here",
+    "typeName" : "LayoutStandardRule",
+    "extendedProperties" : {}
+  },
+  "externalSourceGUID": "add guid here",
+  "externalSourceName": "add qualified name here",
+  "effectiveTime" : "{{$isoTimestamp}}",
+  "forLineage" : false,
+  "forDuplicateProcessing" : false
+}
+
+###
 # @name createCertificationType (with parent)
 # Create an anchored governance definition of type CertificationType, linked to a parent.
 POST {{baseURL}}/servers/{{viewServer}}/api/open-metadata/governance-officer/governance-definitions

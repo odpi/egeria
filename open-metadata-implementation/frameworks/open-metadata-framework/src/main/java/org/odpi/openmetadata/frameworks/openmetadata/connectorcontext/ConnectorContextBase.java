@@ -8,6 +8,7 @@ import org.odpi.openmetadata.frameworks.openmetadata.client.ConnectorActivityRep
 import org.odpi.openmetadata.frameworks.openmetadata.client.OpenMetadataClient;
 import org.odpi.openmetadata.frameworks.openmetadata.enums.DeleteMethod;
 import org.odpi.openmetadata.frameworks.openmetadata.ffdc.*;
+import org.odpi.openmetadata.frameworks.openmetadata.fileclassifier.CompoundAssetDetector;
 import org.odpi.openmetadata.frameworks.openmetadata.fileclassifier.FileClassifier;
 import org.odpi.openmetadata.frameworks.openmetadata.filelistener.FileDirectoryListenerInterface;
 import org.odpi.openmetadata.frameworks.openmetadata.filelistener.FilesListenerManager;
@@ -1890,6 +1891,27 @@ public class ConnectorContextBase
                                             String localMountPoint)
     {
         return new FileClassifier(this, fileSystemName, canonicalMountPoint, localMountPoint);
+    }
+
+
+    /**
+     * Return the detector that recognizes compound assets in a directory tree.  A compound asset is a single
+     * logical data set that is stored as many files.  The detector uses the rules stored in open metadata as
+     * valid metadata values for the compoundAssetRule property, plus any additional rules supplied.
+     *
+     * @param additionalRules rules written as text, one per line (may be null).  A rule with the same name as
+     *                        a stored rule replaces it.
+     * @return compound asset detector
+     * @throws IllegalArgumentException the additional rules are not valid
+     * @throws InvalidParameterException invalid parameter
+     * @throws PropertyServerException problem connecting to the open metadata repositories
+     * @throws UserNotAuthorizedException insufficient access
+     */
+    public CompoundAssetDetector getCompoundAssetDetector(String additionalRules) throws InvalidParameterException,
+                                                                                         PropertyServerException,
+                                                                                         UserNotAuthorizedException
+    {
+        return new CompoundAssetDetector(this.validMetadataValuesClient, additionalRules);
     }
 
 

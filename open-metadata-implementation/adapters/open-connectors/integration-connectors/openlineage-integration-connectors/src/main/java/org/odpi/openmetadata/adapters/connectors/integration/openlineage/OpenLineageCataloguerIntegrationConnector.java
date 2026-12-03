@@ -14,6 +14,7 @@ import org.odpi.openmetadata.frameworks.openmetadata.properties.assets.reports.V
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.odpi.openmetadata.adapters.connectors.integration.openlineage.controls.OpenLineageCataloguerConfigurationProperty;
 import org.odpi.openmetadata.adapters.connectors.integration.openlineage.controls.OpenLineageCataloguerTemplateType;
+import org.odpi.openmetadata.adapters.connectors.integration.openlineage.controls.OpenLineageParameterMaterialization;
 import org.odpi.openmetadata.adapters.connectors.integration.openlineage.ffdc.OpenLineageIntegrationConnectorAuditCode;
 import org.odpi.openmetadata.frameworks.integration.connectors.IntegrationConnectorBase;
 import org.odpi.openmetadata.frameworks.integration.context.IntegrationContext;
@@ -22,6 +23,8 @@ import org.odpi.openmetadata.frameworks.openmetadata.connectorcontext.ActorProfi
 import org.odpi.openmetadata.frameworks.openmetadata.connectorcontext.AnnotationClient;
 import org.odpi.openmetadata.frameworks.openmetadata.connectorcontext.AssetClient;
 import org.odpi.openmetadata.frameworks.openmetadata.connectorcontext.ClassificationExplorerClient;
+import org.odpi.openmetadata.frameworks.openmetadata.connectorcontext.CollectionClient;
+import org.odpi.openmetadata.frameworks.openmetadata.connectorcontext.DataValueClient;
 import org.odpi.openmetadata.frameworks.openmetadata.connectorcontext.LineageClient;
 import org.odpi.openmetadata.frameworks.openmetadata.connectorcontext.OpenMetadataStore;
 import org.odpi.openmetadata.frameworks.openmetadata.connectorcontext.SchemaAttributeClient;
@@ -61,8 +64,17 @@ import org.odpi.openmetadata.frameworks.openmetadata.properties.schema.NestedSch
 import org.odpi.openmetadata.frameworks.openmetadata.properties.schema.TypeEmbeddedAttributeProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.schema.tabular.TabularColumnProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.schema.tabular.TabularSchemaTypeProperties;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.AttachedClassification;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.OpenMetadataElement;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.SupersededProperties;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.assets.analytics.ParametricSweepProperties;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.collections.CollectionMembershipProperties;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.datavalues.LiteralDataValueProperties;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.datavalues.ProcessingVariableProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.surveyreports.AnnotationProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.surveyreports.QualityAnnotationProperties;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.surveyreports.RequestForActionProperties;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.surveyreports.RequestForActionTargetProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.surveyreports.ResourceProfileAnnotationProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.refdata.DeployedImplementationType;
 import org.odpi.openmetadata.frameworks.openmetadata.refdata.StatusIdentifier;
@@ -146,6 +158,26 @@ public class OpenLineageCataloguerIntegrationConnector extends IntegrationConnec
     public static final String DERIVED_FROM_COLUMN_LINEAGE_FACET   = "derived from OpenLineage columnLineage facet";
     public static final String DERIVED_FROM_LINEAGE_FACET          = "derived from OpenLineage lineage facet";
     public static final String DERIVED_FROM_JOB_DEPENDENCIES_FACET = "derived from OpenLineage jobDependencies facet";
+    public static final String DERIVED_FROM_RUN_RETRY_FACET        = "derived from OpenLineage run retry facet";
+
+    /**
+     * Guard on the ControlFlow relationship that links a run to the run that retried it.
+     */
+    public static final String RETRY_GUARD = "RETRY";
+
+    /**
+     * Label on the ProcessingVariable relationship that links a run to the data value holding all of its parameters.
+     */
+    public static final String COMPOSITE_PARAMETERS_LABEL = "parameters";
+
+    static final String SWEEP_QUALIFIED_NAME_PREFIX     = "ParametricSweep::";
+    static final String PARAMETER_QUALIFIED_NAME_PREFIX = "OpenLineageParameter::";
+
+    /**
+     * The longest parameter value used as is in the qualified name of its data value; a longer value is cut
+     * short and made unique with a hash.
+     */
+    static final int MAX_PARAMETER_VALUE_IN_NAME = 200;
     private static final String QUALIFIED_NAME_SEPARATOR         = "::";
     private static final String UNKNOWN_NAMESPACE                = "default";
 
@@ -191,10 +223,33 @@ public class OpenLineageCataloguerIntegrationConnector extends IntegrationConnec
     private boolean catalogRuns          = false;
     private boolean catalogRunLineage    = false;
     private OpenLineageFileMatching fileMatching = OpenLineageFileMatching.getDefault();
+    private boolean                 bindToCompoundAssets = true;
+
+    /*
+     * The inner paths already recorded on lineage relationships (relationship key and inner path), and the most
+     * that one relationship records - a compound asset can have many thousands of files.
+     */
+    private final Set<String> knownInnerPaths = ConcurrentHashMap.newKeySet();
+    private static final int  MAX_INNER_PATHS = 100;
     private boolean catalogSchemas       = true;
     private boolean captureStatistics    = true;
     private boolean captureDataQuality   = true;
     private boolean updateDataScope      = true;
+    private boolean escalateFailures     = true;
+    private OpenLineageParameterMaterialization parameterMaterialization = OpenLineageParameterMaterialization.getDefault();
+    private List<String> runRetryFacetNames        = new ArrayList<>();
+    private List<String> parametricSweepFacetNames = new ArrayList<>();
+
+    /*
+     * Elements that this connector instance has found or created for sweeps, parameter values and earlier runs
+     * (key = qualified name, value = GUID).
+     */
+    private final Map<String, String> knownElementGUIDs = new ConcurrentHashMap<>();
+
+    /*
+     * Datasets that this connector instance has classified as superseded (key = element GUID | superseding GUID).
+     */
+    private final Set<String> knownSupersededElements = Collections.synchronizedSet(new HashSet<>());
 
     /*
      * Relationships that this connector instance has confirmed exist (key = end1GUID|end2GUID|typeName).
@@ -299,13 +354,35 @@ public class OpenLineageCataloguerIntegrationConnector extends IntegrationConnec
      * @param schemaAttribute the element is a schema attribute (for example a RelationalTable) rather than an asset
      * @param parentAsset for a schema attribute, the asset it belongs to (for example its DeployedDatabaseSchema);
      *                    lineage is recorded at this asset level as well as on the schema attribute
+     * @param innerPath when the element is a compound asset standing in for one of the files inside it, the path of
+     *                  that file relative to the compound asset; otherwise null
      */
     private record CataloguedElement(String                  guid,
                                      String                  qualifiedName,
                                      OpenMetadataRootElement element,
                                      boolean                 schemaAttribute,
-                                     CataloguedElement       parentAsset)
+                                     CataloguedElement       parentAsset,
+                                     String                  innerPath)
     {
+        /**
+         * Constructor for an element that is the dataset itself.
+         *
+         * @param guid unique identifier of the element
+         * @param qualifiedName qualified name of the element
+         * @param element full element (null if it has just been created, or is a schema attribute)
+         * @param schemaAttribute the element is a schema attribute
+         * @param parentAsset for a schema attribute, the asset it belongs to
+         */
+        CataloguedElement(String                  guid,
+                          String                  qualifiedName,
+                          OpenMetadataRootElement element,
+                          boolean                 schemaAttribute,
+                          CataloguedElement       parentAsset)
+        {
+            this(guid, qualifiedName, element, schemaAttribute, parentAsset, null);
+        }
+
+
         /**
          * Constructor for an asset or process.
          *
@@ -364,8 +441,14 @@ public class OpenLineageCataloguerIntegrationConnector extends IntegrationConnec
             captureStatistics    = getBooleanConfigurationProperty(OpenLineageCataloguerConfigurationProperty.CAPTURE_STATISTICS.getName(), configurationProperties, true);
             captureDataQuality   = getBooleanConfigurationProperty(OpenLineageCataloguerConfigurationProperty.CAPTURE_DATA_QUALITY.getName(), configurationProperties, true);
             updateDataScope      = getBooleanConfigurationProperty(OpenLineageCataloguerConfigurationProperty.UPDATE_DATA_SCOPE.getName(), configurationProperties, true);
+            escalateFailures     = getBooleanConfigurationProperty(OpenLineageCataloguerConfigurationProperty.ESCALATE_FAILURES.getName(), configurationProperties, true);
 
             fileMatching         = getFileMatching(configurationProperties);
+            bindToCompoundAssets = getBooleanConfigurationProperty(OpenLineageCataloguerConfigurationProperty.BIND_TO_COMPOUND_ASSETS.getName(), configurationProperties, true);
+
+            parameterMaterialization  = getParameterMaterialization(configurationProperties);
+            runRetryFacetNames        = getFacetNames(configurationProperties, OpenLineageCataloguerConfigurationProperty.RUN_RETRY_FACET_NAMES.getName());
+            parametricSweepFacetNames = getFacetNames(configurationProperties, OpenLineageCataloguerConfigurationProperty.PARAMETRIC_SWEEP_FACET_NAMES.getName());
 
             /*
              * The lineage of a run is attached to the run's element, so the runs must be catalogued.
@@ -382,6 +465,7 @@ public class OpenLineageCataloguerIntegrationConnector extends IntegrationConnec
         {
             resolver                 = new OpenLineageDataSetResolver(myContext, connectorName);
             resolver.setFileMatching(fileMatching);
+            resolver.setBindToEnclosingDataSets(bindToCompoundAssets);
             governanceActionResolver = new OpenLineageGovernanceActionResolver(myContext, connectorName);
 
             /*
@@ -391,6 +475,64 @@ public class OpenLineageCataloguerIntegrationConnector extends IntegrationConnec
 
             myContext.registerOpenLineageListener(this);
         }
+    }
+
+
+    /**
+     * Retrieve the parameter materialization configuration property.  A value that is not recognized is reported
+     * and the default is used.
+     *
+     * @param configurationProperties configuration properties from the connection
+     * @return parameter materialization to use
+     */
+    private OpenLineageParameterMaterialization getParameterMaterialization(Map<String, Object> configurationProperties)
+    {
+        final String methodName = "getParameterMaterialization";
+
+        Object value = (configurationProperties == null) ? null : configurationProperties.get(OpenLineageCataloguerConfigurationProperty.PARAMETER_MATERIALIZATION.getName());
+
+        if ((value == null) || (value.toString().isBlank()))
+        {
+            return OpenLineageParameterMaterialization.getDefault();
+        }
+
+        OpenLineageParameterMaterialization configuredMaterialization = OpenLineageParameterMaterialization.fromName(value.toString());
+
+        if (configuredMaterialization == null)
+        {
+            List<String> validValues = new ArrayList<>();
+
+            for (OpenLineageParameterMaterialization validMaterialization : OpenLineageParameterMaterialization.values())
+            {
+                validValues.add(validMaterialization.getName());
+            }
+
+            logRecord(methodName,
+                      OpenLineageIntegrationConnectorAuditCode.INVALID_PARAMETER_MATERIALIZATION.getMessageDefinition(connectorName,
+                                                                                                                      value.toString(),
+                                                                                                                      validValues.toString(),
+                                                                                                                      OpenLineageParameterMaterialization.getDefault().getName()));
+
+            return OpenLineageParameterMaterialization.getDefault();
+        }
+
+        return configuredMaterialization;
+    }
+
+
+    /**
+     * Retrieve a configuration property that lists facet names.
+     *
+     * @param configurationProperties configuration properties from the connection
+     * @param propertyName name of the configuration property
+     * @return list of facet names (empty if none are configured)
+     */
+    private List<String> getFacetNames(Map<String, Object> configurationProperties,
+                                       String              propertyName)
+    {
+        Object value = (configurationProperties == null) ? null : configurationProperties.get(propertyName);
+
+        return OpenLineageEgeriaFacetReader.parseFacetNames((value == null) ? null : value.toString());
     }
 
 
@@ -884,14 +1026,27 @@ public class OpenLineageCataloguerIntegrationConnector extends IntegrationConnec
                 }
             }
 
+            if (governanceAction == null)
+            {
+                syncRunRetry(event, jobProcess, runProcess, iscQualifiedNames, eventDescription);
+                syncParametricSweep(event, jobProcess, runProcess, eventDescription);
+                syncRunParameters(event, runProcess, eventDescription);
+            }
+
             if (metricsElement != null)
             {
                 updateProcessMetrics(event, metricsElement);
             }
 
-            if ((captureStatistics) || (captureDataQuality))
+            /*
+             * A run of a governance action process is not escalated: its failure is already recorded by the
+             * engine action and the process instance.
+             */
+            boolean escalateFailure = (escalateFailures) && (governanceAction == null) && (isFailedRun(event.getEventType()));
+
+            if ((captureStatistics) || (captureDataQuality) || (escalateFailure))
             {
-                captureRunObservations(event, jobProcess, runProcess, inputAssets, outputAssets, eventDescription);
+                captureRunObservations(event, jobProcess, runProcess, inputAssets, outputAssets, escalateFailure, eventDescription);
             }
 
             if (updateDataScope)
@@ -1710,6 +1865,31 @@ public class OpenLineageCataloguerIntegrationConnector extends IntegrationConnec
                     }
                 }
 
+                OpenLineageEgeriaRunRetryRunFacet runRetry = OpenLineageEgeriaFacetReader.getRunRetry(facets, runRetryFacetNames);
+
+                if (runRetry != null)
+                {
+                    putIfNotNull(additionalProperties, "runRetry.priorRunId", runRetry.getPriorRunId());
+                    putIfNotNull(additionalProperties, "runRetry.attempt", runRetry.getAttempt());
+                    putIfNotNull(additionalProperties, "runRetry.reason", runRetry.getReason());
+                }
+
+                OpenLineageEgeriaParametricSweepRunFacet parametricSweep = OpenLineageEgeriaFacetReader.getParametricSweep(facets, parametricSweepFacetNames);
+
+                if (parametricSweep != null)
+                {
+                    putIfNotNull(additionalProperties, "parametricSweep.name", parametricSweep.getSweepName());
+                    putIfNotNull(additionalProperties, "parametricSweep.designPoint", parametricSweep.getDesignPoint());
+
+                    if (parametricSweep.getParameters() != null)
+                    {
+                        for (Map.Entry<String, String> parameter : parametricSweep.getParameters().entrySet())
+                        {
+                            putIfNotNull(additionalProperties, "parameter:" + parameter.getKey(), parameter.getValue());
+                        }
+                    }
+                }
+
                 if ((facets.getTags() != null) && (facets.getTags().getTags() != null))
                 {
                     for (OpenLineageTagsRunFacetTag tag : facets.getTags().getTags())
@@ -2332,8 +2512,16 @@ public class OpenLineageCataloguerIntegrationConnector extends IntegrationConnec
         {
             OpenMetadataRootElement existingAsset = assetClient.getAssetByGUID(primary.guid(), elementOnly(assetClient.getGetOptions()));
 
-            asset                = new CataloguedElement(primary.guid(), primary.qualifiedName(), existingAsset);
+            asset                = new CataloguedElement(primary.guid(), primary.qualifiedName(), existingAsset, false, null, primary.innerPath());
             ownedByThisConnector = primary.createdFromOpenLineage();
+
+            /*
+             * A compound asset standing in for one of its files is not changed by what is reported for the file.
+             */
+            if (primary.innerPath() != null)
+            {
+                return asset;
+            }
 
             if ((facets != null) && (existingAsset != null))
             {
@@ -4431,12 +4619,35 @@ public class OpenLineageCataloguerIntegrationConnector extends IntegrationConnec
 
         properties.setDerivation(derivation);
 
+        List<String> innerPaths = new ArrayList<>();
+
+        if (end1.innerPath() != null)
+        {
+            innerPaths.add(end1.innerPath());
+        }
+
+        if ((end2.innerPath() != null) && (! innerPaths.contains(end2.innerPath())))
+        {
+            innerPaths.add(end2.innerPath());
+        }
+
+        properties.setInnerPaths(innerPaths.isEmpty() ? null : innerPaths);
+
         for (String iscQualifiedName : getLineageSupplyChains(iscQualifiedNames))
         {
             properties.setISCQualifiedName(iscQualifiedName);
 
-            if (! isRelationshipKnown(end1.guid(), end2.guid(), relationshipTypeName, iscQualifiedName))
+            if (isRelationshipKnown(end1.guid(), end2.guid(), relationshipTypeName, iscQualifiedName))
             {
+                addInnerPaths(end1.guid(), end2.guid(), relationshipTypeName, iscQualifiedName, innerPaths);
+            }
+            else
+            {
+                for (String innerPath : innerPaths)
+                {
+                    knownInnerPaths.add(getRelationshipKey(end1.guid(), end2.guid(), relationshipTypeName, iscQualifiedName) + "|" + innerPath);
+                }
+
                 LineageClient lineageClient = myContext.getLineageClient();
 
                 lineageClient.linkLineage(end1.guid(),
@@ -4449,6 +4660,109 @@ public class OpenLineageCataloguerIntegrationConnector extends IntegrationConnec
 
                 logLineageCatalogued(relationshipTypeName, end1.qualifiedName(), end2.qualifiedName());
             }
+        }
+    }
+
+
+    /**
+     * Add the paths of files inside a compound asset to the innerPaths of an existing lineage relationship.  A
+     * relationship records at most MAX_INNER_PATHS paths.
+     *
+     * @param end1GUID element at end 1
+     * @param end2GUID element at end 2
+     * @param relationshipTypeName type of lineage relationship
+     * @param iscQualifiedName qualified name of the information supply chain (may be null)
+     * @param innerPaths paths to add (may be empty)
+     * @throws InvalidParameterException invalid parameter
+     * @throws PropertyServerException repository problem
+     * @throws UserNotAuthorizedException security problem
+     */
+    private void addInnerPaths(String       end1GUID,
+                               String       end2GUID,
+                               String       relationshipTypeName,
+                               String       iscQualifiedName,
+                               List<String> innerPaths) throws InvalidParameterException,
+                                                               PropertyServerException,
+                                                               UserNotAuthorizedException
+    {
+        final String methodName = "addInnerPaths";
+
+        String       key      = getRelationshipKey(end1GUID, end2GUID, relationshipTypeName, iscQualifiedName);
+        List<String> newPaths = new ArrayList<>();
+
+        for (String innerPath : innerPaths)
+        {
+            if (! knownInnerPaths.contains(key + "|" + innerPath))
+            {
+                newPaths.add(innerPath);
+            }
+        }
+
+        if (newPaths.isEmpty())
+        {
+            return;
+        }
+
+        OpenMetadataStore            openMetadataStore = myContext.getOpenMetadataStore();
+        int                          pageSize          = myContext.getMaxPageSize();
+        int                          startFrom         = 0;
+        OpenMetadataRelationshipList relationships     = openMetadataStore.getMetadataElementRelationships(end1GUID, end2GUID, relationshipTypeName, startFrom, pageSize);
+
+        while ((relationships != null) && (relationships.getRelationships() != null) && (! relationships.getRelationships().isEmpty()))
+        {
+            for (OpenMetadataRelationship relationship : relationships.getRelationships())
+            {
+                if ((relationship != null) && (end1GUID.equals(relationship.getElementGUIDAtEnd1())) &&
+                    ((iscQualifiedName == null) ||
+                     (iscQualifiedName.equals(propertyHelper.getStringProperty(connectorName,
+                                                                               OpenMetadataProperty.ISC_QUALIFIED_NAME.name,
+                                                                               relationship.getRelationshipProperties(),
+                                                                               methodName)))))
+                {
+                    List<String> recordedPaths = propertyHelper.getStringArrayProperty(connectorName,
+                                                                                       OpenMetadataProperty.INNER_PATHS.name,
+                                                                                       relationship.getRelationshipProperties(),
+                                                                                       methodName);
+
+                    List<String> allPaths = (recordedPaths == null) ? new ArrayList<>() : new ArrayList<>(recordedPaths);
+                    boolean      changed  = false;
+
+                    for (String newPath : newPaths)
+                    {
+                        if ((! allPaths.contains(newPath)) && (allPaths.size() < MAX_INNER_PATHS))
+                        {
+                            allPaths.add(newPath);
+                            changed = true;
+                        }
+                    }
+
+                    if (changed)
+                    {
+                        LineageClient                 lineageClient    = myContext.getLineageClient();
+                        LineageRelationshipProperties updateProperties = new LineageRelationshipProperties();
+
+                        updateProperties.setTypeName(relationshipTypeName);
+                        updateProperties.setInnerPaths(allPaths);
+
+                        lineageClient.updateLineage(relationship.getRelationshipGUID(), lineageClient.getUpdateOptions(true), updateProperties);
+                    }
+
+                    for (String newPath : newPaths)
+                    {
+                        knownInnerPaths.add(key + "|" + newPath);
+                    }
+
+                    return;
+                }
+            }
+
+            if (relationships.getRelationships().size() < pageSize)
+            {
+                break;
+            }
+
+            startFrom     = startFrom + pageSize;
+            relationships = openMetadataStore.getMetadataElementRelationships(end1GUID, end2GUID, relationshipTypeName, startFrom, pageSize);
         }
     }
 
@@ -4629,6 +4943,639 @@ public class OpenLineageCataloguerIntegrationConnector extends IntegrationConnec
 
 
     /* =======================================================================================
+     * Retries, superseded datasets, parametric sweeps and parameters
+     */
+
+    /**
+     * Process the run retry facet of a run.  If runs are catalogued, the earlier run is linked to this run with a
+     * ControlFlow relationship whose guard is RETRY.  When this run completes, each dataset that the facet lists
+     * as superseded is classified as Superseded.
+     *
+     * @param event run event
+     * @param jobProcess catalogued process for the job
+     * @param runProcess catalogued run (null if runs are not catalogued)
+     * @param iscQualifiedNames qualified names of the information supply chains for the lineage (may be empty)
+     * @param eventDescription description of the event for logging
+     */
+    private void syncRunRetry(OpenLineageRunEvent event,
+                              CataloguedElement   jobProcess,
+                              CataloguedElement   runProcess,
+                              List<String>        iscQualifiedNames,
+                              String              eventDescription)
+    {
+        final String methodName = "syncRunRetry";
+
+        try
+        {
+            if (event.getRun() == null)
+            {
+                return;
+            }
+
+            OpenLineageEgeriaRunRetryRunFacet runRetry = OpenLineageEgeriaFacetReader.getRunRetry(event.getRun().getFacets(), runRetryFacetNames);
+
+            if (runRetry == null)
+            {
+                return;
+            }
+
+            if ((runProcess != null) && (runRetry.getPriorRunId() != null))
+            {
+                /*
+                 * The earlier run is only linked if it has been catalogued.
+                 */
+                String priorRunQualifiedName = getRunQualifiedName(getPriorJob(event.getJob(), runRetry), runRetry.getPriorRunId());
+                String priorRunGUID          = getElementGUID(priorRunQualifiedName);
+
+                if (priorRunGUID != null)
+                {
+                    ensureLineage(new CataloguedElement(priorRunGUID, priorRunQualifiedName, null),
+                                  runProcess,
+                                  OpenMetadataType.CONTROL_FLOW_RELATIONSHIP.typeName,
+                                  getRetryControlFlow(runRetry),
+                                  DERIVED_FROM_RUN_RETRY_FACET,
+                                  iscQualifiedNames);
+                }
+            }
+
+            if (("COMPLETE".equals(event.getEventType())) && (runRetry.getSupersededDatasets() != null))
+            {
+                CataloguedElement supersededBy = (runProcess != null) ? runProcess : jobProcess;
+
+                for (OpenLineageEgeriaRunRetryRunFacetSupersededDataSet supersededDataSet : runRetry.getSupersededDatasets())
+                {
+                    if ((supersededDataSet != null) && (supersededDataSet.getName() != null))
+                    {
+                        markSuperseded(supersededDataSet, runRetry, supersededBy, event, eventDescription);
+                    }
+                }
+            }
+        }
+        catch (Exception error)
+        {
+            logOptionalMetadataFailed(methodName, "run retry", eventDescription, error);
+        }
+    }
+
+
+    /**
+     * Return the job of the earlier run named in a run retry facet: the job named in the facet or, if it names
+     * none, the job of this run.
+     *
+     * @param job job of this run
+     * @param runRetry run retry facet
+     * @return job of the earlier run
+     */
+    static OpenLineageJob getPriorJob(OpenLineageJob                    job,
+                                      OpenLineageEgeriaRunRetryRunFacet runRetry)
+    {
+        if (runRetry.getPriorJobName() == null)
+        {
+            return job;
+        }
+
+        OpenLineageJob priorJob = new OpenLineageJob();
+
+        priorJob.setNamespace((runRetry.getPriorJobNamespace() != null) ? runRetry.getPriorJobNamespace() : (job == null) ? null : job.getNamespace());
+        priorJob.setName(runRetry.getPriorJobName());
+
+        return priorJob;
+    }
+
+
+    /**
+     * Build the properties of the ControlFlow relationship that links a run to the run that retried it.
+     *
+     * @param runRetry run retry facet
+     * @return properties
+     */
+    static ControlFlowProperties getRetryControlFlow(OpenLineageEgeriaRunRetryRunFacet runRetry)
+    {
+        ControlFlowProperties properties = new ControlFlowProperties();
+
+        properties.setGuard(RETRY_GUARD);
+        properties.setLabel((runRetry.getAttempt() == null) ? "retry" : "attempt " + runRetry.getAttempt());
+        properties.setDescription(runRetry.getReason());
+
+        return properties;
+    }
+
+
+    /**
+     * Classify the element that describes a dataset as Superseded.  A dataset that is not catalogued is ignored:
+     * nothing is created just to say that it has been replaced.
+     *
+     * @param supersededDataSet dataset from the run retry facet
+     * @param runRetry run retry facet
+     * @param supersededBy the run (or the job's process if runs are not catalogued) that supersedes the dataset
+     * @param event run event
+     * @param eventDescription description of the event for logging
+     * @throws InvalidParameterException invalid parameter
+     * @throws PropertyServerException repository problem
+     * @throws UserNotAuthorizedException security problem
+     */
+    private void markSuperseded(OpenLineageEgeriaRunRetryRunFacetSupersededDataSet supersededDataSet,
+                                OpenLineageEgeriaRunRetryRunFacet                  runRetry,
+                                CataloguedElement                                  supersededBy,
+                                OpenLineageRunEvent                                event,
+                                String                                             eventDescription) throws InvalidParameterException,
+                                                                                                             PropertyServerException,
+                                                                                                             UserNotAuthorizedException
+    {
+        final String methodName = "markSuperseded";
+
+        OpenLineageDataSetResolver.MatchedElement element = getPrimaryElement(resolveDataSet(supersededDataSet.getNamespace(), supersededDataSet.getName(), eventDescription));
+
+        if (element == null)
+        {
+            return;
+        }
+
+        String key = element.guid() + "|" + supersededBy.guid();
+
+        if (knownSupersededElements.contains(key))
+        {
+            return;
+        }
+
+        OpenMetadataElement storedElement = myContext.getOpenMetadataStore().getMetadataElementByGUID(element.guid());
+
+        if (storedElement == null)
+        {
+            return;
+        }
+
+        ClassificationExplorerClient classificationClient = myContext.getClassificationExplorerClient();
+        SupersededProperties         properties           = getSupersededProperties(supersededDataSet, runRetry, supersededBy.guid(), parseTimestamp(event.getEventTime()), new Date());
+
+        if (isClassified(storedElement, OpenMetadataType.SUPERSEDED_CLASSIFICATION.typeName))
+        {
+            classificationClient.updateSupersededClassification(element.guid(), properties, classificationClient.getUpdateOptions(true));
+        }
+        else
+        {
+            classificationClient.addSupersededClassification(element.guid(), properties, classificationClient.getMetadataSourceOptions());
+        }
+
+        knownSupersededElements.add(key);
+
+        logRecord(methodName,
+                  OpenLineageIntegrationConnectorAuditCode.DATA_SET_SUPERSEDED.getMessageDefinition(connectorName,
+                                                                                                    element.qualifiedName(),
+                                                                                                    supersededBy.qualifiedName(),
+                                                                                                    getRunId(event),
+                                                                                                    supersededDataSet.getNamespace() + "/" + supersededDataSet.getName()));
+    }
+
+
+    /**
+     * Build the properties of the Superseded classification for a dataset.  The dataset is superseded from the
+     * time of the event, unless that is in the future, in which case it is superseded from now (a classification
+     * that is not yet effective would not be visible).
+     *
+     * @param supersededDataSet dataset from the run retry facet
+     * @param runRetry run retry facet
+     * @param supersededByGUID unique identifier of the element that supersedes the dataset
+     * @param eventTime time of the event (may be null)
+     * @param now current time
+     * @return properties
+     */
+    static SupersededProperties getSupersededProperties(OpenLineageEgeriaRunRetryRunFacetSupersededDataSet supersededDataSet,
+                                                        OpenLineageEgeriaRunRetryRunFacet                  runRetry,
+                                                        String                                             supersededByGUID,
+                                                        Date                                               eventTime,
+                                                        Date                                               now)
+    {
+        SupersededProperties properties = new SupersededProperties();
+
+        properties.setSupersededBy(supersededByGUID);
+        properties.setReason((supersededDataSet.getReason() != null) ? supersededDataSet.getReason() : runRetry.getReason());
+
+        if ((eventTime != null) && (! eventTime.after(now)))
+        {
+            properties.setEffectiveFrom(eventTime);
+        }
+
+        return properties;
+    }
+
+
+    /**
+     * Does the element have this classification?
+     *
+     * @param element element
+     * @param classificationName name of the classification
+     * @return boolean
+     */
+    private boolean isClassified(OpenMetadataElement element,
+                                 String              classificationName)
+    {
+        if (element.getClassifications() != null)
+        {
+            for (AttachedClassification classification : element.getClassifications())
+            {
+                if ((classification != null) && (classificationName.equals(classification.getClassificationName())))
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+
+    /**
+     * Return the unique identifier of the element with this qualified name, if there is one.  Elements that have
+     * been found are remembered; an element that is not found is looked for again next time.
+     *
+     * @param qualifiedName qualified name
+     * @return unique identifier or null
+     * @throws InvalidParameterException invalid parameter
+     * @throws PropertyServerException repository problem
+     * @throws UserNotAuthorizedException security problem
+     */
+    private String getElementGUID(String qualifiedName) throws InvalidParameterException,
+                                                               PropertyServerException,
+                                                               UserNotAuthorizedException
+    {
+        String guid = knownElementGUIDs.get(qualifiedName);
+
+        if (guid == null)
+        {
+            OpenMetadataElement element = myContext.getOpenMetadataStore().getMetadataElementByUniqueName(qualifiedName, OpenMetadataProperty.QUALIFIED_NAME.name);
+
+            if (element != null)
+            {
+                guid = element.getElementGUID();
+
+                rememberElementGUID(qualifiedName, guid);
+            }
+        }
+
+        return guid;
+    }
+
+
+    /**
+     * Remember the unique identifier of an element.  The cache is emptied if it grows very large.
+     *
+     * @param qualifiedName qualified name
+     * @param guid unique identifier
+     */
+    private void rememberElementGUID(String qualifiedName,
+                                     String guid)
+    {
+        if (knownElementGUIDs.size() > 50000)
+        {
+            knownElementGUIDs.clear();
+        }
+
+        knownElementGUIDs.put(qualifiedName, guid);
+    }
+
+
+    /**
+     * Process the parametric sweep facet of a run.  The sweep is a ParametricSweep collection, created the first
+     * time that a run names it.  The run is a member of the sweep or, if runs are not catalogued, the job's
+     * process is.
+     *
+     * @param event run event
+     * @param jobProcess catalogued process for the job
+     * @param runProcess catalogued run (null if runs are not catalogued)
+     * @param eventDescription description of the event for logging
+     */
+    private void syncParametricSweep(OpenLineageRunEvent event,
+                                     CataloguedElement   jobProcess,
+                                     CataloguedElement   runProcess,
+                                     String              eventDescription)
+    {
+        final String methodName = "syncParametricSweep";
+
+        try
+        {
+            if (event.getRun() == null)
+            {
+                return;
+            }
+
+            OpenLineageEgeriaParametricSweepRunFacet parametricSweep = OpenLineageEgeriaFacetReader.getParametricSweep(event.getRun().getFacets(), parametricSweepFacetNames);
+
+            if ((parametricSweep == null) || (parametricSweep.getSweepName() == null) || (parametricSweep.getSweepName().isBlank()))
+            {
+                return;
+            }
+
+            String           qualifiedName    = getSweepQualifiedName(event.getJob(), parametricSweep.getSweepName());
+            CollectionClient collectionClient = myContext.getCollectionClient(OpenMetadataType.PARAMETRIC_SWEEP.typeName);
+            String           sweepGUID;
+
+            synchronized (knownElementGUIDs)
+            {
+                sweepGUID = getElementGUID(qualifiedName);
+
+                if (sweepGUID == null)
+                {
+                    ParametricSweepProperties sweepProperties = new ParametricSweepProperties();
+
+                    sweepProperties.setQualifiedName(qualifiedName);
+                    sweepProperties.setDisplayName(parametricSweep.getSweepName());
+                    sweepProperties.setDescription(parametricSweep.getSweepDescription());
+
+                    NewElementOptions newElementOptions = new NewElementOptions(collectionClient.getMetadataSourceOptions());
+
+                    newElementOptions.setIsOwnAnchor(true);
+
+                    sweepGUID = collectionClient.createCollection(newElementOptions, null, sweepProperties, null);
+
+                    rememberElementGUID(qualifiedName, sweepGUID);
+
+                    logElementCatalogued(OpenMetadataType.PARAMETRIC_SWEEP.typeName, qualifiedName, sweepGUID, "parametric sweep", parametricSweep.getSweepName());
+                }
+            }
+
+            CataloguedElement member = (runProcess != null) ? runProcess : jobProcess;
+
+            if (! isRelationshipKnown(sweepGUID, member.guid(), OpenMetadataType.COLLECTION_MEMBERSHIP_RELATIONSHIP.typeName))
+            {
+                collectionClient.addToCollection(sweepGUID,
+                                                 member.guid(),
+                                                 new MakeAnchorOptions(collectionClient.getMetadataSourceOptions()),
+                                                 getSweepMembership(parametricSweep, runProcess != null));
+
+                rememberRelationship(sweepGUID, member.guid(), OpenMetadataType.COLLECTION_MEMBERSHIP_RELATIONSHIP.typeName);
+
+                logLineageCatalogued(OpenMetadataType.COLLECTION_MEMBERSHIP_RELATIONSHIP.typeName, qualifiedName, member.qualifiedName());
+            }
+        }
+        catch (Exception error)
+        {
+            logOptionalMetadataFailed(methodName, "parametric sweep", eventDescription, error);
+        }
+    }
+
+
+    /**
+     * Return the qualified name of the collection for a parametric sweep.  Runs with the same sweep name in the
+     * same job namespace belong to the same sweep.
+     *
+     * @param job job of the run
+     * @param sweepName name of the sweep
+     * @return qualified name
+     */
+    static String getSweepQualifiedName(OpenLineageJob job,
+                                        String         sweepName)
+    {
+        String namespace = ((job == null) || (job.getNamespace() == null)) ? UNKNOWN_NAMESPACE : job.getNamespace();
+
+        return SWEEP_QUALIFIED_NAME_PREFIX + namespace + QUALIFIED_NAME_SEPARATOR + sweepName;
+    }
+
+
+    /**
+     * Build the properties of the membership of a run (or job) in a parametric sweep.  The design point is
+     * recorded when the member is a run; a job is a member for all of its design points.
+     *
+     * @param parametricSweep parametric sweep facet
+     * @param memberIsRun is the member the run (rather than the job's process)?
+     * @return properties
+     */
+    CollectionMembershipProperties getSweepMembership(OpenLineageEgeriaParametricSweepRunFacet parametricSweep,
+                                                      boolean                                  memberIsRun)
+    {
+        CollectionMembershipProperties properties = new CollectionMembershipProperties();
+
+        properties.setSource(connectorName);
+
+        if (memberIsRun)
+        {
+            properties.setMembershipType("design point");
+            properties.setMembershipRationale((parametricSweep.getDesignPoint() == null) ? "A run of the parametric sweep."
+                                                                                         : "The run of design point " + parametricSweep.getDesignPoint() + " of the parametric sweep.");
+        }
+        else
+        {
+            properties.setMembershipType("job");
+            properties.setMembershipRationale("The job whose runs are the design points of the parametric sweep.");
+        }
+
+        return properties;
+    }
+
+
+    /**
+     * Record the parameter values of a run as data values, according to the parameterMaterialization option.
+     * Data values are only created when runs are catalogued, because they describe one run.
+     *
+     * @param event run event
+     * @param runProcess catalogued run (null if runs are not catalogued)
+     * @param eventDescription description of the event for logging
+     */
+    private void syncRunParameters(OpenLineageRunEvent event,
+                                   CataloguedElement   runProcess,
+                                   String              eventDescription)
+    {
+        final String methodName = "syncRunParameters";
+
+        try
+        {
+            if ((runProcess == null) || (parameterMaterialization == OpenLineageParameterMaterialization.NONE) || (event.getRun() == null))
+            {
+                return;
+            }
+
+            OpenLineageRunFacets facets     = event.getRun().getFacets();
+            Map<String, String>  parameters = getRunParameters(facets, OpenLineageEgeriaFacetReader.getParametricSweep(facets, parametricSweepFacetNames));
+
+            if (parameters.isEmpty())
+            {
+                return;
+            }
+
+            if (parameterMaterialization == OpenLineageParameterMaterialization.COMPOSITE)
+            {
+                String              qualifiedName = PARAMETER_QUALIFIED_NAME_PREFIX + getRunQualifiedNameSuffix(event);
+                Map<String, String> description   = new HashMap<>();
+
+                description.put("displayName", "Parameters of run " + getRunId(event));
+                description.put("description", "The parameter values that an OpenLineage producer reported for run " + getRunId(event) + " of " + event.getJob().getName() + ".");
+
+                linkParameterValue(runProcess, qualifiedName, description, null, parameters, runProcess.guid(), COMPOSITE_PARAMETERS_LABEL, 0);
+            }
+            else
+            {
+                int position = 0;
+
+                for (Map.Entry<String, String> parameter : parameters.entrySet())
+                {
+                    String              qualifiedName = getParameterQualifiedName(event.getJob(), parameter.getKey(), parameter.getValue());
+                    Map<String, String> description   = new HashMap<>();
+
+                    description.put("displayName", parameter.getKey() + " = " + parameter.getValue());
+                    description.put("description", "A value of the parameter " + parameter.getKey() + " that an OpenLineage producer reported for runs in the namespace " + event.getJob().getNamespace() + ".");
+
+                    linkParameterValue(runProcess, qualifiedName, description, parameter.getValue(), null, null, parameter.getKey(), position);
+
+                    position++;
+                }
+            }
+        }
+        catch (Exception error)
+        {
+            logOptionalMetadataFailed(methodName, "run parameters", eventDescription, error);
+        }
+    }
+
+
+    /**
+     * Find or create the LiteralDataValue for a parameter value (or for all of the parameter values of a run) and
+     * link it to the run with a ProcessingVariable relationship.
+     *
+     * @param runProcess catalogued run
+     * @param qualifiedName qualified name of the data value
+     * @param description displayName and description for a new data value
+     * @param dataValue the value, for a data value that holds one parameter value
+     * @param dataValueMap the values, for a data value that holds all of a run's parameter values
+     * @param anchorGUID unique identifier of the element that a new data value is anchored to (null for its own anchor)
+     * @param label label for the relationship - the name of the parameter
+     * @param position position of the parameter in the run's parameters
+     * @throws InvalidParameterException invalid parameter
+     * @throws PropertyServerException repository problem
+     * @throws UserNotAuthorizedException security problem
+     */
+    private void linkParameterValue(CataloguedElement   runProcess,
+                                    String              qualifiedName,
+                                    Map<String, String> description,
+                                    String              dataValue,
+                                    Map<String, String> dataValueMap,
+                                    String              anchorGUID,
+                                    String              label,
+                                    int                 position) throws InvalidParameterException,
+                                                                         PropertyServerException,
+                                                                         UserNotAuthorizedException
+    {
+        DataValueClient dataValueClient = myContext.getDataValueClient();
+        String          dataValueGUID;
+
+        synchronized (knownElementGUIDs)
+        {
+            dataValueGUID = getElementGUID(qualifiedName);
+
+            if (dataValueGUID == null)
+            {
+                LiteralDataValueProperties dataValueProperties = new LiteralDataValueProperties();
+
+                dataValueProperties.setQualifiedName(qualifiedName);
+                dataValueProperties.setDisplayName(description.get("displayName"));
+                dataValueProperties.setDescription(description.get("description"));
+                dataValueProperties.setDataType("string");
+                dataValueProperties.setDataValue(dataValue);
+                dataValueProperties.setDataValueMap(dataValueMap);
+
+                NewElementOptions newElementOptions = new NewElementOptions(dataValueClient.getMetadataSourceOptions());
+
+                if (anchorGUID == null)
+                {
+                    newElementOptions.setIsOwnAnchor(true);
+                }
+                else
+                {
+                    newElementOptions.setAnchorGUID(anchorGUID);
+                    newElementOptions.setIsOwnAnchor(false);
+                }
+
+                dataValueGUID = dataValueClient.createDataValue(newElementOptions, null, dataValueProperties, null);
+
+                rememberElementGUID(qualifiedName, dataValueGUID);
+
+                logElementCatalogued(OpenMetadataType.LITERAL_DATA_VALUE.typeName, qualifiedName, dataValueGUID, "parameter", label);
+            }
+        }
+
+        if (! isRelationshipKnown(runProcess.guid(), dataValueGUID, OpenMetadataType.PROCESSING_VARIABLE_RELATIONSHIP.typeName))
+        {
+            ProcessingVariableProperties relationshipProperties = new ProcessingVariableProperties();
+
+            relationshipProperties.setLabel(label);
+            relationshipProperties.setPosition(position);
+
+            dataValueClient.linkProcessingVariable(runProcess.guid(),
+                                                   dataValueGUID,
+                                                   new MakeAnchorOptions(dataValueClient.getMetadataSourceOptions()),
+                                                   relationshipProperties);
+
+            rememberRelationship(runProcess.guid(), dataValueGUID, OpenMetadataType.PROCESSING_VARIABLE_RELATIONSHIP.typeName);
+
+            logLineageCatalogued(OpenMetadataType.PROCESSING_VARIABLE_RELATIONSHIP.typeName, runProcess.qualifiedName(), qualifiedName);
+        }
+    }
+
+
+    /**
+     * Return the parameter values of a run: those in the executionParameters facet and those in the parametric
+     * sweep facet, in name order.  The sweep's value wins if both give a value for the same parameter.
+     *
+     * @param facets run facets (may be null)
+     * @param parametricSweep parametric sweep facet (may be null)
+     * @return map of parameter name to value (empty if there are none)
+     */
+    static Map<String, String> getRunParameters(OpenLineageRunFacets                     facets,
+                                                OpenLineageEgeriaParametricSweepRunFacet parametricSweep)
+    {
+        Map<String, String> parameters = new TreeMap<>();
+
+        if ((facets != null) && (facets.getExecutionParameters() != null) && (facets.getExecutionParameters().getParameters() != null))
+        {
+            for (OpenLineageExecutionParametersRunFacetParameter parameter : facets.getExecutionParameters().getParameters())
+            {
+                if ((parameter != null) && (parameter.getKey() != null) && (parameter.getValue() != null))
+                {
+                    parameters.put(parameter.getKey(), parameter.getValue().toString());
+                }
+            }
+        }
+
+        if ((parametricSweep != null) && (parametricSweep.getParameters() != null))
+        {
+            for (Map.Entry<String, String> parameter : parametricSweep.getParameters().entrySet())
+            {
+                if ((parameter.getKey() != null) && (parameter.getValue() != null))
+                {
+                    parameters.put(parameter.getKey(), parameter.getValue());
+                }
+            }
+        }
+
+        return parameters;
+    }
+
+
+    /**
+     * Return the qualified name of the data value for a value of a parameter.  Runs in the same job namespace
+     * that use the same value of the same parameter share a data value.
+     *
+     * @param job job of the run
+     * @param parameterName name of the parameter
+     * @param parameterValue value of the parameter
+     * @return qualified name
+     */
+    static String getParameterQualifiedName(OpenLineageJob job,
+                                            String         parameterName,
+                                            String         parameterValue)
+    {
+        String namespace = ((job == null) || (job.getNamespace() == null)) ? UNKNOWN_NAMESPACE : job.getNamespace();
+        String value     = parameterValue;
+
+        if (value.length() > MAX_PARAMETER_VALUE_IN_NAME)
+        {
+            value = value.substring(0, MAX_PARAMETER_VALUE_IN_NAME) + "#" + Integer.toHexString(parameterValue.hashCode());
+        }
+
+        return PARAMETER_QUALIFIED_NAME_PREFIX + namespace + QUALIFIED_NAME_SEPARATOR + parameterName + "=" + value;
+    }
+
+
+    /* =======================================================================================
      * Statistics, data quality and data scope
      */
 
@@ -4636,12 +5583,15 @@ public class OpenLineageCataloguerIntegrationConnector extends IntegrationConnec
      * Capture the statistics and data quality results carried in the event as annotations in a survey report.
      * The survey report is anchored to the run (or the job's process if runs are not catalogued), the run/process is
      * recorded as the originator of the report and each dataset with annotations is a subject of the report.
+     * If the run failed (or was aborted) and failures are escalated, the report also has a request for action
+     * annotation that describes the failure and names the job's process as the element that needs attention.
      *
      * @param event run event
      * @param jobProcess catalogued process for the job
      * @param runProcess catalogued run (may be null)
      * @param inputAssets catalogued input assets (same order as the event's inputs)
      * @param outputAssets catalogued output assets (same order as the event's outputs)
+     * @param escalateFailure should a request for action be created for the failure reported in this event?
      * @param eventDescription description of the event for logging
      */
     private void captureRunObservations(OpenLineageRunEvent     event,
@@ -4649,6 +5599,7 @@ public class OpenLineageCataloguerIntegrationConnector extends IntegrationConnec
                                         CataloguedElement       runProcess,
                                         List<CataloguedElement> inputAssets,
                                         List<CataloguedElement> outputAssets,
+                                        boolean                 escalateFailure,
                                         String                  eventDescription)
     {
         final String methodName = "captureRunObservations";
@@ -4754,6 +5705,11 @@ public class OpenLineageCataloguerIntegrationConnector extends IntegrationConnec
                 }
             }
 
+            if (escalateFailure)
+            {
+                annotationRequests.add(new AnnotationRequest((runProcess != null) ? runProcess : jobProcess, getFailureAnnotation(event)));
+            }
+
             if (annotationRequests.isEmpty())
             {
                 return;
@@ -4770,8 +5726,16 @@ public class OpenLineageCataloguerIntegrationConnector extends IntegrationConnec
             reportProperties.setTypeName(OpenMetadataType.SURVEY_REPORT.typeName);
             reportProperties.setQualifiedName(REPORT_QUALIFIED_NAME_PREFIX + getRunQualifiedNameSuffix(event) + QUALIFIED_NAME_SEPARATOR + event.getEventType() + QUALIFIED_NAME_SEPARATOR + event.getEventTime());
             reportProperties.setDisplayName("OpenLineage " + event.getEventType() + " event for run " + getRunId(event) + " of " + event.getJob().getName());
-            reportProperties.setDescription("Statistics and data quality results reported in an OpenLineage event by " + event.getProducer());
-            reportProperties.setPurpose("Record the statistics and data quality results observed by a run of a data pipeline.");
+            if (escalateFailure)
+            {
+                reportProperties.setDescription("Failure of a run, with any statistics and data quality results, reported in an OpenLineage event by " + event.getProducer());
+                reportProperties.setPurpose("Record the failure of a run of a data pipeline so that it can be investigated.");
+            }
+            else
+            {
+                reportProperties.setDescription("Statistics and data quality results reported in an OpenLineage event by " + event.getProducer());
+                reportProperties.setPurpose("Record the statistics and data quality results observed by a run of a data pipeline.");
+            }
             reportProperties.setAnalysisStep(event.getEventType());
             reportProperties.setCompletionTime(parseTimestamp(event.getEventTime()));
 
@@ -4816,7 +5780,20 @@ public class OpenLineageCataloguerIntegrationConnector extends IntegrationConnec
                  */
                 String describedElementGUID = (annotationRequest.describedElement() == null) ? null : annotationRequest.describedElement().guid();
 
-                annotationClient.addAnnotationToReport(reportAnchor.guid(), reportGUID, describedElementGUID, annotationRequest.properties());
+                String annotationGUID = annotationClient.addAnnotationToReport(reportAnchor.guid(), reportGUID, describedElementGUID, annotationRequest.properties());
+
+                if ((annotationGUID != null) && (annotationRequest.properties() instanceof RequestForActionProperties))
+                {
+                    /*
+                     * The job's process is what needs attention; the run (if it is catalogued) is the evidence.
+                     */
+                    linkFailureTarget(annotationClient, annotationGUID, jobProcess, FAILED_JOB_ACTION_TARGET);
+
+                    if (runProcess != null)
+                    {
+                        linkFailureTarget(annotationClient, annotationGUID, runProcess, FAILED_RUN_ACTION_TARGET);
+                    }
+                }
 
                 if (annotationRequest.describedElement() != null)
                 {
@@ -4833,6 +5810,156 @@ public class OpenLineageCataloguerIntegrationConnector extends IntegrationConnec
         {
             logOptionalMetadataFailed(methodName, "statistics and data quality results", eventDescription, error);
         }
+    }
+
+
+    /**
+     * Name of the action target that links a failure's request for action to the job's process.
+     */
+    public static final String FAILED_JOB_ACTION_TARGET = "failedJob";
+
+    /**
+     * Name of the action target that links a failure's request for action to the run.
+     */
+    public static final String FAILED_RUN_ACTION_TARGET = "failedRun";
+
+    /**
+     * Annotation type for the request for action created when a run fails.
+     */
+    static final String FAILED_RUN_ANNOTATION_TYPE = "OpenLineage Failed Run";
+
+    /**
+     * Annotation type for the request for action created when a run is aborted.
+     */
+    static final String ABORTED_RUN_ANNOTATION_TYPE = "OpenLineage Aborted Run";
+
+    /**
+     * The longest stack trace recorded in a request for action; the rest is dropped.
+     */
+    static final int MAX_STACK_TRACE_LENGTH = 4000;
+
+
+    /**
+     * Does this type of event report that a run ended without completing?
+     *
+     * @param eventType type of run event
+     * @return true for FAIL and ABORT
+     */
+    static boolean isFailedRun(String eventType)
+    {
+        return ("FAIL".equals(eventType)) || ("ABORT".equals(eventType));
+    }
+
+
+    /**
+     * Link a request for action to an element that it concerns.
+     *
+     * @param annotationClient client
+     * @param annotationGUID unique identifier of the request for action annotation
+     * @param target element to link to
+     * @param actionTargetName name of the role that the element has in the request
+     * @throws InvalidParameterException invalid parameter
+     * @throws PropertyServerException repository problem
+     * @throws UserNotAuthorizedException security problem
+     */
+    private void linkFailureTarget(AnnotationClient  annotationClient,
+                                   String            annotationGUID,
+                                   CataloguedElement target,
+                                   String            actionTargetName) throws InvalidParameterException,
+                                                                              PropertyServerException,
+                                                                              UserNotAuthorizedException
+    {
+        RequestForActionTargetProperties targetProperties = new RequestForActionTargetProperties();
+
+        targetProperties.setActionTargetName(actionTargetName);
+
+        annotationClient.linkRequestForActionTarget(annotationGUID,
+                                                    target.guid(),
+                                                    new MakeAnchorOptions(annotationClient.getMetadataSourceOptions()),
+                                                    targetProperties);
+    }
+
+
+    /**
+     * Create a request for action annotation for a run that failed or was aborted.  The details of the failure
+     * (error message, programming language, stack trace and the counts of failed extraction tasks) are in the
+     * action properties.
+     *
+     * @param event FAIL or ABORT run event
+     * @return properties
+     */
+    RequestForActionProperties getFailureAnnotation(OpenLineageRunEvent event)
+    {
+        boolean aborted = "ABORT".equals(event.getEventType());
+        String  runId   = getRunId(event);
+        String  jobName = (event.getJob() == null) ? null : event.getJob().getName();
+
+        RequestForActionProperties properties = new RequestForActionProperties();
+
+        properties.setTypeName(OpenMetadataType.REQUEST_FOR_ACTION_ANNOTATION.typeName);
+        properties.setAnnotationType(aborted ? ABORTED_RUN_ANNOTATION_TYPE : FAILED_RUN_ANNOTATION_TYPE);
+        properties.setAnalysisStep(event.getEventType());
+        properties.setExplanation("Reported by " + event.getProducer() + " in an OpenLineage " + event.getEventType() + " event at " + event.getEventTime());
+        properties.setActionSourceName((event.getJob() == null) ? null : event.getJob().getNamespace() + QUALIFIED_NAME_SEPARATOR + jobName);
+        properties.setActionRequested(aborted ? "Find out why the run was aborted and decide whether it needs to run again."
+                                              : "Investigate why the run failed, correct the cause and decide whether it needs to run again.");
+
+        Map<String, String> actionProperties = new HashMap<>();
+        String              errorMessage     = null;
+
+        putIfNotNull(actionProperties, "runId", runId);
+        putIfNotNull(actionProperties, "eventType", event.getEventType());
+        putIfNotNull(actionProperties, "eventTime", event.getEventTime());
+        putIfNotNull(actionProperties, "producer", event.getProducer());
+
+        if (event.getJob() != null)
+        {
+            putIfNotNull(actionProperties, "jobNamespace", event.getJob().getNamespace());
+            putIfNotNull(actionProperties, "jobName", jobName);
+        }
+
+        if ((event.getRun() != null) && (event.getRun().getFacets() != null))
+        {
+            OpenLineageRunFacets facets = event.getRun().getFacets();
+
+            if (facets.getErrorMessage() != null)
+            {
+                errorMessage = facets.getErrorMessage().getMessage();
+
+                putIfNotNull(actionProperties, "errorMessage", errorMessage);
+                putIfNotNull(actionProperties, "errorMessage.programmingLanguage", facets.getErrorMessage().getProgrammingLanguage());
+
+                String stackTrace = facets.getErrorMessage().getStackTrace();
+
+                if ((stackTrace != null) && (stackTrace.length() > MAX_STACK_TRACE_LENGTH))
+                {
+                    stackTrace = stackTrace.substring(0, MAX_STACK_TRACE_LENGTH);
+                }
+
+                putIfNotNull(actionProperties, "errorMessage.stackTrace", stackTrace);
+            }
+
+            if (facets.getExtractionError() != null)
+            {
+                putIfNotNull(actionProperties, "extractionError.totalTasks", facets.getExtractionError().getTotalTasks());
+                putIfNotNull(actionProperties, "extractionError.failedTasks", facets.getExtractionError().getFailedTasks());
+            }
+        }
+
+        properties.setActionProperties(actionProperties);
+
+        StringBuilder summary = new StringBuilder();
+
+        summary.append("Run ").append(runId).append(" of ").append(jobName).append(aborted ? " was aborted" : " failed");
+
+        if (errorMessage != null)
+        {
+            summary.append(": ").append(errorMessage);
+        }
+
+        properties.setSummary(summary.toString());
+
+        return properties;
     }
 
 

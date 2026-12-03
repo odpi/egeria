@@ -15,6 +15,7 @@ import org.odpi.openmetadata.frameworks.opengovernance.GeneralGovernanceActionSe
 import org.odpi.openmetadata.frameworks.opengovernance.controls.Guard;
 import org.odpi.openmetadata.frameworks.opengovernance.properties.ActionTargetElement;
 import org.odpi.openmetadata.frameworks.integration.openlineage.OpenLineageDataSetResolver;
+import org.odpi.openmetadata.frameworks.integration.openlineage.OpenLineageEgeriaFacetReader;
 import org.odpi.openmetadata.frameworks.integration.openlineage.OpenLineageFileMatching;
 import org.odpi.openmetadata.frameworks.integration.openlineage.OpenLineageGovernanceActionResolver;
 import org.odpi.openmetadata.frameworks.openmetadata.connectorcontext.ClassificationExplorerClient;
@@ -267,7 +268,15 @@ public abstract class LovelaceOpenLineageAnalysisServiceBase extends GeneralGove
                                                                                                                  formatDate(windowStart),
                                                                                                                  formatDate(windowEnd)));
 
-                history = new OpenLineageLogStoreReader().read(logStoreDirectory, windowStart, windowEnd);
+                OpenLineageLogStoreReader logStoreReader = new OpenLineageLogStoreReader();
+
+                if (requestParameters != null)
+                {
+                    logStoreReader.setAlternativeFacetNames(OpenLineageEgeriaFacetReader.parseFacetNames(requestParameters.get(OpenLineageAnalysisRequestParameter.RUN_RETRY_FACET_NAMES.getName())),
+                                                            OpenLineageEgeriaFacetReader.parseFacetNames(requestParameters.get(OpenLineageAnalysisRequestParameter.PARAMETRIC_SWEEP_FACET_NAMES.getName())));
+                }
+
+                history = logStoreReader.read(logStoreDirectory, windowStart, windowEnd);
             }
 
             logRecord(methodName, LovelaceInsightAuditCode.OPEN_LINEAGE_EVENTS_READ.getMessageDefinition(governanceServiceName,

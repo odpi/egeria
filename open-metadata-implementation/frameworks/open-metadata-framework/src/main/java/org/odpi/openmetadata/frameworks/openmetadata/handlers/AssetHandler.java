@@ -3395,6 +3395,37 @@ public class AssetHandler extends OpenMetadataHandlerBase
 
 
     /**
+     * Returns the list of folder assets catalogued directly under the folder asset.
+     *
+     * @param userId                 userId of the user making the request
+     * @param folderGUID              unique identifier of the starting element
+     * @param queryOptions           multiple options to control the query
+     * @return a list of elements
+     * @throws InvalidParameterException  one of the parameters is null or invalid.
+     * @throws PropertyServerException    a problem retrieving information from the property server(s).
+     * @throws UserNotAuthorizedException the requesting user is not authorized to issue this request.
+     */
+    public List<OpenMetadataRootElement> getNestedFolders(String       userId,
+                                                          String       folderGUID,
+                                                          QueryOptions queryOptions) throws InvalidParameterException,
+                                                                                            PropertyServerException,
+                                                                                            UserNotAuthorizedException
+    {
+        final String methodName = "getNestedFolders";
+        final String guidPropertyName = "folderGUID";
+
+        return super.getRelatedRootElements(userId,
+                                            folderGUID,
+                                            guidPropertyName,
+                                            1,
+                                            OpenMetadataType.FOLDER_HIERARCHY_RELATIONSHIP.typeName,
+                                            OpenMetadataType.FILE_FOLDER.typeName,
+                                            queryOptions,
+                                            methodName);
+    }
+
+
+    /**
      * Returns the list of file assets catalogued under the folder asset.
      *
      * @param userId                 userId of the user making the request
@@ -3716,6 +3747,49 @@ public class AssetHandler extends OpenMetadataHandlerBase
 
         return (queryOptions.getSkipRelationships() == null) ||
                (! propertyHelper.isTypeOf(relationshipHeader, queryOptions.getSkipRelationships()));
+    }
+
+
+    /**
+     * Should the walk include this element?  The walk leaves out an element that has one of the classifications
+     * that the caller asked to skip, or that does not have all of the classifications that the caller asked
+     * for.  The starting asset is always included.
+     *
+     * @param relatedElement element at the far end of a lineage relationship
+     * @param queryOptions options from the caller, holding any classifications to skip or require
+     * @return true if the walk includes this element
+     */
+    boolean isRequestedLineageElement(MetadataElementSummary relatedElement,
+                                      QueryOptions           queryOptions)
+    {
+        if ((relatedElement == null) || (queryOptions == null))
+        {
+            return true;
+        }
+
+        if (queryOptions.getSkipClassifiedElements() != null)
+        {
+            for (String forbiddenClassificationName : queryOptions.getSkipClassifiedElements())
+            {
+                if (propertyHelper.isClassified(relatedElement.getElementHeader(), forbiddenClassificationName))
+                {
+                    return false;
+                }
+            }
+        }
+
+        if (queryOptions.getIncludeOnlyClassifiedElements() != null)
+        {
+            for (String requiredClassificationName : queryOptions.getIncludeOnlyClassifiedElements())
+            {
+                if ((requiredClassificationName != null) && (! propertyHelper.isClassified(relatedElement.getElementHeader(), requiredClassificationName)))
+                {
+                    return false;
+                }
+            }
+        }
+
+        return true;
     }
 
 
@@ -4053,6 +4127,14 @@ public class AssetHandler extends OpenMetadataHandlerBase
                         if (! assetGUID.equals(relationship.getStartingElementGUID()))
                         {
                             internalRelationship.add(relationship);
+                        }
+                        else if (! isRequestedLineageElement(relationship.getRelatedElement(), queryOptions))
+                        {
+                            /*
+                             * The caller has asked for elements with this element's classifications to be left
+                             * out (superseded results for example), so the walk does not go to it, or beyond it.
+                             */
+                            continue;
                         }
                         else if (relationship.getRelatedElementAtEnd1())
                         {
