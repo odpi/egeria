@@ -17,6 +17,7 @@ import java.util.List;
 public enum ZonePublisherRequestParameter
 {
     PUBLISH_ZONES ("publishZones", "The list of governance zones that defines the asset's zone membership.  These zones replace any zones that were previously set up.", "array<string>", "zone1,zone2"),
+    PREVIOUS_ZONES ("previousZones", "The governance zones that the asset was in before its zones were changed.  The service passes this on to the steps that follow it in a governance action process, so that a later step can put the asset back in the zones that it came from.", "array<string>", "zone1,zone2"),
     ;
 
     public final String           name;
@@ -98,10 +99,22 @@ public enum ZonePublisherRequestParameter
     {
         List<RequestParameterType> requestParameterTypes = new ArrayList<>();
 
-        for (ZonePublisherRequestParameter requestParameter : ZonePublisherRequestParameter.values())
-        {
-            requestParameterTypes.add(requestParameter.getRequestParameterType());
-        }
+        requestParameterTypes.add(PUBLISH_ZONES.getRequestParameterType());
+
+        return requestParameterTypes;
+    }
+
+
+    /**
+     * Retrieve the request parameters that the service passes on to the steps that follow it.
+     *
+     * @return list of request parameter types
+     */
+    public static List<RequestParameterType> getProducedRequestParameterTypes()
+    {
+        List<RequestParameterType> requestParameterTypes = new ArrayList<>();
+
+        requestParameterTypes.add(PREVIOUS_ZONES.getRequestParameterType());
 
         return requestParameterTypes;
     }

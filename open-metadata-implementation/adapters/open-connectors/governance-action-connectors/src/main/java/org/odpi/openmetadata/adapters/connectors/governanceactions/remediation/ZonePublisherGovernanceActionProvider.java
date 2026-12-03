@@ -34,6 +34,7 @@ public class ZonePublisherGovernanceActionProvider extends GovernanceActionServi
         super.setConnectorClassName(connectorClassName);
 
         supportedRequestParameters = ZonePublisherRequestParameter.getRequestParameterTypes();
+        producedRequestParameters  = ZonePublisherRequestParameter.getProducedRequestParameterTypes();
 
         supportedActionTargetTypes = new ArrayList<>();
         supportedActionTargetTypes.add(ActionTarget.NEW_ASSET.getActionTargetType());

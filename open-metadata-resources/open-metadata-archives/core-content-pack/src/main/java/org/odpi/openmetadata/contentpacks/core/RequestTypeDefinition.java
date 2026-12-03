@@ -651,6 +651,42 @@ public enum RequestTypeDefinition
                         ContentPackDefinition.CORE_CONTENT_PACK),
 
     /**
+     * record-decision
+     */
+    RECORD_DECISION("record-decision",
+                    null,
+                    null,
+                    null,
+                    GovernanceEngineDefinition.STEWARDSHIP_ENGINE,
+                    GovernanceServiceDefinition.DECISION_RECORDER,
+                    "b6b9db14-e247-4a11-a6fc-7d993087d884",
+                    GovernanceDomain.UNCLASSIFIED.getOrdinal(),
+                    null,
+                    "27173f23-36dd-48df-bd73-eeb11dbbe818",
+                    "Record Decision",
+                    "Record a decision about the requested elements.  The other action targets are linked to the decision as the elements that were assessed in making it.",
+                    ContentCollectionDefinition.STEWARDSHIP,
+                    ContentPackDefinition.CORE_CONTENT_PACK),
+
+    /**
+     * evaluate-data-contract
+     */
+    EVALUATE_DATA_CONTRACT("evaluate-data-contract",
+                           null,
+                           null,
+                           null,
+                           GovernanceEngineDefinition.STEWARDSHIP_ENGINE,
+                           GovernanceServiceDefinition.ODCS_CONTRACT_EVALUATOR,
+                           "520064f3-11da-473f-a338-0e9c49bee9e8",
+                           GovernanceDomain.DATA_SHARING.getOrdinal(),
+                           null,
+                           "0931300c-d684-40c4-bb01-92675c7cbcd1",
+                           "Evaluate Data Contract",
+                           "Check what is known about the requested element against the Bitol data contract (ODCS) that covers it.  The guard shows whether the element meets the contract, breaks one of its quality rules or no longer has the shape that the contract describes.",
+                           ContentCollectionDefinition.STEWARDSHIP,
+                           ContentPackDefinition.BITOL_CONTENT_PACK),
+
+    /**
      * get-element-type
      */
     GET_ELEMENT_TYPE("get-element-type",

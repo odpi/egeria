@@ -338,16 +338,20 @@ public class EngineActionHandler<B> extends OpenMetadataAPIGenericHandler<B>
 
         if (actionTargetMap != null)
         {
-            for (String oldActionTargetName: actionTargetMap.keySet())
+            /*
+             * Each action target is renamed at most once, and only if the map names it.  (This used to give
+             * every named action target the new name from each entry in the map, so a map with one entry
+             * renamed all the action targets and a map with several left them all with the same name.)
+             */
+            for (NewActionTarget newActionTarget : suppliedTargetsForAction)
             {
-                if (oldActionTargetName != null)
+                if ((newActionTarget != null) && (newActionTarget.getActionTargetName() != null))
                 {
-                    for (NewActionTarget newActionTarget : suppliedTargetsForAction)
+                    String mappedActionTargetName = actionTargetMap.get(newActionTarget.getActionTargetName());
+
+                    if (mappedActionTargetName != null)
                     {
-                        if ((newActionTarget != null) && (newActionTarget.getActionTargetName() != null))
-                        {
-                            newActionTarget.setActionTargetName(actionTargetMap.get(oldActionTargetName));
-                        }
+                        newActionTarget.setActionTargetName(mappedActionTargetName);
                     }
                 }
             }

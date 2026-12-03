@@ -13,6 +13,7 @@ import org.odpi.openmetadata.frameworks.opengovernance.controls.Guard;
 import org.odpi.openmetadata.frameworks.opengovernance.properties.ActionTargetElement;
 import org.odpi.openmetadata.frameworks.openmetadata.refdata.CompletionStatus;
 import org.odpi.openmetadata.frameworks.openmetadata.ffdc.UserNotAuthorizedException;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.AttachedClassification;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.OpenMetadataElement;
 import org.odpi.openmetadata.frameworks.openmetadata.search.ElementProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.search.NewElementProperties;
@@ -25,6 +26,8 @@ import java.util.*;
  * ZonePublisherGovernanceActionConnector sets the supplied governance zone names into the assets supplied as action targets.
  * If there is at least one asset, their zones are updated, and the output guard is set to zone-assigned.
  * If no Assets are passed as action targets the output guard is no-targets-detected.
+ * The zones that the assets were in before the change are passed on in the previousZones request parameter, so that
+ * a later step in a governance action process can restore them.
  */
 public class ZonePublisherGovernanceActionConnector extends GeneralGovernanceActionService
 {
@@ -82,7 +85,9 @@ public class ZonePublisherGovernanceActionConnector extends GeneralGovernanceAct
             }
         }
 
-        List<String>              outputGuards = new ArrayList<>();
+        List<String>              outputGuards  = new ArrayList<>();
+        List<String>              previousZones = new ArrayList<>();
+        boolean                   zonesChanged  = false;
         CompletionStatus          completionStatus;
         AuditLogMessageDefinition messageDefinition = null;
 
@@ -104,6 +109,9 @@ public class ZonePublisherGovernanceActionConnector extends GeneralGovernanceAct
                             (propertyHelper.isTypeOf(actionTarget.getTargetElement(), OpenMetadataType.ASSET.typeName)))
                     {
                         OpenMetadataElement element = actionTarget.getTargetElement();
+
+                        this.addPreviousZones(element, previousZones);
+                        zonesChanged = true;
 
                         logRecord(methodName,
                                   GovernanceActionConnectorsAuditCode.SETTING_ZONES.getMessageDefinition(governanceServiceName,
@@ -134,6 +142,8 @@ public class ZonePublisherGovernanceActionConnector extends GeneralGovernanceAct
                     {
                         OpenMetadataElement element = actionTarget.getTargetElement();
 
+                        this.addPreviousZones(element, previousZones);
+                        zonesChanged = true;
 
                         logRecord(methodName,
                                   GovernanceActionConnectorsAuditCode.SETTING_ZONES.getMessageDefinition(governanceServiceName,
@@ -156,7 +166,11 @@ public class ZonePublisherGovernanceActionConnector extends GeneralGovernanceAct
                 logRecord(methodName, messageDefinition);
             }
 
-            governanceContext.recordCompletionStatus(completionStatus, outputGuards, null, null, messageDefinition);
+            governanceContext.recordCompletionStatus(completionStatus,
+                                                     outputGuards,
+                                                     this.getPreviousZonesParameter(zonesChanged, previousZones),
+                                                     null,
+                                                     messageDefinition);
         }
         catch (OMFCheckedExceptionBase error)
         {
@@ -171,6 +185,73 @@ public class ZonePublisherGovernanceActionConnector extends GeneralGovernanceAct
                                                 methodName,
                                                 error);
         }
+    }
+
+
+    /**
+     * Remember the zones that an element is in before they are changed.
+     *
+     * @param element element whose zones are about to change
+     * @param previousZones the zones seen so far
+     */
+    private void addPreviousZones(OpenMetadataElement element,
+                                  List<String>        previousZones)
+    {
+        final String methodName = "addPreviousZones";
+
+        AttachedClassification zoneMembership = propertyHelper.getClassification(element, OpenMetadataType.ZONE_MEMBERSHIP_CLASSIFICATION.typeName);
+
+        if (zoneMembership != null)
+        {
+            List<String> zones = propertyHelper.getStringArrayProperty(governanceServiceName,
+                                                                       OpenMetadataProperty.ZONE_MEMBERSHIP.name,
+                                                                       zoneMembership.getClassificationProperties(),
+                                                                       methodName);
+
+            if (zones != null)
+            {
+                for (String zone : zones)
+                {
+                    if ((zone != null) && (! previousZones.contains(zone)))
+                    {
+                        previousZones.add(zone);
+                    }
+                }
+            }
+        }
+    }
+
+
+    /**
+     * Return the request parameter that tells the steps that follow which zones the assets were in before
+     * this service changed them.  When the assets were in no zones, the parameter is only passed on if it
+     * is needed to replace a value from an earlier step.
+     *
+     * @param zonesChanged did this service change the zones of any element?
+     * @param previousZones the zones that the elements were in
+     * @return new request parameters or null
+     */
+    private Map<String, String> getPreviousZonesParameter(boolean      zonesChanged,
+                                                          List<String> previousZones)
+    {
+        final String parameterName = ZonePublisherRequestParameter.PREVIOUS_ZONES.getName();
+
+        if (! zonesChanged)
+        {
+            return null;
+        }
+
+        if ((previousZones.isEmpty()) &&
+            ((governanceContext.getRequestParameters() == null) || (! governanceContext.getRequestParameters().containsKey(parameterName))))
+        {
+            return null;
+        }
+
+        Map<String, String> newRequestParameters = new HashMap<>();
+
+        newRequestParameters.put(parameterName, String.join(",", previousZones));
+
+        return newRequestParameters;
     }
 
 

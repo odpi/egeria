@@ -49,6 +49,8 @@ When this governance action service is called through an [engine action](https:/
 
 The `publishZones` request parameter/configuration property provides Zone Publisher with list of zones to add to the action target assets.
 
+Zone Publisher replaces the zones of each asset.  It passes on the zones that the assets were in before, as a comma-separated list in the `previousZones` request parameter.  A later step in a governance action process can map `previousZones` to `publishZones` to put the assets back where they came from - this is how the `Egeria::EnforceDataContractProcess` process releases an asset from quarantine.  If the assets were in no zones, `previousZones` is not passed on (unless an earlier step set it, in which case it is passed on empty).
+
 #### Action Targets
 
 The assets that needs their zones updated are linked to the governance action as an action target.

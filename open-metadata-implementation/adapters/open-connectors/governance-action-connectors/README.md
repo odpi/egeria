@@ -47,6 +47,15 @@ The remaining governance action services, grouped by category, are:
   * **CreateAssetGovernanceActionConnector** - creates an asset and passes its GUID as an action target for
     follow-on work.
   * **DaysOfWeekGovernanceActionConnector** - uses the current time to output the day of the week as a guard.
+  * **DecisionRecorderGovernanceActionConnector** - records a decision.  The decision is linked as an `Outcome` to each
+    element that it is about (the `newAsset` and `*` action targets, unless `outcomeActionTargetNames` says otherwise).
+    Every other action target, except the steward and sponsor, is evidence: it is linked to the decision with an
+    `Assessment` relationship that names the steward as the assessor.  The `decisionTitle`, `decisionSummary`,
+    `decisionDisposition` (default `approved`) and `decisionNotes` request parameters describe the decision, and the
+    request parameters named in `recordedRequestParameters` are kept in its additional properties.  Where a regulated
+    electronic signature is needed, the signature stays in the validated system: `signatureRecordReference` records
+    where to find it.  The decision is not the signature.  The decision is passed on as the `decision` action target
+    with the guard `decision-recorded`.
   * **DeleteAssetGovernanceActionConnector** - deletes an asset and passes its GUID as an action target for
     follow-on work.
   * **IncidentReporterGovernanceActionConnector** - creates an incident report using the configured template.  The request
@@ -56,6 +65,8 @@ The remaining governance action services, grouped by category, are:
     action targets.
   * **StewardInformerGovernanceActionConnector** - creates a to do for the steward supplied as an action target using
     the configured template.  The request parameters fill out the template and the other action targets are attached to the to do.
+    The to do is passed on as the `newAsset` action target, or under the name given in the `toDoActionTargetName` request
+    parameter - use `stewardAction` when the steps that follow must not treat the to do as the asset.
   * **WriteAuditLogMessageGovernanceActionConnector** - writes requested messages to the audit log.
 * **Verification**
   * **TypeCasterGovernanceActionConnector** - outputs the type of its single action target as its guard, so that a

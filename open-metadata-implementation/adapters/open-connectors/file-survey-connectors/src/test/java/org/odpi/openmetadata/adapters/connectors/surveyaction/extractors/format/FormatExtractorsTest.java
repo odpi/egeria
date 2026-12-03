@@ -621,6 +621,68 @@ public class FormatExtractorsTest
 
 
     @Test
+    public void testKPIValues() throws IOException
+    {
+        FormatMetadata metadata = extract("run7/kpis.json", """
+                {
+                  "title": "Run 7",
+                  "description": "Key results of run 7",
+                  "peak_stress": {"value": 212.5, "unit": "MPa", "description": "Peak von Mises stress"},
+                  "iterations": 1200,
+                  "converged": true,
+                  "inlet": {"pressure": {"value": 101325, "units": "Pa"}, "label": "main"},
+                  "metrics": [
+                    {"name": "max_shear", "value": 12.2, "unit": "Pa"},
+                    {"name": "no_value"}
+                  ],
+                  "history": [1, 2, 3]
+                }
+                """);
+
+        assertNotNull(metadata);
+        assertEquals(metadata.formatName, "KPI Values");
+        assertEquals(metadata.title, "Run 7");
+        assertEquals(metadata.properties.get("value.peak_stress"), "212.5");
+        assertEquals(metadata.properties.get("unit.peak_stress"), "MPa");
+        assertEquals(metadata.properties.get("value.iterations"), "1200");
+        assertNull(metadata.properties.get("unit.iterations"));
+        assertEquals(metadata.properties.get("value.converged"), "true");
+        assertEquals(metadata.properties.get("value.inlet.pressure"), "101325");
+        assertEquals(metadata.properties.get("unit.inlet.pressure"), "Pa");
+        assertEquals(metadata.properties.get("value.inlet.label"), "main");
+        assertEquals(metadata.properties.get("value.max_shear"), "12.2");
+        assertEquals(metadata.properties.get("unit.max_shear"), "Pa");
+        assertNull(metadata.properties.get("value.title"));
+        assertNull(metadata.properties.get("value.no_value"));
+        assertEquals(metadata.fieldCount, 6L);
+        assertEquals(getField(metadata, null, "peak_stress").dataType, "number");
+        assertEquals(getField(metadata, null, "iterations").dataType, "integer");
+        assertEquals(getField(metadata, null, "converged").dataType, "boolean");
+
+        /*
+         * The values keep their names in the annotation, which is where the data contract evaluator reads them.
+         */
+        Map<String, String> resourceProperties = FormatAnnotationBuilder.getResourceProperties(metadata, null);
+
+        assertEquals(resourceProperties.get("value.max_shear"), "12.2");
+        assertEquals(resourceProperties.get("unit.max_shear"), "Pa");
+
+        FormatMetadata listed = extract("run8/case.kpis.json", "[{\"kpi\": \"yield\", \"value\": 0.93}, {\"id\": \"mass\", \"value\": 4, \"uom\": \"kg\"}]");
+
+        assertEquals(listed.properties.get("value.yield"), "0.93");
+        assertEquals(listed.properties.get("unit.mass"), "kg");
+
+        FormatMetadata empty = extract("run9/kpi.json", "{\"history\": [1, 2, 3]}");
+
+        assertEquals(empty.fieldCount, 0L);
+        assertFalse(empty.notes.isEmpty());
+
+        assertTrue(FormatExtractors.accepts(new File(directory, "KPIs.json")));
+        assertFalse(FormatExtractors.accepts(new File(directory, "results.json")));
+    }
+
+
+    @Test
     public void testUnknownAndUnreadableFiles()
     {
         assertNull(FormatExtractors.extract(new File(directory, "does-not-exist.h5"), BUDGET));

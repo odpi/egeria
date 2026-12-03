@@ -23,7 +23,9 @@ import org.odpi.openmetadata.adapters.connectors.securityinsight.zoneprofile.Lov
 import org.odpi.openmetadata.adapters.connectors.usageinsight.popularity.LovelacePopularityProfilerServiceProvider;
 import org.odpi.openmetadata.adapters.connectors.subscriptions.CancelSubscriptionGovernanceActionProvider;
 import org.odpi.openmetadata.adapters.connectors.subscriptions.CreateSubscriptionGovernanceActionProvider;
+import org.odpi.openmetadata.adapters.connectors.governanceactions.stewardship.DecisionRecorderGovernanceActionProvider;
 import org.odpi.openmetadata.adapters.connectors.governanceactions.verification.TypeCasterGovernanceActionProvider;
+import org.odpi.openmetadata.adapters.connectors.integration.bitol.contractevaluator.ODCSContractEvaluatorGovernanceActionProvider;
 import org.odpi.openmetadata.adapters.connectors.governanceactions.verification.TypeDetectorGovernanceActionProvider;
 import org.odpi.openmetadata.adapters.connectors.governanceactions.verification.VerifyAssetGovernanceActionProvider;
 import org.odpi.openmetadata.adapters.connectors.governanceactions.watchdog.GenericElementWatchdogGovernanceActionProvider;
@@ -290,6 +292,28 @@ public enum GovernanceServiceDefinition
                   ResourceUse.CHOOSE_PATH,
                   DeployedImplementationType.GOVERNANCE_ACTION_SERVICE_CONNECTOR,
                   ContentPackDefinition.CORE_CONTENT_PACK),
+
+    /**
+     * Record a decision about the action targets.
+     */
+    DECISION_RECORDER("9168ac1f-0de6-4d5c-bfed-8fc6efeb8462",
+                      "decision-recorder-governance-action-service",
+                      "Record a Decision Governance Action Service",
+                      new DecisionRecorderGovernanceActionProvider(),
+                      ResourceUse.IMPROVE_METADATA,
+                      DeployedImplementationType.GOVERNANCE_ACTION_SERVICE_CONNECTOR,
+                      ContentPackDefinition.CORE_CONTENT_PACK),
+
+    /**
+     * Check an asset against its Bitol data contract.
+     */
+    ODCS_CONTRACT_EVALUATOR("8a7b428d-1a3b-47af-bbb1-493466e77b25",
+                            "odcs-contract-evaluator-governance-action-service",
+                            "ODCS Contract Evaluator Governance Action Service",
+                            new ODCSContractEvaluatorGovernanceActionProvider(),
+                            ResourceUse.VALIDATE_RESOURCE,
+                            DeployedImplementationType.GOVERNANCE_ACTION_SERVICE_CONNECTOR,
+                            ContentPackDefinition.BITOL_CONTENT_PACK),
 
     /**
      * Output the type of the action target as a guard.

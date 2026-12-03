@@ -710,6 +710,16 @@ public enum GovernanceActionConnectorsAuditCode implements AuditLogMessageSet
                      "Change the governance action process, or the call to initiate the governance action, so that the service is passed a single action target, and then rerun the request.",
                      "https://egeria-project.org/concepts/governance-action-service/"),
 
+    /**
+     * GOVERNANCE-ACTION-CONNECTORS-0065 - The {0} governance action service has recorded decision {1} ({2}) with disposition {3}; it is about {4} element(s) and {5} element(s) were assessed in making it
+     */
+    DECISION_RECORDED("GOVERNANCE-ACTION-CONNECTORS-0065",
+                      AuditLogRecordSeverityLevel.INFO,
+                      "The {0} governance action service has recorded decision {1} ({2}) with disposition {3}; it is about {4} element(s) and {5} element(s) were assessed in making it",
+                      "The governance action service returns an ACTIONED completion status with the decision-recorded guard, and passes the decision on as the decision action target.",
+                      "No specific action is required.  The decision can be found from any of the elements that it is linked to.",
+                      "https://egeria-project.org/concepts/governance-action-service/"),
+
     ;
 
     private final String                      logMessageId;

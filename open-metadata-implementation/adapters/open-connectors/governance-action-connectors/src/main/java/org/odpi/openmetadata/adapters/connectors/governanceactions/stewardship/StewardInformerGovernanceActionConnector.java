@@ -29,7 +29,8 @@ import java.util.List;
  * qualified name is generated from the name of the service and the unique identifier of the engine action.
  * The to do is assigned to the action target called steward and sponsored by the optional action target called sponsor.
  * All other action targets are attached to the to do to guide the steward.
- * If the to do is created, the output guard is steward-informed and the to do is added as the newAsset action target.
+ * If the to do is created, the output guard is steward-informed and the to do is added as the newAsset action target
+ * (or under the name given in the toDoActionTargetName request parameter).
  * If no template is supplied, the output guard is missing-template.
  * If there is no steward, the output guard is missing-steward.
  */
@@ -106,7 +107,7 @@ public class StewardInformerGovernanceActionConnector extends GeneralGovernanceA
                 NewActionTarget newActionTarget = new NewActionTarget();
 
                 newActionTarget.setActionTargetGUID(toDoGUID);
-                newActionTarget.setActionTargetName(ActionTarget.NEW_ASSET.name);
+                newActionTarget.setActionTargetName(this.getToDoActionTargetName());
 
                 outputActionTargets = new ArrayList<>();
                 outputActionTargets.add(newActionTarget);
@@ -135,6 +136,24 @@ public class StewardInformerGovernanceActionConnector extends GeneralGovernanceA
                                                 methodName,
                                                 error);
         }
+    }
+
+
+    /**
+     * Return the name of the action target that the to do is passed on as.
+     *
+     * @return name
+     */
+    private String getToDoActionTargetName()
+    {
+        String actionTargetName = getProperty(StewardInformerRequestParameter.TO_DO_ACTION_TARGET_NAME.getName(), null);
+
+        if ((actionTargetName == null) || (actionTargetName.isBlank()))
+        {
+            return ActionTarget.NEW_ASSET.name;
+        }
+
+        return actionTargetName.trim();
     }
 
 
