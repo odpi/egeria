@@ -758,6 +758,99 @@ public class ClassificationExplorerResource
 
 
     /**
+     * Add the content relevance classification to an element.
+     *
+     * @param serverName  name of the server instance to connect to
+     * @param urlMarker  view service URL marker
+     * @param elementGUID unique identifier of element to attach to
+     * @param requestBody properties for the request
+     *
+     * @return void or
+     *      InvalidParameterException guid or userId is null or
+     * PropertyServerException problem accessing property server or
+     * UserNotAuthorizedException security access problem
+     */
+    @PostMapping(path = "/elements/{elementGUID}/content-relevance")
+    @SecurityRequirement(name = "BearerAuthorization")
+
+    @Operation(summary="addContentRelevance",
+            description="Add the content relevance classification to an element.",
+            externalDocs=@ExternalDocumentation(description="ContentRelevance",
+                    url="https://egeria-project.org/types/0/0010-Base-Model/"))
+
+    public VoidResponse addContentRelevance(@PathVariable String                    serverName,
+                                      @PathVariable String                    urlMarker,
+                                      @PathVariable String                    elementGUID,
+                                      @RequestBody  (required = false)
+                                      NewClassificationRequestBody requestBody)
+    {
+        return restAPI.addContentRelevance(serverName, urlMarker, elementGUID, requestBody);
+    }
+
+
+    /**
+     * Update the content relevance classification for an element.
+     *
+     * @param serverName  name of the server instance to connect to
+     * @param urlMarker  view service URL marker
+     * @param elementGUID unique identifier of element to attach to
+     * @param requestBody properties for the request
+     *
+     * @return void or
+     *      InvalidParameterException guid or userId is null or
+     * PropertyServerException problem accessing property server or
+     * UserNotAuthorizedException security access problem
+     */
+    @PostMapping(path = "/elements/{elementGUID}/content-relevance/update")
+    @SecurityRequirement(name = "BearerAuthorization")
+
+    @Operation(summary="updateContentRelevance",
+            description="Update the content relevance classification for an element.",
+            externalDocs=@ExternalDocumentation(description="ContentRelevance",
+                    url="https://egeria-project.org/types/0/0010-Base-Model/"))
+
+    public VoidResponse updateContentRelevance(@PathVariable String                    serverName,
+                                         @PathVariable String                    urlMarker,
+                                         @PathVariable String                    elementGUID,
+                                         @RequestBody  (required = false)
+                                         UpdateClassificationRequestBody requestBody)
+    {
+        return restAPI.updateContentRelevance(serverName, urlMarker, elementGUID, requestBody);
+    }
+
+
+    /**
+     * Remove the content relevance classification from an element.
+     *
+     * @param serverName  name of the server instance to connect to
+     * @param urlMarker  view service URL marker
+     * @param elementGUID   unique identifier of element
+     * @param requestBody null request body
+     *
+     * @return void or
+     *      InvalidParameterException guid or userId is null or
+     * PropertyServerException problem accessing property server or
+     * UserNotAuthorizedException security access problem
+     */
+    @PostMapping(path = "/elements/{elementGUID}/content-relevance/remove")
+    @SecurityRequirement(name = "BearerAuthorization")
+
+    @Operation(summary="clearContentRelevance",
+            description="Clear the content relevance classification from an element.",
+            externalDocs=@ExternalDocumentation(description="ContentRelevance",
+                    url="https://egeria-project.org/types/0/0010-Base-Model/"))
+
+    public VoidResponse clearContentRelevance(@PathVariable String          serverName,
+                                        @PathVariable String                    urlMarker,
+                                        @PathVariable String          elementGUID,
+                                        @RequestBody(required = false)
+                                        DeleteClassificationRequestBody requestBody)
+    {
+        return restAPI.clearContentRelevance(serverName, urlMarker, elementGUID, requestBody);
+    }
+
+
+    /**
      * Add the usage activity classification to an element.
      *
      * @param serverName  name of the server instance to connect to

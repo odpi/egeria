@@ -6,8 +6,10 @@ import com.fasterxml.jackson.annotation.JsonAutoDetect;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import org.odpi.openmetadata.frameworks.openmetadata.metadataelements.OpenMetadataRootElement;
+import org.odpi.openmetadata.frameworks.openmetadata.search.FilteredElementList;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 import static com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE;
@@ -24,6 +26,7 @@ import static com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.PUBLIC_
 public class OpenMetadataRootElementsResponse extends FFDCResponseBase
 {
     private List<OpenMetadataRootElement> elements = null;
+    private Map<String, Long>             hiddenElementCounts = null;
     private String                        mermaidGraph = null;
 
 
@@ -48,6 +51,7 @@ public class OpenMetadataRootElementsResponse extends FFDCResponseBase
         if (template != null)
         {
             this.elements = template.getElements();
+            hiddenElementCounts = template.getHiddenElementCounts();
             this.mermaidGraph = template.getMermaidGraph();
         }
     }
@@ -72,6 +76,41 @@ public class OpenMetadataRootElementsResponse extends FFDCResponseBase
     public void setElements(List<OpenMetadataRootElement> elements)
     {
         this.elements = elements;
+
+        /*
+         * A list of search results may carry the number of elements that the search hid.
+         */
+        Map<String, Long> carriedCounts = FilteredElementList.getHiddenElementCounts(elements);
+
+        if (carriedCounts != null)
+        {
+            this.hiddenElementCounts = carriedCounts;
+        }
+    }
+
+
+    /**
+     * Return the number of matching elements that were hidden because the caller asked for their content
+     * relevance class to be left out (skipContentRelevanceClasses).  The counts cover the whole result set,
+     * not just this page of results.
+     *
+     * @return map of relevance class to count, or null if nothing was asked to be hidden
+     */
+    public Map<String, Long> getHiddenElementCounts()
+    {
+        return hiddenElementCounts;
+    }
+
+
+    /**
+     * Set up the number of matching elements that were hidden because the caller asked for their content
+     * relevance class to be left out.
+     *
+     * @param hiddenElementCounts map of relevance class to count
+     */
+    public void setHiddenElementCounts(Map<String, Long> hiddenElementCounts)
+    {
+        this.hiddenElementCounts = hiddenElementCounts;
     }
 
 
@@ -106,6 +145,7 @@ public class OpenMetadataRootElementsResponse extends FFDCResponseBase
     {
         return "OpenMetadataRootElementsResponse{" +
                 "elements=" + elements +
+                ", hiddenElementCounts=" + hiddenElementCounts +
                 ", mermaidGraph='" + mermaidGraph + '\'' +
                 "} " + super.toString();
     }
@@ -133,6 +173,7 @@ public class OpenMetadataRootElementsResponse extends FFDCResponseBase
             return false;
         }
         return Objects.equals(elements, that.elements) &&
+                Objects.equals(hiddenElementCounts, that.hiddenElementCounts) &&
                 Objects.equals(this.mermaidGraph, that.mermaidGraph);
     }
 
@@ -145,6 +186,6 @@ public class OpenMetadataRootElementsResponse extends FFDCResponseBase
     @Override
     public int hashCode()
     {
-        return Objects.hash(super.hashCode(), elements, mermaidGraph);
+        return Objects.hash(super.hashCode(), elements, mermaidGraph, hiddenElementCounts);
     }
 }

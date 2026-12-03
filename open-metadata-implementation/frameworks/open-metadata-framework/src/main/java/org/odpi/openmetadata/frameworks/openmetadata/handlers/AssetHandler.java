@@ -3590,6 +3590,16 @@ public class AssetHandler extends OpenMetadataHandlerBase
                 }
             }
 
+            /*
+             * A search that was asked to leave out content relevance classes reports how many elements it hid.
+             */
+            Map<String, Long> hiddenElementCounts = FilteredElementList.getHiddenElementCounts(matches);
+
+            if (hiddenElementCounts != null)
+            {
+                return new FilteredElementList<>(assetSearchMatchesList, hiddenElementCounts);
+            }
+
             return assetSearchMatchesList;
         }
 
@@ -3638,6 +3648,12 @@ public class AssetHandler extends OpenMetadataHandlerBase
 
         queryOptions.setIncludeOnlyRelationships(getLineageRelationshipTypeNames(queryOptions.getIncludeOnlyRelationships()));
 
+        /*
+         * The elements that the walk leaves out because of their content relevance class are remembered, so
+         * that the graph can report how many were hidden.
+         */
+        Map<String, Set<String>> hiddenElements = new TreeMap<>();
+
         this.getAssetLineageGraphNodes(userId,
                                        assetGUID,
                                        allAnchors,
@@ -3647,7 +3663,8 @@ public class AssetHandler extends OpenMetadataHandlerBase
                                        limitToISCQualifiedName,
                                        queryOptions,
                                        linkedAssets,
-                                       lineageRelationships);
+                                       lineageRelationships,
+                                       hiddenElements);
 
         if (! linkedAssets.isEmpty())
         {
@@ -3659,6 +3676,7 @@ public class AssetHandler extends OpenMetadataHandlerBase
             }
 
             assetLineageGraph.setLineageRelationships(this.deDupLineageRelationships(lineageRelationships));
+            assetLineageGraph.setHiddenElementCounts(this.getHiddenLineageElementCounts(queryOptions, hiddenElements));
 
             AssetLineageGraphMermaidGraphBuilder graphBuilder = new AssetLineageGraphMermaidGraphBuilder(assetLineageGraph, highlightISCQualifiedName);
             assetLineageGraph.setFullLineageMermaidGraph(graphBuilder.getMermaidGraph());
@@ -3794,6 +3812,96 @@ public class AssetHandler extends OpenMetadataHandlerBase
 
 
     /**
+     * Should the walk leave out this element because of its content relevance class?  The caller lists the
+     * relevance classes to leave out in skipContentRelevanceClasses.  An element that is left out is remembered,
+     * so that the graph can report how many elements were hidden for each relevance class.  The walk does not
+     * continue beyond a hidden element.  The starting asset is always included.
+     *
+     * @param relatedElement element at the far end of a lineage relationship
+     * @param queryOptions options from the caller, holding any relevance classes to leave out
+     * @param hiddenElements map of relevance class to the unique identifiers of the elements hidden so far
+     * @return true if the walk leaves this element out
+     */
+    boolean isHiddenLineageElement(MetadataElementSummary   relatedElement,
+                                   QueryOptions             queryOptions,
+                                   Map<String, Set<String>> hiddenElements)
+    {
+        if ((relatedElement == null) || (queryOptions == null) || (queryOptions.getSkipContentRelevanceClasses() == null))
+        {
+            return false;
+        }
+
+        ElementClassification classification = propertyHelper.getClassification(relatedElement.getElementHeader(),
+                                                                                OpenMetadataType.CONTENT_RELEVANCE_CLASSIFICATION.typeName);
+
+        if ((classification != null) && (classification.getClassificationProperties() instanceof ContentRelevanceProperties contentRelevanceProperties))
+        {
+            String relevanceClass = contentRelevanceProperties.getRelevanceClass();
+
+            if ((relevanceClass != null) && (queryOptions.getSkipContentRelevanceClasses().contains(relevanceClass)))
+            {
+                if (hiddenElements != null)
+                {
+                    Set<String> hiddenElementGUIDs = hiddenElements.get(relevanceClass);
+
+                    if (hiddenElementGUIDs == null)
+                    {
+                        hiddenElementGUIDs = new HashSet<>();
+                        hiddenElements.put(relevanceClass, hiddenElementGUIDs);
+                    }
+
+                    hiddenElementGUIDs.add(relatedElement.getElementHeader().getGUID());
+                }
+
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+
+    /**
+     * Return the number of elements that the lineage walk left out for each of the content relevance classes
+     * that the caller asked to leave out.  Each hidden element is counted once, however many lineage
+     * relationships lead to it.  The elements beyond a hidden element are not visited and so are not counted.
+     *
+     * @param queryOptions options from the caller, holding any relevance classes to leave out
+     * @param hiddenElements map of relevance class to the unique identifiers of the elements hidden
+     * @return map of relevance class to count, or null if the caller did not ask for anything to be left out
+     */
+    Map<String, Long> getHiddenLineageElementCounts(QueryOptions             queryOptions,
+                                                    Map<String, Set<String>> hiddenElements)
+    {
+        if ((queryOptions == null) || (queryOptions.getSkipContentRelevanceClasses() == null) || (queryOptions.getSkipContentRelevanceClasses().isEmpty()))
+        {
+            return null;
+        }
+
+        Map<String, Long> hiddenElementCounts = new TreeMap<>();
+
+        for (String relevanceClass : queryOptions.getSkipContentRelevanceClasses())
+        {
+            if (relevanceClass != null)
+            {
+                Set<String> hiddenElementGUIDs = hiddenElements.get(relevanceClass);
+
+                if (hiddenElementGUIDs == null)
+                {
+                    hiddenElementCounts.put(relevanceClass, 0L);
+                }
+                else
+                {
+                    hiddenElementCounts.put(relevanceClass, (long) hiddenElementGUIDs.size());
+                }
+            }
+        }
+
+        return hiddenElementCounts;
+    }
+
+
+    /**
      * Work out which relationship type to retrieve each element's lineage relationships with.  The repository
      * returns a type's subtypes with it, so when every requested type is a LineageRelationship, a single query
      * for LineageRelationship retrieves just the lineage relationships, and the far-end elements of the other
@@ -3902,7 +4010,8 @@ public class AssetHandler extends OpenMetadataHandlerBase
                                    String                              limitToInformationSupplyChain,
                                    QueryOptions                        queryOptions,
                                    List<AssetLineageGraphNode>         linkedAssets,
-                                   List<AssetLineageGraphRelationship> lineageRelationships) throws InvalidParameterException,
+                                   List<AssetLineageGraphRelationship> lineageRelationships,
+                                   Map<String, Set<String>>            hiddenElements) throws InvalidParameterException,
                                                                                                     PropertyServerException,
                                                                                                     UserNotAuthorizedException
     {
@@ -3935,7 +4044,8 @@ public class AssetHandler extends OpenMetadataHandlerBase
                                                                         limitToInformationSupplyChain,
                                                                         queryOptions,
                                                                         upstreamAssets,
-                                                                        downstreamAssets);
+                                                                        downstreamAssets,
+                                                                        hiddenElements);
 
             if (asset == null)
             {
@@ -4066,7 +4176,8 @@ public class AssetHandler extends OpenMetadataHandlerBase
                                                    String                    limitToInformationSupplyChain,
                                                    QueryOptions              queryOptions,
                                                    Map<String, LineageLink>  upstreamAssets,
-                                                   Map<String, LineageLink>  downstreamAssets) throws InvalidParameterException,
+                                                   Map<String, LineageLink>  downstreamAssets,
+                                                   Map<String, Set<String>>  hiddenElements) throws InvalidParameterException,
                                                                                                       PropertyServerException,
                                                                                                       UserNotAuthorizedException
     {
@@ -4127,6 +4238,14 @@ public class AssetHandler extends OpenMetadataHandlerBase
                         if (! assetGUID.equals(relationship.getStartingElementGUID()))
                         {
                             internalRelationship.add(relationship);
+                        }
+                        else if (this.isHiddenLineageElement(relationship.getRelatedElement(), queryOptions, hiddenElements))
+                        {
+                            /*
+                             * The caller has asked for elements with this element's content relevance class to be
+                             * left out (scratch files for example).  The element has been counted as hidden.
+                             */
+                            continue;
                         }
                         else if (! isRequestedLineageElement(relationship.getRelatedElement(), queryOptions))
                         {

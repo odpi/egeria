@@ -8363,6 +8363,50 @@ public class OpenMetadataPropertyConverterBase
 
 
     /**
+     * Extract and delete the relevanceClass property from the supplied element properties.
+     *
+     * @param elementProperties properties from element
+     * @return string text or null
+     */
+    protected String removeRelevanceClass(ElementProperties elementProperties)
+    {
+        final String methodName = "removeRelevanceClass";
+
+        if (elementProperties != null)
+        {
+            return propertyHelper.removeStringProperty(localServiceName,
+                                                       OpenMetadataProperty.RELEVANCE_CLASS.name,
+                                                       elementProperties,
+                                                       methodName);
+        }
+
+        return null;
+    }
+
+
+    /**
+     * Extract and delete the basis property from the supplied element properties.
+     *
+     * @param elementProperties properties from element
+     * @return string text or null
+     */
+    protected String removeBasis(ElementProperties elementProperties)
+    {
+        final String methodName = "removeBasis";
+
+        if (elementProperties != null)
+        {
+            return propertyHelper.removeStringProperty(localServiceName,
+                                                       OpenMetadataProperty.BASIS.name,
+                                                       elementProperties,
+                                                       methodName);
+        }
+
+        return null;
+    }
+
+
+    /**
      * Extract and delete the reason property from the supplied element properties.
      *
      * @param elementProperties properties from element
@@ -16058,6 +16102,14 @@ public class OpenMetadataPropertyConverterBase
                 ((SecurityLogProperties)beanProperties).setNotes(this.removeNotes(elementProperties));
                 ((SecurityLogProperties)beanProperties).setProcess(this.removeProcess(elementProperties));
                 ((SecurityLogProperties)beanProperties).setSource(this.removeSource(elementProperties));
+            }
+            else if (propertyHelper.isTypeOf(attachedClassification, OpenMetadataType.CONTENT_RELEVANCE_CLASSIFICATION.typeName))
+            {
+                beanProperties = new ContentRelevanceProperties();
+
+                ((ContentRelevanceProperties)beanProperties).setRelevanceClass(this.removeRelevanceClass(elementProperties));
+                ((ContentRelevanceProperties)beanProperties).setBasis(this.removeBasis(elementProperties));
+                ((ContentRelevanceProperties)beanProperties).setConfidence(this.removeConfidence(elementProperties));
             }
             else if (propertyHelper.isTypeOf(attachedClassification, OpenMetadataType.SUPERSEDED_CLASSIFICATION.typeName))
             {

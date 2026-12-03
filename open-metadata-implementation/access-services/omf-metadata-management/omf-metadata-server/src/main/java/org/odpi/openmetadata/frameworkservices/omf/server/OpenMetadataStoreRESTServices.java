@@ -16,6 +16,8 @@ import org.odpi.openmetadata.commonservices.generichandlers.OpenMetadataAPIGener
 import org.odpi.openmetadata.frameworks.auditlog.AuditLog;
 import org.odpi.openmetadata.frameworks.openmetadata.enums.DeleteMethod;
 import org.odpi.openmetadata.frameworks.openmetadata.search.ElementProperties;
+import org.odpi.openmetadata.frameworks.openmetadata.search.FilteredElementList;
+import org.odpi.openmetadata.frameworkservices.omf.handlers.ContentRelevanceFilter;
 import org.odpi.openmetadata.frameworks.openmetadata.search.ElementStatus;
 import org.odpi.openmetadata.frameworks.openmetadata.search.NewElementProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.search.PropertyHelper;
@@ -1408,14 +1410,15 @@ public class OpenMetadataStoreRESTServices
                                                                                                               anchorPropertyName),
                                                                                 searchOptions);
 
+        List<String> skippedRelevanceClasses = ContentRelevanceFilter.getSkippedRelevanceClasses(searchOptions);
+
         List<EntityDetail> anchoredEntities = handler.findEntities(userId,
                                                                    searchOptions.getMetadataElementTypeName(),
                                                                    searchOptions.getMetadataElementSubtypeNames(),
                                                                    searchOptions.getSkipSubtypes(),
                                                                    searchProperties,
                                                                    handler.getInstanceStatuses(searchOptions.getLimitResultsByStatus()),
-                                                                   searchClassifications,
-                                                                   searchOptions.getAsOfTime(),
+ContentRelevanceFilter.addExclusion(searchClassifications, skippedRelevanceClasses),                                                                   searchOptions.getAsOfTime(),
                                                                    searchOptions.getSequencingProperty(),
                                                                    handler.getSequencingOrder(searchOptions.getSequencingOrder()),
                                                                    searchOptions.getForLineage(),
@@ -1434,13 +1437,30 @@ public class OpenMetadataStoreRESTServices
                                                                                  anchoredEntity,
                                                                                  methodName);
 
-                results.add(matchedElementElement);
+                if (! ContentRelevanceFilter.isHidden(matchedElementElement, skippedRelevanceClasses))
+                {
+                    results.add(matchedElementElement);
+                }
             }
 
-            return results;
+            return this.addHiddenElementCounts(userId,
+                                               results,
+                                               skippedRelevanceClasses,
+                                               searchOptions,
+                                               searchProperties,
+                                               searchClassifications,
+                                               handler,
+                                               methodName);
         }
 
-        return null;
+        return this.addHiddenElementCounts(userId,
+                                           null,
+                                           skippedRelevanceClasses,
+                                           searchOptions,
+                                           searchProperties,
+                                           searchClassifications,
+                                           handler,
+                                           methodName);
     }
 
 
@@ -1470,19 +1490,17 @@ public class OpenMetadataStoreRESTServices
 
         SearchProperties searchProperties = getOMRSSearchPropertiesByName(null, searchString, searchOptions);
 
+        SearchClassifications searchClassifications = addClassificationFilters((SearchClassifications) null, searchOptions);
+
+        List<String> skippedRelevanceClasses = ContentRelevanceFilter.getSkippedRelevanceClasses(searchOptions);
+
         List<EntityDetail> anchoredEntities = handler.findEntities(userId,
                                                                    searchOptions.getMetadataElementTypeName(),
                                                                    searchOptions.getMetadataElementSubtypeNames(),
                                                                    searchOptions.getSkipSubtypes(),
                                                                    searchProperties,
                                                                    handler.getInstanceStatuses(searchOptions.getLimitResultsByStatus()),
-                                                                   /*
-                                                                    * Cast because the two addClassificationFilters()
-                                                                    * overloads differ only in a type whose simple name
-                                                                    * is the same in both packages - the unqualified
-                                                                    * name here is the repository services' one.
-                                                                    */
-                                                                   addClassificationFilters((SearchClassifications) null, searchOptions),
+                                                                   ContentRelevanceFilter.addExclusion(searchClassifications, skippedRelevanceClasses),
                                                                    searchOptions.getAsOfTime(),
                                                                    searchOptions.getSequencingProperty(),
                                                                    handler.getSequencingOrder(searchOptions.getSequencingOrder()),
@@ -1502,13 +1520,96 @@ public class OpenMetadataStoreRESTServices
                                                                                  anchoredEntity,
                                                                                  methodName);
 
-                results.add(matchedElementElement);
+                if (! ContentRelevanceFilter.isHidden(matchedElementElement, skippedRelevanceClasses))
+                {
+                    results.add(matchedElementElement);
+                }
             }
 
+            return this.addHiddenElementCounts(userId,
+                                               results,
+                                               skippedRelevanceClasses,
+                                               searchOptions,
+                                               searchProperties,
+                                               searchClassifications,
+                                               handler,
+                                               methodName);
+        }
+
+        return this.addHiddenElementCounts(userId,
+                                           null,
+                                           skippedRelevanceClasses,
+                                           searchOptions,
+                                           searchProperties,
+                                           searchClassifications,
+                                           handler,
+                                           methodName);
+    }
+
+
+    /**
+     * Add the number of elements that were hidden to a page of search results.  This is only done when the
+     * caller asked for content relevance classes to be left out (skipContentRelevanceClasses).  The counts
+     * cover the whole result set, not just this page.
+     * <br><br>
+     * The first page of a search that hid something is never returned as null, since null says that there is
+     * nothing to find, and the caller would not see the counts.  An empty list says that the page was
+     * filtered, which is what happened.
+     *
+     * @param userId calling user
+     * @param results page of results, with the hidden elements already removed (null means no more results)
+     * @param skippedRelevanceClasses relevance classes that the caller asked to leave out, or null
+     * @param searchOptions options from the caller
+     * @param searchProperties property conditions used in the search
+     * @param searchClassifications classification conditions used in the search, before the exclusion was added
+     * @param handler handler for the repository
+     * @param methodName calling method
+     * @return results to return to the caller
+     * @throws InvalidParameterException one of the search parameters is invalid
+     * @throws PropertyServerException a problem accessing the metadata store
+     * @throws UserNotAuthorizedException the caller is not able to access the elements
+     */
+    private <T> List<T> addHiddenElementCounts(String                                      userId,
+                                               List<T>                                     results,
+                                               List<String>                                skippedRelevanceClasses,
+                                               SearchOptions                               searchOptions,
+                                               SearchProperties                            searchProperties,
+                                               SearchClassifications                       searchClassifications,
+                                               MetadataElementHandler<OpenMetadataElement> handler,
+                                               String                                      methodName) throws InvalidParameterException,
+                                                                                                               PropertyServerException,
+                                                                                                               UserNotAuthorizedException
+    {
+        if (skippedRelevanceClasses == null)
+        {
             return results;
         }
 
-        return null;
+        if ((results == null) && (searchOptions.getStartFrom() > 0))
+        {
+            return null;
+        }
+
+        Map<String, Long> hiddenElementCounts = handler.countHiddenElements(userId,
+                                                                            searchOptions.getMetadataElementTypeName(),
+                                                                            searchOptions.getMetadataElementSubtypeNames(),
+                                                                            searchOptions.getSkipSubtypes(),
+                                                                            searchProperties,
+                                                                            handler.getInstanceStatuses(searchOptions.getLimitResultsByStatus()),
+                                                                            searchClassifications,
+                                                                            searchOptions.getAsOfTime(),
+                                                                            searchOptions.getForLineage(),
+                                                                            searchOptions.getForDuplicateProcessing(),
+                                                                            searchOptions.getEffectiveTime(),
+                                                                            skippedRelevanceClasses,
+                                                                            methodName);
+
+        if ((results == null) && (! handler.isAnythingHidden(hiddenElementCounts)))
+        {
+            return null;
+        }
+
+        return new FilteredElementList<>(results, hiddenElementCounts);
     }
 
 
@@ -1667,13 +1768,15 @@ public class OpenMetadataStoreRESTServices
                                                                                                                       OpenMetadataProperty.ANCHOR_GUID.name),
                                                                                         requestBody);
 
+                List<String> skippedRelevanceClasses = ContentRelevanceFilter.getSkippedRelevanceClasses(requestBody);
+
                 List<EntityDetail> anchoredEntities = handler.findEntities(userId,
                                                                            requestBody.getMetadataElementTypeName(),
                                                                            requestBody.getMetadataElementSubtypeNames(),
                                                                            requestBody.getSkipSubtypes(),
                                                                            searchProperties,
                                                                            handler.getInstanceStatuses(requestBody.getLimitResultsByStatus()),
-                                                                           searchClassifications,
+                                                                           ContentRelevanceFilter.addExclusion(searchClassifications, skippedRelevanceClasses),
                                                                            requestBody.getAsOfTime(),
                                                                            requestBody.getSequencingProperty(),
                                                                            handler.getSequencingOrder(requestBody.getSequencingOrder()),
@@ -1683,6 +1786,8 @@ public class OpenMetadataStoreRESTServices
                                                                            requestBody.getPageSize(),
                                                                            requestBody.getEffectiveTime(),
                                                                            methodName);
+
+                anchoredEntities = ContentRelevanceFilter.removeHiddenEntities(anchoredEntities, skippedRelevanceClasses);
 
                 response.setElement(this.assembleAnchorSearchMatches(userId, anchorGUID, anchoredEntities, handler));
             }
@@ -1744,13 +1849,15 @@ public class OpenMetadataStoreRESTServices
                                                                                                                       OpenMetadataProperty.ANCHOR_DOMAIN_NAME.name),
                                                                                         requestBody);
 
+                List<String> skippedRelevanceClasses = ContentRelevanceFilter.getSkippedRelevanceClasses(requestBody);
+
                 List<EntityDetail> anchoredEntities = handler.findEntities(userId,
                                                                            requestBody.getMetadataElementTypeName(),
                                                                            requestBody.getMetadataElementSubtypeNames(),
                                                                            requestBody.getSkipSubtypes(),
                                                                            searchProperties,
                                                                            handler.getInstanceStatuses(requestBody.getLimitResultsByStatus()),
-                                                                           searchClassifications,
+                                                                           ContentRelevanceFilter.addExclusion(searchClassifications, skippedRelevanceClasses),
                                                                            requestBody.getAsOfTime(),
                                                                            requestBody.getSequencingProperty(),
                                                                            handler.getSequencingOrder(requestBody.getSequencingOrder()),
@@ -1761,7 +1868,16 @@ public class OpenMetadataStoreRESTServices
                                                                            requestBody.getEffectiveTime(),
                                                                            methodName);
 
-                response.setElements(this.organizeAnchorSearchResults(userId, anchoredEntities, handler));
+                anchoredEntities = ContentRelevanceFilter.removeHiddenEntities(anchoredEntities, skippedRelevanceClasses);
+
+                response.setElements(this.addHiddenElementCounts(userId,
+                                                                 this.organizeAnchorSearchResults(userId, anchoredEntities, handler),
+                                                                 skippedRelevanceClasses,
+                                                                 requestBody,
+                                                                 searchProperties,
+                                                                 searchClassifications,
+                                                                 handler,
+                                                                 methodName));
             }
             else
             {
@@ -1821,13 +1937,15 @@ public class OpenMetadataStoreRESTServices
                                                                                                                       OpenMetadataProperty.ANCHOR_SCOPE_GUIDS.name),
                                                                                         requestBody);
 
+                List<String> skippedRelevanceClasses = ContentRelevanceFilter.getSkippedRelevanceClasses(requestBody);
+
                 List<EntityDetail> anchoredEntities = handler.findEntities(userId,
                                                                            requestBody.getMetadataElementTypeName(),
                                                                            requestBody.getMetadataElementSubtypeNames(),
                                                                            requestBody.getSkipSubtypes(),
                                                                            searchProperties,
                                                                            handler.getInstanceStatuses(requestBody.getLimitResultsByStatus()),
-                                                                           searchClassifications,
+                                                                           ContentRelevanceFilter.addExclusion(searchClassifications, skippedRelevanceClasses),
                                                                            requestBody.getAsOfTime(),
                                                                            requestBody.getSequencingProperty(),
                                                                            handler.getSequencingOrder(requestBody.getSequencingOrder()),
@@ -1838,7 +1956,16 @@ public class OpenMetadataStoreRESTServices
                                                                            requestBody.getEffectiveTime(),
                                                                            methodName);
 
-                response.setElements(this.organizeAnchorSearchResults(userId, anchoredEntities, handler));
+                anchoredEntities = ContentRelevanceFilter.removeHiddenEntities(anchoredEntities, skippedRelevanceClasses);
+
+                response.setElements(this.addHiddenElementCounts(userId,
+                                                                 this.organizeAnchorSearchResults(userId, anchoredEntities, handler),
+                                                                 skippedRelevanceClasses,
+                                                                 requestBody,
+                                                                 searchProperties,
+                                                                 searchClassifications,
+                                                                 handler,
+                                                                 methodName));
             }
             else
             {
@@ -2491,6 +2618,7 @@ public class OpenMetadataStoreRESTServices
                                                                   requestBody.getEffectiveTime(),
                                                                   requestBody.getStartFrom(),
                                                                   requestBody.getPageSize(),
+                                                                  ContentRelevanceFilter.getSkippedRelevanceClasses(requestBody),
                                                                   methodName));
             }
             else

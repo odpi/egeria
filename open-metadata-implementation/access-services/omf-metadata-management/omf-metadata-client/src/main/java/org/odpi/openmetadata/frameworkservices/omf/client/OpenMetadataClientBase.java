@@ -875,6 +875,14 @@ public abstract class OpenMetadataClientBase extends OpenMetadataClient
                                                                                                   serverName,
                                                                                                   userId);
 
+        /*
+         * The server reports how many elements it hid when it was asked to leave out content relevance classes.
+         */
+        if (restResult.getHiddenElementCounts() != null)
+        {
+            return new FilteredElementList<>(restResult.getElements(), restResult.getHiddenElementCounts());
+        }
+
         return restResult.getElements();
     }
 
@@ -987,6 +995,14 @@ public abstract class OpenMetadataClientBase extends OpenMetadataClient
                                                                                                         userId,
                                                                                                         anchorDomainName);
 
+        /*
+         * The server reports how many elements it hid when it was asked to leave out content relevance classes.
+         */
+        if (restResult.getHiddenElementCounts() != null)
+        {
+            return new FilteredElementList<>(restResult.getElements(), restResult.getHiddenElementCounts());
+        }
+
         return restResult.getElements();
     }
 
@@ -1044,6 +1060,14 @@ public abstract class OpenMetadataClientBase extends OpenMetadataClient
                                                                                                         serverName,
                                                                                                         userId,
                                                                                                         anchorScopeGUID);
+
+        /*
+         * The server reports how many elements it hid when it was asked to leave out content relevance classes.
+         */
+        if (restResult.getHiddenElementCounts() != null)
+        {
+            return new FilteredElementList<>(restResult.getElements(), restResult.getHiddenElementCounts());
+        }
 
         return restResult.getElements();
     }
@@ -1401,6 +1425,14 @@ public abstract class OpenMetadataClientBase extends OpenMetadataClient
                                                                                                   requestBody,
                                                                                                   serverName,
                                                                                                   userId);
+
+        /*
+         * The server reports how many elements it hid when it was asked to leave out content relevance classes.
+         */
+        if (restResult.getHiddenElementCounts() != null)
+        {
+            return new FilteredElementList<>(restResult.getElements(), restResult.getHiddenElementCounts());
+        }
 
         return restResult.getElements();
     }

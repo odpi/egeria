@@ -5,6 +5,7 @@ package org.odpi.openmetadata.frameworks.openmetadata.metadataelements;
 
 
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 /**
@@ -16,6 +17,7 @@ public class AssetLineageGraph extends AssetLineageGraphNode
     private List<AssetLineageGraphRelationship> lineageRelationships    = null;
     private String                              fullLineageMermaidGraph = null;
     private String                              edgeMermaidGraph        = null;
+    private Map<String, Long>                   hiddenElementCounts     = null;
 
 
     /**
@@ -52,6 +54,7 @@ public class AssetLineageGraph extends AssetLineageGraphNode
             lineageRelationships    = template.getLineageRelationships();
             fullLineageMermaidGraph = template.getFullLineageMermaidGraph();
             edgeMermaidGraph        = template.getEdgeMermaidGraph();
+            hiddenElementCounts     = template.getHiddenElementCounts();
         }
     }
 
@@ -145,6 +148,31 @@ public class AssetLineageGraph extends AssetLineageGraphNode
 
 
     /**
+     * Return the number of elements that were left out of the graph because the caller asked for their content
+     * relevance class to be hidden (skipContentRelevanceClasses).  The lineage walk does not continue beyond a
+     * hidden element, so these are the elements where the graph was cut short.
+     *
+     * @return map of relevance class to count, or null if nothing was asked to be hidden
+     */
+    public Map<String, Long> getHiddenElementCounts()
+    {
+        return hiddenElementCounts;
+    }
+
+
+    /**
+     * Set up the number of elements that were left out of the graph because the caller asked for their content
+     * relevance class to be hidden.
+     *
+     * @param hiddenElementCounts map of relevance class to count
+     */
+    public void setHiddenElementCounts(Map<String, Long> hiddenElementCounts)
+    {
+        this.hiddenElementCounts = hiddenElementCounts;
+    }
+
+
+    /**
      * Standard toString method.
      *
      * @return print out of variables in a JSON-style
@@ -157,6 +185,7 @@ public class AssetLineageGraph extends AssetLineageGraphNode
                 ", lineageRelationships=" + lineageRelationships +
                 ", fullLineageMermaidGraph='" + fullLineageMermaidGraph + '\'' +
                 ", edgeMermaidGraph='" + edgeMermaidGraph + '\'' +
+                ", hiddenElementCounts=" + hiddenElementCounts +
                 "} " + super.toString();
     }
 
@@ -177,7 +206,8 @@ public class AssetLineageGraph extends AssetLineageGraphNode
         return Objects.equals(linkedAssets, that.linkedAssets) &&
                 Objects.equals(fullLineageMermaidGraph, that.fullLineageMermaidGraph) &&
                 Objects.equals(lineageRelationships, that.lineageRelationships) &&
-                Objects.equals(edgeMermaidGraph, that.edgeMermaidGraph);
+                Objects.equals(edgeMermaidGraph, that.edgeMermaidGraph) &&
+                Objects.equals(hiddenElementCounts, that.hiddenElementCounts);
     }
 
 
@@ -189,6 +219,6 @@ public class AssetLineageGraph extends AssetLineageGraphNode
     @Override
     public int hashCode()
     {
-        return Objects.hash(super.hashCode(), linkedAssets, lineageRelationships, fullLineageMermaidGraph, edgeMermaidGraph);
+        return Objects.hash(super.hashCode(), linkedAssets, lineageRelationships, fullLineageMermaidGraph, edgeMermaidGraph, hiddenElementCounts);
     }
 }

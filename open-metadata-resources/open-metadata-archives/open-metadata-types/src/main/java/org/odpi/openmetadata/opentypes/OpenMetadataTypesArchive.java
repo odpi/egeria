@@ -185,6 +185,7 @@ public class OpenMetadataTypesArchive
     private void update0010BaseModel()
     {
         this.archiveBuilder.addClassificationDef(getSupersededClassification());
+        this.archiveBuilder.addClassificationDef(getContentRelevanceClassification());
         this.archiveBuilder.addTypeDefPatch(updateReferenceableEntity());
 
         this.archiveBuilder.addRelationshipDef(getStampedRelationship());
@@ -829,6 +830,35 @@ public class OpenMetadataTypesArchive
 
         properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.SUPERSEDED_BY));
         properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.REASON));
+
+        classificationDef.setPropertiesDefinition(properties);
+
+        return classificationDef;
+    }
+
+
+    /**
+     * ContentRelevance records the part that an element plays in the content that it belongs to - a primary
+     * result, supporting material, an intermediate, scratch, a backup and so on - with the basis for that
+     * judgement and the confidence in it.
+     *
+     * @return classification def
+     */
+    private ClassificationDef getContentRelevanceClassification()
+    {
+        ClassificationDef classificationDef = archiveHelper.getClassificationDef(OpenMetadataType.CONTENT_RELEVANCE_CLASSIFICATION,
+                                                                                 null,
+                                                                                 this.archiveBuilder.getEntityDef(OpenMetadataType.REFERENCEABLE.typeName),
+                                                                                 false);
+
+        /*
+         * Build the attributes
+         */
+        List<TypeDefAttribute> properties = new ArrayList<>();
+
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.RELEVANCE_CLASS));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.BASIS));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.CONFIDENCE));
 
         classificationDef.setPropertiesDefinition(properties);
 

@@ -28,6 +28,7 @@ public class QueryOptions extends PagingOptions
     private String              sequencingProperty            = null;
     private List<String>        skipClassifiedElements        = null;
     private List<String>        includeOnlyClassifiedElements = null;
+    private List<String>        skipContentRelevanceClasses   = null;
     private List<String>        governanceZoneFilter          = null;
     private List<String>        metadataElementSubtypeNames   = null;
     private boolean             skipSubtypes                  = false;
@@ -61,6 +62,7 @@ public class QueryOptions extends PagingOptions
             sequencingProperty            = template.getSequencingProperty();
             skipClassifiedElements        = template.getSkipClassifiedElements();
             includeOnlyClassifiedElements = template.getIncludeOnlyClassifiedElements();
+            skipContentRelevanceClasses   = template.getSkipContentRelevanceClasses();
             governanceZoneFilter          = template.getGovernanceZoneFilter();
             metadataElementSubtypeNames   = template.getMetadataElementSubtypeNames();
             skipSubtypes                  = template.getSkipSubtypes();
@@ -305,6 +307,34 @@ public class QueryOptions extends PagingOptions
 
 
     /**
+     * Return the list of content relevance classes to leave out of the results.  An element is left out if it has
+     * a ContentRelevance classification whose relevanceClass is in this list.  Elements with no ContentRelevance
+     * classification are always returned.  The response to a search, or a lineage graph, reports how many elements
+     * were hidden for each relevance class.  The default is null, which means that nothing is hidden.
+     *
+     * @return list of relevance classes or null.
+     */
+    public List<String> getSkipContentRelevanceClasses()
+    {
+        return skipContentRelevanceClasses;
+    }
+
+
+    /**
+     * Set up the list of content relevance classes to leave out of the results.  An element is left out if it has
+     * a ContentRelevance classification whose relevanceClass is in this list.  Elements with no ContentRelevance
+     * classification are always returned.  The response to a search, or a lineage graph, reports how many elements
+     * were hidden for each relevance class.  The default is null, which means that nothing is hidden.
+     *
+     * @param skipContentRelevanceClasses list of relevance classes or null.
+     */
+    public void setSkipContentRelevanceClasses(List<String> skipContentRelevanceClasses)
+    {
+        this.skipContentRelevanceClasses = skipContentRelevanceClasses;
+    }
+
+
+    /**
      * Return the list of valid subtypes that the returned metadata elements must belong to (or, if skipSubtypes
      * is set to true, must not belong to).
      *
@@ -369,6 +399,7 @@ public class QueryOptions extends PagingOptions
                 ", sequencingProperty='" + sequencingProperty + '\'' +
                 ", skipClassifiedElements=" + skipClassifiedElements +
                 ", includeOnlyClassifiedElements=" + includeOnlyClassifiedElements +
+                ", skipContentRelevanceClasses=" + skipContentRelevanceClasses +
                 ", governanceZoneFilter=" + governanceZoneFilter +
                 ", metadataElementSubtypeNames=" + metadataElementSubtypeNames +
                 ", skipSubtypes=" + skipSubtypes +
@@ -397,6 +428,7 @@ public class QueryOptions extends PagingOptions
                 Objects.equals(sequencingProperty, that.sequencingProperty) &&
                 Objects.equals(skipClassifiedElements, that.skipClassifiedElements) &&
                 Objects.equals(includeOnlyClassifiedElements, that.includeOnlyClassifiedElements) &&
+                Objects.equals(skipContentRelevanceClasses, that.skipContentRelevanceClasses) &&
                 Objects.equals(governanceZoneFilter, that.governanceZoneFilter) &&
                 Objects.equals(metadataElementSubtypeNames, that.metadataElementSubtypeNames) &&
                 skipSubtypes == that.skipSubtypes;
@@ -411,6 +443,6 @@ public class QueryOptions extends PagingOptions
     @Override
     public int hashCode()
     {
-        return Objects.hash(super.hashCode(), anchorGUID, anchorDomainName, anchorScopeGUID, limitResultsByStatus, sequencingOrder, sequencingProperty, skipClassifiedElements, includeOnlyClassifiedElements, governanceZoneFilter, metadataElementSubtypeNames, skipSubtypes);
+        return Objects.hash(super.hashCode(), anchorGUID, anchorDomainName, anchorScopeGUID, limitResultsByStatus, sequencingOrder, sequencingProperty, skipClassifiedElements, includeOnlyClassifiedElements, skipContentRelevanceClasses, governanceZoneFilter, metadataElementSubtypeNames, skipSubtypes);
     }
 }

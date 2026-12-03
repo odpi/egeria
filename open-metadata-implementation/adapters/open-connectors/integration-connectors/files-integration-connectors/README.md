@@ -105,6 +105,30 @@ time its file is missing (including when the file system reports the deletion), 
 The audit log messages `BASIC-FILES-INTEGRATION-CONNECTORS-0038` to `-0040` record a missing resource being
 reported, a report being withdrawn and the removal of a directory whose absence is confirmed.
 
+### Content relevance
+
+The connector attaches a `ContentRelevance` classification to the files that it recognizes as clutter - scratch
+files, logs, checkpoints, backups and the like - so that queries can leave them out using the
+`skipContentRelevanceClasses` query option (the response counts what was left out in `hiddenElementCounts`).
+
+- The rules are the valid metadata values for the property name `contentRelevanceRule`.  A starter set is
+  supplied in the Files Content Pack (see `ContentRelevanceRule` in the Open Metadata Framework).  Each rule has
+  a `relevanceClass`, a `confidence` and one or both of `fileNames` and `directoryNames` (comma-separated
+  patterns).  The rules are used in name order and the first match wins.
+- `directoryNames` is tested against the directories between the monitored directory and the file only.
+- The `contentRelevanceRules` configuration property (for the connector or a catalog target) adds or replaces
+  rules: one rule per line, or separated by `|`, for example
+  `12-solver-scratch: relevanceClass=scratch; directoryNames=processor*; confidence=75`.
+- The classification's `basis` is `contentRelevanceRule: <rule name>` and its `confidence` is the rule's.
+- The classification is only added to a file that does not have one, both for new files and for files that are
+  already catalogued.  A value set by a steward, or by an earlier version of the rules, is never replaced.
+- A file that no rule matches is not classified.  No starter rule assigns `primary`.
+- Set the `contentRelevanceAssignment` configuration property to `NONE` to turn this off.  The default is `RULES`.
+  The OMArchive and secrets file monitors do not assign content relevance.
+
+The audit log messages `BASIC-FILES-INTEGRATION-CONNECTORS-0041` to `-0044` record a rule that is not valid, rules that
+could not be set up, each classification assigned and a classification that could not be added.
+
 ### Compound assets
 
 A compound asset is a single data set that is stored as many files: an OpenFOAM case, a Zarr store, or an XDMF

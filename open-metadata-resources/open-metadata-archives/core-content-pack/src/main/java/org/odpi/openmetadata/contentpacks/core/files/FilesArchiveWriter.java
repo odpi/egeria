@@ -10,8 +10,10 @@ import org.odpi.openmetadata.contentpacks.core.RequestTypeDefinition;
 import org.odpi.openmetadata.contentpacks.core.base.ContentPackBaseArchiveWriter;
 import org.odpi.openmetadata.contentpacks.core.core.CorePackArchiveWriter;
 import org.odpi.openmetadata.frameworks.openmetadata.fileclassifier.CompoundAssetRuleDefinition;
+import org.odpi.openmetadata.frameworks.openmetadata.fileclassifier.ContentRelevanceRuleDefinition;
 import org.odpi.openmetadata.frameworks.openmetadata.mapper.OpenMetadataValidValues;
 import org.odpi.openmetadata.frameworks.openmetadata.refdata.CompoundAssetRule;
+import org.odpi.openmetadata.frameworks.openmetadata.refdata.ContentRelevanceRule;
 import org.odpi.openmetadata.frameworks.openmetadata.refdata.DeployedImplementationType;
 import org.odpi.openmetadata.frameworks.openmetadata.refdata.FileExtension;
 import org.odpi.openmetadata.frameworks.openmetadata.refdata.FileName;
@@ -212,6 +214,25 @@ public class FilesArchiveWriter extends ContentPackBaseArchiveWriter
                                         false,
                                         true,
                                         compoundAssetRule.getConditions());
+        }
+
+        /*
+         * Add the starter rules for recognizing the part that a file plays in the content that it belongs to.
+         */
+        for (ContentRelevanceRule contentRelevanceRule : ContentRelevanceRule.values())
+        {
+            super.addValidMetadataValue(null,
+                                        contentRelevanceRule.getDisplayName(),
+                                        contentRelevanceRule.getDescription(),
+                                        ContentRelevanceRuleDefinition.VALID_VALUE_PROPERTY_NAME,
+                                        DataType.STRING.getDisplayName(),
+                                        null,
+                                        null,
+                                        contentRelevanceRule.getRuleName(),
+                                        contentRelevanceRule.ordinal(),
+                                        false,
+                                        true,
+                                        contentRelevanceRule.getConditions());
         }
 
         archiveHelper.saveUsedGUIDs();

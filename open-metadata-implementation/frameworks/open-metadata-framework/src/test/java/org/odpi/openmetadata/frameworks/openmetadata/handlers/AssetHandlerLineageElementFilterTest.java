@@ -6,14 +6,20 @@ import org.odpi.openmetadata.frameworks.openmetadata.client.OpenMetadataClient;
 import org.odpi.openmetadata.frameworks.openmetadata.metadataelements.ElementClassification;
 import org.odpi.openmetadata.frameworks.openmetadata.metadataelements.ElementHeader;
 import org.odpi.openmetadata.frameworks.openmetadata.metadataelements.MetadataElementSummary;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.ContentRelevanceProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.search.QueryOptions;
 import org.odpi.openmetadata.frameworks.openmetadata.types.OpenMetadataType;
 import org.testng.annotations.Test;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 import static org.mockito.Mockito.mock;
+import static org.testng.Assert.assertEquals;
 import static org.testng.Assert.assertFalse;
+import static org.testng.Assert.assertNull;
 import static org.testng.Assert.assertTrue;
 
 /**
@@ -106,5 +112,71 @@ public class AssetHandlerLineageElementFilterTest
         assertTrue(handler.isRequestedLineageElement(element(OpenMetadataType.SUPERSEDED_CLASSIFICATION.typeName), queryOptions));
         assertFalse(handler.isRequestedLineageElement(element("Other"), queryOptions));
         assertFalse(handler.isRequestedLineageElement(element(), queryOptions));
+    }
+
+
+    private MetadataElementSummary relevantElement(String guid, String relevanceClass)
+    {
+        MetadataElementSummary element = new MetadataElementSummary();
+        ElementHeader          header  = new ElementHeader();
+
+        header.setGUID(guid);
+
+        if (relevanceClass != null)
+        {
+            ContentRelevanceProperties properties = new ContentRelevanceProperties();
+
+            properties.setRelevanceClass(relevanceClass);
+
+            ElementClassification classification = new ElementClassification();
+
+            classification.setClassificationName(OpenMetadataType.CONTENT_RELEVANCE_CLASSIFICATION.typeName);
+            classification.setClassificationProperties(properties);
+
+            header.setOtherClassifications(new java.util.ArrayList<>(List.of(classification)));
+        }
+
+        element.setElementHeader(header);
+
+        return element;
+    }
+
+
+    @Test public void testSkipContentRelevanceClasses()
+    {
+        QueryOptions queryOptions = new QueryOptions();
+
+        queryOptions.setSkipContentRelevanceClasses(List.of("scratch", "intermediate", "archive"));
+
+        Map<String, Set<String>> hiddenElements = new HashMap<>();
+
+        assertTrue(handler.isHiddenLineageElement(relevantElement("guid-1", "scratch"), queryOptions, hiddenElements));
+        assertTrue(handler.isHiddenLineageElement(relevantElement("guid-1", "scratch"), queryOptions, hiddenElements));
+        assertTrue(handler.isHiddenLineageElement(relevantElement("guid-2", "scratch"), queryOptions, hiddenElements));
+        assertTrue(handler.isHiddenLineageElement(relevantElement("guid-3", "intermediate"), queryOptions, hiddenElements));
+        assertFalse(handler.isHiddenLineageElement(relevantElement("guid-4", "primary"), queryOptions, hiddenElements));
+        assertFalse(handler.isHiddenLineageElement(relevantElement("guid-5", null), queryOptions, hiddenElements));
+        assertFalse(handler.isHiddenLineageElement(null, queryOptions, hiddenElements));
+
+        /*
+         * Each hidden element is counted once, and a class that hid nothing is reported as zero.
+         */
+        Map<String, Long> hiddenElementCounts = handler.getHiddenLineageElementCounts(queryOptions, hiddenElements);
+
+        assertEquals(hiddenElementCounts.size(), 3);
+        assertEquals(hiddenElementCounts.get("scratch"), Long.valueOf(2));
+        assertEquals(hiddenElementCounts.get("intermediate"), Long.valueOf(1));
+        assertEquals(hiddenElementCounts.get("archive"), Long.valueOf(0));
+    }
+
+
+    @Test public void testNothingHiddenWithoutTheOption()
+    {
+        Map<String, Set<String>> hiddenElements = new HashMap<>();
+
+        assertFalse(handler.isHiddenLineageElement(relevantElement("guid-1", "scratch"), new QueryOptions(), hiddenElements));
+        assertFalse(handler.isHiddenLineageElement(relevantElement("guid-1", "scratch"), null, hiddenElements));
+        assertTrue(hiddenElements.isEmpty());
+        assertNull(handler.getHiddenLineageElementCounts(new QueryOptions(), hiddenElements));
     }
 }

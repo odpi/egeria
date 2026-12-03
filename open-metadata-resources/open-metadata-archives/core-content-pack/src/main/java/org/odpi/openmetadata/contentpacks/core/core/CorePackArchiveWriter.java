@@ -412,6 +412,25 @@ public class CorePackArchiveWriter extends ContentPackBaseArchiveWriter
         }
 
 
+        /*
+         * Add the valid metadata values used in the relevanceClass property of the ContentRelevance classification.
+         */
+        for (ContentRelevanceClass contentRelevanceClass : ContentRelevanceClass.values())
+        {
+            this.addValidMetadataValue(contentRelevanceClass.getGUID(),
+                                       contentRelevanceClass.getName(),
+                                       contentRelevanceClass.getDescription(),
+                                       OpenMetadataProperty.RELEVANCE_CLASS.name,
+                                       DataType.STRING.getDisplayName(),
+                                       null,
+                                       null,
+                                       contentRelevanceClass.getName(),
+                                       0,
+                                       false,
+                                       true,
+                                       null);
+        }
+
 
         /*
          * Add the vocabularies of the Bitol data contract and data product standards.

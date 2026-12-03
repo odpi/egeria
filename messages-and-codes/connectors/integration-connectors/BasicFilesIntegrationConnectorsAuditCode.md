@@ -9,7 +9,7 @@ The BasicFilesIntegrationConnectorsAuditCode is used to define the message conte
 |  |  |
 |---|---|
 | **Type of message** | Audit log messages |
-| **Number of messages** | 33 |
+| **Number of messages** | 37 |
 | **Message identifiers begin** | `BASIC-FILES-INTEGRATION-CONNECTORS-` |
 | **Java class** | `org.odpi.openmetadata.adapters.connectors.integration.basicfiles.ffdc.BasicFilesIntegrationConnectorsAuditCode` |
 | **Module** | [open-metadata-implementation/adapters/open-connectors/integration-connectors/files-integration-connectors](../../../open-metadata-implementation/adapters/open-connectors/integration-connectors/files-integration-connectors) |
@@ -54,6 +54,10 @@ The BasicFilesIntegrationConnectorsAuditCode is used to define the message conte
 | [BASIC-FILES-INTEGRATION-CONNECTORS-0038](#basic-files-integration-connectors-0038) | ACTION | The {0} integration connector can not find {1}, which is catalogued as {2} {3}; it has recorded a Missing Resource request for action and kept the catalog entry |
 | [BASIC-FILES-INTEGRATION-CONNECTORS-0039](#basic-files-integration-connectors-0039) | INFO | The {0} integration connector has found {1} again; the Missing Resource request for action on {2} {3} has been removed |
 | [BASIC-FILES-INTEGRATION-CONNECTORS-0040](#basic-files-integration-connectors-0040) | INFO | The {0} integration connector has removed the catalog entries beneath {1} {2} because directory {3} is confirmed as missing |
+| [BASIC-FILES-INTEGRATION-CONNECTORS-0041](#basic-files-integration-connectors-0041) | ERROR | The {0} integration connector is ignoring a content relevance rule because it is not valid: {1} |
+| [BASIC-FILES-INTEGRATION-CONNECTORS-0042](#basic-files-integration-connectors-0042) | EXCEPTION | The {0} integration connector is unable to set up the content relevance rules for directory {1}; the {2} exception had message: {3} |
+| [BASIC-FILES-INTEGRATION-CONNECTORS-0043](#basic-files-integration-connectors-0043) | INFO | The {0} integration connector has classified {1} ({2}) with content relevance class {3}; the basis is: {4} |
+| [BASIC-FILES-INTEGRATION-CONNECTORS-0044](#basic-files-integration-connectors-0044) | EXCEPTION | The {0} integration connector is unable to add the content relevance classification to {1} ({2}); the {3} exception had message: {4} |
 
 ----
 
@@ -746,6 +750,90 @@ The directory was missing at an earlier refresh, or a steward has confirmed that
 **User action**
 
 No action is required.  This message is to record the reason why the catalog entries were removed.
+
+
+----
+
+### BASIC-FILES-INTEGRATION-CONNECTORS-0041
+
+> The {0} integration connector is ignoring a content relevance rule because it is not valid: {1}
+
+|  |  |
+|---|---|
+| **Java constant** | `BasicFilesIntegrationConnectorsAuditCode.INVALID_CONTENT_RELEVANCE_RULE` |
+| **Severity** | ERROR - An error occurred. This may restrict some of the server's operations. |
+| **Message inserts** | `{0}`, `{1}` |
+
+**System action**
+
+The connector continues with the other rules.  The files that this rule was intended to recognize are not given a ContentRelevance classification by it.
+
+**User action**
+
+Correct the additional properties of the valid metadata value for the contentRelevanceRule property that is named in the message, or the contentRelevanceRules configuration property.  The corrected rule is used at the next refresh.
+
+
+----
+
+### BASIC-FILES-INTEGRATION-CONNECTORS-0042
+
+> The {0} integration connector is unable to set up the content relevance rules for directory {1}; the {2} exception had message: {3}
+
+|  |  |
+|---|---|
+| **Java constant** | `BasicFilesIntegrationConnectorsAuditCode.CONTENT_RELEVANCE_RULES_NOT_SET_UP` |
+| **Severity** | EXCEPTION - An unexpected exception occurred. Details of the exception and stack trace are included in the log record. |
+| **Message inserts** | `{0}`, `{1}`, `{2}`, `{3}` |
+
+**System action**
+
+The connector catalogues the files in this directory without adding ContentRelevance classifications.  A file that is catalogued without one is classified at a later refresh, once the rules can be set up.
+
+**User action**
+
+Use the exception message to correct the contentRelevanceRules configuration property, or the access to the open metadata reference data.  The connector tries again at the next refresh.
+
+
+----
+
+### BASIC-FILES-INTEGRATION-CONNECTORS-0043
+
+> The {0} integration connector has classified {1} ({2}) with content relevance class {3}; the basis is: {4}
+
+|  |  |
+|---|---|
+| **Java constant** | `BasicFilesIntegrationConnectorsAuditCode.CONTENT_RELEVANCE_ASSIGNED` |
+| **Severity** | INFO - The server is providing information about its normal operation. |
+| **Message inserts** | `{0}`, `{1}`, `{2}`, `{3}`, `{4}` |
+
+**System action**
+
+The connector has added a ContentRelevance classification to the catalog entry for the file.  Searches and lineage graphs can leave out the files with this relevance class.
+
+**User action**
+
+No action is required.  If the relevance class is wrong, update the classification on the catalog entry - the connector does not change a ContentRelevance classification that is already there - and correct the rule named in the basis.
+
+
+----
+
+### BASIC-FILES-INTEGRATION-CONNECTORS-0044
+
+> The {0} integration connector is unable to add the content relevance classification to {1} ({2}); the {3} exception had message: {4}
+
+|  |  |
+|---|---|
+| **Java constant** | `BasicFilesIntegrationConnectorsAuditCode.CONTENT_RELEVANCE_NOT_ASSIGNED` |
+| **Severity** | EXCEPTION - An unexpected exception occurred. Details of the exception and stack trace are included in the log record. |
+| **Message inserts** | `{0}`, `{1}`, `{2}`, `{3}`, `{4}` |
+
+**System action**
+
+The file is catalogued without a ContentRelevance classification.  The connector tries again at the next refresh.
+
+**User action**
+
+Use the exception message to resolve the problem.
 
 
 ----

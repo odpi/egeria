@@ -379,6 +379,46 @@ public enum BasicFilesIntegrationConnectorsAuditCode implements AuditLogMessageS
                                 "The directory was missing at an earlier refresh, or a steward has confirmed that it has gone, and it is still missing.  The files, compound assets and directories catalogued beneath it are archived or deleted.",
                                 "No action is required.  This message is to record the reason why the catalog entries were removed.",
                                 "https://egeria-project.org/concepts/integration-connector/"),
+
+    /**
+     * BASIC-FILES-INTEGRATION-CONNECTORS-0041 - The {0} integration connector is ignoring a content relevance rule because it is not valid: {1}
+     */
+    INVALID_CONTENT_RELEVANCE_RULE("BASIC-FILES-INTEGRATION-CONNECTORS-0041",
+                                   AuditLogRecordSeverityLevel.ERROR,
+                                   "The {0} integration connector is ignoring a content relevance rule because it is not valid: {1}",
+                                   "The connector continues with the other rules.  The files that this rule was intended to recognize are not given a ContentRelevance classification by it.",
+                                   "Correct the additional properties of the valid metadata value for the contentRelevanceRule property that is named in the message, or the contentRelevanceRules configuration property.  The corrected rule is used at the next refresh.",
+                                   "https://egeria-project.org/concepts/integration-connector/"),
+
+    /**
+     * BASIC-FILES-INTEGRATION-CONNECTORS-0042 - The {0} integration connector is unable to set up the content relevance rules for directory {1}; the {2} exception had message: {3}
+     */
+    CONTENT_RELEVANCE_RULES_NOT_SET_UP("BASIC-FILES-INTEGRATION-CONNECTORS-0042",
+                                       AuditLogRecordSeverityLevel.EXCEPTION,
+                                       "The {0} integration connector is unable to set up the content relevance rules for directory {1}; the {2} exception had message: {3}",
+                                       "The connector catalogues the files in this directory without adding ContentRelevance classifications.  A file that is catalogued without one is classified at a later refresh, once the rules can be set up.",
+                                       "Use the exception message to correct the contentRelevanceRules configuration property, or the access to the open metadata reference data.  The connector tries again at the next refresh.",
+                                       "https://egeria-project.org/concepts/integration-connector/"),
+
+    /**
+     * BASIC-FILES-INTEGRATION-CONNECTORS-0043 - The {0} integration connector has classified {1} ({2}) with content relevance class {3}; the basis is: {4}
+     */
+    CONTENT_RELEVANCE_ASSIGNED("BASIC-FILES-INTEGRATION-CONNECTORS-0043",
+                               AuditLogRecordSeverityLevel.INFO,
+                               "The {0} integration connector has classified {1} ({2}) with content relevance class {3}; the basis is: {4}",
+                               "The connector has added a ContentRelevance classification to the catalog entry for the file.  Searches and lineage graphs can leave out the files with this relevance class.",
+                               "No action is required.  If the relevance class is wrong, update the classification on the catalog entry - the connector does not change a ContentRelevance classification that is already there - and correct the rule named in the basis.",
+                               "https://egeria-project.org/concepts/integration-connector/"),
+
+    /**
+     * BASIC-FILES-INTEGRATION-CONNECTORS-0044 - The {0} integration connector is unable to add the content relevance classification to {1} ({2}); the {3} exception had message: {4}
+     */
+    CONTENT_RELEVANCE_NOT_ASSIGNED("BASIC-FILES-INTEGRATION-CONNECTORS-0044",
+                                   AuditLogRecordSeverityLevel.EXCEPTION,
+                                   "The {0} integration connector is unable to add the content relevance classification to {1} ({2}); the {3} exception had message: {4}",
+                                   "The file is catalogued without a ContentRelevance classification.  The connector tries again at the next refresh.",
+                                   "Use the exception message to resolve the problem.",
+                                   "https://egeria-project.org/concepts/integration-connector/"),
     ;
 
     private final String                      logMessageId;
