@@ -181,6 +181,72 @@ public class OSSUnityCatalogInsideCatalogSyncRegisteredModels extends OSSUnityCa
 
 
     /**
+     * Synchronize the versions of each of the registered models in a schema.  This is called once the
+     * registered models themselves are synchronized.
+     *
+     * @param schemaGUID unique identifier of the schema in Egeria
+     * @param parentRelationshipTypeName relationship type between the schema and its registered models
+     * @throws InvalidParameterException parameter error
+     * @throws PropertyServerException repository error
+     * @throws UserNotAuthorizedException security error
+     * @throws ConnectorCheckedException problem extracting properties
+     */
+    void refreshChildren(String schemaGUID,
+                         String parentRelationshipTypeName) throws InvalidParameterException,
+                                                                   PropertyServerException,
+                                                                   UserNotAuthorizedException,
+                                                                   ConnectorCheckedException
+    {
+        OSSUnityCatalogInsideCatalogSyncModelVersions syncModelVersions = new OSSUnityCatalogInsideCatalogSyncModelVersions(connectorName,
+                                                                                                                            context,
+                                                                                                                            catalogTargetName,
+                                                                                                                            serverGUID,
+                                                                                                                            catalogGUID,
+                                                                                                                            metadataCollectionGUID,
+                                                                                                                            metadataCollectionQualifiedName,
+                                                                                                                            ucFullNameToEgeriaGUID,
+                                                                                                                            targetPermittedSynchronization,
+                                                                                                                            ucConnector,
+                                                                                                                            ucServerEndpoint,
+                                                                                                                            templates,
+                                                                                                                            configurationProperties,
+                                                                                                                            auditLog);
+
+        RelatedElementsIterator modelIterator = new RelatedElementsIterator(metadataCollectionGUID,
+                                                                            catalogTargetName,
+                                                                            connectorName,
+                                                                            schemaGUID,
+                                                                            parentRelationshipTypeName,
+                                                                            1,
+                                                                            entityTypeName,
+                                                                            context,
+                                                                            targetPermittedSynchronization,
+                                                                            context.getMaxPageSize(),
+                                                                            auditLog);
+
+        while (modelIterator.moreToReceive())
+        {
+            MemberElement nextElement = modelIterator.getNextMember();
+
+            if ((nextElement != null) && (nextElement.getElement() != null) && (nextElement.getElement().getProperties() instanceof DeployedAnalyticsModelProperties deployedAnalyticsModelProperties))
+            {
+                if (UnityCatalogDeployedImplementationType.OSS_UC_REGISTERED_MODEL.getDeployedImplementationType().equals(deployedAnalyticsModelProperties.getDeployedImplementationType()))
+                {
+                    String modelFullName = deployedAnalyticsModelProperties.getResourceName();
+
+                    if ((modelFullName != null) && (shouldBeCatalogued(getShortName(modelFullName))))
+                    {
+                        syncModelVersions.refreshModel(schemaGUID,
+                                                       nextElement.getElement().getElementHeader().getGUID(),
+                                                       modelFullName);
+                    }
+                }
+            }
+        }
+    }
+
+
+    /**
      * Review all the models stored in UC.
      *
      * @param parentGUID unique identifier of the parent
@@ -483,7 +549,7 @@ public class OSSUnityCatalogInsideCatalogSyncRegisteredModels extends OSSUnityCa
 
         elementProperties = propertyHelper.addStringProperty(elementProperties,
                                                              OpenMetadataProperty.DEPLOYED_IMPLEMENTATION_TYPE.name,
-                                                             UnityCatalogDeployedImplementationType.OSS_UC_VOLUME.getDeployedImplementationType());
+                                                             UnityCatalogDeployedImplementationType.OSS_UC_REGISTERED_MODEL.getDeployedImplementationType());
 
         return elementProperties;
     }

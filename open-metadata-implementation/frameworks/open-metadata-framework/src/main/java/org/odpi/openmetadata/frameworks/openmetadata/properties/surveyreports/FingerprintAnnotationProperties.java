@@ -15,17 +15,17 @@ import static com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.PUBLIC_
 /**
  * FingerprintAnnotationProperties describes properties that describe a fingerprint that captures the characteristics
  * of a data source in a single value.   The aim is to be able to quickly identify if the data has changed since the
- * last survey.
+ * last survey.  The fingerprint, fingerprintAlgorithm, hash and hashAlgorithm properties are inherited from
+ * ReferenceableProperties and are calculated from content.  The changeFingerprint is calculated from the names, sizes
+ * and modification times of files: it detects change cheaply but is not evidence that content is unaltered.
  */
 @JsonAutoDetect(getterVisibility=PUBLIC_ONLY, setterVisibility=PUBLIC_ONLY, fieldVisibility=NONE)
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonIgnoreProperties(ignoreUnknown=true)
 public class FingerprintAnnotationProperties extends DataFieldAnnotationProperties
 {
-    private String fingerprint          = null;
-    private String fingerprintAlgorithm = null;
-    private Long   hash                 = null;
-    private String hashAlgorithm        = null;
+    private String changeFingerprint          = null;
+    private String changeFingerprintAlgorithm = null;
 
 
     /**
@@ -49,102 +49,64 @@ public class FingerprintAnnotationProperties extends DataFieldAnnotationProperti
 
         if (template != null)
         {
-            fingerprint          = template.getFingerprint();
-            fingerprintAlgorithm = template.getFingerprintAlgorithm();
-            hash          = template.getHash();
-            hashAlgorithm = template.getHashAlgorithm();
+            changeFingerprint          = template.getChangeFingerprint();
+            changeFingerprintAlgorithm = template.getChangeFingerprintAlgorithm();
         }
     }
 
 
     /**
-     * Return the string value of the fingerprint.
+     * Return the value that changes when the names, sizes or modification times of the files beneath a
+     * directory change.  It is not calculated from the content of the files - that is the role of the
+     * fingerprint and hash properties.
      *
      * @return string
      */
-    public String getFingerprint()
+    public String getChangeFingerprint()
     {
-        return fingerprint;
+        return changeFingerprint;
     }
 
 
     /**
-     * Set up the string value of the fingerprint.
+     * Set up the value that changes when the names, sizes or modification times of the files beneath a
+     * directory change.
      *
-     * @param fingerprint string
+     * @param changeFingerprint string
      */
-    public void setFingerprint(String fingerprint)
+    public void setChangeFingerprint(String changeFingerprint)
     {
-        this.fingerprint = fingerprint;
+        this.changeFingerprint = changeFingerprint;
     }
 
 
     /**
-     * Return the description of the algorithm used to calculate the fingerprint.
-     *
-     * @return string
-     */
-    public String getFingerprintAlgorithm()
-    {
-        return fingerprintAlgorithm;
-    }
-
-
-    /**
-     * Set up the description of the algorithm used to calculate the fingerprint.
-     *
-     * @param fingerprintAlgorithm string
-     */
-    public void setFingerprintAlgorithm(String fingerprintAlgorithm)
-    {
-        this.fingerprintAlgorithm = fingerprintAlgorithm;
-    }
-
-
-    /**
-     * Return the hash value for the fingerprint.
-     *
-     * @return long
-     */
-    public Long getHash()
-    {
-        return hash;
-    }
-
-
-    /**
-     * Set up the hash value for the fingerprint.
-     *
-     * @param hash long
-     */
-    public void setHash(Long hash)
-    {
-        this.hash = hash;
-    }
-
-
-    /**
-     * Return the algorithm used to calculate the hash.
+     * Return the algorithm used to calculate the change fingerprint.
      *
      * @return string
      */
-    public String getHashAlgorithm()
+    public String getChangeFingerprintAlgorithm()
     {
-        return hashAlgorithm;
+        return changeFingerprintAlgorithm;
     }
 
 
     /**
-     * Set up the algorithm used to calculate the hash.
+     * Set up the algorithm used to calculate the change fingerprint.
      *
-     * @param hashAlgorithm string
+     * @param changeFingerprintAlgorithm string
      */
-    public void setHashAlgorithm(String hashAlgorithm)
+    public void setChangeFingerprintAlgorithm(String changeFingerprintAlgorithm)
     {
-        this.hashAlgorithm = hashAlgorithm;
+        this.changeFingerprintAlgorithm = changeFingerprintAlgorithm;
     }
 
 
+    /**
+     * Standard toString method.
+     *
+     * @return print out of variables in a JSON-style
+     */
     /**
      * Standard toString method.
      *
@@ -154,13 +116,10 @@ public class FingerprintAnnotationProperties extends DataFieldAnnotationProperti
     public String toString()
     {
         return "FingerprintAnnotationProperties{" +
-                "fingerprint='" + fingerprint + '\'' +
-                ", fingerprintAlgorithm='" + fingerprintAlgorithm + '\'' +
-                ", hash=" + hash +
-                ", hashAlgorithm='" + hashAlgorithm + '\'' +
+                "changeFingerprint='" + changeFingerprint + '\'' +
+                ", changeFingerprintAlgorithm='" + changeFingerprintAlgorithm + '\'' +
                 "} " + super.toString();
     }
-
 
 
     /**
@@ -172,34 +131,23 @@ public class FingerprintAnnotationProperties extends DataFieldAnnotationProperti
     @Override
     public boolean equals(Object objectToCompare)
     {
-        if (this == objectToCompare)
-        {
-            return true;
-        }
-        if (objectToCompare == null || getClass() != objectToCompare.getClass())
-        {
-            return false;
-        }
-        if (!super.equals(objectToCompare))
-        {
-            return false;
-        }
+        if (this == objectToCompare) return true;
+        if (objectToCompare == null || getClass() != objectToCompare.getClass()) return false;
+        if (!super.equals(objectToCompare)) return false;
         FingerprintAnnotationProperties that = (FingerprintAnnotationProperties) objectToCompare;
-        return Objects.equals(getHashAlgorithm(), that.getHashAlgorithm()) &&
-                       Objects.equals(getFingerprint(), that.getFingerprint()) &&
-                       Objects.equals(getFingerprintAlgorithm(), that.getFingerprintAlgorithm()) &&
-                       Objects.equals(getHash(), that.getHash());
+        return Objects.equals(changeFingerprint, that.changeFingerprint) &&
+                Objects.equals(changeFingerprintAlgorithm, that.changeFingerprintAlgorithm);
     }
 
 
     /**
-     * Create a hash code for this element type.
+     * Return hash code based on properties.
      *
-     * @return int hash code
+     * @return int
      */
     @Override
     public int hashCode()
     {
-        return Objects.hash(super.hashCode(), fingerprint, fingerprintAlgorithm, hash, hashAlgorithm);
+        return Objects.hash(super.hashCode(), changeFingerprint, changeFingerprintAlgorithm);
     }
 }

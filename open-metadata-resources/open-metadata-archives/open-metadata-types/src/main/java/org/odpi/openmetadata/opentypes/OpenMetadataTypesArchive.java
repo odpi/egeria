@@ -157,12 +157,1080 @@ public class OpenMetadataTypesArchive
         /*
          * New types for this release
          */
-
+        update0010BaseModel();
+        add0018Decisions();
+        update0130Projects();
+        add0208DataValues();
+        update0265AnalyticsAssets();
+        update0280SoftwareDevelopmentAssets();
+        update0438NamingStandards();
+        add0520ProcessSchemas();
+        add0538DirectorySchemas();
+        add0565DesignModelBoundaries();
+        update0615SchemaExtraction();
+        update0620ResourceProfiling();
+        update0690RequestForAction();
+        add0740SolutionBoundaries();
     }
 
     /*
      * -------------------------------------------------------------------------------------------------------
      */
 
+    /**
+     * The fingerprint and hash attributes move up to Referenceable so that any referenceable can record a
+     * value that represents its content.  StampedRelationship provides the same attributes for relationships
+     * and becomes the supertype for LineageRelationship, Certification, License and Exception.
+     */
+    private void update0010BaseModel()
+    {
+        this.archiveBuilder.addClassificationDef(getSupersededClassification());
+        this.archiveBuilder.addTypeDefPatch(updateReferenceableEntity());
 
+        this.archiveBuilder.addRelationshipDef(getStampedRelationship());
+        this.archiveBuilder.addTypeDefPatch(updateLineageRelationship());
+        this.archiveBuilder.addTypeDefPatch(updateCertificationRelationship());
+        this.archiveBuilder.addTypeDefPatch(updateLicenseRelationship());
+        this.archiveBuilder.addTypeDefPatch(updateExceptionRelationship());
+    }
+
+
+    /**
+     * Referenceable gains the fingerprint and hash attributes that were previously defined in FingerprintAnnotation.
+     *
+     * @return patch
+     */
+    private TypeDefPatch updateReferenceableEntity()
+    {
+        TypeDefPatch typeDefPatch = archiveBuilder.getPatchForType(OpenMetadataType.REFERENCEABLE.typeName);
+
+        typeDefPatch.setUpdatedBy(originatorName);
+        typeDefPatch.setUpdateTime(creationDate);
+
+        List<TypeDefAttribute> properties = new ArrayList<>();
+
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.FINGERPRINT));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.FINGERPRINT_ALGORITHM));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.HASH));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.HASH_ALGORITHM));
+
+        typeDefPatch.setPropertyDefinitions(properties);
+
+        return typeDefPatch;
+    }
+
+
+    /**
+     * StampedRelationship is a labeled relationship that can carry a fingerprint and/or hash that represents
+     * its content.
+     *
+     * @return relationship definition
+     */
+    private RelationshipDef getStampedRelationship()
+    {
+        RelationshipDef relationshipDef = archiveHelper.getBasicRelationshipDef(OpenMetadataType.STAMPED_RELATIONSHIP,
+                                                                                this.archiveBuilder.getRelationshipDef(OpenMetadataType.LABELED_RELATIONSHIP.typeName),
+                                                                                ClassificationPropagationRule.NONE);
+
+        RelationshipEndDef relationshipEndDef;
+
+        /*
+         * Set up end 1.
+         */
+        final String                     end1AttributeName            = "stampedEnd1";
+        final String                     end1AttributeDescription     = "End 1 of the stamped relationship.";
+        final String                     end1AttributeDescriptionGUID = null;
+
+        relationshipEndDef = archiveHelper.getRelationshipEndDef(this.archiveBuilder.getEntityDef(OpenMetadataType.OPEN_METADATA_ROOT.typeName),
+                                                                 end1AttributeName,
+                                                                 end1AttributeDescription,
+                                                                 end1AttributeDescriptionGUID,
+                                                                 RelationshipEndCardinality.ANY_NUMBER);
+        relationshipDef.setEndDef1(relationshipEndDef);
+
+        /*
+         * Set up end 2.
+         */
+        final String                     end2AttributeName            = "stampedEnd2";
+        final String                     end2AttributeDescription     = "End 2 of the stamped relationship.";
+        final String                     end2AttributeDescriptionGUID = null;
+
+        relationshipEndDef = archiveHelper.getRelationshipEndDef(this.archiveBuilder.getEntityDef(OpenMetadataType.OPEN_METADATA_ROOT.typeName),
+                                                                 end2AttributeName,
+                                                                 end2AttributeDescription,
+                                                                 end2AttributeDescriptionGUID,
+                                                                 RelationshipEndCardinality.ANY_NUMBER);
+        relationshipDef.setEndDef2(relationshipEndDef);
+
+        /*
+         * Build the attributes
+         */
+        List<TypeDefAttribute> properties = new ArrayList<>();
+
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.FINGERPRINT));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.FINGERPRINT_ALGORITHM));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.HASH));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.HASH_ALGORITHM));
+
+        relationshipDef.setPropertiesDefinition(properties);
+
+        return relationshipDef;
+    }
+
+
+    /**
+     * LineageRelationship becomes a StampedRelationship so that it can carry a fingerprint and/or hash.  It also
+     * gains the innerPaths attribute, which names the files inside a data set that is stored as many files (a
+     * compound asset) that the relationship is about.
+     *
+     * @return patch
+     */
+    private TypeDefPatch updateLineageRelationship()
+    {
+        TypeDefPatch typeDefPatch = archiveBuilder.getPatchForType(OpenMetadataType.LINEAGE_RELATIONSHIP.typeName);
+
+        typeDefPatch.setUpdatedBy(originatorName);
+        typeDefPatch.setUpdateTime(creationDate);
+        typeDefPatch.setSuperType(this.archiveBuilder.getRelationshipDef(OpenMetadataType.STAMPED_RELATIONSHIP.typeName));
+
+        List<TypeDefAttribute> properties = new ArrayList<>();
+
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.INNER_PATHS));
+
+        typeDefPatch.setPropertyDefinitions(properties);
+
+        return typeDefPatch;
+    }
+
+
+    /**
+     * Certification becomes a StampedRelationship so that it can carry a fingerprint and/or hash.
+     *
+     * @return patch
+     */
+    private TypeDefPatch updateCertificationRelationship()
+    {
+        TypeDefPatch typeDefPatch = archiveBuilder.getPatchForType(OpenMetadataType.CERTIFICATION_RELATIONSHIP.typeName);
+
+        typeDefPatch.setUpdatedBy(originatorName);
+        typeDefPatch.setUpdateTime(creationDate);
+        typeDefPatch.setSuperType(this.archiveBuilder.getRelationshipDef(OpenMetadataType.STAMPED_RELATIONSHIP.typeName));
+
+        return typeDefPatch;
+    }
+
+
+    /**
+     * License becomes a StampedRelationship so that it can carry a fingerprint and/or hash.
+     *
+     * @return patch
+     */
+    private TypeDefPatch updateLicenseRelationship()
+    {
+        TypeDefPatch typeDefPatch = archiveBuilder.getPatchForType(OpenMetadataType.LICENSE_RELATIONSHIP.typeName);
+
+        typeDefPatch.setUpdatedBy(originatorName);
+        typeDefPatch.setUpdateTime(creationDate);
+        typeDefPatch.setSuperType(this.archiveBuilder.getRelationshipDef(OpenMetadataType.STAMPED_RELATIONSHIP.typeName));
+
+        return typeDefPatch;
+    }
+
+
+    /**
+     * Exception becomes a StampedRelationship so that it can carry a fingerprint and/or hash.
+     *
+     * @return patch
+     */
+    private TypeDefPatch updateExceptionRelationship()
+    {
+        TypeDefPatch typeDefPatch = archiveBuilder.getPatchForType(OpenMetadataType.EXCEPTION_RELATIONSHIP.typeName);
+
+        typeDefPatch.setUpdatedBy(originatorName);
+        typeDefPatch.setUpdateTime(creationDate);
+        typeDefPatch.setSuperType(this.archiveBuilder.getRelationshipDef(OpenMetadataType.STAMPED_RELATIONSHIP.typeName));
+
+        return typeDefPatch;
+    }
+
+
+    /*
+     * -------------------------------------------------------------------------------------------------------
+     */
+
+    /**
+     * Decisions, the assessments that contributed to them, and their outcomes.
+     */
+    private void add0018Decisions()
+    {
+        this.archiveBuilder.addEntityDef(getDecisionEntity());
+
+        this.archiveBuilder.addRelationshipDef(getOutcomeRelationship());
+        this.archiveBuilder.addRelationshipDef(getAssessmentRelationship());
+    }
+
+
+    /**
+     * A Decision documents a decision that has been made.
+     *
+     * @return entity definition
+     */
+    private EntityDef getDecisionEntity()
+    {
+        EntityDef entityDef = archiveHelper.getDefaultEntityDef(OpenMetadataType.DECISION,
+                                                                this.archiveBuilder.getEntityDef(OpenMetadataType.AUTHORED_REFERENCEABLE.typeName));
+
+        /*
+         * Build the attributes
+         */
+        List<TypeDefAttribute> properties = new ArrayList<>();
+
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.SUMMARY));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.SCOPE));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.USAGE));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.IMPORTANCE));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.DISPOSITION));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.IMPLICATIONS));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.NOTES));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.START_TIME));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.LAST_REVIEW_TIME));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.NEXT_REVIEW_TIME));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.EXPIRY_TIME));
+
+        entityDef.setPropertiesDefinition(properties);
+
+        return entityDef;
+    }
+
+
+    /**
+     * Outcome links a decision to an element that represents an outcome of the decision.
+     *
+     * @return relationship definition
+     */
+    private RelationshipDef getOutcomeRelationship()
+    {
+        RelationshipDef relationshipDef = archiveHelper.getBasicRelationshipDef(OpenMetadataType.OUTCOME_RELATIONSHIP,
+                                                                                this.archiveBuilder.getRelationshipDef(OpenMetadataType.LABELED_RELATIONSHIP.typeName),
+                                                                                ClassificationPropagationRule.NONE);
+
+        RelationshipEndDef relationshipEndDef;
+
+        /*
+         * Set up end 1.
+         */
+        final String                     end1AttributeName            = "associatedDecisions";
+        final String                     end1AttributeDescription     = "The decisions that this element is an outcome of.";
+        final String                     end1AttributeDescriptionGUID = null;
+
+        relationshipEndDef = archiveHelper.getRelationshipEndDef(this.archiveBuilder.getEntityDef(OpenMetadataType.DECISION.typeName),
+                                                                 end1AttributeName,
+                                                                 end1AttributeDescription,
+                                                                 end1AttributeDescriptionGUID,
+                                                                 RelationshipEndCardinality.ANY_NUMBER);
+        relationshipDef.setEndDef1(relationshipEndDef);
+
+        /*
+         * Set up end 2.
+         */
+        final String                     end2AttributeName            = "decisionOutcomes";
+        final String                     end2AttributeDescription     = "The elements that represent the outcomes of the decision.";
+        final String                     end2AttributeDescriptionGUID = null;
+
+        relationshipEndDef = archiveHelper.getRelationshipEndDef(this.archiveBuilder.getEntityDef(OpenMetadataType.REFERENCEABLE.typeName),
+                                                                 end2AttributeName,
+                                                                 end2AttributeDescription,
+                                                                 end2AttributeDescriptionGUID,
+                                                                 RelationshipEndCardinality.ANY_NUMBER);
+        relationshipDef.setEndDef2(relationshipEndDef);
+
+        /*
+         * Build the attributes
+         */
+        List<TypeDefAttribute> properties = new ArrayList<>();
+
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.IMPORTANCE));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.DISPOSITION));
+
+        relationshipDef.setPropertiesDefinition(properties);
+
+        return relationshipDef;
+    }
+
+
+    /**
+     * Assessment links an element that was assessed to the decision that the assessment contributed to.
+     * It is a multi-link relationship since the same element may be assessed many times for the same decision.
+     *
+     * @return relationship definition
+     */
+    private RelationshipDef getAssessmentRelationship()
+    {
+        RelationshipDef relationshipDef = archiveHelper.getBasicRelationshipDef(OpenMetadataType.ASSESSMENT_RELATIONSHIP,
+                                                                                this.archiveBuilder.getRelationshipDef(OpenMetadataType.LABELED_RELATIONSHIP.typeName),
+                                                                                ClassificationPropagationRule.NONE);
+
+        /*
+         * There can be many relationships of this type between the same two elements.
+         */
+        relationshipDef.setMultiLink(true);
+
+        RelationshipEndDef relationshipEndDef;
+
+        /*
+         * Set up end 1.
+         */
+        final String                     end1AttributeName            = "inputsToDecision";
+        final String                     end1AttributeDescription     = "The elements that were assessed to make the decision.";
+        final String                     end1AttributeDescriptionGUID = null;
+
+        relationshipEndDef = archiveHelper.getRelationshipEndDef(this.archiveBuilder.getEntityDef(OpenMetadataType.REFERENCEABLE.typeName),
+                                                                 end1AttributeName,
+                                                                 end1AttributeDescription,
+                                                                 end1AttributeDescriptionGUID,
+                                                                 RelationshipEndCardinality.ANY_NUMBER);
+        relationshipDef.setEndDef1(relationshipEndDef);
+
+        /*
+         * Set up end 2.
+         */
+        final String                     end2AttributeName            = "assessmentDecisions";
+        final String                     end2AttributeDescription     = "The decisions that an assessment of this element contributed to.";
+        final String                     end2AttributeDescriptionGUID = null;
+
+        relationshipEndDef = archiveHelper.getRelationshipEndDef(this.archiveBuilder.getEntityDef(OpenMetadataType.DECISION.typeName),
+                                                                 end2AttributeName,
+                                                                 end2AttributeDescription,
+                                                                 end2AttributeDescriptionGUID,
+                                                                 RelationshipEndCardinality.ANY_NUMBER);
+        relationshipDef.setEndDef2(relationshipEndDef);
+
+        /*
+         * Build the attributes
+         */
+        List<TypeDefAttribute> properties = new ArrayList<>();
+
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.ASSESSOR));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.ASSESSOR_TYPE_NAME));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.ASSESSOR_PROPERTY_NAME));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.ASSESSMENT_TIME));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.EXPIRY_TIME));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.NOTES));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.ADDITIONAL_PROPERTIES));
+
+        relationshipDef.setPropertiesDefinition(properties);
+
+        return relationshipDef;
+    }
+
+
+    /*
+     * -------------------------------------------------------------------------------------------------------
+     */
+
+    /**
+     * Elements that a project is working on.
+     */
+    private void update0130Projects()
+    {
+        this.archiveBuilder.addRelationshipDef(getProjectTargetRelationship());
+    }
+
+
+    /**
+     * ProjectTarget identifies an element that the project is to work on.
+     *
+     * @return relationship definition
+     */
+    private RelationshipDef getProjectTargetRelationship()
+    {
+        RelationshipDef relationshipDef = archiveHelper.getBasicRelationshipDef(OpenMetadataType.PROJECT_TARGET_RELATIONSHIP,
+                                                                                this.archiveBuilder.getRelationshipDef(OpenMetadataType.LABELED_RELATIONSHIP.typeName),
+                                                                                ClassificationPropagationRule.NONE);
+
+        RelationshipEndDef relationshipEndDef;
+
+        /*
+         * Set up end 1.
+         */
+        final String                     end1AttributeName            = "workedOnByProjects";
+        final String                     end1AttributeDescription     = "The projects that are working on this element.";
+        final String                     end1AttributeDescriptionGUID = null;
+
+        relationshipEndDef = archiveHelper.getRelationshipEndDef(this.archiveBuilder.getEntityDef(OpenMetadataType.PROJECT.typeName),
+                                                                 end1AttributeName,
+                                                                 end1AttributeDescription,
+                                                                 end1AttributeDescriptionGUID,
+                                                                 RelationshipEndCardinality.ANY_NUMBER);
+        relationshipDef.setEndDef1(relationshipEndDef);
+
+        /*
+         * Set up end 2.
+         */
+        final String                     end2AttributeName            = "projectTargets";
+        final String                     end2AttributeDescription     = "The elements that the project is to work on.";
+        final String                     end2AttributeDescriptionGUID = null;
+
+        relationshipEndDef = archiveHelper.getRelationshipEndDef(this.archiveBuilder.getEntityDef(OpenMetadataType.REFERENCEABLE.typeName),
+                                                                 end2AttributeName,
+                                                                 end2AttributeDescription,
+                                                                 end2AttributeDescriptionGUID,
+                                                                 RelationshipEndCardinality.ANY_NUMBER);
+        relationshipDef.setEndDef2(relationshipEndDef);
+
+        return relationshipDef;
+    }
+
+
+    /*
+     * -------------------------------------------------------------------------------------------------------
+     */
+
+    /**
+     * Data values that are stored, or referenced, in open metadata.
+     */
+    private void add0208DataValues()
+    {
+        this.archiveBuilder.addEntityDef(getDataValueEntity());
+        this.archiveBuilder.addEntityDef(getLiteralDataValueEntity());
+
+        this.archiveBuilder.addRelationshipDef(getDataValueSourceRelationship());
+        this.archiveBuilder.addRelationshipDef(getProcessingVariableRelationship());
+        this.archiveBuilder.addRelationshipDef(getEmbeddedDataValueRelationship());
+    }
+
+
+    /**
+     * A DataValue describes a particular data value.  This may be a primitive value or a complex value such as an array,
+     * map, nested structure, multidimensional cube, or graph.
+     *
+     * @return entity definition
+     */
+    private EntityDef getDataValueEntity()
+    {
+        EntityDef entityDef = archiveHelper.getDefaultEntityDef(OpenMetadataType.DATA_VALUE,
+                                                                this.archiveBuilder.getEntityDef(OpenMetadataType.DATA_ASSET.typeName));
+
+        /*
+         * Build the attributes
+         */
+        List<TypeDefAttribute> properties = new ArrayList<>();
+
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.DATA_FORMAT));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.LENGTH));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.DATA_TYPE));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.USAGE));
+
+        entityDef.setPropertiesDefinition(properties);
+
+        return entityDef;
+    }
+
+
+    /**
+     * A LiteralDataValue is a data value where the data is stored in the open metadata element.
+     *
+     * @return entity definition
+     */
+    private EntityDef getLiteralDataValueEntity()
+    {
+        EntityDef entityDef = archiveHelper.getDefaultEntityDef(OpenMetadataType.LITERAL_DATA_VALUE,
+                                                                this.archiveBuilder.getEntityDef(OpenMetadataType.DATA_VALUE.typeName));
+
+        /*
+         * Build the attributes
+         */
+        List<TypeDefAttribute> properties = new ArrayList<>();
+
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.DATA_VALUE));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.DATA_VALUE_LIST));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.DATA_VALUE_MAP));
+
+        entityDef.setPropertiesDefinition(properties);
+
+        return entityDef;
+    }
+
+
+    /**
+     * DataValueSource links a data value to the asset for the digital resource where the data is stored.
+     *
+     * @return relationship definition
+     */
+    private RelationshipDef getDataValueSourceRelationship()
+    {
+        RelationshipDef relationshipDef = archiveHelper.getBasicRelationshipDef(OpenMetadataType.DATA_VALUE_SOURCE_RELATIONSHIP,
+                                                                                this.archiveBuilder.getRelationshipDef(OpenMetadataType.LABELED_RELATIONSHIP.typeName),
+                                                                                ClassificationPropagationRule.NONE);
+
+        RelationshipEndDef relationshipEndDef;
+
+        /*
+         * Set up end 1.
+         */
+        final String                     end1AttributeName            = "providesDataValues";
+        final String                     end1AttributeDescription     = "The data values that are stored in the digital resource.";
+        final String                     end1AttributeDescriptionGUID = null;
+
+        relationshipEndDef = archiveHelper.getRelationshipEndDef(this.archiveBuilder.getEntityDef(OpenMetadataType.DATA_VALUE.typeName),
+                                                                 end1AttributeName,
+                                                                 end1AttributeDescription,
+                                                                 end1AttributeDescriptionGUID,
+                                                                 RelationshipEndCardinality.ANY_NUMBER);
+        relationshipDef.setEndDef1(relationshipEndDef);
+
+        /*
+         * Set up end 2.
+         */
+        final String                     end2AttributeName            = "dataValueSources";
+        final String                     end2AttributeDescription     = "The assets for the digital resources where the data is stored.";
+        final String                     end2AttributeDescriptionGUID = null;
+
+        relationshipEndDef = archiveHelper.getRelationshipEndDef(this.archiveBuilder.getEntityDef(OpenMetadataType.ASSET.typeName),
+                                                                 end2AttributeName,
+                                                                 end2AttributeDescription,
+                                                                 end2AttributeDescriptionGUID,
+                                                                 RelationshipEndCardinality.ANY_NUMBER);
+        relationshipDef.setEndDef2(relationshipEndDef);
+
+        return relationshipDef;
+    }
+
+
+    /**
+     * ProcessingVariable links an element to a data value that is used to configure its processing.
+     *
+     * @return relationship definition
+     */
+    private RelationshipDef getProcessingVariableRelationship()
+    {
+        RelationshipDef relationshipDef = archiveHelper.getBasicRelationshipDef(OpenMetadataType.PROCESSING_VARIABLE_RELATIONSHIP,
+                                                                                this.archiveBuilder.getRelationshipDef(OpenMetadataType.LABELED_RELATIONSHIP.typeName),
+                                                                                ClassificationPropagationRule.NONE);
+
+        RelationshipEndDef relationshipEndDef;
+
+        /*
+         * Set up end 1.
+         */
+        final String                     end1AttributeName            = "dataValueUses";
+        final String                     end1AttributeDescription     = "The elements that use the data value to configure their processing.";
+        final String                     end1AttributeDescriptionGUID = null;
+
+        relationshipEndDef = archiveHelper.getRelationshipEndDef(this.archiveBuilder.getEntityDef(OpenMetadataType.REFERENCEABLE.typeName),
+                                                                 end1AttributeName,
+                                                                 end1AttributeDescription,
+                                                                 end1AttributeDescriptionGUID,
+                                                                 RelationshipEndCardinality.ANY_NUMBER);
+        relationshipDef.setEndDef1(relationshipEndDef);
+
+        /*
+         * Set up end 2.
+         */
+        final String                     end2AttributeName            = "processingVariables";
+        final String                     end2AttributeDescription     = "The data values used to configure the processing of the element.";
+        final String                     end2AttributeDescriptionGUID = null;
+
+        relationshipEndDef = archiveHelper.getRelationshipEndDef(this.archiveBuilder.getEntityDef(OpenMetadataType.DATA_VALUE.typeName),
+                                                                 end2AttributeName,
+                                                                 end2AttributeDescription,
+                                                                 end2AttributeDescriptionGUID,
+                                                                 RelationshipEndCardinality.ANY_NUMBER);
+        relationshipDef.setEndDef2(relationshipEndDef);
+
+        /*
+         * Build the attributes
+         */
+        List<TypeDefAttribute> properties = new ArrayList<>();
+
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.POSITION));
+
+        relationshipDef.setPropertiesDefinition(properties);
+
+        return relationshipDef;
+    }
+
+
+    /**
+     * EmbeddedDataValue links a data value to another data value that is embedded in it.
+     *
+     * @return relationship definition
+     */
+    private RelationshipDef getEmbeddedDataValueRelationship()
+    {
+        RelationshipDef relationshipDef = archiveHelper.getBasicRelationshipDef(OpenMetadataType.EMBEDDED_DATA_VALUE_RELATIONSHIP,
+                                                                                this.archiveBuilder.getRelationshipDef(OpenMetadataType.LABELED_RELATIONSHIP.typeName),
+                                                                                ClassificationPropagationRule.NONE);
+
+        RelationshipEndDef relationshipEndDef;
+
+        /*
+         * Set up end 1.
+         */
+        final String                     end1AttributeName            = "parentDataValues";
+        final String                     end1AttributeDescription     = "The data values that this data value is embedded in.";
+        final String                     end1AttributeDescriptionGUID = null;
+
+        relationshipEndDef = archiveHelper.getRelationshipEndDef(this.archiveBuilder.getEntityDef(OpenMetadataType.DATA_VALUE.typeName),
+                                                                 end1AttributeName,
+                                                                 end1AttributeDescription,
+                                                                 end1AttributeDescriptionGUID,
+                                                                 RelationshipEndCardinality.ANY_NUMBER);
+        relationshipDef.setEndDef1(relationshipEndDef);
+
+        /*
+         * Set up end 2.
+         */
+        final String                     end2AttributeName            = "embeddedDataValues";
+        final String                     end2AttributeDescription     = "The data values that are embedded in this data value.";
+        final String                     end2AttributeDescriptionGUID = null;
+
+        relationshipEndDef = archiveHelper.getRelationshipEndDef(this.archiveBuilder.getEntityDef(OpenMetadataType.DATA_VALUE.typeName),
+                                                                 end2AttributeName,
+                                                                 end2AttributeDescription,
+                                                                 end2AttributeDescriptionGUID,
+                                                                 RelationshipEndCardinality.ANY_NUMBER);
+        relationshipDef.setEndDef2(relationshipEndDef);
+
+        /*
+         * Build the attributes
+         */
+        List<TypeDefAttribute> properties = new ArrayList<>();
+
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.POSITION));
+
+        relationshipDef.setPropertiesDefinition(properties);
+
+        return relationshipDef;
+    }
+
+
+    /*
+     * -------------------------------------------------------------------------------------------------------
+     */
+
+    /**
+     * Superseded marks an element that describes something that has been replaced by a later version,
+     * a restatement or a correction.
+     *
+     * @return classification def
+     */
+    private ClassificationDef getSupersededClassification()
+    {
+        ClassificationDef classificationDef = archiveHelper.getClassificationDef(OpenMetadataType.SUPERSEDED_CLASSIFICATION,
+                                                                                 null,
+                                                                                 this.archiveBuilder.getEntityDef(OpenMetadataType.REFERENCEABLE.typeName),
+                                                                                 false);
+
+        /*
+         * Build the attributes
+         */
+        List<TypeDefAttribute> properties = new ArrayList<>();
+
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.SUPERSEDED_BY));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.REASON));
+
+        classificationDef.setPropertiesDefinition(properties);
+
+        return classificationDef;
+    }
+
+
+    /*
+     * -------------------------------------------------------------------------------------------------------
+     */
+
+    /**
+     * Identify the element holding the files for a branch of a source code repository.
+     */
+    private void update0280SoftwareDevelopmentAssets()
+    {
+        this.archiveBuilder.addClassificationDef(getBranchClassification());
+    }
+
+
+    /**
+     * Branch identifies the element that holds the files for a specific branch of a source code repository.
+     *
+     * @return classification def
+     */
+    private ClassificationDef getBranchClassification()
+    {
+        ClassificationDef classificationDef = archiveHelper.getClassificationDef(OpenMetadataType.BRANCH_CLASSIFICATION,
+                                                                                 null,
+                                                                                 this.archiveBuilder.getEntityDef(OpenMetadataType.REFERENCEABLE.typeName),
+                                                                                 false);
+
+        /*
+         * Build the attributes
+         */
+        List<TypeDefAttribute> properties = new ArrayList<>();
+
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.DISPLAY_NAME));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.SCOPE));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.PURPOSE));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.URL));
+
+        classificationDef.setPropertiesDefinition(properties);
+
+        return classificationDef;
+    }
+
+
+    /*
+     * -------------------------------------------------------------------------------------------------------
+     */
+
+    /**
+     * The types of data values that are used to initialize a process when it runs.
+     */
+    private void add0520ProcessSchemas()
+    {
+        this.archiveBuilder.addRelationshipDef(getSupportedVariableTypeRelationship());
+    }
+
+
+    /**
+     * SupportedVariableType describes a type of data value that is used to initialize/configure an element such as a process.
+     *
+     * @return relationship definition
+     */
+    private RelationshipDef getSupportedVariableTypeRelationship()
+    {
+        RelationshipDef relationshipDef = archiveHelper.getBasicRelationshipDef(OpenMetadataType.SUPPORTED_VARIABLE_TYPE_RELATIONSHIP,
+                                                                                this.archiveBuilder.getRelationshipDef(OpenMetadataType.LABELED_RELATIONSHIP.typeName),
+                                                                                ClassificationPropagationRule.NONE);
+
+        RelationshipEndDef relationshipEndDef;
+
+        /*
+         * Set up end 1.
+         */
+        final String                     end1AttributeName            = "processVariableTypeUses";
+        final String                     end1AttributeDescription     = "The elements that are configured with data values of this type.";
+        final String                     end1AttributeDescriptionGUID = null;
+
+        relationshipEndDef = archiveHelper.getRelationshipEndDef(this.archiveBuilder.getEntityDef(OpenMetadataType.REFERENCEABLE.typeName),
+                                                                 end1AttributeName,
+                                                                 end1AttributeDescription,
+                                                                 end1AttributeDescriptionGUID,
+                                                                 RelationshipEndCardinality.ANY_NUMBER);
+        relationshipDef.setEndDef1(relationshipEndDef);
+
+        /*
+         * Set up end 2.
+         */
+        final String                     end2AttributeName            = "processVariableTypes";
+        final String                     end2AttributeDescription     = "The types of data values used to configure the element.";
+        final String                     end2AttributeDescriptionGUID = null;
+
+        relationshipEndDef = archiveHelper.getRelationshipEndDef(this.archiveBuilder.getEntityDef(OpenMetadataType.SCHEMA_TYPE.typeName),
+                                                                 end2AttributeName,
+                                                                 end2AttributeDescription,
+                                                                 end2AttributeDescriptionGUID,
+                                                                 RelationshipEndCardinality.ANY_NUMBER);
+        relationshipDef.setEndDef2(relationshipEndDef);
+
+        /*
+         * Build the attributes
+         */
+        List<TypeDefAttribute> properties = new ArrayList<>();
+
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.POSITION));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.MIN_CARDINALITY));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.MAX_CARDINALITY));
+
+        relationshipDef.setPropertiesDefinition(properties);
+
+        return relationshipDef;
+    }
+
+
+
+    /*
+     * -------------------------------------------------------------------------------------------------------
+     */
+
+    /**
+     * A parametric sweep groups the runs of the same processing that use different combinations of parameter values.
+     */
+    private void update0265AnalyticsAssets()
+    {
+        this.archiveBuilder.addEntityDef(getParametricSweepEntity());
+    }
+
+
+    /**
+     * ParametricSweep is a collection of runs of the same processing, such as an analytics model, where each run
+     * uses a different combination of parameter values.
+     *
+     * @return entity definition
+     */
+    private EntityDef getParametricSweepEntity()
+    {
+        return archiveHelper.getDefaultEntityDef(OpenMetadataType.PARAMETRIC_SWEEP,
+                                                 this.archiveBuilder.getEntityDef(OpenMetadataType.COLLECTION.typeName));
+    }
+
+
+    /*
+     * -------------------------------------------------------------------------------------------------------
+     */
+
+    /**
+     * A design model boundary organizes the content of a design model into a hierarchical structure.
+     */
+    private void add0565DesignModelBoundaries()
+    {
+        this.archiveBuilder.addEntityDef(getDesignModelBoundaryEntity());
+    }
+
+
+    /**
+     * DesignModelBoundary is a collection of design model boundaries and design model elements.
+     *
+     * @return entity definition
+     */
+    private EntityDef getDesignModelBoundaryEntity()
+    {
+        return archiveHelper.getDefaultEntityDef(OpenMetadataType.DESIGN_MODEL_BOUNDARY,
+                                                 this.archiveBuilder.getEntityDef(OpenMetadataType.COLLECTION.typeName));
+    }
+
+
+    /*
+     * -------------------------------------------------------------------------------------------------------
+     */
+
+    /**
+     * A solution boundary organizes the components and roles of a solution blueprint into a hierarchical structure.
+     */
+    private void add0740SolutionBoundaries()
+    {
+        this.archiveBuilder.addEntityDef(getSolutionBoundaryEntity());
+    }
+
+
+    /**
+     * SolutionBoundary is a collection of solution boundaries, solution components and roles.
+     *
+     * @return entity definition
+     */
+    private EntityDef getSolutionBoundaryEntity()
+    {
+        return archiveHelper.getDefaultEntityDef(OpenMetadataType.SOLUTION_BOUNDARY,
+                                                 this.archiveBuilder.getEntityDef(OpenMetadataType.DESIGN_MODEL_BOUNDARY.typeName));
+    }
+
+
+    /*
+     * -------------------------------------------------------------------------------------------------------
+     */
+
+    /**
+     * A layout standard rule requires the files and directories beneath a directory to follow a defined layout.
+     */
+    private void update0438NamingStandards()
+    {
+        this.archiveBuilder.addEntityDef(getLayoutStandardRuleEntity());
+    }
+
+
+    /**
+     * LayoutStandardRule is a governance rule that requires the files and directories beneath a directory to follow
+     * the layout described by a DirectorySchemaType.  The rule is linked to the DirectorySchemaType using the
+     * ImplementedBy relationship and to each directory it applies to using the GovernedBy relationship.
+     *
+     * @return entity definition
+     */
+    private EntityDef getLayoutStandardRuleEntity()
+    {
+        EntityDef entityDef = archiveHelper.getDefaultEntityDef(OpenMetadataType.LAYOUT_STANDARD_RULE,
+                                                                this.archiveBuilder.getEntityDef(OpenMetadataType.GOVERNANCE_RULE.typeName));
+
+        /*
+         * Build the attributes
+         */
+        List<TypeDefAttribute> properties = new ArrayList<>();
+
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.ENFORCEMENT_MODE));
+
+        entityDef.setPropertiesDefinition(properties);
+
+        return entityDef;
+    }
+
+
+    /*
+     * -------------------------------------------------------------------------------------------------------
+     */
+
+    /**
+     * A directory schema describes the layout of the files and directories beneath a directory.
+     */
+    private void add0538DirectorySchemas()
+    {
+        this.archiveBuilder.addEntityDef(getDirectorySchemaTypeEntity());
+        this.archiveBuilder.addEntityDef(getPathSegmentAttributeEntity());
+    }
+
+
+    /**
+     * DirectorySchemaType describes the layout of the files and directories beneath a directory.  It is attached
+     * to the FileFolder for the directory using the Schema relationship, and its top-level path segments are
+     * attached to it using the AttributeForSchema relationship.
+     *
+     * @return entity definition
+     */
+    private EntityDef getDirectorySchemaTypeEntity()
+    {
+        return archiveHelper.getDefaultEntityDef(OpenMetadataType.DIRECTORY_SCHEMA_TYPE,
+                                                 this.archiveBuilder.getEntityDef(OpenMetadataType.COMPLEX_SCHEMA_TYPE.typeName));
+    }
+
+
+    /**
+     * PathSegmentAttribute describes a file or directory that is expected at one level of a directory layout.
+     * The segments for the next level down are attached to it using the NestedSchemaAttribute relationship.
+     *
+     * @return entity definition
+     */
+    private EntityDef getPathSegmentAttributeEntity()
+    {
+        EntityDef entityDef = archiveHelper.getDefaultEntityDef(OpenMetadataType.PATH_SEGMENT_ATTRIBUTE,
+                                                                this.archiveBuilder.getEntityDef(OpenMetadataType.SCHEMA_ATTRIBUTE.typeName));
+
+        /*
+         * Build the attributes
+         */
+        List<TypeDefAttribute> properties = new ArrayList<>();
+
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.SEGMENT_TYPE));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.NAME_PATTERN));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.REQUIRED));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.MULTIPLE));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.ARTIFACT_ROLE));
+
+        entityDef.setPropertiesDefinition(properties);
+
+        return entityDef;
+    }
+
+
+    /*
+     * -------------------------------------------------------------------------------------------------------
+     */
+
+    /**
+     * A directory structure annotation describes the layout found beneath a directory.
+     */
+    private void update0615SchemaExtraction()
+    {
+        this.archiveBuilder.addEntityDef(getDirectoryStructureAnnotationEntity());
+    }
+
+
+    /**
+     * DirectoryStructureAnnotation describes the layout of the files and directories found beneath a directory.
+     * For a directory with a layout standard it records the conformance score.  For a directory with none it records
+     * the proposed layout, with the homogeneity of the directory tree, for a steward to confirm.
+     *
+     * @return entity definition
+     */
+    private EntityDef getDirectoryStructureAnnotationEntity()
+    {
+        EntityDef entityDef = archiveHelper.getDefaultEntityDef(OpenMetadataType.DIRECTORY_STRUCTURE_ANNOTATION,
+                                                                this.archiveBuilder.getEntityDef(OpenMetadataType.ANNOTATION.typeName));
+
+        /*
+         * Build the attributes
+         */
+        List<TypeDefAttribute> properties = new ArrayList<>();
+
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.PROPOSED_TEMPLATE));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.HOMOGENEITY));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.CONFORMANCE_SCORE));
+
+        entityDef.setPropertiesDefinition(properties);
+
+        return entityDef;
+    }
+
+
+    /*
+     * -------------------------------------------------------------------------------------------------------
+     */
+
+    /**
+     * A fingerprint annotation can record a value that detects change in the files beneath a directory.
+     */
+    private void update0620ResourceProfiling()
+    {
+        this.archiveBuilder.addTypeDefPatch(updateFingerprintAnnotationEntity());
+    }
+
+
+    /**
+     * FingerprintAnnotation gains the changeFingerprint attribute.  This is calculated from the names, sizes and
+     * modification times of files, so that a survey can tell whether a directory has changed since it was last
+     * surveyed.  It is separate from the fingerprint and hash attributes inherited from Referenceable, which
+     * are reserved for values calculated from content.
+     *
+     * @return patch
+     */
+    private TypeDefPatch updateFingerprintAnnotationEntity()
+    {
+        TypeDefPatch typeDefPatch = archiveBuilder.getPatchForType(OpenMetadataType.FINGERPRINT_ANNOTATION.typeName);
+
+        typeDefPatch.setUpdatedBy(originatorName);
+        typeDefPatch.setUpdateTime(creationDate);
+
+        List<TypeDefAttribute> properties = new ArrayList<>();
+
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.CHANGE_FINGERPRINT));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.CHANGE_FINGERPRINT_ALGORITHM));
+
+        typeDefPatch.setPropertyDefinitions(properties);
+
+        return typeDefPatch;
+    }
+
+
+    /*
+     * -------------------------------------------------------------------------------------------------------
+     */
+
+    /**
+     * A path violation annotation requests action on a file or directory that breaks a layout standard.
+     */
+    private void update0690RequestForAction()
+    {
+        this.archiveBuilder.addEntityDef(getPathViolationAnnotationEntity());
+    }
+
+
+    /**
+     * PathViolationAnnotation is a request for action on a file or directory that breaks the layout standard for
+     * its parent directory.
+     *
+     * @return entity definition
+     */
+    private EntityDef getPathViolationAnnotationEntity()
+    {
+        EntityDef entityDef = archiveHelper.getDefaultEntityDef(OpenMetadataType.PATH_VIOLATION_ANNOTATION,
+                                                                this.archiveBuilder.getEntityDef(OpenMetadataType.REQUEST_FOR_ACTION_ANNOTATION.typeName));
+
+        /*
+         * Build the attributes
+         */
+        List<TypeDefAttribute> properties = new ArrayList<>();
+
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.RULE_VIOLATED));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.OFFENDING_PATH));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.EXPECTED_PATTERN));
+
+        entityDef.setPropertiesDefinition(properties);
+
+        return entityDef;
+    }
 }

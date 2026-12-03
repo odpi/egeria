@@ -344,8 +344,8 @@ public class DataDesignerFVT
 
     /**
      * DataValueAssignmentProperties is a LabeledRelationshipProperties, so a caller can give the assignment a
-     * label and description - but the DataValueAssignment relationship type has neither attribute, so the
-     * repository refuses the request (OMRS-REPOSITORY-400-028).
+     * label and description.  The DataValueAssignment relationship type declares both attributes (added in
+     * the 6.3 types), so they are stored with the relationship.
      */
     @Test
     @Order(7)

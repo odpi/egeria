@@ -177,7 +177,7 @@ public class ContactDetailsHandler extends OpenMetadataHandlerBase
                                                         elementGUID,
                                                         contactDetailsGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 

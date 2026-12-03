@@ -339,6 +339,13 @@ public class OSSUnityCatalogInsideCatalogSyncSchema extends OSSUnityCatalogInsid
                     ucFullNameToEgeriaGUID.putAll(syncRegisteredModels.refresh(nextElement.getElement().getElementHeader().getGUID(),
                                                                                OpenMetadataType.DATA_SET_CONTENT_RELATIONSHIP.typeName,
                                                                                null));
+
+                    /*
+                     * The versions of a registered model are attached to it, so they are synchronized once the registered
+                     * models are in place.
+                     */
+                    syncRegisteredModels.refreshChildren(nextElement.getElement().getElementHeader().getGUID(),
+                                                         OpenMetadataType.DATA_SET_CONTENT_RELATIONSHIP.typeName);
                 }
             }
         }

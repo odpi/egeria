@@ -9,7 +9,7 @@ import org.odpi.openmetadata.frameworks.openmetadata.refdata.DeployedImplementat
 import org.odpi.openmetadata.frameworks.integration.connectors.IntegrationConnectorProvider;
 import org.odpi.openmetadata.frameworks.openmetadata.definitions.DeployedImplementationTypeDefinition;
 
-import java.util.Collections;
+import java.util.List;
 
 
 /**
@@ -24,6 +24,31 @@ public class OpenAPIMonitorIntegrationProvider extends IntegrationConnectorProvi
 
     static final String TEMPLATE_QUALIFIED_NAME_CONFIGURATION_PROPERTY = "templateQualifiedName";
 
+    /**
+     * The path, added to an endpoint's URL, where its Open API specification is published.  As a configuration
+     * property of the connector it sets the path for every endpoint.  As an additional property of an Endpoint
+     * element it sets the path for that endpoint.
+     */
+    public static final String OPEN_API_SPEC_PATH_PROPERTY = "openAPISpecPath";
+
+    /**
+     * A comma-separated list of deployed implementation types.  When the connector is monitoring every catalogued
+     * endpoint, it only monitors the endpoints of servers with one of these deployed implementation types.
+     * It overrides the exclude list.
+     */
+    public static final String INCLUDE_DEPLOYED_IMPLEMENTATION_TYPES_PROPERTY = "includeDeployedImplementationTypes";
+
+    /**
+     * A comma-separated list of deployed implementation types.  When the connector is monitoring every catalogued
+     * endpoint, it ignores the endpoints of servers with one of these deployed implementation types.
+     */
+    public static final String EXCLUDE_DEPLOYED_IMPLEMENTATION_TYPES_PROPERTY = "excludeDeployedImplementationTypes";
+
+    /**
+     * The path used when none is configured.  It is the default for services built with springdoc.
+     */
+    public static final String DEFAULT_OPEN_API_SPEC_PATH = "/v3/api-docs";
+
 
     /**
      * Constructor used to initialize the ConnectorProvider with the Java class name of the specific
@@ -33,7 +58,10 @@ public class OpenAPIMonitorIntegrationProvider extends IntegrationConnectorProvi
     {
         super(EgeriaOpenConnectorDefinition.OPEN_API_MONITORING_INTEGRATION_CONNECTOR,
               connectorClassName,
-              Collections.singletonList(TEMPLATE_QUALIFIED_NAME_CONFIGURATION_PROPERTY));
+              List.of(TEMPLATE_QUALIFIED_NAME_CONFIGURATION_PROPERTY,
+                      OPEN_API_SPEC_PATH_PROPERTY,
+                      INCLUDE_DEPLOYED_IMPLEMENTATION_TYPES_PROPERTY,
+                      EXCLUDE_DEPLOYED_IMPLEMENTATION_TYPES_PROPERTY));
 
         super.supportedTechnologyTypes = SupportedTechnologyType.getSupportedTechnologyTypes(new DeployedImplementationTypeDefinition[]{DeployedImplementationType.SOFTWARE_SERVER});
     }

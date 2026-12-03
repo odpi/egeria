@@ -30,6 +30,34 @@ public enum OpenLineageAnalysisRequestParameter
                                  "Set to 0 to analyse the whole log store.",
                          "integer",
                          "30"),
+
+    /**
+     * How datasets in the file namespace are matched to the catalogued files, folders and data sets.
+     */
+    FILE_MATCHING("fileMatching",
+                  "How a dataset in the OpenLineage file namespace is matched to the files, folders and data sets in open metadata: " +
+                          "ignoreHost (the default), fileSystem or hostName.  Use the same value as the fileMatching configuration property " +
+                          "of the Open Lineage Cataloguer so that the analysis is attached to the assets that the cataloguer used.",
+                  "string",
+                  "ignoreHost"),
+
+    /**
+     * Other facet names that carry the content of the egeria_runRetry run facet.
+     */
+    RUN_RETRY_FACET_NAMES("runRetryFacetNames",
+                          "A comma-separated list of the names of run facets that have the same fields as Egeria's egeria_runRetry facet.  " +
+                                  "It is used when the log store is a directory of event files; a database log store resolves the facet names when it stores each event.",
+                          "string",
+                          "acme_retry"),
+
+    /**
+     * Other facet names that carry the content of the egeria_parametricSweep run facet.
+     */
+    PARAMETRIC_SWEEP_FACET_NAMES("parametricSweepFacetNames",
+                                 "A comma-separated list of the names of run facets that have the same fields as Egeria's egeria_parametricSweep facet.  " +
+                                         "It is used when the log store is a directory of event files; a database log store resolves the facet names when it stores each event.",
+                                 "string",
+                                 "acme_sweep"),
     ;
 
     public final String name;

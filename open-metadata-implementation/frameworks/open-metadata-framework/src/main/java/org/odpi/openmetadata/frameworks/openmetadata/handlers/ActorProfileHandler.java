@@ -223,7 +223,7 @@ public class ActorProfileHandler extends OpenMetadataHandlerBase
                                                         personOneGUID,
                                                         personTwoGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
@@ -294,7 +294,7 @@ public class ActorProfileHandler extends OpenMetadataHandlerBase
                                                         superTeamGUID,
                                                         subteamGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
@@ -365,7 +365,7 @@ public class ActorProfileHandler extends OpenMetadataHandlerBase
                                                         assetGUID,
                                                         itProfileGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 

@@ -12,6 +12,7 @@ import org.odpi.openmetadata.adapters.connectors.unitycatalog.ffdc.UCErrorCode;
 import org.odpi.openmetadata.adapters.connectors.unitycatalog.properties.ColumnInfo;
 import org.odpi.openmetadata.adapters.connectors.unitycatalog.properties.ElementBase;
 import org.odpi.openmetadata.adapters.connectors.unitycatalog.properties.FunctionInfo;
+import org.odpi.openmetadata.adapters.connectors.unitycatalog.properties.ModelVersionInfo;
 import org.odpi.openmetadata.adapters.connectors.unitycatalog.properties.RegisteredModelInfo;
 import org.odpi.openmetadata.adapters.connectors.unitycatalog.properties.TableInfo;
 import org.odpi.openmetadata.adapters.connectors.unitycatalog.properties.VolumeInfo;
@@ -201,7 +202,41 @@ public class OSSUnityCatalogServerSurveyBase extends SurveyActionServiceConnecto
 
 
     /**
-     * Gather the volumes, tables (with their columns), registered models and functions in a schema.  Each type
+     * Gather the versions of a registered model.  A failure is logged and the survey continues.
+     *
+     * @param ucConnector    connector to Unity Catalog
+     * @param modelFullName  full name of the registered model
+     * @param schemaContents accumulating results
+     */
+    private void surveyModelVersions(OSSUnityCatalogResourceConnector ucConnector,
+                                     String                           modelFullName,
+                                     SchemaContents                   schemaContents)
+    {
+        try
+        {
+            List<ModelVersionInfo> modelVersionInfos = ucConnector.listModelVersions(modelFullName);
+
+            if (modelVersionInfos != null)
+            {
+                for (ModelVersionInfo modelVersionInfo : modelVersionInfos)
+                {
+                    if (modelVersionInfo != null)
+                    {
+                        schemaContents.modelVersionList.put(modelFullName + "::" + modelVersionInfo.getVersion(), this.getResourceProperties(modelVersionInfo));
+                        schemaContents.modelVersionCount ++;
+                    }
+                }
+            }
+        }
+        catch (Exception error)
+        {
+            this.logRetrievalFailure("model versions", "registered model " + modelFullName, error);
+        }
+    }
+
+
+    /**
+     * Gather the volumes, tables (with their columns), registered models (with their versions) and functions in a schema.  Each type
      * of resource is retrieved with its own call to Unity Catalog; a call that fails is logged and the others
      * still contribute their results.
      *
@@ -286,6 +321,8 @@ public class OSSUnityCatalogServerSurveyBase extends SurveyActionServiceConnecto
                     {
                         schemaContents.modelList.put(registeredModelInfo.getFull_name(), this.getResourceProperties(registeredModelInfo));
                         schemaContents.modelCount ++;
+
+                        this.surveyModelVersions(ucConnector, registeredModelInfo.getFull_name(), schemaContents);
                     }
                 }
             }
@@ -348,6 +385,8 @@ public class OSSUnityCatalogServerSurveyBase extends SurveyActionServiceConnecto
      * @param functionList list of function names and descriptions
      * @param tableList  list of table names and descriptions
      * @param volumeList list of volume names and descriptions
+     * @param modelList list of registered model names and descriptions
+     * @param modelVersionList list of model version names and descriptions
      * @throws IOException problem writing file
      * @throws InvalidParameterException problem creating CSV file asset
      * @throws PropertyServerException repository problem creating CSV file asset
@@ -359,11 +398,13 @@ public class OSSUnityCatalogServerSurveyBase extends SurveyActionServiceConnecto
                                   Map<String, ResourceProperties> schemaList,
                                   Map<String, ResourceProperties> functionList,
                                   Map<String, ResourceProperties> tableList,
-                                  Map<String, ResourceProperties> volumeList) throws ConnectorCheckedException,
-                                                                                     InvalidParameterException,
-                                                                                     PropertyServerException,
-                                                                                     UserNotAuthorizedException,
-                                                                                     IOException
+                                  Map<String, ResourceProperties> volumeList,
+                                  Map<String, ResourceProperties> modelList,
+                                  Map<String, ResourceProperties> modelVersionList) throws ConnectorCheckedException,
+                                                                                           InvalidParameterException,
+                                                                                           PropertyServerException,
+                                                                                           UserNotAuthorizedException,
+                                                                                           IOException
     {
         List<String>              propertyNames = Arrays.asList(new String[]{fullNameProperty, descriptionProperty, creationDateProperty, createdByProperty, lastUpdateProperty, lastUpdatedByProperty, deployedImplementationTypeProperty});
         List<Map<String, String>> propertyList = new ArrayList<>();
@@ -373,6 +414,8 @@ public class OSSUnityCatalogServerSurveyBase extends SurveyActionServiceConnecto
         this.addResourcesToPropertyList(UnityCatalogDeployedImplementationType.OSS_UC_TABLE.getDeployedImplementationType(), tableList, propertyList);
         this.addResourcesToPropertyList(UnityCatalogDeployedImplementationType.OSS_UC_FUNCTION.getDeployedImplementationType(), functionList, propertyList);
         this.addResourcesToPropertyList(UnityCatalogDeployedImplementationType.OSS_UC_VOLUME.getDeployedImplementationType(), volumeList, propertyList);
+        this.addResourcesToPropertyList(UnityCatalogDeployedImplementationType.OSS_UC_REGISTERED_MODEL.getDeployedImplementationType(), modelList, propertyList);
+        this.addResourcesToPropertyList(UnityCatalogDeployedImplementationType.OSS_UC_REGISTERED_MODEL_VERSION.getDeployedImplementationType(), modelVersionList, propertyList);
 
         ResourceProfileLogAnnotationProperties annotation = super.writePropertyListInventory(UnityCatalogAnnotationType.RESOURCE_INVENTORY,
                                                                                              inventoryName,
@@ -454,12 +497,14 @@ public class OSSUnityCatalogServerSurveyBase extends SurveyActionServiceConnecto
         protected final Map<String, ResourceProperties> columnList   = new HashMap<>();
         protected final Map<String, ResourceProperties> volumeList   = new HashMap<>();
         protected final Map<String, ResourceProperties> modelList    = new HashMap<>();
+        protected final Map<String, ResourceProperties> modelVersionList = new HashMap<>();
 
         protected long functionCount = 0;
         protected long tableCount    = 0;
         protected long columnCount   = 0;
         protected long volumeCount   = 0;
         protected long modelCount    = 0;
+        protected long modelVersionCount = 0;
 
         /**
          * Default constructor

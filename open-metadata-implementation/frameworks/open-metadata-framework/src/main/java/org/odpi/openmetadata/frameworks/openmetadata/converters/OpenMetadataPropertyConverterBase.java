@@ -2,6 +2,8 @@
 /* Copyright Contributors to the ODPi Egeria project. */
 package org.odpi.openmetadata.frameworks.openmetadata.converters;
 
+import org.odpi.openmetadata.frameworks.openmetadata.properties.decisions.*;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.datavalues.*;
 import org.odpi.openmetadata.frameworks.openmetadata.enums.*;
 import org.odpi.openmetadata.frameworks.openmetadata.ffdc.OMFErrorCode;
 import org.odpi.openmetadata.frameworks.openmetadata.ffdc.PropertyServerException;
@@ -13,6 +15,7 @@ import org.odpi.openmetadata.frameworks.openmetadata.properties.actors.*;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.actors.GovernanceRoleProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.assets.*;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.assets.analytics.AnalyticsModelRunProperties;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.assets.analytics.ParametricSweepProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.assets.analytics.DeployedAnalyticsModelProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.assets.apis.*;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.assets.databases.*;
@@ -8338,6 +8341,50 @@ public class OpenMetadataPropertyConverterBase
 
 
     /**
+     * Extract and delete the supersededBy property from the supplied element properties.
+     *
+     * @param elementProperties properties from element
+     * @return string text or null
+     */
+    protected String removeSupersededBy(ElementProperties elementProperties)
+    {
+        final String methodName = "removeSupersededBy";
+
+        if (elementProperties != null)
+        {
+            return propertyHelper.removeStringProperty(localServiceName,
+                                                       OpenMetadataProperty.SUPERSEDED_BY.name,
+                                                       elementProperties,
+                                                       methodName);
+        }
+
+        return null;
+    }
+
+
+    /**
+     * Extract and delete the reason property from the supplied element properties.
+     *
+     * @param elementProperties properties from element
+     * @return string text or null
+     */
+    protected String removeReason(ElementProperties elementProperties)
+    {
+        final String methodName = "removeReason";
+
+        if (elementProperties != null)
+        {
+            return propertyHelper.removeStringProperty(localServiceName,
+                                                       OpenMetadataProperty.REASON.name,
+                                                       elementProperties,
+                                                       methodName);
+        }
+
+        return null;
+    }
+
+
+    /**
      * Extract and delete the scope property from the supplied element properties.
      *
      * @param elementProperties properties from element
@@ -13482,6 +13529,292 @@ public class OpenMetadataPropertyConverterBase
 
 
     /**
+     * Extract and delete the segmentType property from the supplied element properties.
+     *
+     * @param elementProperties properties from element
+     * @return value or null
+     */
+    protected String removeSegmentType(ElementProperties  elementProperties)
+    {
+        final String methodName = "removeSegmentType";
+
+        if (elementProperties != null)
+        {
+            return propertyHelper.removeStringProperty(localServiceName,
+                                                    OpenMetadataProperty.SEGMENT_TYPE.name,
+                                                    elementProperties,
+                                                    methodName);
+        }
+
+        return null;
+    }
+
+
+    /**
+     * Extract and delete the namePattern property from the supplied element properties.
+     *
+     * @param elementProperties properties from element
+     * @return value or null
+     */
+    protected String removeNamePattern(ElementProperties  elementProperties)
+    {
+        final String methodName = "removeNamePattern";
+
+        if (elementProperties != null)
+        {
+            return propertyHelper.removeStringProperty(localServiceName,
+                                                    OpenMetadataProperty.NAME_PATTERN.name,
+                                                    elementProperties,
+                                                    methodName);
+        }
+
+        return null;
+    }
+
+
+    /**
+     * Extract and delete the multiple property from the supplied element properties.
+     *
+     * @param elementProperties properties from element
+     * @return value or null
+     */
+    protected Boolean removeMultiple(ElementProperties  elementProperties)
+    {
+        final String methodName = "removeMultiple";
+
+        if (elementProperties != null)
+        {
+            return propertyHelper.removeNullableBooleanProperty(localServiceName,
+                                                             OpenMetadataProperty.MULTIPLE.name,
+                                                             elementProperties,
+                                                             methodName);
+        }
+
+        return null;
+    }
+
+
+    /**
+     * Extract and delete the artifactRole property from the supplied element properties.
+     *
+     * @param elementProperties properties from element
+     * @return value or null
+     */
+    protected String removeArtifactRole(ElementProperties  elementProperties)
+    {
+        final String methodName = "removeArtifactRole";
+
+        if (elementProperties != null)
+        {
+            return propertyHelper.removeStringProperty(localServiceName,
+                                                    OpenMetadataProperty.ARTIFACT_ROLE.name,
+                                                    elementProperties,
+                                                    methodName);
+        }
+
+        return null;
+    }
+
+
+    /**
+     * Extract and delete the enforcementMode property from the supplied element properties.
+     *
+     * @param elementProperties properties from element
+     * @return value or null
+     */
+    protected String removeEnforcementMode(ElementProperties  elementProperties)
+    {
+        final String methodName = "removeEnforcementMode";
+
+        if (elementProperties != null)
+        {
+            return propertyHelper.removeStringProperty(localServiceName,
+                                                    OpenMetadataProperty.ENFORCEMENT_MODE.name,
+                                                    elementProperties,
+                                                    methodName);
+        }
+
+        return null;
+    }
+
+
+    /**
+     * Extract and delete the proposedTemplate property from the supplied element properties.
+     *
+     * @param elementProperties properties from element
+     * @return value or null
+     */
+    protected String removeProposedTemplate(ElementProperties  elementProperties)
+    {
+        final String methodName = "removeProposedTemplate";
+
+        if (elementProperties != null)
+        {
+            return propertyHelper.removeStringProperty(localServiceName,
+                                                    OpenMetadataProperty.PROPOSED_TEMPLATE.name,
+                                                    elementProperties,
+                                                    methodName);
+        }
+
+        return null;
+    }
+
+
+    /**
+     * Extract and delete the homogeneity property from the supplied element properties.
+     *
+     * @param elementProperties properties from element
+     * @return value or null
+     */
+    protected Integer removeHomogeneity(ElementProperties  elementProperties)
+    {
+        final String methodName = "removeHomogeneity";
+
+        if (elementProperties != null)
+        {
+            return propertyHelper.removeNullableIntProperty(localServiceName,
+                                                         OpenMetadataProperty.HOMOGENEITY.name,
+                                                         elementProperties,
+                                                         methodName);
+        }
+
+        return null;
+    }
+
+
+    /**
+     * Extract and delete the conformanceScore property from the supplied element properties.
+     *
+     * @param elementProperties properties from element
+     * @return value or null
+     */
+    protected Integer removeConformanceScore(ElementProperties  elementProperties)
+    {
+        final String methodName = "removeConformanceScore";
+
+        if (elementProperties != null)
+        {
+            return propertyHelper.removeNullableIntProperty(localServiceName,
+                                                         OpenMetadataProperty.CONFORMANCE_SCORE.name,
+                                                         elementProperties,
+                                                         methodName);
+        }
+
+        return null;
+    }
+
+
+    /**
+     * Extract and delete the changeFingerprint property from the supplied element properties.
+     *
+     * @param elementProperties properties from element
+     * @return value or null
+     */
+    protected String removeChangeFingerprint(ElementProperties  elementProperties)
+    {
+        final String methodName = "removeChangeFingerprint";
+
+        if (elementProperties != null)
+        {
+            return propertyHelper.removeStringProperty(localServiceName,
+                                                    OpenMetadataProperty.CHANGE_FINGERPRINT.name,
+                                                    elementProperties,
+                                                    methodName);
+        }
+
+        return null;
+    }
+
+
+    /**
+     * Extract and delete the changeFingerprintAlgorithm property from the supplied element properties.
+     *
+     * @param elementProperties properties from element
+     * @return value or null
+     */
+    protected String removeChangeFingerprintAlgorithm(ElementProperties  elementProperties)
+    {
+        final String methodName = "removeChangeFingerprintAlgorithm";
+
+        if (elementProperties != null)
+        {
+            return propertyHelper.removeStringProperty(localServiceName,
+                                                    OpenMetadataProperty.CHANGE_FINGERPRINT_ALGORITHM.name,
+                                                    elementProperties,
+                                                    methodName);
+        }
+
+        return null;
+    }
+
+
+    /**
+     * Extract and delete the ruleViolated property from the supplied element properties.
+     *
+     * @param elementProperties properties from element
+     * @return value or null
+     */
+    protected String removeRuleViolated(ElementProperties  elementProperties)
+    {
+        final String methodName = "removeRuleViolated";
+
+        if (elementProperties != null)
+        {
+            return propertyHelper.removeStringProperty(localServiceName,
+                                                    OpenMetadataProperty.RULE_VIOLATED.name,
+                                                    elementProperties,
+                                                    methodName);
+        }
+
+        return null;
+    }
+
+
+    /**
+     * Extract and delete the offendingPath property from the supplied element properties.
+     *
+     * @param elementProperties properties from element
+     * @return value or null
+     */
+    protected String removeOffendingPath(ElementProperties  elementProperties)
+    {
+        final String methodName = "removeOffendingPath";
+
+        if (elementProperties != null)
+        {
+            return propertyHelper.removeStringProperty(localServiceName,
+                                                    OpenMetadataProperty.OFFENDING_PATH.name,
+                                                    elementProperties,
+                                                    methodName);
+        }
+
+        return null;
+    }
+
+
+    /**
+     * Extract and delete the expectedPattern property from the supplied element properties.
+     *
+     * @param elementProperties properties from element
+     * @return value or null
+     */
+    protected String removeExpectedPattern(ElementProperties  elementProperties)
+    {
+        final String methodName = "removeExpectedPattern";
+
+        if (elementProperties != null)
+        {
+            return propertyHelper.removeStringProperty(localServiceName,
+                                                    OpenMetadataProperty.EXPECTED_PATTERN.name,
+                                                    elementProperties,
+                                                    methodName);
+        }
+
+        return null;
+    }
+
+
+    /**
      * Extract and delete the actionRequested standing property from the supplied element properties.
      *
      * @param elementProperties properties from element
@@ -14024,6 +14357,28 @@ public class OpenMetadataPropertyConverterBase
         {
             return propertyHelper.removeStringArrayProperty(localServiceName,
                                                             OpenMetadataProperty.ISC_QUALIFIED_NAMES.name,
+                                                            elementProperties,
+                                                            methodName);
+        }
+
+        return null;
+    }
+
+
+    /**
+     * Extract and delete the innerPaths property from the supplied element properties.
+     *
+     * @param elementProperties properties from element
+     * @return list of relative paths or null
+     */
+    public List<String> removeInnerPaths(ElementProperties  elementProperties)
+    {
+        final String methodName = "removeInnerPaths";
+
+        if (elementProperties != null)
+        {
+            return propertyHelper.removeStringArrayProperty(localServiceName,
+                                                            OpenMetadataProperty.INNER_PATHS.name,
                                                             elementProperties,
                                                             methodName);
         }
@@ -14878,6 +15233,226 @@ public class OpenMetadataPropertyConverterBase
 
 
     /**
+     * Extract and delete the nextReviewTime property from the supplied element properties.
+     *
+     * @param elementProperties properties from element
+     * @return date or null
+     */
+    protected Date removeNextReviewTime(ElementProperties elementProperties)
+    {
+        final String methodName = "removeNextReviewTime";
+
+        if (elementProperties != null)
+        {
+            return propertyHelper.removeDateProperty(localServiceName,
+                                                     OpenMetadataProperty.NEXT_REVIEW_TIME.name,
+                                                     elementProperties,
+                                                     methodName);
+        }
+
+        return null;
+    }
+
+
+    /**
+     * Extract and delete the expiryTime property from the supplied element properties.
+     *
+     * @param elementProperties properties from element
+     * @return date or null
+     */
+    protected Date removeExpiryTime(ElementProperties elementProperties)
+    {
+        final String methodName = "removeExpiryTime";
+
+        if (elementProperties != null)
+        {
+            return propertyHelper.removeDateProperty(localServiceName,
+                                                     OpenMetadataProperty.EXPIRY_TIME.name,
+                                                     elementProperties,
+                                                     methodName);
+        }
+
+        return null;
+    }
+
+
+    /**
+     * Extract and delete the assessmentTime property from the supplied element properties.
+     *
+     * @param elementProperties properties from element
+     * @return date or null
+     */
+    protected Date removeAssessmentTime(ElementProperties elementProperties)
+    {
+        final String methodName = "removeAssessmentTime";
+
+        if (elementProperties != null)
+        {
+            return propertyHelper.removeDateProperty(localServiceName,
+                                                     OpenMetadataProperty.ASSESSMENT_TIME.name,
+                                                     elementProperties,
+                                                     methodName);
+        }
+
+        return null;
+    }
+
+
+    /**
+     * Extract and delete the assessor property from the supplied element properties.
+     *
+     * @param elementProperties properties from element
+     * @return string or null
+     */
+    protected String removeAssessor(ElementProperties elementProperties)
+    {
+        final String methodName = "removeAssessor";
+
+        if (elementProperties != null)
+        {
+            return propertyHelper.removeStringProperty(localServiceName,
+                                                       OpenMetadataProperty.ASSESSOR.name,
+                                                       elementProperties,
+                                                       methodName);
+        }
+
+        return null;
+    }
+
+
+    /**
+     * Extract and delete the assessorTypeName property from the supplied element properties.
+     *
+     * @param elementProperties properties from element
+     * @return string or null
+     */
+    protected String removeAssessorTypeName(ElementProperties elementProperties)
+    {
+        final String methodName = "removeAssessorTypeName";
+
+        if (elementProperties != null)
+        {
+            return propertyHelper.removeStringProperty(localServiceName,
+                                                       OpenMetadataProperty.ASSESSOR_TYPE_NAME.name,
+                                                       elementProperties,
+                                                       methodName);
+        }
+
+        return null;
+    }
+
+
+    /**
+     * Extract and delete the assessorPropertyName property from the supplied element properties.
+     *
+     * @param elementProperties properties from element
+     * @return string or null
+     */
+    protected String removeAssessorPropertyName(ElementProperties elementProperties)
+    {
+        final String methodName = "removeAssessorPropertyName";
+
+        if (elementProperties != null)
+        {
+            return propertyHelper.removeStringProperty(localServiceName,
+                                                       OpenMetadataProperty.ASSESSOR_PROPERTY_NAME.name,
+                                                       elementProperties,
+                                                       methodName);
+        }
+
+        return null;
+    }
+
+
+    /**
+     * Extract and delete the dataFormat property from the supplied element properties.
+     *
+     * @param elementProperties properties from element
+     * @return string or null
+     */
+    protected String removeDataFormat(ElementProperties elementProperties)
+    {
+        final String methodName = "removeDataFormat";
+
+        if (elementProperties != null)
+        {
+            return propertyHelper.removeStringProperty(localServiceName,
+                                                       OpenMetadataProperty.DATA_FORMAT.name,
+                                                       elementProperties,
+                                                       methodName);
+        }
+
+        return null;
+    }
+
+
+    /**
+     * Extract and delete the dataValue property from the supplied element properties.
+     *
+     * @param elementProperties properties from element
+     * @return string or null
+     */
+    protected String removeDataValue(ElementProperties elementProperties)
+    {
+        final String methodName = "removeDataValue";
+
+        if (elementProperties != null)
+        {
+            return propertyHelper.removeStringProperty(localServiceName,
+                                                       OpenMetadataProperty.DATA_VALUE.name,
+                                                       elementProperties,
+                                                       methodName);
+        }
+
+        return null;
+    }
+
+
+    /**
+     * Extract and delete the dataValueList property from the supplied element properties.
+     *
+     * @param elementProperties properties from element
+     * @return list of strings or null
+     */
+    protected List<String> removeDataValueList(ElementProperties elementProperties)
+    {
+        final String methodName = "removeDataValueList";
+
+        if (elementProperties != null)
+        {
+            return propertyHelper.removeStringArrayProperty(localServiceName,
+                                                            OpenMetadataProperty.DATA_VALUE_LIST.name,
+                                                            elementProperties,
+                                                            methodName);
+        }
+
+        return null;
+    }
+
+
+    /**
+     * Extract and delete the dataValueMap property from the supplied element properties.
+     *
+     * @param elementProperties properties from element
+     * @return map or null
+     */
+    protected Map<String, String> removeDataValueMap(ElementProperties elementProperties)
+    {
+        final String methodName = "removeDataValueMap";
+
+        if (elementProperties != null)
+        {
+            return propertyHelper.removeStringMapFromProperty(localServiceName,
+                                                              OpenMetadataProperty.DATA_VALUE_MAP.name,
+                                                              elementProperties,
+                                                              methodName);
+        }
+
+        return null;
+    }
+
+
+    /**
      * Uses the type of the classification to determine the type of bean to use for the properties.
      *
      * @param attachedClassification element retrieved
@@ -15484,6 +16059,22 @@ public class OpenMetadataPropertyConverterBase
                 ((SecurityLogProperties)beanProperties).setProcess(this.removeProcess(elementProperties));
                 ((SecurityLogProperties)beanProperties).setSource(this.removeSource(elementProperties));
             }
+            else if (propertyHelper.isTypeOf(attachedClassification, OpenMetadataType.SUPERSEDED_CLASSIFICATION.typeName))
+            {
+                beanProperties = new SupersededProperties();
+
+                ((SupersededProperties)beanProperties).setSupersededBy(this.removeSupersededBy(elementProperties));
+                ((SupersededProperties)beanProperties).setReason(this.removeReason(elementProperties));
+            }
+            else if (propertyHelper.isTypeOf(attachedClassification, OpenMetadataType.BRANCH_CLASSIFICATION.typeName))
+            {
+                beanProperties = new BranchProperties();
+
+                ((BranchProperties)beanProperties).setDisplayName(this.removeDisplayName(elementProperties));
+                ((BranchProperties)beanProperties).setScope(this.removeScope(elementProperties));
+                ((BranchProperties)beanProperties).setPurpose(this.removePurpose(elementProperties));
+                ((BranchProperties)beanProperties).setURL(this.removeURL(elementProperties));
+            }
             else if (propertyHelper.isTypeOf(attachedClassification, OpenMetadataType.GENERATED_TARGET_CLASSIFICATION.typeName))
             {
                 beanProperties = new GeneratedTargetProperties();
@@ -15698,6 +16289,7 @@ public class OpenMetadataPropertyConverterBase
                 ((LabeledRelationshipProperties)relationshipBeanProperties).setDescription(this.removeDescription(elementProperties));
                 ((LineageRelationshipProperties)relationshipBeanProperties).setISCQualifiedName(this.removeISCQualifiedName(elementProperties));
                 ((LineageRelationshipProperties)relationshipBeanProperties).setDerivation(this.removeDerivation(elementProperties));
+                ((LineageRelationshipProperties)relationshipBeanProperties).setInnerPaths(this.removeInnerPaths(elementProperties));
             }
             else if (propertyHelper.isTypeOf(relationshipHeader, OpenMetadataType.ACTIONS_RELATIONSHIP.typeName))
             {
@@ -15924,6 +16516,8 @@ public class OpenMetadataPropertyConverterBase
             {
                 relationshipBeanProperties = new CertificationProperties();
 
+                ((CertificationProperties)relationshipBeanProperties).setLabel(this.removeLabel(elementProperties));
+                ((CertificationProperties)relationshipBeanProperties).setDescription(this.removeDescription(elementProperties));
                 ((CertificationProperties)relationshipBeanProperties).setCertificateId(this.removeCertificateGUID(elementProperties));
                 ((CertificationProperties)relationshipBeanProperties).setCoverageStart(this.removeCoverageStart(elementProperties));
                 ((CertificationProperties)relationshipBeanProperties).setCoverageEnd(this.removeCoverageEnd(elementProperties));
@@ -16064,6 +16658,7 @@ public class OpenMetadataPropertyConverterBase
                 ((LabeledRelationshipProperties)relationshipBeanProperties).setDescription(this.removeDescription(elementProperties));
                 ((LineageRelationshipProperties)relationshipBeanProperties).setISCQualifiedName(this.removeISCQualifiedName(elementProperties));
                 ((LineageRelationshipProperties)relationshipBeanProperties).setDerivation(this.removeDerivation(elementProperties));
+                ((LineageRelationshipProperties)relationshipBeanProperties).setInnerPaths(this.removeInnerPaths(elementProperties));
                 ((ControlFlowProperties)relationshipBeanProperties).setGuard(this.removeGuard(elementProperties));
                 ((ControlFlowProperties)relationshipBeanProperties).setMandatoryGuard(this.removeMandatoryGuard(elementProperties));
             }
@@ -16124,6 +16719,7 @@ public class OpenMetadataPropertyConverterBase
                 ((LabeledRelationshipProperties)relationshipBeanProperties).setDescription(this.removeDescription(elementProperties));
                 ((LineageRelationshipProperties)relationshipBeanProperties).setISCQualifiedName(this.removeISCQualifiedName(elementProperties));
                 ((LineageRelationshipProperties)relationshipBeanProperties).setDerivation(this.removeDerivation(elementProperties));
+                ((LineageRelationshipProperties)relationshipBeanProperties).setInnerPaths(this.removeInnerPaths(elementProperties));
                 ((DataLineageRelationshipProperties)relationshipBeanProperties).setOneWay(this.removeOneWay(elementProperties));
                 ((DataLineageRelationshipProperties)relationshipBeanProperties).setIntegrationStyle(this.removeIntegrationStyle(elementProperties));
                 ((DataLineageRelationshipProperties)relationshipBeanProperties).setProtocol(this.removeProtocol(elementProperties));
@@ -16140,6 +16736,7 @@ public class OpenMetadataPropertyConverterBase
                 ((LabeledRelationshipProperties)relationshipBeanProperties).setDescription(this.removeDescription(elementProperties));
                 ((LineageRelationshipProperties)relationshipBeanProperties).setISCQualifiedName(this.removeISCQualifiedName(elementProperties));
                 ((LineageRelationshipProperties)relationshipBeanProperties).setDerivation(this.removeDerivation(elementProperties));
+                ((LineageRelationshipProperties)relationshipBeanProperties).setInnerPaths(this.removeInnerPaths(elementProperties));
                 ((DataMappingProperties)relationshipBeanProperties).setFormula(this.removeFormula(elementProperties));
                 ((DataMappingProperties)relationshipBeanProperties).setFormulaType(this.removeFormulaType(elementProperties));
                 ((DataMappingProperties)relationshipBeanProperties).setQueryType(this.removeQueryType(elementProperties));
@@ -16168,6 +16765,7 @@ public class OpenMetadataPropertyConverterBase
                 ((LabeledRelationshipProperties)relationshipBeanProperties).setDescription(this.removeDescription(elementProperties));
                 ((LineageRelationshipProperties)relationshipBeanProperties).setISCQualifiedName(this.removeISCQualifiedName(elementProperties));
                 ((LineageRelationshipProperties)relationshipBeanProperties).setDerivation(this.removeDerivation(elementProperties));
+                ((LineageRelationshipProperties)relationshipBeanProperties).setInnerPaths(this.removeInnerPaths(elementProperties));
                 ((DataSetContentProperties)relationshipBeanProperties).setQueryType(this.removeQueryType(elementProperties));
                 ((DataSetContentProperties)relationshipBeanProperties).setQuery(this.removeQuery(elementProperties));
                 ((DataSetContentProperties)relationshipBeanProperties).setQueryId(this.removeQueryId(elementProperties));
@@ -16203,6 +16801,7 @@ public class OpenMetadataPropertyConverterBase
                 ((LabeledRelationshipProperties)relationshipBeanProperties).setDescription(this.removeDescription(elementProperties));
                 ((LineageRelationshipProperties)relationshipBeanProperties).setISCQualifiedName(this.removeISCQualifiedName(elementProperties));
                 ((LineageRelationshipProperties)relationshipBeanProperties).setDerivation(this.removeDerivation(elementProperties));
+                ((LineageRelationshipProperties)relationshipBeanProperties).setInnerPaths(this.removeInnerPaths(elementProperties));
                 ((DerivedSchemaTypeQueryTargetProperties)relationshipBeanProperties).setQueryId(this.removeQueryId(elementProperties));
                 ((DerivedSchemaTypeQueryTargetProperties)relationshipBeanProperties).setQuery(this.removeQuery(elementProperties));
                 ((DerivedSchemaTypeQueryTargetProperties)relationshipBeanProperties).setQueryType(this.removeQueryType(elementProperties));
@@ -16222,6 +16821,7 @@ public class OpenMetadataPropertyConverterBase
                 ((LabeledRelationshipProperties)relationshipBeanProperties).setDescription(this.removeDescription(elementProperties));
                 ((LineageRelationshipProperties)relationshipBeanProperties).setISCQualifiedName(this.removeISCQualifiedName(elementProperties));
                 ((LineageRelationshipProperties)relationshipBeanProperties).setDerivation(this.removeDerivation(elementProperties));
+                ((LineageRelationshipProperties)relationshipBeanProperties).setInnerPaths(this.removeInnerPaths(elementProperties));
             }
             else if (propertyHelper.isTypeOf(relationshipHeader, OpenMetadataType.DIGITAL_SUBSCRIBER_RELATIONSHIP.typeName))
             {
@@ -16441,6 +17041,8 @@ public class OpenMetadataPropertyConverterBase
             {
                 relationshipBeanProperties = new LicenseProperties();
 
+                ((LicenseProperties)relationshipBeanProperties).setLabel(this.removeLabel(elementProperties));
+                ((LicenseProperties)relationshipBeanProperties).setDescription(this.removeDescription(elementProperties));
                 ((LicenseProperties)relationshipBeanProperties).setLicenseId(this.removeLicenseGUID(elementProperties));
                 ((LicenseProperties)relationshipBeanProperties).setCoverageStart(this.removeCoverageStart(elementProperties));
                 ((LicenseProperties)relationshipBeanProperties).setCoverageEnd(this.removeCoverageEnd(elementProperties));
@@ -16467,6 +17069,7 @@ public class OpenMetadataPropertyConverterBase
                 ((LabeledRelationshipProperties)relationshipBeanProperties).setDescription(this.removeDescription(elementProperties));
                 ((LineageRelationshipProperties)relationshipBeanProperties).setISCQualifiedName(this.removeISCQualifiedName(elementProperties));
                 ((LineageRelationshipProperties)relationshipBeanProperties).setDerivation(this.removeDerivation(elementProperties));
+                ((LineageRelationshipProperties)relationshipBeanProperties).setInnerPaths(this.removeInnerPaths(elementProperties));
                 ((DataLineageRelationshipProperties)relationshipBeanProperties).setOneWay(this.removeOneWay(elementProperties));
                 ((DataLineageRelationshipProperties)relationshipBeanProperties).setIntegrationStyle(this.removeIntegrationStyle(elementProperties));
                 ((DataLineageRelationshipProperties)relationshipBeanProperties).setProtocol(this.removeProtocol(elementProperties));
@@ -16680,6 +17283,7 @@ public class OpenMetadataPropertyConverterBase
                 ((LabeledRelationshipProperties)relationshipBeanProperties).setDescription(this.removeDescription(elementProperties));
                 ((LineageRelationshipProperties)relationshipBeanProperties).setISCQualifiedName(this.removeISCQualifiedName(elementProperties));
                 ((LineageRelationshipProperties)relationshipBeanProperties).setDerivation(this.removeDerivation(elementProperties));
+                ((LineageRelationshipProperties)relationshipBeanProperties).setInnerPaths(this.removeInnerPaths(elementProperties));
                 ((DataLineageRelationshipProperties)relationshipBeanProperties).setOneWay(this.removeOneWay(elementProperties));
                 ((DataLineageRelationshipProperties)relationshipBeanProperties).setIntegrationStyle(this.removeIntegrationStyle(elementProperties));
                 ((DataLineageRelationshipProperties)relationshipBeanProperties).setProtocol(this.removeProtocol(elementProperties));
@@ -17058,6 +17662,69 @@ public class OpenMetadataPropertyConverterBase
                 ((SmartQueryProperties)relationshipBeanProperties).setLabel(this.removeLabel(elementProperties));
                 ((SmartQueryProperties)relationshipBeanProperties).setDescription(this.removeDescription(elementProperties));
             }
+            else if (propertyHelper.isTypeOf(relationshipHeader, OpenMetadataType.OUTCOME_RELATIONSHIP.typeName))
+            {
+                relationshipBeanProperties = new OutcomeProperties();
+
+                ((OutcomeProperties)relationshipBeanProperties).setLabel(this.removeLabel(elementProperties));
+                ((OutcomeProperties)relationshipBeanProperties).setDescription(this.removeDescription(elementProperties));
+                ((OutcomeProperties)relationshipBeanProperties).setImportance(this.removeImportance(elementProperties));
+                ((OutcomeProperties)relationshipBeanProperties).setDisposition(this.removeDisposition(elementProperties));
+            }
+            else if (propertyHelper.isTypeOf(relationshipHeader, OpenMetadataType.ASSESSMENT_RELATIONSHIP.typeName))
+            {
+                relationshipBeanProperties = new AssessmentProperties();
+
+                ((AssessmentProperties)relationshipBeanProperties).setLabel(this.removeLabel(elementProperties));
+                ((AssessmentProperties)relationshipBeanProperties).setDescription(this.removeDescription(elementProperties));
+                ((AssessmentProperties)relationshipBeanProperties).setAssessor(this.removeAssessor(elementProperties));
+                ((AssessmentProperties)relationshipBeanProperties).setAssessorTypeName(this.removeAssessorTypeName(elementProperties));
+                ((AssessmentProperties)relationshipBeanProperties).setAssessorPropertyName(this.removeAssessorPropertyName(elementProperties));
+                ((AssessmentProperties)relationshipBeanProperties).setAssessmentTime(this.removeAssessmentTime(elementProperties));
+                ((AssessmentProperties)relationshipBeanProperties).setExpiryTime(this.removeExpiryTime(elementProperties));
+                ((AssessmentProperties)relationshipBeanProperties).setNotes(this.removeNotes(elementProperties));
+                ((AssessmentProperties)relationshipBeanProperties).setAdditionalProperties(this.removeAdditionalProperties(elementProperties));
+            }
+            else if (propertyHelper.isTypeOf(relationshipHeader, OpenMetadataType.PROJECT_TARGET_RELATIONSHIP.typeName))
+            {
+                relationshipBeanProperties = new ProjectTargetProperties();
+
+                ((ProjectTargetProperties)relationshipBeanProperties).setLabel(this.removeLabel(elementProperties));
+                ((ProjectTargetProperties)relationshipBeanProperties).setDescription(this.removeDescription(elementProperties));
+            }
+            else if (propertyHelper.isTypeOf(relationshipHeader, OpenMetadataType.DATA_VALUE_SOURCE_RELATIONSHIP.typeName))
+            {
+                relationshipBeanProperties = new DataValueSourceProperties();
+
+                ((DataValueSourceProperties)relationshipBeanProperties).setLabel(this.removeLabel(elementProperties));
+                ((DataValueSourceProperties)relationshipBeanProperties).setDescription(this.removeDescription(elementProperties));
+            }
+            else if (propertyHelper.isTypeOf(relationshipHeader, OpenMetadataType.PROCESSING_VARIABLE_RELATIONSHIP.typeName))
+            {
+                relationshipBeanProperties = new ProcessingVariableProperties();
+
+                ((ProcessingVariableProperties)relationshipBeanProperties).setLabel(this.removeLabel(elementProperties));
+                ((ProcessingVariableProperties)relationshipBeanProperties).setDescription(this.removeDescription(elementProperties));
+                ((ProcessingVariableProperties)relationshipBeanProperties).setPosition(this.removePosition(elementProperties));
+            }
+            else if (propertyHelper.isTypeOf(relationshipHeader, OpenMetadataType.EMBEDDED_DATA_VALUE_RELATIONSHIP.typeName))
+            {
+                relationshipBeanProperties = new EmbeddedDataValueProperties();
+
+                ((EmbeddedDataValueProperties)relationshipBeanProperties).setLabel(this.removeLabel(elementProperties));
+                ((EmbeddedDataValueProperties)relationshipBeanProperties).setDescription(this.removeDescription(elementProperties));
+                ((EmbeddedDataValueProperties)relationshipBeanProperties).setPosition(this.removePosition(elementProperties));
+            }
+            else if (propertyHelper.isTypeOf(relationshipHeader, OpenMetadataType.SUPPORTED_VARIABLE_TYPE_RELATIONSHIP.typeName))
+            {
+                relationshipBeanProperties = new SupportedVariableTypeProperties();
+
+                ((SupportedVariableTypeProperties)relationshipBeanProperties).setLabel(this.removeLabel(elementProperties));
+                ((SupportedVariableTypeProperties)relationshipBeanProperties).setDescription(this.removeDescription(elementProperties));
+                ((SupportedVariableTypeProperties)relationshipBeanProperties).setPosition(this.removePosition(elementProperties));
+                ((SupportedVariableTypeProperties)relationshipBeanProperties).setMinCardinality(this.removeMinCardinality(elementProperties));
+                ((SupportedVariableTypeProperties)relationshipBeanProperties).setMaxCardinality(this.removeMaxCardinality(elementProperties));
+            }
             else if (propertyHelper.isTypeOf(relationshipHeader, OpenMetadataType.REPORT_RUN_OF_RELATIONSHIP.typeName))
             {
                 relationshipBeanProperties = new ReportRunOfProperties();
@@ -17171,6 +17838,7 @@ public class OpenMetadataPropertyConverterBase
                 ((LabeledRelationshipProperties)relationshipBeanProperties).setDescription(this.removeDescription(elementProperties));
                 ((LineageRelationshipProperties)relationshipBeanProperties).setISCQualifiedName(this.removeISCQualifiedName(elementProperties));
                 ((LineageRelationshipProperties)relationshipBeanProperties).setDerivation(this.removeDerivation(elementProperties));
+                ((LineageRelationshipProperties)relationshipBeanProperties).setInnerPaths(this.removeInnerPaths(elementProperties));
                 ((DataLineageRelationshipProperties)relationshipBeanProperties).setOneWay(this.removeOneWay(elementProperties));
                 ((DataLineageRelationshipProperties)relationshipBeanProperties).setIntegrationStyle(this.removeIntegrationStyle(elementProperties));
                 ((DataLineageRelationshipProperties)relationshipBeanProperties).setProtocol(this.removeProtocol(elementProperties));
@@ -17186,6 +17854,7 @@ public class OpenMetadataPropertyConverterBase
                 ((LabeledRelationshipProperties)relationshipBeanProperties).setDescription(this.removeDescription(elementProperties));
                 ((LineageRelationshipProperties)relationshipBeanProperties).setISCQualifiedName(this.removeISCQualifiedName(elementProperties));
                 ((LineageRelationshipProperties)relationshipBeanProperties).setDerivation(this.removeDerivation(elementProperties));
+                ((LineageRelationshipProperties)relationshipBeanProperties).setInnerPaths(this.removeInnerPaths(elementProperties));
                 ((DataLineageRelationshipProperties)relationshipBeanProperties).setOneWay(this.removeOneWay(elementProperties));
                 ((DataLineageRelationshipProperties)relationshipBeanProperties).setIntegrationStyle(this.removeIntegrationStyle(elementProperties));
                 ((DataLineageRelationshipProperties)relationshipBeanProperties).setProtocol(this.removeProtocol(elementProperties));
@@ -17262,25 +17931,33 @@ public class OpenMetadataPropertyConverterBase
             }
             else if (propertyHelper.isTypeOf(relationshipHeader, OpenMetadataType.LABELED_RELATIONSHIP.typeName))
             {
-                if (propertyHelper.isTypeOf(relationshipHeader, OpenMetadataType.LINEAGE_RELATIONSHIP.typeName))
+                if (propertyHelper.isTypeOf(relationshipHeader, OpenMetadataType.STAMPED_RELATIONSHIP.typeName))
                 {
-                    if (propertyHelper.isTypeOf(relationshipHeader, OpenMetadataType.DATA_LINEAGE_RELATIONSHIP.typeName))
+                    if (propertyHelper.isTypeOf(relationshipHeader, OpenMetadataType.LINEAGE_RELATIONSHIP.typeName))
                     {
-                        relationshipBeanProperties = new DataLineageRelationshipProperties();
+                        if (propertyHelper.isTypeOf(relationshipHeader, OpenMetadataType.DATA_LINEAGE_RELATIONSHIP.typeName))
+                        {
+                            relationshipBeanProperties = new DataLineageRelationshipProperties();
 
-                        ((DataLineageRelationshipProperties)relationshipBeanProperties).setOneWay(this.removeOneWay(elementProperties));
-                        ((DataLineageRelationshipProperties)relationshipBeanProperties).setIntegrationStyle(this.removeIntegrationStyle(elementProperties));
-                        ((DataLineageRelationshipProperties)relationshipBeanProperties).setProtocol(this.removeProtocol(elementProperties));
-                        ((DataLineageRelationshipProperties)relationshipBeanProperties).setFrequency(this.removeFrequency(elementProperties));
-                        ((DataLineageRelationshipProperties)relationshipBeanProperties).setDataExchanged(this.removeDataExchanged(elementProperties));
+                            ((DataLineageRelationshipProperties)relationshipBeanProperties).setOneWay(this.removeOneWay(elementProperties));
+                            ((DataLineageRelationshipProperties)relationshipBeanProperties).setIntegrationStyle(this.removeIntegrationStyle(elementProperties));
+                            ((DataLineageRelationshipProperties)relationshipBeanProperties).setProtocol(this.removeProtocol(elementProperties));
+                            ((DataLineageRelationshipProperties)relationshipBeanProperties).setFrequency(this.removeFrequency(elementProperties));
+                            ((DataLineageRelationshipProperties)relationshipBeanProperties).setDataExchanged(this.removeDataExchanged(elementProperties));
+                        }
+                        else
+                        {
+                            relationshipBeanProperties = new LineageRelationshipProperties();
+                        }
+
+                        ((LineageRelationshipProperties)relationshipBeanProperties).setISCQualifiedName(this.removeISCQualifiedName(elementProperties));
+                        ((LineageRelationshipProperties)relationshipBeanProperties).setDerivation(this.removeDerivation(elementProperties));
+                        ((LineageRelationshipProperties)relationshipBeanProperties).setInnerPaths(this.removeInnerPaths(elementProperties));
                     }
                     else
                     {
-                        relationshipBeanProperties = new LineageRelationshipProperties();
+                        relationshipBeanProperties = new StampedRelationshipProperties();
                     }
-
-                    ((LineageRelationshipProperties)relationshipBeanProperties).setISCQualifiedName(this.removeISCQualifiedName(elementProperties));
-                    ((LineageRelationshipProperties)relationshipBeanProperties).setDerivation(this.removeDerivation(elementProperties));
                 }
                 else
                 {
@@ -17301,6 +17978,17 @@ public class OpenMetadataPropertyConverterBase
             else
             {
                 relationshipBeanProperties = new RelationshipBeanProperties();
+            }
+
+            /*
+             * The fingerprint and hash properties are common to all the relationships that inherit from StampedRelationship.
+             */
+            if (relationshipBeanProperties instanceof StampedRelationshipProperties stampedRelationshipProperties)
+            {
+                stampedRelationshipProperties.setFingerprint(this.removeFingerprint(elementProperties));
+                stampedRelationshipProperties.setFingerprintAlgorithm(this.removeFingerprintAlgorithm(elementProperties));
+                stampedRelationshipProperties.setHash(this.removeHash(elementProperties));
+                stampedRelationshipProperties.setHashAlgorithm(this.removeHashAlgorithm(elementProperties));
             }
 
             /*
@@ -17419,10 +18107,8 @@ public class OpenMetadataPropertyConverterBase
                             {
                                 beanProperties = new FingerprintAnnotationProperties();
 
-                                ((FingerprintAnnotationProperties)beanProperties).setFingerprint(this.removeFingerprint(elementProperties));
-                                ((FingerprintAnnotationProperties)beanProperties).setFingerprintAlgorithm(this.removeFingerprintAlgorithm(elementProperties));
-                                ((FingerprintAnnotationProperties)beanProperties).setHash(this.removeHash(elementProperties));
-                                ((FingerprintAnnotationProperties)beanProperties).setHashAlgorithm(this.removeHashAlgorithm(elementProperties));
+                                ((FingerprintAnnotationProperties)beanProperties).setChangeFingerprint(this.removeChangeFingerprint(elementProperties));
+                                ((FingerprintAnnotationProperties)beanProperties).setChangeFingerprintAlgorithm(this.removeChangeFingerprintAlgorithm(elementProperties));
                             }
                             else if (propertyHelper.isTypeOf(openMetadataElement, OpenMetadataType.RESOURCE_PROFILE_ANNOTATION.typeName))
                             {
@@ -17471,7 +18157,18 @@ public class OpenMetadataPropertyConverterBase
                             }
                             else if (propertyHelper.isTypeOf(openMetadataElement, OpenMetadataType.REQUEST_FOR_ACTION_ANNOTATION.typeName))
                             {
-                                beanProperties = new RequestForActionProperties();
+                                if (propertyHelper.isTypeOf(openMetadataElement, OpenMetadataType.PATH_VIOLATION_ANNOTATION.typeName))
+                                {
+                                    beanProperties = new PathViolationAnnotationProperties();
+
+                                    ((PathViolationAnnotationProperties)beanProperties).setRuleViolated(this.removeRuleViolated(elementProperties));
+                                    ((PathViolationAnnotationProperties)beanProperties).setOffendingPath(this.removeOffendingPath(elementProperties));
+                                    ((PathViolationAnnotationProperties)beanProperties).setExpectedPattern(this.removeExpectedPattern(elementProperties));
+                                }
+                                else
+                                {
+                                    beanProperties = new RequestForActionProperties();
+                                }
 
                                 ((RequestForActionProperties)beanProperties).setActionSourceName(this.removeActionSourceName(elementProperties));
                                 ((RequestForActionProperties)beanProperties).setActionRequested(this.removeActionRequested(elementProperties));
@@ -17522,6 +18219,14 @@ public class OpenMetadataPropertyConverterBase
                                 beanProperties = new ResourceMeasureAnnotationProperties();
                             }
                             ((ResourceMeasureAnnotationProperties)beanProperties).setResourceProperties(this.removeResourceProperties(elementProperties));
+                        }
+                        else if (propertyHelper.isTypeOf(openMetadataElement, OpenMetadataType.DIRECTORY_STRUCTURE_ANNOTATION.typeName))
+                        {
+                            beanProperties = new DirectoryStructureAnnotationProperties();
+
+                            ((DirectoryStructureAnnotationProperties)beanProperties).setProposedTemplate(this.removeProposedTemplate(elementProperties));
+                            ((DirectoryStructureAnnotationProperties)beanProperties).setHomogeneity(this.removeHomogeneity(elementProperties));
+                            ((DirectoryStructureAnnotationProperties)beanProperties).setConformanceScore(this.removeConformanceScore(elementProperties));
                         }
                         else if (propertyHelper.isTypeOf(openMetadataElement, OpenMetadataType.SCHEMA_ANALYSIS_ANNOTATION.typeName))
                         {
@@ -17718,6 +18423,21 @@ public class OpenMetadataPropertyConverterBase
                                 beanProperties = new DesignModelProperties();
                             }
 
+                        }
+                        else if (propertyHelper.isTypeOf(openMetadataElement, OpenMetadataType.DESIGN_MODEL_BOUNDARY.typeName))
+                        {
+                            if (propertyHelper.isTypeOf(openMetadataElement, OpenMetadataType.SOLUTION_BOUNDARY.typeName))
+                            {
+                                beanProperties = new SolutionBoundaryProperties();
+                            }
+                            else
+                            {
+                                beanProperties = new DesignModelBoundaryProperties();
+                            }
+                        }
+                        else if (propertyHelper.isTypeOf(openMetadataElement, OpenMetadataType.PARAMETRIC_SWEEP.typeName))
+                        {
+                            beanProperties = new ParametricSweepProperties();
                         }
                         else if (propertyHelper.isTypeOf(openMetadataElement, OpenMetadataType.DIGITAL_PRODUCT.typeName))
                         {
@@ -17985,6 +18705,22 @@ public class OpenMetadataPropertyConverterBase
                         ((DesignModelElementProperties)beanProperties).setCanonicalName(this.removeCanonicalName(elementProperties));
 
                     }
+                    else if (propertyHelper.isTypeOf(openMetadataElement, OpenMetadataType.DECISION.typeName))
+                    {
+                        beanProperties = new DecisionProperties();
+
+                        ((DecisionProperties)beanProperties).setSummary(this.removeSummary(elementProperties));
+                        ((DecisionProperties)beanProperties).setScope(this.removeScope(elementProperties));
+                        ((DecisionProperties)beanProperties).setUsage(this.removeUsage(elementProperties));
+                        ((DecisionProperties)beanProperties).setImportance(this.removeImportance(elementProperties));
+                        ((DecisionProperties)beanProperties).setDisposition(this.removeDisposition(elementProperties));
+                        ((DecisionProperties)beanProperties).setImplications(this.removeImplications(elementProperties));
+                        ((DecisionProperties)beanProperties).setNotes(this.removeNotes(elementProperties));
+                        ((DecisionProperties)beanProperties).setStartTime(this.removeStartTime(elementProperties));
+                        ((DecisionProperties)beanProperties).setLastReviewTime(this.removeLastReviewTime(elementProperties));
+                        ((DecisionProperties)beanProperties).setNextReviewTime(this.removeNextReviewTime(elementProperties));
+                        ((DecisionProperties)beanProperties).setExpiryTime(this.removeExpiryTime(elementProperties));
+                    }
                     else if (propertyHelper.isTypeOf(openMetadataElement, OpenMetadataType.DESIGN_PATTERN.typeName))
                     {
                         beanProperties = new DesignPatternProperties();
@@ -18183,6 +18919,12 @@ public class OpenMetadataPropertyConverterBase
                                     beanProperties = new NamingStandardRuleProperties();
 
                                     ((NamingStandardRuleProperties) beanProperties).setNamePatterns(this.removeNamePatterns(elementProperties));
+                                }
+                                else if (propertyHelper.isTypeOf(openMetadataElement, OpenMetadataType.LAYOUT_STANDARD_RULE.typeName))
+                                {
+                                    beanProperties = new LayoutStandardRuleProperties();
+
+                                    ((LayoutStandardRuleProperties) beanProperties).setEnforcementMode(this.removeEnforcementMode(elementProperties));
                                 }
                                 else if (propertyHelper.isTypeOf(openMetadataElement, OpenMetadataType.DATA_QUALITY_RULE.typeName))
                                 {
@@ -18451,6 +19193,10 @@ public class OpenMetadataPropertyConverterBase
 
                                     ((APIParameterListProperties)beanProperties).setRequired(this.removeRequired(elementProperties));
                                 }
+                                else if (propertyHelper.isTypeOf(openMetadataElement, OpenMetadataType.DIRECTORY_SCHEMA_TYPE.typeName))
+                                {
+                                    beanProperties = new DirectorySchemaTypeProperties();
+                                }
                                 else if (propertyHelper.isTypeOf(openMetadataElement, OpenMetadataType.STRUCT_SCHEMA_TYPE.typeName))
                                 {
                                     beanProperties = new StructSchemaTypeProperties();
@@ -18589,6 +19335,16 @@ public class OpenMetadataPropertyConverterBase
                                 ((DisplayDataFieldProperties)beanProperties).setSpan(this.removeSpan(elementProperties));
                                 ((DisplayDataFieldProperties)beanProperties).setPresentationStyle(this.removePresentationStyle(elementProperties));
                                 ((DisplayDataFieldProperties)beanProperties).setMarkdownContent(this.removeMarkdownContent(elementProperties));
+                            }
+                            else if (propertyHelper.isTypeOf(openMetadataElement, OpenMetadataType.PATH_SEGMENT_ATTRIBUTE.typeName))
+                            {
+                                beanProperties = new PathSegmentAttributeProperties();
+
+                                ((PathSegmentAttributeProperties)beanProperties).setSegmentType(this.removeSegmentType(elementProperties));
+                                ((PathSegmentAttributeProperties)beanProperties).setNamePattern(this.removeNamePattern(elementProperties));
+                                ((PathSegmentAttributeProperties)beanProperties).setRequired(this.removeRequired(elementProperties));
+                                ((PathSegmentAttributeProperties)beanProperties).setMultiple(this.removeMultiple(elementProperties));
+                                ((PathSegmentAttributeProperties)beanProperties).setArtifactRole(this.removeArtifactRole(elementProperties));
                             }
                             else if (propertyHelper.isTypeOf(openMetadataElement, OpenMetadataType.QUERY_DATA_CONTAINER.typeName))
                             {
@@ -19093,6 +19849,26 @@ public class OpenMetadataPropertyConverterBase
                             ((DataStoreProperties)beanProperties).setStoreCreateTime(removeStoreCreateTime(elementProperties));
                             ((DataStoreProperties)beanProperties).setStoreUpdateTime(removeStoreUpdateTime(elementProperties));
                             ((DataStoreProperties)beanProperties).setPathName(removePathName(elementProperties));
+                        }
+                        else if (propertyHelper.isTypeOf(openMetadataElement, OpenMetadataType.DATA_VALUE.typeName))
+                        {
+                            if (propertyHelper.isTypeOf(openMetadataElement, OpenMetadataType.LITERAL_DATA_VALUE.typeName))
+                            {
+                                beanProperties = new LiteralDataValueProperties();
+
+                                ((LiteralDataValueProperties)beanProperties).setDataValue(this.removeDataValue(elementProperties));
+                                ((LiteralDataValueProperties)beanProperties).setDataValueList(this.removeDataValueList(elementProperties));
+                                ((LiteralDataValueProperties)beanProperties).setDataValueMap(this.removeDataValueMap(elementProperties));
+                            }
+                            else
+                            {
+                                beanProperties = new DataValueProperties();
+                            }
+
+                            ((DataValueProperties)beanProperties).setDataFormat(this.removeDataFormat(elementProperties));
+                            ((DataValueProperties)beanProperties).setLength(this.removeLength(elementProperties));
+                            ((DataValueProperties)beanProperties).setDataType(this.removeDataType(elementProperties));
+                            ((DataValueProperties)beanProperties).setUsage(this.removeUsage(elementProperties));
                         }
                         else
                         {
@@ -19735,6 +20511,10 @@ public class OpenMetadataPropertyConverterBase
                 ((ReferenceableProperties)beanProperties).setCategory(this.removeCategory(elementProperties));
                 ((ReferenceableProperties)beanProperties).setURL(this.removeURL(elementProperties));
                 ((ReferenceableProperties)beanProperties).setAdditionalProperties(this.removeAdditionalProperties(elementProperties));
+                ((ReferenceableProperties)beanProperties).setFingerprint(this.removeFingerprint(elementProperties));
+                ((ReferenceableProperties)beanProperties).setFingerprintAlgorithm(this.removeFingerprintAlgorithm(elementProperties));
+                ((ReferenceableProperties)beanProperties).setHash(this.removeHash(elementProperties));
+                ((ReferenceableProperties)beanProperties).setHashAlgorithm(this.removeHashAlgorithm(elementProperties));
             }
             else if (propertyHelper.isTypeOf(openMetadataElement, OpenMetadataType.TRANSLATION_DETAIL.typeName))
             {

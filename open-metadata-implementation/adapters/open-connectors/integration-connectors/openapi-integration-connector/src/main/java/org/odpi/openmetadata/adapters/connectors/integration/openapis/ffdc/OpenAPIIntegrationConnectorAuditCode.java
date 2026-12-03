@@ -23,7 +23,7 @@ public enum OpenAPIIntegrationConnectorAuditCode implements AuditLogMessageSet
 {
     CONNECTOR_CONFIGURATION_WITH_ENDPOINT("OPEN-API-INTEGRATION-CONNECTOR-0001",
                                           AuditLogRecordSeverityLevel.INFO,
-                                          "The {0} integration connector has been initialized to monitor URL {1} with templateQualifiedName={2}",
+                                          "The {0} integration connector has been initialized to monitor URL {1} with templateQualifiedName={2} and openAPISpecPath={3}",
                                           "The connector is designed to monitor changes to the Open API Specification located at the URL.  " +
                                                   "If the templateQualifiedName is set, it identifies a template entity to use when cataloging APIs.",
                                           "No specific action is required.  This message is to confirm the configuration for the integration connector.",
@@ -31,7 +31,7 @@ public enum OpenAPIIntegrationConnectorAuditCode implements AuditLogMessageSet
 
     CONNECTOR_CONFIGURATION_NO_ENDPOINT("OPEN-API-INTEGRATION-CONNECTOR-0002",
                                           AuditLogRecordSeverityLevel.INFO,
-                                          "The {0} integration connector has been initialized to monitor all Http(s) Endpoints with templateQualifiedName={1}",
+                                          "The {0} integration connector has been initialized to monitor all Http(s) Endpoints with templateQualifiedName={1} and openAPISpecPath={2}",
                                           "The connector is designed to monitor changes to the Open API Specification located at specific URLs.  " +
                                                   "These URLs will be retrieved by querying Endpoints with a protocol of 'Http(s)' from the open metadata repositories." +
                                                   "If the templateQualifiedName is set, it identifies a template entity to use when cataloging APIs",
@@ -107,6 +107,33 @@ public enum OpenAPIIntegrationConnectorAuditCode implements AuditLogMessageSet
                                   "The connector has catalogued a new APIOperation schema type to represent this path/command combination from the Open API Specification.",
                                   "No specific action is required.  This message confirms that a new API operation has been catalogued.",
                                   "https://egeria-project.org/concepts/integration-connector/"),
+
+    NO_OPEN_API_SPEC("OPEN-API-INTEGRATION-CONNECTOR-0012",
+                     AuditLogRecordSeverityLevel.INFO,
+                     "The {0} integration connector found no Open API Specification at {1}; the server at URL {2} replied that there is nothing at that address (HTTP status 404)",
+                     "The connector has nothing to catalogue for this endpoint.  An endpoint that the connector discovered in open metadata is asked again " +
+                             "after an hour, and then at lengthening intervals up to once a day, without repeating this message; it is asked at the next refresh if its Endpoint element is updated.  " +
+                             "An endpoint that the connector was configured with is asked at every refresh.",
+                     "No action is required if this service does not publish an Open API Specification.  If it publishes one at a different address, " +
+                             "add the openAPISpecPath additional property to its Endpoint element (or, to change the path for every endpoint, the openAPISpecPath configuration property to the connector), " +
+                             "set to the path that follows the endpoint's network address.",
+                     "https://egeria-project.org/concepts/integration-connector/"),
+
+    ENDPOINT_NOT_MONITORED("OPEN-API-INTEGRATION-CONNECTOR-0013",
+                           AuditLogRecordSeverityLevel.INFO,
+                           "The {0} integration connector is not monitoring endpoint {1} at URL {2} because the deployed implementation type of its server is {3}; the connector is configured with includeDeployedImplementationTypes={4} and excludeDeployedImplementationTypes={5}",
+                           "The connector does not ask this endpoint for an Open API Specification, unless another endpoint with the same URL belongs to a server that is monitored.  This message is logged once for the URL.",
+                           "No action is required if this is intended.  To have this endpoint monitored, change the includeDeployedImplementationTypes or excludeDeployedImplementationTypes configuration property of the connector and restart it, " +
+                                   "or link the endpoint to a server with a different deployed implementation type.",
+                           "https://egeria-project.org/concepts/integration-connector/"),
+
+    ENDPOINT_LINKED_TO_SERVER("OPEN-API-INTEGRATION-CONNECTOR-0014",
+                              AuditLogRecordSeverityLevel.INFO,
+                              "The {0} integration connector has attached its endpoint {1} for URL {2} to server {3}",
+                              "Another endpoint with the same URL is attached to this server, so the connector has attached the endpoint it uses for the API to the same server.  " +
+                                      "The API can now be traced to the server that provides it.",
+                              "No action is required.",
+                              "https://egeria-project.org/concepts/integration-connector/"),
 
     BAD_ENDPOINT("OPEN-API-INTEGRATION-CONNECTOR-0016",
                  AuditLogRecordSeverityLevel.ERROR,

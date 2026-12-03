@@ -42,7 +42,9 @@ Content-Type: application/json
     "label" : "",
     "description" : "",
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "typeName": "BusinessCapabilityDependency",
+    "extendedProperties": {}
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -84,7 +86,9 @@ Content-Type: application/json
     "label" : "",
     "description" : "",
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "typeName": "DigitalSupport",
+    "extendedProperties": {}
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -129,7 +133,13 @@ Content-Type: application/json
    "class" : "NewClassificationRequestBody",
    "properties" : {
        "class" : "BusinessSignificantProperties",
-       "subjectAreaName" : "Add subject area identifier here"
+       "description" : "add value here",
+       "scope" : "add value here",
+       "businessCapability" : "add value here",
+       "typeName" : "BusinessSignificant",
+       "extendedProperties" : {},
+       "effectiveFrom" : "{{$isoTimestamp}}",
+       "effectiveTo" : "{{$isoTimestamp}}"
    },
    "externalSourceGUID": "Add guid here",
    "externalSourceName": "Add qualified name here",
@@ -174,7 +184,9 @@ Content-Type: application/json
   "properties": {
     "class": "DataSharingAgreementProperties",
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "typeName": "DataSharingAgreement",
+    "extendedProperties": {}
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",

@@ -224,7 +224,7 @@ public class ContributionRecordHandler extends OpenMetadataHandlerBase
                                                         profileGUID,
                                                         contributionRecordGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 

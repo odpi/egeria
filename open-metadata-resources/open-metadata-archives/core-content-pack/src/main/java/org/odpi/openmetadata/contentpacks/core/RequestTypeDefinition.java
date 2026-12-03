@@ -174,6 +174,27 @@ public enum RequestTypeDefinition
                 ContentPackDefinition.FILES_CONTENT_PACK),
 
     /**
+     * adopt-directory-layout
+     */
+    ADOPT_DIRECTORY_LAYOUT("adopt-directory-layout",
+                           null,
+                           null,
+                           null,
+                           GovernanceEngineDefinition.FILE_GOVERNANCE_ENGINE,
+                           GovernanceServiceDefinition.ADOPT_DIRECTORY_LAYOUT,
+                           "146aa4cb-6661-486f-9ab6-8c660d7f3ac1",
+                           GovernanceDomain.UNCLASSIFIED.getOrdinal(),
+                           DeployedImplementationType.FILE_SYSTEM_DIRECTORY.getQualifiedName(),
+                           "c3e277ea-cc0b-44d4-b0ab-3126f30bc8da",
+                           "Adopt Directory Layout",
+                           "Adopt the layout that the folder survey proposed for a directory (folder) as its layout standard, so that later surveys check the directory against it.",
+                           DeployedImplementationType.FILE_SYSTEM_DIRECTORY,
+                           null,
+                           true,
+                           ContentCollectionDefinition.FILE_ACTIONS,
+                           ContentPackDefinition.FILES_CONTENT_PACK),
+
+    /**
      * profile-open-lineage-runs
      */
     PROFILE_OPEN_LINEAGE_RUNS(GovernanceActionTypeDefinition.PROFILE_OPEN_LINEAGE_RUNS.getGovernanceRequestType(),
@@ -454,7 +475,7 @@ public enum RequestTypeDefinition
                  DeployedImplementationType.ASSET.getQualifiedName(),
                  "3f76aeab-bb47-4b5b-b77e-803cc73e7e13",
                  "Verify Asset",
-                 "Verify that an asset has the correct classifications set up - which includes zone membership, retention and origin.",
+                 "Verify that an asset has the correct classifications set up - which includes zone membership, ownership and origin.",
                  ContentCollectionDefinition.STEWARDSHIP,
                  ContentPackDefinition.CORE_CONTENT_PACK),
 
@@ -629,6 +650,24 @@ public enum RequestTypeDefinition
                         ContentCollectionDefinition.STEWARDSHIP,
                         ContentPackDefinition.CORE_CONTENT_PACK),
 
+    /**
+     * get-element-type
+     */
+    GET_ELEMENT_TYPE("get-element-type",
+                     null,
+                     null,
+                     null,
+                     GovernanceEngineDefinition.STEWARDSHIP_ENGINE,
+                     GovernanceServiceDefinition.TYPE_CASTER,
+                     "110a5bb6-74d5-4e46-a52b-de09bbb882fd",
+                     GovernanceDomain.UNCLASSIFIED.getOrdinal(),
+                     null,
+                     "9ba8bc14-cafc-43a3-8a8b-abb0e75da946",
+                     "Get Element Type",
+                     "Output the type of the requested element as a guard.  If the candidateTypeNames request parameter is set, the guard is the first of these types that the element matches.",
+                     ContentCollectionDefinition.STEWARDSHIP,
+                     ContentPackDefinition.CORE_CONTENT_PACK),
+
 
     /**
      * survey-csv-file
@@ -650,6 +689,27 @@ public enum RequestTypeDefinition
                     true,
                     ContentCollectionDefinition.SURVEY_ACTIONS,
                     ContentPackDefinition.FILES_CONTENT_PACK),
+
+    /**
+     * survey-parquet-file
+     */
+    SURVEY_PARQUET_FILE("survey-parquet-file",
+                        null,
+                        null,
+                        null,
+                        GovernanceEngineDefinition.FILE_SURVEY_ENGINE,
+                        GovernanceServiceDefinition.PARQUET_FILE_SURVEY,
+                        "53a3cf09-d108-4cca-a53e-07355ddc163c",
+                        GovernanceDomain.DATA.getOrdinal(),
+                        DeployedImplementationType.PARQUET_FILE.getQualifiedName(),
+                        "5dbb72ae-b494-4adf-9e2e-7c9ee4369904",
+                        "Survey Parquet File",
+                        "Create a survey report about a requested Apache Parquet file, including extracting information about the file's characteristics, the columns inside and the range of values in each column.  The information comes from the file's footer and so the survey supports all versions of the Parquet format and takes the same time whatever the size of the file.",
+                        DeployedImplementationType.PARQUET_FILE,
+                        null,
+                        true,
+                        ContentCollectionDefinition.SURVEY_ACTIONS,
+                        ContentPackDefinition.FILES_CONTENT_PACK),
 
     /**
      * survey-data-file

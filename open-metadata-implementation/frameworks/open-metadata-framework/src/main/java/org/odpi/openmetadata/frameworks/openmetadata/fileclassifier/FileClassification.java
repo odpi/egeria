@@ -81,13 +81,15 @@ public class FileClassification
 
 
     /**
-     * Return the resource name of the file asset.  This is the combination of the file system name, and the canonical path name.
+     * Return the resource name of the file asset.  This is the canonical path name, which is the name of the
+     * file whichever machine (and mount point) it is seen from.  With the OpenLineage namespace in the asset's
+     * namespacePath, it is the asset's OpenLineage identity.
      *
      * @return string name
      */
     public String getResourceName()
     {
-        return fileSystemName + ":" + canonicalPathName;
+        return canonicalPathName;
     }
 
 

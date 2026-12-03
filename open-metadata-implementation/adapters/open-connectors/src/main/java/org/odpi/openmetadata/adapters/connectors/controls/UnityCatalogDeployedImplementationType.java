@@ -47,7 +47,7 @@ public enum UnityCatalogDeployedImplementationType implements DeployedImplementa
     OSS_UC_REGISTERED_MODEL_VERSION("9f0c7636-9ce4-44a0-a944-5e6fda006ce4",
                                     "Unity Catalog Registered Model Version",
                                     DeployedImplementationType.SOFTWARE_COMPONENT,
-                                    OpenMetadataType.ANALYTICS_MODEL_RUN.typeName,
+                                    OpenMetadataType.DEPLOYED_ANALYTICS_MODEL.typeName,
                                     null,
                                     "A version of an analytics model deployed to Unity Catalog (UC).",
                                     "https://github.com/unitycatalog/unitycatalog",

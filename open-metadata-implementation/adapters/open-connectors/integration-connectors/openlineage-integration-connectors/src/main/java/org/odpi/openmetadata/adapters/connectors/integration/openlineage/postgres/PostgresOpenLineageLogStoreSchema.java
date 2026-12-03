@@ -166,7 +166,20 @@ public class PostgresOpenLineageLogStoreSchema
                                "end_time timestamptz, " +
                                "first_event_time timestamptz NOT NULL, " +
                                "last_event_time timestamptz NOT NULL, " +
-                               "governance_action jsonb)",
+                               "governance_action jsonb, " +
+                               "prior_run_id varchar(64), " +
+                               "retry_attempt integer, " +
+                               "sweep_name text, " +
+                               "design_point text)",
+
+                       /*
+                        * The retry and sweep columns were added in release 6.4, so they are added to a log store
+                        * that was created by an earlier release.
+                        */
+                       "ALTER TABLE " + table(RUN_TABLE) + " ADD COLUMN IF NOT EXISTS prior_run_id varchar(64)",
+                       "ALTER TABLE " + table(RUN_TABLE) + " ADD COLUMN IF NOT EXISTS retry_attempt integer",
+                       "ALTER TABLE " + table(RUN_TABLE) + " ADD COLUMN IF NOT EXISTS sweep_name text",
+                       "ALTER TABLE " + table(RUN_TABLE) + " ADD COLUMN IF NOT EXISTS design_point text",
                        "CREATE INDEX IF NOT EXISTS ol_run_last_event ON " + table(RUN_TABLE) + " (last_event_time)",
                        "CREATE INDEX IF NOT EXISTS ol_run_job ON " + table(RUN_TABLE) + " (job_namespace, job_name, first_event_time)",
 
@@ -235,17 +248,19 @@ public class PostgresOpenLineageLogStoreSchema
     /**
      * Add an event to its run.  The rules match those of the original file-based reader: the earliest START sets the
      * start time; the latest COMPLETE, FAIL or ABORT sets the end time and the final status; RUNNING replaces only
-     * a START status; and the egeria governance action facet is kept from the last event that carried it.
+     * a START status; and the egeria governance action facet, and the values from the run retry and parametric
+     * sweep facets, are kept from the last event that carried them.
      * PostgreSQL's LEAST and GREATEST ignore nulls, so an event that does not set a time leaves it unchanged.
      * Parameters: run_id, job_namespace, job_name, status, start_time, end_time, first_event_time, last_event_time,
-     * governance_action.
+     * governance_action, prior_run_id, retry_attempt, sweep_name, design_point.
      *
      * @return SQL
      */
     public String getUpsertRunSQL()
     {
-        return "INSERT INTO " + table(RUN_TABLE) + " AS r (run_id, job_namespace, job_name, status, start_time, end_time, first_event_time, last_event_time, governance_action) " +
-                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?::jsonb) " +
+        return "INSERT INTO " + table(RUN_TABLE) + " AS r (run_id, job_namespace, job_name, status, start_time, end_time, first_event_time, last_event_time, governance_action, " +
+                "prior_run_id, retry_attempt, sweep_name, design_point) " +
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?::jsonb, ?, ?, ?, ?) " +
                 "ON CONFLICT (run_id) DO UPDATE SET " +
                 "status = CASE " +
                     "WHEN EXCLUDED.end_time IS NOT NULL AND (r.end_time IS NULL OR EXCLUDED.end_time > r.end_time) THEN EXCLUDED.status " +
@@ -256,7 +271,11 @@ public class PostgresOpenLineageLogStoreSchema
                 "end_time = GREATEST(r.end_time, EXCLUDED.end_time), " +
                 "first_event_time = LEAST(r.first_event_time, EXCLUDED.first_event_time), " +
                 "last_event_time = GREATEST(r.last_event_time, EXCLUDED.last_event_time), " +
-                "governance_action = COALESCE(EXCLUDED.governance_action, r.governance_action)";
+                "governance_action = COALESCE(EXCLUDED.governance_action, r.governance_action), " +
+                "prior_run_id = COALESCE(EXCLUDED.prior_run_id, r.prior_run_id), " +
+                "retry_attempt = COALESCE(EXCLUDED.retry_attempt, r.retry_attempt), " +
+                "sweep_name = COALESCE(EXCLUDED.sweep_name, r.sweep_name), " +
+                "design_point = COALESCE(EXCLUDED.design_point, r.design_point)";
     }
 
 
@@ -364,7 +383,8 @@ public class PostgresOpenLineageLogStoreSchema
      */
     public String getRunsInWindowSQL()
     {
-        return "SELECT run_id, job_namespace, job_name, status, start_time, end_time, first_event_time, last_event_time, governance_action " +
+        return "SELECT run_id, job_namespace, job_name, status, start_time, end_time, first_event_time, last_event_time, governance_action, " +
+                "prior_run_id, retry_attempt, sweep_name, design_point " +
                 "FROM " + table(RUN_TABLE) + " WHERE last_event_time >= ? AND first_event_time <= ? ORDER BY first_event_time";
     }
 
@@ -415,6 +435,48 @@ public class PostgresOpenLineageLogStoreSchema
     public String getEventSummaryInWindowSQL()
     {
         return "SELECT count(*), min(event_time), max(event_time) FROM " + table(EVENT_TABLE) + " WHERE event_time >= ? AND event_time <= ?";
+    }
+
+
+    /**
+     * The number of different jobs that had a run with an event in the window.  It lets a reader that does not
+     * need the runs report how many jobs the window covers without reading a row for each run.
+     *
+     * @return SQL
+     */
+    public String getJobCountInWindowSQL()
+    {
+        return "SELECT count(*) FROM (SELECT DISTINCT job_namespace, job_name FROM " + table(RUN_TABLE) +
+                " WHERE last_event_time >= ? AND first_event_time <= ?) AS jobs";
+    }
+
+
+    /**
+     * The number of different datasets read or written by the runs that had an event in the window.  It lets a
+     * reader that does not need the reads and writes report how many datasets the window covers without reading a
+     * row for each of them.
+     *
+     * @return SQL
+     */
+    public String getDatasetCountInWindowSQL()
+    {
+        return "SELECT count(*) FROM (SELECT DISTINCT d.dataset_namespace, d.dataset_name " +
+                "FROM " + table(RUN_DATASET_TABLE) + " d JOIN " + table(RUN_TABLE) + " r ON r.run_id = d.run_id " +
+                "WHERE r.last_event_time >= ? AND r.first_event_time <= ?) AS datasets";
+    }
+
+
+    /**
+     * The egeria_governanceAction facet of each job's latest run that has one, for the jobs that had a run with an
+     * event in the window: one row for each job that is a step of a governance action process.
+     *
+     * @return SQL
+     */
+    public String getJobGovernanceActionsInWindowSQL()
+    {
+        return "SELECT DISTINCT ON (job_namespace, job_name) job_namespace, job_name, governance_action " +
+                "FROM " + table(RUN_TABLE) + " WHERE last_event_time >= ? AND first_event_time <= ? AND governance_action IS NOT NULL " +
+                "ORDER BY job_namespace, job_name, first_event_time DESC";
     }
 
 

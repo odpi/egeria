@@ -1219,67 +1219,6 @@ public abstract class OpenMetadataDataSetConnectorBase extends ConnectorBase imp
                 return true;
             }
         }
-        else if (relationshipBeanProperties instanceof LabeledRelationshipProperties labeledRelationshipProperties)
-        {
-            if (ProductDataFieldDefinition.LABEL.getDisplayName().equals(columnName))
-            {
-                recordValues.add(labeledRelationshipProperties.getLabel());
-                return true;
-            }
-            else if (ProductDataFieldDefinition.DESCRIPTION.getDisplayName().equals(columnName))
-            {
-                recordValues.add(labeledRelationshipProperties.getDescription());
-                return true;
-            }
-
-            if (labeledRelationshipProperties instanceof ExceptionProperties exceptionProperties)
-            {
-                if (ProductDataFieldDefinition.LAST_REVIEW_TIME.getDisplayName().equals(columnName))
-                {
-                    if (exceptionProperties.getLastReviewTime() != null)
-                    {
-                        recordValues.add(exceptionProperties.getLastReviewTime().toString());
-                    }
-                    else
-                    {
-                        recordValues.add(null);
-                    }
-                    return true;
-                }
-                else if (ProductDataFieldDefinition.REVIEW_DATE.getDisplayName().equals(columnName))
-                {
-                    if (exceptionProperties.getReviewDate() != null)
-                    {
-                        recordValues.add(exceptionProperties.getReviewDate().toString());
-                    }
-                    else
-                    {
-                        recordValues.add(null);
-                    }
-                    return true;
-                }
-                else if (ProductDataFieldDefinition.NOTES.getDisplayName().equals(columnName))
-                {
-                    recordValues.add(exceptionProperties.getNotes());
-                    return true;
-                }
-                else if (ProductDataFieldDefinition.STEWARD.getDisplayName().equals(columnName))
-                {
-                    recordValues.add(exceptionProperties.getSteward());
-                    return true;
-                }
-                else if (ProductDataFieldDefinition.STEWARD_TYPE_NAME.getDisplayName().equals(columnName))
-                {
-                    recordValues.add(exceptionProperties.getStewardTypeName());
-                    return true;
-                }
-                else if (ProductDataFieldDefinition.STEWARD_PROPERTY_NAME.getDisplayName().equals(columnName))
-                {
-                    recordValues.add(exceptionProperties.getStewardPropertyName());
-                    return true;
-                }
-            }
-        }
         else if (relationshipBeanProperties instanceof LicenseProperties licenseProperties)
         {
             if (ProductDataFieldDefinition.ELEMENT_GUID.getDisplayName().equals(columnName))
@@ -1365,6 +1304,67 @@ public abstract class OpenMetadataDataSetConnectorBase extends ConnectorBase imp
             {
                 recordValues.add(licenseProperties.getNotes());
                 return true;
+            }
+        }
+        else if (relationshipBeanProperties instanceof LabeledRelationshipProperties labeledRelationshipProperties)
+        {
+            if (ProductDataFieldDefinition.LABEL.getDisplayName().equals(columnName))
+            {
+                recordValues.add(labeledRelationshipProperties.getLabel());
+                return true;
+            }
+            else if (ProductDataFieldDefinition.DESCRIPTION.getDisplayName().equals(columnName))
+            {
+                recordValues.add(labeledRelationshipProperties.getDescription());
+                return true;
+            }
+
+            if (labeledRelationshipProperties instanceof ExceptionProperties exceptionProperties)
+            {
+                if (ProductDataFieldDefinition.LAST_REVIEW_TIME.getDisplayName().equals(columnName))
+                {
+                    if (exceptionProperties.getLastReviewTime() != null)
+                    {
+                        recordValues.add(exceptionProperties.getLastReviewTime().toString());
+                    }
+                    else
+                    {
+                        recordValues.add(null);
+                    }
+                    return true;
+                }
+                else if (ProductDataFieldDefinition.REVIEW_DATE.getDisplayName().equals(columnName))
+                {
+                    if (exceptionProperties.getReviewDate() != null)
+                    {
+                        recordValues.add(exceptionProperties.getReviewDate().toString());
+                    }
+                    else
+                    {
+                        recordValues.add(null);
+                    }
+                    return true;
+                }
+                else if (ProductDataFieldDefinition.NOTES.getDisplayName().equals(columnName))
+                {
+                    recordValues.add(exceptionProperties.getNotes());
+                    return true;
+                }
+                else if (ProductDataFieldDefinition.STEWARD.getDisplayName().equals(columnName))
+                {
+                    recordValues.add(exceptionProperties.getSteward());
+                    return true;
+                }
+                else if (ProductDataFieldDefinition.STEWARD_TYPE_NAME.getDisplayName().equals(columnName))
+                {
+                    recordValues.add(exceptionProperties.getStewardTypeName());
+                    return true;
+                }
+                else if (ProductDataFieldDefinition.STEWARD_PROPERTY_NAME.getDisplayName().equals(columnName))
+                {
+                    recordValues.add(exceptionProperties.getStewardPropertyName());
+                    return true;
+                }
             }
         }
 

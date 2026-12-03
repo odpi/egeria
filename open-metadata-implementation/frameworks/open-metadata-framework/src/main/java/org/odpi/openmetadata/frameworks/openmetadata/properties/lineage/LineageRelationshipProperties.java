@@ -3,13 +3,14 @@
 package org.odpi.openmetadata.frameworks.openmetadata.properties.lineage;
 
 import com.fasterxml.jackson.annotation.*;
-import org.odpi.openmetadata.frameworks.openmetadata.properties.LabeledRelationshipProperties;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.StampedRelationshipProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.assets.DataSetContentProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.assets.processes.actions.ActionRequesterProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.digitalbusiness.DigitalProductDependencyProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.schema.DerivedSchemaTypeQueryTargetProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.types.OpenMetadataType;
 
+import java.util.List;
 import java.util.Objects;
 
 import static com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE;
@@ -34,10 +35,11 @@ import static com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.PUBLIC_
                 @JsonSubTypes.Type(value = DerivedSchemaTypeQueryTargetProperties.class, name = "DerivedSchemaTypeQueryTargetProperties"),
                 @JsonSubTypes.Type(value = DigitalProductDependencyProperties.class, name = "DigitalProductDependencyProperties"),
         })
-public class LineageRelationshipProperties extends LabeledRelationshipProperties
+public class LineageRelationshipProperties extends StampedRelationshipProperties
 {
     private String iscQualifiedName = null;
     private String derivation       = null;
+    private List<String> innerPaths = null;
 
 
     /**
@@ -63,6 +65,7 @@ public class LineageRelationshipProperties extends LabeledRelationshipProperties
         {
             iscQualifiedName = template.getISCQualifiedName();
             derivation       = template.getDerivation();
+            innerPaths       = template.getInnerPaths();
         }
     }
 
@@ -116,6 +119,30 @@ public class LineageRelationshipProperties extends LabeledRelationshipProperties
 
 
     /**
+     * Set up the paths of the files, inside a data set that is stored as many files, that this relationship is
+     * about.  Each path is relative to the location of the data set.
+     *
+     * @param innerPaths list of relative paths
+     */
+    public void setInnerPaths(List<String> innerPaths)
+    {
+        this.innerPaths = innerPaths;
+    }
+
+
+    /**
+     * Return the paths of the files, inside a data set that is stored as many files, that this relationship is
+     * about.  Each path is relative to the location of the data set.
+     *
+     * @return list of relative paths
+     */
+    public List<String> getInnerPaths()
+    {
+        return innerPaths;
+    }
+
+
+    /**
      * Standard toString method.
      *
      * @return print out of variables in a JSON-style
@@ -126,6 +153,7 @@ public class LineageRelationshipProperties extends LabeledRelationshipProperties
         return "LineageRelationshipProperties{" +
                 "iscQualifiedName='" + iscQualifiedName + '\'' +
                 ", derivation='" + derivation + '\'' +
+                ", innerPaths=" + innerPaths +
                 "} " + super.toString();
     }
 
@@ -150,7 +178,8 @@ public class LineageRelationshipProperties extends LabeledRelationshipProperties
         if (!super.equals(objectToCompare)) return false;
         LineageRelationshipProperties that = (LineageRelationshipProperties) objectToCompare;
         return Objects.equals(getISCQualifiedName(), that.getISCQualifiedName()) &&
-                Objects.equals(getDerivation(), that.getDerivation());
+                Objects.equals(getDerivation(), that.getDerivation()) &&
+                Objects.equals(getInnerPaths(), that.getInnerPaths());
     }
 
 
@@ -162,6 +191,6 @@ public class LineageRelationshipProperties extends LabeledRelationshipProperties
     @Override
     public int hashCode()
     {
-        return Objects.hash(super.hashCode(), iscQualifiedName, derivation);
+        return Objects.hash(super.hashCode(), iscQualifiedName, derivation, innerPaths);
     }
 }

@@ -25,6 +25,7 @@ public class BasicOptions implements RequestIdService
     private boolean      forLineage             = false;
     private boolean      forDuplicateProcessing = false;
     private Date         effectiveTime          = null;
+    private boolean      strictPropertyValidation = true;
 
     /**
      * Default constructor
@@ -48,6 +49,7 @@ public class BasicOptions implements RequestIdService
             forLineage             = template.getForLineage();
             forDuplicateProcessing = template.getForDuplicateProcessing();
             effectiveTime          = template.getEffectiveTime();
+            strictPropertyValidation = template.getStrictPropertyValidation();
         }
     }
 
@@ -142,6 +144,30 @@ public class BasicOptions implements RequestIdService
     }
 
 
+    /**
+     * Return whether a request that supplies properties that are not defined for the type of properties bean
+     * is rejected (true - the default) or whether the unrecognized properties are ignored (false).
+     *
+     * @return flag
+     */
+    public boolean getStrictPropertyValidation()
+    {
+        return strictPropertyValidation;
+    }
+
+
+    /**
+     * Set up whether a request that supplies properties that are not defined for the type of properties bean
+     * is rejected (true - the default) or whether the unrecognized properties are ignored (false).
+     *
+     * @param strictPropertyValidation flag
+     */
+    public void setStrictPropertyValidation(boolean strictPropertyValidation)
+    {
+        this.strictPropertyValidation = strictPropertyValidation;
+    }
+
+
 
     /**
      * JSON-style toString
@@ -158,6 +184,7 @@ public class BasicOptions implements RequestIdService
                 ", forLineage=" + forLineage +
                 ", forDuplicateProcessing=" + forDuplicateProcessing +
                 ", effectiveTime=" + effectiveTime +
+                ", strictPropertyValidation=" + strictPropertyValidation +
                 '}';
     }
 
@@ -182,6 +209,7 @@ public class BasicOptions implements RequestIdService
         BasicOptions that = (BasicOptions) objectToCompare;
         return forLineage == that.forLineage &&
                 forDuplicateProcessing == that.forDuplicateProcessing &&
+                strictPropertyValidation == that.strictPropertyValidation &&
                 Objects.equals(requestId, that.requestId) &&
                 Objects.equals(effectiveTime, that.effectiveTime);
     }
@@ -195,6 +223,6 @@ public class BasicOptions implements RequestIdService
     @Override
     public int hashCode()
     {
-        return Objects.hash(requestId, forLineage, forDuplicateProcessing, effectiveTime);
+        return Objects.hash(requestId, forLineage, forDuplicateProcessing, effectiveTime, strictPropertyValidation);
     }
 }

@@ -186,7 +186,7 @@ public class OperatingPlatformHandler extends OpenMetadataHandlerBase
                                                         operatingPlatformGUID,
                                                         itInfrastructureGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
@@ -257,7 +257,7 @@ public class OperatingPlatformHandler extends OpenMetadataHandlerBase
                                                         operatingPlatformGUID,
                                                         collectionGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
@@ -328,7 +328,7 @@ public class OperatingPlatformHandler extends OpenMetadataHandlerBase
                                                         assetGUID,
                                                         collectionGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
@@ -399,7 +399,7 @@ public class OperatingPlatformHandler extends OpenMetadataHandlerBase
                                                           elementGUID,
                                                           OpenMetadataType.SOFTWARE_PACKAGE_MANIFEST_CLASSIFICATION.typeName,
                                                           metadataSourceOptions,
-                                                          classificationBuilder.getNewElementProperties(properties));
+                                                          classificationBuilder.getNewElementProperties(properties, metadataSourceOptions));
     }
 
 

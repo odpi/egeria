@@ -179,7 +179,7 @@ public class ExternalIdHandler extends OpenMetadataHandlerBase
                                                         elementGUID,
                                                         externalIdGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
@@ -201,7 +201,7 @@ public class ExternalIdHandler extends OpenMetadataHandlerBase
                                                                                                UserNotAuthorizedException,
                                                                                                PropertyServerException
     {
-        openMetadataClient.updateRelationshipInStore(userId, externalIdLinkGUID, updateOptions, relationshipBuilder.getElementProperties(relationshipProperties));
+        openMetadataClient.updateRelationshipInStore(userId, externalIdLinkGUID, updateOptions, relationshipBuilder.getElementProperties(relationshipProperties, updateOptions));
     }
 
 

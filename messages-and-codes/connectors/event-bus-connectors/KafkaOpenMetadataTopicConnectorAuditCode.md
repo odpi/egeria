@@ -9,7 +9,7 @@ The KafkaOpenMetadataTopicConnectorAuditCode is used to define the message conte
 |  |  |
 |---|---|
 | **Type of message** | Audit log messages |
-| **Number of messages** | 23 |
+| **Number of messages** | 24 |
 | **Message identifiers begin** | `OCF-KAFKA-TOPIC-CONNECTOR-` |
 | **Java class** | `org.odpi.openmetadata.adapters.eventbus.topic.kafka.KafkaOpenMetadataTopicConnectorAuditCode` |
 | **Module** | [open-metadata-implementation/adapters/open-connectors/event-bus-connectors/open-metadata-topic-connectors/kafka-open-metadata-topic-connector](../../../open-metadata-implementation/adapters/open-connectors/event-bus-connectors/open-metadata-topic-connectors/kafka-open-metadata-topic-connector) |
@@ -44,6 +44,7 @@ The KafkaOpenMetadataTopicConnectorAuditCode is used to define the message conte
 | [OCF-KAFKA-TOPIC-CONNECTOR-0021](#ocf-kafka-topic-connector-0021) | EXCEPTION | Apache Kafka failed to deliver an event on topic {0}; {1} events have failed and {2} have been sent.  Error {3} returned with message {4} |
 | [OCF-KAFKA-TOPIC-CONNECTOR-0022](#ocf-kafka-topic-connector-0022) | ERROR | The Apache Kafka consumer for topic {0} has been waiting {1} seconds for Apache Kafka to assign it a partition; it is in consumer group {2} and is not receiving any events |
 | [OCF-KAFKA-TOPIC-CONNECTOR-0023](#ocf-kafka-topic-connector-0023) | INFO | The Apache Kafka consumer for topic {0} in consumer group {1} has now been assigned a partition and is receiving events again |
+| [OCF-KAFKA-TOPIC-CONNECTOR-0024](#ocf-kafka-topic-connector-0024) | INFO | The Apache Kafka consumer for topic {0} has not been given a consumer group, so it is using the temporary consumer group {1} |
 
 ----
 
@@ -526,6 +527,27 @@ The consumer was reported as waiting for a partition and Apache Kafka has now as
 **User action**
 
 No action is required unless the wait keeps recurring, in which case check the health of the Apache Kafka broker.
+
+
+----
+
+### OCF-KAFKA-TOPIC-CONNECTOR-0024
+
+> The Apache Kafka consumer for topic {0} has not been given a consumer group, so it is using the temporary consumer group {1}
+
+|  |  |
+|---|---|
+| **Java constant** | `KafkaOpenMetadataTopicConnectorAuditCode.TEMPORARY_CONSUMER_GROUP` |
+| **Severity** | INFO - The server is providing information about its normal operation. |
+| **Message inserts** | `{0}`, `{1}` |
+
+**System action**
+
+The connection for this topic has neither the local.server.id configuration property nor a group.id in its consumer properties, so the connector has made up a consumer group for this run.  It receives the events published from now on.  The next time it starts it uses a different consumer group, so it does not receive the events published while it was not running, and this consumer group stays in Apache Kafka with no members and a growing lag.
+
+**User action**
+
+If this reader needs every event, or the topic is read by a server that is restarted, add the local.server.id configuration property to the connection, set to a name that identifies this reader and is the same each time it starts.  A temporary consumer group that is no longer in use can be deleted from Apache Kafka.
 
 
 ----

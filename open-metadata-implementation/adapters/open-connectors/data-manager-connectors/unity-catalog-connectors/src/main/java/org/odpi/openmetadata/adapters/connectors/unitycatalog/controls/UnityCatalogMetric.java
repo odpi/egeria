@@ -18,6 +18,7 @@ public enum UnityCatalogMetric implements SurveyMetric
     NO_OF_FUNCTIONS ( "numberOfFunctions", "long", "Number of Functions", "Number of functions found in the surveyed resource."),
     NO_OF_VOLUMES ( "numberOfVolumes", "long", "Number of Volumes", "Number of volumes found in the surveyed resource."),
     NO_OF_MODELS ( "numberOfModels", "long", "Number of Models", "Number of models found in the surveyed resource."),
+    NO_OF_MODEL_VERSIONS ( "numberOfModelVersions", "long", "Number of Model Versions", "Number of versions of models found in the surveyed resource."),
 
     ;
 
@@ -122,6 +123,7 @@ public enum UnityCatalogMetric implements SurveyMetric
         metrics.add(RelationalDatabaseMetric.COLUMN_COUNT);
         metrics.add(UnityCatalogMetric.NO_OF_VOLUMES);
         metrics.add(UnityCatalogMetric.NO_OF_MODELS);
+        metrics.add(UnityCatalogMetric.NO_OF_MODEL_VERSIONS);
 
         return metrics;
     }

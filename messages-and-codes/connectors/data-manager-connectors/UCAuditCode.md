@@ -9,7 +9,7 @@ The UCAuditCode is used to define the message content for the OMRS Audit Log.
 |  |  |
 |---|---|
 | **Type of message** | Audit log messages |
-| **Number of messages** | 19 |
+| **Number of messages** | 21 |
 | **Message identifiers begin** | `UNITY-CATALOG-CONNECTOR-` |
 | **Java class** | `org.odpi.openmetadata.adapters.connectors.unitycatalog.ffdc.UCAuditCode` |
 | **Module** | [open-metadata-implementation/adapters/open-connectors/data-manager-connectors/unity-catalog-connectors](../../../open-metadata-implementation/adapters/open-connectors/data-manager-connectors/unity-catalog-connectors) |
@@ -40,6 +40,8 @@ The UCAuditCode is used to define the message content for the OMRS Audit Log.
 | [UNITY-CATALOG-CONNECTOR-0023](#unity-catalog-connector-0023) | ERROR | The {0} connector has detected a missing or invalid {1} property in method {2} - element is: {3} |
 | [UNITY-CATALOG-CONNECTOR-0024](#unity-catalog-connector-0024) | ERROR | The {0} connector has detected that element {1} which should be of type {2} has bean properties of {3} rather than {4} in method {5} - element is {6} |
 | [UNITY-CATALOG-CONNECTOR-0025](#unity-catalog-connector-0025) | ERROR | The {0} survey action service is unable to retrieve the {1} for {2} because of a {3} exception with message: {4} |
+| [UNITY-CATALOG-CONNECTOR-0026](#unity-catalog-connector-0026) | ACTION | The {0} Connector is unable to create a version of registered model {2} in Unity Catalog (UC) at {4} for open metadata element {1} because the element does not have a {3} additional property |
+| [UNITY-CATALOG-CONNECTOR-0027](#unity-catalog-connector-0027) | INFO | The {0} Connector has detected a change in the open metadata element {1} and is updating the comment of {2} in Unity Catalog (UC) at {3} |
 
 ----
 
@@ -438,6 +440,48 @@ The survey continues, but its results for this element are incomplete.
 **User action**
 
 Use the exception message to determine the cause of the error; it is often a missing privilege for the survey's userId in Unity Catalog, or an element that was deleted while the survey was running.  Once it is resolved, rerun the survey.
+
+
+----
+
+### UNITY-CATALOG-CONNECTOR-0026
+
+> The {0} Connector is unable to create a version of registered model {2} in Unity Catalog (UC) at {4} for open metadata element {1} because the element does not have a {3} additional property
+
+|  |  |
+|---|---|
+| **Java constant** | `UCAuditCode.MODEL_VERSION_NO_SOURCE` |
+| **Severity** | ACTION - Action is required by the administrator. At a minimum, the situation needs to be investigated and if necessary, corrective action taken. |
+| **Message inserts** | `{0}`, `{1}`, `{2}`, `{3}`, `{4}` |
+
+**System action**
+
+The connector continues to synchronize metadata with Unity Catalog (UC).  This model version stays in the open metadata ecosystem only, since Unity Catalog needs to know where the files for a new model version come from.
+
+**User action**
+
+Add the additional property to the open metadata element, set to the location (URI) of the model's files, such as the artifact location of the run that produced it.  The model version is created in Unity Catalog at the next refresh.
+
+
+----
+
+### UNITY-CATALOG-CONNECTOR-0027
+
+> The {0} Connector has detected a change in the open metadata element {1} and is updating the comment of {2} in Unity Catalog (UC) at {3}
+
+|  |  |
+|---|---|
+| **Java constant** | `UCAuditCode.UC_ELEMENT_UPDATE` |
+| **Severity** | INFO - The server is providing information about its normal operation. |
+| **Message inserts** | `{0}`, `{1}`, `{2}`, `{3}` |
+
+**System action**
+
+The description from the open metadata element is copied to the comment of the element in Unity Catalog.  Its other properties cannot be changed once it is created.
+
+**User action**
+
+No action is required.  This message records a change made to Unity Catalog.
 
 
 ----

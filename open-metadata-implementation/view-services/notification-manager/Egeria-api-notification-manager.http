@@ -48,7 +48,9 @@ Content-Type: application/json
     "label" : "",
     "description" : "",
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "typeName": "MonitoredResource",
+    "extendedProperties": {}
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -92,7 +94,11 @@ Content-Type: application/json
     "activityStatus" : "IN_PROGRESS",
     "zoneMembership" : [ "zone1"],
     "effectiveFrom": "{{$isoTimestamp}}",
-    "effectiveTo": "{{$isoTimestamp}}"
+    "effectiveTo": "{{$isoTimestamp}}",
+    "lastNotification": "{{$isoTimestamp}}",
+    "iscQualifiedName": "add value here",
+    "typeName": "NotificationSubscriber",
+    "extendedProperties": {}
   },
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",

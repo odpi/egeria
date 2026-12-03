@@ -13,6 +13,7 @@ import org.odpi.openmetadata.frameworks.openmetadata.properties.assets.processes
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.Date;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -33,6 +34,18 @@ public class LovelaceOpenLineageRunProfilerService extends LovelaceOpenLineageAn
      */
     public LovelaceOpenLineageRunProfilerService()
     {
+    }
+
+
+    /**
+     * Return the parts of the history that the analysis uses: the runs of each job and the volumes they read and wrote.
+     *
+     * @return parts of the history to read
+     */
+    @Override
+    protected Set<OpenLineageRunHistory.Content> getRequiredContent()
+    {
+        return EnumSet.of(OpenLineageRunHistory.Content.RUNS);
     }
 
 
@@ -66,8 +79,9 @@ public class LovelaceOpenLineageRunProfilerService extends LovelaceOpenLineageAn
 
         ClassificationExplorerClient classificationClient = governanceContext.getClassificationExplorerClient();
 
-        int    updated    = 0;
-        double windowDays = getWindowDays(history);
+        int         updated       = 0;
+        double      windowDays    = getWindowDays(history);
+        Set<String> retriedRunIds = getRetriedRunIds(history);
 
         for (OpenLineageRunHistory.JobHistory jobHistory : history.getJobs().values())
         {
@@ -273,6 +287,53 @@ public class LovelaceOpenLineageRunProfilerService extends LovelaceOpenLineageAn
                 put(additionalProperties, "bytesReadInWindow", bytesRead);
             }
 
+            /*
+             * Retries and parametric sweeps, for the jobs whose producers report them.
+             */
+            RetryProfile retryProfile = getRetryProfile(runs, retriedRunIds);
+
+            if ((retryProfile.retryRuns > 0) || (retryProfile.retriedRuns > 0))
+            {
+                put(additionalProperties, "retryRunsInWindow", retryProfile.retryRuns);
+                put(additionalProperties, "retriedRunsInWindow", retryProfile.retriedRuns);
+                put(additionalProperties, "retryRate", (double) retryProfile.retryRuns / runs.size());
+                put(additionalProperties, "abandonedRunsInWindow", retryProfile.abandonedRuns);
+                put(additionalProperties, "wastedRunDuration", retryProfile.wastedDuration);
+                put(additionalProperties, "wastedRunDurationShare", (retryProfile.totalDuration == 0) ? 0.0 : ((double) retryProfile.wastedDuration / retryProfile.totalDuration));
+                additionalProperties.put("wastedRunTime", formatDuration(retryProfile.wastedDuration));
+
+                if (retryProfile.maxAttempt != null)
+                {
+                    put(additionalProperties, "maxRetryAttempt", retryProfile.maxAttempt);
+                }
+                else
+                {
+                    additionalProperties.remove("maxRetryAttempt");
+                }
+            }
+            else
+            {
+                additionalProperties.remove("retryRunsInWindow");
+                additionalProperties.remove("retriedRunsInWindow");
+                additionalProperties.remove("retryRate");
+                additionalProperties.remove("abandonedRunsInWindow");
+                additionalProperties.remove("wastedRunDuration");
+                additionalProperties.remove("wastedRunDurationShare");
+                additionalProperties.remove("wastedRunTime");
+                additionalProperties.remove("maxRetryAttempt");
+            }
+
+            if (retryProfile.designPoints > 0)
+            {
+                put(additionalProperties, "designPointsInWindow", retryProfile.designPoints);
+                put(additionalProperties, "abandonedDesignPointsInWindow", retryProfile.abandonedDesignPoints);
+            }
+            else
+            {
+                additionalProperties.remove("designPointsInWindow");
+                additionalProperties.remove("abandonedDesignPointsInWindow");
+            }
+
             runMetrics.setAdditionalProperties(additionalProperties);
 
             /*
@@ -330,6 +391,120 @@ public class LovelaceOpenLineageRunProfilerService extends LovelaceOpenLineageAn
         }
 
         return updated;
+    }
+
+
+    /**
+     * What the run retry and parametric sweep facets say about the runs of a job.
+     */
+    static class RetryProfile
+    {
+        int     retryRuns             = 0;    // runs that retry an earlier run
+        int     retriedRuns           = 0;    // runs that a later run retried
+        int     abandonedRuns         = 0;    // runs that failed or were aborted and were not retried
+        long    wastedDuration        = 0;    // total duration of the runs that were retried
+        long    totalDuration         = 0;    // total duration of all of the finished runs
+        Integer maxAttempt            = null; // highest attempt number reported
+        int     designPoints          = 0;    // design points of parametric sweeps that the runs evaluated
+        int     abandonedDesignPoints = 0;    // design points whose runs have all failed or been aborted
+    }
+
+
+    /**
+     * Return the identifiers of the runs that another run in the history retried.  A retry may belong to a
+     * different job from the run it retries, so this covers the whole history.
+     *
+     * @param history events in the analysis window
+     * @return run identifiers
+     */
+    static Set<String> getRetriedRunIds(OpenLineageRunHistory history)
+    {
+        Set<String> retriedRunIds = new HashSet<>();
+
+        for (OpenLineageRunHistory.JobHistory jobHistory : history.getJobs().values())
+        {
+            for (OpenLineageRunHistory.RunRecord run : jobHistory.runs.values())
+            {
+                if (run.priorRunId != null)
+                {
+                    retriedRunIds.add(run.priorRunId);
+                }
+            }
+        }
+
+        return retriedRunIds;
+    }
+
+
+    /**
+     * Work out how much of a job's activity was retries.  The time spent by a run that was later retried is
+     * counted as wasted.  A run that failed or was aborted and was not retried is abandoned; a design point of a
+     * parametric sweep is abandoned if every one of its runs failed or was aborted.
+     *
+     * @param runs runs of the job
+     * @param retriedRunIds identifiers of the runs in the history that another run retried
+     * @return profile
+     */
+    static RetryProfile getRetryProfile(List<OpenLineageRunHistory.RunRecord> runs,
+                                        Set<String>                           retriedRunIds)
+    {
+        RetryProfile         profile              = new RetryProfile();
+        Map<String, Boolean> designPointAbandoned = new HashMap<>();
+
+        for (OpenLineageRunHistory.RunRecord run : runs)
+        {
+            boolean retried  = retriedRunIds.contains(run.runId);
+            boolean failed   = ("FAIL".equals(run.status)) || ("ABORT".equals(run.status));
+            Long    duration = run.duration();
+
+            if ((duration != null) && (duration >= 0))
+            {
+                profile.totalDuration += duration;
+
+                if (retried)
+                {
+                    profile.wastedDuration += duration;
+                }
+            }
+
+            if (run.priorRunId != null)
+            {
+                profile.retryRuns++;
+            }
+
+            if (retried)
+            {
+                profile.retriedRuns++;
+            }
+            else if (failed)
+            {
+                profile.abandonedRuns++;
+            }
+
+            if ((run.retryAttempt != null) && ((profile.maxAttempt == null) || (run.retryAttempt > profile.maxAttempt)))
+            {
+                profile.maxAttempt = run.retryAttempt;
+            }
+
+            if (run.designPoint != null)
+            {
+                String designPoint = run.sweepName + "::" + run.designPoint;
+
+                designPointAbandoned.put(designPoint, (designPointAbandoned.getOrDefault(designPoint, true)) && (failed));
+            }
+        }
+
+        profile.designPoints = designPointAbandoned.size();
+
+        for (Boolean abandoned : designPointAbandoned.values())
+        {
+            if (abandoned)
+            {
+                profile.abandonedDesignPoints++;
+            }
+        }
+
+        return profile;
     }
 
 

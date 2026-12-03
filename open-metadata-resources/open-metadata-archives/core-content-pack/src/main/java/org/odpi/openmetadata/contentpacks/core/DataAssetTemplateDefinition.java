@@ -22,6 +22,7 @@ import org.odpi.openmetadata.adapters.connectors.controls.PostgresDeployedImplem
 import org.odpi.openmetadata.adapters.connectors.datastore.basicfile.BasicFileStoreProvider;
 import org.odpi.openmetadata.adapters.connectors.datastore.basicfile.BasicFolderProvider;
 import org.odpi.openmetadata.adapters.connectors.datastore.csvfile.CSVFileStoreProvider;
+import org.odpi.openmetadata.adapters.connectors.datastore.parquetfile.ParquetFileStoreProvider;
 import org.odpi.openmetadata.adapters.connectors.datastore.datafolder.DataFolderProvider;
 import org.odpi.openmetadata.adapters.connectors.integration.basicfiles.controls.FilesTemplateType;
 import org.odpi.openmetadata.adapters.connectors.postgres.controls.PostgreSQLTemplateType;
@@ -405,7 +406,7 @@ public enum DataAssetTemplateDefinition implements TemplateDefinition
                           getDataFileExtendedProperties(DeployedImplementationType.PARQUET_FILE.getDeployedImplementationType()),
                           PlaceholderProperty.FILE_ENCODING.getPlaceholder(),
                           null,
-                          new BasicFileStoreProvider().getConnectorType().getGUID(),
+                          new ParquetFileStoreProvider().getConnectorType().getGUID(),
                           PlaceholderProperty.FILE_ADDRESS.getPlaceholder(),
                           null,
                           null,
@@ -855,7 +856,8 @@ public enum DataAssetTemplateDefinition implements TemplateDefinition
 
         extendedProperties.put(OpenMetadataProperty.DEPLOYED_IMPLEMENTATION_TYPE.name, deployedImplementationType);
         extendedProperties.put(OpenMetadataProperty.PATH_NAME.name, PlaceholderProperty.DIRECTORY_PATH_NAME.getPlaceholder());
-        extendedProperties.put(OpenMetadataProperty.RESOURCE_NAME.name, PlaceholderProperty.FILE_SYSTEM_NAME.getPlaceholder() + ":" + PlaceholderProperty.DIRECTORY_PATH_NAME.getPlaceholder());
+        extendedProperties.put(OpenMetadataProperty.RESOURCE_NAME.name, PlaceholderProperty.DIRECTORY_PATH_NAME.getPlaceholder());
+        extendedProperties.put(OpenMetadataProperty.NAMESPACE_PATH.name, "file"); // the OpenLineage namespace for a file that is not tied to a host
 
         return extendedProperties;
     }
@@ -872,7 +874,8 @@ public enum DataAssetTemplateDefinition implements TemplateDefinition
         Map<String, Object> extendedProperties = new HashMap<>();
 
         extendedProperties.put(OpenMetadataProperty.DEPLOYED_IMPLEMENTATION_TYPE.name, deployedImplementationType);
-        extendedProperties.put(OpenMetadataProperty.RESOURCE_NAME.name, PlaceholderProperty.FILE_SYSTEM_NAME.getPlaceholder() + ":" + PlaceholderProperty.FILE_PATH_NAME.getPlaceholder());
+        extendedProperties.put(OpenMetadataProperty.RESOURCE_NAME.name, PlaceholderProperty.FILE_PATH_NAME.getPlaceholder());
+        extendedProperties.put(OpenMetadataProperty.NAMESPACE_PATH.name, "file"); // the OpenLineage namespace for a file that is not tied to a host
         extendedProperties.put(OpenMetadataProperty.PATH_NAME.name, PlaceholderProperty.FILE_PATH_NAME.getPlaceholder());
         extendedProperties.put(OpenMetadataProperty.FILE_TYPE.name, PlaceholderProperty.FILE_TYPE.getPlaceholder());
         extendedProperties.put(OpenMetadataProperty.FILE_EXTENSION.name, PlaceholderProperty.FILE_EXTENSION.getPlaceholder());

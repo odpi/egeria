@@ -364,6 +364,21 @@ public enum OpenMetadataProperty
     LAST_REVIEW_TIME("lastReviewTime", DataType.DATE, DataType.DATE.getDisplayName(), "The Date/time that this activity was reviewed.", null, "adac8415-11c8-43e9-8a43-92a799893555"),
 
     /**
+     * The Date/time that this element is next due to be reviewed.
+     */
+    NEXT_REVIEW_TIME("nextReviewTime", DataType.DATE, DataType.DATE.getDisplayName(), "The Date/time that this element is next due to be reviewed.", null, "82baf562-e49f-490d-bc24-3eea98ec6f34"),
+
+    /**
+     * The Date/time when this element becomes obsolete and should no longer be relied on.
+     */
+    EXPIRY_TIME("expiryTime", DataType.DATE, DataType.DATE.getDisplayName(), "The Date/time when this element becomes obsolete and should no longer be relied on.", null, "e798bb0f-c948-408e-8a3f-c531ede15158"),
+
+    /**
+     * The Date/time that the assessment was made.
+     */
+    ASSESSMENT_TIME("assessmentTime", DataType.DATE, DataType.DATE.getDisplayName(), "The Date/time that the assessment was made.", null, "ff0eba7f-b31e-44eb-8c26-036938154fba"),
+
+    /**
      * The Date/time that this activity was last paused.
      */
     LAST_PAUSE_TIME("lastPauseTime", DataType.DATE, DataType.DATE.getDisplayName(), "The Date/time that this activity was last paused.", null, "4133d47a-7644-4549-8960-6388e200c766"),
@@ -694,7 +709,7 @@ public enum OpenMetadataProperty
     /**
      * Position of the element in a collection of relationships.
      */
-    POSITION("position", DataType.INT, DataType.INT.getDisplayName(), "Position of the element in a collection of relationships.  Zero means no position set. A positive value identified the position starting from 1 for the first position.", null, "2fd62293-99e3-48f9-825f-e9b22d8470ae", "0"),
+    POSITION("position", DataType.INT, DataType.INT.getDisplayName(), "Position of the element in a collection of relationships.  Zero means no position set. A positive value identifies the position starting from 1 for the first position.", null, "2fd62293-99e3-48f9-825f-e9b22d8470ae", "0"),
 
     /**
      * Minimum length of the data value (zero means unlimited).
@@ -2182,6 +2197,16 @@ public enum OpenMetadataProperty
     LINE_NUMBER("lineNumber", DataType.STRING, DataType.STRING.getDisplayName(), "Location of the call in the implementation.", "21", "942f07c9-54ba-44c4-8b9b-78753bc4fef2"),
 
     /**
+     * Unique identifier of the element that supersedes this element.
+     */
+    SUPERSEDED_BY("supersededBy", DataType.STRING, DataType.STRING.getDisplayName(), "Unique identifier (GUID) of the element that supersedes this element - for example, the replacement data, or the run of the process that restated it.", "f6c9b8c2-6d7b-4c59-9a43-0f0c2a5d3e11", "591c81a0-1cb7-456d-be86-ac853de8c752"),
+
+    /**
+     * Reason why something happened, or is the way that it is.
+     */
+    REASON("reason", DataType.STRING, DataType.STRING.getDisplayName(), "Reason why something happened, or is the way that it is.", "Results restated in the correct units.", "8d347a7a-3032-4dc9-bb62-08ab3aa176b3"),
+
+    /**
      * Function that must be true to travel down this control flow.
      */
     GUARD("guard", DataType.STRING, DataType.STRING.getDisplayName(), "Function, or value that must be true to travel down this control flow.", "x>4", "ca2d3fd9-3c6a-4771-9e9c-7bb623f62ba2"),
@@ -3150,6 +3175,21 @@ public enum OpenMetadataProperty
     LICENSED_BY_PROPERTY_NAME("licensedByPropertyName", DataType.STRING, DataType.STRING.getDisplayName(), "Name of the property from the element used to identify the licensedBy property.", null, "8e13071d-d8ca-4b12-8c56-3794117f0c4a"),
 
     /**
+     * Person or organization that made the assessment.
+     */
+    ASSESSOR("assessor", DataType.STRING, DataType.STRING.getDisplayName(), "Person or organization that made the assessment.", null, "92d99ec5-5195-4973-ae3c-ef90c5aef62b"),
+
+    /**
+     * Type of element referenced in the assessor property.
+     */
+    ASSESSOR_TYPE_NAME("assessorTypeName", DataType.STRING, DataType.STRING.getDisplayName(), "Type of element referenced in the assessor property.", null, "e1bbf564-4112-4601-b02d-ca5793808566"),
+
+    /**
+     * Name of the property from the element used to identify the assessor property.
+     */
+    ASSESSOR_PROPERTY_NAME("assessorPropertyName", DataType.STRING, DataType.STRING.getDisplayName(), "Name of the property from the element used to identify the assessor property.", null, "5550165c-004a-49dd-b723-9856abdee899"),
+
+    /**
      * The person, engine or organization that will ensure the certification/license is honored.
      */
     CUSTODIAN("custodian", DataType.STRING, DataType.STRING.getDisplayName(), "The person, engine or organization that will ensure the certification/license is honored.", null, "f87be57e-f774-46f5-8f9c-e047e9a26023"),
@@ -3310,24 +3350,44 @@ public enum OpenMetadataProperty
     LIABILITIES("liabilities", DataType.ARRAY_STRING, DataType.ARRAY_STRING.getDisplayName(), "The additional issues that need to be considered when using this pattern.", null, "c3d38415-80a9-44b4-9d7c-c6316c23ab17"),
 
     /**
-     * A string value that represents the content of the digital resource.
+     * A string value that represents the content of the element, or of the resource that it describes.  It is typically used with assets, annotations and external references.
      */
-    FINGERPRINT("fingerprint", DataType.STRING, DataType.STRING.getDisplayName(), "A string value that represents the content of the digital resource.", null, "9d9d4a02-e209-46f5-858f-8c08f21f829b"),
+    FINGERPRINT("fingerprint", DataType.STRING, DataType.STRING.getDisplayName(), "A string value that represents the content of the element, or of the resource that it describes.  It is typically used with assets, annotations and external references.", null, "9d9d4a02-e209-46f5-858f-8c08f21f829b"),
 
     /**
-     * The algorithm use to generate the fingerprint.
+     * The algorithm used to generate the fingerprint.
      */
-    FINGERPRINT_ALGORITHM("fingerprintAlgorithm", DataType.STRING, DataType.STRING.getDisplayName(), "The algorithm use to generate the fingerprint.", null, "99c237ac-e55c-424e-bc45-3f375e4c261d"),
+    FINGERPRINT_ALGORITHM("fingerprintAlgorithm", DataType.STRING, DataType.STRING.getDisplayName(), "The algorithm used to generate the fingerprint.", null, "99c237ac-e55c-424e-bc45-3f375e4c261d"),
 
     /**
-     * An integer value that represents the content of the digital resource.
+     * A long value that represents the content of the element, or of the resource that it describes.  It is typically used with assets, annotations and external references.
      */
-    HASH("hash", DataType.LONG, DataType.LONG.getDisplayName(), "An long value that represents the content of the digital resource.", null, "7f62687d-482a-41a4-8f76-3ac2ec28f619", "0"),
+    HASH("hash", DataType.LONG, DataType.LONG.getDisplayName(), "A long value that represents the content of the element, or of the resource that it describes.  It is typically used with assets, annotations and external references.", null, "7f62687d-482a-41a4-8f76-3ac2ec28f619", "0"),
 
     /**
-     * The algorithm use to generate the hash.
+     * The algorithm used to generate the hash.
      */
-    HASH_ALGORITHM("hashAlgorithm", DataType.STRING, DataType.STRING.getDisplayName(), "The algorithm use to generate the hash.", null, "d838386e-e1ad-4a9c-b33c-dde3240a7c08"),
+    HASH_ALGORITHM("hashAlgorithm", DataType.STRING, DataType.STRING.getDisplayName(), "The algorithm used to generate the hash.", null, "d838386e-e1ad-4a9c-b33c-dde3240a7c08"),
+
+    /**
+     * The format of the data value.
+     */
+    DATA_FORMAT("dataFormat", DataType.STRING, DataType.STRING.getDisplayName(), "The format of the data value.", "JSON", "5696152e-23c7-4e97-8dc4-de6f3ff9e136"),
+
+    /**
+     * The data value expressed as a string.  The format used is specified in the dataFormat property.
+     */
+    DATA_VALUE("dataValue", DataType.STRING, DataType.STRING.getDisplayName(), "The data value expressed as a string.  The format used is specified in the dataFormat property.", null, "b5995fac-ebe2-43ba-8f44-0643e375f11e"),
+
+    /**
+     * The data value expressed as a list of strings.
+     */
+    DATA_VALUE_LIST("dataValueList", DataType.ARRAY_STRING, DataType.ARRAY_STRING.getDisplayName(), "The data value expressed as a list of strings.", null, "da67434f-90ea-465d-b0b2-50525a588250"),
+
+    /**
+     * The data value expressed as a map of strings to strings.
+     */
+    DATA_VALUE_MAP("dataValueMap", DataType.MAP_STRING_STRING, DataType.MAP_STRING_STRING.getDisplayName(), "The data value expressed as a map of strings to strings.", null, "839c550b-0156-4158-8ea9-802dc6e9b95e"),
 
     /**
      * Description of the background cause or activity.
@@ -3984,6 +4044,77 @@ public enum OpenMetadataProperty
      * A map from an absence state to the sentence to show in place of a value when there isn't one.
      */
     ABSENCE_SENTENCES("absenceSentences", DataType.MAP_STRING_STRING, DataType.MAP_STRING_STRING.getDisplayName(), "A map from an absence state (nothing_found, not_measured, not_permitted, not_applicable) to the sentence to show in place of a value when there isn't one, so \"measured and found nothing\" never looks like \"never measured\".", null, "009a4c3e-b954-4b54-adf4-b7b9af7909f7"),
+
+    /**
+     * Whether this segment of a path is a directory or a file.
+     */
+    SEGMENT_TYPE("segmentType", DataType.STRING, DataType.STRING.getDisplayName(), "Whether this segment of a path is a directory or a file.  Valid values are directory and file.", "directory", "71736fb5-7b32-4d91-9741-7d6e1e2134e0"),
+
+    /**
+     * Pattern that a name must match.
+     */
+    NAME_PATTERN("namePattern", DataType.STRING, DataType.STRING.getDisplayName(), "Pattern that a name must match.  Literal text matches itself; {name} matches a variable value and {name:regex} matches a variable value that also matches the regular expression.", "dp={n}_pressure={p}", "cbe73e06-f94b-44a2-98a1-5da8734d12db"),
+
+    /**
+     * Can more than one instance match this definition within the same parent?.
+     */
+    MULTIPLE("multiple", DataType.BOOLEAN, DataType.BOOLEAN.getDisplayName(), "Can more than one instance match this definition within the same parent?", "true", "9dce6808-a750-4ee6-9e20-1f68aeceff25", "false"),
+
+    /**
+     * The role that the file or directory matching this definition plays, for example input deck, solver log or results summary.
+     */
+    ARTIFACT_ROLE("artifactRole", DataType.STRING, DataType.STRING.getDisplayName(), "The role that the file or directory matching this definition plays, for example input deck, solver log or results summary.", "results summary", "bff33c13-a2e6-4846-8ed5-0f77341b98a7"),
+
+    /**
+     * How a breach of the rule is handled.
+     */
+    ENFORCEMENT_MODE("enforcementMode", DataType.STRING, DataType.STRING.getDisplayName(), "How a breach of the rule is handled.  Valid values are advisory (the breach is counted in the conformance score) and enforced (the breach is also raised as a request for action).", "enforced", "3456dc04-8754-4077-b699-1740e6edcd2b"),
+
+    /**
+     * The layout that the analysis proposes for the directory tree, written as one path pattern per line.
+     */
+    PROPOSED_TEMPLATE("proposedTemplate", DataType.STRING, DataType.STRING.getDisplayName(), "The layout that the analysis proposes for the directory tree, written as one path pattern per line.", "campaign={id}/dp={n}_pressure={p}/kpis.json", "d15b1ade-9eeb-40d6-a838-b26c46128a94"),
+
+    /**
+     * Percentage of the sibling directories that share the most common structure.
+     */
+    HOMOGENEITY("homogeneity", DataType.INT, DataType.INT.getDisplayName(), "Percentage of the sibling directories that share the most common structure.  0=no shared structure; 100=all the same.", "75", "4b40a00b-8dd3-43e0-927b-a45eb48fa490", "0"),
+
+    /**
+     * Percentage of the files and directories checked that conform to the layout standard.
+     */
+    CONFORMANCE_SCORE("conformanceScore", DataType.INT, DataType.INT.getDisplayName(), "Percentage of the files and directories checked that conform to the layout standard.  100=no violations.", "92", "3af5327d-7ba2-446b-ab1f-d4e36c29d137", "0"),
+
+    /**
+     * A value that changes when the names, sizes or modification times of the files beneath a directory change.
+     */
+    CHANGE_FINGERPRINT("changeFingerprint", DataType.STRING, DataType.STRING.getDisplayName(), "A value that changes when the names, sizes or modification times of the files beneath a directory change.  It is calculated from the file system's own records, not from the content of the files, so it is used to detect change and is not evidence that the content is unaltered.", "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08", "c3135cb0-fc2c-4942-b469-ad7f5d2ab139"),
+
+    /**
+     * The paths, within a data set that is stored as many files, of the files that a lineage relationship is
+     * about.  Each path is relative to the location of the data set.
+     */
+    INNER_PATHS("innerPaths", DataType.ARRAY_STRING, DataType.ARRAY_STRING.getDisplayName(), "The paths of the files, inside a data set that is stored as many files, that this lineage relationship is about.  Each path is relative to the location of the data set.  It is used when lineage is reported for a file inside a compound asset (such as a chunk of a Zarr store) and the relationship is attached to the data set as a whole.", "[\"c/0/0\", \"c/0/1\"]", "4229578f-bfa4-47b6-ac86-b765489ea4c5"),
+
+    /**
+     * The algorithm used to calculate the change fingerprint.
+     */
+    CHANGE_FINGERPRINT_ALGORITHM("changeFingerprintAlgorithm", DataType.STRING, DataType.STRING.getDisplayName(), "The algorithm used to calculate the change fingerprint.", "MerkleTree(name,size,lastModified)/SHA-256", "7173f38f-b40f-4559-b9aa-52d8400b4876"),
+
+    /**
+     * Qualified name of the rule that has been broken.
+     */
+    RULE_VIOLATED("ruleViolated", DataType.STRING, DataType.STRING.getDisplayName(), "Qualified name of the rule that has been broken.", null, "5a8fab8a-4c4f-438a-900c-4ffa6fff3d19"),
+
+    /**
+     * Path name of the file or directory that breaks the rule (or of the directory where a required file or directory is missing).
+     */
+    OFFENDING_PATH("offendingPath", DataType.STRING, DataType.STRING.getDisplayName(), "Path name of the file or directory that breaks the rule (or of the directory where a required file or directory is missing).", "/data/campaign=7/dp_006_pressure152", "4732cb01-a117-48b6-9ad7-f4a07691d11e"),
+
+    /**
+     * The pattern that was expected at the offending path.
+     */
+    EXPECTED_PATTERN("expectedPattern", DataType.STRING, DataType.STRING.getDisplayName(), "The pattern that was expected at the offending path.", "dp={n}_pressure={p}", "1fcc72a2-10fc-4b0d-82d7-1cb7ac34fdc0"),
 
     /**
      * Status of the results.

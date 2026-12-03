@@ -2,6 +2,9 @@
 /* Copyright Contributors to the ODPi Egeria project. */
 package org.odpi.openmetadata.frameworks.integration.connectors;
 
+import org.odpi.openmetadata.frameworks.connectors.Connector;
+import org.odpi.openmetadata.frameworks.connectors.properties.beans.Connection;
+import org.odpi.openmetadata.frameworks.integration.context.ConnectedAssetContext;
 import org.odpi.openmetadata.frameworks.integration.context.IntegrationContext;
 import org.odpi.openmetadata.frameworks.integration.properties.RequestedCatalogTarget;
 import org.odpi.openmetadata.frameworks.openmetadata.connectorcontext.AssetClient;
@@ -15,7 +18,9 @@ import org.odpi.openmetadata.frameworks.openmetadata.search.QueryOptions;
 import org.testng.annotations.Test;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 import static org.mockito.ArgumentMatchers.any;
@@ -74,6 +79,83 @@ public class RequestedCatalogTargetsManagerTest
 
 
     /**
+     * The connector to a catalog target is told who is reading from it, and it is told the same thing each time
+     * the integration connector starts.  The Apache Kafka topic connector uses this as its consumer group: without
+     * it, a connector reading a catalogued topic joined a new consumer group on every restart.  Each catalog
+     * target gets its own identity, and one already set in the connection is kept.
+     *
+     * @throws Exception test failure
+     */
+    @Test
+    public void testConnectorToTargetGivenStableReaderId() throws Exception
+    {
+        CatalogTargetFactory factory = new CatalogTargetFactory() {};
+
+        currentTargets = List.of(getCatalogTarget("relationship-1", "first", "Asset"),
+                                 getCatalogTarget("relationship-2", "second", "Asset"),
+                                 getCatalogTarget("relationship-3", "third", "Asset"));
+
+        Map<String, Object> existingProperties = new HashMap<>();
+        existingProperties.put("eventDirection", "inOut");
+
+        Map<String, Object> ownReaderProperties = new HashMap<>();
+        ownReaderProperties.put(RequestedCatalogTargetsManager.READER_ID_PROPERTY_NAME, "my-reader");
+
+        for (int restart = 0; restart < 2; restart++)
+        {
+            Connection firstConnection  = new Connection();
+            Connection secondConnection = new Connection();
+            Connection thirdConnection  = new Connection();
+
+            secondConnection.setConfigurationProperties(new HashMap<>(existingProperties));
+            thirdConnection.setConfigurationProperties(new HashMap<>(ownReaderProperties));
+
+            IntegrationContext    integrationContext    = this.getIntegrationContext();
+            ConnectedAssetContext connectedAssetContext = mock(ConnectedAssetContext.class);
+
+            Connector firstConnector  = getConnector(firstConnection);
+            Connector secondConnector = getConnector(secondConnection);
+            Connector thirdConnector  = getConnector(thirdConnection);
+
+            when(integrationContext.getConnectedAssetContext()).thenReturn(connectedAssetContext);
+            when(connectedAssetContext.getConnectorForAsset(eq("element-relationship-1"), any())).thenReturn(firstConnector);
+            when(connectedAssetContext.getConnectorForAsset(eq("element-relationship-2"), any())).thenReturn(secondConnector);
+            when(connectedAssetContext.getConnectorForAsset(eq("element-relationship-3"), any())).thenReturn(thirdConnector);
+
+            RequestedCatalogTargetsManager manager = new RequestedCatalogTargetsManager(null, "TestConnector", null);
+
+            assertEquals(manager.retrieveKnownCatalogTargets(integrationContext, factory).size(), 3);
+
+            assertEquals(firstConnection.getConfigurationProperties().get(RequestedCatalogTargetsManager.READER_ID_PROPERTY_NAME),
+                         CONNECTOR_GUID + ":relationship-1");
+            assertEquals(secondConnection.getConfigurationProperties().get(RequestedCatalogTargetsManager.READER_ID_PROPERTY_NAME),
+                         CONNECTOR_GUID + ":relationship-2");
+            assertEquals(secondConnection.getConfigurationProperties().get("eventDirection"), "inOut",
+                         "the connection's own properties are kept");
+            assertEquals(thirdConnection.getConfigurationProperties().get(RequestedCatalogTargetsManager.READER_ID_PROPERTY_NAME),
+                         "my-reader",
+                         "an identity set in the connection is not replaced");
+        }
+    }
+
+
+    /**
+     * Return a mock connector with the supplied connection.
+     *
+     * @param connection connection
+     * @return connector
+     */
+    private Connector getConnector(Connection connection)
+    {
+        Connector connector = mock(Connector.class);
+
+        when(connector.getConnection()).thenReturn(connection);
+
+        return connector;
+    }
+
+
+    /**
      * Return a mock integration context whose asset client returns the current catalog targets as one page.
      *
      * @return integration context
@@ -115,8 +197,24 @@ public class RequestedCatalogTargetsManagerTest
     private OpenMetadataRootElement getCatalogTarget(String relationshipGUID,
                                                      String catalogTargetName)
     {
+        return this.getCatalogTarget(relationshipGUID, catalogTargetName, "GlossaryTerm");
+    }
+
+
+    /**
+     * Return a catalog target of a particular type.  An asset has a connector to the target.
+     *
+     * @param relationshipGUID unique identifier of the catalog target relationship
+     * @param catalogTargetName name of the catalog target
+     * @param typeName type of the catalog target element
+     * @return element
+     */
+    private OpenMetadataRootElement getCatalogTarget(String relationshipGUID,
+                                                     String catalogTargetName,
+                                                     String typeName)
+    {
         ElementType elementType = new ElementType();
-        elementType.setTypeName("GlossaryTerm");
+        elementType.setTypeName(typeName);
 
         ElementHeader elementHeader = new ElementHeader();
         elementHeader.setGUID("element-" + relationshipGUID);

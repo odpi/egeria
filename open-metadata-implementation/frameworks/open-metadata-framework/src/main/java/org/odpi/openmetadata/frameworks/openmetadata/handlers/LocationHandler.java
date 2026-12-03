@@ -190,7 +190,7 @@ public class LocationHandler extends OpenMetadataHandlerBase
                                                         locationOneGUID,
                                                         locationTwoGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
@@ -261,7 +261,7 @@ public class LocationHandler extends OpenMetadataHandlerBase
                                                         locationGUID,
                                                         nestedLocationGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
@@ -332,7 +332,7 @@ public class LocationHandler extends OpenMetadataHandlerBase
                                                         elementGUID,
                                                         locationGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
@@ -511,7 +511,7 @@ public class LocationHandler extends OpenMetadataHandlerBase
                                                           locationGUID,
                                                           OpenMetadataType.FIXED_LOCATION_CLASSIFICATION.typeName,
                                                           metadataSourceOptions,
-                                                          classificationBuilder.getNewElementProperties(properties));
+                                                          classificationBuilder.getNewElementProperties(properties, metadataSourceOptions));
     }
 
 
@@ -572,7 +572,7 @@ public class LocationHandler extends OpenMetadataHandlerBase
                                                           locationGUID,
                                                           OpenMetadataType.CYBER_LOCATION_CLASSIFICATION.typeName,
                                                           metadataSourceOptions,
-                                                          classificationBuilder.getNewElementProperties(properties));
+                                                          classificationBuilder.getNewElementProperties(properties, metadataSourceOptions));
     }
 
 
@@ -633,7 +633,7 @@ public class LocationHandler extends OpenMetadataHandlerBase
                                                           locationGUID,
                                                           OpenMetadataType.SECURE_LOCATION_CLASSIFICATION.typeName,
                                                           metadataSourceOptions,
-                                                          classificationBuilder.getNewElementProperties(properties));
+                                                          classificationBuilder.getNewElementProperties(properties, metadataSourceOptions));
     }
 
 

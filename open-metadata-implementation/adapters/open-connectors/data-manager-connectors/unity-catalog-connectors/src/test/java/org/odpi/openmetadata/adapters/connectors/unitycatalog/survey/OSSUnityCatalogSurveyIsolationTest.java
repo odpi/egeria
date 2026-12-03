@@ -5,6 +5,7 @@ package org.odpi.openmetadata.adapters.connectors.unitycatalog.survey;
 import org.odpi.openmetadata.adapters.connectors.unitycatalog.ffdc.UCErrorCode;
 import org.odpi.openmetadata.adapters.connectors.unitycatalog.properties.ColumnInfo;
 import org.odpi.openmetadata.adapters.connectors.unitycatalog.properties.FunctionInfo;
+import org.odpi.openmetadata.adapters.connectors.unitycatalog.properties.ModelVersionInfo;
 import org.odpi.openmetadata.adapters.connectors.unitycatalog.properties.RegisteredModelInfo;
 import org.odpi.openmetadata.adapters.connectors.unitycatalog.properties.TableInfo;
 import org.odpi.openmetadata.adapters.connectors.unitycatalog.properties.VolumeInfo;
@@ -71,6 +72,19 @@ public class OSSUnityCatalogSurveyIsolationTest
 
 
         @Override
+        public List<ModelVersionInfo> listModelVersions(String fullName)
+        {
+            ModelVersionInfo firstVersion  = new ModelVersionInfo();
+            ModelVersionInfo secondVersion = new ModelVersionInfo();
+
+            firstVersion.setVersion(1L);
+            secondVersion.setVersion(2L);
+
+            return List.of(firstVersion, secondVersion);
+        }
+
+
+        @Override
         public List<FunctionInfo> listFunctions(String catalogName,
                                                 String schemaName) throws PropertyServerException
         {
@@ -82,7 +96,7 @@ public class OSSUnityCatalogSurveyIsolationTest
 
 
     /**
-     * The tables, columns and registered models are surveyed even though the volumes and functions are not.
+     * The tables, columns, registered models and model versions are surveyed even though the volumes and functions are not.
      */
     @Test public void testFailedCallIsIsolated()
     {
@@ -94,10 +108,12 @@ public class OSSUnityCatalogSurveyIsolationTest
         assertEquals(schemaContents.tableCount, 1L);
         assertEquals(schemaContents.columnCount, 2L);
         assertEquals(schemaContents.modelCount, 1L);
+        assertEquals(schemaContents.modelVersionCount, 2L);
         assertEquals(schemaContents.volumeCount, 0L);
         assertEquals(schemaContents.functionCount, 0L);
         assertTrue(schemaContents.tableList.containsKey("cat.sch.t1"));
         assertTrue(schemaContents.columnList.containsKey("cat.sch.t1.c2"));
         assertTrue(schemaContents.modelList.containsKey("cat.sch.m1"));
+        assertTrue(schemaContents.modelVersionList.containsKey("cat.sch.m1::2"));
     }
 }

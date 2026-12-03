@@ -2,13 +2,16 @@
 /* Copyright Contributors to the ODPi Egeria project. */
 package org.odpi.openmetadata.contentpacks.core.files;
 
+import org.odpi.openmetadata.adapters.connectors.surveyaction.controls.SurveyParquetAnnotationType;
 import org.odpi.openmetadata.contentpacks.core.ContentPackDefinition;
 import org.odpi.openmetadata.contentpacks.core.DataAssetTemplateDefinition;
 import org.odpi.openmetadata.contentpacks.core.IntegrationGroupDefinition;
 import org.odpi.openmetadata.contentpacks.core.RequestTypeDefinition;
 import org.odpi.openmetadata.contentpacks.core.base.ContentPackBaseArchiveWriter;
 import org.odpi.openmetadata.contentpacks.core.core.CorePackArchiveWriter;
+import org.odpi.openmetadata.frameworks.openmetadata.fileclassifier.CompoundAssetRuleDefinition;
 import org.odpi.openmetadata.frameworks.openmetadata.mapper.OpenMetadataValidValues;
+import org.odpi.openmetadata.frameworks.openmetadata.refdata.CompoundAssetRule;
 import org.odpi.openmetadata.frameworks.openmetadata.refdata.DeployedImplementationType;
 import org.odpi.openmetadata.frameworks.openmetadata.refdata.FileExtension;
 import org.odpi.openmetadata.frameworks.openmetadata.refdata.FileName;
@@ -63,6 +66,10 @@ public class FilesArchiveWriter extends ContentPackBaseArchiveWriter
         {
             this.addAnnotationType(annotationType);
         }
+        for (SurveyParquetAnnotationType annotationType : SurveyParquetAnnotationType.values())
+        {
+            this.addAnnotationType(annotationType);
+        }
 
         /*
          * Add the valid values for the fileType property.
@@ -92,15 +99,6 @@ public class FilesArchiveWriter extends ContentPackBaseArchiveWriter
         for (FileExtension fileExtension : FileExtension.values())
         {
             this.addFileExtension(fileExtension.getFileExtension(), fileExtension.getFileTypes());
-        }
-
-
-        /*
-         * Add the annotation types
-         */
-        for (SurveyFileAnnotationType annotationType : SurveyFileAnnotationType.values())
-        {
-
         }
 
 
@@ -197,6 +195,25 @@ public class FilesArchiveWriter extends ContentPackBaseArchiveWriter
          * Saving the GUIDs means that the guids in the archive are stable between runs of the archive writer.
          */
         archiveHelper.saveGUIDs();
+        /*
+         * Add the starter rules for recognizing compound assets: single data sets that are stored as many files.
+         */
+        for (CompoundAssetRule compoundAssetRule : CompoundAssetRule.values())
+        {
+            super.addValidMetadataValue(null,
+                                        compoundAssetRule.getDisplayName(),
+                                        compoundAssetRule.getDescription(),
+                                        CompoundAssetRuleDefinition.VALID_VALUE_PROPERTY_NAME,
+                                        DataType.STRING.getDisplayName(),
+                                        null,
+                                        null,
+                                        compoundAssetRule.getRuleName(),
+                                        compoundAssetRule.ordinal(),
+                                        false,
+                                        true,
+                                        compoundAssetRule.getConditions());
+        }
+
         archiveHelper.saveUsedGUIDs();
     }
 

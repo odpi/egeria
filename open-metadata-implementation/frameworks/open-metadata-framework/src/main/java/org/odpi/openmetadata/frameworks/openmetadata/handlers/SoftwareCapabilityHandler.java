@@ -223,7 +223,7 @@ public class SoftwareCapabilityHandler extends OpenMetadataHandlerBase
                                                         softwareCapabilityGUID,
                                                         assetGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
@@ -299,7 +299,7 @@ public class SoftwareCapabilityHandler extends OpenMetadataHandlerBase
                                                               governanceEngineGUID,
                                                               governanceServiceGUID,
                                                               makeAnchorOptions,
-                                                              relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                              relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
@@ -330,7 +330,7 @@ public class SoftwareCapabilityHandler extends OpenMetadataHandlerBase
         openMetadataClient.updateRelationshipInStore(userId,
                                                     supportedGovernanceServiceGUID,
                                                     updateOptions,
-                                                    relationshipBuilder.getElementProperties(relationshipProperties));
+                                                    relationshipBuilder.getElementProperties(relationshipProperties, updateOptions));
     }
 
 
@@ -688,7 +688,7 @@ public class SoftwareCapabilityHandler extends OpenMetadataHandlerBase
                                                           softwareCapabilityGUID,
                                                           OpenMetadataType.CLOUD_SERVICE_CLASSIFICATION.typeName,
                                                           metadataSourceOptions,
-                                                          classificationBuilder.getNewElementProperties(properties));
+                                                          classificationBuilder.getNewElementProperties(properties, metadataSourceOptions));
     }
 
 
@@ -760,7 +760,7 @@ public class SoftwareCapabilityHandler extends OpenMetadataHandlerBase
                                                         integrationGroupGUID,
                                                         integrationConnectorGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 

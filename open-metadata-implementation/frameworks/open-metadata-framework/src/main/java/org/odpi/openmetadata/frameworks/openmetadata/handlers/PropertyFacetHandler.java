@@ -87,9 +87,9 @@ public class PropertyFacetHandler extends OpenMetadataHandlerBase
         return openMetadataClient.createMetadataElementInStore(userId,
                                                                OpenMetadataType.PROPERTY_FACET.typeName,
                                                                newElementOptions,
-                                                               classificationBuilder.getInitialClassifications(initialClassifications),
-                                                               elementBuilder.getNewElementProperties(properties),
-                                                               relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                               classificationBuilder.getInitialClassifications(initialClassifications, metadataSourceOptions),
+                                                               elementBuilder.getNewElementProperties(properties, metadataSourceOptions),
+                                                               relationshipBuilder.getNewElementProperties(relationshipProperties, metadataSourceOptions));
     }
 
 
@@ -118,7 +118,7 @@ public class PropertyFacetHandler extends OpenMetadataHandlerBase
 
         propertyHelper.validateObject(properties, propertiesParameterName, methodName);
 
-        return openMetadataClient.updateMetadataElementInStore(userId, propertyFacetGUID, updateOptions, elementBuilder.getNewElementProperties(properties));
+        return openMetadataClient.updateMetadataElementInStore(userId, propertyFacetGUID, updateOptions, elementBuilder.getNewElementProperties(properties, updateOptions));
     }
 
 

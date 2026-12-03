@@ -85,8 +85,8 @@ public class NoteLogHandler extends OpenMetadataHandlerBase
         return openMetadataClient.createMetadataElementInStore(userId,
                                                                OpenMetadataType.NOTE_LOG.typeName,
                                                                newElementOptions,
-                                                               classificationBuilder.getInitialClassifications(initialClassifications),
-                                                               elementBuilder.getNewElementProperties(noteLogProperties),
+                                                               classificationBuilder.getInitialClassifications(initialClassifications, metadataSourceOptions),
+                                                               elementBuilder.getNewElementProperties(noteLogProperties, metadataSourceOptions),
                                                                null);
     }
 
@@ -184,7 +184,7 @@ public class NoteLogHandler extends OpenMetadataHandlerBase
         return openMetadataClient.updateMetadataElementInStore(userId,
                                                                noteLogGUID,
                                                                updateOptions,
-                                                               elementBuilder.getElementProperties(noteLogProperties));
+                                                               elementBuilder.getElementProperties(noteLogProperties, updateOptions));
     }
 
 

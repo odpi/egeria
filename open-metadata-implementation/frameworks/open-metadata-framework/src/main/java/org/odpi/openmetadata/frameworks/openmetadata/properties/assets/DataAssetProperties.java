@@ -7,6 +7,7 @@ import com.fasterxml.jackson.annotation.*;
 import org.odpi.openmetadata.frameworks.openmetadata.enums.ContentStatus;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.AuthoredReferenceableProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.assets.reports.ReportTypeProperties;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.datavalues.DataValueProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.types.OpenMetadataType;
 
 import java.util.List;
@@ -30,6 +31,7 @@ import static com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.PUBLIC_
         @JsonSubTypes.Type(value = DataStoreProperties.class, name = "DataStoreProperties"),
         @JsonSubTypes.Type(value = DataSetProperties.class, name = "DataSetProperties"),
         @JsonSubTypes.Type(value = DataFeedProperties.class, name = "DataFeedProperties"),
+        @JsonSubTypes.Type(value = DataValueProperties.class, name = "DataValueProperties"),
 })
 public class DataAssetProperties extends AssetProperties
 {

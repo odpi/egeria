@@ -43,6 +43,7 @@ import static com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.PUBLIC_
                 @JsonSubTypes.Type(value = DisplayDataFieldProperties.class, name = "DisplayDataFieldProperties"),
                 @JsonSubTypes.Type(value = QueryDataContainerProperties.class, name = "QueryDataContainerProperties"),
                 @JsonSubTypes.Type(value = QueryDataFieldProperties.class, name = "QueryDataFieldProperties"),
+                @JsonSubTypes.Type(value = PathSegmentAttributeProperties.class, name = "PathSegmentAttributeProperties"),
         })
 public class SchemaAttributeProperties extends SchemaElementProperties
 {

@@ -652,4 +652,180 @@ public class ProductCatalogFVT
 
         throw new AssertionError("No product family in the catalogue has any members.");
     }
+
+    /**
+     * Each product's connection has an endpoint that carries the URL of the OMAG Server Platform where its data is
+     * read from.  Once that platform is catalogued, Jacquard attaches each of those endpoints to the platform's
+     * asset, so that the endpoint can be traced to its server - and so that anything choosing endpoints by the
+     * type of their server (the Open API cataloguer does) can tell that these belong to an OMAG Server Platform.
+     * <br>
+     * No connector in this suite catalogues the platform, so the test supplies the asset the OMAG Server Platform
+     * Cataloguer would have created: a platform with an endpoint at the platform's URL root.  Jacquard looks for
+     * the platform once in each refresh, and re-checks the products built from valid metadata value sets and
+     * reference data sets on each refresh, so those are the endpoints that are attached by the refresh requested
+     * here.  The products Jacquard defines itself are checked when it starts.
+     *
+     * @throws Exception problem reading the repository, or the endpoints were not attached
+     */
+    @Test
+    @DisplayName("Jacquard attaches each product's platform endpoint to the asset for the platform")
+    void platformEndpointsAreAttachedToThePlatform() throws Exception
+    {
+        final String platformEndpointSuffix = "_referenceDataSet_platformEndpoint";
+
+        String platformURLRoot       = OMAGPlatformExtension.getPlatformURLRoot();
+        String platformQualifiedName = "OMAG Server Platform::" + SubscriptionFvtTestSupport.TEST_MARKER + "::" + platformURLRoot;
+
+        org.odpi.openmetadata.frameworks.openmetadata.search.ElementProperties platformProperties =
+                propertyHelper.addStringProperty(null, OpenMetadataProperty.QUALIFIED_NAME.name, platformQualifiedName);
+
+        platformProperties = propertyHelper.addStringProperty(platformProperties, OpenMetadataProperty.DISPLAY_NAME.name, SubscriptionFvtTestSupport.TEST_MARKER + " platform");
+        platformProperties = propertyHelper.addStringProperty(platformProperties, OpenMetadataProperty.DEPLOYED_IMPLEMENTATION_TYPE.name, "OMAG Server Platform");
+
+        String platformGUID = openMetadataStore.createMetadataElementInStore(OpenMetadataType.SOFTWARE_SERVER_PLATFORM.typeName, null, null, platformProperties);
+
+        org.odpi.openmetadata.frameworks.openmetadata.search.ElementProperties endpointProperties =
+                propertyHelper.addStringProperty(null, OpenMetadataProperty.QUALIFIED_NAME.name, platformQualifiedName + ":Endpoint");
+
+        endpointProperties = propertyHelper.addStringProperty(endpointProperties, OpenMetadataProperty.NETWORK_ADDRESS.name, platformURLRoot);
+
+        String platformEndpointGUID = openMetadataStore.createMetadataElementInStore(OpenMetadataType.ENDPOINT.typeName, null, null, endpointProperties);
+
+        openMetadataStore.createRelatedElementsInStore(OpenMetadataType.SERVER_ENDPOINT_RELATIONSHIP.typeName, platformGUID, platformEndpointGUID, null, null, null);
+
+        try
+        {
+            java.util.Date refreshRequested = new java.util.Date();
+
+            OMAGPlatformExtension.getIntegrationDaemonClient().refreshConnector(IntegrationConnectorDefinition.PRODUCT_HARVESTER.getConnectorName());
+
+            SubscriptionFvtTestSupport.waitForHarvestToComplete(refreshRequested);
+
+            /*
+             * The platform's endpoints are its own, and one for each product whose connection Jacquard re-checked
+             * in the refresh: the products built from valid metadata value sets and reference data sets.
+             */
+            List<String> problems = new ArrayList<>();
+            int          attached = 0;
+
+            for (RelatedMetadataElement endpoint : getPlatformEndpoints(platformGUID))
+            {
+                if (platformEndpointGUID.equals(endpoint.getElement().getElementGUID()))
+                {
+                    continue;
+                }
+
+                String endpointQualifiedName = SubscriptionFvtTestSupport.getStringProperty(endpoint.getElement(), OpenMetadataProperty.QUALIFIED_NAME.name);
+
+                attached ++;
+
+                if ((endpointQualifiedName == null) || (! endpointQualifiedName.endsWith(platformEndpointSuffix)))
+                {
+                    problems.add(endpointQualifiedName + " is not a product's platform endpoint");
+                }
+                else if (! platformURLRoot.equals(SubscriptionFvtTestSupport.getStringProperty(endpoint.getElement(), OpenMetadataProperty.NETWORK_ADDRESS.name)))
+                {
+                    problems.add(endpointQualifiedName + " does not carry the platform's URL");
+                }
+                else if (SubscriptionFvtTestSupport.getRelatedElements(openMetadataStore,
+                                                                       endpoint.getElement().getElementGUID(),
+                                                                       OpenMetadataType.SERVER_ENDPOINT_RELATIONSHIP.typeName,
+                                                                       2).size() != 1)
+                {
+                    problems.add(endpointQualifiedName + " is attached to more than one server");
+                }
+            }
+
+            System.out.println("subscription-fvt: " + attached + " product platform endpoint(s) are attached to the platform");
+
+            assertTrue(attached > 0, "No product has a platform endpoint attached to the platform - Jacquard attached none of them.");
+            assertTrue(problems.isEmpty(), "Endpoints are wrongly attached to the platform: " + problems);
+
+            /*
+             * Every product built from a valid metadata value set has its endpoint attached - not just some.
+             * The property name product is one of them, and it is the one the others are listed in.
+             */
+            OpenMetadataElement propertyNameEndpoint = null;
+
+            for (RelatedMetadataElement endpoint : getPlatformEndpoints(platformGUID))
+            {
+                String endpointQualifiedName = SubscriptionFvtTestSupport.getStringProperty(endpoint.getElement(), OpenMetadataProperty.QUALIFIED_NAME.name);
+
+                if ((endpointQualifiedName != null) && (endpointQualifiedName.contains("::propertyName::")))
+                {
+                    propertyNameEndpoint = endpoint.getElement();
+                }
+            }
+
+            assertNotNull(propertyNameEndpoint, "The platform endpoint of the product for the propertyName valid values is not attached to the platform.");
+
+            /*
+             * A second refresh finds every endpoint attached and leaves it alone, rather than attaching it again.
+             */
+            refreshRequested = new java.util.Date();
+
+            OMAGPlatformExtension.getIntegrationDaemonClient().refreshConnector(IntegrationConnectorDefinition.PRODUCT_HARVESTER.getConnectorName());
+
+            SubscriptionFvtTestSupport.waitForHarvestToComplete(refreshRequested);
+
+            assertEquals(attached + 1,
+                         getPlatformEndpoints(platformGUID).size(),
+                         "The platform does not have one ServerEndpoint relationship for its own endpoint and one for each product's after a second refresh.");
+        }
+        finally
+        {
+            /*
+             * The products' endpoints are detached before the platform is removed, so that removing it cannot
+             * take any of them with it.  Jacquard finds that the platform has gone the next time it tries to
+             * attach an endpoint, and carries on without it.
+             */
+            OpenMetadataStore purgingStore = ConnectorContextFactory.newContext(org.odpi.openmetadata.frameworks.openmetadata.enums.DeleteMethod.PURGE).getOpenMetadataStore();
+
+            for (RelatedMetadataElement endpoint : getPlatformEndpoints(platformGUID))
+            {
+                if (! platformEndpointGUID.equals(endpoint.getElement().getElementGUID()))
+                {
+                    openMetadataStore.deleteRelationshipInStore(endpoint.getRelationshipGUID());
+                }
+            }
+
+            SubscriptionFvtTestSupport.purgeElement(purgingStore, platformEndpointGUID);
+            SubscriptionFvtTestSupport.purgeElement(purgingStore, platformGUID);
+        }
+    }
+
+
+    /**
+     * Return every endpoint attached to a platform, a page at a time - there is one for each product, which is
+     * more than a single page.
+     *
+     * @param platformGUID unique identifier of the platform's asset
+     * @return endpoints, never null
+     * @throws Exception problem reading the repository
+     */
+    private static List<RelatedMetadataElement> getPlatformEndpoints(String platformGUID) throws Exception
+    {
+        List<RelatedMetadataElement> endpoints = new ArrayList<>();
+        int                          startFrom = 0;
+        int                          pageSize  = 50;
+
+        while (true)
+        {
+            org.odpi.openmetadata.frameworks.openmetadata.properties.RelatedMetadataElementList page =
+                    openMetadataStore.getRelatedMetadataElements(platformGUID,
+                                                                 1,
+                                                                 OpenMetadataType.SERVER_ENDPOINT_RELATIONSHIP.typeName,
+                                                                 startFrom,
+                                                                 pageSize);
+
+            if ((page == null) || (page.getElementList() == null) || (page.getElementList().isEmpty()))
+            {
+                return endpoints;
+            }
+
+            endpoints.addAll(page.getElementList());
+
+            startFrom = startFrom + pageSize;
+        }
+    }
 }

@@ -101,8 +101,7 @@ Content-Type: application/json
   "class" : "NewRelationshipRequestBody",
   "properties" : {
     "class": "CollectionMembershipProperties",
-    "membershipRationale": "Holds files for clinical trials",
-    "createdBy": "Liskov"
+    "membershipRationale": "Holds files for clinical trials"
   }
 }
 
@@ -136,8 +135,7 @@ Content-Type: application/json
   "class" : "NewRelationshipRequestBody",
   "properties" : {
     "class": "CollectionMembershipProperties",
-    "membershipRationale": "Holds shared databases",
-    "createdBy": "Liskov"
+    "membershipRationale": "Holds shared databases"
   }
 }
 
@@ -172,8 +170,7 @@ Content-Type: application/json
   "class" : "NewRelationshipRequestBody",
   "properties" : {
     "class": "CollectionMembershipProperties",
-    "membershipRationale": "Holds shared databases",
-    "createdBy": "Liskov"
+    "membershipRationale": "Holds shared databases"
   }
 }
 

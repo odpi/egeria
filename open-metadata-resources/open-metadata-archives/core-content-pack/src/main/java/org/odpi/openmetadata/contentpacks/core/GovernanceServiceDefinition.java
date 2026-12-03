@@ -23,6 +23,7 @@ import org.odpi.openmetadata.adapters.connectors.securityinsight.zoneprofile.Lov
 import org.odpi.openmetadata.adapters.connectors.usageinsight.popularity.LovelacePopularityProfilerServiceProvider;
 import org.odpi.openmetadata.adapters.connectors.subscriptions.CancelSubscriptionGovernanceActionProvider;
 import org.odpi.openmetadata.adapters.connectors.subscriptions.CreateSubscriptionGovernanceActionProvider;
+import org.odpi.openmetadata.adapters.connectors.governanceactions.verification.TypeCasterGovernanceActionProvider;
 import org.odpi.openmetadata.adapters.connectors.governanceactions.verification.TypeDetectorGovernanceActionProvider;
 import org.odpi.openmetadata.adapters.connectors.governanceactions.verification.VerifyAssetGovernanceActionProvider;
 import org.odpi.openmetadata.adapters.connectors.governanceactions.watchdog.GenericElementWatchdogGovernanceActionProvider;
@@ -38,7 +39,9 @@ import org.odpi.openmetadata.adapters.connectors.postgres.survey.PostgresDatabas
 import org.odpi.openmetadata.adapters.connectors.postgres.survey.PostgresServerSurveyActionProvider;
 import org.odpi.openmetadata.adapters.connectors.reports.surveyreport.SurveyReportProvider;
 import org.odpi.openmetadata.adapters.connectors.surveyaction.surveycsv.CSVSurveyServiceProvider;
+import org.odpi.openmetadata.adapters.connectors.surveyaction.surveyparquet.ParquetSurveyServiceProvider;
 import org.odpi.openmetadata.adapters.connectors.surveyaction.surveyfile.FileSurveyServiceProvider;
+import org.odpi.openmetadata.adapters.connectors.surveyaction.surveyfolder.AdoptDirectoryLayoutGovernanceActionProvider;
 import org.odpi.openmetadata.adapters.connectors.surveyaction.surveyfolder.FolderSurveyServiceProvider;
 import org.odpi.openmetadata.adapters.connectors.unitycatalog.provision.ProvisionUnityCatalogGovernanceActionProvider;
 import org.odpi.openmetadata.adapters.connectors.unitycatalog.survey.OSSUnityCatalogInsideCatalogSurveyProvider;
@@ -68,6 +71,17 @@ public enum GovernanceServiceDefinition
                      ResourceUse.PROVISION_RESOURCE,
                      DeployedImplementationType.GOVERNANCE_ACTION_SERVICE_CONNECTOR,
                      ContentPackDefinition.CORE_CONTENT_PACK),
+
+    /**
+     * Adopt Directory Layout Governance Action Service
+     */
+    ADOPT_DIRECTORY_LAYOUT("f81d1cc3-732d-4744-a31e-61abfce23502",
+                           "adopt-directory-layout-governance-action-service",
+                           "Adopt Directory Layout Governance Action Service",
+                           new AdoptDirectoryLayoutGovernanceActionProvider(),
+                           ResourceUse.IMPROVE_METADATA,
+                           DeployedImplementationType.GOVERNANCE_ACTION_SERVICE_CONNECTOR,
+                           ContentPackDefinition.CORE_CONTENT_PACK),
 
     TABULAR_DATA_PROVISIONER("862c5534-2d07-4ccb-947e-5d58a99b50b0",
                              "tabular-data-provisioning-governance-action-service",
@@ -278,6 +292,17 @@ public enum GovernanceServiceDefinition
                   ContentPackDefinition.CORE_CONTENT_PACK),
 
     /**
+     * Output the type of the action target as a guard.
+     */
+    TYPE_CASTER("f230fdfa-d909-42b1-847c-0eb737866c76",
+                "type-caster-governance-action-service",
+                "Cast the Type of an Element Governance Action Service",
+                new TypeCasterGovernanceActionProvider(),
+                ResourceUse.CHOOSE_PATH,
+                DeployedImplementationType.GOVERNANCE_ACTION_SERVICE_CONNECTOR,
+                ContentPackDefinition.CORE_CONTENT_PACK),
+
+    /**
      * Discovers columns within a CSV File.
      */
     CSV_FILE_SURVEY("e8edf32a-ec39-437a-8deb-1e32355fea38",
@@ -287,6 +312,17 @@ public enum GovernanceServiceDefinition
                     ResourceUse.SURVEY_RESOURCE,
                     DeployedImplementationType.SURVEY_ACTION_SERVICE_CONNECTOR,
                     ContentPackDefinition.CORE_CONTENT_PACK),
+
+    /**
+     * Discovers the columns within a Parquet File, how they are stored and the range of values in them.
+     */
+    PARQUET_FILE_SURVEY("ef947e82-a6e2-4e22-8fc8-2f381c322d0b",
+                        "parquet-file-survey-service",
+                        "Parquet File Survey Service",
+                        new ParquetSurveyServiceProvider(),
+                        ResourceUse.SURVEY_RESOURCE,
+                        DeployedImplementationType.SURVEY_ACTION_SERVICE_CONNECTOR,
+                        ContentPackDefinition.CORE_CONTENT_PACK),
 
     /**
      * Discovers the name, extension, file type and other characteristics of a file.

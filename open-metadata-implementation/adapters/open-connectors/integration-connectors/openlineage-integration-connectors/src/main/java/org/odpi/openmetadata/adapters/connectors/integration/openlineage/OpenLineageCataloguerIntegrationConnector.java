@@ -13,6 +13,8 @@ import org.odpi.openmetadata.frameworks.openmetadata.properties.assets.filesandf
 import org.odpi.openmetadata.frameworks.openmetadata.properties.assets.reports.VirtualRelationalTableProperties;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.odpi.openmetadata.adapters.connectors.integration.openlineage.controls.OpenLineageCataloguerConfigurationProperty;
+import org.odpi.openmetadata.adapters.connectors.integration.openlineage.controls.OpenLineageCataloguerTemplateType;
+import org.odpi.openmetadata.adapters.connectors.integration.openlineage.controls.OpenLineageParameterMaterialization;
 import org.odpi.openmetadata.adapters.connectors.integration.openlineage.ffdc.OpenLineageIntegrationConnectorAuditCode;
 import org.odpi.openmetadata.frameworks.integration.connectors.IntegrationConnectorBase;
 import org.odpi.openmetadata.frameworks.integration.context.IntegrationContext;
@@ -21,6 +23,8 @@ import org.odpi.openmetadata.frameworks.openmetadata.connectorcontext.ActorProfi
 import org.odpi.openmetadata.frameworks.openmetadata.connectorcontext.AnnotationClient;
 import org.odpi.openmetadata.frameworks.openmetadata.connectorcontext.AssetClient;
 import org.odpi.openmetadata.frameworks.openmetadata.connectorcontext.ClassificationExplorerClient;
+import org.odpi.openmetadata.frameworks.openmetadata.connectorcontext.CollectionClient;
+import org.odpi.openmetadata.frameworks.openmetadata.connectorcontext.DataValueClient;
 import org.odpi.openmetadata.frameworks.openmetadata.connectorcontext.LineageClient;
 import org.odpi.openmetadata.frameworks.openmetadata.connectorcontext.OpenMetadataStore;
 import org.odpi.openmetadata.frameworks.openmetadata.connectorcontext.SchemaAttributeClient;
@@ -31,7 +35,6 @@ import org.odpi.openmetadata.frameworks.connectors.ffdc.ConnectorCheckedExceptio
 import org.odpi.openmetadata.frameworks.openmetadata.ffdc.InvalidParameterException;
 import org.odpi.openmetadata.frameworks.openmetadata.ffdc.PropertyServerException;
 import org.odpi.openmetadata.frameworks.openmetadata.ffdc.UserNotAuthorizedException;
-import org.odpi.openmetadata.frameworks.openmetadata.metadataelements.ElementClassification;
 import org.odpi.openmetadata.frameworks.openmetadata.metadataelements.OpenMetadataRootElement;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.ClassificationProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.OpenMetadataRelationship;
@@ -47,6 +50,7 @@ import org.odpi.openmetadata.frameworks.openmetadata.properties.assets.processes
 import org.odpi.openmetadata.frameworks.openmetadata.properties.assets.processes.ProcessHierarchyProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.assets.processes.ProcessProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.assets.processes.RunMetricsProperties;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.assets.processes.connectors.CatalogTargetProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.assets.reports.SurveyReportProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.assets.topics.TopicProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.governance.OwnershipProperties;
@@ -60,8 +64,17 @@ import org.odpi.openmetadata.frameworks.openmetadata.properties.schema.NestedSch
 import org.odpi.openmetadata.frameworks.openmetadata.properties.schema.TypeEmbeddedAttributeProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.schema.tabular.TabularColumnProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.schema.tabular.TabularSchemaTypeProperties;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.AttachedClassification;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.OpenMetadataElement;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.SupersededProperties;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.assets.analytics.ParametricSweepProperties;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.collections.CollectionMembershipProperties;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.datavalues.LiteralDataValueProperties;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.datavalues.ProcessingVariableProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.surveyreports.AnnotationProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.surveyreports.QualityAnnotationProperties;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.surveyreports.RequestForActionProperties;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.surveyreports.RequestForActionTargetProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.surveyreports.ResourceProfileAnnotationProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.refdata.DeployedImplementationType;
 import org.odpi.openmetadata.frameworks.openmetadata.refdata.StatusIdentifier;
@@ -86,6 +99,8 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.TreeMap;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.Set;
 
@@ -95,14 +110,14 @@ import java.util.Set;
  * catalogues what they describe in open metadata:
  * <ul>
  *     <li>Each OpenLineage <b>job</b> is matched to an existing process by namespace and resource name, or becomes a
- *     new process (DeployedSoftwareComponent).  Its documentation, sql,
+ *     new process (DeployedSoftwareComponent) created from the catalog template for its jobType facet.  Its documentation, sql,
  *     sourceCode, sourceCodeLocation, jobType, ownership and tags facets populate the process's properties.</li>
  *     <li>The <b>parent</b> and <b>root</b> jobs from the parent run facet become processes that own the job's process
  *     (OWNED ProcessHierarchy relationships, with the parent as the anchor of a newly created child).  Job dependencies (jobDependencies run facet and the JOB entries of the
  *     lineage job facet) become ControlFlow relationships between processes.</li>
  *     <li>Each <b>input and output dataset</b> is matched to an existing data asset by namespace and resource name,
- *     or becomes a new data asset whose open metadata type is chosen from the dataset's namespace and datasetType
- *     facet (ambiguous or wrong-typed matches are linked to it as peer duplicates).  Its documentation, dataSource, storage, catalog, version, symlinks,
+ *     or becomes a new data asset created from the catalog template for the technology in the dataset's namespace
+ *     (ambiguous or wrong-typed matches are linked to it as peer duplicates).  Its documentation, dataSource, storage, catalog, version, symlinks,
  *     hierarchy, ownership and tags facets populate the asset.  The schema facet creates a tabular schema for the asset
  *     (optional).</li>
  *     <li>Inputs are linked to the process, and the process to the outputs, with lineage relationships.
@@ -112,13 +127,17 @@ import java.util.Set;
  *     relationship carries the information supply chain's qualified name when the run event supplies one.</li>
  *     <li>Run counts, timings and data volumes are always maintained in the RunMetrics classification of the job's process.  Each <b>run</b> can
  *     optionally also become a TransientEmbeddedProcess owned by the job's process, recording the run's status,
- *     timing and run facets.</li>
+ *     timing and run facets.  The run can optionally be linked to the datasets that it read and wrote with the same
+ *     lineage relationships that link them to the job's process.</li>
  *     <li>The inputStatistics, outputStatistics, dataQualityMetrics, dataQualityAssertions and test facets are optionally
  *     captured as annotations in a SurveyReport created for the run, and the <b>DataScope</b> classification of the
  *     output data assets is optionally maintained from the times and statistics of the writes.</li>
  * </ul>
  * The optional behaviours are controlled by the configuration properties defined in
- * {@link OpenLineageCataloguerConfigurationProperty}.
+ * {@link OpenLineageCataloguerConfigurationProperty}.  The catalog templates are chosen using the names defined in
+ * {@link OpenLineageCataloguerTemplateType}, which also defines the default template for each name.  The templates
+ * property of the connector's catalog targets can replace the default template for a name, or supply a template
+ * for a name that has no default.  (The element that a catalog target points to is not used by this connector.)
  */
 public class OpenLineageCataloguerIntegrationConnector extends IntegrationConnectorBase implements OpenLineageEventListener
 {
@@ -139,6 +158,26 @@ public class OpenLineageCataloguerIntegrationConnector extends IntegrationConnec
     public static final String DERIVED_FROM_COLUMN_LINEAGE_FACET   = "derived from OpenLineage columnLineage facet";
     public static final String DERIVED_FROM_LINEAGE_FACET          = "derived from OpenLineage lineage facet";
     public static final String DERIVED_FROM_JOB_DEPENDENCIES_FACET = "derived from OpenLineage jobDependencies facet";
+    public static final String DERIVED_FROM_RUN_RETRY_FACET        = "derived from OpenLineage run retry facet";
+
+    /**
+     * Guard on the ControlFlow relationship that links a run to the run that retried it.
+     */
+    public static final String RETRY_GUARD = "RETRY";
+
+    /**
+     * Label on the ProcessingVariable relationship that links a run to the data value holding all of its parameters.
+     */
+    public static final String COMPOSITE_PARAMETERS_LABEL = "parameters";
+
+    static final String SWEEP_QUALIFIED_NAME_PREFIX     = "ParametricSweep::";
+    static final String PARAMETER_QUALIFIED_NAME_PREFIX = "OpenLineageParameter::";
+
+    /**
+     * The longest parameter value used as is in the qualified name of its data value; a longer value is cut
+     * short and made unique with a hash.
+     */
+    static final int MAX_PARAMETER_VALUE_IN_NAME = 200;
     private static final String QUALIFIED_NAME_SEPARATOR         = "::";
     private static final String UNKNOWN_NAMESPACE                = "default";
 
@@ -166,14 +205,51 @@ public class OpenLineageCataloguerIntegrationConnector extends IntegrationConnec
 
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
 
+    /*
+     * Values from the jobType facet of jobs run by Apache Airflow.
+     */
+    private static final String AIRFLOW_INTEGRATION  = "AIRFLOW";
+    private static final String AIRFLOW_DAG_JOB_TYPE = "DAG";
+
+    /*
+     * The kinds of element that are created from catalog templates.
+     */
+    private static final String JOB_KIND      = OpenLineageCataloguerTemplateType.JOB_PREFIX;
+    private static final String DATA_SET_KIND = OpenLineageCataloguerTemplateType.DATA_SET_PREFIX;
+
     protected String             destinationName = "Unknown";
     protected IntegrationContext myContext       = null;
 
     private boolean catalogRuns          = false;
+    private boolean catalogRunLineage    = false;
+    private OpenLineageFileMatching fileMatching = OpenLineageFileMatching.getDefault();
+    private boolean                 bindToCompoundAssets = true;
+
+    /*
+     * The inner paths already recorded on lineage relationships (relationship key and inner path), and the most
+     * that one relationship records - a compound asset can have many thousands of files.
+     */
+    private final Set<String> knownInnerPaths = ConcurrentHashMap.newKeySet();
+    private static final int  MAX_INNER_PATHS = 100;
     private boolean catalogSchemas       = true;
     private boolean captureStatistics    = true;
     private boolean captureDataQuality   = true;
     private boolean updateDataScope      = true;
+    private boolean escalateFailures     = true;
+    private OpenLineageParameterMaterialization parameterMaterialization = OpenLineageParameterMaterialization.getDefault();
+    private List<String> runRetryFacetNames        = new ArrayList<>();
+    private List<String> parametricSweepFacetNames = new ArrayList<>();
+
+    /*
+     * Elements that this connector instance has found or created for sweeps, parameter values and earlier runs
+     * (key = qualified name, value = GUID).
+     */
+    private final Map<String, String> knownElementGUIDs = new ConcurrentHashMap<>();
+
+    /*
+     * Datasets that this connector instance has classified as superseded (key = element GUID | superseding GUID).
+     */
+    private final Set<String> knownSupersededElements = Collections.synchronizedSet(new HashSet<>());
 
     /*
      * Relationships that this connector instance has confirmed exist (key = end1GUID|end2GUID|typeName).
@@ -195,6 +271,18 @@ public class OpenLineageCataloguerIntegrationConnector extends IntegrationConnec
      * Which catalog templates are loaded (template GUID to flag).
      */
     private final Map<String, Boolean> loadedTemplates = new ConcurrentHashMap<>();
+
+    /**
+     * The templates supplied by the connector's catalog targets (lower case template name to template GUID).  These
+     * are used in place of the default templates.  The map is replaced, never updated, on each refresh.
+     */
+    private volatile Map<String, String> catalogTargetTemplates = Collections.emptyMap();
+
+    /**
+     * Details of the templates supplied by the catalog targets (kind of element and template GUID to details -
+     * empty for a template that can not be used).  Cleared on each refresh.
+     */
+    private final Map<String, Optional<CatalogTemplate>> catalogTargetTemplateDetails = new ConcurrentHashMap<>();
 
     /**
      * The changes to the RunMetrics classifications of processes (and process steps), and to the DataScope
@@ -224,6 +312,39 @@ public class OpenLineageCataloguerIntegrationConnector extends IntegrationConnec
 
 
     /**
+     * The catalog template for a new process or data asset.
+     *
+     * @param templateGUID unique identifier of the template
+     * @param typeName open metadata type of the element that the template creates
+     * @param propertiesTypeName the open metadata type that determines the properties bean for the new element
+     *                           (the same as typeName, or one of its super types)
+     * @param deployedImplementationType technology type of the element that the template creates (may be null)
+     * @param definition definition of the template if it is one of the templates from the content packs; null for
+     *                   any other template supplied by a catalog target
+     */
+    private record CatalogTemplate(String             templateGUID,
+                                   String             typeName,
+                                   String             propertiesTypeName,
+                                   String             deployedImplementationType,
+                                   TemplateDefinition definition)
+    {
+        /**
+         * Constructor for a template from the content packs.
+         *
+         * @param definition definition of the template
+         */
+        CatalogTemplate(TemplateDefinition definition)
+        {
+            this(definition.getTemplateGUID(),
+                 definition.getDeployedImplementationType().getAssociatedTypeName(),
+                 definition.getDeployedImplementationType().getAssociatedTypeName(),
+                 definition.getDeployedImplementationType().getDeployedImplementationType(),
+                 definition);
+        }
+    }
+
+
+    /**
      * Details of a process, data asset or schema attribute (such as a relational table) that is catalogued for an
      * OpenLineage element.
      *
@@ -233,13 +354,35 @@ public class OpenLineageCataloguerIntegrationConnector extends IntegrationConnec
      * @param schemaAttribute the element is a schema attribute (for example a RelationalTable) rather than an asset
      * @param parentAsset for a schema attribute, the asset it belongs to (for example its DeployedDatabaseSchema);
      *                    lineage is recorded at this asset level as well as on the schema attribute
+     * @param innerPath when the element is a compound asset standing in for one of the files inside it, the path of
+     *                  that file relative to the compound asset; otherwise null
      */
     private record CataloguedElement(String                  guid,
                                      String                  qualifiedName,
                                      OpenMetadataRootElement element,
                                      boolean                 schemaAttribute,
-                                     CataloguedElement       parentAsset)
+                                     CataloguedElement       parentAsset,
+                                     String                  innerPath)
     {
+        /**
+         * Constructor for an element that is the dataset itself.
+         *
+         * @param guid unique identifier of the element
+         * @param qualifiedName qualified name of the element
+         * @param element full element (null if it has just been created, or is a schema attribute)
+         * @param schemaAttribute the element is a schema attribute
+         * @param parentAsset for a schema attribute, the asset it belongs to
+         */
+        CataloguedElement(String                  guid,
+                          String                  qualifiedName,
+                          OpenMetadataRootElement element,
+                          boolean                 schemaAttribute,
+                          CataloguedElement       parentAsset)
+        {
+            this(guid, qualifiedName, element, schemaAttribute, parentAsset, null);
+        }
+
+
         /**
          * Constructor for an asset or process.
          *
@@ -293,10 +436,27 @@ public class OpenLineageCataloguerIntegrationConnector extends IntegrationConnec
             Map<String, Object> configurationProperties = connectionBean.getConfigurationProperties();
 
             catalogRuns          = getBooleanConfigurationProperty(OpenLineageCataloguerConfigurationProperty.CATALOG_RUNS.getName(), configurationProperties, false);
+            catalogRunLineage    = getBooleanConfigurationProperty(OpenLineageCataloguerConfigurationProperty.CATALOG_RUN_LINEAGE.getName(), configurationProperties, false);
             catalogSchemas       = getBooleanConfigurationProperty(OpenLineageCataloguerConfigurationProperty.CATALOG_SCHEMAS.getName(), configurationProperties, true);
             captureStatistics    = getBooleanConfigurationProperty(OpenLineageCataloguerConfigurationProperty.CAPTURE_STATISTICS.getName(), configurationProperties, true);
             captureDataQuality   = getBooleanConfigurationProperty(OpenLineageCataloguerConfigurationProperty.CAPTURE_DATA_QUALITY.getName(), configurationProperties, true);
             updateDataScope      = getBooleanConfigurationProperty(OpenLineageCataloguerConfigurationProperty.UPDATE_DATA_SCOPE.getName(), configurationProperties, true);
+            escalateFailures     = getBooleanConfigurationProperty(OpenLineageCataloguerConfigurationProperty.ESCALATE_FAILURES.getName(), configurationProperties, true);
+
+            fileMatching         = getFileMatching(configurationProperties);
+            bindToCompoundAssets = getBooleanConfigurationProperty(OpenLineageCataloguerConfigurationProperty.BIND_TO_COMPOUND_ASSETS.getName(), configurationProperties, true);
+
+            parameterMaterialization  = getParameterMaterialization(configurationProperties);
+            runRetryFacetNames        = getFacetNames(configurationProperties, OpenLineageCataloguerConfigurationProperty.RUN_RETRY_FACET_NAMES.getName());
+            parametricSweepFacetNames = getFacetNames(configurationProperties, OpenLineageCataloguerConfigurationProperty.PARAMETRIC_SWEEP_FACET_NAMES.getName());
+
+            /*
+             * The lineage of a run is attached to the run's element, so the runs must be catalogued.
+             */
+            if (catalogRunLineage)
+            {
+                catalogRuns = true;
+            }
         }
 
         myContext = integrationContext;
@@ -304,10 +464,117 @@ public class OpenLineageCataloguerIntegrationConnector extends IntegrationConnec
         if (myContext != null)
         {
             resolver                 = new OpenLineageDataSetResolver(myContext, connectorName);
+            resolver.setFileMatching(fileMatching);
+            resolver.setBindToEnclosingDataSets(bindToCompoundAssets);
             governanceActionResolver = new OpenLineageGovernanceActionResolver(myContext, connectorName);
+
+            /*
+             * The templates from the catalog targets are needed before the first event arrives.
+             */
+            refreshCatalogTargetTemplates();
 
             myContext.registerOpenLineageListener(this);
         }
+    }
+
+
+    /**
+     * Retrieve the parameter materialization configuration property.  A value that is not recognized is reported
+     * and the default is used.
+     *
+     * @param configurationProperties configuration properties from the connection
+     * @return parameter materialization to use
+     */
+    private OpenLineageParameterMaterialization getParameterMaterialization(Map<String, Object> configurationProperties)
+    {
+        final String methodName = "getParameterMaterialization";
+
+        Object value = (configurationProperties == null) ? null : configurationProperties.get(OpenLineageCataloguerConfigurationProperty.PARAMETER_MATERIALIZATION.getName());
+
+        if ((value == null) || (value.toString().isBlank()))
+        {
+            return OpenLineageParameterMaterialization.getDefault();
+        }
+
+        OpenLineageParameterMaterialization configuredMaterialization = OpenLineageParameterMaterialization.fromName(value.toString());
+
+        if (configuredMaterialization == null)
+        {
+            List<String> validValues = new ArrayList<>();
+
+            for (OpenLineageParameterMaterialization validMaterialization : OpenLineageParameterMaterialization.values())
+            {
+                validValues.add(validMaterialization.getName());
+            }
+
+            logRecord(methodName,
+                      OpenLineageIntegrationConnectorAuditCode.INVALID_PARAMETER_MATERIALIZATION.getMessageDefinition(connectorName,
+                                                                                                                      value.toString(),
+                                                                                                                      validValues.toString(),
+                                                                                                                      OpenLineageParameterMaterialization.getDefault().getName()));
+
+            return OpenLineageParameterMaterialization.getDefault();
+        }
+
+        return configuredMaterialization;
+    }
+
+
+    /**
+     * Retrieve a configuration property that lists facet names.
+     *
+     * @param configurationProperties configuration properties from the connection
+     * @param propertyName name of the configuration property
+     * @return list of facet names (empty if none are configured)
+     */
+    private List<String> getFacetNames(Map<String, Object> configurationProperties,
+                                       String              propertyName)
+    {
+        Object value = (configurationProperties == null) ? null : configurationProperties.get(propertyName);
+
+        return OpenLineageEgeriaFacetReader.parseFacetNames((value == null) ? null : value.toString());
+    }
+
+
+    /**
+     * Retrieve the file matching configuration property.  A value that is not recognized is reported and the
+     * default is used.
+     *
+     * @param configurationProperties configuration properties from the connection
+     * @return file matching to use
+     */
+    private OpenLineageFileMatching getFileMatching(Map<String, Object> configurationProperties)
+    {
+        final String methodName = "getFileMatching";
+
+        Object value = (configurationProperties == null) ? null : configurationProperties.get(OpenLineageCataloguerConfigurationProperty.FILE_MATCHING.getName());
+
+        if ((value == null) || (value.toString().isBlank()))
+        {
+            return OpenLineageFileMatching.getDefault();
+        }
+
+        OpenLineageFileMatching configuredMatching = OpenLineageFileMatching.fromName(value.toString());
+
+        if (configuredMatching == null)
+        {
+            List<String> validValues = new ArrayList<>();
+
+            for (OpenLineageFileMatching validMatching : OpenLineageFileMatching.values())
+            {
+                validValues.add(validMatching.getName());
+            }
+
+            logRecord(methodName,
+                      OpenLineageIntegrationConnectorAuditCode.INVALID_FILE_MATCHING.getMessageDefinition(connectorName,
+                                                                                                          value.toString(),
+                                                                                                          validValues.toString(),
+                                                                                                          OpenLineageFileMatching.getDefault().getName()));
+
+            return OpenLineageFileMatching.getDefault();
+        }
+
+        return configuredMatching;
     }
 
 
@@ -337,12 +604,99 @@ public class OpenLineageCataloguerIntegrationConnector extends IntegrationConnec
      * Refresh is called when the integration connector first starts and then at intervals defined in the connector's configuration
      * as well as any external REST API calls to explicitly refresh the connector.
      * The lineage is catalogued as the events arrive.  The refresh writes the RunMetrics and DataScope
-     * classifications that the events have changed since the last refresh.
+     * classifications that the events have changed since the last refresh, and picks up changes to the templates
+     * supplied by the connector's catalog targets.
      */
     @Override
     public void refresh()
     {
+        refreshCatalogTargetTemplates();
         writeCachedClassifications();
+    }
+
+
+    /**
+     * Read the templates supplied by the connector's catalog targets.  The templates property of each catalog
+     * target relationship maps the template names defined in OpenLineageCataloguerTemplateType to the unique
+     * identifiers of the templates to use in place of the defaults.  Only the relationships are read: the elements
+     * that the catalog targets point to are not used, and no connectors to them are created.
+     */
+    private void refreshCatalogTargetTemplates()
+    {
+        final String methodName = "refreshCatalogTargetTemplates";
+
+        if ((myContext == null) || (myContext.getIntegrationConnectorGUID() == null))
+        {
+            return;
+        }
+
+        try
+        {
+            AssetClient         assetClient = myContext.getAssetClient();
+            Map<String, String> templates   = new TreeMap<>();
+            int                 startFrom   = 0;
+            int                 pageSize    = myContext.getMaxPageSize();
+
+            List<OpenMetadataRootElement> catalogTargets = assetClient.getCatalogTargets(myContext.getIntegrationConnectorGUID(),
+                                                                                         elementOnly(assetClient.getQueryOptions(startFrom, pageSize)));
+
+            while (catalogTargets != null)
+            {
+                for (OpenMetadataRootElement catalogTarget : catalogTargets)
+                {
+                    if ((catalogTarget != null) &&
+                        (catalogTarget.getRelatedBy() != null) &&
+                        (catalogTarget.getRelatedBy().getRelationshipProperties() instanceof CatalogTargetProperties catalogTargetProperties) &&
+                        (catalogTargetProperties.getTemplates() != null))
+                    {
+                        for (Map.Entry<String, String> template : catalogTargetProperties.getTemplates().entrySet())
+                        {
+                            if ((template.getKey() != null) && (template.getValue() != null) && (! template.getValue().isBlank()))
+                            {
+                                templates.put(template.getKey().trim().toLowerCase(), template.getValue().trim());
+                            }
+                        }
+                    }
+                }
+
+                /*
+                 * A page size of zero means everything was returned in the first page.
+                 */
+                if (pageSize <= 0)
+                {
+                    break;
+                }
+
+                startFrom      = startFrom + pageSize;
+                catalogTargets = assetClient.getCatalogTargets(myContext.getIntegrationConnectorGUID(),
+                                                               elementOnly(assetClient.getQueryOptions(startFrom, pageSize)));
+            }
+
+            /*
+             * A template that could not be used is tried again, in case it has been loaded or corrected.
+             */
+            catalogTargetTemplateDetails.clear();
+
+            if (! templates.equals(catalogTargetTemplates))
+            {
+                catalogTargetTemplates = templates;
+
+                logRecord(methodName, OpenLineageIntegrationConnectorAuditCode.CATALOG_TARGET_TEMPLATES.getMessageDefinition(connectorName,
+                                                                                                                             templates.toString()));
+            }
+        }
+        catch (Exception error)
+        {
+            /*
+             * The templates from the last successful refresh (or the defaults) are still used.
+             */
+            logExceptionRecord(methodName,
+                               OpenLineageIntegrationConnectorAuditCode.UNEXPECTED_EXCEPTION.getMessageDefinition(connectorName,
+                                                                                                                  error.getClass().getName(),
+                                                                                                                  methodName,
+                                                                                                                  error.getMessage()),
+                               error);
+        }
     }
 
 
@@ -665,6 +1019,18 @@ public class OpenLineageCataloguerIntegrationConnector extends IntegrationConnec
             if ((catalogRuns) && (governanceAction == null))
             {
                 runProcess = syncRun(event, jobProcess, eventDescription);
+
+                if ((catalogRunLineage) && (runProcess != null))
+                {
+                    syncRunLineage(runProcess, inputAssets, outputAssets, iscQualifiedNames, eventDescription);
+                }
+            }
+
+            if (governanceAction == null)
+            {
+                syncRunRetry(event, jobProcess, runProcess, iscQualifiedNames, eventDescription);
+                syncParametricSweep(event, jobProcess, runProcess, eventDescription);
+                syncRunParameters(event, runProcess, eventDescription);
             }
 
             if (metricsElement != null)
@@ -672,9 +1038,15 @@ public class OpenLineageCataloguerIntegrationConnector extends IntegrationConnec
                 updateProcessMetrics(event, metricsElement);
             }
 
-            if ((captureStatistics) || (captureDataQuality))
+            /*
+             * A run of a governance action process is not escalated: its failure is already recorded by the
+             * engine action and the process instance.
+             */
+            boolean escalateFailure = (escalateFailures) && (governanceAction == null) && (isFailedRun(event.getEventType()));
+
+            if ((captureStatistics) || (captureDataQuality) || (escalateFailure))
             {
-                captureRunObservations(event, jobProcess, runProcess, inputAssets, outputAssets, eventDescription);
+                captureRunObservations(event, jobProcess, runProcess, inputAssets, outputAssets, escalateFailure, eventDescription);
             }
 
             if (updateDataScope)
@@ -836,7 +1208,7 @@ public class OpenLineageCataloguerIntegrationConnector extends IntegrationConnec
     private CataloguedElement syncJob(String               namespace,
                                       String               name,
                                       OpenLineageJobFacets facets,
-                                      TemplateDefinition   template,
+                                      CatalogTemplate      template,
                                       CataloguedElement    parentProcess,
                                       String               eventDescription) throws InvalidParameterException,
                                                                                     PropertyServerException,
@@ -922,7 +1294,18 @@ public class OpenLineageCataloguerIntegrationConnector extends IntegrationConnec
 
             if (template != null)
             {
-                processProperties.setDeployedImplementationType(template.getDeployedImplementationType().getDeployedImplementationType());
+                if (template.deployedImplementationType() != null)
+                {
+                    processProperties.setDeployedImplementationType(template.deployedImplementationType());
+                }
+
+                /*
+                 * A template supplied by a catalog target may create a more specific type of process.
+                 */
+                if (template.definition() == null)
+                {
+                    processProperties.setTypeName(template.typeName());
+                }
             }
 
             TemplateOptions            newElementOptions   = new TemplateOptions(processClient.getMetadataSourceOptions());
@@ -959,7 +1342,7 @@ public class OpenLineageCataloguerIntegrationConnector extends IntegrationConnec
 
             addOwnership(processGUID, (facets == null) ? null : facets.getOwnership(), null);
 
-            logElementCatalogued(OpenMetadataType.DEPLOYED_SOFTWARE_COMPONENT.typeName, qualifiedName, processGUID, "job", name);
+            logElementCatalogued(processProperties.getTypeName(), qualifiedName, processGUID, "job", name);
 
             process = new CataloguedElement(processGUID, qualifiedName, null);
 
@@ -1189,13 +1572,18 @@ public class OpenLineageCataloguerIntegrationConnector extends IntegrationConnec
         OpenLineageParentRunFacet parent = run.getFacets().getParent();
 
         /*
-         * The parent of an Apache Airflow task is its DAG.
+         * The parent run facet does not say what type of job the parent is.  The parent of an Apache Airflow task
+         * is its DAG; any other parent is just a job.
          */
-        TemplateDefinition parentTemplate = null;
+        CatalogTemplate parentTemplate;
 
-        if ((job != null) && (getJobTemplate(job.getFacets()) == DataPipelineTemplateType.APACHE_AIRFLOW_TASK_TEMPLATE))
+        if (isAirflowTask(job))
         {
-            parentTemplate = DataPipelineTemplateType.APACHE_AIRFLOW_DAG_TEMPLATE;
+            parentTemplate = getJobTemplate(AIRFLOW_INTEGRATION, AIRFLOW_DAG_JOB_TYPE);
+        }
+        else
+        {
+            parentTemplate = getJobTemplate(null, null);
         }
 
         CataloguedElement rootProcess   = null;
@@ -1477,6 +1865,31 @@ public class OpenLineageCataloguerIntegrationConnector extends IntegrationConnec
                     }
                 }
 
+                OpenLineageEgeriaRunRetryRunFacet runRetry = OpenLineageEgeriaFacetReader.getRunRetry(facets, runRetryFacetNames);
+
+                if (runRetry != null)
+                {
+                    putIfNotNull(additionalProperties, "runRetry.priorRunId", runRetry.getPriorRunId());
+                    putIfNotNull(additionalProperties, "runRetry.attempt", runRetry.getAttempt());
+                    putIfNotNull(additionalProperties, "runRetry.reason", runRetry.getReason());
+                }
+
+                OpenLineageEgeriaParametricSweepRunFacet parametricSweep = OpenLineageEgeriaFacetReader.getParametricSweep(facets, parametricSweepFacetNames);
+
+                if (parametricSweep != null)
+                {
+                    putIfNotNull(additionalProperties, "parametricSweep.name", parametricSweep.getSweepName());
+                    putIfNotNull(additionalProperties, "parametricSweep.designPoint", parametricSweep.getDesignPoint());
+
+                    if (parametricSweep.getParameters() != null)
+                    {
+                        for (Map.Entry<String, String> parameter : parametricSweep.getParameters().entrySet())
+                        {
+                            putIfNotNull(additionalProperties, "parameter:" + parameter.getKey(), parameter.getValue());
+                        }
+                    }
+                }
+
                 if ((facets.getTags() != null) && (facets.getTags().getTags() != null))
                 {
                     for (OpenLineageTagsRunFacetTag tag : facets.getTags().getTags())
@@ -1528,6 +1941,45 @@ public class OpenLineageCataloguerIntegrationConnector extends IntegrationConnec
         }
 
         return null;
+    }
+
+
+    /**
+     * Link a run to the datasets that it read and wrote, with the same lineage relationships that link the datasets
+     * to the job's process (DataFlow for an asset; DataMapping for a table, plus a DataFlow to the table's asset).
+     * The lineage on the job's process shows every dataset that any of its runs has used; this shows the datasets
+     * that this run used.
+     *
+     * @param runProcess catalogued run
+     * @param inputAssets catalogued input datasets (may include nulls)
+     * @param outputAssets catalogued output datasets (may include nulls)
+     * @param iscQualifiedNames qualified names of the information supply chains for the lineage (may be empty)
+     * @param eventDescription description of the event for logging
+     */
+    private void syncRunLineage(CataloguedElement       runProcess,
+                                List<CataloguedElement> inputAssets,
+                                List<CataloguedElement> outputAssets,
+                                List<String>            iscQualifiedNames,
+                                String                  eventDescription)
+    {
+        final String methodName = "syncRunLineage";
+
+        try
+        {
+            for (CataloguedElement inputAsset : inputAssets)
+            {
+                ensureDataLineage(inputAsset, runProcess, null, DERIVED_FROM_RUN_INPUTS_AND_OUTPUTS, iscQualifiedNames);
+            }
+
+            for (CataloguedElement outputAsset : outputAssets)
+            {
+                ensureDataLineage(runProcess, outputAsset, null, DERIVED_FROM_RUN_INPUTS_AND_OUTPUTS, iscQualifiedNames);
+            }
+        }
+        catch (Exception error)
+        {
+            logOptionalMetadataFailed(methodName, "run lineage", eventDescription, error);
+        }
     }
 
 
@@ -1900,6 +2352,8 @@ public class OpenLineageCataloguerIntegrationConnector extends IntegrationConnec
      *     to the asset that the table belongs to (see CataloguedElement.parentAsset).</li>
      *     <li>If there is no physical element but the dataset is itself an abstraction (for example a tabular data set
      *     collection named in the egeria namespace), the abstraction is used rather than creating a new asset.</li>
+     *     <li>If nothing is catalogued under the dataset's namespace and name, each identifier in its symlinks facet
+     *     is looked up in the same way and the first that is catalogued is used.</li>
      *     <li>Otherwise a new asset is created with the qualified name {typeName}::{namespace}::{name}, from the
      *     catalog template for the technology in the namespace (see getDataSetTemplate), or as a generic DataStore
      *     if the technology is not known.</li>
@@ -1936,7 +2390,7 @@ public class OpenLineageCataloguerIntegrationConnector extends IntegrationConnec
         }
 
         AssetClient         assetClient      = myContext.getAssetClient();
-        TemplateDefinition  template         = getDataSetTemplate(namespace, name);
+        CatalogTemplate     template         = getDataSetTemplate(namespace, name);
         DataAssetProperties assetProperties  = getDataSetProperties(template, namespace, name, facets);
         String              expectedTypeName = assetProperties.getTypeName();
         String              qualifiedName    = assetProperties.getQualifiedName();
@@ -1967,19 +2421,34 @@ public class OpenLineageCataloguerIntegrationConnector extends IntegrationConnec
         }
 
         OpenLineageDataSetResolver.ResolvedDataSet resolvedDataSet = resolveDataSet(namespace, name, eventDescription);
-        OpenLineageDataSetResolver.MatchedElement  primary         = resolvedDataSet.primary();
+        OpenLineageDataSetResolver.MatchedElement  primary         = getPrimaryElement(resolvedDataSet);
 
         /*
-         * With no physical element, an abstraction that is the dataset itself is used rather than a new asset.
+         * Nothing is catalogued under the dataset's own identity.  The symlinks facet lists the other identities
+         * that the producer knows the dataset by (for example, its table name in a catalog as well as its
+         * location), so the dataset may already be catalogued under one of them.
          */
-        if (primary == null)
+        if ((primary == null) && (facets != null) && (facets.getSymlinks() != null) && (facets.getSymlinks().getIdentifiers() != null))
         {
-            for (OpenLineageDataSetResolver.MatchedElement abstraction : resolvedDataSet.abstractions())
+            for (OpenLineageSymlinksDataSetFacetIdentifier identifier : facets.getSymlinks().getIdentifiers())
             {
-                if (! abstraction.coversParent())
+                if ((identifier != null) && (identifier.getName() != null))
                 {
-                    primary = abstraction;
-                    break;
+                    OpenLineageDataSetResolver.ResolvedDataSet symlinkDataSet = resolveDataSet(identifier.getNamespace(), identifier.getName(), eventDescription);
+                    OpenLineageDataSetResolver.MatchedElement  symlinkPrimary = getPrimaryElement(symlinkDataSet);
+
+                    if (symlinkPrimary != null)
+                    {
+                        resolvedDataSet = symlinkDataSet;
+                        primary         = symlinkPrimary;
+
+                        /*
+                         * The element found is given the dataset's own identity below (if it has none), so the
+                         * empty resolution that has just been cached for the dataset is no longer valid.
+                         */
+                        resolver.forget(namespace, name);
+                        break;
+                    }
                 }
             }
         }
@@ -2043,8 +2512,16 @@ public class OpenLineageCataloguerIntegrationConnector extends IntegrationConnec
         {
             OpenMetadataRootElement existingAsset = assetClient.getAssetByGUID(primary.guid(), elementOnly(assetClient.getGetOptions()));
 
-            asset                = new CataloguedElement(primary.guid(), primary.qualifiedName(), existingAsset);
+            asset                = new CataloguedElement(primary.guid(), primary.qualifiedName(), existingAsset, false, null, primary.innerPath());
             ownedByThisConnector = primary.createdFromOpenLineage();
+
+            /*
+             * A compound asset standing in for one of its files is not changed by what is reported for the file.
+             */
+            if (primary.innerPath() != null)
+            {
+                return asset;
+            }
 
             if ((facets != null) && (existingAsset != null))
             {
@@ -2310,6 +2787,32 @@ public class OpenLineageCataloguerIntegrationConnector extends IntegrationConnec
         {
             logOptionalMetadataFailed(methodName, "drop of " + asset.qualifiedName(), eventDescription, error);
         }
+    }
+
+
+    /**
+     * Return the element to use for a dataset: the first physical element or, when there is none, an abstraction
+     * that is the dataset itself (rather than a view over the dataset's parent).
+     *
+     * @param resolvedDataSet elements that describe the dataset
+     * @return element to use, or null if there is none
+     */
+    private OpenLineageDataSetResolver.MatchedElement getPrimaryElement(OpenLineageDataSetResolver.ResolvedDataSet resolvedDataSet)
+    {
+        if (resolvedDataSet.primary() != null)
+        {
+            return resolvedDataSet.primary();
+        }
+
+        for (OpenLineageDataSetResolver.MatchedElement abstraction : resolvedDataSet.abstractions())
+        {
+            if (! abstraction.coversParent())
+            {
+                return abstraction;
+            }
+        }
+
+        return null;
     }
 
 
@@ -2622,7 +3125,7 @@ public class OpenLineageCataloguerIntegrationConnector extends IntegrationConnec
 
     /**
      * Create an asset from its catalog template, or directly from its properties if there is no template or the
-     * template is not loaded (the templates for some technologies are in optional content packs - for example the
+     * template is not loaded (the default templates for some technologies are in optional content packs - for example the
      * PostgreSQL Table template is in the Postgres content pack).  The properties set the asset's type, names,
      * technology type and OpenLineage identity either way.
      *
@@ -2639,17 +3142,20 @@ public class OpenLineageCataloguerIntegrationConnector extends IntegrationConnec
      */
     private String createAsset(AssetClient                   assetClient,
                                TemplateOptions               options,
-                               TemplateDefinition            template,
+                               CatalogTemplate               template,
                                AssetProperties               properties,
                                Map<String, String>           placeholderProperties,
                                ProcessHierarchyProperties    parentRelationshipProperties) throws InvalidParameterException,
                                                                                                   PropertyServerException,
                                                                                                   UserNotAuthorizedException
     {
-        if ((template != null) && (isTemplateLoaded(assetClient, template)))
+        /*
+         * A template supplied by a catalog target that is not from the content packs was retrieved when it was chosen.
+         */
+        if ((template != null) && ((template.definition() == null) || (isTemplateLoaded(assetClient, template.definition()))))
         {
             return assetClient.createAssetFromTemplate(options,
-                                                       template.getTemplateGUID(),
+                                                       template.templateGUID(),
                                                        properties,
                                                        null,
                                                        placeholderProperties,
@@ -2701,30 +3207,52 @@ public class OpenLineageCataloguerIntegrationConnector extends IntegrationConnec
      * @param facets job facets (may be null)
      * @return template, or null for a generic DeployedSoftwareComponent
      */
-    private TemplateDefinition getJobTemplate(OpenLineageJobFacets facets)
+    private CatalogTemplate getJobTemplate(OpenLineageJobFacets facets)
     {
-        if ((facets == null) || (facets.getJobType() == null) || (facets.getJobType().getIntegration() == null))
+        if ((facets == null) || (facets.getJobType() == null))
         {
-            return null;
+            return getJobTemplate(null, null);
         }
 
-        String integration = facets.getJobType().getIntegration().toUpperCase();
-        String jobType     = (facets.getJobType().getJobType() == null) ? "" : facets.getJobType().getJobType().toUpperCase();
+        return getJobTemplate(facets.getJobType().getIntegration(), facets.getJobType().getJobType());
+    }
 
-        switch (integration)
+
+    /**
+     * Choose the catalog template for a job that is not catalogued yet.
+     *
+     * @param integration integration from the jobType facet (may be null)
+     * @param jobType jobType from the jobType facet (may be null)
+     * @return template, or null for a generic DeployedSoftwareComponent
+     */
+    private CatalogTemplate getJobTemplate(String integration,
+                                           String jobType)
+    {
+        return getTemplate(JOB_KIND, OpenLineageCataloguerTemplateType.getJobTemplateNames(integration, jobType));
+    }
+
+
+    /**
+     * Is the job a task run by Apache Airflow (rather than an Airflow DAG)?
+     *
+     * @param job job from the event (may be null)
+     * @return boolean
+     */
+    private boolean isAirflowTask(OpenLineageJob job)
+    {
+        if ((job == null) || (job.getFacets() == null) || (job.getFacets().getJobType() == null))
         {
-            case "AIRFLOW" -> { return ("DAG".equals(jobType)) ? DataPipelineTemplateType.APACHE_AIRFLOW_DAG_TEMPLATE : DataPipelineTemplateType.APACHE_AIRFLOW_TASK_TEMPLATE; }
-            case "SPARK" -> { return DataPipelineTemplateType.APACHE_SPARK_JOB_TEMPLATE; }
-            case "DEBEZIUM" -> { return DataPipelineTemplateType.DEBEZIUM_TASK_TEMPLATE; }
-            case "SQL" -> { return DataPipelineTemplateType.SQL_JOB_TEMPLATE; }
-            default -> { return ("QUERY".equals(jobType)) ? DataPipelineTemplateType.SQL_JOB_TEMPLATE : null; }
+            return false;
         }
+
+        return (AIRFLOW_INTEGRATION.equalsIgnoreCase(job.getFacets().getJobType().getIntegration())) &&
+               (! AIRFLOW_DAG_JOB_TYPE.equalsIgnoreCase(job.getFacets().getJobType().getJobType()));
     }
 
 
     /**
      * Choose the catalog template for a dataset that is not catalogued yet, from the technology in its namespace's
-     * URI scheme (see https://openlineage.io/docs/spec/naming).  The templates create just the asset (see the
+     * URI scheme (see https://openlineage.io/docs/spec/naming).  The default templates create just the asset (see the
      * DatabaseTable, NoSQL, FileStore, DocumentManagement, EventStream and DataPipeline template types), apart from
      * the Apache Kafka topic template, which also creates the topic's connection.
      *
@@ -2732,64 +3260,230 @@ public class OpenLineageCataloguerIntegrationConnector extends IntegrationConnec
      * @param name dataset name
      * @return template, or null if the technology is not known (the dataset becomes a generic DataStore)
      */
-    private TemplateDefinition getDataSetTemplate(String namespace,
-                                                  String name)
+    private CatalogTemplate getDataSetTemplate(String namespace,
+                                               String name)
     {
-        String  rawScheme = getRawNamespaceScheme(namespace);
-        String  scheme    = getNamespaceScheme(namespace);
-        boolean isFolder  = name.endsWith("/");
+        return getTemplate(DATA_SET_KIND,
+                           OpenLineageCataloguerTemplateType.getDataSetTemplateNames(getRawNamespaceScheme(namespace),
+                                                                                     getNamespaceScheme(namespace),
+                                                                                     name));
+    }
 
-        if (scheme == null)
+
+    /**
+     * Choose the catalog template for a job or dataset.  The template names are tried from the most specific to
+     * the least specific.  For each name, the template supplied by a catalog target is used if there is one,
+     * and the default template if not.
+     *
+     * @param elementKind job or dataset
+     * @param templateNames template names for the job or dataset, most specific first
+     * @return template, or null if none of the names has a template
+     */
+    private CatalogTemplate getTemplate(String       elementKind,
+                                        List<String> templateNames)
+    {
+        Map<String, String> suppliedTemplates = catalogTargetTemplates;
+
+        for (String templateName : templateNames)
         {
-            return null;
+            String suppliedTemplateGUID = suppliedTemplates.get(templateName.toLowerCase());
+
+            if (suppliedTemplateGUID != null)
+            {
+                CatalogTemplate suppliedTemplate = getCatalogTargetTemplate(elementKind, templateName, suppliedTemplateGUID);
+
+                if (suppliedTemplate != null)
+                {
+                    return suppliedTemplate;
+                }
+            }
+
+            TemplateDefinition defaultTemplate = OpenLineageCataloguerTemplateType.getDefaultTemplate(templateName);
+
+            if (defaultTemplate != null)
+            {
+                return new CatalogTemplate(defaultTemplate);
+            }
         }
 
-        switch (scheme)
+        return null;
+    }
+
+
+    /**
+     * Return the details of a template supplied by a catalog target.  If it is one of the templates from the
+     * content packs, its definition supplies the details.  Any other template is retrieved to find the type of
+     * element it creates.  The answer is remembered until the next refresh.
+     *
+     * @param elementKind job or dataset
+     * @param templateName name that the template was supplied for
+     * @param templateGUID unique identifier of the template
+     * @return template, or null if the template can not be used
+     */
+    private CatalogTemplate getCatalogTargetTemplate(String elementKind,
+                                                     String templateName,
+                                                     String templateGUID)
+    {
+        final String methodName = "getCatalogTargetTemplate";
+
+        String cacheKey = elementKind + "|" + templateGUID;
+
+        Optional<CatalogTemplate> knownTemplate = catalogTargetTemplateDetails.get(cacheKey);
+
+        if (knownTemplate != null)
         {
-            case "postgres" -> { return DatabaseTableTemplateType.POSTGRESQL_TABLE_TEMPLATE; }
-            case "mssql" -> { return ("sqlserver".equals(rawScheme)) ? DatabaseTableTemplateType.AZURE_SYNAPSE_TABLE_TEMPLATE : DatabaseTableTemplateType.MSSQL_TABLE_TEMPLATE; }
-            case "oracle" -> { return DatabaseTableTemplateType.ORACLE_TABLE_TEMPLATE; }
-            case "db2" -> { return DatabaseTableTemplateType.DB2LUW_TABLE_TEMPLATE; }
-            case "awsathena" -> { return DatabaseTableTemplateType.AMAZON_ATHENA_TABLE_TEMPLATE; }
-            case "arn" -> { return DatabaseTableTemplateType.AWS_GLUE_TABLE_TEMPLATE; }
-            case "azurekusto" -> { return DatabaseTableTemplateType.AZURE_DATA_EXPLORER_TABLE_TEMPLATE; }
-            case "bigquery" -> { return DatabaseTableTemplateType.GOOGLE_BIGQUERY_TABLE_TEMPLATE; }
-            case "fabric-warehouse" -> { return DatabaseTableTemplateType.MICROSOFT_FABRIC_WAREHOUSE_TABLE_TEMPLATE; }
-            case "mysql" -> { return DatabaseTableTemplateType.MYSQL_TABLE_TEMPLATE; }
-            case "crate" -> { return DatabaseTableTemplateType.CRATEDB_TABLE_TEMPLATE; }
-            case "hive" -> { return DatabaseTableTemplateType.APACHE_HIVE_TABLE_TEMPLATE; }
-            case "oceanbase" -> { return DatabaseTableTemplateType.OCEANBASE_TABLE_TEMPLATE; }
-            case "teradata" -> { return DatabaseTableTemplateType.TERADATA_TABLE_TEMPLATE; }
-            case "redshift" -> { return DatabaseTableTemplateType.AMAZON_REDSHIFT_TABLE_TEMPLATE; }
-            case "snowflake" -> { return DatabaseTableTemplateType.SNOWFLAKE_TABLE_TEMPLATE; }
-            case "spanner" -> { return DatabaseTableTemplateType.GOOGLE_SPANNER_TABLE_TEMPLATE; }
-            case "trino" -> { return DatabaseTableTemplateType.TRINO_TABLE_TEMPLATE; }
-            case "unitycatalog" -> { return DatabaseTableTemplateType.UNITY_CATALOG_TABLE_TEMPLATE; }
-            case "cassandra" -> { return NoSQLTemplateType.APACHE_CASSANDRA_TABLE_TEMPLATE; }
-            case "azurecosmos" -> { return NoSQLTemplateType.AZURE_COSMOS_DB_COLLECTION_TEMPLATE; }
-            case "milvus" -> { return NoSQLTemplateType.MILVUS_COLLECTION_TEMPLATE; }
-            case "s3" -> { return isFolder ? FileStoreTemplateType.AMAZON_S3_FOLDER_TEMPLATE : FileStoreTemplateType.AMAZON_S3_OBJECT_TEMPLATE; }
-            case "gs" -> { return isFolder ? FileStoreTemplateType.GOOGLE_CLOUD_STORAGE_FOLDER_TEMPLATE : FileStoreTemplateType.GOOGLE_CLOUD_STORAGE_OBJECT_TEMPLATE; }
-            case "wasb", "wasbs" -> { return isFolder ? FileStoreTemplateType.AZURE_BLOB_STORAGE_FOLDER_TEMPLATE : FileStoreTemplateType.AZURE_BLOB_STORAGE_OBJECT_TEMPLATE; }
-            case "abfs", "abfss" -> { return isFolder ? FileStoreTemplateType.AZURE_DATA_LAKE_STORAGE_DIRECTORY_TEMPLATE : FileStoreTemplateType.AZURE_DATA_LAKE_STORAGE_FILE_TEMPLATE; }
-            case "hdfs" -> { return isFolder ? FileStoreTemplateType.HDFS_DIRECTORY_TEMPLATE : FileStoreTemplateType.HDFS_FILE_TEMPLATE; }
-            case "dbfs" -> { return isFolder ? FileStoreTemplateType.DATABRICKS_FILE_SYSTEM_DIRECTORY_TEMPLATE : FileStoreTemplateType.DATABRICKS_FILE_SYSTEM_FILE_TEMPLATE; }
-            case "file" -> { return isFolder ? FileStoreTemplateType.LOCAL_FOLDER_TEMPLATE : FileStoreTemplateType.LOCAL_FILE_TEMPLATE; }
-            case "box" -> { return DocumentManagementTemplateType.BOX_FILE_TEMPLATE; }
-            case "filenet" -> { return DocumentManagementTemplateType.IBM_FILENET_DOCUMENT_TEMPLATE; }
-            case "mssharepoint" -> { return DocumentManagementTemplateType.MICROSOFT_SHAREPOINT_DOCUMENT_TEMPLATE; }
-            case "pubsub" -> { return (name.startsWith("subscription:")) ? EventStreamTemplateType.GOOGLE_PUBSUB_SUBSCRIPTION_TEMPLATE : EventStreamTemplateType.GOOGLE_PUBSUB_TOPIC_TEMPLATE; }
-            case "kafka" -> { return KafkaTemplateType.KAFKA_TOPIC_TEMPLATE; }
-            case "inmemory" -> { return DataPipelineTemplateType.IN_MEMORY_DATA_SET_TEMPLATE; }
-            default -> { return null; }
+            return knownTemplate.orElse(null);
         }
+
+        CatalogTemplate template     = null;
+        String          ignoreReason = null;
+
+        try
+        {
+            TemplateDefinition definition = OpenLineageCataloguerTemplateType.getDefaultTemplateByGUID(templateGUID);
+            String             typeName   = null;
+
+            if (definition != null)
+            {
+                /*
+                 * One of the templates from the content packs, used for a different name.
+                 */
+                typeName = definition.getDeployedImplementationType().getAssociatedTypeName();
+
+                if (isDefaultTemplateFor(elementKind, templateGUID))
+                {
+                    template = new CatalogTemplate(definition);
+                }
+            }
+            else
+            {
+                AssetClient             assetClient     = myContext.getAssetClient();
+                OpenMetadataRootElement templateElement = assetClient.getAssetByGUID(templateGUID, elementOnly(assetClient.getGetOptions()));
+
+                if (templateElement == null)
+                {
+                    ignoreReason = "it is not a known asset";
+                }
+                else
+                {
+                    String propertiesTypeName;
+
+                    typeName = templateElement.getElementHeader().getType().getTypeName();
+
+                    if (JOB_KIND.equals(elementKind))
+                    {
+                        propertiesTypeName = (propertyHelper.isTypeOf(templateElement.getElementHeader(), OpenMetadataType.DEPLOYED_SOFTWARE_COMPONENT.typeName)) ? OpenMetadataType.DEPLOYED_SOFTWARE_COMPONENT.typeName : null;
+                    }
+                    else
+                    {
+                        propertiesTypeName = getDataSetPropertiesTypeName(templateElement);
+                    }
+
+                    if (propertiesTypeName != null)
+                    {
+                        String deployedImplementationType = null;
+
+                        if (templateElement.getProperties() instanceof AssetProperties templateProperties)
+                        {
+                            deployedImplementationType = templateProperties.getDeployedImplementationType();
+                        }
+
+                        template = new CatalogTemplate(templateGUID, typeName, propertiesTypeName, deployedImplementationType, null);
+                    }
+                }
+            }
+
+            if ((template == null) && (ignoreReason == null))
+            {
+                if (JOB_KIND.equals(elementKind))
+                {
+                    ignoreReason = "it creates a " + typeName + " element and a job needs a template for a " + OpenMetadataType.DEPLOYED_SOFTWARE_COMPONENT.typeName;
+                }
+                else
+                {
+                    ignoreReason = "it creates a " + typeName + " element and a dataset needs a template for a data asset";
+                }
+            }
+        }
+        catch (Exception error)
+        {
+            ignoreReason = "it could not be retrieved; the " + error.getClass().getName() + " exception message was: " + error.getMessage();
+        }
+
+        if (template == null)
+        {
+            logRecord(methodName, OpenLineageIntegrationConnectorAuditCode.CATALOG_TARGET_TEMPLATE_IGNORED.getMessageDefinition(connectorName,
+                                                                                                                                templateGUID,
+                                                                                                                                templateName,
+                                                                                                                                ignoreReason));
+        }
+
+        catalogTargetTemplateDetails.put(cacheKey, Optional.ofNullable(template));
+
+        return template;
+    }
+
+
+    /**
+     * Is the template one of the default templates for this kind of element?
+     *
+     * @param elementKind job or dataset
+     * @param templateGUID unique identifier of a template
+     * @return boolean
+     */
+    private boolean isDefaultTemplateFor(String elementKind,
+                                         String templateGUID)
+    {
+        for (OpenLineageCataloguerTemplateType templateType : OpenLineageCataloguerTemplateType.values())
+        {
+            if ((templateType.getTemplateName().startsWith(elementKind + ":")) &&
+                (templateType.getDefaultTemplate().getTemplateGUID().equals(templateGUID)))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+
+    /**
+     * Work out which properties bean describes the data asset that a template creates.
+     *
+     * @param templateElement template supplied by a catalog target
+     * @return type that determines the properties bean, or null if the template does not create a data asset
+     */
+    private String getDataSetPropertiesTypeName(OpenMetadataRootElement templateElement)
+    {
+        /*
+         * The more specific types come before their super types.
+         */
+        final String[] propertiesTypeNames = { OpenMetadataType.DATA_FOLDER.typeName,
+                                               OpenMetadataType.DOCUMENT.typeName,
+                                               OpenMetadataType.DATA_FILE.typeName,
+                                               OpenMetadataType.TOPIC.typeName,
+                                               OpenMetadataType.DATA_FEED.typeName,
+                                               OpenMetadataType.VIRTUAL_RELATIONAL_TABLE.typeName,
+                                               OpenMetadataType.DATA_SET.typeName,
+                                               OpenMetadataType.DATA_STORE.typeName };
+
+        for (String propertiesTypeName : propertiesTypeNames)
+        {
+            if (propertyHelper.isTypeOf(templateElement.getElementHeader(), propertiesTypeName))
+            {
+                return propertiesTypeName;
+            }
+        }
+
+        return null;
     }
 
 
     /**
      * Return the properties for a new dataset asset: a bean of the template's open metadata type (or DataStore if
      * there is no template), named with this connector's convention and carrying the OpenLineage identity.  The
-     * properties replace the template's values.
+     * properties replace the template's values, so an asset created from a template supplied by a catalog target
+     * is named in the same way as one created from a default template.
      *
      * @param template catalog template (may be null)
      * @param namespace dataset namespace
@@ -2797,48 +3491,49 @@ public class OpenLineageCataloguerIntegrationConnector extends IntegrationConnec
      * @param facets dataset facets (may be null)
      * @return properties bean
      */
-    private DataAssetProperties getDataSetProperties(TemplateDefinition       template,
+    private DataAssetProperties getDataSetProperties(CatalogTemplate          template,
                                                      String                   namespace,
                                                      String                   name,
                                                      OpenLineageDataSetFacets facets)
     {
-        String              typeName   = (template == null) ? OpenMetadataType.DATA_STORE.typeName : template.getDeployedImplementationType().getAssociatedTypeName();
+        String              typeName           = (template == null) ? OpenMetadataType.DATA_STORE.typeName : template.typeName();
+        String              propertiesTypeName = (template == null) ? OpenMetadataType.DATA_STORE.typeName : template.propertiesTypeName();
         DataAssetProperties properties;
 
-        if (OpenMetadataType.DATA_FOLDER.typeName.equals(typeName))
+        if (OpenMetadataType.DATA_FOLDER.typeName.equals(propertiesTypeName))
         {
             DataFolderProperties folderProperties = new DataFolderProperties();
 
             folderProperties.setPathName(name);
             properties = folderProperties;
         }
-        else if (OpenMetadataType.DOCUMENT.typeName.equals(typeName))
+        else if (OpenMetadataType.DOCUMENT.typeName.equals(propertiesTypeName))
         {
             DocumentProperties documentProperties = new DocumentProperties();
 
             documentProperties.setPathName(name);
             properties = documentProperties;
         }
-        else if (OpenMetadataType.DATA_FILE.typeName.equals(typeName))
+        else if (OpenMetadataType.DATA_FILE.typeName.equals(propertiesTypeName))
         {
             DataFileProperties fileProperties = new DataFileProperties();
 
             fileProperties.setPathName(name);
             properties = fileProperties;
         }
-        else if (OpenMetadataType.TOPIC.typeName.equals(typeName))
+        else if (OpenMetadataType.TOPIC.typeName.equals(propertiesTypeName))
         {
             properties = new TopicProperties();
         }
-        else if (OpenMetadataType.DATA_FEED.typeName.equals(typeName))
+        else if (OpenMetadataType.DATA_FEED.typeName.equals(propertiesTypeName))
         {
             properties = new DataFeedProperties();
         }
-        else if (OpenMetadataType.VIRTUAL_RELATIONAL_TABLE.typeName.equals(typeName))
+        else if (OpenMetadataType.VIRTUAL_RELATIONAL_TABLE.typeName.equals(propertiesTypeName))
         {
             properties = new VirtualRelationalTableProperties();
         }
-        else if (OpenMetadataType.DATA_SET.typeName.equals(typeName))
+        else if (OpenMetadataType.DATA_SET.typeName.equals(propertiesTypeName))
         {
             properties = new DataSetProperties();
         }
@@ -2858,12 +3553,12 @@ public class OpenLineageCataloguerIntegrationConnector extends IntegrationConnec
 
         if (template != null)
         {
-            properties.setDeployedImplementationType(template.getDeployedImplementationType().getDeployedImplementationType());
+            properties.setDeployedImplementationType(template.deployedImplementationType());
 
             /*
              * A local file's format says more than the generic data file technology type.
              */
-            if (template == FileStoreTemplateType.LOCAL_FILE_TEMPLATE)
+            if (template.definition() == FileStoreTemplateType.LOCAL_FILE_TEMPLATE)
             {
                 String fileFormat = ((facets != null) && (facets.getStorage() != null)) ? facets.getStorage().getFileFormat() : null;
 
@@ -2882,13 +3577,13 @@ public class OpenLineageCataloguerIntegrationConnector extends IntegrationConnec
      * of the template's values; the placeholders fill the rest (for example the connection and endpoint that the
      * Apache Kafka topic template creates).
      *
-     * @param template catalog template
+     * @param template catalog template (may be null)
      * @param namespace dataset or job namespace
      * @param name dataset or job name
      * @param description description (may be null)
      * @return map of placeholder name to value
      */
-    private Map<String, String> getPlaceholderProperties(TemplateDefinition template,
+    private Map<String, String> getPlaceholderProperties(CatalogTemplate    template,
                                                          String             namespace,
                                                          String             name,
                                                          String             description)
@@ -2903,9 +3598,18 @@ public class OpenLineageCataloguerIntegrationConnector extends IntegrationConnec
         placeholderProperties.put(PlaceholderProperty.FILE_PATH_NAME.getName(), name);
         placeholderProperties.put(PlaceholderProperty.DIRECTORY_PATH_NAME.getName(), name);
 
-        if (template == KafkaTemplateType.KAFKA_TOPIC_TEMPLATE)
+        /*
+         * The Apache Kafka topic template describes where the topic is.  A template supplied by a catalog target
+         * that is not from the content packs may do the same, so it is given the same values.
+         */
+        if ((template != null) && ((template.definition() == null) || (template.definition() == KafkaTemplateType.KAFKA_TOPIC_TEMPLATE)))
         {
             OpenLineageNamespace location = OpenLineageNamespace.fromNamespace(namespace);
+
+            if (location == null)
+            {
+                return placeholderProperties;
+            }
 
             placeholderProperties.put(PlaceholderProperty.HOST_IDENTIFIER.getName(), location.host());
             placeholderProperties.put(PlaceholderProperty.PORT_NUMBER.getName(), location.port());
@@ -3915,12 +4619,35 @@ public class OpenLineageCataloguerIntegrationConnector extends IntegrationConnec
 
         properties.setDerivation(derivation);
 
+        List<String> innerPaths = new ArrayList<>();
+
+        if (end1.innerPath() != null)
+        {
+            innerPaths.add(end1.innerPath());
+        }
+
+        if ((end2.innerPath() != null) && (! innerPaths.contains(end2.innerPath())))
+        {
+            innerPaths.add(end2.innerPath());
+        }
+
+        properties.setInnerPaths(innerPaths.isEmpty() ? null : innerPaths);
+
         for (String iscQualifiedName : getLineageSupplyChains(iscQualifiedNames))
         {
             properties.setISCQualifiedName(iscQualifiedName);
 
-            if (! isRelationshipKnown(end1.guid(), end2.guid(), relationshipTypeName, iscQualifiedName))
+            if (isRelationshipKnown(end1.guid(), end2.guid(), relationshipTypeName, iscQualifiedName))
             {
+                addInnerPaths(end1.guid(), end2.guid(), relationshipTypeName, iscQualifiedName, innerPaths);
+            }
+            else
+            {
+                for (String innerPath : innerPaths)
+                {
+                    knownInnerPaths.add(getRelationshipKey(end1.guid(), end2.guid(), relationshipTypeName, iscQualifiedName) + "|" + innerPath);
+                }
+
                 LineageClient lineageClient = myContext.getLineageClient();
 
                 lineageClient.linkLineage(end1.guid(),
@@ -3933,6 +4660,109 @@ public class OpenLineageCataloguerIntegrationConnector extends IntegrationConnec
 
                 logLineageCatalogued(relationshipTypeName, end1.qualifiedName(), end2.qualifiedName());
             }
+        }
+    }
+
+
+    /**
+     * Add the paths of files inside a compound asset to the innerPaths of an existing lineage relationship.  A
+     * relationship records at most MAX_INNER_PATHS paths.
+     *
+     * @param end1GUID element at end 1
+     * @param end2GUID element at end 2
+     * @param relationshipTypeName type of lineage relationship
+     * @param iscQualifiedName qualified name of the information supply chain (may be null)
+     * @param innerPaths paths to add (may be empty)
+     * @throws InvalidParameterException invalid parameter
+     * @throws PropertyServerException repository problem
+     * @throws UserNotAuthorizedException security problem
+     */
+    private void addInnerPaths(String       end1GUID,
+                               String       end2GUID,
+                               String       relationshipTypeName,
+                               String       iscQualifiedName,
+                               List<String> innerPaths) throws InvalidParameterException,
+                                                               PropertyServerException,
+                                                               UserNotAuthorizedException
+    {
+        final String methodName = "addInnerPaths";
+
+        String       key      = getRelationshipKey(end1GUID, end2GUID, relationshipTypeName, iscQualifiedName);
+        List<String> newPaths = new ArrayList<>();
+
+        for (String innerPath : innerPaths)
+        {
+            if (! knownInnerPaths.contains(key + "|" + innerPath))
+            {
+                newPaths.add(innerPath);
+            }
+        }
+
+        if (newPaths.isEmpty())
+        {
+            return;
+        }
+
+        OpenMetadataStore            openMetadataStore = myContext.getOpenMetadataStore();
+        int                          pageSize          = myContext.getMaxPageSize();
+        int                          startFrom         = 0;
+        OpenMetadataRelationshipList relationships     = openMetadataStore.getMetadataElementRelationships(end1GUID, end2GUID, relationshipTypeName, startFrom, pageSize);
+
+        while ((relationships != null) && (relationships.getRelationships() != null) && (! relationships.getRelationships().isEmpty()))
+        {
+            for (OpenMetadataRelationship relationship : relationships.getRelationships())
+            {
+                if ((relationship != null) && (end1GUID.equals(relationship.getElementGUIDAtEnd1())) &&
+                    ((iscQualifiedName == null) ||
+                     (iscQualifiedName.equals(propertyHelper.getStringProperty(connectorName,
+                                                                               OpenMetadataProperty.ISC_QUALIFIED_NAME.name,
+                                                                               relationship.getRelationshipProperties(),
+                                                                               methodName)))))
+                {
+                    List<String> recordedPaths = propertyHelper.getStringArrayProperty(connectorName,
+                                                                                       OpenMetadataProperty.INNER_PATHS.name,
+                                                                                       relationship.getRelationshipProperties(),
+                                                                                       methodName);
+
+                    List<String> allPaths = (recordedPaths == null) ? new ArrayList<>() : new ArrayList<>(recordedPaths);
+                    boolean      changed  = false;
+
+                    for (String newPath : newPaths)
+                    {
+                        if ((! allPaths.contains(newPath)) && (allPaths.size() < MAX_INNER_PATHS))
+                        {
+                            allPaths.add(newPath);
+                            changed = true;
+                        }
+                    }
+
+                    if (changed)
+                    {
+                        LineageClient                 lineageClient    = myContext.getLineageClient();
+                        LineageRelationshipProperties updateProperties = new LineageRelationshipProperties();
+
+                        updateProperties.setTypeName(relationshipTypeName);
+                        updateProperties.setInnerPaths(allPaths);
+
+                        lineageClient.updateLineage(relationship.getRelationshipGUID(), lineageClient.getUpdateOptions(true), updateProperties);
+                    }
+
+                    for (String newPath : newPaths)
+                    {
+                        knownInnerPaths.add(key + "|" + newPath);
+                    }
+
+                    return;
+                }
+            }
+
+            if (relationships.getRelationships().size() < pageSize)
+            {
+                break;
+            }
+
+            startFrom     = startFrom + pageSize;
+            relationships = openMetadataStore.getMetadataElementRelationships(end1GUID, end2GUID, relationshipTypeName, startFrom, pageSize);
         }
     }
 
@@ -4113,6 +4943,639 @@ public class OpenLineageCataloguerIntegrationConnector extends IntegrationConnec
 
 
     /* =======================================================================================
+     * Retries, superseded datasets, parametric sweeps and parameters
+     */
+
+    /**
+     * Process the run retry facet of a run.  If runs are catalogued, the earlier run is linked to this run with a
+     * ControlFlow relationship whose guard is RETRY.  When this run completes, each dataset that the facet lists
+     * as superseded is classified as Superseded.
+     *
+     * @param event run event
+     * @param jobProcess catalogued process for the job
+     * @param runProcess catalogued run (null if runs are not catalogued)
+     * @param iscQualifiedNames qualified names of the information supply chains for the lineage (may be empty)
+     * @param eventDescription description of the event for logging
+     */
+    private void syncRunRetry(OpenLineageRunEvent event,
+                              CataloguedElement   jobProcess,
+                              CataloguedElement   runProcess,
+                              List<String>        iscQualifiedNames,
+                              String              eventDescription)
+    {
+        final String methodName = "syncRunRetry";
+
+        try
+        {
+            if (event.getRun() == null)
+            {
+                return;
+            }
+
+            OpenLineageEgeriaRunRetryRunFacet runRetry = OpenLineageEgeriaFacetReader.getRunRetry(event.getRun().getFacets(), runRetryFacetNames);
+
+            if (runRetry == null)
+            {
+                return;
+            }
+
+            if ((runProcess != null) && (runRetry.getPriorRunId() != null))
+            {
+                /*
+                 * The earlier run is only linked if it has been catalogued.
+                 */
+                String priorRunQualifiedName = getRunQualifiedName(getPriorJob(event.getJob(), runRetry), runRetry.getPriorRunId());
+                String priorRunGUID          = getElementGUID(priorRunQualifiedName);
+
+                if (priorRunGUID != null)
+                {
+                    ensureLineage(new CataloguedElement(priorRunGUID, priorRunQualifiedName, null),
+                                  runProcess,
+                                  OpenMetadataType.CONTROL_FLOW_RELATIONSHIP.typeName,
+                                  getRetryControlFlow(runRetry),
+                                  DERIVED_FROM_RUN_RETRY_FACET,
+                                  iscQualifiedNames);
+                }
+            }
+
+            if (("COMPLETE".equals(event.getEventType())) && (runRetry.getSupersededDatasets() != null))
+            {
+                CataloguedElement supersededBy = (runProcess != null) ? runProcess : jobProcess;
+
+                for (OpenLineageEgeriaRunRetryRunFacetSupersededDataSet supersededDataSet : runRetry.getSupersededDatasets())
+                {
+                    if ((supersededDataSet != null) && (supersededDataSet.getName() != null))
+                    {
+                        markSuperseded(supersededDataSet, runRetry, supersededBy, event, eventDescription);
+                    }
+                }
+            }
+        }
+        catch (Exception error)
+        {
+            logOptionalMetadataFailed(methodName, "run retry", eventDescription, error);
+        }
+    }
+
+
+    /**
+     * Return the job of the earlier run named in a run retry facet: the job named in the facet or, if it names
+     * none, the job of this run.
+     *
+     * @param job job of this run
+     * @param runRetry run retry facet
+     * @return job of the earlier run
+     */
+    static OpenLineageJob getPriorJob(OpenLineageJob                    job,
+                                      OpenLineageEgeriaRunRetryRunFacet runRetry)
+    {
+        if (runRetry.getPriorJobName() == null)
+        {
+            return job;
+        }
+
+        OpenLineageJob priorJob = new OpenLineageJob();
+
+        priorJob.setNamespace((runRetry.getPriorJobNamespace() != null) ? runRetry.getPriorJobNamespace() : (job == null) ? null : job.getNamespace());
+        priorJob.setName(runRetry.getPriorJobName());
+
+        return priorJob;
+    }
+
+
+    /**
+     * Build the properties of the ControlFlow relationship that links a run to the run that retried it.
+     *
+     * @param runRetry run retry facet
+     * @return properties
+     */
+    static ControlFlowProperties getRetryControlFlow(OpenLineageEgeriaRunRetryRunFacet runRetry)
+    {
+        ControlFlowProperties properties = new ControlFlowProperties();
+
+        properties.setGuard(RETRY_GUARD);
+        properties.setLabel((runRetry.getAttempt() == null) ? "retry" : "attempt " + runRetry.getAttempt());
+        properties.setDescription(runRetry.getReason());
+
+        return properties;
+    }
+
+
+    /**
+     * Classify the element that describes a dataset as Superseded.  A dataset that is not catalogued is ignored:
+     * nothing is created just to say that it has been replaced.
+     *
+     * @param supersededDataSet dataset from the run retry facet
+     * @param runRetry run retry facet
+     * @param supersededBy the run (or the job's process if runs are not catalogued) that supersedes the dataset
+     * @param event run event
+     * @param eventDescription description of the event for logging
+     * @throws InvalidParameterException invalid parameter
+     * @throws PropertyServerException repository problem
+     * @throws UserNotAuthorizedException security problem
+     */
+    private void markSuperseded(OpenLineageEgeriaRunRetryRunFacetSupersededDataSet supersededDataSet,
+                                OpenLineageEgeriaRunRetryRunFacet                  runRetry,
+                                CataloguedElement                                  supersededBy,
+                                OpenLineageRunEvent                                event,
+                                String                                             eventDescription) throws InvalidParameterException,
+                                                                                                             PropertyServerException,
+                                                                                                             UserNotAuthorizedException
+    {
+        final String methodName = "markSuperseded";
+
+        OpenLineageDataSetResolver.MatchedElement element = getPrimaryElement(resolveDataSet(supersededDataSet.getNamespace(), supersededDataSet.getName(), eventDescription));
+
+        if (element == null)
+        {
+            return;
+        }
+
+        String key = element.guid() + "|" + supersededBy.guid();
+
+        if (knownSupersededElements.contains(key))
+        {
+            return;
+        }
+
+        OpenMetadataElement storedElement = myContext.getOpenMetadataStore().getMetadataElementByGUID(element.guid());
+
+        if (storedElement == null)
+        {
+            return;
+        }
+
+        ClassificationExplorerClient classificationClient = myContext.getClassificationExplorerClient();
+        SupersededProperties         properties           = getSupersededProperties(supersededDataSet, runRetry, supersededBy.guid(), parseTimestamp(event.getEventTime()), new Date());
+
+        if (isClassified(storedElement, OpenMetadataType.SUPERSEDED_CLASSIFICATION.typeName))
+        {
+            classificationClient.updateSupersededClassification(element.guid(), properties, classificationClient.getUpdateOptions(true));
+        }
+        else
+        {
+            classificationClient.addSupersededClassification(element.guid(), properties, classificationClient.getMetadataSourceOptions());
+        }
+
+        knownSupersededElements.add(key);
+
+        logRecord(methodName,
+                  OpenLineageIntegrationConnectorAuditCode.DATA_SET_SUPERSEDED.getMessageDefinition(connectorName,
+                                                                                                    element.qualifiedName(),
+                                                                                                    supersededBy.qualifiedName(),
+                                                                                                    getRunId(event),
+                                                                                                    supersededDataSet.getNamespace() + "/" + supersededDataSet.getName()));
+    }
+
+
+    /**
+     * Build the properties of the Superseded classification for a dataset.  The dataset is superseded from the
+     * time of the event, unless that is in the future, in which case it is superseded from now (a classification
+     * that is not yet effective would not be visible).
+     *
+     * @param supersededDataSet dataset from the run retry facet
+     * @param runRetry run retry facet
+     * @param supersededByGUID unique identifier of the element that supersedes the dataset
+     * @param eventTime time of the event (may be null)
+     * @param now current time
+     * @return properties
+     */
+    static SupersededProperties getSupersededProperties(OpenLineageEgeriaRunRetryRunFacetSupersededDataSet supersededDataSet,
+                                                        OpenLineageEgeriaRunRetryRunFacet                  runRetry,
+                                                        String                                             supersededByGUID,
+                                                        Date                                               eventTime,
+                                                        Date                                               now)
+    {
+        SupersededProperties properties = new SupersededProperties();
+
+        properties.setSupersededBy(supersededByGUID);
+        properties.setReason((supersededDataSet.getReason() != null) ? supersededDataSet.getReason() : runRetry.getReason());
+
+        if ((eventTime != null) && (! eventTime.after(now)))
+        {
+            properties.setEffectiveFrom(eventTime);
+        }
+
+        return properties;
+    }
+
+
+    /**
+     * Does the element have this classification?
+     *
+     * @param element element
+     * @param classificationName name of the classification
+     * @return boolean
+     */
+    private boolean isClassified(OpenMetadataElement element,
+                                 String              classificationName)
+    {
+        if (element.getClassifications() != null)
+        {
+            for (AttachedClassification classification : element.getClassifications())
+            {
+                if ((classification != null) && (classificationName.equals(classification.getClassificationName())))
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+
+    /**
+     * Return the unique identifier of the element with this qualified name, if there is one.  Elements that have
+     * been found are remembered; an element that is not found is looked for again next time.
+     *
+     * @param qualifiedName qualified name
+     * @return unique identifier or null
+     * @throws InvalidParameterException invalid parameter
+     * @throws PropertyServerException repository problem
+     * @throws UserNotAuthorizedException security problem
+     */
+    private String getElementGUID(String qualifiedName) throws InvalidParameterException,
+                                                               PropertyServerException,
+                                                               UserNotAuthorizedException
+    {
+        String guid = knownElementGUIDs.get(qualifiedName);
+
+        if (guid == null)
+        {
+            OpenMetadataElement element = myContext.getOpenMetadataStore().getMetadataElementByUniqueName(qualifiedName, OpenMetadataProperty.QUALIFIED_NAME.name);
+
+            if (element != null)
+            {
+                guid = element.getElementGUID();
+
+                rememberElementGUID(qualifiedName, guid);
+            }
+        }
+
+        return guid;
+    }
+
+
+    /**
+     * Remember the unique identifier of an element.  The cache is emptied if it grows very large.
+     *
+     * @param qualifiedName qualified name
+     * @param guid unique identifier
+     */
+    private void rememberElementGUID(String qualifiedName,
+                                     String guid)
+    {
+        if (knownElementGUIDs.size() > 50000)
+        {
+            knownElementGUIDs.clear();
+        }
+
+        knownElementGUIDs.put(qualifiedName, guid);
+    }
+
+
+    /**
+     * Process the parametric sweep facet of a run.  The sweep is a ParametricSweep collection, created the first
+     * time that a run names it.  The run is a member of the sweep or, if runs are not catalogued, the job's
+     * process is.
+     *
+     * @param event run event
+     * @param jobProcess catalogued process for the job
+     * @param runProcess catalogued run (null if runs are not catalogued)
+     * @param eventDescription description of the event for logging
+     */
+    private void syncParametricSweep(OpenLineageRunEvent event,
+                                     CataloguedElement   jobProcess,
+                                     CataloguedElement   runProcess,
+                                     String              eventDescription)
+    {
+        final String methodName = "syncParametricSweep";
+
+        try
+        {
+            if (event.getRun() == null)
+            {
+                return;
+            }
+
+            OpenLineageEgeriaParametricSweepRunFacet parametricSweep = OpenLineageEgeriaFacetReader.getParametricSweep(event.getRun().getFacets(), parametricSweepFacetNames);
+
+            if ((parametricSweep == null) || (parametricSweep.getSweepName() == null) || (parametricSweep.getSweepName().isBlank()))
+            {
+                return;
+            }
+
+            String           qualifiedName    = getSweepQualifiedName(event.getJob(), parametricSweep.getSweepName());
+            CollectionClient collectionClient = myContext.getCollectionClient(OpenMetadataType.PARAMETRIC_SWEEP.typeName);
+            String           sweepGUID;
+
+            synchronized (knownElementGUIDs)
+            {
+                sweepGUID = getElementGUID(qualifiedName);
+
+                if (sweepGUID == null)
+                {
+                    ParametricSweepProperties sweepProperties = new ParametricSweepProperties();
+
+                    sweepProperties.setQualifiedName(qualifiedName);
+                    sweepProperties.setDisplayName(parametricSweep.getSweepName());
+                    sweepProperties.setDescription(parametricSweep.getSweepDescription());
+
+                    NewElementOptions newElementOptions = new NewElementOptions(collectionClient.getMetadataSourceOptions());
+
+                    newElementOptions.setIsOwnAnchor(true);
+
+                    sweepGUID = collectionClient.createCollection(newElementOptions, null, sweepProperties, null);
+
+                    rememberElementGUID(qualifiedName, sweepGUID);
+
+                    logElementCatalogued(OpenMetadataType.PARAMETRIC_SWEEP.typeName, qualifiedName, sweepGUID, "parametric sweep", parametricSweep.getSweepName());
+                }
+            }
+
+            CataloguedElement member = (runProcess != null) ? runProcess : jobProcess;
+
+            if (! isRelationshipKnown(sweepGUID, member.guid(), OpenMetadataType.COLLECTION_MEMBERSHIP_RELATIONSHIP.typeName))
+            {
+                collectionClient.addToCollection(sweepGUID,
+                                                 member.guid(),
+                                                 new MakeAnchorOptions(collectionClient.getMetadataSourceOptions()),
+                                                 getSweepMembership(parametricSweep, runProcess != null));
+
+                rememberRelationship(sweepGUID, member.guid(), OpenMetadataType.COLLECTION_MEMBERSHIP_RELATIONSHIP.typeName);
+
+                logLineageCatalogued(OpenMetadataType.COLLECTION_MEMBERSHIP_RELATIONSHIP.typeName, qualifiedName, member.qualifiedName());
+            }
+        }
+        catch (Exception error)
+        {
+            logOptionalMetadataFailed(methodName, "parametric sweep", eventDescription, error);
+        }
+    }
+
+
+    /**
+     * Return the qualified name of the collection for a parametric sweep.  Runs with the same sweep name in the
+     * same job namespace belong to the same sweep.
+     *
+     * @param job job of the run
+     * @param sweepName name of the sweep
+     * @return qualified name
+     */
+    static String getSweepQualifiedName(OpenLineageJob job,
+                                        String         sweepName)
+    {
+        String namespace = ((job == null) || (job.getNamespace() == null)) ? UNKNOWN_NAMESPACE : job.getNamespace();
+
+        return SWEEP_QUALIFIED_NAME_PREFIX + namespace + QUALIFIED_NAME_SEPARATOR + sweepName;
+    }
+
+
+    /**
+     * Build the properties of the membership of a run (or job) in a parametric sweep.  The design point is
+     * recorded when the member is a run; a job is a member for all of its design points.
+     *
+     * @param parametricSweep parametric sweep facet
+     * @param memberIsRun is the member the run (rather than the job's process)?
+     * @return properties
+     */
+    CollectionMembershipProperties getSweepMembership(OpenLineageEgeriaParametricSweepRunFacet parametricSweep,
+                                                      boolean                                  memberIsRun)
+    {
+        CollectionMembershipProperties properties = new CollectionMembershipProperties();
+
+        properties.setSource(connectorName);
+
+        if (memberIsRun)
+        {
+            properties.setMembershipType("design point");
+            properties.setMembershipRationale((parametricSweep.getDesignPoint() == null) ? "A run of the parametric sweep."
+                                                                                         : "The run of design point " + parametricSweep.getDesignPoint() + " of the parametric sweep.");
+        }
+        else
+        {
+            properties.setMembershipType("job");
+            properties.setMembershipRationale("The job whose runs are the design points of the parametric sweep.");
+        }
+
+        return properties;
+    }
+
+
+    /**
+     * Record the parameter values of a run as data values, according to the parameterMaterialization option.
+     * Data values are only created when runs are catalogued, because they describe one run.
+     *
+     * @param event run event
+     * @param runProcess catalogued run (null if runs are not catalogued)
+     * @param eventDescription description of the event for logging
+     */
+    private void syncRunParameters(OpenLineageRunEvent event,
+                                   CataloguedElement   runProcess,
+                                   String              eventDescription)
+    {
+        final String methodName = "syncRunParameters";
+
+        try
+        {
+            if ((runProcess == null) || (parameterMaterialization == OpenLineageParameterMaterialization.NONE) || (event.getRun() == null))
+            {
+                return;
+            }
+
+            OpenLineageRunFacets facets     = event.getRun().getFacets();
+            Map<String, String>  parameters = getRunParameters(facets, OpenLineageEgeriaFacetReader.getParametricSweep(facets, parametricSweepFacetNames));
+
+            if (parameters.isEmpty())
+            {
+                return;
+            }
+
+            if (parameterMaterialization == OpenLineageParameterMaterialization.COMPOSITE)
+            {
+                String              qualifiedName = PARAMETER_QUALIFIED_NAME_PREFIX + getRunQualifiedNameSuffix(event);
+                Map<String, String> description   = new HashMap<>();
+
+                description.put("displayName", "Parameters of run " + getRunId(event));
+                description.put("description", "The parameter values that an OpenLineage producer reported for run " + getRunId(event) + " of " + event.getJob().getName() + ".");
+
+                linkParameterValue(runProcess, qualifiedName, description, null, parameters, runProcess.guid(), COMPOSITE_PARAMETERS_LABEL, 0);
+            }
+            else
+            {
+                int position = 0;
+
+                for (Map.Entry<String, String> parameter : parameters.entrySet())
+                {
+                    String              qualifiedName = getParameterQualifiedName(event.getJob(), parameter.getKey(), parameter.getValue());
+                    Map<String, String> description   = new HashMap<>();
+
+                    description.put("displayName", parameter.getKey() + " = " + parameter.getValue());
+                    description.put("description", "A value of the parameter " + parameter.getKey() + " that an OpenLineage producer reported for runs in the namespace " + event.getJob().getNamespace() + ".");
+
+                    linkParameterValue(runProcess, qualifiedName, description, parameter.getValue(), null, null, parameter.getKey(), position);
+
+                    position++;
+                }
+            }
+        }
+        catch (Exception error)
+        {
+            logOptionalMetadataFailed(methodName, "run parameters", eventDescription, error);
+        }
+    }
+
+
+    /**
+     * Find or create the LiteralDataValue for a parameter value (or for all of the parameter values of a run) and
+     * link it to the run with a ProcessingVariable relationship.
+     *
+     * @param runProcess catalogued run
+     * @param qualifiedName qualified name of the data value
+     * @param description displayName and description for a new data value
+     * @param dataValue the value, for a data value that holds one parameter value
+     * @param dataValueMap the values, for a data value that holds all of a run's parameter values
+     * @param anchorGUID unique identifier of the element that a new data value is anchored to (null for its own anchor)
+     * @param label label for the relationship - the name of the parameter
+     * @param position position of the parameter in the run's parameters
+     * @throws InvalidParameterException invalid parameter
+     * @throws PropertyServerException repository problem
+     * @throws UserNotAuthorizedException security problem
+     */
+    private void linkParameterValue(CataloguedElement   runProcess,
+                                    String              qualifiedName,
+                                    Map<String, String> description,
+                                    String              dataValue,
+                                    Map<String, String> dataValueMap,
+                                    String              anchorGUID,
+                                    String              label,
+                                    int                 position) throws InvalidParameterException,
+                                                                         PropertyServerException,
+                                                                         UserNotAuthorizedException
+    {
+        DataValueClient dataValueClient = myContext.getDataValueClient();
+        String          dataValueGUID;
+
+        synchronized (knownElementGUIDs)
+        {
+            dataValueGUID = getElementGUID(qualifiedName);
+
+            if (dataValueGUID == null)
+            {
+                LiteralDataValueProperties dataValueProperties = new LiteralDataValueProperties();
+
+                dataValueProperties.setQualifiedName(qualifiedName);
+                dataValueProperties.setDisplayName(description.get("displayName"));
+                dataValueProperties.setDescription(description.get("description"));
+                dataValueProperties.setDataType("string");
+                dataValueProperties.setDataValue(dataValue);
+                dataValueProperties.setDataValueMap(dataValueMap);
+
+                NewElementOptions newElementOptions = new NewElementOptions(dataValueClient.getMetadataSourceOptions());
+
+                if (anchorGUID == null)
+                {
+                    newElementOptions.setIsOwnAnchor(true);
+                }
+                else
+                {
+                    newElementOptions.setAnchorGUID(anchorGUID);
+                    newElementOptions.setIsOwnAnchor(false);
+                }
+
+                dataValueGUID = dataValueClient.createDataValue(newElementOptions, null, dataValueProperties, null);
+
+                rememberElementGUID(qualifiedName, dataValueGUID);
+
+                logElementCatalogued(OpenMetadataType.LITERAL_DATA_VALUE.typeName, qualifiedName, dataValueGUID, "parameter", label);
+            }
+        }
+
+        if (! isRelationshipKnown(runProcess.guid(), dataValueGUID, OpenMetadataType.PROCESSING_VARIABLE_RELATIONSHIP.typeName))
+        {
+            ProcessingVariableProperties relationshipProperties = new ProcessingVariableProperties();
+
+            relationshipProperties.setLabel(label);
+            relationshipProperties.setPosition(position);
+
+            dataValueClient.linkProcessingVariable(runProcess.guid(),
+                                                   dataValueGUID,
+                                                   new MakeAnchorOptions(dataValueClient.getMetadataSourceOptions()),
+                                                   relationshipProperties);
+
+            rememberRelationship(runProcess.guid(), dataValueGUID, OpenMetadataType.PROCESSING_VARIABLE_RELATIONSHIP.typeName);
+
+            logLineageCatalogued(OpenMetadataType.PROCESSING_VARIABLE_RELATIONSHIP.typeName, runProcess.qualifiedName(), qualifiedName);
+        }
+    }
+
+
+    /**
+     * Return the parameter values of a run: those in the executionParameters facet and those in the parametric
+     * sweep facet, in name order.  The sweep's value wins if both give a value for the same parameter.
+     *
+     * @param facets run facets (may be null)
+     * @param parametricSweep parametric sweep facet (may be null)
+     * @return map of parameter name to value (empty if there are none)
+     */
+    static Map<String, String> getRunParameters(OpenLineageRunFacets                     facets,
+                                                OpenLineageEgeriaParametricSweepRunFacet parametricSweep)
+    {
+        Map<String, String> parameters = new TreeMap<>();
+
+        if ((facets != null) && (facets.getExecutionParameters() != null) && (facets.getExecutionParameters().getParameters() != null))
+        {
+            for (OpenLineageExecutionParametersRunFacetParameter parameter : facets.getExecutionParameters().getParameters())
+            {
+                if ((parameter != null) && (parameter.getKey() != null) && (parameter.getValue() != null))
+                {
+                    parameters.put(parameter.getKey(), parameter.getValue().toString());
+                }
+            }
+        }
+
+        if ((parametricSweep != null) && (parametricSweep.getParameters() != null))
+        {
+            for (Map.Entry<String, String> parameter : parametricSweep.getParameters().entrySet())
+            {
+                if ((parameter.getKey() != null) && (parameter.getValue() != null))
+                {
+                    parameters.put(parameter.getKey(), parameter.getValue());
+                }
+            }
+        }
+
+        return parameters;
+    }
+
+
+    /**
+     * Return the qualified name of the data value for a value of a parameter.  Runs in the same job namespace
+     * that use the same value of the same parameter share a data value.
+     *
+     * @param job job of the run
+     * @param parameterName name of the parameter
+     * @param parameterValue value of the parameter
+     * @return qualified name
+     */
+    static String getParameterQualifiedName(OpenLineageJob job,
+                                            String         parameterName,
+                                            String         parameterValue)
+    {
+        String namespace = ((job == null) || (job.getNamespace() == null)) ? UNKNOWN_NAMESPACE : job.getNamespace();
+        String value     = parameterValue;
+
+        if (value.length() > MAX_PARAMETER_VALUE_IN_NAME)
+        {
+            value = value.substring(0, MAX_PARAMETER_VALUE_IN_NAME) + "#" + Integer.toHexString(parameterValue.hashCode());
+        }
+
+        return PARAMETER_QUALIFIED_NAME_PREFIX + namespace + QUALIFIED_NAME_SEPARATOR + parameterName + "=" + value;
+    }
+
+
+    /* =======================================================================================
      * Statistics, data quality and data scope
      */
 
@@ -4120,12 +5583,15 @@ public class OpenLineageCataloguerIntegrationConnector extends IntegrationConnec
      * Capture the statistics and data quality results carried in the event as annotations in a survey report.
      * The survey report is anchored to the run (or the job's process if runs are not catalogued), the run/process is
      * recorded as the originator of the report and each dataset with annotations is a subject of the report.
+     * If the run failed (or was aborted) and failures are escalated, the report also has a request for action
+     * annotation that describes the failure and names the job's process as the element that needs attention.
      *
      * @param event run event
      * @param jobProcess catalogued process for the job
      * @param runProcess catalogued run (may be null)
      * @param inputAssets catalogued input assets (same order as the event's inputs)
      * @param outputAssets catalogued output assets (same order as the event's outputs)
+     * @param escalateFailure should a request for action be created for the failure reported in this event?
      * @param eventDescription description of the event for logging
      */
     private void captureRunObservations(OpenLineageRunEvent     event,
@@ -4133,6 +5599,7 @@ public class OpenLineageCataloguerIntegrationConnector extends IntegrationConnec
                                         CataloguedElement       runProcess,
                                         List<CataloguedElement> inputAssets,
                                         List<CataloguedElement> outputAssets,
+                                        boolean                 escalateFailure,
                                         String                  eventDescription)
     {
         final String methodName = "captureRunObservations";
@@ -4238,6 +5705,11 @@ public class OpenLineageCataloguerIntegrationConnector extends IntegrationConnec
                 }
             }
 
+            if (escalateFailure)
+            {
+                annotationRequests.add(new AnnotationRequest((runProcess != null) ? runProcess : jobProcess, getFailureAnnotation(event)));
+            }
+
             if (annotationRequests.isEmpty())
             {
                 return;
@@ -4254,8 +5726,16 @@ public class OpenLineageCataloguerIntegrationConnector extends IntegrationConnec
             reportProperties.setTypeName(OpenMetadataType.SURVEY_REPORT.typeName);
             reportProperties.setQualifiedName(REPORT_QUALIFIED_NAME_PREFIX + getRunQualifiedNameSuffix(event) + QUALIFIED_NAME_SEPARATOR + event.getEventType() + QUALIFIED_NAME_SEPARATOR + event.getEventTime());
             reportProperties.setDisplayName("OpenLineage " + event.getEventType() + " event for run " + getRunId(event) + " of " + event.getJob().getName());
-            reportProperties.setDescription("Statistics and data quality results reported in an OpenLineage event by " + event.getProducer());
-            reportProperties.setPurpose("Record the statistics and data quality results observed by a run of a data pipeline.");
+            if (escalateFailure)
+            {
+                reportProperties.setDescription("Failure of a run, with any statistics and data quality results, reported in an OpenLineage event by " + event.getProducer());
+                reportProperties.setPurpose("Record the failure of a run of a data pipeline so that it can be investigated.");
+            }
+            else
+            {
+                reportProperties.setDescription("Statistics and data quality results reported in an OpenLineage event by " + event.getProducer());
+                reportProperties.setPurpose("Record the statistics and data quality results observed by a run of a data pipeline.");
+            }
             reportProperties.setAnalysisStep(event.getEventType());
             reportProperties.setCompletionTime(parseTimestamp(event.getEventTime()));
 
@@ -4300,7 +5780,20 @@ public class OpenLineageCataloguerIntegrationConnector extends IntegrationConnec
                  */
                 String describedElementGUID = (annotationRequest.describedElement() == null) ? null : annotationRequest.describedElement().guid();
 
-                annotationClient.addAnnotationToReport(reportAnchor.guid(), reportGUID, describedElementGUID, annotationRequest.properties());
+                String annotationGUID = annotationClient.addAnnotationToReport(reportAnchor.guid(), reportGUID, describedElementGUID, annotationRequest.properties());
+
+                if ((annotationGUID != null) && (annotationRequest.properties() instanceof RequestForActionProperties))
+                {
+                    /*
+                     * The job's process is what needs attention; the run (if it is catalogued) is the evidence.
+                     */
+                    linkFailureTarget(annotationClient, annotationGUID, jobProcess, FAILED_JOB_ACTION_TARGET);
+
+                    if (runProcess != null)
+                    {
+                        linkFailureTarget(annotationClient, annotationGUID, runProcess, FAILED_RUN_ACTION_TARGET);
+                    }
+                }
 
                 if (annotationRequest.describedElement() != null)
                 {
@@ -4317,6 +5810,156 @@ public class OpenLineageCataloguerIntegrationConnector extends IntegrationConnec
         {
             logOptionalMetadataFailed(methodName, "statistics and data quality results", eventDescription, error);
         }
+    }
+
+
+    /**
+     * Name of the action target that links a failure's request for action to the job's process.
+     */
+    public static final String FAILED_JOB_ACTION_TARGET = "failedJob";
+
+    /**
+     * Name of the action target that links a failure's request for action to the run.
+     */
+    public static final String FAILED_RUN_ACTION_TARGET = "failedRun";
+
+    /**
+     * Annotation type for the request for action created when a run fails.
+     */
+    static final String FAILED_RUN_ANNOTATION_TYPE = "OpenLineage Failed Run";
+
+    /**
+     * Annotation type for the request for action created when a run is aborted.
+     */
+    static final String ABORTED_RUN_ANNOTATION_TYPE = "OpenLineage Aborted Run";
+
+    /**
+     * The longest stack trace recorded in a request for action; the rest is dropped.
+     */
+    static final int MAX_STACK_TRACE_LENGTH = 4000;
+
+
+    /**
+     * Does this type of event report that a run ended without completing?
+     *
+     * @param eventType type of run event
+     * @return true for FAIL and ABORT
+     */
+    static boolean isFailedRun(String eventType)
+    {
+        return ("FAIL".equals(eventType)) || ("ABORT".equals(eventType));
+    }
+
+
+    /**
+     * Link a request for action to an element that it concerns.
+     *
+     * @param annotationClient client
+     * @param annotationGUID unique identifier of the request for action annotation
+     * @param target element to link to
+     * @param actionTargetName name of the role that the element has in the request
+     * @throws InvalidParameterException invalid parameter
+     * @throws PropertyServerException repository problem
+     * @throws UserNotAuthorizedException security problem
+     */
+    private void linkFailureTarget(AnnotationClient  annotationClient,
+                                   String            annotationGUID,
+                                   CataloguedElement target,
+                                   String            actionTargetName) throws InvalidParameterException,
+                                                                              PropertyServerException,
+                                                                              UserNotAuthorizedException
+    {
+        RequestForActionTargetProperties targetProperties = new RequestForActionTargetProperties();
+
+        targetProperties.setActionTargetName(actionTargetName);
+
+        annotationClient.linkRequestForActionTarget(annotationGUID,
+                                                    target.guid(),
+                                                    new MakeAnchorOptions(annotationClient.getMetadataSourceOptions()),
+                                                    targetProperties);
+    }
+
+
+    /**
+     * Create a request for action annotation for a run that failed or was aborted.  The details of the failure
+     * (error message, programming language, stack trace and the counts of failed extraction tasks) are in the
+     * action properties.
+     *
+     * @param event FAIL or ABORT run event
+     * @return properties
+     */
+    RequestForActionProperties getFailureAnnotation(OpenLineageRunEvent event)
+    {
+        boolean aborted = "ABORT".equals(event.getEventType());
+        String  runId   = getRunId(event);
+        String  jobName = (event.getJob() == null) ? null : event.getJob().getName();
+
+        RequestForActionProperties properties = new RequestForActionProperties();
+
+        properties.setTypeName(OpenMetadataType.REQUEST_FOR_ACTION_ANNOTATION.typeName);
+        properties.setAnnotationType(aborted ? ABORTED_RUN_ANNOTATION_TYPE : FAILED_RUN_ANNOTATION_TYPE);
+        properties.setAnalysisStep(event.getEventType());
+        properties.setExplanation("Reported by " + event.getProducer() + " in an OpenLineage " + event.getEventType() + " event at " + event.getEventTime());
+        properties.setActionSourceName((event.getJob() == null) ? null : event.getJob().getNamespace() + QUALIFIED_NAME_SEPARATOR + jobName);
+        properties.setActionRequested(aborted ? "Find out why the run was aborted and decide whether it needs to run again."
+                                              : "Investigate why the run failed, correct the cause and decide whether it needs to run again.");
+
+        Map<String, String> actionProperties = new HashMap<>();
+        String              errorMessage     = null;
+
+        putIfNotNull(actionProperties, "runId", runId);
+        putIfNotNull(actionProperties, "eventType", event.getEventType());
+        putIfNotNull(actionProperties, "eventTime", event.getEventTime());
+        putIfNotNull(actionProperties, "producer", event.getProducer());
+
+        if (event.getJob() != null)
+        {
+            putIfNotNull(actionProperties, "jobNamespace", event.getJob().getNamespace());
+            putIfNotNull(actionProperties, "jobName", jobName);
+        }
+
+        if ((event.getRun() != null) && (event.getRun().getFacets() != null))
+        {
+            OpenLineageRunFacets facets = event.getRun().getFacets();
+
+            if (facets.getErrorMessage() != null)
+            {
+                errorMessage = facets.getErrorMessage().getMessage();
+
+                putIfNotNull(actionProperties, "errorMessage", errorMessage);
+                putIfNotNull(actionProperties, "errorMessage.programmingLanguage", facets.getErrorMessage().getProgrammingLanguage());
+
+                String stackTrace = facets.getErrorMessage().getStackTrace();
+
+                if ((stackTrace != null) && (stackTrace.length() > MAX_STACK_TRACE_LENGTH))
+                {
+                    stackTrace = stackTrace.substring(0, MAX_STACK_TRACE_LENGTH);
+                }
+
+                putIfNotNull(actionProperties, "errorMessage.stackTrace", stackTrace);
+            }
+
+            if (facets.getExtractionError() != null)
+            {
+                putIfNotNull(actionProperties, "extractionError.totalTasks", facets.getExtractionError().getTotalTasks());
+                putIfNotNull(actionProperties, "extractionError.failedTasks", facets.getExtractionError().getFailedTasks());
+            }
+        }
+
+        properties.setActionProperties(actionProperties);
+
+        StringBuilder summary = new StringBuilder();
+
+        summary.append("Run ").append(runId).append(" of ").append(jobName).append(aborted ? " was aborted" : " failed");
+
+        if (errorMessage != null)
+        {
+            summary.append(": ").append(errorMessage);
+        }
+
+        properties.setSummary(summary.toString());
+
+        return properties;
     }
 
 

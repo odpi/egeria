@@ -151,6 +151,19 @@ public class PostgresOpenLineageLogStoreWriter
             statement.setTimestamp(7, toTimestamp(digest.getEventTime()));
             statement.setTimestamp(8, toTimestamp(digest.getEventTime()));
             statement.setString(9, (digest.getGovernanceAction() == null) ? null : OBJECT_WRITER.writeValueAsString(digest.getGovernanceAction()));
+            statement.setString(10, digest.getPriorRunId());
+
+            if (digest.getRetryAttempt() == null)
+            {
+                statement.setNull(11, java.sql.Types.INTEGER);
+            }
+            else
+            {
+                statement.setInt(11, digest.getRetryAttempt());
+            }
+
+            statement.setString(12, digest.getSweepName());
+            statement.setString(13, digest.getDesignPoint());
 
             statement.executeUpdate();
         }

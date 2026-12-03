@@ -178,7 +178,7 @@ public class DesignPatternHandler extends OpenMetadataHandlerBase
                                                         consumingDesignPatternGUID,
                                                         consumedDesignPatternGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
@@ -248,7 +248,7 @@ public class DesignPatternHandler extends OpenMetadataHandlerBase
                                                         generalizedDesignPatternGUID,
                                                         SpecializedDesignPatternGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 
@@ -319,7 +319,7 @@ public class DesignPatternHandler extends OpenMetadataHandlerBase
                                                         designPatternOneGUID,
                                                         designPatternTwoGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 

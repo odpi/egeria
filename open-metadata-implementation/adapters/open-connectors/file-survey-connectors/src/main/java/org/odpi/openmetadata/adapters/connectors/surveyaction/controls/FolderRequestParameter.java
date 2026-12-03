@@ -15,7 +15,28 @@ import java.util.List;
 public enum FolderRequestParameter
 {
     ANALYSIS_LEVEL ("analysisLevel",
-                    "Determines the level of analysis to perform.  The default value is 'TOP_LEVEL_ONLY' which produces summary statistics for the top-level directory only. If it is set to 'ALL_FOLDERS' then there are statistics created for the top level directory, and all subdirectories.  If it set to 'TOP_LEVEL_AND_FILES' then statistics are created for the top-level directory and all files that are encountered.  Finally, if it is set to 'ALL_FOLDERS_AND_FILES' then statistics are created for all directories and files encountered.", "string", "myFile.csv"),
+                    "Determines the level of analysis to perform.  The default value is 'TOP_LEVEL_ONLY' which produces summary statistics for the top-level directory only. If it is set to 'ALL_FOLDERS' then there are statistics created for the top level directory, and all subdirectories.  If it set to 'TOP_LEVEL_AND_FILES' then statistics are created for the top-level directory and all files that are encountered.  Finally, if it is set to 'ALL_FOLDERS_AND_FILES' then statistics are created for all directories and files encountered.", "string", "ALL_FOLDERS"),
+
+    LAYOUT_ANALYSIS ("layoutAnalysis",
+                     "Determines how the layout of the files and directories under the surveyed directory is analysed.  The default value is 'VALIDATE', which checks the directory against its layout standard if it has one.  If it is set to 'VALIDATE_OR_PROPOSE' then a directory with no layout standard has a layout proposed for it.  If it is set to 'NONE' the layout is not analysed.", "string", "VALIDATE_OR_PROPOSE"),
+
+    MAX_PATH_VIOLATIONS ("maxPathViolations",
+                         "The maximum number of path violation annotations to create when the layout standard of the surveyed directory is enforced.  All of the violations are counted in the conformance score.  The default value is 100.", "int", "250"),
+
+    COMPOUND_ASSET_FOLDING ("compoundAssetFolding",
+                            "Determines whether compound assets are recognized.  A compound asset is a single data set that is stored as many files, such as an OpenFOAM case or a Zarr store.  The default value is 'FOLD', which reports each compound asset as one data set, with measurements that summarize the files inside it, and does not survey those files individually.  If it is set to 'NONE' then every file is surveyed individually.", "string", "FOLD"),
+
+    COMPOUND_ASSET_RULES ("compoundAssetRules",
+                          "Additional rules for recognizing compound assets.  They are added to the rules stored in the open metadata reference data, and a rule with the same name as a stored rule replaces it.  There is one rule per line (or separated by '|'), written as the rule's name, a colon and then its conditions separated by semicolons.", "string", "mesh-case: ruleType=directorySignature; requiredDirectories=mesh,results; deployedImplementationType=Mesh Case"),
+
+    CHANGE_DETECTION ("changeDetection",
+                      "Determines how the survey uses the change fingerprints recorded by earlier surveys of the same directory.  The default value is 'SKIP_UNCHANGED': a directory whose change fingerprint is the same as in an earlier survey is not profiled again - its figures are taken from that survey.  If it is set to 'FULL_RESCAN' then every directory is profiled again and new change fingerprints are recorded.  If it is set to 'NONE' then change fingerprints are neither used nor recorded.  Nothing is skipped when the analysisLevel asks for measurements of every folder or file.", "string", "FULL_RESCAN"),
+
+    CHANGE_DETECTION_DEPTH ("changeDetectionDepth",
+                            "The number of levels of directory, beneath the surveyed directory, that a change fingerprint is recorded for.  The default value is 2: the surveyed directory, the directories in it and the directories in those.  A larger value allows smaller parts of a changed directory tree to be skipped, at the cost of more annotations.", "int", "3"),
+
+    CANONICAL_PATH_NAME ("canonicalPathName",
+                         "The path name of the surveyed directory that is used in the survey's results.  Every path name that the survey records is this value followed by the path beneath the surveyed directory, so that surveys run on machines that mount the files in different places describe the same files.  The default value is the pathName of the asset being surveyed.", "string", "/shared/cae/campaigns"),
     ;
 
 

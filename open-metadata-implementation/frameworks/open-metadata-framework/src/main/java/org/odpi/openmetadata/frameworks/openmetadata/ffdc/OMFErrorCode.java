@@ -180,6 +180,15 @@ public enum OMFErrorCode implements ExceptionMessageSet
                            "https://egeria-project.org/frameworks/omf/overview/"),
 
     /**
+     * OPEN-METADATA-400-028 - The {0} properties supplied on the request include the following properties that are not supported by this type of properties object: {1}
+     */
+    UNRECOGNIZED_PROPERTIES(400, "OPEN-METADATA-400-028",
+                            "The {0} properties supplied on the request include the following properties that are not supported by this type of properties object: {1}",
+                            "The request is rejected because the unrecognized properties would be ignored, and the resulting metadata would not match the caller's intent.",
+                            "Check the names of the listed properties.  They may be misspelt, or belong to a different type of properties object.  Correct the request and retry.  Alternatively, set strictPropertyValidation to false in the request options to have unrecognized properties ignored.",
+                            "https://egeria-project.org/frameworks/omf/overview/"),
+
+    /**
      * OPEN-METADATA-404-002 - Multiple {0} elements where found with a name of {1}: the identifiers of the returned elements are {2}; the calling method is {3}, the name parameter is {4} and the server is {5}
      */
     MULTIPLE_ENTITIES_FOUND(404, "OPEN-METADATA-404-002",

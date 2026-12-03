@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://egeria-project.org/openlineage/facets/1-0-0/EgeriaRunRetryRunFacet.json",
+  "$defs": {
+    "EgeriaRunRetryRunFacet": {
+      "allOf": [
+        {
+          "$ref": "https://openlineage.io/spec/2-0-2/OpenLineage.json#/$defs/RunFacet"
+        },
+        {
+          "type": "object",
+          "description": "Says that a run is another attempt at the work of an earlier run (a retry after a failure, a restart from a checkpoint or a restatement of results) and, optionally, which datasets written by earlier runs it supersedes.  Egeria links the earlier run to this run with a ControlFlow relationship (guard RETRY) and classifies the superseded datasets as Superseded when this run completes.",
+          "properties": {
+            "priorRunId": {
+              "description": "Run id of the earlier run that this run is another attempt at.",
+              "type": "string",
+              "format": "uuid"
+            },
+            "priorJobNamespace": {
+              "description": "Namespace of the job of the earlier run, when it is not the job of this run.",
+              "type": "string"
+            },
+            "priorJobName": {
+              "description": "Name of the job of the earlier run, when it is not the job of this run.",
+              "type": "string"
+            },
+            "attempt": {
+              "description": "Number of this attempt.  The first attempt is 1, so the first retry is 2.",
+              "type": "integer",
+              "minimum": 1
+            },
+            "reason": {
+              "description": "Reason for the new attempt.",
+              "type": "string"
+            },
+            "supersededDatasets": {
+              "description": "Datasets, written by earlier runs, that are superseded when this run completes.",
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "namespace": {
+                    "description": "OpenLineage namespace of the superseded dataset.",
+                    "type": "string"
+                  },
+                  "name": {
+                    "description": "OpenLineage name of the superseded dataset.",
+                    "type": "string"
+                  },
+                  "reason": {
+                    "description": "Reason why the dataset is superseded.",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "namespace",
+                  "name"
+                ]
+              }
+            }
+          },
+          "anyOf": [
+            {
+              "required": [
+                "priorRunId"
+              ]
+            },
+            {
+              "required": [
+                "supersededDatasets"
+              ]
+            }
+          ],
+          "additionalProperties": true
+        }
+      ],
+      "type": "object"
+    }
+  },
+  "type": "object",
+  "properties": {
+    "egeria_runRetry": {
+      "$ref": "#/$defs/EgeriaRunRetryRunFacet"
+    }
+  }
+}

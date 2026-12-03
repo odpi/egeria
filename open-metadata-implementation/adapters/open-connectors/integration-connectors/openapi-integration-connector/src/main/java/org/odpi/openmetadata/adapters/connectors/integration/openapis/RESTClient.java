@@ -152,6 +152,64 @@ public class RESTClient extends AuditLoggingBase
 
 
     /**
+     * Issue a GET REST call for a resource that may not exist.
+     *
+     * @param methodName  name of the method being called.
+     * @param resourceURL URL of the resource
+     *
+     * @return the content of the resource, or null if the server replied that there is nothing at this URL
+     * (HTTP status 404)
+     * @throws PropertyServerException something went wrong with the REST call stack.
+     */
+    protected String getOptionalResource(String methodName,
+                                         String resourceURL) throws PropertyServerException
+    {
+        try
+        {
+            return clientConnector.callGetRESTCall(methodName, String.class, resourceURL);
+        }
+        catch (Exception error)
+        {
+            if (isNotFound(error))
+            {
+                return null;
+            }
+
+            logRESTCallException(methodName, error);
+        }
+
+        return null;
+    }
+
+
+    /**
+     * Does this exception report that the server has nothing at the requested URL?  The REST client connector
+     * reports every unsuccessful HTTP status with the same exception, and the status only appears in its message.
+     *
+     * @param error exception from the REST client connector
+     * @return boolean
+     */
+    static boolean isNotFound(Throwable error)
+    {
+        final String notFoundMarker = "unsuccessful HTTP status 404";
+
+        Throwable nextError = error;
+
+        while (nextError != null)
+        {
+            if ((nextError.getMessage() != null) && (nextError.getMessage().contains(notFoundMarker)))
+            {
+                return true;
+            }
+
+            nextError = (nextError.getCause() == nextError) ? null : nextError.getCause();
+        }
+
+        return false;
+    }
+
+
+    /**
      * Issue a GET REST call that returns a response object.
      *
      * @param <T> return type

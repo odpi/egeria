@@ -3,6 +3,7 @@
 
 package org.odpi.openmetadata.frameworks.openmetadata.builders;
 
+import org.odpi.openmetadata.frameworks.openmetadata.properties.softwaredevelopment.BranchProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.enums.ActivityType;
 import org.odpi.openmetadata.frameworks.openmetadata.enums.DeploymentStatus;
 import org.odpi.openmetadata.frameworks.openmetadata.enums.KeyPattern;
@@ -36,6 +37,8 @@ import org.odpi.openmetadata.frameworks.openmetadata.properties.security.Securit
 import org.odpi.openmetadata.frameworks.openmetadata.properties.security.ZoneMembershipProfileProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.security.ZoneMembershipProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.templates.TemplateProperties;
+import org.odpi.openmetadata.frameworks.openmetadata.ffdc.InvalidParameterException;
+import org.odpi.openmetadata.frameworks.openmetadata.search.BasicOptions;
 import org.odpi.openmetadata.frameworks.openmetadata.search.ElementProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.search.NewElementProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.search.PropertyHelper;
@@ -51,6 +54,81 @@ import java.util.Map;
 public class OpenMetadataClassificationBuilder
 {
     private final PropertyHelper propertyHelper = new PropertyHelper();
+
+
+    /**
+     * Convert the properties beans into Element properties beans, including the effectivity dates.
+     * Each properties bean is first checked for unrecognized properties.
+     *
+     * @param classificationPropertiesMap map of classification name to classification bean
+     * @param options options from the caller that control whether unrecognized properties are rejected (default) or ignored
+     * @return map of classification name to new element properties
+     * @throws InvalidParameterException a properties bean includes unrecognized properties and strict property validation is requested
+     */
+    public Map<String, NewElementProperties> getInitialClassifications(Map<String, ClassificationProperties> classificationPropertiesMap,
+                                                                       BasicOptions options) throws InvalidParameterException
+    {
+        final String methodName = "getInitialClassifications";
+
+        if (classificationPropertiesMap != null)
+        {
+            for (ClassificationProperties classificationProperties : classificationPropertiesMap.values())
+            {
+                if (classificationProperties != null)
+                {
+                    UnrecognizedPropertiesValidator.validate(classificationProperties, classificationProperties.getUnrecognizedProperties(), options, OpenMetadataClassificationBuilder.class.getName(), methodName);
+                }
+            }
+        }
+
+        return this.getInitialClassifications(classificationPropertiesMap);
+    }
+
+
+    /**
+     * Convert the properties bean into a new element properties bean, including the effectivity dates.
+     * The properties bean is first checked for unrecognized properties.
+     *
+     * @param properties properties bean
+     * @param options options from the caller that control whether unrecognized properties are rejected (default) or ignored
+     * @return new element properties
+     * @throws InvalidParameterException the properties bean includes unrecognized properties and strict property validation is requested
+     */
+    public NewElementProperties getNewElementProperties(ClassificationProperties properties,
+                                                        BasicOptions options) throws InvalidParameterException
+    {
+        final String methodName = "getNewElementProperties";
+
+        if (properties != null)
+        {
+            UnrecognizedPropertiesValidator.validate(properties, properties.getUnrecognizedProperties(), options, OpenMetadataClassificationBuilder.class.getName(), methodName);
+        }
+
+        return this.getNewElementProperties(properties);
+    }
+
+
+    /**
+     * Convert the specific properties into a set of element properties for the open metadata client.
+     * The properties bean is first checked for unrecognized properties.
+     *
+     * @param properties supplied properties
+     * @param options options from the caller that control whether unrecognized properties are rejected (default) or ignored
+     * @return element properties
+     * @throws InvalidParameterException the properties bean includes unrecognized properties and strict property validation is requested
+     */
+    public ElementProperties getElementProperties(ClassificationProperties properties,
+                                                  BasicOptions options) throws InvalidParameterException
+    {
+        final String methodName = "getElementProperties";
+
+        if (properties != null)
+        {
+            UnrecognizedPropertiesValidator.validate(properties, properties.getUnrecognizedProperties(), options, OpenMetadataClassificationBuilder.class.getName(), methodName);
+        }
+
+        return this.getElementProperties(properties);
+    }
 
 
     /**
@@ -891,6 +969,34 @@ public class OpenMetadataClassificationBuilder
                 elementProperties = propertyHelper.addStringProperty(elementProperties,
                                                                      OpenMetadataProperty.SOURCE.name,
                                                                      securityLogProperties.getSource());
+            }
+            else if (properties instanceof SupersededProperties supersededProperties)
+            {
+                elementProperties = propertyHelper.addStringProperty(elementProperties,
+                                                                     OpenMetadataProperty.SUPERSEDED_BY.name,
+                                                                     supersededProperties.getSupersededBy());
+
+                elementProperties = propertyHelper.addStringProperty(elementProperties,
+                                                                     OpenMetadataProperty.REASON.name,
+                                                                     supersededProperties.getReason());
+            }
+            else if (properties instanceof BranchProperties branchProperties)
+            {
+                elementProperties = propertyHelper.addStringProperty(elementProperties,
+                                                                     OpenMetadataProperty.DISPLAY_NAME.name,
+                                                                     branchProperties.getDisplayName());
+
+                elementProperties = propertyHelper.addStringProperty(elementProperties,
+                                                                     OpenMetadataProperty.SCOPE.name,
+                                                                     branchProperties.getScope());
+
+                elementProperties = propertyHelper.addStringProperty(elementProperties,
+                                                                     OpenMetadataProperty.PURPOSE.name,
+                                                                     branchProperties.getPurpose());
+
+                elementProperties = propertyHelper.addStringProperty(elementProperties,
+                                                                     OpenMetadataProperty.URL.name,
+                                                                     branchProperties.getURL());
             }
             else if (properties instanceof GeneratedTargetProperties generatedTargetProperties)
             {

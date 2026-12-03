@@ -179,7 +179,7 @@ public class EndpointHandler extends OpenMetadataHandlerBase
                                                         itAssetGUID,
                                                         endpointGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 

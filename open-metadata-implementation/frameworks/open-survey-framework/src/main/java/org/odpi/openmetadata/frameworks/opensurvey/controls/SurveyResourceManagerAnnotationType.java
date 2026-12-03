@@ -57,6 +57,13 @@ public enum SurveyResourceManagerAnnotationType implements AnnotationType
                null,
                null),
 
+    MODEL_VERSION_LIST("Capture List of Analytical Model Versions",
+                       OpenMetadataType.RESOURCE_PROFILE_ANNOTATION.typeName,
+                       "Extract the list of visible versions of the analytical models in the surveyed resource (manager).",
+                       "Model versions are listed by the full name of their model, with respect to the resource manager, followed by the version number.  If model versions are missing, check the security permissions of the survey service's userId.",
+                       null,
+                       null),
+
     API_LIST("Capture List of Remote APIs",
              OpenMetadataType.RESOURCE_PROFILE_ANNOTATION.typeName,
              "Extract the list of visible callable APIs in the surveyed resource (manager).",

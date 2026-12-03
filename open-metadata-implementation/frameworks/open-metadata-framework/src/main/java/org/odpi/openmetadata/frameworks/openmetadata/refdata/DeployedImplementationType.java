@@ -271,7 +271,11 @@ public enum DeployedImplementationType implements DeployedImplementationTypeDefi
                  OpenMetadataType.PARQUET_FILE.typeName,
                  null,
                  OpenMetadataType.PARQUET_FILE.description,
-                 OpenMetadataWikiPages.MODEL_0220_FILE_AND_FOLDERS),
+                 OpenMetadataWikiPages.MODEL_0220_FILE_AND_FOLDERS,
+                 "28cc2019-6ea4-4b90-b54f-857e7506e55b",
+                 SolutionComponentType.DATA_STORAGE.getSolutionComponentType(),
+                 "PARQUET-FILE",
+                 null),
 
 
     /**
@@ -622,6 +626,72 @@ public enum DeployedImplementationType implements DeployedImplementationTypeDefi
                          OpenMetadataWikiPages.MODEL_0220_FILE_AND_FOLDERS),
 
     /**
+     * The directory of an OpenFOAM simulation case, holding its constant, system and time directories.
+     */
+    OPENFOAM_CASE("fa4ebe1a-e3b0-4e0f-b04e-65406e6cf364",
+       "OpenFOAM Case",
+       DeployedImplementationType.DATA_FILE_COLLECTION,
+       OpenMetadataType.DATA_FILE_COLLECTION.typeName,
+       null,
+       "The directory of an OpenFOAM simulation case, holding its constant, system and time directories.",
+       OpenMetadataWikiPages.MODEL_0220_FILE_AND_FOLDERS),
+
+    /**
+     * A Zarr store: a directory holding the metadata and chunk files for a hierarchy of arrays.
+     */
+    ZARR_STORE("60fa0975-1e7b-477a-a62b-dac54e261801",
+       "Zarr Store",
+       DeployedImplementationType.DATA_FILE_COLLECTION,
+       OpenMetadataType.DATA_FILE_COLLECTION.typeName,
+       null,
+       "A Zarr store: a directory holding the metadata and chunk files for a hierarchy of arrays.",
+       OpenMetadataWikiPages.MODEL_0220_FILE_AND_FOLDERS),
+
+    /**
+     * A Delta Lake table: a directory holding the data files of a table and the transaction log that describes them.
+     */
+    DELTA_LAKE_TABLE("246df1c4-b569-421e-bfa6-db0d1a18d2ec",
+       "Delta Lake Table",
+       DeployedImplementationType.DATA_FILE_COLLECTION,
+       OpenMetadataType.DATA_FILE_COLLECTION.typeName,
+       null,
+       "A Delta Lake table: a directory holding the data files of a table and the transaction log that describes them.",
+       OpenMetadataWikiPages.MODEL_0220_FILE_AND_FOLDERS),
+
+    /**
+     * A research object packaged as an RO-Crate: a directory holding files and the manifest that describes them.
+     */
+    RO_CRATE("8bfbb4be-1e0c-46eb-930e-2af06d17f24e",
+       "RO-Crate",
+       DeployedImplementationType.DATA_FILE_COLLECTION,
+       OpenMetadataType.DATA_FILE_COLLECTION.typeName,
+       null,
+       "A research object packaged as an RO-Crate: a directory holding files and the manifest that describes them.",
+       OpenMetadataWikiPages.MODEL_0220_FILE_AND_FOLDERS),
+
+    /**
+     * A Frictionless data package: a directory holding data files and the manifest that describes them.
+     */
+    FRICTIONLESS_DATA_PACKAGE("efff67bf-b1ad-4f8a-ac6d-0857fca0cd89",
+       "Frictionless Data Package",
+       DeployedImplementationType.DATA_FILE_COLLECTION,
+       OpenMetadataType.DATA_FILE_COLLECTION.typeName,
+       null,
+       "A Frictionless data package: a directory holding data files and the manifest that describes them.",
+       OpenMetadataWikiPages.MODEL_0220_FILE_AND_FOLDERS),
+
+    /**
+     * An XDMF file with the HDF5 file that holds the data it describes.
+     */
+    XDMF_DATA_SET("d24032fe-8fe8-4925-80f3-0b6d80cf3a9d",
+       "XDMF Data Set",
+       DeployedImplementationType.DATA_FILE_COLLECTION,
+       OpenMetadataType.DATA_FILE_COLLECTION.typeName,
+       null,
+       "An XDMF file with the HDF5 file that holds the data it describes.",
+       OpenMetadataWikiPages.MODEL_0220_FILE_AND_FOLDERS),
+
+    /**
      * A collection of logically related CSV files each representing a tabular data set.
      */
     CSV_TABULAR_DATA_SET_COLLECTION("caec0804-102b-4364-be07-2eab863efdef",
@@ -642,6 +712,28 @@ public enum DeployedImplementationType implements DeployedImplementationTypeDefi
                          null,
                          "A CSV file accessed as a tabular data set.",
                          OpenMetadataWikiPages.MODEL_0211_TABULAR_DATA_SETS),
+
+    /**
+     * An Apache Parquet file accessed as a tabular data set.
+     */
+    PARQUET_TABULAR_DATA_SET("b66c6e60-e023-4385-b88a-b0ca3ba6676a",
+                             "Parquet Tabular Data Set",
+                             DeployedImplementationType.TABULAR_DATA_SET,
+                             OpenMetadataType.TABULAR_DATA_SET.typeName,
+                             null,
+                             "An Apache Parquet file accessed as a tabular data set.",
+                             OpenMetadataWikiPages.MODEL_0211_TABULAR_DATA_SETS),
+
+    /**
+     * A collection of logically related Apache Parquet files each representing a tabular data set.
+     */
+    PARQUET_TABULAR_DATA_SET_COLLECTION("ba69c117-6602-4f20-85d5-e9f6bf797ff5",
+                                        "Parquet Tabular Data Set Collection",
+                                        DeployedImplementationType.TABULAR_DATA_SET_COLLECTION,
+                                        OpenMetadataType.TABULAR_DATA_SET_COLLECTION.typeName,
+                                        null,
+                                        "A collection of logically related Apache Parquet files each representing a tabular data set.",
+                                        OpenMetadataWikiPages.MODEL_0211_TABULAR_DATA_SETS),
 
     /**
      * A database hosted on a relational database server callable through a JDBC Driver.

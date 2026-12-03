@@ -183,7 +183,7 @@ public class MetadataRepositoryCohortHandler extends OpenMetadataHandlerBase
                                                         cohortMemberGUID,
                                                         metadataRepositoryCohortGUID,
                                                         makeAnchorOptions,
-                                                        relationshipBuilder.getNewElementProperties(relationshipProperties));
+                                                        relationshipBuilder.getNewElementProperties(relationshipProperties, makeAnchorOptions));
     }
 
 

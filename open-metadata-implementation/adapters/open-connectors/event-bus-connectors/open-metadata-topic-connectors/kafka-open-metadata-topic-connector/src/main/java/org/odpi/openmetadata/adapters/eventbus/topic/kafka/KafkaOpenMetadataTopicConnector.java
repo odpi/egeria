@@ -188,7 +188,12 @@ public class KafkaOpenMetadataTopicConnector extends OpenMetadataTopicConnector
                  * 'local.server.id' is used as the default and  is supplied in the connection object as the serverIdProperty.
                  *
                  * If group.id explicitly set using the standard kafka property, then use that.
+                 *
+                 * With neither, the consumer group is a random name that is not used again, so say so:
+                 * this reader will not see the events published while it is down, and each run leaves
+                 * its group behind in the broker.
                  */
+                boolean randomServerId = false;
 
                 if (configurationProperties.get(KafkaOpenMetadataTopicProvider.serverIdPropertyName) != null)
                 {
@@ -197,11 +202,18 @@ public class KafkaOpenMetadataTopicConnector extends OpenMetadataTopicConnector
                 else
                 {
                     serverId = UUID.randomUUID().toString();
+                    randomServerId = true;
                 }
 
                 if (StringUtils.isEmpty((String)consumerProperties.get("group.id")))
                 {
                     consumerProperties.put("group.id", serverId);
+
+                    if ((randomServerId) && (inboundEventsEnabled))
+                    {
+                        logRecord(actionDescription,
+                                  KafkaOpenMetadataTopicConnectorAuditCode.TEMPORARY_CONSUMER_GROUP.getMessageDefinition(topicName, serverId));
+                    }
                 }
 
                 logRecord(actionDescription,
