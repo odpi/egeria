@@ -104,9 +104,15 @@ loadScripts(document, 'script');</script>
 <hr>
 <div class="type-signature"><span class="modifiers">public class </span><span class="element-name type-name-label">ZonePublisherGovernanceActionConnector</span>
 <span class="extends-implements">extends <a href="../../../../frameworks/opengovernance/GeneralGovernanceActionService.html" title="class in org.odpi.openmetadata.frameworks.opengovernance">GeneralGovernanceActionService</a></span></div>
-<div class="block">ZonePublisherGovernanceActionConnector sets the supplied governance zone names into the assets supplied as action targets.
- If there is at least one asset, their zones are updated, and the output guard is set to zone-assigned.
- If no Assets are passed as action targets the output guard is no-targets-detected.</div>
+<div class="block">ZonePublisherGovernanceActionConnector sets the supplied governance zone names into the elements supplied as
+ newAsset (or "*") action targets.  The zones come from the publishZones configuration property of the service's
+ connection, and the publishZones request parameter overrides it.  Either may be a comma separated list, and the
+ configuration property may also be a list of zone names.
+ If at least one element is updated, the output guard is zones-assigned.
+ If no zones are supplied, the AssetZoneMembership classification is removed from the elements and the output
+ guard is no-zones-detected.
+ If there are no newAsset (or "*") action targets, the output guard is no-targets-detected.
+ If an element can not be updated, the output guard is zone-publishing-failed.</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
