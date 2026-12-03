@@ -9,7 +9,7 @@ The GovernanceActionConnectorsAuditCode is used to define the message content fo
 |  |  |
 |---|---|
 | **Type of message** | Audit log messages |
-| **Number of messages** | 63 |
+| **Number of messages** | 66 |
 | **Message identifiers begin** | `GOVERNANCE-ACTION-CONNECTORS-` |
 | **Java class** | `org.odpi.openmetadata.adapters.connectors.governanceactions.ffdc.GovernanceActionConnectorsAuditCode` |
 | **Module** | [open-metadata-implementation/adapters/open-connectors/governance-action-connectors](../../../open-metadata-implementation/adapters/open-connectors/governance-action-connectors) |
@@ -83,6 +83,9 @@ The GovernanceActionConnectorsAuditCode is used to define the message content fo
 | [GOVERNANCE-ACTION-CONNECTORS-0062](#governance-action-connectors-0062) | INFO | The {0} governance action service has output the {1} guard for action target {2} of type {3} |
 | [GOVERNANCE-ACTION-CONNECTORS-0063](#governance-action-connectors-0063) | INFO | The {0} governance action service has detected that action target {1} of type {2} does not match any of the candidate types {3} |
 | [GOVERNANCE-ACTION-CONNECTORS-0064](#governance-action-connectors-0064) | ERROR | The {0} governance action service has been passed {1} action targets but can only work with one: {2} |
+| [GOVERNANCE-ACTION-CONNECTORS-0065](#governance-action-connectors-0065) | INFO | The {0} governance action service has recorded decision {1} ({2}) with disposition {3}; it is about {4} element(s) and {5} element(s) were assessed in making it |
+| [GOVERNANCE-ACTION-CONNECTORS-0066](#governance-action-connectors-0066) | INFO | The {0} governance action service has cascaded zones {1} down from {2} action target(s): {3} element(s) beneath them were changed, {4} already had these zones and {5} were left alone, with everything beneath them, because they are in a protected zone: {6} |
+| [GOVERNANCE-ACTION-CONNECTORS-0067](#governance-action-connectors-0067) | INFO | The {0} governance action service has resolved {1} missing resource request(s) for action as {2} on behalf of {3}; {4} element(s) were archived |
 
 ----
 
@@ -1468,6 +1471,72 @@ The governance action service returns an INVALID completion status with the mult
 **User action**
 
 Change the governance action process, or the call to initiate the governance action, so that the service is passed a single action target, and then rerun the request.
+
+
+----
+
+### GOVERNANCE-ACTION-CONNECTORS-0065
+
+> The {0} governance action service has recorded decision {1} ({2}) with disposition {3}; it is about {4} element(s) and {5} element(s) were assessed in making it
+
+|  |  |
+|---|---|
+| **Java constant** | `GovernanceActionConnectorsAuditCode.DECISION_RECORDED` |
+| **Severity** | INFO - The server is providing information about its normal operation. |
+| **Message inserts** | `{0}`, `{1}`, `{2}`, `{3}`, `{4}`, `{5}` |
+| **Further reading** | <https://egeria-project.org/concepts/governance-action-service/> |
+
+**System action**
+
+The governance action service returns an ACTIONED completion status with the decision-recorded guard, and passes the decision on as the decision action target.
+
+**User action**
+
+No specific action is required.  The decision can be found from any of the elements that it is linked to.
+
+
+----
+
+### GOVERNANCE-ACTION-CONNECTORS-0066
+
+> The {0} governance action service has cascaded zones {1} down from {2} action target(s): {3} element(s) beneath them were changed, {4} already had these zones and {5} were left alone, with everything beneath them, because they are in a protected zone: {6}
+
+|  |  |
+|---|---|
+| **Java constant** | `GovernanceActionConnectorsAuditCode.ZONES_CASCADED` |
+| **Severity** | INFO - The server is providing information about its normal operation. |
+| **Message inserts** | `{0}`, `{1}`, `{2}`, `{3}`, `{4}`, `{5}`, `{6}` |
+| **Further reading** | <https://egeria-project.org/concepts/governance-action-service/> |
+
+**System action**
+
+The folders and files in each folder, and the members of each collection, that the service was given have been moved to the same zones as the action target, all the way down.  The elements in a protected zone, such as quarantine, keep their zones.
+
+**User action**
+
+Validate that these are the intended zones.  The elements that were left alone need their own request once the reason that they are in a protected zone has been dealt with.
+
+
+----
+
+### GOVERNANCE-ACTION-CONNECTORS-0067
+
+> The {0} governance action service has resolved {1} missing resource request(s) for action as {2} on behalf of {3}; {4} element(s) were archived
+
+|  |  |
+|---|---|
+| **Java constant** | `GovernanceActionConnectorsAuditCode.MISSING_RESOURCE_RESOLVED` |
+| **Severity** | INFO - The server is providing information about its normal operation. |
+| **Message inserts** | `{0}`, `{1}`, `{2}`, `{3}`, `{4}` |
+| **Further reading** | <https://egeria-project.org/concepts/governance-action-service/> |
+
+**System action**
+
+The resolution, who made it and when are recorded in each request for action.  When the resolution is confirmed, the element whose resource has gone, and the folders, files and data sets catalogued beneath it, are archived.  When it is dismissed, nothing else changes and the connector that reported the missing resource leaves the element alone.
+
+**User action**
+
+No specific action is required.
 
 
 ----

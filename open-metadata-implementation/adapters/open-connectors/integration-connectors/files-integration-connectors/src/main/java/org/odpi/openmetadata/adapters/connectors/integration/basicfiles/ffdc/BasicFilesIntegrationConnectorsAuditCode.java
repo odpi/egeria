@@ -349,6 +349,36 @@ public enum BasicFilesIntegrationConnectorsAuditCode implements AuditLogMessageS
                               "The element was catalogued with a different resourceName or namespacePath.  The connector has updated these two properties so that lineage reported for the canonical path name in this namespace is attached to the element, whichever machine reports it.",
                               "No action is required.  If the namespace is not the one that your OpenLineage producers report, set the openLineageNamespace configuration property.",
                               "https://egeria-project.org/concepts/integration-connector/"),
+
+    /**
+     * BASIC-FILES-INTEGRATION-CONNECTORS-0038 - The {0} integration connector can not find {1}, which is catalogued as {2} {3}; it has recorded a Missing Resource request for action and kept the catalog entry
+     */
+    MISSING_RESOURCE_RECORDED("BASIC-FILES-INTEGRATION-CONNECTORS-0038",
+                              AuditLogRecordSeverityLevel.ACTION,
+                              "The {0} integration connector can not find {1}, which is catalogued as {2} {3}; it has recorded a Missing Resource request for action and kept the catalog entry",
+                              "One absence is not reliable evidence that a resource has gone, particularly on network storage.  The catalog entry, and for a directory everything catalogued beneath it, is left as it is.  It is archived or deleted if the resource is still missing at the next refresh, and the request for action is removed if the resource is back.",
+                              "Find out whether the resource has been removed, moved or is temporarily unavailable.  To remove the catalog entry straight away, or to keep it whatever the connector finds, resolve the request for action.  Set the missingResourceConfirmation configuration property to IMMEDIATE if catalog entries are to be removed the first time that a resource is missing.",
+                              "https://egeria-project.org/concepts/integration-connector/"),
+
+    /**
+     * BASIC-FILES-INTEGRATION-CONNECTORS-0039 - The {0} integration connector has found {1} again; the Missing Resource request for action on {2} {3} has been removed
+     */
+    MISSING_RESOURCE_FOUND("BASIC-FILES-INTEGRATION-CONNECTORS-0039",
+                           AuditLogRecordSeverityLevel.INFO,
+                           "The {0} integration connector has found {1} again; the Missing Resource request for action on {2} {3} has been removed",
+                           "The resource could not be found at an earlier refresh and is there now.  The catalog entry was never changed.",
+                           "No action is required.  If this happens regularly, look at the availability of the storage that the resource is on.",
+                           "https://egeria-project.org/concepts/integration-connector/"),
+
+    /**
+     * BASIC-FILES-INTEGRATION-CONNECTORS-0040 - The {0} integration connector has removed the catalog entries beneath {1} {2} because directory {3} is confirmed as missing
+     */
+    MISSING_DIRECTORY_CONFIRMED("BASIC-FILES-INTEGRATION-CONNECTORS-0040",
+                                AuditLogRecordSeverityLevel.INFO,
+                                "The {0} integration connector has removed the catalog entries beneath {1} {2} because directory {3} is confirmed as missing",
+                                "The directory was missing at an earlier refresh, or a steward has confirmed that it has gone, and it is still missing.  The files, compound assets and directories catalogued beneath it are archived or deleted.",
+                                "No action is required.  This message is to record the reason why the catalog entries were removed.",
+                                "https://egeria-project.org/concepts/integration-connector/"),
     ;
 
     private final String                      logMessageId;

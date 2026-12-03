@@ -112,6 +112,11 @@ public abstract class DirectoryToMonitor extends AuditLoggingBase implements Fil
     protected List<String> fallbackZones = null;
 
     /**
+     * Is a catalog entry kept, with a request for action, the first time that its resource can not be found?
+     */
+    protected boolean confirmMissingResources = true;
+
+    /**
      * The OpenLineage namespace recorded in the namespacePath of the files, folders and compound assets that
      * are catalogued for this directory.
      */
@@ -214,6 +219,11 @@ public abstract class DirectoryToMonitor extends AuditLoggingBase implements Fil
             fallbackZones = ParentFolder.getZoneNames(configurationProperties.get(BasicFilesMonitoringConfigurationProperty.FALLBACK_ZONES.getName()));
 
             openLineageNamespace = OpenLineageIdentity.getOpenLineageNamespace(configurationProperties);
+
+            if (configurationProperties.get(BasicFilesMonitoringConfigurationProperty.MISSING_RESOURCE_CONFIRMATION.getName()) != null)
+            {
+                confirmMissingResources = ! "IMMEDIATE".equalsIgnoreCase(configurationProperties.get(BasicFilesMonitoringConfigurationProperty.MISSING_RESOURCE_CONFIRMATION.getName()).toString().trim());
+            }
 
             if (configurationProperties.get(BasicFilesMonitoringConfigurationProperty.COMPOUND_ASSET_FOLDING.getName()) != null)
             {

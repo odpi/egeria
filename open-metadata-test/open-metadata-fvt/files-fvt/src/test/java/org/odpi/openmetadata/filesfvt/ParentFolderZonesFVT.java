@@ -232,6 +232,28 @@ public class ParentFolderZonesFVT
 
             assertTrue(nestedFolder.delete(), "Could not remove " + nestedFolder.getAbsolutePath());
 
+            /*
+             * One absence is not enough for the cataloguer to remove a catalog entry: the first refresh reports the
+             * missing file and directory, and the second one removes them.  MissingResourceFVT covers the report.
+             */
+            final String reportedFolderGUID = nestedFolderGUID;
+
+            OMAGPlatformExtension.getIntegrationDaemonClient().refreshConnectors();
+
+            FilesFvtTestSupport.waitFor("the folder cataloguer to report that " + nestedFolder.getName() + " is missing",
+                                         "files.fvt.refresh.timeout.seconds",
+                                         180,
+                                         () ->
+                                         {
+                                             RelatedMetadataElementList reports = openMetadataStore.getRelatedMetadataElements(reportedFolderGUID,
+                                                                                                                                2,
+                                                                                                                                OpenMetadataType.REQUEST_FOR_ACTION_TARGET_RELATIONSHIP.typeName,
+                                                                                                                                0,
+                                                                                                                                FilesFvtTestSupport.MAX_PAGE_SIZE);
+
+                                             return (reports != null) && (reports.getElementList() != null) && (! reports.getElementList().isEmpty());
+                                         });
+
             OMAGPlatformExtension.getIntegrationDaemonClient().refreshConnectors();
 
             int expectedRemaining = FilesFvtTestSupport.FILES_IN_FOLDER - 1;

@@ -291,6 +291,77 @@ Digital product catalogs whose members should be regenerated on each refresh are
 }
 ```
 
+## ODCS Contract Evaluator Governance Action Service
+
+The ODCS Contract Evaluator is a governance action service that checks an asset against its data contract, as the contract is
+catalogued in open metadata.  It does not read the ODCS document and it does not open the asset's data: it compares what the
+surveys have recorded about the asset with the schema and quality rules of the contract.
+
+**Finding the contract.**  The contract is the `Agreement` with the `DataSharingAgreement` classification that the cataloguers create.
+The evaluator uses, in this order:
+
+1. the action target called `contract`;
+2. the `contractGUID` request parameter;
+3. the `contractId` request parameter (with `contractVersion`, or the highest version catalogued);
+4. the agreement that the asset is an `AgreementItem` of.  If the asset is not itself an agreement item, the evaluator looks at
+   the folders and data sets that it belongs to (`NestedFile`, `FolderHierarchy`, `DataSetContent`), nearest first.
+
+The `schemaObjectName` request parameter names the schema object of the contract that describes the asset.  Without it, the
+evaluator uses the `agreementItemId` of the asset's `AgreementItem` relationship if that names a schema object, and otherwise checks
+the asset against every schema object.
+
+**What is known about the asset.**  The measurements come from:
+
+* the resource properties of the asset's measurement annotations - `value.NAME` is the value of NAME and `unit.NAME` is its unit,
+  which is how the file surveys record the values read by the KPI Values format extractor.  Any other resource property is a value
+  with no unit;
+* the fields listed in the asset's declared schema annotations, which show that a field is present, and its type;
+* the `LiteralDataValue` elements linked to the asset with `DataValueSource`.
+
+Annotations on a folder above the asset are used when their `sourceFile` is a file in the asset.
+
+**The result.**  The output guard is one of:
+
+| Guard | Meaning |
+|---|---|
+| `contract-passed` | Every check that could be made was passed.  Rules with `warning` or `info` severity that fail are reported but do not fail the contract. |
+| `contract-business-violation` | A measured value breaks a quality rule of `error` severity (or with no severity), or is outside the `minimum`/`maximum` of its logical type options. |
+| `contract-critical-drift` | The shape of the data differs from the contract: a value is in a different unit, a field has a different type, or a required or critical field is missing.  Drift takes precedence over a violation, because a value in the wrong unit can not be compared with a limit. |
+| `contract-not-found` | No contract could be found for the asset. |
+| `contract-not-measured` | A contract was found but nothing is known about the asset that it could be checked against - typically because the asset has not been surveyed. |
+
+Units are compared exactly (`mPa` is not `MPa`) and are not converted.  A missing field is only reported as drift when at least
+one field of the schema object is known for the asset.
+
+The evaluator passes on the contract as the `contract` action target.  If the `stewardGUID` request parameter is set, that element is
+passed on as the `steward` action target.  The request parameters `contractName`, `contractResult` (the guard) and `contractFindings`
+(a description of each finding) are passed on for the steps that follow; each finding is also written to the audit log.
+
+The service is registered with the Stewardship governance engine by the Bitol content pack, with the request type
+`evaluate-data-contract`.
+
+### The Egeria::EnforceDataContractProcess governance action process
+
+The Bitol content pack includes a governance action process that uses the evaluator to keep an asset that breaks its contract
+away from its consumers until a steward has dealt with it.  Start it with the asset as the `newAsset` action target and the
+steward (a person, team, role or user identity) in the `stewardGUID` request parameter.  The steps run in the Stewardship, AssetOnboarding
+and EgeriaWatchdog engines from the Core content pack, so the engine host needs to be running all three.
+
+1. `get-element-type` checks that the action target is an asset.
+2. `evaluate-data-contract` checks it against its contract.  If it passes, the process ends.
+3. `set-zone-membership` moves an asset with a violation or drift into the `quarantine` zone (change this with the `quarantineZones`
+   request parameter) and remembers the zones it was in.
+4. `inform-steward` creates a to do for the steward that names the contract and lists the findings.
+5. `wait-for-steward` waits until the to do is completed.
+6. `evaluate-data-contract` checks the asset again.  If it still fails, the process returns to step 4.
+7. `set-zone-membership` returns the asset to the zones that it came from.
+8. `record-decision` records the release as a `Decision`: the asset is its outcome; the contract and the steward's to do are
+   the evidence.
+
+Any zone used as a quarantine needs a governance zone access control in the user directory of the metadata access store's security
+connector - a zone without one locks everyone out.  The `quarantine` zone is defined in both the `coco-user-directory` and the
+`egeria-user-directory`.
+
 ## File-based Bitol Store Integration Connector
 
 The File-based Bitol Store integration connector writes every Bitol document published in the integration daemon to the file system.

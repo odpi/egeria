@@ -26,7 +26,8 @@ public class FormatExtractors
                                                                     new XDMFExtractor(),
                                                                     new STEPExtractor(),
                                                                     new OpenFOAMDictionaryExtractor(),
-                                                                    new CalculiXDeckExtractor());
+                                                                    new CalculiXDeckExtractor(),
+                                                                    new KPIValuesExtractor());
 
     /*
      * The most directories that findFiles looks in.

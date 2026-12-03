@@ -1792,7 +1792,9 @@ public abstract class  ContentPackBaseArchiveWriter extends EgeriaBaseArchiveWri
 
     /**
      * Add the description of the solutions for each content pack.  There should be
-     * at least one solution blueprint in each content pack, used to describe its content.
+     * at least one solution blueprint in each content pack, used to describe its content.  The actors linked
+     * to the solution components in the blueprint become members of it too, so call this after the
+     * solution components and their actors have been set up.
      *
      * @param contentPackDefinition which content pack?
      * @param additionalComponentGUIDs additional components to add to the solution blueprint
@@ -1883,6 +1885,11 @@ public abstract class  ContentPackBaseArchiveWriter extends EgeriaBaseArchiveWri
                                                             "member of");
                     }
                 }
+
+                /*
+                 * The graph of a solution blueprint only shows the actors that are members of it.
+                 */
+                archiveHelper.addInteractingActorsToSolutionBlueprint(solutionBlueprint.getSolutionBlueprintGUID());
             }
         }
     }

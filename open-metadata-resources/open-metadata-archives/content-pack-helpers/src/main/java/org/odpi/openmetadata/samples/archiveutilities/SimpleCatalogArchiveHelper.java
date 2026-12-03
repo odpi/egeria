@@ -35,6 +35,13 @@ public class SimpleCatalogArchiveHelper
 
 
     protected OpenMetadataArchiveBuilder archiveBuilder;
+
+    /*
+     * The members added to each collection, and the actors linked to each solution component, by this helper.
+     * They are used to work out which actors belong in a solution blueprint.
+     */
+    private final Map<String, List<String>> collectionMemberGUIDs       = new HashMap<>();
+    private final Map<String, List<String>> solutionComponentActorGUIDs = new HashMap<>();
     protected OMRSArchiveHelper          archiveHelper;
     protected OMRSArchiveGUIDMap         idToGUIDMap;
 
@@ -2639,12 +2646,54 @@ public class SimpleCatalogArchiveHelper
 
         InstanceProperties properties = archiveHelper.addStringPropertyToInstance(archiveRootName, null, OpenMetadataProperty.MEMBERSHIP_RATIONALE.name, membershipRationale, methodName);
 
+        collectionMemberGUIDs.computeIfAbsent(collectionGUID, key -> new ArrayList<>()).add(memberGUID);
+
         archiveBuilder.addRelationship(archiveHelper.getRelationship(OpenMetadataType.COLLECTION_MEMBERSHIP_RELATIONSHIP.typeName,
                                                                      idToGUIDMap.getGUID(collectionGUID + "_to_" + memberGUID + "(" + membershipRationale + ")_collection_membership_relationship"),
                                                                      properties,
                                                                      InstanceStatus.ACTIVE,
                                                                      end1,
                                                                      end2));
+    }
+
+
+    /**
+     * Make the actors that interact with the solution components in a solution blueprint members of the
+     * blueprint.  The graph of a solution blueprint only shows the actors that are members of it, so without
+     * this the actors that use its components are missing from the picture.  Call this once all the members
+     * of the blueprint, and the actors for its components, have been added.
+     *
+     * @param solutionBlueprintGUID unique identifier of the solution blueprint
+     */
+    public void addInteractingActorsToSolutionBlueprint(String solutionBlueprintGUID)
+    {
+        List<String> memberGUIDs = collectionMemberGUIDs.get(solutionBlueprintGUID);
+
+        if (memberGUIDs != null)
+        {
+            List<String> actorGUIDs = new ArrayList<>();
+
+            for (String memberGUID : memberGUIDs)
+            {
+                List<String> componentActorGUIDs = solutionComponentActorGUIDs.get(memberGUID);
+
+                if (componentActorGUIDs != null)
+                {
+                    for (String actorGUID : componentActorGUIDs)
+                    {
+                        if ((! memberGUIDs.contains(actorGUID)) && (! actorGUIDs.contains(actorGUID)))
+                        {
+                            actorGUIDs.add(actorGUID);
+                        }
+                    }
+                }
+            }
+
+            for (String actorGUID : actorGUIDs)
+            {
+                this.addMemberToCollection(solutionBlueprintGUID, actorGUID, "interacting actor");
+            }
+        }
     }
 
 
@@ -8011,6 +8060,8 @@ public class SimpleCatalogArchiveHelper
 
         InstanceProperties properties = archiveHelper.addStringPropertyToInstance(archiveRootName, null, OpenMetadataProperty.ROLE.name, role, methodName);
         properties = archiveHelper.addStringPropertyToInstance(archiveRootName, properties, OpenMetadataProperty.DESCRIPTION.name, description, methodName);
+
+        solutionComponentActorGUIDs.computeIfAbsent(solutionComponentGUID, key -> new ArrayList<>()).add(solutionActorGUID);
 
         archiveBuilder.addRelationship(archiveHelper.getRelationship(OpenMetadataType.SOLUTION_COMPONENT_ACTOR_RELATIONSHIP.typeName,
                                                                      idToGUIDMap.getGUID(solutionActorGUID + "_to_" + solutionComponentGUID + "_solution_component_actor_relationship"),

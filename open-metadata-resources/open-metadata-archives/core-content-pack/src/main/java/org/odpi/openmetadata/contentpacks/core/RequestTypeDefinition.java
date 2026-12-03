@@ -10,7 +10,9 @@ import org.odpi.openmetadata.adapters.connectors.controls.DuckDBDeployedImplemen
 import org.odpi.openmetadata.adapters.connectors.controls.MSSQLDeployedImplementationType;
 import org.odpi.openmetadata.adapters.connectors.controls.OracleDeployedImplementationType;
 import org.odpi.openmetadata.adapters.connectors.controls.PostgresDeployedImplementationType;
+import org.odpi.openmetadata.adapters.connectors.governanceactions.stewardship.MissingResourceResolverRequestParameter;
 import org.odpi.openmetadata.adapters.connectors.jacquard.solutionblueprint.ProductSolutionComponent;
+import org.odpi.openmetadata.frameworks.openmetadata.controls.MissingResourceRequest;
 import org.odpi.openmetadata.adapters.connectors.controls.EgeriaDeployedImplementationType;
 import org.odpi.openmetadata.adapters.connectors.egeriainfrastructure.control.EgeriaSoftwareServerTemplateDefinition;
 import org.odpi.openmetadata.adapters.connectors.governanceactions.stewardship.ManageAssetRequestParameter;
@@ -649,6 +651,78 @@ public enum RequestTypeDefinition
                         "Check that the requested element(s) are of one of the types listed in the acceptableTypeNames request parameter and output the result as a guard.",
                         ContentCollectionDefinition.STEWARDSHIP,
                         ContentPackDefinition.CORE_CONTENT_PACK),
+
+    /**
+     * confirm-missing-resource
+     */
+    CONFIRM_MISSING_RESOURCE("confirm-missing-resource",
+                             null,
+                             getMissingResourceRequestParameters(MissingResourceRequest.RESOLUTION_CONFIRMED),
+                             null,
+                             GovernanceEngineDefinition.STEWARDSHIP_ENGINE,
+                             GovernanceServiceDefinition.MISSING_RESOURCE_RESOLVER,
+                             "716bd7e6-177f-47dd-801e-0c1ae56dcf7d",
+                             GovernanceDomain.UNCLASSIFIED.getOrdinal(),
+                             null,
+                             "0bbf745a-7f20-44a8-9588-dd3562587aca",
+                             "Confirm Missing Resource",
+                             "Confirm that the resource reported as missing by the files monitor has gone for good.  The element that describes it, and the elements beneath it, are archived (given the Memento classification) without waiting for the monitor to find the resource missing a second time.",
+                             ContentCollectionDefinition.STEWARDSHIP,
+                             ContentPackDefinition.CORE_CONTENT_PACK),
+
+    /**
+     * dismiss-missing-resource
+     */
+    DISMISS_MISSING_RESOURCE("dismiss-missing-resource",
+                             null,
+                             getMissingResourceRequestParameters(MissingResourceRequest.RESOLUTION_DISMISSED),
+                             null,
+                             GovernanceEngineDefinition.STEWARDSHIP_ENGINE,
+                             GovernanceServiceDefinition.MISSING_RESOURCE_RESOLVER,
+                             "0e95ff0c-d149-42ee-9f37-d8eb8b0c7234",
+                             GovernanceDomain.UNCLASSIFIED.getOrdinal(),
+                             null,
+                             "fdaaae06-cba7-49b4-9562-78dfb8b8125b",
+                             "Dismiss Missing Resource",
+                             "Dismiss the report from the files monitor that a resource is missing.  The element that describes the resource is kept, and the monitor leaves it alone while the resource is absent.",
+                             ContentCollectionDefinition.STEWARDSHIP,
+                             ContentPackDefinition.CORE_CONTENT_PACK),
+
+    /**
+     * record-decision
+     */
+    RECORD_DECISION("record-decision",
+                    null,
+                    null,
+                    null,
+                    GovernanceEngineDefinition.STEWARDSHIP_ENGINE,
+                    GovernanceServiceDefinition.DECISION_RECORDER,
+                    "b6b9db14-e247-4a11-a6fc-7d993087d884",
+                    GovernanceDomain.UNCLASSIFIED.getOrdinal(),
+                    null,
+                    "27173f23-36dd-48df-bd73-eeb11dbbe818",
+                    "Record Decision",
+                    "Record a decision about the requested elements.  The other action targets are linked to the decision as the elements that were assessed in making it.",
+                    ContentCollectionDefinition.STEWARDSHIP,
+                    ContentPackDefinition.CORE_CONTENT_PACK),
+
+    /**
+     * evaluate-data-contract
+     */
+    EVALUATE_DATA_CONTRACT("evaluate-data-contract",
+                           null,
+                           null,
+                           null,
+                           GovernanceEngineDefinition.STEWARDSHIP_ENGINE,
+                           GovernanceServiceDefinition.ODCS_CONTRACT_EVALUATOR,
+                           "520064f3-11da-473f-a338-0e9c49bee9e8",
+                           GovernanceDomain.DATA_SHARING.getOrdinal(),
+                           null,
+                           "0931300c-d684-40c4-bb01-92675c7cbcd1",
+                           "Evaluate Data Contract",
+                           "Check what is known about the requested element against the Bitol data contract (ODCS) that covers it.  The guard shows whether the element meets the contract, breaks one of its quality rules or no longer has the shape that the contract describes.",
+                           ContentCollectionDefinition.STEWARDSHIP,
+                           ContentPackDefinition.BITOL_CONTENT_PACK),
 
     /**
      * get-element-type
@@ -2460,6 +2534,22 @@ public enum RequestTypeDefinition
     private final boolean                              linkToMetadataServerSolutionComponent;
     private final ContentCollectionDefinition          folder;
     private final ContentPackDefinition                contentPackDefinition;
+
+
+    /**
+     * Set up the request parameters for a request type that resolves a missing resource finding.
+     *
+     * @param resolution the steward's resolution
+     * @return map
+     */
+    static Map<String, String> getMissingResourceRequestParameters(String resolution)
+    {
+        Map<String,String> requestParameters = new HashMap<>();
+
+        requestParameters.put(MissingResourceResolverRequestParameter.RESOLUTION.getName(), resolution);
+
+        return requestParameters;
+    }
 
 
     /**

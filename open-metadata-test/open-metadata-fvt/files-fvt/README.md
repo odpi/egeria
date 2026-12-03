@@ -38,8 +38,8 @@ Four servers on one in-process platform, and — in the default mode — a real 
 
 | Server | What it is | What it runs |
 | --- | --- | --- |
-| `filesFvtMetadataStore` | Metadata access store | PostgreSQL local repository; `OpenMetadataTypes`, `CoreContentPack` and `FilesContentPack` loaded at start-up |
-| `filesFvtEngineHost` | Engine host | `FileSurvey`, `FileGovernance` and `Stewardship` governance engines and the `EgeriaWatchdog` watchdog action engine (new-file and element watchdogs) |
+| `filesFvtMetadataStore` | Metadata access store | PostgreSQL local repository; `OpenMetadataTypes`, `CoreContentPack`, `FilesContentPack` and `BitolContentPack` loaded at start-up |
+| `filesFvtEngineHost` | Engine host | `FileSurvey`, `FileGovernance`, `Stewardship` and `AssetOnboarding` governance engines and the `EgeriaWatchdog` watchdog action engine (new-file and element watchdogs) |
 | `filesFvtIntegrationDaemon` | Integration daemon | `FilesIntegrationGroup`, where the folder cataloguers run |
 | `filesFvtViewServer` | View server | Automated Curation and Governance Engine OMVSs |
 
@@ -168,6 +168,18 @@ for Parquet is what shows the DuckDB driver was found and the data was read. The
   action. The same process is then used for the cancel requests of the Automated Curation API: cancelling the
   process instance cancels the waiting step, leaves the completed one `COMPLETED` and gives the instance its
   completion time; cancelling an engine action that has already completed leaves it `COMPLETED`.
+
+* **[DataContractEnforcementFVT](src/test/java/org/odpi/openmetadata/filesfvt/DataContractEnforcementFVT.java)**
+  — runs the `Egeria::EnforceDataContractProcess` governance action process from the Bitol content pack against
+  `kpis.json` files whose values were read by the file survey's KPI Values extractor. The contract is catalogued
+  with the Bitol mapper and the file is made an agreement item of it. A file that gives its peak stress in Pa
+  where the contract is in MPa is `contract-critical-drift`: it is moved from its own zone to `quarantine` and a
+  to do, naming what was wrong, is assigned to the steward. The file is corrected and surveyed again, the to do is
+  completed, and the process must evaluate the file again, return it to the zone it came from and record a
+  `Decision` with the file as its outcome and the contract and the to do as its evidence. A second file with a
+  shear of 12.2 Pa against a limit of 12.0 Pa is `contract-business-violation` and is quarantined; before it has a
+  contract the evaluation ends with `contract-not-found` and the file is left where it is. The process waits for
+  the steward with a watchdog, so the first test is skipped by the `-PrunFilesFvtNoKafka` run.
 
 ## Still to add
 

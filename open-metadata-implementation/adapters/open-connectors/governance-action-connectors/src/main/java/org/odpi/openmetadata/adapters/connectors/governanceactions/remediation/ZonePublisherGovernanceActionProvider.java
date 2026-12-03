@@ -34,6 +34,7 @@ public class ZonePublisherGovernanceActionProvider extends GovernanceActionServi
         super.setConnectorClassName(connectorClassName);
 
         supportedRequestParameters = ZonePublisherRequestParameter.getRequestParameterTypes();
+        producedRequestParameters  = ZonePublisherRequestParameter.getProducedRequestParameterTypes();
 
         supportedActionTargetTypes = new ArrayList<>();
         supportedActionTargetTypes.add(ActionTarget.NEW_ASSET.getActionTargetType());
@@ -53,6 +54,7 @@ public class ZonePublisherGovernanceActionProvider extends GovernanceActionServi
 
         List<String> recognizedConfigurationProperties = new ArrayList<>();
         recognizedConfigurationProperties.add(ZonePublisherRequestParameter.PUBLISH_ZONES.getName());
+        recognizedConfigurationProperties.add(ZonePublisherRequestParameter.PROTECTED_ZONES.getName());
         connectorType.setRecognizedConfigurationProperties(recognizedConfigurationProperties);
 
         super.connectorTypeBean = connectorType;

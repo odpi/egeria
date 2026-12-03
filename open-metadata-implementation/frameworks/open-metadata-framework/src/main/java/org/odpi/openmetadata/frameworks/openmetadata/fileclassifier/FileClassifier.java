@@ -112,15 +112,15 @@ public class FileClassifier
 
         BasicFileAttributes attr = Files.readAttributes(file.toPath(), BasicFileAttributes.class);
 
-        if (attr.creationTime() != null)
+        if ((attr.creationTime() != null) && (attr.creationTime().toMillis() > 0))
         {
             creationTime = new Date(attr.creationTime().toMillis());
         }
-        if (attr.lastModifiedTime() != null)
+        if ((attr.lastModifiedTime() != null) && (attr.lastModifiedTime().toMillis() > 0))
         {
             lastModifiedTime = new Date(attr.lastModifiedTime().toMillis());
         }
-        if (attr.lastAccessTime() != null)
+        if ((attr.lastAccessTime() != null) && (attr.lastAccessTime().toMillis() > 0))
         {
             lastAccessedTime = new Date(attr.lastAccessTime().toMillis());
         }

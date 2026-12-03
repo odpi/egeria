@@ -38,6 +38,7 @@ import org.odpi.openmetadata.frameworks.opensurvey.AnnotationStore;
 import org.odpi.openmetadata.frameworks.opensurvey.SurveyActionServiceConnector;
 import org.odpi.openmetadata.frameworks.opensurvey.SurveyAssetStore;
 import org.odpi.openmetadata.frameworks.opensurvey.controls.AnalysisStep;
+import org.odpi.openmetadata.frameworks.opensurvey.measurements.DormancyEvidence;
 import org.odpi.openmetadata.frameworks.opensurvey.measurements.FileDirectoryMeasurement;
 import org.odpi.openmetadata.frameworks.opensurvey.measurements.FileDirectoryMetric;
 
@@ -273,6 +274,30 @@ public class FolderSurveyService extends SurveyActionServiceConnector
         }
 
         return localPathName;
+    }
+
+
+    /**
+     * Return the earlier of two modification times.  A null time is one that the file system did not supply,
+     * so it is ignored rather than treated as the beginning of time.
+     *
+     * @param currentEarliest earliest time found so far (may be null)
+     * @param candidate next time to consider (may be null)
+     * @return the earliest measured time, or null if neither is measured
+     */
+    private static Date earliest(Date currentEarliest, Date candidate)
+    {
+        if (candidate == null)
+        {
+            return currentEarliest;
+        }
+
+        if ((currentEarliest == null) || (candidate.before(currentEarliest)))
+        {
+            return candidate;
+        }
+
+        return currentEarliest;
     }
 
 
@@ -655,6 +680,7 @@ public class FolderSurveyService extends SurveyActionServiceConnector
                                                                                     FolderProfileCache.class);
 
                     if ((previousProfile != null) &&
+                        (previousProfile.version == FolderProfileCache.CURRENT_VERSION) &&
                         (previousProfile.relativePath != null) &&
                         (profileOptions.equals(previousProfile.options)))
                     {
@@ -1313,6 +1339,9 @@ public class FolderSurveyService extends SurveyActionServiceConnector
                             folderProfile.lastFileModificationTime = fileClassification.getLastModifiedTime();
                         }
 
+                        folderProfile.oldestFileModificationTime = earliest(folderProfile.oldestFileModificationTime,
+                                                                            fileClassification.getLastModifiedTime());
+
                         updateValueCount(folderProfile.fileExtensionCounts, fileClassification.getFileExtension());
                         updateValueCount(folderProfile.fileNameCounts, fileClassification.getFileName());
                         updateValueCount(folderProfile.fileTypeCounts, fileClassification.getFileType());
@@ -1394,6 +1423,7 @@ public class FolderSurveyService extends SurveyActionServiceConnector
 
         private Date lastFileCreationTime     = null;
         private Date lastFileModificationTime = null;
+        private Date oldestFileModificationTime = null;
 
         /*
          * The latest file access time is deliberately not tracked: reading a file changes it, so it would make
@@ -1489,6 +1519,11 @@ public class FolderSurveyService extends SurveyActionServiceConnector
                 summary.lastFileModificationTime = compoundAsset.getLastModifiedTime().getTime();
             }
 
+            if (compoundAsset.getOldestModifiedTime() != null)
+            {
+                summary.oldestFileModificationTime = compoundAsset.getOldestModifiedTime().getTime();
+            }
+
             if (compoundAsset.getMemberFiles() != null)
             {
                 summary.memberFiles = new ArrayList<>();
@@ -1511,6 +1546,8 @@ public class FolderSurveyService extends SurveyActionServiceConnector
             {
                 lastFileModificationTime = compoundAsset.getLastModifiedTime();
             }
+
+            oldestFileModificationTime = earliest(oldestFileModificationTime, compoundAsset.getOldestModifiedTime());
 
             /*
              * This is what the compound asset is catalogued as.
@@ -1559,6 +1596,18 @@ public class FolderSurveyService extends SurveyActionServiceConnector
             {
                 resourceProperties.put(FileDirectoryMetric.LAST_FILE_MODIFIED_TIME.getDisplayName(), new Date(summary.lastFileModificationTime).toString());
             }
+
+            if (summary.oldestFileModificationTime != null)
+            {
+                resourceProperties.put(FileDirectoryMetric.OLDEST_FILE_MODIFIED_TIME.getDisplayName(), new Date(summary.oldestFileModificationTime).toString());
+            }
+
+            /*
+             * The modification times are either both measured or both missing.  When they are missing the dormancy of the
+             * compound asset is explicitly not established - no substitute value (such as zero or the survey time) is reported.
+             */
+            resourceProperties.put(FileDirectoryMetric.DORMANCY_EVIDENCE.getDisplayName(),
+                                   DormancyEvidence.getEvidence(summary.lastFileModificationTime, summary.oldestFileModificationTime));
 
             compoundAssetProperties.setResourceProperties(resourceProperties);
             compoundAssetProperties.setJsonProperties(surveyActionServiceConnector.getJSONProperties(summary));
@@ -1671,6 +1720,7 @@ public class FolderSurveyService extends SurveyActionServiceConnector
             cache.totalSize                        = totalSize;
             cache.lastFileCreationTime             = (lastFileCreationTime == null) ? null : lastFileCreationTime.getTime();
             cache.lastFileModificationTime         = (lastFileModificationTime == null) ? null : lastFileModificationTime.getTime();
+            cache.oldestFileModificationTime       = (oldestFileModificationTime == null) ? null : oldestFileModificationTime.getTime();
             cache.fileExtensionCounts              = FolderProfileCache.toCachedCounts(fileExtensionCounts);
             cache.fileTypeCounts                   = FolderProfileCache.toCachedCounts(fileTypeCounts);
             cache.fileNameCounts                   = FolderProfileCache.toCachedCounts(fileNameCounts);
@@ -1701,6 +1751,7 @@ public class FolderSurveyService extends SurveyActionServiceConnector
             totalSize                = cache.totalSize;
             lastFileCreationTime     = (cache.lastFileCreationTime == null) ? null : new Date(cache.lastFileCreationTime);
             lastFileModificationTime = (cache.lastFileModificationTime == null) ? null : new Date(cache.lastFileModificationTime);
+            oldestFileModificationTime = (cache.oldestFileModificationTime == null) ? null : new Date(cache.oldestFileModificationTime);
 
             FolderProfileCache.fromCachedCounts(cache.fileExtensionCounts, fileExtensionCounts);
             FolderProfileCache.fromCachedCounts(cache.fileTypeCounts, fileTypeCounts);
@@ -1773,6 +1824,19 @@ public class FolderSurveyService extends SurveyActionServiceConnector
             {
                 fileCountProperties.put(FileDirectoryMetric.LAST_FILE_MODIFIED_TIME.getDisplayName(), lastFileModificationTime.toString());
             }
+            if (oldestFileModificationTime != null)
+            {
+                fileCountProperties.put(FileDirectoryMetric.OLDEST_FILE_MODIFIED_TIME.getDisplayName(), oldestFileModificationTime.toString());
+            }
+
+            /*
+             * Dormancy is judged from the modification times of the files.  If the file system did not supply them
+             * (or there are no files) the dormancy is explicitly not established rather than reported as a
+             * substitute value such as zero or the time of the survey.
+             */
+            String dormancyEvidence = DormancyEvidence.getEvidence(lastFileModificationTime, oldestFileModificationTime);
+
+            fileCountProperties.put(FileDirectoryMetric.DORMANCY_EVIDENCE.getDisplayName(), dormancyEvidence);
 
             resourceMeasureAnnotationProperties.setResourceProperties(fileCountProperties);
 
@@ -1796,6 +1860,8 @@ public class FolderSurveyService extends SurveyActionServiceConnector
             fileDirectoryMeasurement.setInaccessibleFileCount(inaccessibleFiles.size());
             fileDirectoryMeasurement.setLastFileCreationTime(lastFileCreationTime);
             fileDirectoryMeasurement.setLastFileModificationTime(lastFileModificationTime);
+            fileDirectoryMeasurement.setOldestFileModificationTime(oldestFileModificationTime);
+            fileDirectoryMeasurement.setDormancyEvidence(dormancyEvidence);
 
             resourceMeasureAnnotationProperties.setJsonProperties(surveyActionServiceConnector.getJSONProperties(fileDirectoryMeasurement));
 
@@ -1847,6 +1913,8 @@ public class FolderSurveyService extends SurveyActionServiceConnector
             {
                 lastFileModificationTime = nestedFolderProfile.lastFileModificationTime;
             }
+
+            oldestFileModificationTime = earliest(oldestFileModificationTime, nestedFolderProfile.oldestFileModificationTime);
 
             mergeCounts(fileExtensionCounts, nestedFolderProfile.fileExtensionCounts);
             mergeCounts(fileTypeCounts, nestedFolderProfile.fileTypeCounts);

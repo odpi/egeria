@@ -270,7 +270,7 @@ public class DataFilesMonitorForTarget extends DirectoryToMonitor
         }
         else
         {
-            integrationConnector.deleteFileInCatalog(file,  methodName);
+            integrationConnector.deleteFileInCatalog(file, confirmMissingResources, methodName);
         }
     }
 

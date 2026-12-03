@@ -34,6 +34,7 @@ public class FileMeasurement
     private boolean hidden                     = false;
     private Date    creationTime               = null;
     private Date    lastModifiedTime           = null;
+    private String  dormancyEvidence           = null;
     private long    fileSize                   = 0L;
     private long    recordCount                = 0L;
 
@@ -185,6 +186,16 @@ public class FileMeasurement
         this.lastModifiedTime = lastModifiedTime;
     }
 
+    public String getDormancyEvidence()
+    {
+        return dormancyEvidence;
+    }
+
+    public void setDormancyEvidence(String dormancyEvidence)
+    {
+        this.dormancyEvidence = dormancyEvidence;
+    }
+
     public long getFileSize()
     {
         return fileSize;
@@ -224,6 +235,7 @@ public class FileMeasurement
                 ", hidden=" + hidden +
                 ", creationTime=" + creationTime +
                 ", lastModifiedTime=" + lastModifiedTime +
+                ", dormancyEvidence='" + dormancyEvidence + '\'' +
                 ", fileSize=" + fileSize +
                 ", recordCount=" + recordCount +
                 '}';

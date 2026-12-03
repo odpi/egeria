@@ -9,7 +9,7 @@ The BasicFilesIntegrationConnectorsAuditCode is used to define the message conte
 |  |  |
 |---|---|
 | **Type of message** | Audit log messages |
-| **Number of messages** | 30 |
+| **Number of messages** | 33 |
 | **Message identifiers begin** | `BASIC-FILES-INTEGRATION-CONNECTORS-` |
 | **Java class** | `org.odpi.openmetadata.adapters.connectors.integration.basicfiles.ffdc.BasicFilesIntegrationConnectorsAuditCode` |
 | **Module** | [open-metadata-implementation/adapters/open-connectors/integration-connectors/files-integration-connectors](../../../open-metadata-implementation/adapters/open-connectors/integration-connectors/files-integration-connectors) |
@@ -51,6 +51,9 @@ The BasicFilesIntegrationConnectorsAuditCode is used to define the message conte
 | [BASIC-FILES-INTEGRATION-CONNECTORS-0035](#basic-files-integration-connectors-0035) | ERROR | The {0} integration connector is ignoring a compound asset rule from the open metadata reference data because it is not valid: {1} |
 | [BASIC-FILES-INTEGRATION-CONNECTORS-0036](#basic-files-integration-connectors-0036) | EXCEPTION | The {0} integration connector is unable to set up the compound asset rules for directory {1}; the {2} exception had message: {3} |
 | [BASIC-FILES-INTEGRATION-CONNECTORS-0037](#basic-files-integration-connectors-0037) | INFO | The {0} integration connector has set the OpenLineage identity of {1} ({2}) to namespace {3} and name {4} |
+| [BASIC-FILES-INTEGRATION-CONNECTORS-0038](#basic-files-integration-connectors-0038) | ACTION | The {0} integration connector can not find {1}, which is catalogued as {2} {3}; it has recorded a Missing Resource request for action and kept the catalog entry |
+| [BASIC-FILES-INTEGRATION-CONNECTORS-0039](#basic-files-integration-connectors-0039) | INFO | The {0} integration connector has found {1} again; the Missing Resource request for action on {2} {3} has been removed |
+| [BASIC-FILES-INTEGRATION-CONNECTORS-0040](#basic-files-integration-connectors-0040) | INFO | The {0} integration connector has removed the catalog entries beneath {1} {2} because directory {3} is confirmed as missing |
 
 ----
 
@@ -680,6 +683,69 @@ The element was catalogued with a different resourceName or namespacePath.  The 
 **User action**
 
 No action is required.  If the namespace is not the one that your OpenLineage producers report, set the openLineageNamespace configuration property.
+
+
+----
+
+### BASIC-FILES-INTEGRATION-CONNECTORS-0038
+
+> The {0} integration connector can not find {1}, which is catalogued as {2} {3}; it has recorded a Missing Resource request for action and kept the catalog entry
+
+|  |  |
+|---|---|
+| **Java constant** | `BasicFilesIntegrationConnectorsAuditCode.MISSING_RESOURCE_RECORDED` |
+| **Severity** | ACTION - Action is required by the administrator. At a minimum, the situation needs to be investigated and if necessary, corrective action taken. |
+| **Message inserts** | `{0}`, `{1}`, `{2}`, `{3}` |
+
+**System action**
+
+One absence is not reliable evidence that a resource has gone, particularly on network storage.  The catalog entry, and for a directory everything catalogued beneath it, is left as it is.  It is archived or deleted if the resource is still missing at the next refresh, and the request for action is removed if the resource is back.
+
+**User action**
+
+Find out whether the resource has been removed, moved or is temporarily unavailable.  To remove the catalog entry straight away, or to keep it whatever the connector finds, resolve the request for action.  Set the missingResourceConfirmation configuration property to IMMEDIATE if catalog entries are to be removed the first time that a resource is missing.
+
+
+----
+
+### BASIC-FILES-INTEGRATION-CONNECTORS-0039
+
+> The {0} integration connector has found {1} again; the Missing Resource request for action on {2} {3} has been removed
+
+|  |  |
+|---|---|
+| **Java constant** | `BasicFilesIntegrationConnectorsAuditCode.MISSING_RESOURCE_FOUND` |
+| **Severity** | INFO - The server is providing information about its normal operation. |
+| **Message inserts** | `{0}`, `{1}`, `{2}`, `{3}` |
+
+**System action**
+
+The resource could not be found at an earlier refresh and is there now.  The catalog entry was never changed.
+
+**User action**
+
+No action is required.  If this happens regularly, look at the availability of the storage that the resource is on.
+
+
+----
+
+### BASIC-FILES-INTEGRATION-CONNECTORS-0040
+
+> The {0} integration connector has removed the catalog entries beneath {1} {2} because directory {3} is confirmed as missing
+
+|  |  |
+|---|---|
+| **Java constant** | `BasicFilesIntegrationConnectorsAuditCode.MISSING_DIRECTORY_CONFIRMED` |
+| **Severity** | INFO - The server is providing information about its normal operation. |
+| **Message inserts** | `{0}`, `{1}`, `{2}`, `{3}` |
+
+**System action**
+
+The directory was missing at an earlier refresh, or a steward has confirmed that it has gone, and it is still missing.  The files, compound assets and directories catalogued beneath it are archived or deleted.
+
+**User action**
+
+No action is required.  This message is to record the reason why the catalog entries were removed.
 
 
 ----

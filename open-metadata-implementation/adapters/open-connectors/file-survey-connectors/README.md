@@ -68,6 +68,19 @@ The service records a change fingerprint for the surveyed folder and for each di
 
 Audit log messages `SURVEY-ACTION-SERVICE-0017` to `-0019` record the rules in use, any rule that is not valid, and how much of the survey was skipped.
 
+### Dormancy evidence
+
+The measurements of a folder (annotation type *Capture File Counts*) and of a compound asset include the evidence needed to judge how long it has been dormant.  It is in the annotation's `resourceProperties` and in the `jsonProperties`:
+
+* `lastFileModificationTime` is the modification time of the file changed most recently, in the folder or any folder beneath it.
+* `oldestFileModificationTime` is the modification time of the file that has been left unchanged for the longest.
+* `dormancyEvidence` is `measured` when both times were read from the file system.  It is `notEstablished` when the file system did not supply modification times, or there are no files to measure.  Then neither time is reported.
+* A time is never invented.  Some file systems, particularly network and object stores, return zero (1 January 1970) for a modification time they do not have.  Such a time is ignored rather than reported, and the time of the survey is never used in its place - the first would make the folder look decades old and the second would make it look freshly changed.
+* The evidence does not include a count of the days since the last change.  That would be different in every survey, and two surveys of an unchanged folder report exactly the same annotations (see [change detection](#change-detection)).  Work it out from `lastFileModificationTime` when it is needed.
+* A folder profile kept by an earlier release does not hold the oldest time, so the first survey after an upgrade profiles every directory again.
+
+The File Survey Service reports `dormancyEvidence` for a single file in the same way, alongside its `lastModifiedTime`.
+
 ### Directory layout standards
 
 The service also analyses the layout of the files and directories beneath the folder.  This is controlled by the `layoutAnalysis` request parameter:
@@ -135,12 +148,15 @@ A format extractor reads the description that a file carries about the data: a m
 | STEP | `.step`, `.stp`, `.p21` | `FILE_DESCRIPTION`, `FILE_NAME` and `FILE_SCHEMA` from the header, and the application protocol (such as AP242) that the schema names. |
 | OpenFOAM Dictionary | `controlDict`, `fvSchemes`, `fvSolution`, `blockMeshDict`, `decomposeParDict` and the property files | The `FoamFile` header, the top-level settings and the settings in each sub-dictionary. |
 | CalculiX Input Deck | `.inp` | Heading, the number of times each keyword is used, materials, element types, analysis procedures and included files. |
+| KPI Values | `kpis.json`, `kpi.json`, `*.kpis.json`, `*.kpi.json` | Each named value, with its unit if the file gives one. |
 
 * A file is matched by its name, then by its content.  A file with a matching name that is not in the format is ignored.
 * A file that cannot be read, or is malformed, is reported with a note that says why.  The survey does not fail.
 * If the byte budget is used up, the description holds what was read so far, `truncated` is `true` and a note says so.
 * The HDF5 extractor is written in Java from the HDF5 file format specification.  It reads superblock versions 0 to 3, both versions of object header, groups held as symbol tables and groups whose links are in the object header.  It does not read groups or attributes held in a fractal heap (dense storage); it reports them in a note.
 * The lists in a description are bounded: 200 members, 400 fields and 120 properties are listed, and the counts give the totals.
+* The KPI Values extractor reads the few named results that a simulation run, experiment or pipeline writes beside its data.  A value may be given directly (`"maxShear": 12.2`), as an object with a value and a unit (`"maxShear": {"value": 12.2, "unit": "Pa"}`), or in a list of objects that each have a name, a value and a unit.  A value nested in other objects is named with the path to it (`inlet.pressure`).  The first 50 values are reported.
+* A measured value is reported in the resource properties as `value.NAME`, and its unit as `unit.NAME`.  The [ODCS Contract Evaluator](../integration-connectors/bitol-integration-connectors/README.md#odcs-contract-evaluator-governance-action-service) reads these properties to check an asset against its data contract, without opening the file again.
 
 ## CSV File Survey Service
 

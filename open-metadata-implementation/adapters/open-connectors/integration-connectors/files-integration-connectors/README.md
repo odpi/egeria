@@ -10,7 +10,8 @@ repository/repositories to reflect the changes to both the files and folders und
 
 The **DataFilesMonitorIntegrationConnector** maintains a DataFile asset for each file in the directory (or any subdirectory).
 When a new file is created, a new DataFile asset is created.  If a file is modified, the lastModified property
-of the corresponding DataFile asset is updated.  When a file is deleted, its corresponding DataFile asset is also deleted.
+of the corresponding DataFile asset is updated.  When a file is deleted, its corresponding DataFile asset is removed,
+once its [absence is confirmed](#missing-files-and-directories).
 
 Specifically:
 
@@ -75,6 +76,34 @@ monitored folder and checks that every file and directory still exists.  It arch
 for any that has gone.  The audit log messages `BASIC-FILES-INTEGRATION-CONNECTORS-0029` to `-0031` record
 the links, and the folders created and removed.
 
+
+### Missing files and directories
+
+One absence is not reliable evidence that a file has gone.  A network mount that is briefly unavailable looks
+exactly like a deleted directory, and removing the catalog entries for everything in it would lose their
+governance metadata.  So the connector removes a catalog entry only when two successive refreshes find its file missing:
+
+- The first refresh that finds a catalogued file, directory or compound asset missing keeps the catalog entry and
+  reports the absence.  The report is a `RequestForActionAnnotation` with the annotation type *Missing Resource*,
+  in a survey report attached to the catalog entry.  A `RequestForActionTarget` relationship links the
+  annotation to the catalog entry.  Its `actionProperties` hold the `pathName` and the `firstMissingTime`.
+- If the next refresh also finds it missing, the catalog entry is archived or deleted as described above.
+- If it is back, the report is withdrawn.
+- A missing directory is reported once, on its folder, rather than once for each file in it.  When its absence is
+  confirmed, the folder and the entries for its contents are removed together.  The monitored directory itself is
+  reported if it is missing, but its folder is never removed by the connector.
+- A file system event saying that a file was deleted is a single observation, so it is left to the refreshes.
+
+A steward does not have to wait for the second refresh.  The *Missing Resource Resolver* governance action service
+(request types `confirm-missing-resource` and `dismiss-missing-resource` in the core content pack) records the
+steward's decision on the annotation: `confirmed` archives the catalog entry and the entries beneath it
+straight away; `dismissed` keeps the catalog entry, and the connector leaves it alone until the file returns.
+
+Set the `missingResourceConfirmation` configuration property to `IMMEDIATE` to remove a catalog entry the first
+time its file is missing (including when the file system reports the deletion), without a report.  The default is `SECOND_ABSENCE`.
+
+The audit log messages `BASIC-FILES-INTEGRATION-CONNECTORS-0038` to `-0040` record a missing resource being
+reported, a report being withdrawn and the removal of a directory whose absence is confirmed.
 
 ### Compound assets
 

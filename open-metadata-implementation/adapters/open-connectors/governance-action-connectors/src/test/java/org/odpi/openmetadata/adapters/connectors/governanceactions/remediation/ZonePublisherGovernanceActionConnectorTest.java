@@ -12,7 +12,10 @@ import org.odpi.openmetadata.frameworks.opengovernance.properties.ActionTargetEl
 import org.odpi.openmetadata.frameworks.openmetadata.connectorcontext.OpenMetadataStore;
 import org.odpi.openmetadata.frameworks.openmetadata.ffdc.PropertyServerException;
 import org.odpi.openmetadata.frameworks.openmetadata.metadataelements.ElementType;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.AttachedClassification;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.OpenMetadataElement;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.RelatedMetadataElement;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.RelatedMetadataElementList;
 import org.odpi.openmetadata.frameworks.openmetadata.refdata.CompletionStatus;
 import org.odpi.openmetadata.frameworks.openmetadata.search.NewElementProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.search.PropertyHelper;
@@ -22,11 +25,13 @@ import org.odpi.openmetadata.frameworks.openmetadata.types.OpenMetadataType;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.isNull;
@@ -267,6 +272,161 @@ public class ZonePublisherGovernanceActionConnectorTest
 
 
     /**
+     * The zones that the asset was in are passed on to the steps that follow.
+     *
+     * @throws Exception not expected
+     */
+    @Test public void testPreviousZonesReturned() throws Exception
+    {
+        when(governanceContext.getRequestParameters()).thenReturn(Map.of(ZonePublisherRequestParameter.PUBLISH_ZONES.getName(), "quarantine"));
+        when(governanceContext.getActionTargetElements()).thenReturn(List.of(this.newAsset(ASSET_GUID, List.of("data-lake", "research")),
+                                                                             this.newAsset("asset-guid-2", List.of("research", "finance"))));
+
+        this.runService();
+
+        this.verifyCompletion(CompletionStatus.ACTIONED,
+                              ZonePublisherGuard.ZONE_ASSIGNED.getName(),
+                              Map.of(ZonePublisherRequestParameter.PREVIOUS_ZONES.getName(), "data-lake,research,finance"));
+    }
+
+
+    /**
+     * An asset that was in no zones replaces the previous zones left by an earlier step with an empty value.
+     *
+     * @throws Exception not expected
+     */
+    @Test public void testStalePreviousZonesReplaced() throws Exception
+    {
+        when(governanceContext.getRequestParameters()).thenReturn(Map.of(ZonePublisherRequestParameter.PUBLISH_ZONES.getName(), "quarantine",
+                                                                         ZonePublisherRequestParameter.PREVIOUS_ZONES.getName(), "old-zone"));
+        when(governanceContext.getActionTargetElements()).thenReturn(List.of(this.newAsset(ASSET_GUID)));
+
+        this.runService();
+
+        this.verifyCompletion(CompletionStatus.ACTIONED,
+                              ZonePublisherGuard.ZONE_ASSIGNED.getName(),
+                              Map.of(ZonePublisherRequestParameter.PREVIOUS_ZONES.getName(), ""));
+    }
+
+
+    /**
+     * Without the cascade request parameter, the elements beneath the action target are not looked at.
+     *
+     * @throws Exception not expected
+     */
+    @Test public void testNoCascadeByDefault() throws Exception
+    {
+        when(governanceContext.getRequestParameters()).thenReturn(Map.of(ZonePublisherRequestParameter.PUBLISH_ZONES.getName(), "restricted"));
+        when(governanceContext.getActionTargetElements()).thenReturn(List.of(this.newAsset(ASSET_GUID)));
+
+        this.runService();
+
+        verify(openMetadataStore, never()).getRelatedMetadataElements(anyString(), anyInt(), anyString(), anyInt(), anyInt());
+    }
+
+
+    /**
+     * A cascade changes the folders, files and collection members beneath the action target, all the way down.
+     * An element that already has the zones is not updated, an element in quarantine keeps its zones and so
+     * does the file beneath it, and an element reached twice is changed once.
+     *
+     * @throws Exception not expected
+     */
+    @Test public void testCascade() throws Exception
+    {
+        when(governanceContext.getRequestParameters()).thenReturn(Map.of(ZonePublisherRequestParameter.PUBLISH_ZONES.getName(), "restricted",
+                                                                         ZonePublisherRequestParameter.CASCADE.getName(), "true"));
+        when(governanceContext.getActionTargetElements()).thenReturn(List.of(this.newAsset(ASSET_GUID, List.of("data-lake"))));
+
+        this.children(ASSET_GUID, OpenMetadataType.FOLDER_HIERARCHY_RELATIONSHIP.typeName,
+                      this.element("sub-folder", List.of("data-lake")),
+                      this.element("quarantined-folder", List.of("quarantine")));
+        this.children(ASSET_GUID, OpenMetadataType.NESTED_FILE_RELATIONSHIP.typeName,
+                      this.element("file-1", null),
+                      this.element("file-2", List.of("restricted")));
+        this.children("sub-folder", OpenMetadataType.NESTED_FILE_RELATIONSHIP.typeName,
+                      this.element("file-3", List.of("data-lake")),
+                      this.element("file-1", null));
+        this.children("quarantined-folder", OpenMetadataType.NESTED_FILE_RELATIONSHIP.typeName,
+                      this.element("file-in-quarantined-folder", List.of("data-lake")));
+        this.children("file-3", OpenMetadataType.COLLECTION_MEMBERSHIP_RELATIONSHIP.typeName,
+                      this.element("member-1", List.of("data-lake")),
+                      this.element(ASSET_GUID, List.of("data-lake")));
+
+        this.runService();
+
+        for (String changedGUID : List.of(ASSET_GUID, "sub-folder", "file-1", "file-3", "member-1"))
+        {
+            verify(openMetadataStore, times(1)).classifyMetadataElementInStore(eq(changedGUID),
+                                                                              eq(OpenMetadataType.ZONE_MEMBERSHIP_CLASSIFICATION.typeName),
+                                                                              any(),
+                                                                              any(NewElementProperties.class));
+        }
+
+        for (String unchangedGUID : List.of("file-2", "quarantined-folder", "file-in-quarantined-folder"))
+        {
+            verify(openMetadataStore, never()).classifyMetadataElementInStore(eq(unchangedGUID), anyString(), any(), any(NewElementProperties.class));
+        }
+
+        verify(openMetadataStore, never()).getRelatedMetadataElements(eq("quarantined-folder"), anyInt(), anyString(), anyInt(), anyInt());
+
+        this.verifyCompletion(CompletionStatus.ACTIONED,
+                              ZonePublisherGuard.ZONE_ASSIGNED.getName(),
+                              Map.of(ZonePublisherRequestParameter.PREVIOUS_ZONES.getName(), "data-lake"));
+    }
+
+
+    /**
+     * Quarantining a folder with a cascade moves everything beneath it into quarantine, and the
+     * protectedZones request parameter replaces the default.
+     *
+     * @throws Exception not expected
+     */
+    @Test public void testCascadeIntoProtectedZone() throws Exception
+    {
+        when(governanceContext.getRequestParameters()).thenReturn(Map.of(ZonePublisherRequestParameter.PUBLISH_ZONES.getName(), "quarantine",
+                                                                         ZonePublisherRequestParameter.CASCADE.getName(), "true",
+                                                                         ZonePublisherRequestParameter.PROTECTED_ZONES.getName(), "quarantine, legal-hold"));
+        when(governanceContext.getActionTargetElements()).thenReturn(List.of(this.newAsset(ASSET_GUID, List.of("data-lake"))));
+
+        this.children(ASSET_GUID, OpenMetadataType.NESTED_FILE_RELATIONSHIP.typeName,
+                      this.element("file-1", List.of("data-lake")),
+                      this.element("held-file", List.of("data-lake", "legal-hold")),
+                      this.element("quarantined-file", List.of("quarantine")));
+
+        this.runService();
+
+        verify(openMetadataStore, times(1)).classifyMetadataElementInStore(eq("file-1"), anyString(), any(), any(NewElementProperties.class));
+        verify(openMetadataStore, never()).classifyMetadataElementInStore(eq("held-file"), anyString(), any(), any(NewElementProperties.class));
+        verify(openMetadataStore, never()).classifyMetadataElementInStore(eq("quarantined-file"), anyString(), any(), any(NewElementProperties.class));
+    }
+
+
+    /**
+     * Removing the zones with a cascade removes them from the elements beneath the action target as well.
+     *
+     * @throws Exception not expected
+     */
+    @Test public void testCascadeZoneRemoval() throws Exception
+    {
+        when(governanceContext.getRequestParameters()).thenReturn(Map.of(ZonePublisherRequestParameter.CASCADE.getName(), "true"));
+        when(governanceContext.getActionTargetElements()).thenReturn(List.of(this.newAsset(ASSET_GUID, List.of("data-lake"))));
+
+        this.children(ASSET_GUID, OpenMetadataType.NESTED_FILE_RELATIONSHIP.typeName,
+                      this.element("file-1", List.of("data-lake")),
+                      this.element("file-2", null),
+                      this.element("quarantined-file", List.of("quarantine")));
+
+        this.runService();
+
+        verify(openMetadataStore, times(1)).declassifyMetadataElementInStore(eq(ASSET_GUID), eq(OpenMetadataType.ZONE_MEMBERSHIP_CLASSIFICATION.typeName), any());
+        verify(openMetadataStore, times(1)).declassifyMetadataElementInStore(eq("file-1"), eq(OpenMetadataType.ZONE_MEMBERSHIP_CLASSIFICATION.typeName), any());
+        verify(openMetadataStore, never()).declassifyMetadataElementInStore(eq("file-2"), anyString(), any());
+        verify(openMetadataStore, never()).declassifyMetadataElementInStore(eq("quarantined-file"), anyString(), any());
+    }
+
+
+    /**
      * The guards that the service produces are declared by its provider.
      */
     @Test public void testProducedGuardsDeclared()
@@ -347,6 +507,100 @@ public class ZonePublisherGovernanceActionConnectorTest
                                                          isNull(),
                                                          isNull(),
                                                          nullable(AuditLogMessageDefinition.class));
+    }
+
+
+    /**
+     * Check the completion status, guard and new request parameters that the service recorded.
+     *
+     * @param completionStatus expected completion status
+     * @param guard expected guard
+     * @param newRequestParameters expected request parameters for the next step
+     * @throws Exception not expected
+     */
+    private void verifyCompletion(CompletionStatus    completionStatus,
+                                  String              guard,
+                                  Map<String, String> newRequestParameters) throws Exception
+    {
+        verify(governanceContext).recordCompletionStatus(eq(completionStatus),
+                                                         eq(List.of(guard)),
+                                                         eq(newRequestParameters),
+                                                         isNull(),
+                                                         nullable(AuditLogMessageDefinition.class));
+    }
+
+
+    /**
+     * Set up the elements at end 2 of the relationships of a type from a parent element.
+     *
+     * @param parentGUID unique identifier of the element at end 1
+     * @param relationshipTypeName type of relationship
+     * @param children elements at end 2
+     * @throws Exception not expected
+     */
+    private void children(String                 parentGUID,
+                          String                 relationshipTypeName,
+                          OpenMetadataElement... children) throws Exception
+    {
+        List<RelatedMetadataElement> relatedElements = new ArrayList<>();
+
+        for (OpenMetadataElement child : children)
+        {
+            RelatedMetadataElement relatedElement = new RelatedMetadataElement();
+
+            relatedElement.setElement(child);
+            relatedElements.add(relatedElement);
+        }
+
+        RelatedMetadataElementList relatedElementList = new RelatedMetadataElementList();
+
+        relatedElementList.setElementList(relatedElements);
+
+        when(openMetadataStore.getRelatedMetadataElements(eq(parentGUID), eq(1), eq(relationshipTypeName), eq(0), anyInt())).thenReturn(relatedElementList);
+    }
+
+
+    /**
+     * Return an element that is in the supplied zones.
+     *
+     * @param guid unique identifier of the element
+     * @param zones zones or null
+     * @return element
+     */
+    private OpenMetadataElement element(String       guid,
+                                        List<String> zones)
+    {
+        OpenMetadataElement element = this.actionTarget("newAsset", guid).getTargetElement();
+
+        if (zones != null)
+        {
+            AttachedClassification zoneMembership = new AttachedClassification();
+
+            zoneMembership.setClassificationName(OpenMetadataType.ZONE_MEMBERSHIP_CLASSIFICATION.typeName);
+            zoneMembership.setClassificationProperties(propertyHelper.addStringArrayProperty(null, OpenMetadataProperty.ZONE_MEMBERSHIP.name, zones));
+
+            element.setClassifications(List.of(zoneMembership));
+        }
+
+        return element;
+    }
+
+
+    /**
+     * Return a newAsset action target for an asset that is in the supplied zones.
+     *
+     * @param guid unique identifier of the asset
+     * @param zones zones
+     * @return action target
+     */
+    private ActionTargetElement newAsset(String       guid,
+                                         List<String> zones)
+    {
+        ActionTargetElement actionTarget = this.actionTarget("newAsset", guid);
+
+        actionTarget.setTargetElement(this.element(guid, zones));
+
+        return actionTarget;
     }
 
 

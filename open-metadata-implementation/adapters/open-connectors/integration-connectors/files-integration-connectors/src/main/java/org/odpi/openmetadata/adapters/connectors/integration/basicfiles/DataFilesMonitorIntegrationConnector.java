@@ -127,7 +127,41 @@ public class DataFilesMonitorIntegrationConnector extends BasicFilesMonitorInteg
 
                 if (folder != null)
                 {
-                    this.removeMissingContents(directoryToMonitor, folder.getElementHeader().getGUID(), methodName);
+                    /*
+                     * Unless absences are acted on immediately, a catalog entry is only removed once its
+                     * resource has been missing twice.
+                     */
+                    MissingResourceFindings missingResourceFindings = null;
+
+                    if (directoryToMonitor.confirmMissingResources)
+                    {
+                        missingResourceFindings = new MissingResourceFindings(integrationContext, connectorName);
+                        missingResourceFindings.load();
+                    }
+
+                    if ((missingResourceFindings != null) && (! directoryToMonitor.directoryFile.exists()))
+                    {
+                        /*
+                         * The whole directory is missing - storage that is not mounted looks like this.  It is
+                         * reported once, against the folder, rather than once for each file.  The folder for a
+                         * monitored directory is never removed.
+                         */
+                        if (this.isAbsenceConfirmed(missingResourceFindings, folder, directoryToMonitor.directoryFile.getAbsolutePath(), methodName))
+                        {
+                            this.removeMissingContents(directoryToMonitor, folder.getElementHeader().getGUID(), null, methodName);
+
+                            logRecord(methodName,
+                                      BasicFilesIntegrationConnectorsAuditCode.MISSING_DIRECTORY_CONFIRMED.getMessageDefinition(connectorName,
+                                                                                                                                folder.getElementHeader().getType().getTypeName(),
+                                                                                                                                folder.getElementHeader().getGUID(),
+                                                                                                                                directoryToMonitor.directoryFile.getAbsolutePath()));
+                        }
+                    }
+                    else
+                    {
+                        this.resourceFound(missingResourceFindings, folder, directoryToMonitor.directoryFile.getAbsolutePath(), methodName);
+                        this.removeMissingContents(directoryToMonitor, folder.getElementHeader().getGUID(), missingResourceFindings, methodName);
+                    }
                 }
             }
             catch (Exception error)
@@ -161,18 +195,21 @@ public class DataFilesMonitorIntegrationConnector extends BasicFilesMonitorInteg
      *
      * @param directoryToMonitor monitor for the directory, which knows where its path names are on this machine
      * @param folderGUID unique identifier of the folder
+     * @param missingResourceFindings the missing resources reported so far - when this is not null, a catalog
+     *                                entry is only removed once its resource has been reported as missing
      * @param methodName calling method
      * @throws InvalidParameterException invalid parameter
      * @throws PropertyServerException unable to communicate with the repository
      * @throws UserNotAuthorizedException access problem for userId
      * @throws IOException unable to resolve a path name
      */
-    private void removeMissingContents(DirectoryToMonitor directoryToMonitor,
-                                       String             folderGUID,
-                                       String             methodName) throws InvalidParameterException,
-                                                                             PropertyServerException,
-                                                                             UserNotAuthorizedException,
-                                                                             IOException
+    private void removeMissingContents(DirectoryToMonitor      directoryToMonitor,
+                                       String                  folderGUID,
+                                       MissingResourceFindings missingResourceFindings,
+                                       String                  methodName) throws InvalidParameterException,
+                                                                                  PropertyServerException,
+                                                                                  UserNotAuthorizedException,
+                                                                                  IOException
     {
         AssetClient assetClient = integrationContext.getAssetClient();
         int         pageSize    = 100;
@@ -231,7 +268,11 @@ public class DataFilesMonitorIntegrationConnector extends BasicFilesMonitorInteg
             {
                 File compoundAssetLocation = directoryToMonitor.getLocalFile(collectionProperties.getResourceName());
 
-                if (! compoundAssetLocation.exists())
+                if (compoundAssetLocation.exists())
+                {
+                    this.resourceFound(missingResourceFindings, dataSet, collectionProperties.getResourceName(), methodName);
+                }
+                else if (this.isAbsenceConfirmed(missingResourceFindings, dataSet, collectionProperties.getResourceName(), methodName))
                 {
                     assetClient.deleteAsset(dataSet.getElementHeader().getGUID(), assetClient.getDeleteOptions(true));
 
@@ -255,7 +296,11 @@ public class DataFilesMonitorIntegrationConnector extends BasicFilesMonitorInteg
                      */
                     File file = directoryToMonitor.getLocalFile(dataFileProperties.getPathName());
 
-                    if (! file.exists())
+                    if (file.exists())
+                    {
+                        this.resourceFound(missingResourceFindings, dataFile, dataFileProperties.getPathName(), methodName);
+                    }
+                    else if (this.isAbsenceConfirmed(missingResourceFindings, dataFile, dataFileProperties.getPathName(), methodName))
                     {
                         DeleteOptions deleteOptions = assetClient.getDeleteOptions(true);
 
@@ -294,12 +339,21 @@ public class DataFilesMonitorIntegrationConnector extends BasicFilesMonitorInteg
             {
                 String nestedFolderGUID = nestedFolder.getElementHeader().getGUID();
 
-                this.removeMissingContents(directoryToMonitor, nestedFolderGUID, methodName);
-
                 File directory = directoryToMonitor.getLocalFile(fileFolderProperties.getPathName());
 
-                if (! directory.exists())
+                if (directory.exists())
                 {
+                    this.resourceFound(missingResourceFindings, nestedFolder, fileFolderProperties.getPathName(), methodName);
+                    this.removeMissingContents(directoryToMonitor, nestedFolderGUID, missingResourceFindings, methodName);
+                }
+                else if (this.isAbsenceConfirmed(missingResourceFindings, nestedFolder, fileFolderProperties.getPathName(), methodName))
+                {
+                    /*
+                     * A missing directory is reported once, against its folder, and not for each of the files
+                     * in it.  Now that its absence is confirmed, everything beneath it goes with it.
+                     */
+                    this.removeMissingContents(directoryToMonitor, nestedFolderGUID, null, methodName);
+
                     assetClient.deleteAsset(nestedFolderGUID, assetClient.getDeleteOptions(true));
 
                     logRecord(methodName,

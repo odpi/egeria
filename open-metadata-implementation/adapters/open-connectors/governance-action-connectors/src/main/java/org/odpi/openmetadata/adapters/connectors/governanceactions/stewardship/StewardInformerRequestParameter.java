@@ -17,6 +17,7 @@ import java.util.List;
 public enum StewardInformerRequestParameter
 {
     TEMPLATE_GUID ("templateGUID", "The unique identifier of the template to use to create the to do.", "string", "542134e6-b9ce-4dce-8aef-22e8daf34fdb"),
+    TO_DO_ACTION_TARGET_NAME ("toDoActionTargetName", "The name of the action target that the new to do is passed on as.  The default is newAsset.  Set it to another name, such as stewardAction, in a governance action process where a later step works on the newAsset action target and must not be given the to do.", "string", "stewardAction"),
     ;
 
     public final String           name;
