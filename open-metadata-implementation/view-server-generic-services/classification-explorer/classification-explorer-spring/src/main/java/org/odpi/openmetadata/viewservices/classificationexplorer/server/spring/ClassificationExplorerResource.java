@@ -665,6 +665,99 @@ public class ClassificationExplorerResource
 
 
     /**
+     * Add the superseded classification to an element.
+     *
+     * @param serverName  name of the server instance to connect to
+     * @param urlMarker  view service URL marker
+     * @param elementGUID unique identifier of element to attach to
+     * @param requestBody properties for the request
+     *
+     * @return void or
+     *      InvalidParameterException guid or userId is null or
+     * PropertyServerException problem accessing property server or
+     * UserNotAuthorizedException security access problem
+     */
+    @PostMapping(path = "/elements/{elementGUID}/superseded")
+    @SecurityRequirement(name = "BearerAuthorization")
+
+    @Operation(summary="addSuperseded",
+            description="Add the superseded classification to an element.",
+            externalDocs=@ExternalDocumentation(description="Superseded",
+                    url="https://egeria-project.org/types/0/0010-Base-Model/"))
+
+    public VoidResponse addSuperseded(@PathVariable String                    serverName,
+                                      @PathVariable String                    urlMarker,
+                                      @PathVariable String                    elementGUID,
+                                      @RequestBody  (required = false)
+                                      NewClassificationRequestBody requestBody)
+    {
+        return restAPI.addSuperseded(serverName, urlMarker, elementGUID, requestBody);
+    }
+
+
+    /**
+     * Update the superseded classification for an element.
+     *
+     * @param serverName  name of the server instance to connect to
+     * @param urlMarker  view service URL marker
+     * @param elementGUID unique identifier of element to attach to
+     * @param requestBody properties for the request
+     *
+     * @return void or
+     *      InvalidParameterException guid or userId is null or
+     * PropertyServerException problem accessing property server or
+     * UserNotAuthorizedException security access problem
+     */
+    @PostMapping(path = "/elements/{elementGUID}/superseded/update")
+    @SecurityRequirement(name = "BearerAuthorization")
+
+    @Operation(summary="updateSuperseded",
+            description="Update the superseded classification for an element.",
+            externalDocs=@ExternalDocumentation(description="Superseded",
+                    url="https://egeria-project.org/types/0/0010-Base-Model/"))
+
+    public VoidResponse updateSuperseded(@PathVariable String                    serverName,
+                                         @PathVariable String                    urlMarker,
+                                         @PathVariable String                    elementGUID,
+                                         @RequestBody  (required = false)
+                                         UpdateClassificationRequestBody requestBody)
+    {
+        return restAPI.updateSuperseded(serverName, urlMarker, elementGUID, requestBody);
+    }
+
+
+    /**
+     * Remove the superseded classification from an element.
+     *
+     * @param serverName  name of the server instance to connect to
+     * @param urlMarker  view service URL marker
+     * @param elementGUID   unique identifier of element
+     * @param requestBody null request body
+     *
+     * @return void or
+     *      InvalidParameterException guid or userId is null or
+     * PropertyServerException problem accessing property server or
+     * UserNotAuthorizedException security access problem
+     */
+    @PostMapping(path = "/elements/{elementGUID}/superseded/remove")
+    @SecurityRequirement(name = "BearerAuthorization")
+
+    @Operation(summary="clearSuperseded",
+            description="Clear the superseded classification from an element.",
+            externalDocs=@ExternalDocumentation(description="Superseded",
+                    url="https://egeria-project.org/types/0/0010-Base-Model/"))
+
+    public VoidResponse clearSuperseded(@PathVariable String          serverName,
+                                        @PathVariable String                    urlMarker,
+                                        @PathVariable String          elementGUID,
+                                        @RequestBody(required = false)
+                                        DeleteClassificationRequestBody requestBody)
+    {
+        return restAPI.clearSuperseded(serverName, urlMarker, elementGUID, requestBody);
+    }
+
+
+    /**
      * Add the usage activity classification to an element.
      *
      * @param serverName  name of the server instance to connect to

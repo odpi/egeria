@@ -4,7 +4,10 @@ package org.odpi.openmetadata.adapters.connectors.integration.openlineage.postgr
 
 import org.odpi.openmetadata.frameworks.integration.openlineage.OpenLineageDataQualityAssertionsInputDataSetFacetAssertions;
 import org.odpi.openmetadata.frameworks.integration.openlineage.OpenLineageDataQualityMetricsInputDataSetFacet;
+import org.odpi.openmetadata.frameworks.integration.openlineage.OpenLineageEgeriaFacetReader;
 import org.odpi.openmetadata.frameworks.integration.openlineage.OpenLineageEgeriaGovernanceActionRunFacet;
+import org.odpi.openmetadata.frameworks.integration.openlineage.OpenLineageEgeriaParametricSweepRunFacet;
+import org.odpi.openmetadata.frameworks.integration.openlineage.OpenLineageEgeriaRunRetryRunFacet;
 import org.odpi.openmetadata.frameworks.integration.openlineage.OpenLineageInputDataSet;
 import org.odpi.openmetadata.frameworks.integration.openlineage.OpenLineageInputStatisticsInputDataSetFacet;
 import org.odpi.openmetadata.frameworks.integration.openlineage.OpenLineageOutputDataSet;
@@ -113,6 +116,10 @@ public class PostgresOpenLineageEventDigest
     private final String                                    jobName;
     private final String                                    producer;
     private final OpenLineageEgeriaGovernanceActionRunFacet governanceAction;
+    private final String                                    priorRunId;
+    private final Integer                                   retryAttempt;
+    private final String                                    sweepName;
+    private final String                                    designPoint;
     private final RunRow                                    run;
     private final List<DatasetRow>                          datasets   = new ArrayList<>();
     private final List<AssertionRow>                        assertions = new ArrayList<>();
@@ -128,6 +135,23 @@ public class PostgresOpenLineageEventDigest
      */
     public static PostgresOpenLineageEventDigest digest(OpenLineageRunEvent event)
     {
+        return digest(event, null, null);
+    }
+
+
+    /**
+     * Return the digest of an event, or null if the event can not be stored because it has no job name, run
+     * identifier or readable event time.
+     *
+     * @param event event formatted using the Egeria beans
+     * @param runRetryFacetNames other facet names that carry the content of the egeria_runRetry facet (may be null)
+     * @param parametricSweepFacetNames other facet names that carry the content of the egeria_parametricSweep facet (may be null)
+     * @return digest or null
+     */
+    public static PostgresOpenLineageEventDigest digest(OpenLineageRunEvent event,
+                                                        List<String>        runRetryFacetNames,
+                                                        List<String>        parametricSweepFacetNames)
+    {
         if ((event == null) || (event.getJob() == null) || (event.getJob().getName() == null) ||
                 (event.getRun() == null) || (event.getRun().getRunId() == null))
         {
@@ -141,7 +165,7 @@ public class PostgresOpenLineageEventDigest
             return null;
         }
 
-        return new PostgresOpenLineageEventDigest(event, eventTime);
+        return new PostgresOpenLineageEventDigest(event, eventTime, runRetryFacetNames, parametricSweepFacetNames);
     }
 
 
@@ -150,10 +174,22 @@ public class PostgresOpenLineageEventDigest
      *
      * @param event event with a job name and run identifier
      * @param eventTime parsed event time
+     * @param runRetryFacetNames other facet names that carry the content of the egeria_runRetry facet (may be null)
+     * @param parametricSweepFacetNames other facet names that carry the content of the egeria_parametricSweep facet (may be null)
      */
     private PostgresOpenLineageEventDigest(OpenLineageRunEvent event,
-                                           Date                eventTime)
+                                           Date                eventTime,
+                                           List<String>        runRetryFacetNames,
+                                           List<String>        parametricSweepFacetNames)
     {
+        OpenLineageEgeriaRunRetryRunFacet        runRetry        = OpenLineageEgeriaFacetReader.getRunRetry(event.getRun().getFacets(), runRetryFacetNames);
+        OpenLineageEgeriaParametricSweepRunFacet parametricSweep = OpenLineageEgeriaFacetReader.getParametricSweep(event.getRun().getFacets(), parametricSweepFacetNames);
+
+        this.priorRunId   = (runRetry == null) ? null : runRetry.getPriorRunId();
+        this.retryAttempt = (runRetry == null) ? null : runRetry.getAttempt();
+        this.sweepName    = (parametricSweep == null) ? null : parametricSweep.getSweepName();
+        this.designPoint  = (parametricSweep == null) ? null : parametricSweep.getDesignPoint();
+
         this.eventTime    = eventTime;
         this.eventType    = (event.getEventType() == null) ? "" : event.getEventType();
         this.runId        = event.getRun().getRunId().toString();
@@ -432,6 +468,51 @@ public class PostgresOpenLineageEventDigest
     public OpenLineageEgeriaGovernanceActionRunFacet getGovernanceAction()
     {
         return governanceAction;
+    }
+
+
+    /**
+     * Return the identifier of the run that this run retries, if the event has a run retry facet.
+     *
+     * @return run identifier or null
+     */
+    public String getPriorRunId()
+    {
+        return priorRunId;
+    }
+
+
+    /**
+     * Return the number of this attempt, if the event has a run retry facet that gives it.
+     *
+     * @return attempt or null
+     */
+    public Integer getRetryAttempt()
+    {
+        return retryAttempt;
+    }
+
+
+    /**
+     * Return the name of the parametric sweep that the run belongs to, if the event has a parametric sweep facet.
+     *
+     * @return name or null
+     */
+    public String getSweepName()
+    {
+        return sweepName;
+    }
+
+
+    /**
+     * Return the design point of the parametric sweep that the run evaluates, if the event has a parametric
+     * sweep facet that gives it.
+     *
+     * @return design point or null
+     */
+    public String getDesignPoint()
+    {
+        return designPoint;
     }
 
 

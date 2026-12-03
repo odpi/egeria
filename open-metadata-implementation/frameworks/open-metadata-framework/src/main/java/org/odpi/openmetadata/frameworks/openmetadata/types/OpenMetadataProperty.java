@@ -2197,6 +2197,16 @@ public enum OpenMetadataProperty
     LINE_NUMBER("lineNumber", DataType.STRING, DataType.STRING.getDisplayName(), "Location of the call in the implementation.", "21", "942f07c9-54ba-44c4-8b9b-78753bc4fef2"),
 
     /**
+     * Unique identifier of the element that supersedes this element.
+     */
+    SUPERSEDED_BY("supersededBy", DataType.STRING, DataType.STRING.getDisplayName(), "Unique identifier (GUID) of the element that supersedes this element - for example, the replacement data, or the run of the process that restated it.", "f6c9b8c2-6d7b-4c59-9a43-0f0c2a5d3e11", "591c81a0-1cb7-456d-be86-ac853de8c752"),
+
+    /**
+     * Reason why something happened, or is the way that it is.
+     */
+    REASON("reason", DataType.STRING, DataType.STRING.getDisplayName(), "Reason why something happened, or is the way that it is.", "Results restated in the correct units.", "8d347a7a-3032-4dc9-bb62-08ab3aa176b3"),
+
+    /**
      * Function that must be true to travel down this control flow.
      */
     GUARD("guard", DataType.STRING, DataType.STRING.getDisplayName(), "Function, or value that must be true to travel down this control flow.", "x>4", "ca2d3fd9-3c6a-4771-9e9c-7bb623f62ba2"),
@@ -4034,6 +4044,77 @@ public enum OpenMetadataProperty
      * A map from an absence state to the sentence to show in place of a value when there isn't one.
      */
     ABSENCE_SENTENCES("absenceSentences", DataType.MAP_STRING_STRING, DataType.MAP_STRING_STRING.getDisplayName(), "A map from an absence state (nothing_found, not_measured, not_permitted, not_applicable) to the sentence to show in place of a value when there isn't one, so \"measured and found nothing\" never looks like \"never measured\".", null, "009a4c3e-b954-4b54-adf4-b7b9af7909f7"),
+
+    /**
+     * Whether this segment of a path is a directory or a file.
+     */
+    SEGMENT_TYPE("segmentType", DataType.STRING, DataType.STRING.getDisplayName(), "Whether this segment of a path is a directory or a file.  Valid values are directory and file.", "directory", "71736fb5-7b32-4d91-9741-7d6e1e2134e0"),
+
+    /**
+     * Pattern that a name must match.
+     */
+    NAME_PATTERN("namePattern", DataType.STRING, DataType.STRING.getDisplayName(), "Pattern that a name must match.  Literal text matches itself; {name} matches a variable value and {name:regex} matches a variable value that also matches the regular expression.", "dp={n}_pressure={p}", "cbe73e06-f94b-44a2-98a1-5da8734d12db"),
+
+    /**
+     * Can more than one instance match this definition within the same parent?.
+     */
+    MULTIPLE("multiple", DataType.BOOLEAN, DataType.BOOLEAN.getDisplayName(), "Can more than one instance match this definition within the same parent?", "true", "9dce6808-a750-4ee6-9e20-1f68aeceff25", "false"),
+
+    /**
+     * The role that the file or directory matching this definition plays, for example input deck, solver log or results summary.
+     */
+    ARTIFACT_ROLE("artifactRole", DataType.STRING, DataType.STRING.getDisplayName(), "The role that the file or directory matching this definition plays, for example input deck, solver log or results summary.", "results summary", "bff33c13-a2e6-4846-8ed5-0f77341b98a7"),
+
+    /**
+     * How a breach of the rule is handled.
+     */
+    ENFORCEMENT_MODE("enforcementMode", DataType.STRING, DataType.STRING.getDisplayName(), "How a breach of the rule is handled.  Valid values are advisory (the breach is counted in the conformance score) and enforced (the breach is also raised as a request for action).", "enforced", "3456dc04-8754-4077-b699-1740e6edcd2b"),
+
+    /**
+     * The layout that the analysis proposes for the directory tree, written as one path pattern per line.
+     */
+    PROPOSED_TEMPLATE("proposedTemplate", DataType.STRING, DataType.STRING.getDisplayName(), "The layout that the analysis proposes for the directory tree, written as one path pattern per line.", "campaign={id}/dp={n}_pressure={p}/kpis.json", "d15b1ade-9eeb-40d6-a838-b26c46128a94"),
+
+    /**
+     * Percentage of the sibling directories that share the most common structure.
+     */
+    HOMOGENEITY("homogeneity", DataType.INT, DataType.INT.getDisplayName(), "Percentage of the sibling directories that share the most common structure.  0=no shared structure; 100=all the same.", "75", "4b40a00b-8dd3-43e0-927b-a45eb48fa490", "0"),
+
+    /**
+     * Percentage of the files and directories checked that conform to the layout standard.
+     */
+    CONFORMANCE_SCORE("conformanceScore", DataType.INT, DataType.INT.getDisplayName(), "Percentage of the files and directories checked that conform to the layout standard.  100=no violations.", "92", "3af5327d-7ba2-446b-ab1f-d4e36c29d137", "0"),
+
+    /**
+     * A value that changes when the names, sizes or modification times of the files beneath a directory change.
+     */
+    CHANGE_FINGERPRINT("changeFingerprint", DataType.STRING, DataType.STRING.getDisplayName(), "A value that changes when the names, sizes or modification times of the files beneath a directory change.  It is calculated from the file system's own records, not from the content of the files, so it is used to detect change and is not evidence that the content is unaltered.", "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08", "c3135cb0-fc2c-4942-b469-ad7f5d2ab139"),
+
+    /**
+     * The paths, within a data set that is stored as many files, of the files that a lineage relationship is
+     * about.  Each path is relative to the location of the data set.
+     */
+    INNER_PATHS("innerPaths", DataType.ARRAY_STRING, DataType.ARRAY_STRING.getDisplayName(), "The paths of the files, inside a data set that is stored as many files, that this lineage relationship is about.  Each path is relative to the location of the data set.  It is used when lineage is reported for a file inside a compound asset (such as a chunk of a Zarr store) and the relationship is attached to the data set as a whole.", "[\"c/0/0\", \"c/0/1\"]", "4229578f-bfa4-47b6-ac86-b765489ea4c5"),
+
+    /**
+     * The algorithm used to calculate the change fingerprint.
+     */
+    CHANGE_FINGERPRINT_ALGORITHM("changeFingerprintAlgorithm", DataType.STRING, DataType.STRING.getDisplayName(), "The algorithm used to calculate the change fingerprint.", "MerkleTree(name,size,lastModified)/SHA-256", "7173f38f-b40f-4559-b9aa-52d8400b4876"),
+
+    /**
+     * Qualified name of the rule that has been broken.
+     */
+    RULE_VIOLATED("ruleViolated", DataType.STRING, DataType.STRING.getDisplayName(), "Qualified name of the rule that has been broken.", null, "5a8fab8a-4c4f-438a-900c-4ffa6fff3d19"),
+
+    /**
+     * Path name of the file or directory that breaks the rule (or of the directory where a required file or directory is missing).
+     */
+    OFFENDING_PATH("offendingPath", DataType.STRING, DataType.STRING.getDisplayName(), "Path name of the file or directory that breaks the rule (or of the directory where a required file or directory is missing).", "/data/campaign=7/dp_006_pressure152", "4732cb01-a117-48b6-9ad7-f4a07691d11e"),
+
+    /**
+     * The pattern that was expected at the offending path.
+     */
+    EXPECTED_PATTERN("expectedPattern", DataType.STRING, DataType.STRING.getDisplayName(), "The pattern that was expected at the offending path.", "dp={n}_pressure={p}", "1fcc72a2-10fc-4b0d-82d7-1cb7ac34fdc0"),
 
     /**
      * Status of the results.

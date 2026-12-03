@@ -41,6 +41,7 @@ import org.odpi.openmetadata.adapters.connectors.reports.surveyreport.SurveyRepo
 import org.odpi.openmetadata.adapters.connectors.surveyaction.surveycsv.CSVSurveyServiceProvider;
 import org.odpi.openmetadata.adapters.connectors.surveyaction.surveyparquet.ParquetSurveyServiceProvider;
 import org.odpi.openmetadata.adapters.connectors.surveyaction.surveyfile.FileSurveyServiceProvider;
+import org.odpi.openmetadata.adapters.connectors.surveyaction.surveyfolder.AdoptDirectoryLayoutGovernanceActionProvider;
 import org.odpi.openmetadata.adapters.connectors.surveyaction.surveyfolder.FolderSurveyServiceProvider;
 import org.odpi.openmetadata.adapters.connectors.unitycatalog.provision.ProvisionUnityCatalogGovernanceActionProvider;
 import org.odpi.openmetadata.adapters.connectors.unitycatalog.survey.OSSUnityCatalogInsideCatalogSurveyProvider;
@@ -70,6 +71,17 @@ public enum GovernanceServiceDefinition
                      ResourceUse.PROVISION_RESOURCE,
                      DeployedImplementationType.GOVERNANCE_ACTION_SERVICE_CONNECTOR,
                      ContentPackDefinition.CORE_CONTENT_PACK),
+
+    /**
+     * Adopt Directory Layout Governance Action Service
+     */
+    ADOPT_DIRECTORY_LAYOUT("f81d1cc3-732d-4744-a31e-61abfce23502",
+                           "adopt-directory-layout-governance-action-service",
+                           "Adopt Directory Layout Governance Action Service",
+                           new AdoptDirectoryLayoutGovernanceActionProvider(),
+                           ResourceUse.IMPROVE_METADATA,
+                           DeployedImplementationType.GOVERNANCE_ACTION_SERVICE_CONNECTOR,
+                           ContentPackDefinition.CORE_CONTENT_PACK),
 
     TABULAR_DATA_PROVISIONER("862c5534-2d07-4ccb-947e-5d58a99b50b0",
                              "tabular-data-provisioning-governance-action-service",

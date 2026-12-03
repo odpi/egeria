@@ -130,4 +130,16 @@ public class OpenLineageFilePathNamesTest
         resolver.setFileMatching(null);
         assertEquals(resolver.getFileMatching(), OpenLineageFileMatching.IGNORE_HOST);
     }
+
+
+    @Test
+    public void theDirectoriesAboveAFileAreTriedNearestFirst()
+    {
+        assertEquals(OpenLineageDataSetResolver.getEnclosingDirectories("/data/run=7/fields.zarr/c/0/1"),
+                     List.of("/data/run=7/fields.zarr/c/0", "/data/run=7/fields.zarr/c", "/data/run=7/fields.zarr", "/data/run=7", "/data"));
+        assertEquals(OpenLineageDataSetResolver.getEnclosingDirectories("/data/store.zarr/"), List.of("/data"));
+        assertTrue(OpenLineageDataSetResolver.getEnclosingDirectories("/scratch.csv").isEmpty());
+        assertTrue(OpenLineageDataSetResolver.getEnclosingDirectories("scratch.csv").isEmpty());
+        assertTrue(OpenLineageDataSetResolver.getEnclosingDirectories(null).isEmpty());
+    }
 }

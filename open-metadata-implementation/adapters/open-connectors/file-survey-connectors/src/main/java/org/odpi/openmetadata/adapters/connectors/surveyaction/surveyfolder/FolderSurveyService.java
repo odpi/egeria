@@ -5,10 +5,21 @@ package org.odpi.openmetadata.adapters.connectors.surveyaction.surveyfolder;
 import org.apache.commons.io.FileUtils;
 import org.odpi.openmetadata.adapters.connectors.datastore.basicfile.BasicFolderConnector;
 import org.odpi.openmetadata.adapters.connectors.surveyaction.controls.FolderRequestParameter;
+import org.odpi.openmetadata.adapters.connectors.surveyaction.surveyfolder.layout.DirectoryLayout;
+import org.odpi.openmetadata.adapters.connectors.surveyaction.surveyfolder.layout.LayoutInference;
+import org.odpi.openmetadata.adapters.connectors.surveyaction.surveyfolder.layout.LayoutValidation;
+import org.odpi.openmetadata.adapters.connectors.surveyaction.surveyfolder.layout.PathViolation;
+import org.odpi.openmetadata.adapters.connectors.surveyaction.surveyfolder.layout.ProposedLayout;
+import org.odpi.openmetadata.frameworks.openmetadata.connectorcontext.OpenMetadataStore;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.assets.DataStoreProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.metadataelements.OpenMetadataRootElement;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.surveyreports.*;
 import org.odpi.openmetadata.frameworks.openmetadata.search.NewElementOptions;
 import org.odpi.openmetadata.frameworks.opensurvey.controls.SurveyFolderAnnotationType;
+import org.odpi.openmetadata.adapters.connectors.surveyaction.controls.FormatExtractionRequestParameter;
+import org.odpi.openmetadata.adapters.connectors.surveyaction.extractors.format.FormatAnnotationBuilder;
+import org.odpi.openmetadata.adapters.connectors.surveyaction.extractors.format.FormatExtractors;
+import org.odpi.openmetadata.adapters.connectors.surveyaction.extractors.format.FormatMetadata;
 import org.odpi.openmetadata.adapters.connectors.surveyaction.extractors.FileStatsExtractor;
 import org.odpi.openmetadata.adapters.connectors.surveyaction.ffdc.SurveyServiceAuditCode;
 import org.odpi.openmetadata.frameworks.auditlog.AuditLog;
@@ -17,8 +28,11 @@ import org.odpi.openmetadata.frameworks.connectors.ffdc.ConnectorCheckedExceptio
 import org.odpi.openmetadata.frameworks.openmetadata.ffdc.InvalidParameterException;
 import org.odpi.openmetadata.frameworks.openmetadata.ffdc.PropertyServerException;
 import org.odpi.openmetadata.frameworks.openmetadata.ffdc.UserNotAuthorizedException;
+import org.odpi.openmetadata.frameworks.openmetadata.fileclassifier.CompoundAsset;
+import org.odpi.openmetadata.frameworks.openmetadata.fileclassifier.CompoundAssetDetector;
 import org.odpi.openmetadata.frameworks.openmetadata.fileclassifier.FileClassification;
 import org.odpi.openmetadata.frameworks.openmetadata.fileclassifier.FileClassifier;
+import org.odpi.openmetadata.frameworks.openmetadata.types.OpenMetadataProperty;
 import org.odpi.openmetadata.frameworks.openmetadata.types.OpenMetadataType;
 import org.odpi.openmetadata.frameworks.opensurvey.AnnotationStore;
 import org.odpi.openmetadata.frameworks.opensurvey.SurveyActionServiceConnector;
@@ -39,8 +53,25 @@ import java.util.*;
  *     <li>The default value is 'TOP_LEVEL_ONLY' which produces summary statistics for the top-level directory only.</li>
  *     <li>If it is set to 'ALL_FOLDERS' then there are statistics created for the top level directory, and all subdirectories.</li>
  *     <li>If it set to 'TOP_LEVEL_AND_FILES' then statistics are created for the top-level directory and all files that are encountered.</li>
- *     <li>Finally, if it is set to 'ALL_FOLDERS_AND_FILES' then statistics are created for all directories and files encountered.", "string", "myFile.csv".</li>
+ *     <li>Finally, if it is set to 'ALL_FOLDERS_AND_FILES' then statistics are created for all directories and files encountered.</li>
  * </ul>
+ * The service also analyses the layout of the files and directories beneath the folder.  This is controlled by the
+ * layoutAnalysis request parameter.
+ * <ul>
+ *     <li>The default value is 'VALIDATE' which checks the folder against its layout standard (a DirectorySchemaType
+ *     attached to the folder, or shared through a LayoutStandardRule), if it has one.</li>
+ *     <li>If it is set to 'VALIDATE_OR_PROPOSE' then a folder with no layout standard has a layout proposed for it.</li>
+ *     <li>If it is set to 'NONE' the layout is not analysed.</li>
+ * </ul>
+ * <br><br>
+ * A directory, or group of files, that is a single data set (a compound asset, such as an OpenFOAM case or a
+ * Zarr store) is reported once and the files inside it are not surveyed individually.  This is controlled by
+ * the compoundAssetFolding and compoundAssetRules request parameters.
+ * <br><br>
+ * The service records a change fingerprint for the folder and the directories beneath it, and does not profile
+ * again a directory whose fingerprint is the same as in an earlier survey.  This is controlled by the
+ * changeDetection and changeDetectionDepth request parameters.  Two surveys of an unchanged folder report the
+ * same annotations.
  */
 public class FolderSurveyService extends SurveyActionServiceConnector
 {
@@ -49,6 +80,200 @@ public class FolderSurveyService extends SurveyActionServiceConnector
      * path relative to it.
      */
     private File rootFolder = null;
+
+    /*
+     * Values of the layoutAnalysis request parameter.
+     */
+    static final String LAYOUT_NONE                = "NONE";
+    static final String LAYOUT_VALIDATE            = "VALIDATE";
+    static final String LAYOUT_VALIDATE_OR_PROPOSE = "VALIDATE_OR_PROPOSE";
+
+    static final int    DEFAULT_MAX_PATH_VIOLATIONS = 100;
+
+    /*
+     * Values of the compoundAssetFolding request parameter.
+     */
+    static final String FOLDING_FOLD = "FOLD";
+    static final String FOLDING_NONE = "NONE";
+
+    /*
+     * Values of the changeDetection request parameter.
+     */
+    static final String CHANGE_SKIP_UNCHANGED = "SKIP_UNCHANGED";
+    static final String CHANGE_FULL_RESCAN    = "FULL_RESCAN";
+    static final String CHANGE_NONE           = "NONE";
+
+    static final int    DEFAULT_CHANGE_DETECTION_DEPTH = 2;
+
+    /*
+     * The profile of a directory is kept in the JSON properties of its change fingerprint annotation.  A
+     * profile that is larger than this is not kept, so that the annotation stays within the size that a
+     * property may have.  The directory is then profiled again by each survey, which looks to the directories
+     * beneath it for unchanged content.
+     */
+    static final int    MAX_PROFILE_CACHE_SIZE = 40000;
+
+    /*
+     * Names used in the measurements of compound assets.
+     */
+    static final String COMPOUND_ASSET_COUNT_PROPERTY      = "Number of compound assets";
+    static final String COMPOUND_ASSET_FILE_COUNT_PROPERTY = "Number of files in compound assets";
+    static final String RELATIVE_PATH_PROPERTY             = "relativePath";
+
+    /*
+     * Path names are recorded as they are catalogued rather than as this machine sees them, so that surveys
+     * run on machines that mount the files in different places describe the same files.  The local root is
+     * the surveyed directory on this machine; the canonical root is its catalogued path name.
+     */
+    private String         localRootPathName     = null;
+    private String         canonicalRootPathName = null;
+    private FileClassifier fileClassifier        = null;
+
+    /*
+     * Recognizes compound assets.  Null if they are not being folded.
+     */
+    private CompoundAssetDetector compoundAssetDetector = null;
+
+    /*
+     * Format extraction: whether the manifest and header files inside each compound asset are read, and the
+     * most bytes read from each one.
+     */
+    static final int MAX_FORMAT_FILES_PER_COMPOUND_ASSET = 12;
+    static final int MAX_FORMAT_FILE_DEPTH               = 2;
+
+    private boolean formatExtraction = true;
+    private long    formatByteBudget = FormatExtractionRequestParameter.DEFAULT_BYTE_BUDGET;
+
+    /*
+     * Change detection: the fingerprints of the directories as they are now, the profiles recorded with the
+     * fingerprints from earlier surveys (keyed by relative path and fingerprint), and what this survey found.
+     */
+    private DirectoryFingerprinter          directoryFingerprinter = null;
+    private final Map<String, FolderProfileCache> previousProfiles = new HashMap<>();
+    private final Map<String, FingerprintAnnotationProperties> previousFingerprints = new HashMap<>();
+    private final List<Annotation>          fingerprintAnnotations = new ArrayList<>();
+    private boolean                         skipUnchanged          = false;
+    private String                          profileOptions         = "";
+    private long                            checkedDirectoryCount  = 0L;
+    private long                            unchangedDirectoryCount = 0L;
+    private long                            unchangedFileCount     = 0L;
+
+
+    /**
+     * Work out how path names are recorded.  The surveyed directory's canonical path name is the
+     * canonicalPathName request parameter or, if that is not supplied, the pathName of the asset being surveyed.
+     * Every path name that the survey records is this value followed by the path beneath the surveyed directory.
+     * If neither is available, the path names are recorded as this machine sees them.
+     *
+     * @param assetElement the asset being surveyed
+     * @throws IOException unable to access the directory
+     * @throws UserNotAuthorizedException the service has been disconnected
+     */
+    private void setUpCanonicalPathNames(OpenMetadataRootElement assetElement) throws IOException,
+                                                                                      UserNotAuthorizedException
+    {
+        final String methodName = "setUpCanonicalPathNames";
+
+        localRootPathName     = rootFolder.getCanonicalPath();
+        canonicalRootPathName = null;
+
+        if (surveyContext.getRequestParameters() != null)
+        {
+            canonicalRootPathName = surveyContext.getRequestParameters().get(FolderRequestParameter.CANONICAL_PATH_NAME.getName());
+        }
+
+        if (((canonicalRootPathName == null) || (canonicalRootPathName.isBlank())) &&
+            (assetElement != null) &&
+            (assetElement.getProperties() instanceof DataStoreProperties dataStoreProperties))
+        {
+            canonicalRootPathName = dataStoreProperties.getPathName();
+        }
+
+        if ((canonicalRootPathName == null) || (canonicalRootPathName.isBlank()))
+        {
+            canonicalRootPathName = localRootPathName;
+        }
+        else
+        {
+            canonicalRootPathName = canonicalRootPathName.trim();
+
+            while ((canonicalRootPathName.length() > 1) && (canonicalRootPathName.endsWith("/")))
+            {
+                canonicalRootPathName = canonicalRootPathName.substring(0, canonicalRootPathName.length() - 1);
+            }
+        }
+
+        if (canonicalRootPathName.equals(localRootPathName))
+        {
+            fileClassifier = surveyContext.getFileClassifier(null, null, null);
+        }
+        else
+        {
+            fileClassifier = surveyContext.getFileClassifier(null, canonicalRootPathName, localRootPathName);
+
+            logRecord(methodName, SurveyServiceAuditCode.CANONICAL_PATH_NAMES.getMessageDefinition(surveyActionServiceName,
+                                                                                                   localRootPathName,
+                                                                                                   canonicalRootPathName));
+        }
+    }
+
+
+    /**
+     * Return the path name to record for a file or directory in the surveyed directory: its place beneath the
+     * canonical path name of the surveyed directory.
+     *
+     * @param file file or directory
+     * @return path name
+     */
+    String getCanonicalPathName(File file)
+    {
+        String localPathName;
+
+        try
+        {
+            localPathName = file.getCanonicalPath();
+        }
+        catch (IOException notAccessible)
+        {
+            localPathName = file.getAbsolutePath();
+        }
+
+        return mapPathName(localPathName, localRootPathName, canonicalRootPathName);
+    }
+
+
+    /**
+     * Replace the local root at the start of a path name with the canonical root.  A path name that is not
+     * beneath the local root is returned unchanged.
+     *
+     * @param localPathName path name on this machine
+     * @param localRoot the surveyed directory on this machine
+     * @param canonicalRoot the catalogued path name of the surveyed directory
+     * @return path name to record
+     */
+    static String mapPathName(String localPathName,
+                              String localRoot,
+                              String canonicalRoot)
+    {
+        if ((localPathName == null) || (localRoot == null) || (canonicalRoot == null) || (localRoot.equals(canonicalRoot)))
+        {
+            return localPathName;
+        }
+
+        if (localPathName.equals(localRoot))
+        {
+            return canonicalRoot;
+        }
+
+        if (localPathName.startsWith(localRoot + File.separator))
+        {
+            String remainder = localPathName.substring(localRoot.length() + 1).replace(File.separatorChar, '/');
+
+            return canonicalRoot.endsWith("/") ? canonicalRoot + remainder : canonicalRoot + "/" + remainder;
+        }
+
+        return localPathName;
+    }
 
 
     /**
@@ -165,6 +390,8 @@ public class FolderSurveyService extends SurveyActionServiceConnector
                                      methodName);
             }
 
+            this.setUpCanonicalPathNames(assetElement);
+
             /*
              * Scan the folder (and sub-folders) and count up its contents
              */
@@ -177,9 +404,23 @@ public class FolderSurveyService extends SurveyActionServiceConnector
 
             LogFileProgress logFileProgress = new LogFileProgress(auditLog, surveyActionServiceName);
 
-            FolderProfile folderProfile = profileFolder(rootFolder, logFileProgress, deepFolderAnalysis, deepFileAnalysis);
+            this.setUpCompoundAssetFolding();
+            this.setUpChangeDetection(annotationStore,
+                                      assetElement.getElementHeader().getGUID(),
+                                      deepFolderAnalysis || deepFileAnalysis);
+
+            FolderProfile folderProfile = profileFolder(rootFolder, 0, logFileProgress, deepFolderAnalysis, deepFileAnalysis);
 
             this.storeAnnotations(folderProfile.getProfileAnnotations(), annotationStore);
+            this.storeAnnotations(this.getChangeDetectionAnnotations(folderProfile), annotationStore);
+
+            /*
+             * Check the layout of the files and directories against the folder's layout standard, or propose
+             * a layout if it has none and one is asked for.
+             */
+            LayoutAnalysis layoutAnalysis = this.analyseLayout(assetElement);
+
+            this.storeAnnotations(layoutAnalysis.profileAnnotations, annotationStore);
 
             /*
              * Stopping here records the folder's measurements and profiles without writing out the files that
@@ -193,6 +434,7 @@ public class FolderSurveyService extends SurveyActionServiceConnector
             annotationStore.setAnalysisStep(AnalysisStep.PRODUCE_ACTIONS.getName());
 
             this.storeAnnotations(folderProfile.getActionAnnotations(annotationStore.getSurveyReportGUID()), annotationStore);
+            this.storeAnnotations(layoutAnalysis.actionAnnotations, annotationStore);
 
             /*
              * Stopping here records the requests for action without writing the inventory of file names.
@@ -251,6 +493,631 @@ public class FolderSurveyService extends SurveyActionServiceConnector
 
 
     /**
+     * Return the value of a request parameter.
+     *
+     * @param requestParameter the request parameter
+     * @param defaultValue value to use if it is not set
+     * @return value
+     * @throws UserNotAuthorizedException the service was disconnected
+     */
+    private String getRequestParameter(FolderRequestParameter requestParameter,
+                                       String                 defaultValue) throws UserNotAuthorizedException
+    {
+        if ((surveyContext.getRequestParameters() != null) &&
+            (surveyContext.getRequestParameters().get(requestParameter.getName()) != null) &&
+            (! surveyContext.getRequestParameters().get(requestParameter.getName()).isBlank()))
+        {
+            return surveyContext.getRequestParameters().get(requestParameter.getName()).trim();
+        }
+
+        return defaultValue;
+    }
+
+
+    /**
+     * Set up the detector that recognizes compound assets, unless the compoundAssetFolding request parameter
+     * turns it off.  The rules come from the open metadata reference data and the compoundAssetRules
+     * request parameter.
+     *
+     * @throws InvalidParameterException invalid parameter
+     * @throws PropertyServerException problem connecting to the open metadata repositories
+     * @throws UserNotAuthorizedException insufficient access
+     * @throws IOException unable to resolve the path of the surveyed folder
+     */
+    private void setUpCompoundAssetFolding() throws InvalidParameterException,
+                                                    PropertyServerException,
+                                                    UserNotAuthorizedException,
+                                                    IOException
+    {
+        final String methodName = "setUpCompoundAssetFolding";
+
+        compoundAssetDetector = null;
+
+        formatExtraction = FormatExtractionRequestParameter.isExtractionRequested(surveyContext.getRequestParameters());
+        formatByteBudget = FormatExtractionRequestParameter.getByteBudget(surveyContext.getRequestParameters());
+
+        if (FOLDING_NONE.equalsIgnoreCase(this.getRequestParameter(FolderRequestParameter.COMPOUND_ASSET_FOLDING, FOLDING_FOLD)))
+        {
+            return;
+        }
+
+        CompoundAssetDetector detector = surveyContext.getCompoundAssetDetector(this.getRequestParameter(FolderRequestParameter.COMPOUND_ASSET_RULES, null));
+
+        if (detector == null)
+        {
+            return;
+        }
+
+        for (String invalidRule : detector.getInvalidRules())
+        {
+            logRecord(methodName, SurveyServiceAuditCode.INVALID_COMPOUND_ASSET_RULE.getMessageDefinition(surveyActionServiceName,
+                                                                                                          invalidRule));
+        }
+
+        if (detector.hasRules())
+        {
+            compoundAssetDetector = detector;
+
+            logRecord(methodName, SurveyServiceAuditCode.COMPOUND_ASSET_RULES.getMessageDefinition(surveyActionServiceName,
+                                                                                                   Integer.toString(detector.getRuleNames().size()),
+                                                                                                   rootFolder.getCanonicalPath(),
+                                                                                                   String.join(", ", detector.getRuleNames())));
+        }
+    }
+
+
+    /**
+     * Set up change detection, unless the changeDetection request parameter turns it off.  The change
+     * fingerprints of the directories are calculated, and the profiles recorded with the fingerprints from
+     * earlier surveys are retrieved.
+     *
+     * @param annotationStore annotation store
+     * @param folderGUID unique identifier of the surveyed folder
+     * @param deepAnalysis are measurements wanted for every folder or file?
+     * @throws InvalidParameterException invalid parameter
+     * @throws PropertyServerException problem connecting to the open metadata repositories
+     * @throws UserNotAuthorizedException insufficient access
+     */
+    private void setUpChangeDetection(AnnotationStore annotationStore,
+                                      String          folderGUID,
+                                      boolean         deepAnalysis) throws InvalidParameterException,
+                                                                           PropertyServerException,
+                                                                           UserNotAuthorizedException
+    {
+        directoryFingerprinter = null;
+        skipUnchanged          = false;
+
+        previousProfiles.clear();
+        previousFingerprints.clear();
+        fingerprintAnnotations.clear();
+
+        checkedDirectoryCount   = 0L;
+        unchangedDirectoryCount = 0L;
+        unchangedFileCount      = 0L;
+
+        String changeDetection = this.getRequestParameter(FolderRequestParameter.CHANGE_DETECTION, CHANGE_SKIP_UNCHANGED);
+
+        if (CHANGE_NONE.equalsIgnoreCase(changeDetection))
+        {
+            return;
+        }
+
+        int changeDetectionDepth = DEFAULT_CHANGE_DETECTION_DEPTH;
+
+        try
+        {
+            changeDetectionDepth = Integer.parseInt(this.getRequestParameter(FolderRequestParameter.CHANGE_DETECTION_DEPTH,
+                                                                             Integer.toString(DEFAULT_CHANGE_DETECTION_DEPTH)));
+
+            if (changeDetectionDepth < 0)
+            {
+                changeDetectionDepth = DEFAULT_CHANGE_DETECTION_DEPTH;
+            }
+        }
+        catch (NumberFormatException notANumber)
+        {
+            /*
+             * The default is used.
+             */
+        }
+
+        /*
+         * A profile depends on the rules used to fold compound assets, so it is only reused by a survey
+         * that folds in the same way.
+         */
+        profileOptions = (compoundAssetDetector == null) ? FOLDING_NONE : compoundAssetDetector.getRuleSignature();
+
+        directoryFingerprinter = new DirectoryFingerprinter(rootFolder, changeDetectionDepth);
+
+        /*
+         * The measurements of each folder and file are not kept with the fingerprint, so a survey that
+         * wants them profiles everything.
+         */
+        if ((deepAnalysis) || (CHANGE_FULL_RESCAN.equalsIgnoreCase(changeDetection)))
+        {
+            return;
+        }
+
+        skipUnchanged = true;
+
+        List<OpenMetadataRootElement> existingAnnotations = annotationStore.getAnnotationsForElement(folderGUID);
+
+        if (existingAnnotations != null)
+        {
+            for (OpenMetadataRootElement existingAnnotation : existingAnnotations)
+            {
+                if ((existingAnnotation != null) &&
+                    (existingAnnotation.getProperties() instanceof FingerprintAnnotationProperties fingerprintProperties) &&
+                    (fingerprintProperties.getChangeFingerprint() != null) &&
+                    (DirectoryFingerprinter.ALGORITHM.equals(fingerprintProperties.getChangeFingerprintAlgorithm())))
+                {
+                    FolderProfileCache previousProfile = this.getPropertiesFromJSON(fingerprintProperties.getJsonProperties(),
+                                                                                    FolderProfileCache.class);
+
+                    if ((previousProfile != null) &&
+                        (previousProfile.relativePath != null) &&
+                        (profileOptions.equals(previousProfile.options)))
+                    {
+                        String key = previousProfile.relativePath + "|" + fingerprintProperties.getChangeFingerprint();
+
+                        previousProfiles.put(key, previousProfile);
+                        previousFingerprints.put(key, fingerprintProperties);
+                    }
+                    else if ((previousProfile == null) &&
+                             (fingerprintProperties.getAdditionalProperties() != null) &&
+                             (fingerprintProperties.getAdditionalProperties().get(RELATIVE_PATH_PROPERTY) != null))
+                    {
+                        /*
+                         * A fingerprint whose profile was not kept.
+                         */
+                        String relativePath = fingerprintProperties.getAdditionalProperties().get(RELATIVE_PATH_PROPERTY);
+
+                        previousFingerprints.putIfAbsent((".".equals(relativePath) ? "" : relativePath) + "|" + fingerprintProperties.getChangeFingerprint(),
+                                                         fingerprintProperties);
+                    }
+                }
+            }
+        }
+    }
+
+
+    /**
+     * Record the change fingerprint of a directory, with its profile, for later surveys to use.
+     *
+     * @param relativePath path of the directory relative to the surveyed folder (empty string for the surveyed folder)
+     * @param changeFingerprint its change fingerprint
+     * @param folderProfile its profile
+     * @throws PropertyServerException problem writing the profile as JSON
+     * @throws UserNotAuthorizedException the service was disconnected
+     */
+    private void recordChangeFingerprint(String        relativePath,
+                                         String        changeFingerprint,
+                                         FolderProfile folderProfile) throws PropertyServerException,
+                                                                             UserNotAuthorizedException
+    {
+        FingerprintAnnotationProperties fingerprintProperties = new FingerprintAnnotationProperties();
+
+        setUpAnnotation(fingerprintProperties,
+                        SurveyFolderAnnotationType.CHANGE_FINGERPRINT,
+                        relativePath.isEmpty() ? null : relativePath);
+
+        fingerprintProperties.setChangeFingerprint(changeFingerprint);
+        fingerprintProperties.setChangeFingerprintAlgorithm(DirectoryFingerprinter.ALGORITHM);
+
+        Map<String, String> additionalProperties = new HashMap<>();
+
+        additionalProperties.put(RELATIVE_PATH_PROPERTY, relativePath.isEmpty() ? "." : relativePath);
+
+        fingerprintProperties.setAdditionalProperties(additionalProperties);
+
+        /*
+         * A profile is not kept if it lists files that could not be read, since whether a file can be read
+         * is not part of the fingerprint, or if it is too large to store.
+         */
+        if (folderProfile.inaccessibleFiles.isEmpty())
+        {
+            String profileCache = this.getJSONProperties(folderProfile.getCache(relativePath));
+
+            if (profileCache.length() <= MAX_PROFILE_CACHE_SIZE)
+            {
+                fingerprintProperties.setJsonProperties(profileCache);
+            }
+        }
+
+        fingerprintAnnotations.add(new Annotation(fingerprintProperties));
+    }
+
+
+    /**
+     * Return the annotations that record the change fingerprints, and log how much of the surveyed folder was
+     * found to be unchanged.  That is not recorded in an annotation because it describes the survey, not the
+     * folder: two surveys of an unchanged folder report the same annotations.
+     *
+     * @param folderProfile profile of the surveyed folder
+     * @return list of annotations
+     * @throws UserNotAuthorizedException the service was disconnected
+     * @throws IOException unable to resolve the path of the surveyed folder
+     */
+    private List<Annotation> getChangeDetectionAnnotations(FolderProfile folderProfile) throws UserNotAuthorizedException,
+                                                                                               IOException
+    {
+        final String methodName = "getChangeDetectionAnnotations";
+
+        List<Annotation> newAnnotations = new ArrayList<>(fingerprintAnnotations);
+
+        if ((directoryFingerprinter != null) || (compoundAssetDetector != null))
+        {
+            logRecord(methodName, SurveyServiceAuditCode.CHANGE_DETECTION_RESULT.getMessageDefinition(surveyActionServiceName,
+                                                                                                      Integer.toString(folderProfile.compoundAssets.size()),
+                                                                                                      rootFolder.getCanonicalPath(),
+                                                                                                      Long.toString(checkedDirectoryCount),
+                                                                                                      Long.toString(unchangedDirectoryCount),
+                                                                                                      Long.toString(unchangedFileCount)));
+        }
+
+        return newAnnotations;
+    }
+
+
+    /**
+     * The annotations produced by the analysis of the layout of the surveyed folder.
+     */
+    static class LayoutAnalysis
+    {
+        final List<Annotation> profileAnnotations = new ArrayList<>();
+        final List<Annotation> actionAnnotations  = new ArrayList<>();
+    }
+
+
+    /**
+     * Analyse the layout of the files and directories beneath the surveyed folder.  If the folder has a
+     * layout standard, the directory tree is checked against it.  If it has none, and the layoutAnalysis
+     * request parameter asks for it, a layout is proposed.
+     *
+     * @param assetElement the surveyed folder
+     * @return the annotations to store in the Profiling Associated Resources and Produce Actions analysis steps
+     * @throws UserNotAuthorizedException the service was disconnected
+     * @throws IOException unable to resolve the path of the surveyed folder
+     */
+    private LayoutAnalysis analyseLayout(OpenMetadataRootElement assetElement) throws UserNotAuthorizedException,
+                                                                                     IOException
+    {
+        final String methodName = "analyseLayout";
+
+        LayoutAnalysis layoutAnalysis = new LayoutAnalysis();
+        String         analysisType   = LAYOUT_VALIDATE;
+
+        if ((surveyContext.getRequestParameters() != null) &&
+            (surveyContext.getRequestParameters().get(FolderRequestParameter.LAYOUT_ANALYSIS.getName()) != null))
+        {
+            analysisType = surveyContext.getRequestParameters().get(FolderRequestParameter.LAYOUT_ANALYSIS.getName()).trim();
+        }
+
+        OpenMetadataStore openMetadataStore = surveyContext.getOpenMetadataStore();
+
+        if ((LAYOUT_NONE.equalsIgnoreCase(analysisType)) || (openMetadataStore == null))
+        {
+            return layoutAnalysis;
+        }
+
+        String folderGUID     = assetElement.getElementHeader().getGUID();
+        String folderPathName = (canonicalRootPathName != null) ? canonicalRootPathName : rootFolder.getCanonicalPath();
+
+        LayoutStandard layoutStandard;
+
+        try
+        {
+            layoutStandard = new LayoutStandardReader(openMetadataStore, surveyActionServiceName).getLayoutStandard(folderGUID);
+        }
+        catch (IllegalArgumentException error)
+        {
+            logRecord(methodName, SurveyServiceAuditCode.INVALID_LAYOUT.getMessageDefinition(surveyActionServiceName,
+                                                                                             folderGUID,
+                                                                                             folderPathName,
+                                                                                             error.getMessage()));
+            return layoutAnalysis;
+        }
+        catch (InvalidParameterException | PropertyServerException | UserNotAuthorizedException error)
+        {
+            logExceptionRecord(methodName,
+                               SurveyServiceAuditCode.LAYOUT_NOT_READ.getMessageDefinition(surveyActionServiceName,
+                                                                                           folderPathName,
+                                                                                           error.getClass().getName(),
+                                                                                           error.getMessage()),
+                               error);
+            return layoutAnalysis;
+        }
+
+        if ((layoutStandard != null) && (! layoutStandard.layout().isEmpty()))
+        {
+            this.validateLayout(layoutStandard, folderGUID, folderPathName, layoutAnalysis);
+        }
+        else if (LAYOUT_VALIDATE_OR_PROPOSE.equalsIgnoreCase(analysisType))
+        {
+            this.proposeLayout(folderPathName, layoutAnalysis);
+        }
+
+        return layoutAnalysis;
+    }
+
+
+    /**
+     * Check the surveyed folder against its layout standard.  The conformance score is recorded in a
+     * DirectoryStructureAnnotation.  If the layout standard is enforced, each violation is also recorded as
+     * a PathViolationAnnotation.
+     *
+     * @param layoutStandard the layout standard for the folder
+     * @param folderGUID unique identifier of the surveyed folder
+     * @param folderPathName path name of the surveyed folder
+     * @param layoutAnalysis receives the annotations
+     * @throws UserNotAuthorizedException the service was disconnected
+     */
+    private void validateLayout(LayoutStandard layoutStandard,
+                                String         folderGUID,
+                                String         folderPathName,
+                                LayoutAnalysis layoutAnalysis) throws UserNotAuthorizedException
+    {
+        final String methodName = "validateLayout";
+
+        logRecord(methodName, SurveyServiceAuditCode.VALIDATING_LAYOUT.getMessageDefinition(surveyActionServiceName,
+                                                                                            folderPathName,
+                                                                                            layoutStandard.schemaTypeQualifiedName(),
+                                                                                            (layoutStandard.ruleQualifiedName() == null) ? "<none>" : layoutStandard.ruleQualifiedName(),
+                                                                                            layoutStandard.getEffectiveEnforcementMode()));
+
+        LayoutValidation    validation    = layoutStandard.layout().validate(rootFolder);
+        List<PathViolation> violations    = validation.getViolations();
+        int                 maxViolations = this.getMaxPathViolations();
+
+        logRecord(methodName, SurveyServiceAuditCode.LAYOUT_VALIDATED.getMessageDefinition(surveyActionServiceName,
+                                                                                           folderPathName,
+                                                                                           Long.toString(validation.getCheckedCount()),
+                                                                                           Integer.toString(violations.size()),
+                                                                                           Integer.toString(validation.getConformanceScore())));
+
+        DirectoryStructureAnnotationProperties structureAnnotation = new DirectoryStructureAnnotationProperties();
+
+        setUpAnnotation(structureAnnotation, SurveyFolderAnnotationType.DIRECTORY_LAYOUT_CONFORMANCE);
+
+        structureAnnotation.setConformanceScore(validation.getConformanceScore());
+        structureAnnotation.setConfidence(100);
+        structureAnnotation.setExpression(layoutStandard.layout().toTemplate());
+
+        StringBuilder jsonProperties = new StringBuilder();
+
+        jsonProperties.append("{\"layoutStandard\":").append(jsonString(layoutStandard.schemaTypeQualifiedName()));
+        jsonProperties.append(",\"rule\":").append(jsonString(layoutStandard.ruleQualifiedName()));
+        jsonProperties.append(",\"enforcementMode\":").append(jsonString(layoutStandard.getEffectiveEnforcementMode()));
+        jsonProperties.append(",\"checkedCount\":").append(validation.getCheckedCount());
+        jsonProperties.append(",\"violationCount\":").append(violations.size());
+        jsonProperties.append(",\"violations\":[");
+
+        for (int i = 0; (i < violations.size()) && (i < maxViolations); i++)
+        {
+            PathViolation violation = violations.get(i);
+
+            if (i > 0)
+            {
+                jsonProperties.append(",");
+            }
+
+            jsonProperties.append("{\"violationType\":").append(jsonString(violation.violationType().name()));
+            jsonProperties.append(",\"offendingPath\":").append(jsonString(violation.offendingPath()));
+            jsonProperties.append(",\"expectedPattern\":").append(jsonString(violation.expectedPattern())).append("}");
+        }
+
+        jsonProperties.append("]}");
+
+        structureAnnotation.setJsonProperties(jsonProperties.toString());
+
+        layoutAnalysis.profileAnnotations.add(new Annotation(structureAnnotation));
+
+        if (! layoutStandard.isEnforced())
+        {
+            return;
+        }
+
+        if (violations.size() > maxViolations)
+        {
+            logRecord(methodName, SurveyServiceAuditCode.PATH_VIOLATIONS_CAPPED.getMessageDefinition(surveyActionServiceName,
+                                                                                                     Integer.toString(violations.size()),
+                                                                                                     folderPathName,
+                                                                                                     Integer.toString(maxViolations)));
+        }
+
+        for (int i = 0; (i < violations.size()) && (i < maxViolations); i++)
+        {
+            PathViolation                     violation     = violations.get(i);
+            PathViolationAnnotationProperties pathViolation = new PathViolationAnnotationProperties();
+
+            /*
+             * Two files can be missing from the same directory, so the expected pattern is part of the subject.
+             */
+            setUpAnnotation(pathViolation,
+                            SurveyFolderAnnotationType.PATH_VIOLATION,
+                            violation.violationType().name() + "::" + violation.offendingPath() + "::" + violation.expectedPattern());
+
+            pathViolation.setSummary(violation.getDescription());
+            pathViolation.setRuleViolated(layoutStandard.ruleQualifiedName());
+            pathViolation.setOffendingPath(violation.offendingPath().isEmpty() ? folderPathName : folderPathName + "/" + violation.offendingPath());
+            pathViolation.setExpectedPattern(violation.expectedPattern());
+            pathViolation.setActionSourceName(surveyActionServiceName);
+            pathViolation.setActionRequested(violation.violationType().getDisplayName());
+
+            Map<String, String> actionProperties = new HashMap<>();
+
+            actionProperties.put("violationType", violation.violationType().name());
+            actionProperties.put("relativePath", violation.offendingPath());
+            actionProperties.put("layoutStandard", layoutStandard.schemaTypeQualifiedName());
+
+            pathViolation.setActionProperties(actionProperties);
+
+            /*
+             * The surveyed folder is the element to act on - the offending file or directory may not be catalogued.
+             */
+            Annotation annotation = new Annotation(pathViolation);
+
+            annotation.actionTargetGUID = folderGUID;
+            annotation.actionTargetName = "surveyedDirectory";
+
+            layoutAnalysis.actionAnnotations.add(annotation);
+        }
+    }
+
+
+    /**
+     * Propose a layout for the surveyed folder, which has no layout standard.  The proposal is recorded in a
+     * DirectoryStructureAnnotation for a steward to review.
+     *
+     * @param folderPathName path name of the surveyed folder
+     * @param layoutAnalysis receives the annotation
+     * @throws UserNotAuthorizedException the service was disconnected
+     */
+    private void proposeLayout(String         folderPathName,
+                               LayoutAnalysis layoutAnalysis) throws UserNotAuthorizedException
+    {
+        final String methodName = "proposeLayout";
+
+        ProposedLayout proposal = new LayoutInference().infer(rootFolder);
+
+        logRecord(methodName, SurveyServiceAuditCode.LAYOUT_PROPOSED.getMessageDefinition(surveyActionServiceName,
+                                                                                          folderPathName,
+                                                                                          Integer.toString(proposal.getMatchingCount()),
+                                                                                          Integer.toString(proposal.getMemberCount()),
+                                                                                          Integer.toString(proposal.getHomogeneity()),
+                                                                                          Integer.toString(proposal.getConfidence())));
+
+        if (proposal.getLayout().isEmpty())
+        {
+            return;
+        }
+
+        DirectoryStructureAnnotationProperties structureAnnotation = new DirectoryStructureAnnotationProperties();
+
+        setUpAnnotation(structureAnnotation, SurveyFolderAnnotationType.PROPOSED_DIRECTORY_LAYOUT);
+
+        structureAnnotation.setProposedTemplate(proposal.getProposedTemplate());
+        structureAnnotation.setHomogeneity(proposal.getHomogeneity());
+        structureAnnotation.setConfidence(proposal.getConfidence());
+
+        StringBuilder jsonProperties = new StringBuilder();
+
+        jsonProperties.append("{\"siblingDirectoryCount\":").append(proposal.getMemberCount());
+        jsonProperties.append(",\"matchingDirectoryCount\":").append(proposal.getMatchingCount());
+        jsonProperties.append(",\"siblingGroups\":[");
+
+        boolean firstGroup = true;
+
+        for (ProposedLayout.SiblingGroup siblingGroup : proposal.getSiblingGroups())
+        {
+            if (! firstGroup)
+            {
+                jsonProperties.append(",");
+            }
+
+            firstGroup = false;
+
+            jsonProperties.append("{\"pathPattern\":").append(jsonString(siblingGroup.pathPattern()));
+            jsonProperties.append(",\"memberCount\":").append(siblingGroup.memberCount());
+            jsonProperties.append(",\"matchingCount\":").append(siblingGroup.matchingCount());
+            jsonProperties.append(",\"outliers\":[");
+
+            for (int i = 0; i < siblingGroup.outliers().size(); i++)
+            {
+                if (i > 0)
+                {
+                    jsonProperties.append(",");
+                }
+
+                jsonProperties.append(jsonString(siblingGroup.outliers().get(i)));
+            }
+
+            jsonProperties.append("]}");
+        }
+
+        jsonProperties.append("]}");
+
+        structureAnnotation.setJsonProperties(jsonProperties.toString());
+
+        layoutAnalysis.profileAnnotations.add(new Annotation(structureAnnotation));
+    }
+
+
+    /**
+     * Return the maximum number of path violation annotations to create.
+     *
+     * @return value of the maxPathViolations request parameter, or the default
+     * @throws UserNotAuthorizedException the service was disconnected
+     */
+    private int getMaxPathViolations() throws UserNotAuthorizedException
+    {
+        if ((surveyContext.getRequestParameters() != null) &&
+            (surveyContext.getRequestParameters().get(FolderRequestParameter.MAX_PATH_VIOLATIONS.getName()) != null))
+        {
+            try
+            {
+                int maxPathViolations = Integer.parseInt(surveyContext.getRequestParameters().get(FolderRequestParameter.MAX_PATH_VIOLATIONS.getName()).trim());
+
+                if (maxPathViolations >= 0)
+                {
+                    return maxPathViolations;
+                }
+            }
+            catch (NumberFormatException notANumber)
+            {
+                /*
+                 * The default is used.
+                 */
+            }
+        }
+
+        return DEFAULT_MAX_PATH_VIOLATIONS;
+    }
+
+
+    /**
+     * Write a string as a JSON value.
+     *
+     * @param value string or null
+     * @return quoted and escaped string, or null
+     */
+    static String jsonString(String value)
+    {
+        if (value == null)
+        {
+            return "null";
+        }
+
+        StringBuilder json = new StringBuilder("\"");
+
+        for (char character : value.toCharArray())
+        {
+            switch (character)
+            {
+                case '"'  -> json.append("\\\"");
+                case '\\' -> json.append("\\\\");
+                case '\n' -> json.append("\\n");
+                case '\r' -> json.append("\\r");
+                case '\t' -> json.append("\\t");
+                default   ->
+                {
+                    if (character < 0x20)
+                    {
+                        json.append(String.format("\\u%04x", (int) character));
+                    }
+                    else
+                    {
+                        json.append(character);
+                    }
+                }
+            }
+        }
+
+        return json.append("\"").toString();
+    }
+
+
+    /**
      * Return the subject name for the measurements of a folder or file found in the survey: its path relative
      * to the surveyed folder, or null for the surveyed folder itself.
      * <br><br>
@@ -277,6 +1144,7 @@ public class FolderSurveyService extends SurveyActionServiceConnector
      * Profile a single folder.
      *
      * @param fileFolder folder to profile
+     * @param depth number of levels beneath the surveyed folder
      * @param logFileProgress progressBar
      * @throws InvalidParameterException invalid parameter
      * @throws PropertyServerException problem connecting to the open metadata repositories
@@ -284,6 +1152,7 @@ public class FolderSurveyService extends SurveyActionServiceConnector
      * @throws ConnectorCheckedException exception thrown if connector is no longer active
      */
     private FolderProfile profileFolder(File                    fileFolder,
+                                        int                     depth,
                                         LogFileProgress         logFileProgress,
                                         boolean                 deepFolderAnalysis,
                                         boolean                 deepFileAnalysis) throws InvalidParameterException,
@@ -292,24 +1161,100 @@ public class FolderSurveyService extends SurveyActionServiceConnector
                                                                                          ConnectorCheckedException
     {
         FolderProfile folderProfile = new FolderProfile(auditLog,
-                                                        fileFolder.getPath(),
+                                                        this.getCanonicalPathName(fileFolder),
                                                         getSubjectName(fileFolder),
                                                         this,
                                                         surveyActionServiceName,
                                                         surveyContext.getAssetStore());
 
+        /*
+         * If nothing beneath this folder has changed since an earlier survey, use the profile from that survey.
+         */
+        String relativePath      = (getSubjectName(fileFolder) == null) ? "" : getSubjectName(fileFolder);
+        String changeFingerprint = (directoryFingerprinter == null) ? null : directoryFingerprinter.getFingerprint(relativePath);
+
+        if (changeFingerprint != null)
+        {
+            checkedDirectoryCount++;
+
+            FolderProfileCache previousProfile = skipUnchanged ? previousProfiles.get(relativePath + "|" + changeFingerprint) : null;
+
+            if (previousProfile != null)
+            {
+                folderProfile.setCache(previousProfile);
+
+                unchangedDirectoryCount++;
+                unchangedFileCount = unchangedFileCount + folderProfile.fileCount;
+
+                this.recordChangeFingerprint(relativePath, changeFingerprint, folderProfile);
+
+                /*
+                 * The directories beneath this one are unchanged too.  Their fingerprints from the earlier
+                 * survey are reported again, so that two surveys of an unchanged folder report the same
+                 * annotations.
+                 */
+                String nestedPrefix = relativePath.isEmpty() ? "" : relativePath + "/";
+
+                for (Map.Entry<String, String> nestedFingerprint : new TreeMap<>(directoryFingerprinter.getFingerprints()).entrySet())
+                {
+                    if ((! nestedFingerprint.getKey().equals(relativePath)) && (nestedFingerprint.getKey().startsWith(nestedPrefix)))
+                    {
+                        FingerprintAnnotationProperties previousFingerprint = previousFingerprints.get(nestedFingerprint.getKey() + "|" + nestedFingerprint.getValue());
+
+                        if (previousFingerprint != null)
+                        {
+                            fingerprintAnnotations.add(new Annotation(previousFingerprint));
+                        }
+                    }
+                }
+
+                return folderProfile;
+            }
+        }
+
+        /*
+         * Files in this folder that together form a compound asset are reported once, as a group.
+         */
+        Set<File> groupedFiles = new HashSet<>();
+
+        if (compoundAssetDetector != null)
+        {
+            for (CompoundAsset compoundAsset : compoundAssetDetector.matchSiblingFiles(fileFolder))
+            {
+                folderProfile.addCompoundAsset(compoundAsset, getSubjectName(compoundAsset.getLocation()));
+                groupedFiles.addAll(compoundAsset.getMemberFiles());
+                logFileProgress.logFilesProcessed();
+            }
+        }
+
         if (fileFolder.listFiles() != null)
         {
             for (File nestedFile : Objects.requireNonNull(fileFolder.listFiles()))
             {
+                if (groupedFiles.contains(nestedFile))
+                {
+                    continue;
+                }
+
                 if (nestedFile.isDirectory())
                 {
                     folderProfile.folderCount++;
                     logFileProgress.logFilesProcessed();
 
-                    if (!FileUtils.isSymlink(nestedFile))
+                    CompoundAsset compoundAsset = (compoundAssetDetector == null) ? null : compoundAssetDetector.matchDirectory(nestedFile);
+
+                    if (compoundAsset != null)
+                    {
+                        /*
+                         * The directory is a single data set.  The files inside it are counted, but the survey
+                         * goes no further into it.
+                         */
+                        folderProfile.addCompoundAsset(compoundAsset, getSubjectName(nestedFile));
+                    }
+                    else if (!FileUtils.isSymlink(nestedFile))
                     {
                         FolderProfile nestedFolderProfile = profileFolder(nestedFile,
+                                                                          depth + 1,
                                                                           logFileProgress,
                                                                           deepFolderAnalysis,
                                                                           deepFileAnalysis);
@@ -326,7 +1271,6 @@ public class FolderSurveyService extends SurveyActionServiceConnector
                 {
                     try
                     {
-                        FileClassifier     fileClassifier     = surveyContext.getFileClassifier(null, null, null);
                         FileClassification fileClassification = fileClassifier.classifyFile(nestedFile);
 
                         if (deepFileAnalysis)
@@ -348,7 +1292,13 @@ public class FolderSurveyService extends SurveyActionServiceConnector
                              fileClassification.getAssetTypeName() == null ||
                              fileClassification.getDeployedImplementationType() == null)
                         {
-                            folderProfile.missingReferenceData.add(fileClassification);
+                            folderProfile.missingReferenceData.add(fileClassification.getFileName() + "," +
+                                                                           fileClassification.getFileExtension() + "," +
+                                                                           fileClassification.getCanonicalPathName() + "," +
+                                                                           fileClassification.getFileType() + "," +
+                                                                           fileClassification.getAssetTypeName() + "," +
+                                                                           fileClassification.getDeployedImplementationType() + "," +
+                                                                           fileClassification.getEncoding());
                         }
 
                         if ((folderProfile.lastFileCreationTime == null) || ((fileClassification.getCreationTime() != null) &&
@@ -403,12 +1353,17 @@ public class FolderSurveyService extends SurveyActionServiceConnector
                                                                                                                  invalidFile.getMessage()),
                                            invalidFile);
 
-                        folderProfile.saveInaccessibleFile(nestedFile.getPath(),
+                        folderProfile.saveInaccessibleFile(this.getCanonicalPathName(nestedFile),
                                                            invalidFile.getClass().getName(),
                                                            invalidFile.getMessage());
                     }
                 }
             }
+        }
+
+        if (changeFingerprint != null)
+        {
+            this.recordChangeFingerprint(relativePath, changeFingerprint, folderProfile);
         }
 
         return folderProfile;
@@ -450,7 +1405,9 @@ public class FolderSurveyService extends SurveyActionServiceConnector
         private final Map<String, Integer>     fileNameCounts                   = new HashMap<>();
         private final Map<String, Integer>     assetTypeCounts                  = new HashMap<>();
         private final Map<String, Integer>     deployedImplementationTypeCounts = new HashMap<>();
-        private final List<FileClassification> missingReferenceData             = new ArrayList<>();
+        private final List<String>             missingReferenceData             = new ArrayList<>();
+        private final List<FolderProfileCache.CompoundAssetSummary> compoundAssets = new ArrayList<>();
+        private long                           compoundAssetFileCount           = 0L;
         private final List<InaccessibleFile>   inaccessibleFiles                = new ArrayList<>();
 
         private final List<Annotation> savedAnnotations = new ArrayList<>();
@@ -504,6 +1461,266 @@ public class FolderSurveyService extends SurveyActionServiceConnector
 
 
         /**
+         * Add a compound asset to the profile.  The files inside it are added to the counts of files and
+         * directories, and to the total size, but they are not classified.
+         *
+         * @param compoundAsset the compound asset
+         * @param compoundAssetPath its path relative to the surveyed folder
+         */
+        public void addCompoundAsset(CompoundAsset compoundAsset,
+                                     String        compoundAssetPath)
+        {
+            FolderProfileCache.CompoundAssetSummary summary = new FolderProfileCache.CompoundAssetSummary();
+
+            summary.relativePath               = compoundAssetPath;
+            summary.ruleName                   = compoundAsset.getRule().getName();
+            summary.ruleDisplayName            = compoundAsset.getRule().getDisplayName();
+            summary.ruleType                   = compoundAsset.getRule().getRuleType().getName();
+            summary.deployedImplementationType = compoundAsset.getRule().getDeployedImplementationType();
+            summary.foldEvidence               = compoundAsset.getEvidence();
+            summary.directory                  = compoundAsset.isDirectory();
+            summary.fileCount                  = compoundAsset.getFileCount();
+            summary.directoryCount             = compoundAsset.getDirectoryCount();
+            summary.totalFileSize              = compoundAsset.getTotalSize();
+            summary.fileExtensionCounts        = new TreeMap<>(compoundAsset.getFileExtensionCounts());
+
+            if (compoundAsset.getLastModifiedTime() != null)
+            {
+                summary.lastFileModificationTime = compoundAsset.getLastModifiedTime().getTime();
+            }
+
+            if (compoundAsset.getMemberFiles() != null)
+            {
+                summary.memberFiles = new ArrayList<>();
+
+                for (File memberFile : compoundAsset.getMemberFiles())
+                {
+                    summary.memberFiles.add(memberFile.getName());
+                }
+            }
+
+            compoundAssets.add(summary);
+
+            fileCount              = fileCount + summary.fileCount;
+            compoundAssetFileCount = compoundAssetFileCount + summary.fileCount;
+            folderCount            = folderCount + summary.directoryCount;
+            totalSize              = totalSize + summary.totalFileSize;
+
+            if ((compoundAsset.getLastModifiedTime() != null) &&
+                ((lastFileModificationTime == null) || (lastFileModificationTime.before(compoundAsset.getLastModifiedTime()))))
+            {
+                lastFileModificationTime = compoundAsset.getLastModifiedTime();
+            }
+
+            /*
+             * This is what the compound asset is catalogued as.
+             */
+            updateValueCount(assetTypeCounts, OpenMetadataType.DATA_FILE_COLLECTION.typeName);
+
+            if (summary.deployedImplementationType != null)
+            {
+                updateValueCount(deployedImplementationTypeCounts, summary.deployedImplementationType);
+            }
+        }
+
+
+        /**
+         * Return the annotation that describes a compound asset: the rule that recognized it, what the rule
+         * found and a summary of the files inside it.
+         *
+         * @param summary description of the compound asset
+         * @return annotation
+         * @throws PropertyServerException    problem writing the JSON properties
+         * @throws UserNotAuthorizedException the service was disconnected
+         */
+        private Annotation getCompoundAssetAnnotation(FolderProfileCache.CompoundAssetSummary summary) throws PropertyServerException,
+                                                                                                              UserNotAuthorizedException
+        {
+            ResourceMeasureAnnotationProperties compoundAssetProperties = new ResourceMeasureAnnotationProperties();
+
+            setUpAnnotation(compoundAssetProperties, SurveyFolderAnnotationType.COMPOUND_ASSET, summary.relativePath);
+
+            Map<String, String> resourceProperties = new HashMap<>();
+
+            resourceProperties.put(RELATIVE_PATH_PROPERTY, summary.relativePath);
+            resourceProperties.put("compoundAssetRule", summary.ruleName);
+            resourceProperties.put("ruleType", summary.ruleType);
+            resourceProperties.put("foldEvidence", summary.foldEvidence);
+            resourceProperties.put(FileDirectoryMetric.FILE_COUNT.getDisplayName(), Long.toString(summary.fileCount));
+            resourceProperties.put(FileDirectoryMetric.SUB_DIRECTORY_COUNT.getDisplayName(), Long.toString(summary.directoryCount));
+            resourceProperties.put(FileDirectoryMetric.TOTAL_FILE_SIZE.getDisplayName(), Long.toString(summary.totalFileSize));
+
+            if (summary.deployedImplementationType != null)
+            {
+                resourceProperties.put(OpenMetadataProperty.DEPLOYED_IMPLEMENTATION_TYPE.name, summary.deployedImplementationType);
+            }
+
+            if (summary.lastFileModificationTime != null)
+            {
+                resourceProperties.put(FileDirectoryMetric.LAST_FILE_MODIFIED_TIME.getDisplayName(), new Date(summary.lastFileModificationTime).toString());
+            }
+
+            compoundAssetProperties.setResourceProperties(resourceProperties);
+            compoundAssetProperties.setJsonProperties(surveyActionServiceConnector.getJSONProperties(summary));
+
+            return new Annotation(compoundAssetProperties);
+        }
+
+
+        /**
+         * Return the annotations that report what a compound asset says about itself.  The manifest and
+         * header files inside it are read by the format extractors: for a directory, the files in it and
+         * in the two levels of directory beneath it; for a group of sibling files, the files in the group.
+         * The files are read each time the survey runs, whether or not the directory has changed, so that
+         * the survey of an unchanged directory reports the same annotations.
+         *
+         * @param summary description of the compound asset
+         * @return annotations - none if the compound asset has no file that an extractor recognizes
+         * @throws PropertyServerException    problem writing the JSON properties
+         * @throws UserNotAuthorizedException the service was disconnected
+         */
+        private List<Annotation> getFormatAnnotations(FolderProfileCache.CompoundAssetSummary summary) throws PropertyServerException,
+                                                                                                              UserNotAuthorizedException
+        {
+            List<Annotation> formatAnnotations = new ArrayList<>();
+
+            if ((rootFolder == null) || (summary.relativePath == null))
+            {
+                return formatAnnotations;
+            }
+
+            File       location = new File(rootFolder, summary.relativePath.replace('/', File.separatorChar));
+            List<File> formatFiles;
+
+            if (summary.directory)
+            {
+                formatFiles = FormatExtractors.findFiles(location, MAX_FORMAT_FILE_DEPTH, MAX_FORMAT_FILES_PER_COMPOUND_ASSET);
+            }
+            else
+            {
+                formatFiles = new ArrayList<>();
+
+                if (summary.memberFiles != null)
+                {
+                    List<String> memberFileNames = new ArrayList<>(summary.memberFiles);
+
+                    Collections.sort(memberFileNames);
+
+                    for (String memberFileName : memberFileNames)
+                    {
+                        File memberFile = new File(location.getParentFile(), memberFileName);
+
+                        if ((formatFiles.size() < MAX_FORMAT_FILES_PER_COMPOUND_ASSET) && (FormatExtractors.accepts(memberFile)))
+                        {
+                            formatFiles.add(memberFile);
+                        }
+                    }
+                }
+            }
+
+            for (File formatFile : formatFiles)
+            {
+                FormatMetadata formatMetadata = FormatExtractors.extract(formatFile, formatByteBudget);
+
+                if (formatMetadata == null)
+                {
+                    continue;
+                }
+
+                Map<String, String> resourceProperties = new HashMap<>();
+
+                resourceProperties.put(RELATIVE_PATH_PROPERTY, summary.relativePath);
+                resourceProperties.put("compoundAssetRule", summary.ruleName);
+
+                for (AnnotationProperties annotationProperties : FormatAnnotationBuilder.getAnnotations(surveyActionServiceConnector,
+                                                                                                        formatMetadata,
+                                                                                                        getCanonicalPathName(formatFile),
+                                                                                                        getSubjectName(formatFile),
+                                                                                                        resourceProperties,
+                                                                                                        SurveyFolderAnnotationType.FORMAT_METADATA,
+                                                                                                        SurveyFolderAnnotationType.DECLARED_SCHEMA))
+                {
+                    formatAnnotations.add(new Annotation(annotationProperties));
+                }
+            }
+
+            return formatAnnotations;
+        }
+
+
+        /**
+         * Return this profile in the form that is stored with the change fingerprint of the folder.
+         *
+         * @param relativePath path of the folder relative to the surveyed folder
+         * @return profile cache
+         */
+        public FolderProfileCache getCache(String relativePath)
+        {
+            FolderProfileCache cache = new FolderProfileCache();
+
+            cache.options                          = profileOptions;
+            cache.relativePath                     = relativePath;
+            cache.fileCount                        = fileCount;
+            cache.folderCount                      = folderCount;
+            cache.canReadCount                     = canReadCount;
+            cache.canWriteCount                    = canWriteCount;
+            cache.canExecuteCount                  = canExecuteCount;
+            cache.symLinkCount                     = isSymLink;
+            cache.hiddenCount                      = isHidden;
+            cache.compoundAssetFileCount           = compoundAssetFileCount;
+            cache.totalSize                        = totalSize;
+            cache.lastFileCreationTime             = (lastFileCreationTime == null) ? null : lastFileCreationTime.getTime();
+            cache.lastFileModificationTime         = (lastFileModificationTime == null) ? null : lastFileModificationTime.getTime();
+            cache.fileExtensionCounts              = FolderProfileCache.toCachedCounts(fileExtensionCounts);
+            cache.fileTypeCounts                   = FolderProfileCache.toCachedCounts(fileTypeCounts);
+            cache.fileNameCounts                   = FolderProfileCache.toCachedCounts(fileNameCounts);
+            cache.assetTypeCounts                  = FolderProfileCache.toCachedCounts(assetTypeCounts);
+            cache.deployedImplementationTypeCounts = FolderProfileCache.toCachedCounts(deployedImplementationTypeCounts);
+            cache.missingReferenceData             = new ArrayList<>(missingReferenceData);
+            cache.compoundAssets                   = new ArrayList<>(compoundAssets);
+
+            return cache;
+        }
+
+
+        /**
+         * Fill this profile from the profile stored with the change fingerprint of the folder by an earlier survey.
+         *
+         * @param cache profile cache
+         */
+        public void setCache(FolderProfileCache cache)
+        {
+            fileCount                = cache.fileCount;
+            folderCount              = cache.folderCount;
+            canReadCount             = cache.canReadCount;
+            canWriteCount            = cache.canWriteCount;
+            canExecuteCount          = cache.canExecuteCount;
+            isSymLink                = cache.symLinkCount;
+            isHidden                 = cache.hiddenCount;
+            compoundAssetFileCount   = cache.compoundAssetFileCount;
+            totalSize                = cache.totalSize;
+            lastFileCreationTime     = (cache.lastFileCreationTime == null) ? null : new Date(cache.lastFileCreationTime);
+            lastFileModificationTime = (cache.lastFileModificationTime == null) ? null : new Date(cache.lastFileModificationTime);
+
+            FolderProfileCache.fromCachedCounts(cache.fileExtensionCounts, fileExtensionCounts);
+            FolderProfileCache.fromCachedCounts(cache.fileTypeCounts, fileTypeCounts);
+            FolderProfileCache.fromCachedCounts(cache.fileNameCounts, fileNameCounts);
+            FolderProfileCache.fromCachedCounts(cache.assetTypeCounts, assetTypeCounts);
+            FolderProfileCache.fromCachedCounts(cache.deployedImplementationTypeCounts, deployedImplementationTypeCounts);
+
+            if (cache.missingReferenceData != null)
+            {
+                missingReferenceData.addAll(cache.missingReferenceData);
+            }
+
+            if (cache.compoundAssets != null)
+            {
+                compoundAssets.addAll(cache.compoundAssets);
+            }
+        }
+
+
+        /**
          * Save an annotation that is part of the folder profile.
          *
          * @param annotation annotation to save
@@ -543,6 +1760,11 @@ public class FolderSurveyService extends SurveyActionServiceConnector
             fileCountProperties.put(FileDirectoryMetric.DEPLOYED_IMPL_TYPE_COUNT.getDisplayName(), Integer.toString(deployedImplementationTypeCounts.size()));
             fileCountProperties.put(FileDirectoryMetric.UNCLASSIFIED_FILE_COUNT.getDisplayName(), Integer.toString(missingReferenceData.size()));
             fileCountProperties.put(FileDirectoryMetric.INACCESSIBLE_FILE_COUNT.getDisplayName(), Integer.toString(inaccessibleFiles.size()));
+            if (! compoundAssets.isEmpty())
+            {
+                fileCountProperties.put(COMPOUND_ASSET_COUNT_PROPERTY, Integer.toString(compoundAssets.size()));
+                fileCountProperties.put(COMPOUND_ASSET_FILE_COUNT_PROPERTY, Long.toString(compoundAssetFileCount));
+            }
             if (lastFileCreationTime != null)
             {
                 fileCountProperties.put(FileDirectoryMetric.LAST_FILE_CREATION_TIME.getDisplayName(), lastFileCreationTime.toString());
@@ -632,6 +1854,8 @@ public class FolderSurveyService extends SurveyActionServiceConnector
             mergeCounts(assetTypeCounts, nestedFolderProfile.assetTypeCounts);
             mergeCounts(deployedImplementationTypeCounts, nestedFolderProfile.deployedImplementationTypeCounts);
             missingReferenceData.addAll(nestedFolderProfile.missingReferenceData);
+            compoundAssets.addAll(nestedFolderProfile.compoundAssets);
+            compoundAssetFileCount = compoundAssetFileCount + nestedFolderProfile.compoundAssetFileCount;
             inaccessibleFiles.addAll(nestedFolderProfile.inaccessibleFiles);
             savedAnnotations.addAll(nestedFolderProfile.savedAnnotations);
         }
@@ -675,6 +1899,19 @@ public class FolderSurveyService extends SurveyActionServiceConnector
             newAnnotations.add(new Annotation(dataProfile));
 
             newAnnotations.add(getFolderAnnotation());
+
+            /*
+             * One annotation for each compound asset.
+             */
+            for (FolderProfileCache.CompoundAssetSummary compoundAsset : compoundAssets)
+            {
+                newAnnotations.add(getCompoundAssetAnnotation(compoundAsset));
+
+                if (formatExtraction)
+                {
+                    newAnnotations.addAll(getFormatAnnotations(compoundAsset));
+                }
+            }
 
             /*
              * The measurements of nested folders and files, gathered when the analysis level asks for them.
@@ -773,8 +2010,8 @@ public class FolderSurveyService extends SurveyActionServiceConnector
          * @throws UserNotAuthorizedException authorization problem creating CSV file asset
          * @throws ConnectorCheckedException exception thrown if connector is no longer active
          */
-        private String setUpMissingRefDateExternalLogFile(String                   surveyReportGUID,
-                                                          List<FileClassification> missingReferenceData) throws IOException,
+        private String setUpMissingRefDateExternalLogFile(String       surveyReportGUID,
+                                                          List<String> missingReferenceData) throws IOException,
                                                                                                                 InvalidParameterException,
                                                                                                                 PropertyServerException,
                                                                                                                 UserNotAuthorizedException,
@@ -829,24 +2066,9 @@ public class FolderSurveyService extends SurveyActionServiceConnector
             }
 
 
-            for (FileClassification fileClassification : missingReferenceData)
+            for (String missingReferenceDataRow : missingReferenceData)
             {
-                String stringBuilder = fileClassification.getFileName() +
-                        "," +
-                        fileClassification.getFileExtension() +
-                        "," +
-                        fileClassification.getCanonicalPathName() +
-                        "," +
-                        fileClassification.getFileType() +
-                        "," +
-                        fileClassification.getAssetTypeName() +
-                        "," +
-                        fileClassification.getDeployedImplementationType() +
-                        "," +
-                        fileClassification.getEncoding() +
-                        "\n";
-
-                FileUtils.writeStringToFile(logFile, stringBuilder, (String)null, true);
+                FileUtils.writeStringToFile(logFile, missingReferenceDataRow + "\n", (String)null, true);
             }
 
             return assetGUID;

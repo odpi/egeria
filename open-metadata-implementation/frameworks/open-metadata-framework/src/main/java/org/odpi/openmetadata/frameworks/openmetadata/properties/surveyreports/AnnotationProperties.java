@@ -23,6 +23,7 @@ import static com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.PUBLIC_
 @JsonSubTypes(
         {
                 @JsonSubTypes.Type(value = SchemaAnalysisAnnotationProperties.class, name = "SchemaAnalysisAnnotationProperties"),
+                @JsonSubTypes.Type(value = DirectoryStructureAnnotationProperties.class, name = "DirectoryStructureAnnotationProperties"),
                 @JsonSubTypes.Type(value = ResourceMeasureAnnotationProperties.class, name = "ResourceMeasureAnnotationProperties"),
                 @JsonSubTypes.Type(value = DataFieldAnnotationProperties.class, name = "DataFieldAnnotationProperties"),
                 @JsonSubTypes.Type(value = ContributorAnalysisAnnotationProperties.class, name = "ContributorAnalysisAnnotationProperties"),

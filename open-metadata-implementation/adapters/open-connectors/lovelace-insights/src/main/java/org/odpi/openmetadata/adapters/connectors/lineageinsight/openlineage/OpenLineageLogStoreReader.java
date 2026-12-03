@@ -5,6 +5,9 @@ package org.odpi.openmetadata.adapters.connectors.lineageinsight.openlineage;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.odpi.openmetadata.frameworks.integration.openlineage.OpenLineageDataQualityAssertionsInputDataSetFacetAssertions;
 import org.odpi.openmetadata.frameworks.integration.openlineage.OpenLineageDataQualityMetricsInputDataSetFacet;
+import org.odpi.openmetadata.frameworks.integration.openlineage.OpenLineageEgeriaFacetReader;
+import org.odpi.openmetadata.frameworks.integration.openlineage.OpenLineageEgeriaParametricSweepRunFacet;
+import org.odpi.openmetadata.frameworks.integration.openlineage.OpenLineageEgeriaRunRetryRunFacet;
 import org.odpi.openmetadata.frameworks.integration.openlineage.OpenLineageInputDataSet;
 import org.odpi.openmetadata.frameworks.integration.openlineage.OpenLineageInputStatisticsInputDataSetFacet;
 import org.odpi.openmetadata.frameworks.integration.openlineage.OpenLineageOutputDataSet;
@@ -35,6 +38,24 @@ public class OpenLineageLogStoreReader
     private static final Logger       log           = LoggerFactory.getLogger(OpenLineageLogStoreReader.class);
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
     private static final String       EVENT_SUFFIX  = ".openlineageevent";
+
+
+    private List<String> runRetryFacetNames        = null;
+    private List<String> parametricSweepFacetNames = null;
+
+
+    /**
+     * Set up the other facet names that carry the content of Egeria's run retry and parametric sweep facets.
+     *
+     * @param runRetryFacetNames other names for the egeria_runRetry facet (may be null)
+     * @param parametricSweepFacetNames other names for the egeria_parametricSweep facet (may be null)
+     */
+    public void setAlternativeFacetNames(List<String> runRetryFacetNames,
+                                         List<String> parametricSweepFacetNames)
+    {
+        this.runRetryFacetNames        = runRetryFacetNames;
+        this.parametricSweepFacetNames = parametricSweepFacetNames;
+    }
 
 
     /**
@@ -177,6 +198,37 @@ public class OpenLineageLogStoreReader
         if ((run.firstEventTime == null) || (eventTime.before(run.firstEventTime)))
         {
             run.firstEventTime = eventTime;
+        }
+
+        /*
+         * The values from the run retry and parametric sweep facets are kept from any event that carries them.
+         */
+        OpenLineageEgeriaRunRetryRunFacet runRetry = OpenLineageEgeriaFacetReader.getRunRetry(event.getRun().getFacets(), runRetryFacetNames);
+
+        if (runRetry != null)
+        {
+            if (runRetry.getPriorRunId() != null)
+            {
+                run.priorRunId = runRetry.getPriorRunId();
+            }
+            if (runRetry.getAttempt() != null)
+            {
+                run.retryAttempt = runRetry.getAttempt();
+            }
+        }
+
+        OpenLineageEgeriaParametricSweepRunFacet parametricSweep = OpenLineageEgeriaFacetReader.getParametricSweep(event.getRun().getFacets(), parametricSweepFacetNames);
+
+        if (parametricSweep != null)
+        {
+            if (parametricSweep.getSweepName() != null)
+            {
+                run.sweepName = history.shared(parametricSweep.getSweepName());
+            }
+            if (parametricSweep.getDesignPoint() != null)
+            {
+                run.designPoint = parametricSweep.getDesignPoint();
+            }
         }
         if ((run.lastEventTime == null) || (eventTime.after(run.lastEventTime)))
         {

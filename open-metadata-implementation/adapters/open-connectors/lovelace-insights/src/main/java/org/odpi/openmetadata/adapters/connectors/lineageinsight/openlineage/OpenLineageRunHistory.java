@@ -81,6 +81,10 @@ public class OpenLineageRunHistory
         public       String              status         = null;
         public final Map<Key, long[]>    inputVolumes   = new HashMap<>();   // rows, bytes read per input dataset
         public final Map<Key, long[]>    outputVolumes  = new HashMap<>();   // rows, bytes written per output dataset
+        public       String              priorRunId     = null;              // run that this run retries (run retry facet)
+        public       Integer             retryAttempt   = null;              // number of this attempt (run retry facet)
+        public       String              sweepName      = null;              // parametric sweep that the run belongs to
+        public       String              designPoint    = null;              // design point of the sweep that the run evaluates
 
         /**
          * Constructor.

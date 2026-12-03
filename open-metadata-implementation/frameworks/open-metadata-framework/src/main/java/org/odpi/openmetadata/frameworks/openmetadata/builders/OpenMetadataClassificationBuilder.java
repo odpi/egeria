@@ -970,6 +970,16 @@ public class OpenMetadataClassificationBuilder
                                                                      OpenMetadataProperty.SOURCE.name,
                                                                      securityLogProperties.getSource());
             }
+            else if (properties instanceof SupersededProperties supersededProperties)
+            {
+                elementProperties = propertyHelper.addStringProperty(elementProperties,
+                                                                     OpenMetadataProperty.SUPERSEDED_BY.name,
+                                                                     supersededProperties.getSupersededBy());
+
+                elementProperties = propertyHelper.addStringProperty(elementProperties,
+                                                                     OpenMetadataProperty.REASON.name,
+                                                                     supersededProperties.getReason());
+            }
             else if (properties instanceof BranchProperties branchProperties)
             {
                 elementProperties = propertyHelper.addStringProperty(elementProperties,

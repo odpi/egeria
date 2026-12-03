@@ -92,6 +92,30 @@
         "iscQualifiedName": "InformationSupplyChain::Orders",
         "iscQualifiedNames": ["InformationSupplyChain::Orders", "InformationSupplyChain::Invoicing"]
       },
+      "egeria_runRetry": {
+        "_producer": "https://example.com/producer",
+        "_schemaURL": "https://egeria-project.org/openlineage/facets/1-0-0/EgeriaRunRetryRunFacet.json#/$defs/EgeriaRunRetryRunFacet",
+        "priorRunId": "0190a8f2-3c4d-7e5f-8a9b-0c1d2e3f4a5b",
+        "attempt": 2,
+        "reason": "non-convergence",
+        "supersededDatasets": [
+          { "namespace": "file", "name": "/data/campaign/dp=007/attempt=01/kpis.json", "reason": "restated" }
+        ]
+      },
+      "egeria_parametricSweep": {
+        "_producer": "https://example.com/producer",
+        "_schemaURL": "https://egeria-project.org/openlineage/facets/1-0-0/EgeriaParametricSweepRunFacet.json#/$defs/EgeriaParametricSweepRunFacet",
+        "sweepName": "campaign=2026-11-qbd-v1",
+        "sweepDescription": "Tablet compaction sweep",
+        "designPoint": "dp=007",
+        "parameters": { "pressure": "185.0", "cup": "1.05" }
+      },
+      "acme_retry": {
+        "_producer": "https://example.com/producer",
+        "_schemaURL": "https://example.com/facets/AcmeRetryRunFacet.json",
+        "priorRunId": "0190a8f2-0000-7e5f-8a9b-0c1d2e3f4a5b",
+        "attempt": 3
+      },
       "egeria_governanceAction": {
         "_producer": "https://egeria-project.org/",
         "_schemaURL": "https://egeria-project.org/openlineage/facets/1-0-0/EgeriaGovernanceActionRunFacet.json#/$defs/EgeriaGovernanceActionRunFacet",

@@ -145,6 +145,50 @@ public class PostgresOpenLineageEventDigestTest
 
 
     /**
+     * The run that a run retries, its attempt number, and its parametric sweep and design point come from
+     * Egeria's facets or from the producer's own facets when they are named.
+     *
+     * @throws Exception problem parsing the event
+     */
+    @Test
+    public void testRetryAndSweepFacets() throws Exception
+    {
+        String facets = "{\"egeria_runRetry\":{\"_producer\":\"p\",\"_schemaURL\":\"s\",\"priorRunId\":\"0190a8f2-0000-7000-8000-000000000001\",\"attempt\":2,\"reason\":\"non-convergence\"}," +
+                "\"egeria_parametricSweep\":{\"_producer\":\"p\",\"_schemaURL\":\"s\",\"sweepName\":\"thickness study\",\"designPoint\":\"17\"}}";
+
+        PostgresOpenLineageEventDigest digest = PostgresOpenLineageEventDigest.digest(event("START", "ns", "", "", facets));
+
+        assertNotNull(digest);
+        assertEquals(digest.getPriorRunId(), "0190a8f2-0000-7000-8000-000000000001");
+        assertEquals(digest.getRetryAttempt(), Integer.valueOf(2));
+        assertEquals(digest.getSweepName(), "thickness study");
+        assertEquals(digest.getDesignPoint(), "17");
+
+        /*
+         * A producer's own facets are only used when they are named in the configuration.
+         */
+        String otherFacets = "{\"acme_retry\":{\"_producer\":\"p\",\"_schemaURL\":\"s\",\"priorRunId\":\"earlier-run\",\"attempt\":3}," +
+                "\"acme_sweep\":{\"_producer\":\"p\",\"_schemaURL\":\"s\",\"sweepName\":\"angle study\",\"designPoint\":\"4\"}}";
+
+        digest = PostgresOpenLineageEventDigest.digest(event("START", "ns", "", "", otherFacets));
+
+        assertNotNull(digest);
+        assertNull(digest.getPriorRunId());
+        assertNull(digest.getRetryAttempt());
+        assertNull(digest.getSweepName());
+        assertNull(digest.getDesignPoint());
+
+        digest = PostgresOpenLineageEventDigest.digest(event("START", "ns", "", "", otherFacets), java.util.List.of("acme_retry"), java.util.List.of("acme_sweep"));
+
+        assertNotNull(digest);
+        assertEquals(digest.getPriorRunId(), "earlier-run");
+        assertEquals(digest.getRetryAttempt(), Integer.valueOf(3));
+        assertEquals(digest.getSweepName(), "angle study");
+        assertEquals(digest.getDesignPoint(), "4");
+    }
+
+
+    /**
      * Missing namespaces are stored as empty strings; datasets without names are skipped; the data quality
      * metrics facet stands in for missing input statistics; a subset output records its condition type.
      *

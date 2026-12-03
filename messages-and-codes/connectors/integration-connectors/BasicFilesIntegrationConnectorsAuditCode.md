@@ -9,7 +9,7 @@ The BasicFilesIntegrationConnectorsAuditCode is used to define the message conte
 |  |  |
 |---|---|
 | **Type of message** | Audit log messages |
-| **Number of messages** | 19 |
+| **Number of messages** | 30 |
 | **Message identifiers begin** | `BASIC-FILES-INTEGRATION-CONNECTORS-` |
 | **Java class** | `org.odpi.openmetadata.adapters.connectors.integration.basicfiles.ffdc.BasicFilesIntegrationConnectorsAuditCode` |
 | **Module** | [open-metadata-implementation/adapters/open-connectors/integration-connectors/files-integration-connectors](../../../open-metadata-implementation/adapters/open-connectors/integration-connectors/files-integration-connectors) |
@@ -40,6 +40,17 @@ The BasicFilesIntegrationConnectorsAuditCode is used to define the message conte
 | [BASIC-FILES-INTEGRATION-CONNECTORS-0024](#basic-files-integration-connectors-0024) | EXCEPTION | The {0} connector received an unexpected {1} exception during method {2}; the error message was: {3} |
 | [BASIC-FILES-INTEGRATION-CONNECTORS-0025](#basic-files-integration-connectors-0025) | SECURITY | The {0} connector detected an unknown list name {1} nested in list {2} in secrets collection {3} ({4}); the associated security list element is: {5} |
 | [BASIC-FILES-INTEGRATION-CONNECTORS-0026](#basic-files-integration-connectors-0026) | SECURITY | The {0} connector detected that catalog target {1} has a metadataSourceQualifiedName {2} that is either unknown, or not of type FileSystem.  This value should be providing details of the file system where the files are located. |
+| [BASIC-FILES-INTEGRATION-CONNECTORS-0027](#basic-files-integration-connectors-0027) | INFO | The {0} integration connector is cataloguing {1} in governance zones {2}, which are the zones of its nearest catalogued parent folder {3} ({4}) |
+| [BASIC-FILES-INTEGRATION-CONNECTORS-0028](#basic-files-integration-connectors-0028) | INFO | The {0} integration connector is cataloguing {1} in governance zones {2} from its fallbackZones configuration property because it has no catalogued parent folder with zones |
+| [BASIC-FILES-INTEGRATION-CONNECTORS-0029](#basic-files-integration-connectors-0029) | INFO | The {0} integration connector has linked {1} ({2}) to its parent folder {3} ({4}) with a {5} relationship |
+| [BASIC-FILES-INTEGRATION-CONNECTORS-0030](#basic-files-integration-connectors-0030) | INFO | The {0} integration connector created the FileFolder {1} ({2}) for a directory that holds files it is cataloguing |
+| [BASIC-FILES-INTEGRATION-CONNECTORS-0031](#basic-files-integration-connectors-0031) | INFO | The {0} integration connector has removed the FileFolder {1} ({2}) because the real-world directory no longer exists |
+| [BASIC-FILES-INTEGRATION-CONNECTORS-0032](#basic-files-integration-connectors-0032) | INFO | The {0} integration connector has catalogued {1} as a single DataFileCollection ({2}) because it matches the compound asset rule {3}: {4} |
+| [BASIC-FILES-INTEGRATION-CONNECTORS-0033](#basic-files-integration-connectors-0033) | INFO | The {0} integration connector has updated the DataFileCollection {1} ({2}) because the files in the compound asset have changed |
+| [BASIC-FILES-INTEGRATION-CONNECTORS-0034](#basic-files-integration-connectors-0034) | INFO | The {0} integration connector has removed the DataFileCollection {1} ({2}) because the real-world compound asset no longer exists |
+| [BASIC-FILES-INTEGRATION-CONNECTORS-0035](#basic-files-integration-connectors-0035) | ERROR | The {0} integration connector is ignoring a compound asset rule from the open metadata reference data because it is not valid: {1} |
+| [BASIC-FILES-INTEGRATION-CONNECTORS-0036](#basic-files-integration-connectors-0036) | EXCEPTION | The {0} integration connector is unable to set up the compound asset rules for directory {1}; the {2} exception had message: {3} |
+| [BASIC-FILES-INTEGRATION-CONNECTORS-0037](#basic-files-integration-connectors-0037) | INFO | The {0} integration connector has set the OpenLineage identity of {1} ({2}) to namespace {3} and name {4} |
 
 ----
 
@@ -438,6 +449,237 @@ The connector skips the unknown name continues processing.
 **User action**
 
 Update the catalog target properties so it is identifying a correct metadata source.
+
+
+----
+
+### BASIC-FILES-INTEGRATION-CONNECTORS-0027
+
+> The {0} integration connector is cataloguing {1} in governance zones {2}, which are the zones of its nearest catalogued parent folder {3} ({4})
+
+|  |  |
+|---|---|
+| **Java constant** | `BasicFilesIntegrationConnectorsAuditCode.ZONES_FROM_PARENT_FOLDER` |
+| **Severity** | INFO - The server is providing information about its normal operation. |
+| **Message inserts** | `{0}`, `{1}`, `{2}`, `{3}`, `{4}` |
+
+**System action**
+
+The new element is created with exactly these zones, so it is visible to the same people as the parent folder from the moment it is catalogued.  The connector's fallbackZones configuration property is not used.
+
+**User action**
+
+No action is required.  If the new element needs different zones from its parent folder, change them once it is catalogued.
+
+
+----
+
+### BASIC-FILES-INTEGRATION-CONNECTORS-0028
+
+> The {0} integration connector is cataloguing {1} in governance zones {2} from its fallbackZones configuration property because it has no catalogued parent folder with zones
+
+|  |  |
+|---|---|
+| **Java constant** | `BasicFilesIntegrationConnectorsAuditCode.ZONES_FROM_FALLBACK` |
+| **Severity** | INFO - The server is providing information about its normal operation. |
+| **Message inserts** | `{0}`, `{1}`, `{2}` |
+
+**System action**
+
+The new element is created with the zones from the connector's configuration.
+
+**User action**
+
+No action is required if these are the right zones for the new element.  If it belongs with the contents of a particular folder, catalogue that folder, give it the zones that its contents need and then change the zones of this element.
+
+
+----
+
+### BASIC-FILES-INTEGRATION-CONNECTORS-0029
+
+> The {0} integration connector has linked {1} ({2}) to its parent folder {3} ({4}) with a {5} relationship
+
+|  |  |
+|---|---|
+| **Java constant** | `BasicFilesIntegrationConnectorsAuditCode.LINKED_TO_PARENT_FOLDER` |
+| **Severity** | INFO - The server is providing information about its normal operation. |
+| **Message inserts** | `{0}`, `{1}`, `{2}`, `{3}`, `{4}`, `{5}` |
+
+**System action**
+
+The new element can be found by navigating from the folder that holds it.
+
+**User action**
+
+No action is required.  This message records the relationship that the connector created.
+
+
+----
+
+### BASIC-FILES-INTEGRATION-CONNECTORS-0030
+
+> The {0} integration connector created the FileFolder {1} ({2}) for a directory that holds files it is cataloguing
+
+|  |  |
+|---|---|
+| **Java constant** | `BasicFilesIntegrationConnectorsAuditCode.FOLDER_CREATED` |
+| **Severity** | INFO - The server is providing information about its normal operation. |
+| **Message inserts** | `{0}`, `{1}`, `{2}` |
+
+**System action**
+
+The connector catalogues each directory between the directory it is monitoring and a new file, so that the file can be linked to the folder that holds it.
+
+**User action**
+
+No action is required.  This message records why the FileFolder was created.
+
+
+----
+
+### BASIC-FILES-INTEGRATION-CONNECTORS-0031
+
+> The {0} integration connector has removed the FileFolder {1} ({2}) because the real-world directory no longer exists
+
+|  |  |
+|---|---|
+| **Java constant** | `BasicFilesIntegrationConnectorsAuditCode.FOLDER_REMOVED` |
+| **Severity** | INFO - The server is providing information about its normal operation. |
+| **Message inserts** | `{0}`, `{1}`, `{2}` |
+
+**System action**
+
+The connector archived or deleted the FileFolder, depending on its delete method, as part of its monitoring of the file directory.
+
+**User action**
+
+No action is required.  This message records why the FileFolder was removed.
+
+
+----
+
+### BASIC-FILES-INTEGRATION-CONNECTORS-0032
+
+> The {0} integration connector has catalogued {1} as a single DataFileCollection ({2}) because it matches the compound asset rule {3}: {4}
+
+|  |  |
+|---|---|
+| **Java constant** | `BasicFilesIntegrationConnectorsAuditCode.COMPOUND_ASSET_CATALOGUED` |
+| **Severity** | INFO - The server is providing information about its normal operation. |
+| **Message inserts** | `{0}`, `{1}`, `{2}`, `{3}`, `{4}` |
+
+**System action**
+
+The connector created one DataFileCollection for the compound asset.  The files inside it are counted in its additional properties and are not catalogued individually.
+
+**User action**
+
+No action is required.  If these files should be catalogued individually, change or remove the compound asset rule, or set the compoundAssetFolding configuration property to NONE.
+
+
+----
+
+### BASIC-FILES-INTEGRATION-CONNECTORS-0033
+
+> The {0} integration connector has updated the DataFileCollection {1} ({2}) because the files in the compound asset have changed
+
+|  |  |
+|---|---|
+| **Java constant** | `BasicFilesIntegrationConnectorsAuditCode.COMPOUND_ASSET_UPDATED` |
+| **Severity** | INFO - The server is providing information about its normal operation. |
+| **Message inserts** | `{0}`, `{1}`, `{2}` |
+
+**System action**
+
+The connector updated the counts, total size and last modification time in the additional properties of the DataFileCollection.
+
+**User action**
+
+No action is required.  This message records that the content of the compound asset changed.
+
+
+----
+
+### BASIC-FILES-INTEGRATION-CONNECTORS-0034
+
+> The {0} integration connector has removed the DataFileCollection {1} ({2}) because the real-world compound asset no longer exists
+
+|  |  |
+|---|---|
+| **Java constant** | `BasicFilesIntegrationConnectorsAuditCode.COMPOUND_ASSET_REMOVED` |
+| **Severity** | INFO - The server is providing information about its normal operation. |
+| **Message inserts** | `{0}`, `{1}`, `{2}` |
+
+**System action**
+
+The connector archived or deleted the DataFileCollection, depending on its delete method, as part of its monitoring of the file directory.
+
+**User action**
+
+No action is required.  This message records why the DataFileCollection was removed.
+
+
+----
+
+### BASIC-FILES-INTEGRATION-CONNECTORS-0035
+
+> The {0} integration connector is ignoring a compound asset rule from the open metadata reference data because it is not valid: {1}
+
+|  |  |
+|---|---|
+| **Java constant** | `BasicFilesIntegrationConnectorsAuditCode.INVALID_COMPOUND_ASSET_RULE` |
+| **Severity** | ERROR - An error occurred. This may restrict some of the server's operations. |
+| **Message inserts** | `{0}`, `{1}` |
+
+**System action**
+
+The connector continues with the other rules.  The files in a directory that this rule was intended to recognize are catalogued individually.
+
+**User action**
+
+Correct the additional properties of the valid metadata value for the compoundAssetRule property that is named in the message.  The corrected rule is used at the next refresh.
+
+
+----
+
+### BASIC-FILES-INTEGRATION-CONNECTORS-0036
+
+> The {0} integration connector is unable to set up the compound asset rules for directory {1}; the {2} exception had message: {3}
+
+|  |  |
+|---|---|
+| **Java constant** | `BasicFilesIntegrationConnectorsAuditCode.COMPOUND_ASSET_RULES_NOT_SET_UP` |
+| **Severity** | EXCEPTION - An unexpected exception occurred. Details of the exception and stack trace are included in the log record. |
+| **Message inserts** | `{0}`, `{1}`, `{2}`, `{3}` |
+
+**System action**
+
+The connector does not catalogue anything in this directory until the rules can be set up, so that the files of a compound asset are not catalogued individually by mistake.
+
+**User action**
+
+Use the exception message to correct the compoundAssetRules configuration property, or the access to the open metadata reference data.  The connector tries again at the next refresh.
+
+
+----
+
+### BASIC-FILES-INTEGRATION-CONNECTORS-0037
+
+> The {0} integration connector has set the OpenLineage identity of {1} ({2}) to namespace {3} and name {4}
+
+|  |  |
+|---|---|
+| **Java constant** | `BasicFilesIntegrationConnectorsAuditCode.OPEN_LINEAGE_IDENTITY_SET` |
+| **Severity** | INFO - The server is providing information about its normal operation. |
+| **Message inserts** | `{0}`, `{1}`, `{2}`, `{3}`, `{4}` |
+
+**System action**
+
+The element was catalogued with a different resourceName or namespacePath.  The connector has updated these two properties so that lineage reported for the canonical path name in this namespace is attached to the element, whichever machine reports it.
+
+**User action**
+
+No action is required.  If the namespace is not the one that your OpenLineage producers report, set the openLineageNamespace configuration property.
 
 
 ----
