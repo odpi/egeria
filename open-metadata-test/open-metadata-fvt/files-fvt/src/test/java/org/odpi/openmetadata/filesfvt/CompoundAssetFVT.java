@@ -8,6 +8,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.odpi.openmetadata.adapters.connectors.integration.basicfiles.ParentFolder;
 import org.odpi.openmetadata.adapters.connectors.integration.basicfiles.controls.FilesTemplateType;
 import org.odpi.openmetadata.adapters.connectors.surveyaction.controls.FolderRequestParameter;
+import org.odpi.openmetadata.adapters.connectors.surveyaction.controls.FormatExtractionRequestParameter;
 import org.odpi.openmetadata.contentpacks.core.RequestTypeDefinition;
 import org.odpi.openmetadata.frameworks.opengovernance.controls.ActionTarget;
 import org.odpi.openmetadata.frameworks.openmetadata.connectorcontext.AssetClient;
@@ -131,6 +132,43 @@ public class CompoundAssetFVT
                          getResourceProperties(compoundAssets.get(ZARR_PATH)).get(FileDirectoryMetric.FILE_COUNT.getDisplayName()));
             assertEquals(CompoundAssetRule.XDMF_HDF5_PAIR.getRuleName(),
                          getResourceProperties(compoundAssets.get(XDMF_PATH)).get("compoundAssetRule"));
+
+            /*
+             * Each compound asset is described from the manifest and header files inside it.  The case has a
+             * dictionary and a Zarr store inside it; the Zarr store and the XDMF file also declare fields.  The
+             * file called flow.h5 is not an HDF5 file, so nothing is reported for it.
+             */
+            Map<String, OpenMetadataElement> formatMetadata = getFormatAnnotations(firstSurvey, SurveyFolderAnnotationType.FORMAT_METADATA);
+
+            assertEquals(Set.of(CASE_PATH + "/system/controlDict", CASE_PATH + "/postProcessing/fields.zarr/.zgroup", ZARR_PATH + "/.zgroup", XDMF_PATH),
+                         formatMetadata.keySet(),
+                         "The survey should describe the dictionary and the nested store in the case, the Zarr store and the XDMF file.");
+
+            Map<String, String> dictionaryProperties = getResourceProperties(formatMetadata.get(CASE_PATH + "/system/controlDict"));
+
+            assertEquals("OpenFOAM Dictionary", dictionaryProperties.get("format"));
+            assertEquals("simpleFoam", dictionaryProperties.get("application"));
+            assertEquals("2.0", dictionaryProperties.get("formatVersion"));
+            assertEquals(CASE_PATH, dictionaryProperties.get("relativePath"));
+            assertEquals(CompoundAssetRule.OPENFOAM_CASE.getRuleName(), dictionaryProperties.get("compoundAssetRule"));
+            assertEquals("false", dictionaryProperties.get("truncated"));
+
+            assertEquals("Zarr", getResourceProperties(formatMetadata.get(ZARR_PATH + "/.zgroup")).get("format"));
+            assertEquals("1", getResourceProperties(formatMetadata.get(ZARR_PATH + "/.zgroup")).get("fieldCount"));
+            assertEquals("XDMF", getResourceProperties(formatMetadata.get(XDMF_PATH)).get("format"));
+            assertEquals("3.0", getResourceProperties(formatMetadata.get(XDMF_PATH)).get("formatVersion"));
+
+            Map<String, OpenMetadataElement> declaredSchemas = getFormatAnnotations(firstSurvey, SurveyFolderAnnotationType.DECLARED_SCHEMA);
+
+            assertEquals(Set.of(ZARR_PATH + "/.zgroup", XDMF_PATH), declaredSchemas.keySet(),
+                         "Only the Zarr store and the XDMF file declare fields.");
+            assertEquals("Zarr", FilesFvtTestSupport.getStringProperty(declaredSchemas.get(ZARR_PATH + "/.zgroup"), OpenMetadataProperty.SCHEMA_TYPE.name));
+
+            String zarrSchema = FilesFvtTestSupport.getStringProperty(declaredSchemas.get(ZARR_PATH + "/.zgroup"), OpenMetadataProperty.JSON_PROPERTIES.name);
+
+            assertTrue(zarrSchema.contains("\"temperature\"") && zarrSchema.contains("<f8"),
+                       "The declared schema should list the temperature array and its data type: " + zarrSchema);
+            assertTrue(FilesFvtTestSupport.getStringProperty(declaredSchemas.get(XDMF_PATH), OpenMetadataProperty.JSON_PROPERTIES.name).contains("\"pressure\""));
 
             Map<String, String> measurements = getResourceProperties(getAnnotation(firstSurvey, SurveyFolderAnnotationType.MEASUREMENTS));
 
@@ -259,6 +297,23 @@ public class CompoundAssetFVT
 
             assertEquals(Integer.toString(TOTAL_FILES + 1), measurements.get(FileDirectoryMetric.FILE_COUNT.getDisplayName()));
             assertFalse(measurements.containsKey("Number of compound assets"));
+            assertTrue(getFormatAnnotations(fifthSurvey, SurveyFolderAnnotationType.FORMAT_METADATA).isEmpty(),
+                       "The folder survey describes the formats of compound assets only.");
+
+            /*
+             * With format extraction turned off, the compound assets are reported but no file is opened.
+             */
+            requestParameters = new HashMap<>();
+
+            requestParameters.put(FormatExtractionRequestParameter.FORMAT_EXTRACTION.getName(), FormatExtractionRequestParameter.NONE);
+
+            List<OpenMetadataElement> sixthSurvey = survey(openMetadataStore, folderAssetGUID, requestParameters);
+
+            assertEquals(3, getAnnotationsByPath(sixthSurvey, SurveyFolderAnnotationType.COMPOUND_ASSET).size());
+            assertTrue(getFormatAnnotations(sixthSurvey, SurveyFolderAnnotationType.FORMAT_METADATA).isEmpty(),
+                       "No format metadata should be reported when format extraction is turned off.");
+            assertTrue(getFormatAnnotations(sixthSurvey, SurveyFolderAnnotationType.DECLARED_SCHEMA).isEmpty(),
+                       "No declared schema should be reported when format extraction is turned off.");
         }
         finally
         {
@@ -649,6 +704,38 @@ public class CompoundAssetFVT
 
 
     /**
+     * Return the annotations that describe the format of the files inside compound assets, keyed by the path
+     * of the file that each one was read from, relative to the surveyed folder.
+     *
+     * @param annotations annotations reported by a survey
+     * @param annotationType type of annotation: the format metadata or the declared schema
+     * @return map of relative path to annotation
+     */
+    private Map<String, OpenMetadataElement> getFormatAnnotations(List<OpenMetadataElement>  annotations,
+                                                                  SurveyFolderAnnotationType annotationType)
+    {
+        Map<String, OpenMetadataElement> found = new HashMap<>();
+
+        for (OpenMetadataElement annotation : annotations)
+        {
+            if (annotationType.getName().equals(FilesFvtTestSupport.getStringProperty(annotation, OpenMetadataProperty.ANNOTATION_TYPE.name)))
+            {
+                /*
+                 * The qualified name is the asset, the annotation type, the path of the file and the time.
+                 */
+                String[] nameParts = FilesFvtTestSupport.getStringProperty(annotation, OpenMetadataProperty.QUALIFIED_NAME.name).split("::");
+
+                assertTrue(nameParts.length >= 4, "A " + annotationType.getName() + " annotation does not name the file it describes.");
+                assertTrue(found.put(nameParts[2], annotation) == null,
+                           "The survey reported two " + annotationType.getName() + " annotations for " + nameParts[2]);
+            }
+        }
+
+        return found;
+    }
+
+
+    /**
      * Return the resource properties of a measurement annotation.
      *
      * @param annotation annotation
@@ -814,10 +901,24 @@ public class CompoundAssetFVT
      */
     private static void createFile(File root, String relativePath) throws Exception
     {
+        createFile(root, relativePath, relativePath);
+    }
+
+
+    /**
+     * Create a file with the content that its format needs.
+     *
+     * @param root root of the tree
+     * @param relativePath path of the file
+     * @param content content of the file
+     * @throws Exception unable to create the file
+     */
+    private static void createFile(File root, String relativePath, String content) throws Exception
+    {
         File file = new File(root, relativePath);
 
         Files.createDirectories(file.getParentFile().toPath());
-        Files.writeString(file.toPath(), relativePath);
+        Files.writeString(file.toPath(), content);
     }
 
 
@@ -852,18 +953,44 @@ public class CompoundAssetFVT
     private static void createCompoundAssets(File root) throws Exception
     {
         createFile(root, CASE_PATH + "/constant/polyMesh/points");
-        createFile(root, CASE_PATH + "/system/controlDict");
+        createFile(root, CASE_PATH + "/system/controlDict", """
+                FoamFile
+                {
+                    version     2.0;
+                    format      ascii;
+                    class       dictionary;
+                    object      controlDict;
+                }
+
+                application     simpleFoam;
+                endTime         500;
+                """);
         createFile(root, CASE_PATH + "/0/U");
         createFile(root, CASE_PATH + "/0/p");
-        createFile(root, CASE_PATH + "/postProcessing/fields.zarr/.zgroup");
+        createFile(root, CASE_PATH + "/postProcessing/fields.zarr/.zgroup", "{\"zarr_format\": 2}");
         createFile(root, CASE_PATH + "/postProcessing/fields.zarr/0.0");
 
-        createFile(root, ZARR_PATH + "/.zgroup");
-        createFile(root, ZARR_PATH + "/temperature/.zarray");
+        createFile(root, ZARR_PATH + "/.zgroup", "{\"zarr_format\": 2}");
+        createFile(root, ZARR_PATH + "/temperature/.zarray",
+                   "{\"zarr_format\": 2, \"shape\": [2, 2], \"chunks\": [1, 2], \"dtype\": \"<f8\", \"compressor\": null, \"fill_value\": 0, \"order\": \"C\"}");
         createFile(root, ZARR_PATH + "/temperature/0.0");
         createFile(root, ZARR_PATH + "/temperature/0.1");
 
-        createFile(root, XDMF_PATH);
+        createFile(root, XDMF_PATH, """
+                <?xml version="1.0" ?>
+                <Xdmf Version="3.0">
+                  <Domain>
+                    <Grid Name="mesh" GridType="Uniform">
+                      <Topology TopologyType="Tetrahedron" NumberOfElements="12">
+                        <DataItem Dimensions="12 4" Format="HDF">flow.h5:/mesh/topology</DataItem>
+                      </Topology>
+                      <Attribute Name="pressure" AttributeType="Scalar" Center="Node">
+                        <DataItem Dimensions="8" Format="HDF">flow.h5:/pressure</DataItem>
+                      </Attribute>
+                    </Grid>
+                  </Domain>
+                </Xdmf>
+                """);
         createFile(root, "results/flow.h5");
         createFile(root, "results/notes.txt");
     }

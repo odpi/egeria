@@ -110,6 +110,20 @@ public enum SurveyFolderAnnotationType implements AnnotationType
                        "The change fingerprint of a directory is the same in two surveys if nothing beneath it has been added, removed, renamed, resized or rewritten.  A later survey uses it to skip a directory that has not changed.  The files are not opened: it is a change detector, not a hash of the content of the files, and it is not evidence that the content is unaltered.",
                        null),
 
+    FORMAT_METADATA("Compound Asset Format Metadata",
+                    OpenMetadataType.RESOURCE_MEASURE_ANNOTATION.typeName,
+                    AnalysisStep.PROFILING_ASSOCIATED_RESOURCES,
+                    "The description of the data that a manifest or header file inside a compound asset holds.",
+                    "A compound asset often carries its own description: the manifest of an RO-Crate or data package, the metadata files of a Zarr store, the dictionaries of an OpenFOAM case or the header of an HDF5 file.  A format extractor has read that description: its title, the properties it declares and the files or groups it names.  Only the manifest or header is read, up to a byte budget; the data is not read.  The resourceProperties name the compound asset and the file that was read and hold the main values; the jsonProperties hold the whole description, including any notes on what could not be read.",
+                    null),
+
+    DECLARED_SCHEMA("Compound Asset Declared Schema",
+                    OpenMetadataType.SCHEMA_ANALYSIS_ANNOTATION.typeName,
+                    AnalysisStep.PROFILING_ASSOCIATED_RESOURCES,
+                    "The fields, variables or data sets declared by a manifest or header file inside a compound asset.",
+                    "The manifest or header names the fields in the data of the compound asset: the columns of the tables in a data package, the arrays of a Zarr store or the data sets of an HDF5 file.  The jsonProperties list each field with its container, data type and shape.  The schema is what the file declares; the data is not read to check it.",
+                    null),
+
     ;
 
 

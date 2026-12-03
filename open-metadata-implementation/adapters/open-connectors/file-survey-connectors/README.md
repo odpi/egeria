@@ -45,6 +45,17 @@ A compound asset is a single data set that is stored as many files: an OpenFOAM 
 * The survey goes no further into a compound asset, so a compound asset inside another is not reported.  The files inside it are added to the file count and total size of the surveyed folder but are not classified.  The folder's measurements also give `Number of compound assets` and `Number of files in compound assets`.
 * Set the `compoundAssetFolding` request parameter to `NONE` to survey every file individually.
 
+### Format metadata for compound assets
+
+The service uses the [format extractors](#format-extractors) to read what each compound asset says about itself.
+
+* For a compound asset that is a directory, it reads the files that an extractor recognizes in the directory and in the two levels of directory beneath it, in name order, up to 12 files.  For a group of sibling files, it reads the files in the group.
+* Each file read is reported in a `ResourceMeasureAnnotation` (annotation type *Compound Asset Format Metadata*).  Its `resourceProperties` hold the `relativePath` and `compoundAssetRule` of the compound asset, the `format`, `formatVersion`, `sourceFile`, `title`, `memberCount`, `fieldCount`, `truncated` and `bytesRead`, and the properties that the file declares.  The whole description is in `jsonProperties`.
+* If the file declares fields, they are listed in the `jsonProperties` of a `SchemaAnalysisAnnotation` (annotation type *Compound Asset Declared Schema*).
+* The files are read on every survey, including a survey that skips the directory because it has not changed, so the annotations for an unchanged compound asset are the same each time.
+* Files that are not in a compound asset are not read.  Use the File Survey Service for those.
+* Set the `formatExtraction` request parameter to `NONE` to turn this off.  `formatByteBudget` sets the most bytes read from each file (default 1048576).
+
 ### Change detection
 
 The service records a change fingerprint for the surveyed folder and for each directory in the levels beneath it (`changeDetectionDepth`, default 2).  The fingerprint of a directory is a SHA-256 hash of the names, sizes and last modified times of its files and the names and fingerprints of its directories.  The files are not opened.  It is a change detector: it is not a hash of the content of the files and it is not evidence that they are unaltered.
@@ -100,6 +111,36 @@ Each segment has a `namePattern`: literal text, `{name}` for any text, or `{name
 
 ![Report Structure](docs/any-file-survey-action-survey-report.png)
 > Figure 4: report structure for File Survey Service
+
+If the file is a manifest, or is in a scientific format that describes itself, the service also uses a [format extractor](#format-extractors) to report what the file says.
+
+* The description is in a `ResourceMeasureAnnotation` (annotation type *Format Metadata*).
+* If the file declares fields, they are in a `SchemaAnalysisAnnotation` (annotation type *Declared Schema*).
+* Set the `formatExtraction` request parameter to `NONE` to turn this off.  `formatByteBudget` sets the most bytes read from the file (default 1048576).
+
+## Format extractors
+
+A format extractor reads the description that a file carries about the data: a manifest, or the header of a scientific file.  It reads only the manifest or header, up to the byte budget, and never the data.  The extractors are in the `extractors.format` package and are used by the File Survey Service and the Folder Survey Service.  They need no extra libraries.
+
+| Format | Files recognized | What is reported |
+|---|---|---|
+| RO-Crate | `ro-crate-metadata.json` | Name, description, license, author, publisher and keywords of the root data set; its parts; the number of entities of each type. |
+| Frictionless Data Package | `datapackage.json` | Title, version and licenses; each resource; the fields of each table schema. |
+| DVC | `dvc.yaml`, `dvc.lock`, `*.dvc` | Each stage with its command, dependencies, outputs, metrics and parameters. |
+| Kedro Data Catalog | `catalog*.yml`, `catalog*.yaml` | Each data set with its type and location. |
+| CDISC Define-XML | `define*.xml` | Study, standard, each data set and its variables. |
+| Zarr | `.zgroup`, `.zarray`, `.zattrs`, `.zmetadata`, `zarr.json` | Format version, attributes, and each array with its data type, shape and compressor.  Any one of the files describes the whole store. |
+| HDF5 | `.h5`, `.hdf5`, `.hdf`, `.he5`, `.nc`, `.nc4`, `.cgns`, `.med`, `.h5m` | Each group; each data set with its datatype and shape; the simple attributes. |
+| XDMF | `.xdmf`, `.xmf` | Each grid with its topology, geometry and attributes; the data files it names. |
+| STEP | `.step`, `.stp`, `.p21` | `FILE_DESCRIPTION`, `FILE_NAME` and `FILE_SCHEMA` from the header, and the application protocol (such as AP242) that the schema names. |
+| OpenFOAM Dictionary | `controlDict`, `fvSchemes`, `fvSolution`, `blockMeshDict`, `decomposeParDict` and the property files | The `FoamFile` header, the top-level settings and the settings in each sub-dictionary. |
+| CalculiX Input Deck | `.inp` | Heading, the number of times each keyword is used, materials, element types, analysis procedures and included files. |
+
+* A file is matched by its name, then by its content.  A file with a matching name that is not in the format is ignored.
+* A file that cannot be read, or is malformed, is reported with a note that says why.  The survey does not fail.
+* If the byte budget is used up, the description holds what was read so far, `truncated` is `true` and a note says so.
+* The HDF5 extractor is written in Java from the HDF5 file format specification.  It reads superblock versions 0 to 3, both versions of object header, groups held as symbol tables and groups whose links are in the object header.  It does not read groups or attributes held in a fractal heap (dense storage); it reports them in a note.
+* The lists in a description are bounded: 200 members, 400 fields and 120 properties are listed, and the counts give the totals.
 
 ## CSV File Survey Service
 

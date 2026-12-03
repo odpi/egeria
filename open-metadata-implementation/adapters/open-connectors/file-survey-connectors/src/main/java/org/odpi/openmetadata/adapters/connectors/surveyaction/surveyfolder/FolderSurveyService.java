@@ -16,6 +16,10 @@ import org.odpi.openmetadata.frameworks.openmetadata.metadataelements.OpenMetada
 import org.odpi.openmetadata.frameworks.openmetadata.properties.surveyreports.*;
 import org.odpi.openmetadata.frameworks.openmetadata.search.NewElementOptions;
 import org.odpi.openmetadata.frameworks.opensurvey.controls.SurveyFolderAnnotationType;
+import org.odpi.openmetadata.adapters.connectors.surveyaction.controls.FormatExtractionRequestParameter;
+import org.odpi.openmetadata.adapters.connectors.surveyaction.extractors.format.FormatAnnotationBuilder;
+import org.odpi.openmetadata.adapters.connectors.surveyaction.extractors.format.FormatExtractors;
+import org.odpi.openmetadata.adapters.connectors.surveyaction.extractors.format.FormatMetadata;
 import org.odpi.openmetadata.adapters.connectors.surveyaction.extractors.FileStatsExtractor;
 import org.odpi.openmetadata.adapters.connectors.surveyaction.ffdc.SurveyServiceAuditCode;
 import org.odpi.openmetadata.frameworks.auditlog.AuditLog;
@@ -129,6 +133,16 @@ public class FolderSurveyService extends SurveyActionServiceConnector
      * Recognizes compound assets.  Null if they are not being folded.
      */
     private CompoundAssetDetector compoundAssetDetector = null;
+
+    /*
+     * Format extraction: whether the manifest and header files inside each compound asset are read, and the
+     * most bytes read from each one.
+     */
+    static final int MAX_FORMAT_FILES_PER_COMPOUND_ASSET = 12;
+    static final int MAX_FORMAT_FILE_DEPTH               = 2;
+
+    private boolean formatExtraction = true;
+    private long    formatByteBudget = FormatExtractionRequestParameter.DEFAULT_BYTE_BUDGET;
 
     /*
      * Change detection: the fingerprints of the directories as they are now, the profiles recorded with the
@@ -518,6 +532,9 @@ public class FolderSurveyService extends SurveyActionServiceConnector
         final String methodName = "setUpCompoundAssetFolding";
 
         compoundAssetDetector = null;
+
+        formatExtraction = FormatExtractionRequestParameter.isExtractionRequested(surveyContext.getRequestParameters());
+        formatByteBudget = FormatExtractionRequestParameter.getByteBudget(surveyContext.getRequestParameters());
 
         if (FOLDING_NONE.equalsIgnoreCase(this.getRequestParameter(FolderRequestParameter.COMPOUND_ASSET_FOLDING, FOLDING_FOLD)))
         {
@@ -1551,6 +1568,87 @@ public class FolderSurveyService extends SurveyActionServiceConnector
 
 
         /**
+         * Return the annotations that report what a compound asset says about itself.  The manifest and
+         * header files inside it are read by the format extractors: for a directory, the files in it and
+         * in the two levels of directory beneath it; for a group of sibling files, the files in the group.
+         * The files are read each time the survey runs, whether or not the directory has changed, so that
+         * the survey of an unchanged directory reports the same annotations.
+         *
+         * @param summary description of the compound asset
+         * @return annotations - none if the compound asset has no file that an extractor recognizes
+         * @throws PropertyServerException    problem writing the JSON properties
+         * @throws UserNotAuthorizedException the service was disconnected
+         */
+        private List<Annotation> getFormatAnnotations(FolderProfileCache.CompoundAssetSummary summary) throws PropertyServerException,
+                                                                                                              UserNotAuthorizedException
+        {
+            List<Annotation> formatAnnotations = new ArrayList<>();
+
+            if ((rootFolder == null) || (summary.relativePath == null))
+            {
+                return formatAnnotations;
+            }
+
+            File       location = new File(rootFolder, summary.relativePath.replace('/', File.separatorChar));
+            List<File> formatFiles;
+
+            if (summary.directory)
+            {
+                formatFiles = FormatExtractors.findFiles(location, MAX_FORMAT_FILE_DEPTH, MAX_FORMAT_FILES_PER_COMPOUND_ASSET);
+            }
+            else
+            {
+                formatFiles = new ArrayList<>();
+
+                if (summary.memberFiles != null)
+                {
+                    List<String> memberFileNames = new ArrayList<>(summary.memberFiles);
+
+                    Collections.sort(memberFileNames);
+
+                    for (String memberFileName : memberFileNames)
+                    {
+                        File memberFile = new File(location.getParentFile(), memberFileName);
+
+                        if ((formatFiles.size() < MAX_FORMAT_FILES_PER_COMPOUND_ASSET) && (FormatExtractors.accepts(memberFile)))
+                        {
+                            formatFiles.add(memberFile);
+                        }
+                    }
+                }
+            }
+
+            for (File formatFile : formatFiles)
+            {
+                FormatMetadata formatMetadata = FormatExtractors.extract(formatFile, formatByteBudget);
+
+                if (formatMetadata == null)
+                {
+                    continue;
+                }
+
+                Map<String, String> resourceProperties = new HashMap<>();
+
+                resourceProperties.put(RELATIVE_PATH_PROPERTY, summary.relativePath);
+                resourceProperties.put("compoundAssetRule", summary.ruleName);
+
+                for (AnnotationProperties annotationProperties : FormatAnnotationBuilder.getAnnotations(surveyActionServiceConnector,
+                                                                                                        formatMetadata,
+                                                                                                        getCanonicalPathName(formatFile),
+                                                                                                        getSubjectName(formatFile),
+                                                                                                        resourceProperties,
+                                                                                                        SurveyFolderAnnotationType.FORMAT_METADATA,
+                                                                                                        SurveyFolderAnnotationType.DECLARED_SCHEMA))
+                {
+                    formatAnnotations.add(new Annotation(annotationProperties));
+                }
+            }
+
+            return formatAnnotations;
+        }
+
+
+        /**
          * Return this profile in the form that is stored with the change fingerprint of the folder.
          *
          * @param relativePath path of the folder relative to the surveyed folder
@@ -1808,6 +1906,11 @@ public class FolderSurveyService extends SurveyActionServiceConnector
             for (FolderProfileCache.CompoundAssetSummary compoundAsset : compoundAssets)
             {
                 newAnnotations.add(getCompoundAssetAnnotation(compoundAsset));
+
+                if (formatExtraction)
+                {
+                    newAnnotations.addAll(getFormatAnnotations(compoundAsset));
+                }
             }
 
             /*
