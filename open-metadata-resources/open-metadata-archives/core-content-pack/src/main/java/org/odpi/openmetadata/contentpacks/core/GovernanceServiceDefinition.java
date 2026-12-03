@@ -24,6 +24,7 @@ import org.odpi.openmetadata.adapters.connectors.usageinsight.popularity.Lovelac
 import org.odpi.openmetadata.adapters.connectors.subscriptions.CancelSubscriptionGovernanceActionProvider;
 import org.odpi.openmetadata.adapters.connectors.subscriptions.CreateSubscriptionGovernanceActionProvider;
 import org.odpi.openmetadata.adapters.connectors.governanceactions.stewardship.DecisionRecorderGovernanceActionProvider;
+import org.odpi.openmetadata.adapters.connectors.governanceactions.stewardship.MissingResourceResolverGovernanceActionProvider;
 import org.odpi.openmetadata.adapters.connectors.governanceactions.verification.TypeCasterGovernanceActionProvider;
 import org.odpi.openmetadata.adapters.connectors.integration.bitol.contractevaluator.ODCSContractEvaluatorGovernanceActionProvider;
 import org.odpi.openmetadata.adapters.connectors.governanceactions.verification.TypeDetectorGovernanceActionProvider;
@@ -292,6 +293,17 @@ public enum GovernanceServiceDefinition
                   ResourceUse.CHOOSE_PATH,
                   DeployedImplementationType.GOVERNANCE_ACTION_SERVICE_CONNECTOR,
                   ContentPackDefinition.CORE_CONTENT_PACK),
+
+    /**
+     * Record a steward's decision about a resource that the files monitor has reported as missing.
+     */
+    MISSING_RESOURCE_RESOLVER("8584c66d-0081-4768-b0b9-85b9d5d5d545",
+                              "missing-resource-resolver-governance-action-service",
+                              "Resolve a Missing Resource Governance Action Service",
+                              new MissingResourceResolverGovernanceActionProvider(),
+                              ResourceUse.IMPROVE_METADATA,
+                              DeployedImplementationType.GOVERNANCE_ACTION_SERVICE_CONNECTOR,
+                              ContentPackDefinition.CORE_CONTENT_PACK),
 
     /**
      * Record a decision about the action targets.

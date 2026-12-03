@@ -52,6 +52,18 @@ The `publishZones` request parameter/configuration property provides Zone Publis
 
 Zone Publisher replaces the zones of each asset.  It passes on the zones that the assets were in before, as a comma-separated list in the `previousZones` request parameter.  A later step in a governance action process can map `previousZones` to `publishZones` to put the assets back where they came from - this is how the `Egeria::EnforceDataContractProcess` process releases an asset from quarantine.  If the assets were in no zones, `previousZones` is not passed on (unless an earlier step set it, in which case it is passed on empty).
 
+##### Cascading a zone change
+
+By default, only the action targets change.  Set the `cascade` request parameter to `true` to give the same zones to the elements beneath each action target, in the same governance action:
+
+* The cascade follows the `FolderHierarchy`, `NestedFile` and `CollectionMembership` relationships downwards, so it covers the folders and files beneath a folder and the members of a collection, at every level.
+* An element beneath an action target that is in a protected zone is left alone, along with everything beneath it.  The protected zones are set in the `protectedZones` request parameter/configuration property (a comma separated list).  The default is `quarantine`, so cascading a zone change through a folder does not release a file that has been quarantined.  A protected zone that is also one of the `publishZones` is not protected.
+* The action targets themselves are always changed, whatever zones they are in.
+* `previousZones` describes the action targets only.
+* The audit log message `GOVERNANCE-ACTION-CONNECTORS-0066` records how many elements were changed, how many were already in the right zones and how many were protected.  It is the completion message of the engine action, so the whole cascade is one audited step.
+
+The zones of new files are a separate matter: the [Data Files Monitor](../../integration-connectors/files-integration-connectors/README.md) creates the folders and files that it catalogues in the zones of the folder above them.
+
 #### Action Targets
 
 The assets that need their zones updated are linked to the governance action as action targets named `newAsset`.  Action targets named `*` are also updated.  Action targets with any other name are ignored, so a governance action process can pass other elements, such as the source file of a copied asset, without changing their zones.

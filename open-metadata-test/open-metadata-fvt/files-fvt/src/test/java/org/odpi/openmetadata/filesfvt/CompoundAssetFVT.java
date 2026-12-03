@@ -458,7 +458,9 @@ public class CompoundAssetFVT
 
             /*
              * The case gains a time directory and the Zarr store is removed.  On the next refresh the case's
-             * data set is updated and the Zarr store's data set leaves the catalogue.  Nothing else changes.
+             * data set is updated and the Zarr store is reported as missing.  One absence is not enough to remove
+             * a catalog entry, so the Zarr store's data set leaves the catalogue on the refresh after that.
+             * Nothing else changes.
              */
             createFile(folder, CASE_PATH + "/1/U");
             deleteRecursively(new File(folder, ZARR_PATH));
@@ -466,6 +468,26 @@ public class CompoundAssetFVT
             OMAGPlatformExtension.getIntegrationDaemonClient().refreshConnectors();
 
             String caseCollectionGUID = caseCollection.getElementGUID();
+            String zarrCollectionGUID = zarrCollection.getElementGUID();
+
+            FilesFvtTestSupport.waitFor("the folder cataloguer to report that the Zarr store is missing",
+                                         "files.fvt.refresh.timeout.seconds",
+                                         180,
+                                         () ->
+                                         {
+                                             RelatedMetadataElementList reports = openMetadataStore.getRelatedMetadataElements(zarrCollectionGUID,
+                                                                                                                                2,
+                                                                                                                                OpenMetadataType.REQUEST_FOR_ACTION_TARGET_RELATIONSHIP.typeName,
+                                                                                                                                0,
+                                                                                                                                FilesFvtTestSupport.MAX_PAGE_SIZE);
+
+                                             return (reports != null) && (reports.getElementList() != null) && (! reports.getElementList().isEmpty());
+                                         });
+
+            assertEquals(3, getCatalogued(openMetadataStore, folder, OpenMetadataType.DATA_FILE_COLLECTION.typeName).size(),
+                         "The Zarr store was removed from the catalogue the first time it was missing.");
+
+            OMAGPlatformExtension.getIntegrationDaemonClient().refreshConnectors();
 
             FilesFvtTestSupport.waitFor("the folder cataloguer to update the case and remove the Zarr store",
                                          "files.fvt.refresh.timeout.seconds",

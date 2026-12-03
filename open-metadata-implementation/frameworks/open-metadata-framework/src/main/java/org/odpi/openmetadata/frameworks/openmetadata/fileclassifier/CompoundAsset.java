@@ -27,6 +27,7 @@ public class CompoundAsset
     private long                 directoryCount   = 0L;
     private long                 totalSize        = 0L;
     private Date                 lastModifiedTime = null;
+    private Date                 oldestModifiedTime = null;
     private final Map<String, Integer> fileExtensionCounts = new TreeMap<>();
 
 
@@ -172,6 +173,18 @@ public class CompoundAsset
 
 
     /**
+     * Return the modification time of the file in the compound asset that has been left unchanged for the longest time.
+     *
+     * @return date, or null if there are no files, or the file system does not supply modification times
+     */
+    public Date getOldestModifiedTime()
+    {
+        summarize();
+        return oldestModifiedTime;
+    }
+
+
+    /**
      * Return the number of files with each file extension.  Files with no extension are counted under an
      * empty string.
      *
@@ -254,6 +267,11 @@ public class CompoundAsset
         if ((lastModified > 0) && ((lastModifiedTime == null) || (lastModifiedTime.getTime() < lastModified)))
         {
             lastModifiedTime = new Date(lastModified);
+        }
+
+        if ((lastModified > 0) && ((oldestModifiedTime == null) || (oldestModifiedTime.getTime() > lastModified)))
+        {
+            oldestModifiedTime = new Date(lastModified);
         }
 
         String fileName  = file.getName();

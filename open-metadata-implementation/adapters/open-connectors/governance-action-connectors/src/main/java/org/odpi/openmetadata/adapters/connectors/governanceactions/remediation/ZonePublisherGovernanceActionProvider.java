@@ -54,6 +54,7 @@ public class ZonePublisherGovernanceActionProvider extends GovernanceActionServi
 
         List<String> recognizedConfigurationProperties = new ArrayList<>();
         recognizedConfigurationProperties.add(ZonePublisherRequestParameter.PUBLISH_ZONES.getName());
+        recognizedConfigurationProperties.add(ZonePublisherRequestParameter.PROTECTED_ZONES.getName());
         connectorType.setRecognizedConfigurationProperties(recognizedConfigurationProperties);
 
         super.connectorTypeBean = connectorType;

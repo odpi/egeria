@@ -53,6 +53,14 @@ public enum BasicFilesMonitoringConfigurationProperty
                             "The OpenLineage namespace that the files in this directory are reported in.  It is stored in the namespacePath property of each file, folder and compound asset that the connector catalogues, alongside the canonical path name in the resourceName property.  Together they are the OpenLineage identity of the element, so that lineage from any machine that reports this namespace and the canonical path name is attached to it.  The default value is 'file'.",
                             "string",
                             "file"),
+
+    /**
+     * Controls what happens to a catalog entry when its file, directory or compound asset can not be found.
+     */
+    MISSING_RESOURCE_CONFIRMATION ("missingResourceConfirmation",
+                                   "Controls what happens to the catalog entry for a file, directory or compound asset that can not be found.  The default value is 'SECOND_ABSENCE': the first time the resource is missing, the connector records a 'Missing Resource' request for action against the catalog entry and leaves it alone; the catalog entry is archived or deleted if the resource is still missing at the next refresh, and the request for action is removed if the resource is back.  One absence is not reliable evidence that a resource has gone, particularly on network storage.  If it is set to 'IMMEDIATE' then the catalog entry is archived or deleted the first time that the resource is missing.",
+                                   "string",
+                                   "IMMEDIATE"),
     ;
 
     public final String           name;

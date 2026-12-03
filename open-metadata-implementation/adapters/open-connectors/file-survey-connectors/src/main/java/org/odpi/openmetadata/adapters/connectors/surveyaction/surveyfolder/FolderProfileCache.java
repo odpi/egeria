@@ -25,9 +25,15 @@ public class FolderProfileCache
     public static final String NULL_KEY = "<null>";
 
     /**
+     * The current version of the layout of this cache.  Version 2 added the oldest file modification times.
+     * A profile cached by an earlier version is not used, because it is missing values that the survey reports.
+     */
+    public static final int CURRENT_VERSION = 2;
+
+    /**
      * Version of the layout of this cache.
      */
-    public int version = 1;
+    public int version = CURRENT_VERSION;
 
     /**
      * The survey options that the profile depends on.  The cache is only used by a survey with the same options.
@@ -94,6 +100,11 @@ public class FolderProfileCache
      * Latest file modification time.
      */
     public Long lastFileModificationTime = null;
+
+    /**
+     * Modification time of the file that has been left unchanged for the longest time.
+     */
+    public Long oldestFileModificationTime = null;
 
     /**
      * Number of files with each file extension.
@@ -246,6 +257,11 @@ public class FolderProfileCache
          * Latest time that a file in the compound asset was modified.
          */
         public Long lastFileModificationTime = null;
+
+        /**
+         * Modification time of the file in the compound asset that has been left unchanged for the longest time.
+         */
+        public Long oldestFileModificationTime = null;
 
         /**
          * Number of files with each file extension.

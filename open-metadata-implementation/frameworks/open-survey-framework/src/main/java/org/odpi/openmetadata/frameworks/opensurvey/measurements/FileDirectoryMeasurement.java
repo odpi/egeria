@@ -39,6 +39,8 @@ public class FileDirectoryMeasurement
     private long   inaccessibleFileCount           = 0L;
     private Date   lastFileCreationTime            = null;
     private Date   lastFileModificationTime        = null;
+    private Date   oldestFileModificationTime      = null;
+    private String dormancyEvidence                = null;
 
 
     /**
@@ -229,6 +231,26 @@ public class FileDirectoryMeasurement
         this.lastFileModificationTime = lastFileModificationTime;
     }
 
+    public Date getOldestFileModificationTime()
+    {
+        return oldestFileModificationTime;
+    }
+
+    public void setOldestFileModificationTime(Date oldestFileModificationTime)
+    {
+        this.oldestFileModificationTime = oldestFileModificationTime;
+    }
+
+    public String getDormancyEvidence()
+    {
+        return dormancyEvidence;
+    }
+
+    public void setDormancyEvidence(String dormancyEvidence)
+    {
+        this.dormancyEvidence = dormancyEvidence;
+    }
+
     @Override
     public String toString()
     {
@@ -251,6 +273,8 @@ public class FileDirectoryMeasurement
                 ", inaccessibleFileCount=" + inaccessibleFileCount +
                 ", lastFileCreationTime=" + lastFileCreationTime +
                 ", lastFileModificationTime=" + lastFileModificationTime +
+                ", oldestFileModificationTime=" + oldestFileModificationTime +
+                ", dormancyEvidence='" + dormancyEvidence + '\'' +
                 '}';
     }
 }

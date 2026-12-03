@@ -67,6 +67,7 @@ class BasicFilesMonitorIntegrationProviderBase extends IntegrationConnectorProvi
                       BasicFilesMonitoringConfigurationProperty.FALLBACK_ZONES.getName(),
                       BasicFilesMonitoringConfigurationProperty.COMPOUND_ASSET_FOLDING.getName(),
                       BasicFilesMonitoringConfigurationProperty.COMPOUND_ASSET_RULES.getName(),
-                      BasicFilesMonitoringConfigurationProperty.OPEN_LINEAGE_NAMESPACE.getName()));
+                      BasicFilesMonitoringConfigurationProperty.OPEN_LINEAGE_NAMESPACE.getName(),
+                      BasicFilesMonitoringConfigurationProperty.MISSING_RESOURCE_CONFIRMATION.getName()));
     }
 }

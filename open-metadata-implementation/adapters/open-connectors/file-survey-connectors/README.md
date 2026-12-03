@@ -68,6 +68,19 @@ The service records a change fingerprint for the surveyed folder and for each di
 
 Audit log messages `SURVEY-ACTION-SERVICE-0017` to `-0019` record the rules in use, any rule that is not valid, and how much of the survey was skipped.
 
+### Dormancy evidence
+
+The measurements of a folder (annotation type *Capture File Counts*) and of a compound asset include the evidence needed to judge how long it has been dormant.  It is in the annotation's `resourceProperties` and in the `jsonProperties`:
+
+* `lastFileModificationTime` is the modification time of the file changed most recently, in the folder or any folder beneath it.
+* `oldestFileModificationTime` is the modification time of the file that has been left unchanged for the longest.
+* `dormancyEvidence` is `measured` when both times were read from the file system.  It is `notEstablished` when the file system did not supply modification times, or there are no files to measure.  Then neither time is reported.
+* A time is never invented.  Some file systems, particularly network and object stores, return zero (1 January 1970) for a modification time they do not have.  Such a time is ignored rather than reported, and the time of the survey is never used in its place - the first would make the folder look decades old and the second would make it look freshly changed.
+* The evidence does not include a count of the days since the last change.  That would be different in every survey, and two surveys of an unchanged folder report exactly the same annotations (see [change detection](#change-detection)).  Work it out from `lastFileModificationTime` when it is needed.
+* A folder profile kept by an earlier release does not hold the oldest time, so the first survey after an upgrade profiles every directory again.
+
+The File Survey Service reports `dormancyEvidence` for a single file in the same way, alongside its `lastModifiedTime`.
+
 ### Directory layout standards
 
 The service also analyses the layout of the files and directories beneath the folder.  This is controlled by the `layoutAnalysis` request parameter:

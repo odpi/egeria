@@ -951,12 +951,28 @@ public abstract class BasicFilesMonitorIntegrationConnectorBase extends Integrat
      * The file no longer exists so this method updates the metadata catalog. This may be a call to delete() or an archive action
      * depending on the setting of the allowCatalogDelete configuration property.
      *
+     * This method is called when the file system reports that a file has been deleted.  When absences are confirmed,
+     * that report is not acted on: it is a single observation, and one absence is not reliable evidence that a file
+     * has gone, particularly on network storage.  The catalog entry is left to the connector's refresh, which records
+     * a Missing Resource request for action the first time it finds the file missing and removes the catalog entry
+     * the next time.
+     *
      * @param file Java file access object
+     * @param confirmMissingResources is the catalog entry kept until a second refresh finds the file missing?
      * @param methodName calling method
      */
-    public void deleteFileInCatalog(File   file,
-                                    String methodName)
+    public void deleteFileInCatalog(File    file,
+                                    boolean confirmMissingResources,
+                                    String  methodName)
     {
+        if (confirmMissingResources)
+        {
+            /*
+             * Left to the refresh, which needs to find the file missing twice.
+             */
+            return;
+        }
+
         if (this.isActive())
         {
             try
@@ -1018,6 +1034,78 @@ public abstract class BasicFilesMonitorIntegrationConnectorBase extends Integrat
                                            error.getMessage()),
                                    error);
             }
+        }
+    }
+
+
+    /**
+     * The resource for a catalogued element can not be found.  Decide whether the element can be removed from
+     * the catalog.
+     *
+     * @param missingResourceFindings the missing resources reported so far - null if absences are not confirmed
+     * @param element catalogued file, folder or compound asset
+     * @param pathName path name of the resource
+     * @param methodName calling method
+     * @return true if the element can be removed
+     * @throws InvalidParameterException invalid parameter
+     * @throws PropertyServerException unable to communicate with the repository
+     * @throws UserNotAuthorizedException access problem for userId
+     */
+    protected boolean isAbsenceConfirmed(MissingResourceFindings missingResourceFindings,
+                                         OpenMetadataRootElement element,
+                                         String                  pathName,
+                                         String                  methodName) throws InvalidParameterException,
+                                                                                    PropertyServerException,
+                                                                                    UserNotAuthorizedException
+    {
+        if (missingResourceFindings == null)
+        {
+            return true;
+        }
+
+        String elementGUID     = element.getElementHeader().getGUID();
+        String elementTypeName = element.getElementHeader().getType().getTypeName();
+
+        MissingResourceFindings.Outcome outcome = missingResourceFindings.recordAbsence(elementGUID, elementTypeName, pathName);
+
+        if (outcome == MissingResourceFindings.Outcome.FIRST_ABSENCE)
+        {
+            logRecord(methodName,
+                      BasicFilesIntegrationConnectorsAuditCode.MISSING_RESOURCE_RECORDED.getMessageDefinition(connectorName,
+                                                                                                              pathName,
+                                                                                                              elementTypeName,
+                                                                                                              elementGUID));
+        }
+
+        return (outcome == MissingResourceFindings.Outcome.CONFIRMED);
+    }
+
+
+    /**
+     * The resource for a catalogued element is there.  If it was reported as missing, the report is withdrawn.
+     *
+     * @param missingResourceFindings the missing resources reported so far - null if absences are not confirmed
+     * @param element catalogued file, folder or compound asset
+     * @param pathName path name of the resource
+     * @param methodName calling method
+     * @throws InvalidParameterException invalid parameter
+     * @throws PropertyServerException unable to communicate with the repository
+     * @throws UserNotAuthorizedException access problem for userId
+     */
+    protected void resourceFound(MissingResourceFindings missingResourceFindings,
+                                 OpenMetadataRootElement element,
+                                 String                  pathName,
+                                 String                  methodName) throws InvalidParameterException,
+                                                                            PropertyServerException,
+                                                                            UserNotAuthorizedException
+    {
+        if ((missingResourceFindings != null) && (missingResourceFindings.recordPresence(element.getElementHeader().getGUID())))
+        {
+            logRecord(methodName,
+                      BasicFilesIntegrationConnectorsAuditCode.MISSING_RESOURCE_FOUND.getMessageDefinition(connectorName,
+                                                                                                           pathName,
+                                                                                                           element.getElementHeader().getType().getTypeName(),
+                                                                                                           element.getElementHeader().getGUID()));
         }
     }
 

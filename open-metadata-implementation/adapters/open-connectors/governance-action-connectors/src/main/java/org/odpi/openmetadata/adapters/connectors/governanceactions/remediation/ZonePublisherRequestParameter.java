@@ -17,6 +17,8 @@ import java.util.List;
 public enum ZonePublisherRequestParameter
 {
     PUBLISH_ZONES ("publishZones", "The list of governance zones that defines the asset's zone membership.  These zones replace any zones that were previously set up.", "array<string>", "zone1,zone2"),
+    CASCADE ("cascade", "Set to true to make the same change to the elements beneath each action target: the folders and files in a folder, and the members of a collection, all the way down.", "boolean", "true"),
+    PROTECTED_ZONES ("protectedZones", "The governance zones that protect an element beneath an action target from a cascaded change.  An element in one of these zones keeps its zones, and so does everything beneath it, unless the zones being published include that zone.  The default is quarantine.", "array<string>", "quarantine"),
     PREVIOUS_ZONES ("previousZones", "The governance zones that the asset was in before its zones were changed.  The service passes this on to the steps that follow it in a governance action process, so that a later step can put the asset back in the zones that it came from.", "array<string>", "zone1,zone2"),
     ;
 
@@ -100,6 +102,8 @@ public enum ZonePublisherRequestParameter
         List<RequestParameterType> requestParameterTypes = new ArrayList<>();
 
         requestParameterTypes.add(PUBLISH_ZONES.getRequestParameterType());
+        requestParameterTypes.add(CASCADE.getRequestParameterType());
+        requestParameterTypes.add(PROTECTED_ZONES.getRequestParameterType());
 
         return requestParameterTypes;
     }
