@@ -9,7 +9,6 @@ import org.odpi.openmetadata.frameworks.connectors.ffdc.ConnectorCheckedExceptio
 import org.odpi.openmetadata.frameworks.opengovernance.GeneralGovernanceActionService;
 import org.odpi.openmetadata.frameworks.openmetadata.ffdc.OMFCheckedExceptionBase;
 import org.odpi.openmetadata.frameworks.opengovernance.controls.ActionTarget;
-import org.odpi.openmetadata.frameworks.opengovernance.controls.Guard;
 import org.odpi.openmetadata.frameworks.opengovernance.properties.ActionTargetElement;
 import org.odpi.openmetadata.frameworks.openmetadata.refdata.CompletionStatus;
 import org.odpi.openmetadata.frameworks.openmetadata.ffdc.UserNotAuthorizedException;
@@ -23,19 +22,18 @@ import org.odpi.openmetadata.frameworks.openmetadata.types.OpenMetadataType;
 import java.util.*;
 
 /**
- * ZonePublisherGovernanceActionConnector sets the supplied governance zone names into the assets supplied as action targets.
- * If there is at least one asset, their zones are updated, and the output guard is set to zone-assigned.
- * If no Assets are passed as action targets the output guard is no-targets-detected.
- * The zones that the assets were in before the change are passed on in the previousZones request parameter, so that
- * a later step in a governance action process can restore them.
+ * ZonePublisherGovernanceActionConnector sets the supplied governance zone names into the elements supplied as
+ * newAsset (or "*") action targets.  The zones come from the publishZones configuration property of the service's
+ * connection, and the publishZones request parameter overrides it.  Either may be a comma separated list, and the
+ * configuration property may also be a list of zone names.
+ * If at least one element is updated, the output guard is zones-assigned.
+ * If no zones are supplied, the AssetZoneMembership classification is removed from the elements and the output
+ * guard is no-zones-detected.
+ * If there are no newAsset (or "*") action targets, the output guard is no-targets-detected.
+ * If an element can not be updated, the output guard is zone-publishing-failed.
  */
 public class ZonePublisherGovernanceActionConnector extends GeneralGovernanceActionService
 {
-    /**
-     * Value used to set up the zones.
-     */
-    private List<String> publishZones = null;
-
     /**
      * Indicates that the governance action service is completely configured and can begin processing.
      * This is a standard method from the Open Connector Framework (OCF) so
@@ -51,110 +49,56 @@ public class ZonePublisherGovernanceActionConnector extends GeneralGovernanceAct
 
         super.start();
 
-        Map<String, Object> configurationProperties = connectionBean.getConfigurationProperties();
-
-        /*
-         * Retrieve the configuration properties from the Connection object.  These properties affect all requests to this connector.
-         */
-        if (configurationProperties != null)
-        {
-            Object publishZonesOption = configurationProperties.get(ZonePublisherRequestParameter.PUBLISH_ZONES.getName());
-
-            if (publishZonesOption != null)
-            {
-                publishZones = getZoneArrayFromString(publishZonesOption.toString());
-            }
-        }
-
-        /*
-         * Retrieve the zones to set in the assets.  This may override the value set in the configuration properties.
-         */
-        if (governanceContext.getRequestParameters() != null)
-        {
-            Map<String, String> requestParameters = governanceContext.getRequestParameters();
-
-            for (String requestParameterName : requestParameters.keySet())
-            {
-                if (requestParameterName != null)
-                {
-                    if (ZonePublisherRequestParameter.PUBLISH_ZONES.getName().equals(requestParameterName))
-                    {
-                        publishZones = getZoneArrayFromString(requestParameters.get(requestParameterName));
-                    }
-                }
-            }
-        }
-
-        List<String>              outputGuards  = new ArrayList<>();
-        List<String>              previousZones = new ArrayList<>();
-        boolean                   zonesChanged  = false;
+        List<String>              outputGuards = new ArrayList<>();
         CompletionStatus          completionStatus;
         AuditLogMessageDefinition messageDefinition = null;
 
         try
         {
-            if (governanceContext.getActionTargetElements() == null)
+            List<String>              publishZones = this.getPublishZones();
+            List<OpenMetadataElement> elements     = this.getTargetElements(governanceContext.getActionTargetElements());
+
+            if (elements.isEmpty())
             {
                 messageDefinition = GovernanceActionConnectorsAuditCode.NO_TARGETS.getMessageDefinition(governanceServiceName);
 
-                completionStatus = Guard.NO_TARGETS_DETECTED.getCompletionStatus();
-                outputGuards.add(Guard.NO_TARGETS_DETECTED.getName());
+                completionStatus = ZonePublisherGuard.NO_TARGETS.getCompletionStatus();
+                outputGuards.add(ZonePublisherGuard.NO_TARGETS.getName());
             }
-            else if ((publishZones == null) || (publishZones.isEmpty()))
+            else if (publishZones == null)
             {
-                for (ActionTargetElement actionTarget : governanceContext.getActionTargetElements())
+                for (OpenMetadataElement element : elements)
                 {
-                    if ((actionTarget != null) &&
-                            (actionTarget.getTargetElement() != null) &&
-                            (propertyHelper.isTypeOf(actionTarget.getTargetElement(), OpenMetadataType.ASSET.typeName)))
-                    {
-                        OpenMetadataElement element = actionTarget.getTargetElement();
+                    logRecord(methodName,
+                              GovernanceActionConnectorsAuditCode.SETTING_ZONES.getMessageDefinition(governanceServiceName,
+                                                                                                     element.getElementGUID(),
+                                                                                                     "<null>"));
 
-                        this.addPreviousZones(element, previousZones);
-                        zonesChanged = true;
-
-                        logRecord(methodName,
-                                  GovernanceActionConnectorsAuditCode.SETTING_ZONES.getMessageDefinition(governanceServiceName,
-                                                                                                         element.getElementGUID(),
-                                                                                                         "<null>"));
-
-                        governanceContext.getOpenMetadataStore().declassifyMetadataElementInStore(element.getElementGUID(),
-                                                                                                  OpenMetadataType.ZONE_MEMBERSHIP_CLASSIFICATION.typeName,
-                                                                                                  governanceContext.getOpenMetadataStore().getMetadataSourceOptions());
-                    }
+                    governanceContext.getOpenMetadataStore().declassifyMetadataElementInStore(element.getElementGUID(),
+                                                                                              OpenMetadataType.ZONE_MEMBERSHIP_CLASSIFICATION.typeName,
+                                                                                              governanceContext.getOpenMetadataStore().getMetadataSourceOptions());
                 }
 
                 messageDefinition = GovernanceActionConnectorsAuditCode.NO_ZONES.getMessageDefinition(governanceServiceName);
+
                 completionStatus = ZonePublisherGuard.NO_ZONES_DETECTED.getCompletionStatus();
                 outputGuards.add(ZonePublisherGuard.NO_ZONES_DETECTED.getName());
             }
             else
             {
-                ElementProperties properties = this.getZoneProperties();
+                ElementProperties properties = this.getZoneProperties(publishZones);
 
-                for (ActionTargetElement actionTarget : governanceContext.getActionTargetElements())
+                for (OpenMetadataElement element : elements)
                 {
-                    if ((actionTarget != null) &&
-                            (actionTarget.getTargetElement() != null) &&
-                            ((ActionTarget.NEW_ASSET.getName().equals(actionTarget.getActionTargetName()) ||
-                                    (ActionTarget.ANY_ELEMENT.getName().equals(actionTarget.getActionTargetName()))) &&
-                            (propertyHelper.isTypeOf(actionTarget.getTargetElement(), OpenMetadataType.OPEN_METADATA_ROOT.typeName))))
-                    {
-                        OpenMetadataElement element = actionTarget.getTargetElement();
+                    logRecord(methodName,
+                              GovernanceActionConnectorsAuditCode.SETTING_ZONES.getMessageDefinition(governanceServiceName,
+                                                                                                     element.getElementGUID(),
+                                                                                                     publishZones.toString()));
 
-                        this.addPreviousZones(element, previousZones);
-                        zonesChanged = true;
-
-                        logRecord(methodName,
-                                  GovernanceActionConnectorsAuditCode.SETTING_ZONES.getMessageDefinition(governanceServiceName,
-                                                                                                         element.getElementGUID(),
-                                                                                                         publishZones.toString()));
-
-                        governanceContext.getOpenMetadataStore().classifyMetadataElementInStore(element.getElementGUID(),
-                                                                                                OpenMetadataType.ZONE_MEMBERSHIP_CLASSIFICATION.typeName,
-                                                                                                governanceContext.getOpenMetadataStore().getMetadataSourceOptions(),
-                                                                                                new NewElementProperties(properties));
-                    }
+                    governanceContext.getOpenMetadataStore().classifyMetadataElementInStore(element.getElementGUID(),
+                                                                                            OpenMetadataType.ZONE_MEMBERSHIP_CLASSIFICATION.typeName,
+                                                                                            governanceContext.getOpenMetadataStore().getMetadataSourceOptions(),
+                                                                                            new NewElementProperties(properties));
                 }
 
                 completionStatus = ZonePublisherGuard.ZONE_ASSIGNED.getCompletionStatus();
@@ -174,10 +118,14 @@ public class ZonePublisherGovernanceActionConnector extends GeneralGovernanceAct
         }
         catch (OMFCheckedExceptionBase error)
         {
+            this.recordFailure(error);
+
             throw new ConnectorCheckedException(error.getReportedErrorMessage(), error);
         }
         catch (Exception error)
         {
+            this.recordFailure(error);
+
             throw new ConnectorCheckedException(GovernanceActionConnectorsErrorCode.UNEXPECTED_EXCEPTION.getMessageDefinition(governanceServiceName,
                                                                                                                               error.getClass().getName(),
                                                                                                                               error.getMessage()),
@@ -189,105 +137,104 @@ public class ZonePublisherGovernanceActionConnector extends GeneralGovernanceAct
 
 
     /**
-     * Remember the zones that an element is in before they are changed.
+     * Return the zones to publish from the request parameters or, if they are not set there, the configuration
+     * properties.  The value may be a comma separated list or, in the configuration properties, a list of values.
+     * A request parameter that is present overrides the configuration property, even if it is empty.
      *
-     * @param element element whose zones are about to change
-     * @param previousZones the zones seen so far
+     * @return list of zone names or null if no zones are supplied
      */
-    private void addPreviousZones(OpenMetadataElement element,
-                                  List<String>        previousZones)
+    private List<String> getPublishZones()
     {
-        final String methodName = "addPreviousZones";
+        final String propertyName = ZonePublisherRequestParameter.PUBLISH_ZONES.getName();
 
-        AttachedClassification zoneMembership = propertyHelper.getClassification(element, OpenMetadataType.ZONE_MEMBERSHIP_CLASSIFICATION.typeName);
+        Map<String, String> requestParameters       = governanceContext.getRequestParameters();
+        Map<String, Object> configurationProperties = connectionBean.getConfigurationProperties();
 
-        if (zoneMembership != null)
+        List<String> publishZones = null;
+
+        if ((requestParameters != null) && (requestParameters.get(propertyName) != null))
         {
-            List<String> zones = propertyHelper.getStringArrayProperty(governanceServiceName,
-                                                                       OpenMetadataProperty.ZONE_MEMBERSHIP.name,
-                                                                       zoneMembership.getClassificationProperties(),
-                                                                       methodName);
-
-            if (zones != null)
-            {
-                for (String zone : zones)
-                {
-                    if ((zone != null) && (! previousZones.contains(zone)))
-                    {
-                        previousZones.add(zone);
-                    }
-                }
-            }
+            publishZones = getArrayValue(requestParameters.get(propertyName));
         }
+        else if (configurationProperties != null)
+        {
+            publishZones = getArrayValue(configurationProperties.get(propertyName));
+        }
+
+        if ((publishZones == null) || (publishZones.isEmpty()))
+        {
+            return null;
+        }
+
+        return publishZones;
     }
 
 
     /**
-     * Return the request parameter that tells the steps that follow which zones the assets were in before
-     * this service changed them.  When the assets were in no zones, the parameter is only passed on if it
-     * is needed to replace a value from an earlier step.
+     * Return the elements supplied as newAsset or "*" action targets.  These are the elements to update.
      *
-     * @param zonesChanged did this service change the zones of any element?
-     * @param previousZones the zones that the elements were in
-     * @return new request parameters or null
+     * @param actionTargets action targets passed to the service
+     * @return list of elements (may be empty)
      */
-    private Map<String, String> getPreviousZonesParameter(boolean      zonesChanged,
-                                                          List<String> previousZones)
+    private List<OpenMetadataElement> getTargetElements(List<ActionTargetElement> actionTargets)
     {
-        final String parameterName = ZonePublisherRequestParameter.PREVIOUS_ZONES.getName();
+        List<OpenMetadataElement> elements = new ArrayList<>();
 
-        if (! zonesChanged)
+        if (actionTargets != null)
         {
-            return null;
+            for (ActionTargetElement actionTarget : actionTargets)
+            {
+                if ((actionTarget != null) &&
+                        (actionTarget.getTargetElement() != null) &&
+                        ((ActionTarget.NEW_ASSET.getName().equals(actionTarget.getActionTargetName())) ||
+                                (ActionTarget.ANY_ELEMENT.getName().equals(actionTarget.getActionTargetName()))) &&
+                        (propertyHelper.isTypeOf(actionTarget.getTargetElement(), OpenMetadataType.OPEN_METADATA_ROOT.typeName)))
+                {
+                    elements.add(actionTarget.getTargetElement());
+                }
+            }
         }
 
-        if ((previousZones.isEmpty()) &&
-            ((governanceContext.getRequestParameters() == null) || (! governanceContext.getRequestParameters().containsKey(parameterName))))
-        {
-            return null;
-        }
-
-        Map<String, String> newRequestParameters = new HashMap<>();
-
-        newRequestParameters.put(parameterName, String.join(",", previousZones));
-
-        return newRequestParameters;
+        return elements;
     }
 
 
     /**
      * Return the new zones in a property.
      *
+     * @param publishZones zones to set
      * @return element properties for the AssetZoneMembership classification
      */
-    private ElementProperties getZoneProperties()
+    private ElementProperties getZoneProperties(List<String> publishZones)
     {
         return propertyHelper.addStringArrayProperty(null, OpenMetadataProperty.ZONE_MEMBERSHIP.name, publishZones);
     }
 
 
     /**
-     * Return the supplied zones as an array.
+     * Record that the service failed, so that a governance action process can follow the failure guard.
      *
-     * @param zones comma separated list of zone names
-     * @return string array with a zone name in each element
+     * @param error the exception that stopped the service
      */
-    private List<String> getZoneArrayFromString(String  zones)
+    private void recordFailure(Exception error)
     {
-        List<String>    zoneArray       = new ArrayList<>();
-        StringTokenizer stringTokenizer = new StringTokenizer(zones, ",");
-
-        while (stringTokenizer.hasMoreTokens())
+        try
         {
-            String zone = stringTokenizer.nextToken();
-            String trimmedZone = zone.trim();
+            List<String> outputGuards = new ArrayList<>();
 
-            if (! trimmedZone.isEmpty())
-            {
-                zoneArray.add(trimmedZone);
-            }
+            outputGuards.add(ZonePublisherGuard.ZONE_PUBLISHING_FAILED.getName());
+
+            governanceContext.recordCompletionStatus(ZonePublisherGuard.ZONE_PUBLISHING_FAILED.getCompletionStatus(),
+                                                     outputGuards,
+                                                     null,
+                                                     null,
+                                                     error.getMessage());
         }
-
-        return zoneArray;
+        catch (Exception recordError)
+        {
+            /*
+             * The exception from the service is more important, and is thrown by the caller.
+             */
+        }
     }
 }

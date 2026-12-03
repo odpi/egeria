@@ -3,17 +3,20 @@
 package org.odpi.openmetadata.adapters.connectors.governanceactions.remediation;
 
 import org.mockito.ArgumentCaptor;
+import org.odpi.openmetadata.adapters.connectors.governanceactions.ffdc.GovernanceActionConnectorsErrorCode;
 import org.odpi.openmetadata.frameworks.auditlog.messagesets.AuditLogMessageDefinition;
+import org.odpi.openmetadata.frameworks.connectors.ffdc.ConnectorCheckedException;
 import org.odpi.openmetadata.frameworks.connectors.properties.beans.Connection;
 import org.odpi.openmetadata.frameworks.opengovernance.GovernanceActionContext;
-import org.odpi.openmetadata.frameworks.opengovernance.controls.ActionTarget;
 import org.odpi.openmetadata.frameworks.opengovernance.properties.ActionTargetElement;
 import org.odpi.openmetadata.frameworks.openmetadata.connectorcontext.OpenMetadataStore;
+import org.odpi.openmetadata.frameworks.openmetadata.ffdc.PropertyServerException;
 import org.odpi.openmetadata.frameworks.openmetadata.metadataelements.ElementType;
-import org.odpi.openmetadata.frameworks.openmetadata.properties.AttachedClassification;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.OpenMetadataElement;
+import org.odpi.openmetadata.frameworks.openmetadata.refdata.CompletionStatus;
 import org.odpi.openmetadata.frameworks.openmetadata.search.NewElementProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.search.PropertyHelper;
+import org.odpi.openmetadata.frameworks.openmetadata.specificationproperties.GuardType;
 import org.odpi.openmetadata.frameworks.openmetadata.types.OpenMetadataProperty;
 import org.odpi.openmetadata.frameworks.openmetadata.types.OpenMetadataType;
 import org.testng.annotations.BeforeMethod;
@@ -24,24 +27,27 @@ import java.util.List;
 import java.util.Map;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.ArgumentMatchers.nullable;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.testng.Assert.assertEquals;
+import static org.testng.Assert.assertThrows;
+import static org.testng.Assert.assertTrue;
 
 /**
- * ZonePublisherGovernanceActionConnectorTest runs the Zone Publisher Governance Action Service over a mocked
- * governance context and checks the zones it sets, the zones it remembers and the guards it produces.
+ * ZonePublisherGovernanceActionConnectorTest runs the Zone Publisher Governance Action Service over a
+ * mocked governance context and checks the zones it sets and the guards it produces.
  */
 public class ZonePublisherGovernanceActionConnectorTest
 {
-    private static final String ASSET_GUID      = "asset-guid";
-    private static final String PUBLISH_ZONES   = ZonePublisherRequestParameter.PUBLISH_ZONES.getName();
-    private static final String PREVIOUS_ZONES  = ZonePublisherRequestParameter.PREVIOUS_ZONES.getName();
+    private static final String ASSET_GUID = "asset-guid";
 
     private final PropertyHelper propertyHelper = new PropertyHelper();
 
@@ -67,84 +73,213 @@ public class ZonePublisherGovernanceActionConnectorTest
 
 
     /**
-     * The zones are set on the newAsset action target, and the zones that it was in are passed on.
+     * The zones from the request parameter are set on the new asset.
      *
      * @throws Exception not expected
      */
-    @Test public void testZonesSetAndPreviousZonesReturned() throws Exception
+    @Test public void testZonesFromRequestParameter() throws Exception
     {
-        when(governanceContext.getRequestParameters()).thenReturn(Map.of(PUBLISH_ZONES, "quarantine"));
-        when(governanceContext.getActionTargetElements()).thenReturn(List.of(this.actionTarget(ActionTarget.NEW_ASSET.getName(), ASSET_GUID, List.of("data-lake", "research")),
-                                                                             this.actionTarget("contract", "contract-guid", List.of("contracts"))));
+        when(governanceContext.getRequestParameters()).thenReturn(Map.of(ZonePublisherRequestParameter.PUBLISH_ZONES.getName(), "data-lake, clinical-trials"));
+        when(governanceContext.getActionTargetElements()).thenReturn(List.of(this.newAsset(ASSET_GUID)));
 
         this.runService();
 
-        ArgumentCaptor<NewElementProperties> properties = ArgumentCaptor.forClass(NewElementProperties.class);
-
-        verify(openMetadataStore).classifyMetadataElementInStore(eq(ASSET_GUID), eq(OpenMetadataType.ZONE_MEMBERSHIP_CLASSIFICATION.typeName), any(), properties.capture());
-        verify(openMetadataStore, never()).classifyMetadataElementInStore(eq("contract-guid"), any(), any(), any(NewElementProperties.class));
-
-        assertEquals(propertyHelper.getStringArrayProperty("test", OpenMetadataProperty.ZONE_MEMBERSHIP.name, properties.getValue(), "test"), List.of("quarantine"));
-
-        this.verifyCompletion(ZonePublisherGuard.ZONE_ASSIGNED, Map.of(PREVIOUS_ZONES, "data-lake,research"));
+        assertEquals(this.zoneMembership(), List.of("data-lake", "clinical-trials"));
+        this.verifyCompletion(CompletionStatus.ACTIONED, ZonePublisherGuard.ZONE_ASSIGNED.getName());
     }
 
 
     /**
-     * When the element was in no zones there is nothing to pass on.
+     * The zones in the configuration properties may be a comma separated list.
      *
      * @throws Exception not expected
      */
-    @Test public void testNoPreviousZones() throws Exception
+    @Test public void testZonesFromConfigurationPropertyString() throws Exception
     {
-        configurationProperties.put(PUBLISH_ZONES, "quarantine, held");
+        configurationProperties.put(ZonePublisherRequestParameter.PUBLISH_ZONES.getName(), "zone1,zone2");
 
-        when(governanceContext.getActionTargetElements()).thenReturn(List.of(this.actionTarget(ActionTarget.ANY_ELEMENT.getName(), ASSET_GUID, null)));
+        when(governanceContext.getActionTargetElements()).thenReturn(List.of(this.newAsset(ASSET_GUID)));
 
         this.runService();
 
-        ArgumentCaptor<NewElementProperties> properties = ArgumentCaptor.forClass(NewElementProperties.class);
-
-        verify(openMetadataStore).classifyMetadataElementInStore(eq(ASSET_GUID), any(), any(), properties.capture());
-
-        assertEquals(propertyHelper.getStringArrayProperty("test", OpenMetadataProperty.ZONE_MEMBERSHIP.name, properties.getValue(), "test"), List.of("quarantine", "held"));
-
-        this.verifyCompletion(ZonePublisherGuard.ZONE_ASSIGNED, null);
+        assertEquals(this.zoneMembership(), List.of("zone1", "zone2"));
+        this.verifyCompletion(CompletionStatus.ACTIONED, ZonePublisherGuard.ZONE_ASSIGNED.getName());
     }
 
 
     /**
-     * When the element was in no zones, but an earlier step passed on a list of previous zones, that list is
-     * replaced with an empty one so that it is not used again.
+     * The zones in the configuration properties may be a list, which is how a JSON array arrives.
      *
      * @throws Exception not expected
      */
-    @Test public void testStalePreviousZonesReplaced() throws Exception
+    @Test public void testZonesFromConfigurationPropertyList() throws Exception
     {
-        when(governanceContext.getRequestParameters()).thenReturn(Map.of(PUBLISH_ZONES, "quarantine", PREVIOUS_ZONES, "old-zone"));
-        when(governanceContext.getActionTargetElements()).thenReturn(List.of(this.actionTarget(ActionTarget.NEW_ASSET.getName(), ASSET_GUID, null)));
+        configurationProperties.put(ZonePublisherRequestParameter.PUBLISH_ZONES.getName(), List.of("zone1", "zone2"));
+
+        when(governanceContext.getActionTargetElements()).thenReturn(List.of(this.newAsset(ASSET_GUID)));
 
         this.runService();
 
-        this.verifyCompletion(ZonePublisherGuard.ZONE_ASSIGNED, Map.of(PREVIOUS_ZONES, ""));
+        assertEquals(this.zoneMembership(), List.of("zone1", "zone2"));
+        this.verifyCompletion(CompletionStatus.ACTIONED, ZonePublisherGuard.ZONE_ASSIGNED.getName());
     }
 
 
     /**
-     * With no zones to publish, the zones of an asset are removed - and remembered.
+     * The request parameter overrides the configuration property.
      *
      * @throws Exception not expected
      */
-    @Test public void testZonesRemoved() throws Exception
+    @Test public void testRequestParameterOverridesConfigurationProperty() throws Exception
     {
-        when(governanceContext.getActionTargetElements()).thenReturn(List.of(this.actionTarget(ActionTarget.NEW_ASSET.getName(), ASSET_GUID, List.of("quarantine"))));
+        configurationProperties.put(ZonePublisherRequestParameter.PUBLISH_ZONES.getName(), List.of("zone1", "zone2"));
+
+        when(governanceContext.getRequestParameters()).thenReturn(Map.of(ZonePublisherRequestParameter.PUBLISH_ZONES.getName(), "zone3"));
+        when(governanceContext.getActionTargetElements()).thenReturn(List.of(this.newAsset(ASSET_GUID)));
+
+        this.runService();
+
+        assertEquals(this.zoneMembership(), List.of("zone3"));
+        this.verifyCompletion(CompletionStatus.ACTIONED, ZonePublisherGuard.ZONE_ASSIGNED.getName());
+    }
+
+
+    /**
+     * Only elements supplied as newAsset or "*" action targets are updated.
+     *
+     * @throws Exception not expected
+     */
+    @Test public void testOnlyNewAssetsUpdated() throws Exception
+    {
+        when(governanceContext.getRequestParameters()).thenReturn(Map.of(ZonePublisherRequestParameter.PUBLISH_ZONES.getName(), "zone1"));
+        when(governanceContext.getActionTargetElements()).thenReturn(List.of(this.newAsset(ASSET_GUID),
+                                                                             this.actionTarget("*", "any-guid"),
+                                                                             this.actionTarget("sourceFile", "source-guid"),
+                                                                             this.newAssetWithoutElement()));
+
+        this.runService();
+
+        verify(openMetadataStore).classifyMetadataElementInStore(eq(ASSET_GUID), eq(OpenMetadataType.ZONE_MEMBERSHIP_CLASSIFICATION.typeName), any(), any(NewElementProperties.class));
+        verify(openMetadataStore).classifyMetadataElementInStore(eq("any-guid"), eq(OpenMetadataType.ZONE_MEMBERSHIP_CLASSIFICATION.typeName), any(), any(NewElementProperties.class));
+        verify(openMetadataStore, times(2)).classifyMetadataElementInStore(anyString(), anyString(), any(), any(NewElementProperties.class));
+
+        this.verifyCompletion(CompletionStatus.ACTIONED, ZonePublisherGuard.ZONE_ASSIGNED.getName());
+    }
+
+
+    /**
+     * Without zones, the zone membership is removed from the new assets only.
+     *
+     * @throws Exception not expected
+     */
+    @Test public void testNoZones() throws Exception
+    {
+        when(governanceContext.getActionTargetElements()).thenReturn(List.of(this.newAsset(ASSET_GUID),
+                                                                             this.actionTarget("sourceFile", "source-guid")));
 
         this.runService();
 
         verify(openMetadataStore).declassifyMetadataElementInStore(eq(ASSET_GUID), eq(OpenMetadataType.ZONE_MEMBERSHIP_CLASSIFICATION.typeName), any());
-        verify(openMetadataStore, never()).classifyMetadataElementInStore(any(), any(), any(), any(NewElementProperties.class));
+        verify(openMetadataStore, times(1)).declassifyMetadataElementInStore(anyString(), anyString(), any());
+        verify(openMetadataStore, never()).classifyMetadataElementInStore(anyString(), anyString(), any(), any(NewElementProperties.class));
 
-        this.verifyCompletion(ZonePublisherGuard.NO_ZONES_DETECTED, Map.of(PREVIOUS_ZONES, "quarantine"));
+        this.verifyCompletion(CompletionStatus.ACTIONED, ZonePublisherGuard.NO_ZONES_DETECTED.getName());
+    }
+
+
+    /**
+     * An empty request parameter overrides the configured zones, so the zone membership is removed.
+     *
+     * @throws Exception not expected
+     */
+    @Test public void testEmptyRequestParameterRemovesZones() throws Exception
+    {
+        configurationProperties.put(ZonePublisherRequestParameter.PUBLISH_ZONES.getName(), "zone1");
+
+        when(governanceContext.getRequestParameters()).thenReturn(Map.of(ZonePublisherRequestParameter.PUBLISH_ZONES.getName(), " , "));
+        when(governanceContext.getActionTargetElements()).thenReturn(List.of(this.newAsset(ASSET_GUID)));
+
+        this.runService();
+
+        verify(openMetadataStore).declassifyMetadataElementInStore(eq(ASSET_GUID), eq(OpenMetadataType.ZONE_MEMBERSHIP_CLASSIFICATION.typeName), any());
+        verify(openMetadataStore, never()).classifyMetadataElementInStore(anyString(), anyString(), any(), any(NewElementProperties.class));
+
+        this.verifyCompletion(CompletionStatus.ACTIONED, ZonePublisherGuard.NO_ZONES_DETECTED.getName());
+    }
+
+
+    /**
+     * Without action targets there is nothing to update.
+     *
+     * @throws Exception not expected
+     */
+    @Test public void testNoTargets() throws Exception
+    {
+        when(governanceContext.getRequestParameters()).thenReturn(Map.of(ZonePublisherRequestParameter.PUBLISH_ZONES.getName(), "zone1"));
+        when(governanceContext.getActionTargetElements()).thenReturn(List.of());
+
+        this.runService();
+
+        this.verifyNothingChanged();
+        this.verifyCompletion(CompletionStatus.INVALID, ZonePublisherGuard.NO_TARGETS.getName());
+    }
+
+
+    /**
+     * Action targets that are not new assets do not mean that zones were assigned, or removed.
+     *
+     * @throws Exception not expected
+     */
+    @Test public void testNoNewAssets() throws Exception
+    {
+        when(governanceContext.getActionTargetElements()).thenReturn(List.of(this.actionTarget("sourceFile", "source-guid")));
+
+        this.runService();
+
+        this.verifyNothingChanged();
+        this.verifyCompletion(CompletionStatus.INVALID, ZonePublisherGuard.NO_TARGETS.getName());
+    }
+
+
+    /**
+     * A failure to update an asset is reported with the zone-publishing-failed guard.
+     *
+     * @throws Exception not expected
+     */
+    @Test public void testPublishingFailure() throws Exception
+    {
+        when(governanceContext.getRequestParameters()).thenReturn(Map.of(ZonePublisherRequestParameter.PUBLISH_ZONES.getName(), "zone1"));
+        when(governanceContext.getActionTargetElements()).thenReturn(List.of(this.newAsset(ASSET_GUID)));
+
+        doThrow(new PropertyServerException(GovernanceActionConnectorsErrorCode.UNEXPECTED_EXCEPTION.getMessageDefinition("test", "test", "repository unavailable"),
+                                            "test",
+                                            "test"))
+                .when(openMetadataStore).classifyMetadataElementInStore(anyString(), anyString(), any(), any(NewElementProperties.class));
+
+        assertThrows(ConnectorCheckedException.class, this::runService);
+
+        verify(governanceContext).recordCompletionStatus(eq(CompletionStatus.FAILED),
+                                                         eq(List.of(ZonePublisherGuard.ZONE_PUBLISHING_FAILED.getName())),
+                                                         isNull(),
+                                                         isNull(),
+                                                         anyString());
+    }
+
+
+    /**
+     * The guards that the service produces are declared by its provider.
+     */
+    @Test public void testProducedGuardsDeclared()
+    {
+        List<String> declaredGuards = new ZonePublisherGovernanceActionProvider().getProducedGuards()
+                                                                                .stream()
+                                                                                .map(GuardType::getName)
+                                                                                .toList();
+
+        for (ZonePublisherGuard guard : ZonePublisherGuard.values())
+        {
+            assertTrue(declaredGuards.contains(guard.getName()), guard.getName());
+        }
     }
 
 
@@ -167,56 +302,101 @@ public class ZonePublisherGovernanceActionConnectorTest
 
 
     /**
-     * Check the guard and the request parameters that the service completed with.
+     * Return the zone membership set on the new asset.
      *
-     * @param guard expected guard
-     * @param newRequestParameters expected request parameters
+     * @return zone names
      * @throws Exception not expected
      */
-    private void verifyCompletion(ZonePublisherGuard  guard,
-                                  Map<String, String> newRequestParameters) throws Exception
+    private List<String> zoneMembership() throws Exception
     {
-        verify(governanceContext).recordCompletionStatus(eq(guard.getCompletionStatus()),
-                                                         eq(List.of(guard.getName())),
-                                                         (newRequestParameters == null) ? isNull() : eq(newRequestParameters),
+        ArgumentCaptor<NewElementProperties> captor = ArgumentCaptor.forClass(NewElementProperties.class);
+
+        verify(openMetadataStore).classifyMetadataElementInStore(eq(ASSET_GUID),
+                                                                 eq(OpenMetadataType.ZONE_MEMBERSHIP_CLASSIFICATION.typeName),
+                                                                 any(),
+                                                                 captor.capture());
+
+        return propertyHelper.getStringArrayProperty("test", OpenMetadataProperty.ZONE_MEMBERSHIP.name, captor.getValue(), "test");
+    }
+
+
+    /**
+     * Check that no element was classified or declassified.
+     *
+     * @throws Exception not expected
+     */
+    private void verifyNothingChanged() throws Exception
+    {
+        verify(openMetadataStore, never()).classifyMetadataElementInStore(anyString(), anyString(), any(), any(NewElementProperties.class));
+        verify(openMetadataStore, never()).declassifyMetadataElementInStore(anyString(), anyString(), any());
+    }
+
+
+    /**
+     * Check the completion status and guard that the service recorded.
+     *
+     * @param completionStatus expected completion status
+     * @param guard expected guard
+     * @throws Exception not expected
+     */
+    private void verifyCompletion(CompletionStatus completionStatus,
+                                  String           guard) throws Exception
+    {
+        verify(governanceContext).recordCompletionStatus(eq(completionStatus),
+                                                         eq(List.of(guard)),
+                                                         isNull(),
                                                          isNull(),
                                                          nullable(AuditLogMessageDefinition.class));
     }
 
 
     /**
-     * Return an action target that is an asset.
+     * Return a newAsset action target for an asset.
      *
-     * @param name name of the action target
-     * @param guid unique identifier of the element
-     * @param zones the zones that the element is in, or null for none
+     * @param guid unique identifier of the asset
      * @return action target
      */
-    private ActionTargetElement actionTarget(String       name,
-                                             String       guid,
-                                             List<String> zones)
+    private ActionTargetElement newAsset(String guid)
+    {
+        return this.actionTarget("newAsset", guid);
+    }
+
+
+    /**
+     * Return a newAsset action target whose element could not be retrieved.
+     *
+     * @return action target
+     */
+    private ActionTargetElement newAssetWithoutElement()
+    {
+        ActionTargetElement actionTarget = new ActionTargetElement();
+        actionTarget.setActionTargetName("newAsset");
+        actionTarget.setActionTargetGUID("missing-guid");
+
+        return actionTarget;
+    }
+
+
+    /**
+     * Return an action target for an asset.
+     *
+     * @param actionTargetName name of the action target
+     * @param guid unique identifier of the asset
+     * @return action target
+     */
+    private ActionTargetElement actionTarget(String actionTargetName,
+                                             String guid)
     {
         ElementType elementType = new ElementType();
-        elementType.setTypeName(OpenMetadataType.DATA_ASSET.typeName);
-        elementType.setSuperTypeNames(List.of(OpenMetadataType.ASSET.typeName, OpenMetadataType.REFERENCEABLE.typeName, OpenMetadataType.OPEN_METADATA_ROOT.typeName));
+        elementType.setTypeName(OpenMetadataType.ASSET.typeName);
+        elementType.setSuperTypeNames(List.of(OpenMetadataType.REFERENCEABLE.typeName, OpenMetadataType.OPEN_METADATA_ROOT.typeName));
 
         OpenMetadataElement element = new OpenMetadataElement();
         element.setElementGUID(guid);
         element.setType(elementType);
 
-        if (zones != null)
-        {
-            AttachedClassification zoneMembership = new AttachedClassification();
-
-            zoneMembership.setClassificationName(OpenMetadataType.ZONE_MEMBERSHIP_CLASSIFICATION.typeName);
-            zoneMembership.setClassificationProperties(propertyHelper.addStringArrayProperty(null, OpenMetadataProperty.ZONE_MEMBERSHIP.name, zones));
-
-            element.setClassifications(List.of(zoneMembership));
-        }
-
         ActionTargetElement actionTarget = new ActionTargetElement();
-
-        actionTarget.setActionTargetName(name);
+        actionTarget.setActionTargetName(actionTargetName);
         actionTarget.setActionTargetGUID(guid);
         actionTarget.setTargetElement(element);
 

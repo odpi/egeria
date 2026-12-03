@@ -30,12 +30,13 @@ jobs:
           # Only cache for main build
           cache-read-only: true
       - name: Build with Gradle
-        run: ./gradlew build --scan
+        run: ./gradlew build codeCoverageReport --scan
       - name: Upload Test coverage report
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # tag=v7.0.2
         with:
           name: Jacoco Coverage Report
           path: build/reports/jacoco/codeCoverageReport
+          if-no-files-found: error
       - name: Upload Log of any dependency failures
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # tag=v7.0.2
         with:
