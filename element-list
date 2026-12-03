@@ -171,6 +171,7 @@ org.odpi.openmetadata.adapters.connectors.simon.ffdc
 org.odpi.openmetadata.adapters.connectors.subscriptions
 org.odpi.openmetadata.adapters.connectors.surveyaction.controls
 org.odpi.openmetadata.adapters.connectors.surveyaction.extractors
+org.odpi.openmetadata.adapters.connectors.surveyaction.extractors.format
 org.odpi.openmetadata.adapters.connectors.surveyaction.ffdc
 org.odpi.openmetadata.adapters.connectors.surveyaction.surveycsv
 org.odpi.openmetadata.adapters.connectors.surveyaction.surveyfile
