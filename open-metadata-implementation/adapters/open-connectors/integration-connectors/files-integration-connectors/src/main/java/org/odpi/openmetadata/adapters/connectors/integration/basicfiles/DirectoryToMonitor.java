@@ -134,6 +134,17 @@ public abstract class DirectoryToMonitor extends AuditLoggingBase implements Fil
     protected String  compoundAssetRules = null;
 
     /**
+     * Does the connector work out the content relevance (scratch, intermediate, backup and so on) of each file
+     * that it catalogues?  From the contentRelevanceAssignment configuration property.
+     */
+    protected boolean assignContentRelevance = true;
+
+    /**
+     * Additional rules for working out content relevance, from the contentRelevanceRules configuration property.
+     */
+    protected String  contentRelevanceRules = null;
+
+    /**
      * The nearest catalogued folder for each directory, keyed by the directory's canonical path name.  It is
      * emptied at the start of each refresh, and each file event, so that a change to a folder's zones is
      * picked up.
@@ -228,6 +239,16 @@ public abstract class DirectoryToMonitor extends AuditLoggingBase implements Fil
             if (configurationProperties.get(BasicFilesMonitoringConfigurationProperty.COMPOUND_ASSET_FOLDING.getName()) != null)
             {
                 foldCompoundAssets = ! "NONE".equalsIgnoreCase(configurationProperties.get(BasicFilesMonitoringConfigurationProperty.COMPOUND_ASSET_FOLDING.getName()).toString().trim());
+            }
+
+            if (configurationProperties.get(BasicFilesMonitoringConfigurationProperty.CONTENT_RELEVANCE_ASSIGNMENT.getName()) != null)
+            {
+                assignContentRelevance = ! "NONE".equalsIgnoreCase(configurationProperties.get(BasicFilesMonitoringConfigurationProperty.CONTENT_RELEVANCE_ASSIGNMENT.getName()).toString().trim());
+            }
+
+            if (configurationProperties.get(BasicFilesMonitoringConfigurationProperty.CONTENT_RELEVANCE_RULES.getName()) != null)
+            {
+                contentRelevanceRules = configurationProperties.get(BasicFilesMonitoringConfigurationProperty.CONTENT_RELEVANCE_RULES.getName()).toString();
             }
 
             if (configurationProperties.get(BasicFilesMonitoringConfigurationProperty.COMPOUND_ASSET_RULES.getName()) != null)

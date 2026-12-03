@@ -193,6 +193,17 @@ public enum OpenMetadataType
                               OpenMetadataClassificationPurpose.MANAGEMENT),
 
     /**
+     * The part that an element plays in the content that it belongs to, so that scratch, intermediate and backup content can be told apart from the results.
+     */
+    CONTENT_RELEVANCE_CLASSIFICATION("1bf1e2e0-3f47-42f7-8bdc-97d040da6f0d",
+                                     "ContentRelevance",
+                                     OpenMetadataWikiPages.MODEL_0010_BASE_MODEL,
+                                     "62279b40-d0e2-4577-86a7-40f3cca699a1",
+                                     "The part that an element plays in the content that it belongs to, so that scratch, intermediate and backup content can be told apart from the results.",
+                                     ContentRelevanceProperties.class,
+                                     OpenMetadataClassificationPurpose.DESCRIPTIVE),
+
+    /**
      * A promise to deliver a real-world digital resource/artifact.  It is only visible in lineage requests (forLineage=true).
      */
     PROMISE_CLASSIFICATION("bb8da6cc-7868-4f13-808e-faf78e77ec40",

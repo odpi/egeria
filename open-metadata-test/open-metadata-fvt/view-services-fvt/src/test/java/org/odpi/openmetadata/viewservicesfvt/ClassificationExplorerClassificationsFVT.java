@@ -17,6 +17,7 @@ import org.odpi.openmetadata.commonservices.ffdc.rest.UpdateClassificationReques
 import org.odpi.openmetadata.frameworks.openmetadata.enums.DeploymentStatus;
 import org.odpi.openmetadata.frameworks.openmetadata.metadataelements.ElementClassification;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.ClassificationBeanProperties;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.ContentRelevanceProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.IncompleteProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.InstanceMetadataProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.MemberPopularityProfileProperties;
@@ -391,6 +392,47 @@ public class ClassificationExplorerClassificationsFVT
 
         assertNull(classification(elementGUID, OpenMetadataType.SUPERSEDED_CLASSIFICATION.typeName));
         assertFalse(byClassification(OpenMetadataType.SUPERSEDED_CLASSIFICATION.typeName).contains(elementGUID));
+    }
+
+
+    /**
+     * ContentRelevance: add, update (merge), found by the classification, remove.
+     */
+    @Test
+    @Order(9)
+    void contentRelevance()
+    {
+        ContentRelevanceProperties contentRelevance = new ContentRelevanceProperties();
+        contentRelevance.setRelevanceClass("scratch");
+        contentRelevance.setBasis("file name matches *.tmp");
+        contentRelevance.setConfidence(80);
+
+        classify(elementGUID, "/content-relevance", contentRelevance);
+
+        ContentRelevanceProperties storedContentRelevance = assertInstanceOf(ContentRelevanceProperties.class,
+                                                                             classificationProperties(OpenMetadataType.CONTENT_RELEVANCE_CLASSIFICATION.typeName));
+        assertEquals("scratch", storedContentRelevance.getRelevanceClass());
+        assertEquals("file name matches *.tmp", storedContentRelevance.getBasis());
+        assertEquals(80, storedContentRelevance.getConfidence());
+
+        assertTrue(byClassification(OpenMetadataType.CONTENT_RELEVANCE_CLASSIFICATION.typeName).contains(elementGUID));
+
+        ContentRelevanceProperties newContentRelevance = new ContentRelevanceProperties();
+        newContentRelevance.setRelevanceClass("intermediate");
+        newContentRelevance.setBasis("steward decision");
+
+        update(elementGUID, "/content-relevance", newContentRelevance);
+
+        storedContentRelevance = assertInstanceOf(ContentRelevanceProperties.class,
+                                                  classificationProperties(OpenMetadataType.CONTENT_RELEVANCE_CLASSIFICATION.typeName));
+        assertEquals("intermediate", storedContentRelevance.getRelevanceClass());
+        assertEquals("steward decision", storedContentRelevance.getBasis());
+        assertEquals(80, storedContentRelevance.getConfidence());
+
+        declassify(elementGUID, "/content-relevance");
+
+        assertNull(classification(elementGUID, OpenMetadataType.CONTENT_RELEVANCE_CLASSIFICATION.typeName));
+        assertFalse(byClassification(OpenMetadataType.CONTENT_RELEVANCE_CLASSIFICATION.typeName).contains(elementGUID));
     }
 
 

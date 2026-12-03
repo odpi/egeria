@@ -1096,6 +1096,91 @@ Content-Type: application/json
 
 ###
 #==================================================
+# ContentRelevance
+#==================================================
+
+###
+# @name addContentRelevance
+# Add the content relevance classification to an element.
+#
+# ContentRelevance: https://egeria-project.org/types/0/0010-Base-Model/
+
+POST {{baseURL}}/servers/{{viewServer}}/api/open-metadata/classification-explorer/elements/{{elementGUID}}/content-relevance
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+   "class" : "NewClassificationRequestBody",
+   "properties" : {
+       "class" : "ContentRelevanceProperties",
+       "relevanceClass" : "scratch",
+       "basis" : "add value here",
+       "confidence" : 100,
+       "typeName" : "ContentRelevance",
+       "extendedProperties" : {},
+       "effectiveFrom" : "{{$isoTimestamp}}",
+       "effectiveTo" : "{{$isoTimestamp}}"
+   },
+   "externalSourceGUID": "Add guid here",
+   "externalSourceName": "Add qualified name here",
+   "forLineage": false,
+   "forDuplicateProcessing": false,
+   "effectiveTime" : "{{$isoTimestamp}}"
+}
+
+
+###
+# @name updateContentRelevance
+# Update the content relevance classification to an element.
+#
+# ContentRelevance: https://egeria-project.org/types/0/0010-Base-Model/
+
+POST {{baseURL}}/servers/{{viewServer}}/api/open-metadata/classification-explorer/elements/{{elementGUID}}/content-relevance/update
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+   "class" : "UpdateClassificationRequestBody",
+   "mergeUpdate" : true,
+   "properties" : {
+       "class" : "ContentRelevanceProperties",
+       "relevanceClass" : "scratch",
+       "basis" : "add value here",
+       "confidence" : 100,
+       "typeName" : "ContentRelevance",
+       "extendedProperties" : {},
+       "effectiveFrom" : "{{$isoTimestamp}}",
+       "effectiveTo" : "{{$isoTimestamp}}"
+   },
+   "externalSourceGUID": "Add guid here",
+   "externalSourceName": "Add qualified name here",
+   "forLineage": false,
+   "forDuplicateProcessing": false,
+   "effectiveTime" : "{{$isoTimestamp}}"
+}
+
+
+###
+# @name clearContentRelevance
+# Remove the content relevance classification from an element.
+#
+# ContentRelevance: https://egeria-project.org/types/0/0010-Base-Model/
+
+POST {{baseURL}}/servers/{{viewServer}}/api/open-metadata/classification-explorer/elements/{{elementGUID}}/content-relevance/remove
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+   "class" : "DeleteClassificationRequestBody",
+   "externalSourceGUID": "Add guid here",
+   "externalSourceName": "Add qualified name here",
+   "forLineage": false,
+   "forDuplicateProcessing": false,
+   "effectiveTime" : "{{$isoTimestamp}}"
+}
+
+###
+#==================================================
 # UsageActivity
 #==================================================
 

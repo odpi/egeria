@@ -970,6 +970,23 @@ public class OpenMetadataClassificationBuilder
                                                                      OpenMetadataProperty.SOURCE.name,
                                                                      securityLogProperties.getSource());
             }
+            else if (properties instanceof ContentRelevanceProperties contentRelevanceProperties)
+            {
+                elementProperties = propertyHelper.addStringProperty(elementProperties,
+                                                                     OpenMetadataProperty.RELEVANCE_CLASS.name,
+                                                                     contentRelevanceProperties.getRelevanceClass());
+
+                elementProperties = propertyHelper.addStringProperty(elementProperties,
+                                                                     OpenMetadataProperty.BASIS.name,
+                                                                     contentRelevanceProperties.getBasis());
+
+                if (contentRelevanceProperties.getConfidence() != null)
+                {
+                    elementProperties = propertyHelper.addIntProperty(elementProperties,
+                                                                      OpenMetadataProperty.CONFIDENCE.name,
+                                                                      contentRelevanceProperties.getConfidence());
+                }
+            }
             else if (properties instanceof SupersededProperties supersededProperties)
             {
                 elementProperties = propertyHelper.addStringProperty(elementProperties,

@@ -2202,6 +2202,16 @@ public enum OpenMetadataProperty
     SUPERSEDED_BY("supersededBy", DataType.STRING, DataType.STRING.getDisplayName(), "Unique identifier (GUID) of the element that supersedes this element - for example, the replacement data, or the run of the process that restated it.", "f6c9b8c2-6d7b-4c59-9a43-0f0c2a5d3e11", "591c81a0-1cb7-456d-be86-ac853de8c752"),
 
     /**
+     * The part that an element plays in the content that it belongs to.
+     */
+    RELEVANCE_CLASS("relevanceClass", DataType.STRING, DataType.STRING.getDisplayName(), "The part that an element plays in the content that it belongs to - for example, whether it is a primary result, supporting material, an intermediate, scratch, or a backup.  The standard values are defined as valid metadata values.", "scratch", "6c1effbe-9638-4560-81b4-55d0f9d21f5e"),
+
+    /**
+     * The evidence, rule or decision that a judgement is based on.
+     */
+    BASIS("basis", DataType.STRING, DataType.STRING.getDisplayName(), "The evidence, rule or decision that a judgement about the element is based on.", "File name matches *.tmp", "7eb048d6-44c3-42f0-afdd-9223e5fd23a8"),
+
+    /**
      * Reason why something happened, or is the way that it is.
      */
     REASON("reason", DataType.STRING, DataType.STRING.getDisplayName(), "Reason why something happened, or is the way that it is.", "Results restated in the correct units.", "8d347a7a-3032-4dc9-bb62-08ab3aa176b3"),

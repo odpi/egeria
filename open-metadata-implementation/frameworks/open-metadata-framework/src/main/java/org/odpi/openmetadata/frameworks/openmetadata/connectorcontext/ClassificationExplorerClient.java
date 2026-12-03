@@ -17,6 +17,7 @@ import org.odpi.openmetadata.frameworks.openmetadata.metadataelements.OpenMetada
 import org.odpi.openmetadata.frameworks.openmetadata.properties.SupplementaryPropertiesProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.actors.AssignmentScopeProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.assets.processes.RunMetricsProperties;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.ContentRelevanceProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.SupersededProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.assets.DataScopeProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.governance.*;
@@ -1474,6 +1475,67 @@ public class ClassificationExplorerClient extends ConnectorContextClientBase
                                                                                                   PropertyServerException
     {
         stewardshipManagementHandler.clearSupersededClassification(connectorUserId, elementGUID, metadataSourceOptions);
+    }
+
+
+    /**
+     * Add the content relevance classification for an element.
+     *
+     * @param elementGUID element to link it to - its type must inherit from Referenceable.
+     * @param metadataSourceOptions  options to control access to open metadata
+     * @param properties the relevance class, the basis for it and the confidence in it
+     *
+     * @throws InvalidParameterException element not known, null userId or guid
+     * @throws PropertyServerException problem accessing property server
+     * @throws UserNotAuthorizedException security access problem
+     */
+    public void  addContentRelevanceClassification(String                elementGUID,
+                                             ContentRelevanceProperties  properties,
+                                             MetadataSourceOptions metadataSourceOptions) throws InvalidParameterException,
+                                                                                                 UserNotAuthorizedException,
+                                                                                                 PropertyServerException
+    {
+        stewardshipManagementHandler.addContentRelevanceClassification(connectorUserId, elementGUID, properties, metadataSourceOptions);
+    }
+
+
+    /**
+     * Update the content relevance classification for an element.
+     *
+     * @param elementGUID element to link it to - its type must inherit from Referenceable.
+     * @param updateOptions  options to control access to open metadata
+     * @param properties the relevance class, the basis for it and the confidence in it
+     *
+     * @throws InvalidParameterException element not known, null userId or guid
+     * @throws PropertyServerException problem accessing property server
+     * @throws UserNotAuthorizedException security access problem
+     */
+    public void updateContentRelevanceClassification(String              elementGUID,
+                                               ContentRelevanceProperties properties,
+                                               UpdateOptions       updateOptions) throws InvalidParameterException,
+                                                                                         UserNotAuthorizedException,
+                                                                                         PropertyServerException
+    {
+        stewardshipManagementHandler.updateContentRelevanceClassification(connectorUserId, elementGUID, properties, updateOptions);
+    }
+
+
+    /**
+     * Remove the content relevance classification from an element.
+     *
+     * @param elementGUID element where the classification needs to be removed.
+     * @param metadataSourceOptions  options to control access to open metadata
+     *
+     * @throws InvalidParameterException asset or element not known, null userId or guid
+     * @throws PropertyServerException problem accessing property server
+     * @throws UserNotAuthorizedException security access problem
+     */
+    public void clearContentRelevanceClassification(String                elementGUID,
+                                              MetadataSourceOptions metadataSourceOptions) throws InvalidParameterException,
+                                                                                                  UserNotAuthorizedException,
+                                                                                                  PropertyServerException
+    {
+        stewardshipManagementHandler.clearContentRelevanceClassification(connectorUserId, elementGUID, metadataSourceOptions);
     }
 
 

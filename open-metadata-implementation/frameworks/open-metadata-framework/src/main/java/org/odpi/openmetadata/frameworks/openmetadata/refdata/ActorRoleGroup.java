@@ -235,7 +235,7 @@ public enum ActorRoleGroup
     public String getQualifiedName()
     {
         return constructValidValueQualifiedName(null,
-                                                OpenMetadataProperty.PROJECT_HEALTH.name,
+                                                OpenMetadataProperty.ACTOR_ROLE_GROUPS.name,
                                                 null,
                                                 name);
     }

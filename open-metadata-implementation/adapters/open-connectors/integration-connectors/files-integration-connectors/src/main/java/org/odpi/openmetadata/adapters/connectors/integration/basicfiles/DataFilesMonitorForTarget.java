@@ -27,6 +27,9 @@ import org.odpi.openmetadata.frameworks.auditlog.AuditLog;
 import org.odpi.openmetadata.frameworks.connectors.ffdc.ConnectorCheckedException;
 import org.odpi.openmetadata.frameworks.openmetadata.fileclassifier.CompoundAsset;
 import org.odpi.openmetadata.frameworks.openmetadata.fileclassifier.CompoundAssetDetector;
+import org.odpi.openmetadata.frameworks.openmetadata.fileclassifier.ContentRelevanceClassifier;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.ContentRelevanceProperties;
+import org.odpi.openmetadata.frameworks.openmetadata.connectorcontext.ClassificationExplorerClient;
 import org.odpi.openmetadata.frameworks.openmetadata.fileclassifier.CompoundAssetRuleDefinition;
 import org.odpi.openmetadata.frameworks.openmetadata.fileclassifier.FileClassification;
 import org.odpi.openmetadata.frameworks.openmetadata.fileclassifier.FileClassifier;
@@ -62,6 +65,13 @@ public class DataFilesMonitorForTarget extends DirectoryToMonitor
      * being folded.
      */
     private CompoundAssetDetector compoundAssetDetector = null;
+
+    /**
+     * Works out the part that a file plays in the content that it belongs to (scratch, intermediate, backup
+     * and so on).  It is set up at the start of each refresh, so that a change to the rules is picked up, and
+     * is null if content relevance is not being assigned.
+     */
+    private ContentRelevanceClassifier contentRelevanceClassifier = null;
 
     /**
      * False if the compound asset rules could not be set up.  Nothing is catalogued until they are, so that
@@ -156,6 +166,8 @@ public class DataFilesMonitorForTarget extends DirectoryToMonitor
      */
     private synchronized void setUpCompoundAssetDetector(String methodName)
     {
+        this.setUpContentRelevanceClassifier(methodName);
+
         compoundAssetDetector   = null;
         compoundAssetRulesReady = true;
 
@@ -192,6 +204,114 @@ public class DataFilesMonitorForTarget extends DirectoryToMonitor
                                                                                                                              directoryFile.getAbsolutePath(),
                                                                                                                              error.getClass().getName(),
                                                                                                                              error.getMessage()),
+                               error);
+        }
+    }
+
+
+    /**
+     * Set up the classifier that works out the content relevance of each file, unless the
+     * contentRelevanceAssignment configuration property turns it off.  A failure to set up the rules does not
+     * stop the files from being catalogued.
+     *
+     * @param methodName calling method
+     */
+    private void setUpContentRelevanceClassifier(String methodName)
+    {
+        contentRelevanceClassifier = null;
+
+        if (! assignContentRelevance)
+        {
+            return;
+        }
+
+        try
+        {
+            ContentRelevanceClassifier classifier = integrationConnector.integrationContext.getContentRelevanceClassifier(contentRelevanceRules);
+
+            if (classifier != null)
+            {
+                for (String invalidRule : classifier.getInvalidRules())
+                {
+                    logRecord(methodName,
+                              BasicFilesIntegrationConnectorsAuditCode.INVALID_CONTENT_RELEVANCE_RULE.getMessageDefinition(connectorName,
+                                                                                                                           invalidRule));
+                }
+
+                if (classifier.hasRules())
+                {
+                    contentRelevanceClassifier = classifier;
+                }
+            }
+        }
+        catch (Exception error)
+        {
+            logExceptionRecord(methodName,
+                               BasicFilesIntegrationConnectorsAuditCode.CONTENT_RELEVANCE_RULES_NOT_SET_UP.getMessageDefinition(connectorName,
+                                                                                                                                directoryFile.getAbsolutePath(),
+                                                                                                                                error.getClass().getName(),
+                                                                                                                                error.getMessage()),
+                               error);
+        }
+    }
+
+
+    /**
+     * Work out the part that a file plays in the content that it belongs to, and record it in a ContentRelevance
+     * classification on the file's catalog entry.  A catalog entry that already has a ContentRelevance
+     * classification is left alone, whoever set it, so that a steward's decision is never overwritten.
+     *
+     * @param file the file
+     * @param fileGUID unique identifier of the file's catalog entry
+     * @param cataloguedElement the file's catalog entry, if it was already catalogued; null for a new entry
+     * @param methodName calling method
+     */
+    private void assignContentRelevance(File                    file,
+                                        String                  fileGUID,
+                                        OpenMetadataRootElement cataloguedElement,
+                                        String                  methodName)
+    {
+        if ((contentRelevanceClassifier == null) || (fileGUID == null))
+        {
+            return;
+        }
+
+        if ((cataloguedElement != null) &&
+            (propertyHelper.isClassified(cataloguedElement.getElementHeader(), OpenMetadataType.CONTENT_RELEVANCE_CLASSIFICATION.typeName)))
+        {
+            return;
+        }
+
+        ContentRelevanceProperties contentRelevanceProperties = contentRelevanceClassifier.classifyFile(file, directoryFile);
+
+        if (contentRelevanceProperties == null)
+        {
+            return;
+        }
+
+        try
+        {
+            ClassificationExplorerClient classificationClient = integrationConnector.integrationContext.getClassificationExplorerClient();
+
+            classificationClient.addContentRelevanceClassification(fileGUID,
+                                                                   contentRelevanceProperties,
+                                                                   classificationClient.getMetadataSourceOptions());
+
+            logRecord(methodName,
+                      BasicFilesIntegrationConnectorsAuditCode.CONTENT_RELEVANCE_ASSIGNED.getMessageDefinition(connectorName,
+                                                                                                               file.getAbsolutePath(),
+                                                                                                               fileGUID,
+                                                                                                               contentRelevanceProperties.getRelevanceClass(),
+                                                                                                               contentRelevanceProperties.getBasis()));
+        }
+        catch (Exception error)
+        {
+            logExceptionRecord(methodName,
+                               BasicFilesIntegrationConnectorsAuditCode.CONTENT_RELEVANCE_NOT_ASSIGNED.getMessageDefinition(connectorName,
+                                                                                                                            file.getAbsolutePath(),
+                                                                                                                            fileGUID,
+                                                                                                                            error.getClass().getName(),
+                                                                                                                            error.getMessage()),
                                error);
         }
     }
@@ -690,6 +810,8 @@ public class DataFilesMonitorForTarget extends DirectoryToMonitor
                                                                                                                           guid));
 
                                 this.linkToParentFolder(fileClient, guid, properties.getPathName(), parentFolder, methodName);
+
+                                this.assignContentRelevance(file, guid, null, methodName);
                             }
 
                             return guid;
@@ -758,6 +880,8 @@ public class DataFilesMonitorForTarget extends DirectoryToMonitor
 
                             this.linkToParentFolder(fileClient, newFileGUID, fileClassification.getCanonicalPathName(), parentFolder, methodName);
 
+                            this.assignContentRelevance(file, newFileGUID, null, methodName);
+
                             /*
                              * The templates record the default namespace.
                              */
@@ -814,6 +938,8 @@ public class DataFilesMonitorForTarget extends DirectoryToMonitor
                 }
                 else if ((cataloguedElement.getProperties() instanceof DataFileProperties dataFileProperties) && (dataFileProperties.getPathName() != null))
                 {
+                    this.assignContentRelevance(file, cataloguedElement.getElementHeader().getGUID(), cataloguedElement, methodName);
+
                     integrationConnector.ensureOpenLineageIdentity(fileClient,
                                                                    cataloguedElement,
                                                                    new DataFileProperties(),

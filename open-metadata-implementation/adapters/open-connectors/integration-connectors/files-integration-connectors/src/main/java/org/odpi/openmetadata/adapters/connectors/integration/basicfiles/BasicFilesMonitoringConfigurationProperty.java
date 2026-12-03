@@ -47,6 +47,22 @@ public enum BasicFilesMonitoringConfigurationProperty
                           "mesh-case: ruleType=directorySignature; requiredDirectories=mesh,results; deployedImplementationType=Mesh Case"),
 
     /**
+     * Controls whether the connector works out the content relevance of each file that it catalogues.
+     */
+    CONTENT_RELEVANCE_ASSIGNMENT ("contentRelevanceAssignment",
+                                  "Controls whether the connector works out the part that each file plays in the content that it belongs to (scratch, intermediate, backup and so on) and records it in a ContentRelevance classification on the file's catalog entry.  The default value is 'RULES': the content relevance rules in the open metadata reference data, plus any in the contentRelevanceRules configuration property, are tested against the file's name and the directories that it is in, and the first rule that matches decides the relevance class.  A file that no rule matches is not classified, and a ContentRelevance classification that is already on a catalog entry is never changed.  If it is set to 'NONE' then the connector does not add ContentRelevance classifications.",
+                                  "string",
+                                  "NONE"),
+
+    /**
+     * Additional rules for working out the content relevance of a file.
+     */
+    CONTENT_RELEVANCE_RULES ("contentRelevanceRules",
+                             "Additional rules for working out the content relevance of a file.  They are added to the rules stored in the open metadata reference data, and a rule with the same name as a stored rule replaces it.  The rules are used in the order of their names.  There is one rule per line (or separated by '|'), written as the rule's name, a colon and then its conditions separated by semicolons.  The conditions are relevanceClass, fileNames and directoryNames (comma-separated lists of names that may include * and ?) and confidence (1-100).",
+                             "string",
+                             "08-solver-scratch: relevanceClass=scratch; fileNames=*.dat; directoryNames=work; confidence=90"),
+
+    /**
      * The OpenLineage namespace recorded with each catalogued file, folder and compound asset.
      */
     OPEN_LINEAGE_NAMESPACE ("openLineageNamespace",

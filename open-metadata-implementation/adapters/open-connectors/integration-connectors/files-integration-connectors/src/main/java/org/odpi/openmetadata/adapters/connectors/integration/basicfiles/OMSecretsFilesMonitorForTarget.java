@@ -107,6 +107,7 @@ public class OMSecretsFilesMonitorForTarget extends DataFilesMonitorForTarget
          * This monitor looks for a particular type of file, wherever it is.
          */
         super.foldCompoundAssets = false;
+        super.assignContentRelevance = false;
     }
 
 
