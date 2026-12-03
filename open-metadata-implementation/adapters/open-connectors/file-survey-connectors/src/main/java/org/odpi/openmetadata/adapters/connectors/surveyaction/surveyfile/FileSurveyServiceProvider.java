@@ -3,6 +3,7 @@
 package org.odpi.openmetadata.adapters.connectors.surveyaction.surveyfile;
 
 import org.odpi.openmetadata.adapters.connectors.surveyaction.controls.FormatExtractionRequestParameter;
+import org.odpi.openmetadata.adapters.connectors.surveyaction.controls.SealRequestParameter;
 import org.odpi.openmetadata.adapters.connectors.EgeriaOpenConnectorDefinition;
 import org.odpi.openmetadata.frameworks.opensurvey.controls.SurveyFileAnnotationType;
 import org.odpi.openmetadata.frameworks.connectors.controls.SupportedTechnologyType;
@@ -47,12 +48,13 @@ public class FileSurveyServiceProvider extends SurveyActionServiceProvider
 
         super.supportedActionTargetTypes.add(actionTargetType);
         super.supportedAnalysisSteps = AnalysisStep.getAnalysisStepTypes(new AnalysisStep[] {
-                AnalysisStep.CHECK_ASSET, AnalysisStep.MEASURE_RESOURCE});
+                AnalysisStep.CHECK_ASSET, AnalysisStep.MEASURE_RESOURCE, AnalysisStep.PRODUCE_ACTIONS});
         super.producedAnnotationTypes = SurveyFileAnnotationType.getFileSurveyAnnotationTypeTypes();
         super.supportedRequestParameters = FormatExtractionRequestParameter.getRequestParameterTypes();
+        super.supportedRequestParameters.addAll(SealRequestParameter.getRequestParameterTypes());
         super.supportedTechnologyTypes = SupportedTechnologyType.getSupportedTechnologyTypes(new DeployedImplementationTypeDefinition[]{DeployedImplementationType.DATA_FILE});
 
         super.setFinalAnalysisSteps(new AnalysisStep[] {
-                AnalysisStep.CHECK_ASSET, AnalysisStep.MEASURE_RESOURCE});
+                AnalysisStep.CHECK_ASSET, AnalysisStep.MEASURE_RESOURCE, AnalysisStep.PRODUCE_ACTIONS});
     }
 }

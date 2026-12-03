@@ -648,6 +648,10 @@ public class CorePackArchiveWriter extends ContentPackBaseArchiveWriter
                                       CoverageCategory.getOpenTypeName(),
                                       new ArrayList<>(Arrays.asList(CoverageCategory.values())));
 
+        addOpenMetadataEnumValidNames(OpenMetadataProperty.SEAL_STATUS.name,
+                                      SealStatus.getOpenTypeName(),
+                                      new ArrayList<>(Arrays.asList(SealStatus.values())));
+
         addOpenMetadataEnumValidNames(OpenMetadataProperty.ROLE_TYPE.name,
                                       CrowdSourcingRole.getOpenTypeName(),
                                       new ArrayList<>(Arrays.asList(CrowdSourcingRole.values())));

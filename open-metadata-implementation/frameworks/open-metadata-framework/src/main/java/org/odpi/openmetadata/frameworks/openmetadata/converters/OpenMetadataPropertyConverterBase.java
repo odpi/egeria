@@ -8363,6 +8363,190 @@ public class OpenMetadataPropertyConverterBase
 
 
     /**
+     * Extract and delete the sealedTime property from the supplied element properties.
+     *
+     * @param elementProperties properties from element
+     * @return date or null
+     */
+    protected Date removeSealedTime(ElementProperties elementProperties)
+    {
+        final String methodName = "removeSealedTime";
+
+        if (elementProperties != null)
+        {
+            return propertyHelper.removeDateProperty(localServiceName,
+                                                       OpenMetadataProperty.SEALED_TIME.name,
+                                                       elementProperties,
+                                                       methodName);
+        }
+
+        return null;
+    }
+
+
+    /**
+     * Extract and delete the sealedBy property from the supplied element properties.
+     *
+     * @param elementProperties properties from element
+     * @return string text or null
+     */
+    protected String removeSealedBy(ElementProperties elementProperties)
+    {
+        final String methodName = "removeSealedBy";
+
+        if (elementProperties != null)
+        {
+            return propertyHelper.removeStringProperty(localServiceName,
+                                                       OpenMetadataProperty.SEALED_BY.name,
+                                                       elementProperties,
+                                                       methodName);
+        }
+
+        return null;
+    }
+
+
+    /**
+     * Extract and delete the manifestReference property from the supplied element properties.
+     *
+     * @param elementProperties properties from element
+     * @return string text or null
+     */
+    protected String removeManifestReference(ElementProperties elementProperties)
+    {
+        final String methodName = "removeManifestReference";
+
+        if (elementProperties != null)
+        {
+            return propertyHelper.removeStringProperty(localServiceName,
+                                                       OpenMetadataProperty.MANIFEST_REFERENCE.name,
+                                                       elementProperties,
+                                                       methodName);
+        }
+
+        return null;
+    }
+
+
+    /**
+     * Extract and delete the manifestFingerprint property from the supplied element properties.
+     *
+     * @param elementProperties properties from element
+     * @return string text or null
+     */
+    protected String removeManifestFingerprint(ElementProperties elementProperties)
+    {
+        final String methodName = "removeManifestFingerprint";
+
+        if (elementProperties != null)
+        {
+            return propertyHelper.removeStringProperty(localServiceName,
+                                                       OpenMetadataProperty.MANIFEST_FINGERPRINT.name,
+                                                       elementProperties,
+                                                       methodName);
+        }
+
+        return null;
+    }
+
+
+    /**
+     * Extract and delete the lastVerifiedTime property from the supplied element properties.
+     *
+     * @param elementProperties properties from element
+     * @return date or null
+     */
+    protected Date removeLastVerifiedTime(ElementProperties elementProperties)
+    {
+        final String methodName = "removeLastVerifiedTime";
+
+        if (elementProperties != null)
+        {
+            return propertyHelper.removeDateProperty(localServiceName,
+                                                       OpenMetadataProperty.LAST_VERIFIED_TIME.name,
+                                                       elementProperties,
+                                                       methodName);
+        }
+
+        return null;
+    }
+
+
+    /**
+     * Extract and delete the lastVerifiedBy property from the supplied element properties.
+     *
+     * @param elementProperties properties from element
+     * @return string text or null
+     */
+    protected String removeLastVerifiedBy(ElementProperties elementProperties)
+    {
+        final String methodName = "removeLastVerifiedBy";
+
+        if (elementProperties != null)
+        {
+            return propertyHelper.removeStringProperty(localServiceName,
+                                                       OpenMetadataProperty.LAST_VERIFIED_BY.name,
+                                                       elementProperties,
+                                                       methodName);
+        }
+
+        return null;
+    }
+
+
+    /**
+     * Extract and delete the verificationLevel property from the supplied element properties.
+     *
+     * @param elementProperties properties from element
+     * @return string text or null
+     */
+    protected String removeVerificationLevel(ElementProperties elementProperties)
+    {
+        final String methodName = "removeVerificationLevel";
+
+        if (elementProperties != null)
+        {
+            return propertyHelper.removeStringProperty(localServiceName,
+                                                       OpenMetadataProperty.VERIFICATION_LEVEL.name,
+                                                       elementProperties,
+                                                       methodName);
+        }
+
+        return null;
+    }
+
+
+    /**
+     * Extract and delete the sealStatus property from the supplied element properties.
+     *
+     * @param elementProperties properties from element
+     * @return enum or null
+     */
+    protected SealStatus removeSealStatus(ElementProperties elementProperties)
+    {
+        final String methodName = "removeSealStatus";
+
+        if (elementProperties != null)
+        {
+            String retrievedProperty = propertyHelper.removeEnumProperty(localServiceName,
+                                                                         OpenMetadataProperty.SEAL_STATUS.name,
+                                                                         elementProperties,
+                                                                         methodName);
+
+            for (SealStatus sealStatus : SealStatus.values())
+            {
+                if (sealStatus.name().equals(retrievedProperty))
+                {
+                    return sealStatus;
+                }
+            }
+        }
+
+        return null;
+    }
+
+
+    /**
      * Extract and delete the relevanceClass property from the supplied element properties.
      *
      * @param elementProperties properties from element
@@ -16110,6 +16294,20 @@ public class OpenMetadataPropertyConverterBase
                 ((ContentRelevanceProperties)beanProperties).setRelevanceClass(this.removeRelevanceClass(elementProperties));
                 ((ContentRelevanceProperties)beanProperties).setBasis(this.removeBasis(elementProperties));
                 ((ContentRelevanceProperties)beanProperties).setConfidence(this.removeConfidence(elementProperties));
+            }
+            else if (propertyHelper.isTypeOf(attachedClassification, OpenMetadataType.SEALED_CLASSIFICATION.typeName))
+            {
+                beanProperties = new SealedProperties();
+
+                ((SealedProperties)beanProperties).setSealedTime(this.removeSealedTime(elementProperties));
+                ((SealedProperties)beanProperties).setSealedBy(this.removeSealedBy(elementProperties));
+                ((SealedProperties)beanProperties).setManifestReference(this.removeManifestReference(elementProperties));
+                ((SealedProperties)beanProperties).setManifestFingerprint(this.removeManifestFingerprint(elementProperties));
+                ((SealedProperties)beanProperties).setFingerprintAlgorithm(this.removeFingerprintAlgorithm(elementProperties));
+                ((SealedProperties)beanProperties).setLastVerifiedTime(this.removeLastVerifiedTime(elementProperties));
+                ((SealedProperties)beanProperties).setLastVerifiedBy(this.removeLastVerifiedBy(elementProperties));
+                ((SealedProperties)beanProperties).setVerificationLevel(this.removeVerificationLevel(elementProperties));
+                ((SealedProperties)beanProperties).setSealStatus(this.removeSealStatus(elementProperties));
             }
             else if (propertyHelper.isTypeOf(attachedClassification, OpenMetadataType.SUPERSEDED_CLASSIFICATION.typeName))
             {

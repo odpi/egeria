@@ -758,6 +758,99 @@ public class ClassificationExplorerResource
 
 
     /**
+     * Add the sealed classification to an element.
+     *
+     * @param serverName  name of the server instance to connect to
+     * @param urlMarker  view service URL marker
+     * @param elementGUID unique identifier of element to attach to
+     * @param requestBody properties for the request
+     *
+     * @return void or
+     *      InvalidParameterException guid or userId is null or
+     * PropertyServerException problem accessing property server or
+     * UserNotAuthorizedException security access problem
+     */
+    @PostMapping(path = "/elements/{elementGUID}/sealed")
+    @SecurityRequirement(name = "BearerAuthorization")
+
+    @Operation(summary="addSealed",
+            description="Add the sealed classification to an element.",
+            externalDocs=@ExternalDocumentation(description="Sealed",
+                    url="https://egeria-project.org/types/0/0010-Base-Model/"))
+
+    public VoidResponse addSealed(@PathVariable String                    serverName,
+                                      @PathVariable String                    urlMarker,
+                                      @PathVariable String                    elementGUID,
+                                      @RequestBody  (required = false)
+                                      NewClassificationRequestBody requestBody)
+    {
+        return restAPI.addSealed(serverName, urlMarker, elementGUID, requestBody);
+    }
+
+
+    /**
+     * Update the sealed classification for an element.
+     *
+     * @param serverName  name of the server instance to connect to
+     * @param urlMarker  view service URL marker
+     * @param elementGUID unique identifier of element to attach to
+     * @param requestBody properties for the request
+     *
+     * @return void or
+     *      InvalidParameterException guid or userId is null or
+     * PropertyServerException problem accessing property server or
+     * UserNotAuthorizedException security access problem
+     */
+    @PostMapping(path = "/elements/{elementGUID}/sealed/update")
+    @SecurityRequirement(name = "BearerAuthorization")
+
+    @Operation(summary="updateSealed",
+            description="Update the sealed classification for an element.",
+            externalDocs=@ExternalDocumentation(description="Sealed",
+                    url="https://egeria-project.org/types/0/0010-Base-Model/"))
+
+    public VoidResponse updateSealed(@PathVariable String                    serverName,
+                                         @PathVariable String                    urlMarker,
+                                         @PathVariable String                    elementGUID,
+                                         @RequestBody  (required = false)
+                                         UpdateClassificationRequestBody requestBody)
+    {
+        return restAPI.updateSealed(serverName, urlMarker, elementGUID, requestBody);
+    }
+
+
+    /**
+     * Remove the sealed classification from an element.
+     *
+     * @param serverName  name of the server instance to connect to
+     * @param urlMarker  view service URL marker
+     * @param elementGUID   unique identifier of element
+     * @param requestBody null request body
+     *
+     * @return void or
+     *      InvalidParameterException guid or userId is null or
+     * PropertyServerException problem accessing property server or
+     * UserNotAuthorizedException security access problem
+     */
+    @PostMapping(path = "/elements/{elementGUID}/sealed/remove")
+    @SecurityRequirement(name = "BearerAuthorization")
+
+    @Operation(summary="clearSealed",
+            description="Clear the sealed classification from an element.",
+            externalDocs=@ExternalDocumentation(description="Sealed",
+                    url="https://egeria-project.org/types/0/0010-Base-Model/"))
+
+    public VoidResponse clearSealed(@PathVariable String          serverName,
+                                        @PathVariable String                    urlMarker,
+                                        @PathVariable String          elementGUID,
+                                        @RequestBody(required = false)
+                                        DeleteClassificationRequestBody requestBody)
+    {
+        return restAPI.clearSealed(serverName, urlMarker, elementGUID, requestBody);
+    }
+
+
+    /**
      * Add the content relevance classification to an element.
      *
      * @param serverName  name of the server instance to connect to

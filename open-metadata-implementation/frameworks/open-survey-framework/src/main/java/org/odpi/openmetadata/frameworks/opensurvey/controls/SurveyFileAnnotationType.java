@@ -46,6 +46,20 @@ public enum SurveyFileAnnotationType implements AnnotationType
                  "The fields, variables or data sets that a manifest, or the header of a scientific file, declares.",
                  "The manifest or header names the fields in the data: the columns of the tables in a data package, the variables of a clinical data set, the arrays of a Zarr store or the data sets of an HDF5 file.  The jsonProperties list each field with its container, data type and shape.  The schema is what the file declares; the data is not read to check it.",
                  null),
+
+    SEAL_VERIFICATION("Seal Verification",
+                      OpenMetadataType.RESOURCE_MEASURE_ANNOTATION.typeName,
+                      AnalysisStep.MEASURE_RESOURCE,
+                      "The result of comparing the sealed file with the manifest written when it was sealed.",
+                      "Sealed content is content that is not meant to change again.  Its members are listed in a manifest, with the size, last modified time and SHA-256 content hash of each one.  This annotation records what the survey found when it compared the content with the manifest: the status of the seal, how thorough the comparison was (QUICK compares names, sizes and last modified times; FULL also compares the content hashes) and how many members were checked, changed, missing or added.",
+                      null),
+
+    BROKEN_SEAL("Broken Seal",
+                OpenMetadataType.REQUEST_FOR_ACTION_ANNOTATION.typeName,
+                AnalysisStep.PRODUCE_ACTIONS,
+                "Sealed content is not as it was when it was sealed, or its seal can not be verified.",
+                "A member of the sealed content has changed or is missing, a file has been added to it, or its manifest has been altered - or the comparison could not be made because the manifest, or a member, can not be read.  Sealed content is evidence that was not meant to change, so this is a high severity integrity finding rather than routine change.  The actionProperties give the status, the verification level and the counts; the jsonProperties name the members affected.  If the verification level is QUICK, the comparison used sizes and last modified times only: run a FULL verification to find out whether the content itself is different.",
+                null),
     ;
 
 

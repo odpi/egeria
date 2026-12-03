@@ -3,6 +3,7 @@
 package org.odpi.openmetadata.opentypes;
 
 
+import org.odpi.openmetadata.frameworks.openmetadata.enums.SealStatus;
 import org.odpi.openmetadata.frameworks.openmetadata.types.OpenMetadataProperty;
 import org.odpi.openmetadata.frameworks.openmetadata.types.OpenMetadataType;
 import org.odpi.openmetadata.repositoryservices.archiveutilities.OMRSArchiveBuilder;
@@ -186,6 +187,8 @@ public class OpenMetadataTypesArchive
     {
         this.archiveBuilder.addClassificationDef(getSupersededClassification());
         this.archiveBuilder.addClassificationDef(getContentRelevanceClassification());
+        this.archiveBuilder.addEnumDef(getSealStatusEnum());
+        this.archiveBuilder.addClassificationDef(getSealedClassification());
         this.archiveBuilder.addTypeDefPatch(updateReferenceableEntity());
 
         this.archiveBuilder.addRelationshipDef(getStampedRelationship());
@@ -859,6 +862,77 @@ public class OpenMetadataTypesArchive
         properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.RELEVANCE_CLASS));
         properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.BASIS));
         properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.CONFIDENCE));
+
+        classificationDef.setPropertiesDefinition(properties);
+
+        return classificationDef;
+    }
+
+
+    /**
+     * SealStatus records what the last verification of sealed content found.
+     *
+     * @return enum def
+     */
+    private EnumDef getSealStatusEnum()
+    {
+        EnumDef enumDef = archiveHelper.getEmptyEnumDef(SealStatus.getOpenTypeGUID(),
+                                                        SealStatus.getOpenTypeName(),
+                                                        SealStatus.getOpenTypeDescription(),
+                                                        SealStatus.getOpenTypeDescriptionGUID(),
+                                                        SealStatus.getOpenTypeDescriptionWiki());
+
+        ArrayList<EnumElementDef> elementDefs = new ArrayList<>();
+        EnumElementDef            elementDef;
+
+        for (SealStatus enumValue : SealStatus.values())
+        {
+            elementDef = archiveHelper.getEnumElementDef(enumValue.getOrdinal(),
+                                                         enumValue.name(),
+                                                         enumValue.getDescription(),
+                                                         enumValue.getDescriptionGUID());
+
+            elementDefs.add(elementDef);
+
+            if (enumValue.isDefault())
+            {
+                enumDef.setDefaultValue(elementDef);
+            }
+        }
+
+        enumDef.setElementDefs(elementDefs);
+
+        return enumDef;
+    }
+
+
+    /**
+     * Sealed records that the content described by an element was sealed, where the manifest listing its
+     * members is, and what the last verification of the content against that manifest found.
+     *
+     * @return classification def
+     */
+    private ClassificationDef getSealedClassification()
+    {
+        ClassificationDef classificationDef = archiveHelper.getClassificationDef(OpenMetadataType.SEALED_CLASSIFICATION,
+                                                                                 null,
+                                                                                 this.archiveBuilder.getEntityDef(OpenMetadataType.REFERENCEABLE.typeName),
+                                                                                 false);
+
+        /*
+         * Build the attributes
+         */
+        List<TypeDefAttribute> properties = new ArrayList<>();
+
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.SEALED_TIME));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.SEALED_BY));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.MANIFEST_REFERENCE));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.MANIFEST_FINGERPRINT));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.FINGERPRINT_ALGORITHM));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.LAST_VERIFIED_TIME));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.LAST_VERIFIED_BY));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.VERIFICATION_LEVEL));
+        properties.add(archiveHelper.getEnumTypeDefAttribute(OpenMetadataProperty.SEAL_STATUS));
 
         classificationDef.setPropertiesDefinition(properties);
 
