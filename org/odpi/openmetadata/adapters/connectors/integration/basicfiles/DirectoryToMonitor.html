@@ -142,104 +142,109 @@ implements <a href="../../../../frameworks/openmetadata/filelistener/FileDirecto
 <div class="col-first odd-row-color"><code>protected final <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a><wbr>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>,<wbr><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&gt;</code></div>
 <div class="col-second odd-row-color"><code><a href="#configurationProperties" class="member-name-link">configurationProperties</a></code></div>
 <div class="col-last odd-row-color">&nbsp;</div>
-<div class="col-first even-row-color"><code>protected final <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second even-row-color"><code><a href="#connectorName" class="member-name-link">connectorName</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
-<div class="col-first odd-row-color"><code>protected <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second odd-row-color"><code><a href="#dataFolderGUID" class="member-name-link">dataFolderGUID</a></code></div>
-<div class="col-last odd-row-color">&nbsp;</div>
-<div class="col-first even-row-color"><code>protected <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/File.html" title="class or interface in java.io" class="external-link">File</a></code></div>
-<div class="col-second even-row-color"><code><a href="#directoryFile" class="member-name-link">directoryFile</a></code></div>
+<div class="col-first even-row-color"><code>protected boolean</code></div>
+<div class="col-second even-row-color"><code><a href="#confirmMissingResources" class="member-name-link">confirmMissingResources</a></code></div>
 <div class="col-last even-row-color">
+<div class="block">Is a catalog entry kept, with a request for action, the first time that its resource can not be found?</div>
+</div>
+<div class="col-first odd-row-color"><code>protected final <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second odd-row-color"><code><a href="#connectorName" class="member-name-link">connectorName</a></code></div>
+<div class="col-last odd-row-color">&nbsp;</div>
+<div class="col-first even-row-color"><code>protected <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second even-row-color"><code><a href="#dataFolderGUID" class="member-name-link">dataFolderGUID</a></code></div>
+<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-first odd-row-color"><code>protected <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/File.html" title="class or interface in java.io" class="external-link">File</a></code></div>
+<div class="col-second odd-row-color"><code><a href="#directoryFile" class="member-name-link">directoryFile</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">This is the Java File object that is accessing the directory.</div>
 </div>
-<div class="col-first odd-row-color"><code>protected <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second odd-row-color"><code><a href="#directoryName" class="member-name-link">directoryName</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code>protected <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second even-row-color"><code><a href="#directoryName" class="member-name-link">directoryName</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">What is the short name for this directory?</div>
 </div>
-<div class="col-first even-row-color"><code>protected <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;</code></div>
-<div class="col-second even-row-color"><code><a href="#fallbackZones" class="member-name-link">fallbackZones</a></code></div>
-<div class="col-last even-row-color">
+<div class="col-first odd-row-color"><code>protected <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;</code></div>
+<div class="col-second odd-row-color"><code><a href="#fallbackZones" class="member-name-link">fallbackZones</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">Governance zones for a new file that has no catalogued parent folder with zones.</div>
 </div>
-<div class="col-first odd-row-color"><code>protected <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second odd-row-color"><code><a href="#fileSystemName" class="member-name-link">fileSystemName</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code>protected <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second even-row-color"><code><a href="#fileSystemName" class="member-name-link">fileSystemName</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">Default values for the file system name and mount point.</div>
 </div>
-<div class="col-first even-row-color"><code>protected final <a href="../../../../frameworks/openmetadata/properties/softwarecapabilities/FileSystemProperties.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.properties.softwarecapabilities">FileSystemProperties</a></code></div>
-<div class="col-second even-row-color"><code><a href="#fileSystemProperties" class="member-name-link">fileSystemProperties</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
-<div class="col-first odd-row-color"><code>protected boolean</code></div>
-<div class="col-second odd-row-color"><code><a href="#foldCompoundAssets" class="member-name-link">foldCompoundAssets</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first odd-row-color"><code>protected final <a href="../../../../frameworks/openmetadata/properties/softwarecapabilities/FileSystemProperties.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.properties.softwarecapabilities">FileSystemProperties</a></code></div>
+<div class="col-second odd-row-color"><code><a href="#fileSystemProperties" class="member-name-link">fileSystemProperties</a></code></div>
+<div class="col-last odd-row-color">&nbsp;</div>
+<div class="col-first even-row-color"><code>protected boolean</code></div>
+<div class="col-second even-row-color"><code><a href="#foldCompoundAssets" class="member-name-link">foldCompoundAssets</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">Is a compound asset - a single data set that is stored as many files - catalogued as one
  DataFileCollection?  If not, each of its files is catalogued.</div>
 </div>
-<div class="col-first even-row-color"><code>protected <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second even-row-color"><code><a href="#incidentReportTemplateGUID" class="member-name-link">incidentReportTemplateGUID</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
 <div class="col-first odd-row-color"><code>protected <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second odd-row-color"><code><a href="#incidentReportTemplateQualifiedName" class="member-name-link">incidentReportTemplateQualifiedName</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-second odd-row-color"><code><a href="#incidentReportTemplateGUID" class="member-name-link">incidentReportTemplateGUID</a></code></div>
+<div class="col-last odd-row-color">&nbsp;</div>
+<div class="col-first even-row-color"><code>protected <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second even-row-color"><code><a href="#incidentReportTemplateQualifiedName" class="member-name-link">incidentReportTemplateQualifiedName</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">Template for creating incident reports</div>
 </div>
-<div class="col-first even-row-color"><code>protected final <a href="BasicFilesMonitorIntegrationConnectorBase.html" title="class in org.odpi.openmetadata.adapters.connectors.integration.basicfiles">BasicFilesMonitorIntegrationConnectorBase</a></code></div>
-<div class="col-second even-row-color"><code><a href="#integrationConnector" class="member-name-link">integrationConnector</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
-<div class="col-first odd-row-color"><code>protected boolean</code></div>
-<div class="col-second odd-row-color"><code><a href="#isListening" class="member-name-link">isListening</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first odd-row-color"><code>protected final <a href="BasicFilesMonitorIntegrationConnectorBase.html" title="class in org.odpi.openmetadata.adapters.connectors.integration.basicfiles">BasicFilesMonitorIntegrationConnectorBase</a></code></div>
+<div class="col-second odd-row-color"><code><a href="#integrationConnector" class="member-name-link">integrationConnector</a></code></div>
+<div class="col-last odd-row-color">&nbsp;</div>
+<div class="col-first even-row-color"><code>protected boolean</code></div>
+<div class="col-second even-row-color"><code><a href="#isListening" class="member-name-link">isListening</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">This boolean indicates that the connector is registered to listen for changes in the directory.</div>
 </div>
-<div class="col-first even-row-color"><code>protected <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second even-row-color"><code><a href="#localMountPoint" class="member-name-link">localMountPoint</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
 <div class="col-first odd-row-color"><code>protected <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second odd-row-color"><code><a href="#metadataSourceGUID" class="member-name-link">metadataSourceGUID</a></code></div>
+<div class="col-second odd-row-color"><code><a href="#localMountPoint" class="member-name-link">localMountPoint</a></code></div>
 <div class="col-last odd-row-color">&nbsp;</div>
 <div class="col-first even-row-color"><code>protected <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second even-row-color"><code><a href="#metadataSourceName" class="member-name-link">metadataSourceName</a></code></div>
+<div class="col-second even-row-color"><code><a href="#metadataSourceGUID" class="member-name-link">metadataSourceGUID</a></code></div>
 <div class="col-last even-row-color">&nbsp;</div>
 <div class="col-first odd-row-color"><code>protected <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second odd-row-color"><code><a href="#newFileProcessName" class="member-name-link">newFileProcessName</a></code></div>
+<div class="col-second odd-row-color"><code><a href="#metadataSourceName" class="member-name-link">metadataSourceName</a></code></div>
 <div class="col-last odd-row-color">&nbsp;</div>
 <div class="col-first even-row-color"><code>protected <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second even-row-color"><code><a href="#openLineageNamespace" class="member-name-link">openLineageNamespace</a></code></div>
-<div class="col-last even-row-color">
+<div class="col-second even-row-color"><code><a href="#newFileProcessName" class="member-name-link">newFileProcessName</a></code></div>
+<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-first odd-row-color"><code>protected <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second odd-row-color"><code><a href="#openLineageNamespace" class="member-name-link">openLineageNamespace</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">The OpenLineage namespace recorded in the namespacePath of the files, folders and compound assets that
  are catalogued for this directory.</div>
 </div>
-<div class="col-first odd-row-color"><code>protected final <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a><wbr>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>,<wbr><a href="ParentFolder.html" title="class in org.odpi.openmetadata.adapters.connectors.integration.basicfiles">ParentFolder</a>&gt;</code></div>
-<div class="col-second odd-row-color"><code><a href="#parentFolders" class="member-name-link">parentFolders</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code>protected final <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a><wbr>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>,<wbr><a href="ParentFolder.html" title="class in org.odpi.openmetadata.adapters.connectors.integration.basicfiles">ParentFolder</a>&gt;</code></div>
+<div class="col-second even-row-color"><code><a href="#parentFolders" class="member-name-link">parentFolders</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">The nearest catalogued folder for each directory, keyed by the directory's canonical path name.</div>
 </div>
-<div class="col-first even-row-color"><code>protected final <a href="../../../../frameworks/openmetadata/search/PropertyHelper.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.search">PropertyHelper</a></code></div>
-<div class="col-second even-row-color"><code><a href="#propertyHelper" class="member-name-link">propertyHelper</a></code></div>
-<div class="col-last even-row-color">&nbsp;</div>
-<div class="col-first odd-row-color"><code>protected <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second odd-row-color"><code><a href="#sourceName" class="member-name-link">sourceName</a></code></div>
-<div class="col-last odd-row-color">
-<div class="block">Where did information about this directory come from?</div>
-</div>
-<div class="col-first even-row-color"><code>protected final <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a><wbr>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>,<wbr><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;</code></div>
-<div class="col-second even-row-color"><code><a href="#templates" class="member-name-link">templates</a></code></div>
-<div class="col-last even-row-color">
-<div class="block">Templates for cataloguing files and folders</div>
-</div>
-<div class="col-first odd-row-color"><code>protected <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second odd-row-color"><code><a href="#toDoTemplateGUID" class="member-name-link">toDoTemplateGUID</a></code></div>
+<div class="col-first odd-row-color"><code>protected final <a href="../../../../frameworks/openmetadata/search/PropertyHelper.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.search">PropertyHelper</a></code></div>
+<div class="col-second odd-row-color"><code><a href="#propertyHelper" class="member-name-link">propertyHelper</a></code></div>
 <div class="col-last odd-row-color">&nbsp;</div>
 <div class="col-first even-row-color"><code>protected <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second even-row-color"><code><a href="#toDoTemplateQualifiedName" class="member-name-link">toDoTemplateQualifiedName</a></code></div>
+<div class="col-second even-row-color"><code><a href="#sourceName" class="member-name-link">sourceName</a></code></div>
 <div class="col-last even-row-color">
+<div class="block">Where did information about this directory come from?</div>
+</div>
+<div class="col-first odd-row-color"><code>protected final <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a><wbr>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>,<wbr><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;</code></div>
+<div class="col-second odd-row-color"><code><a href="#templates" class="member-name-link">templates</a></code></div>
+<div class="col-last odd-row-color">
+<div class="block">Templates for cataloguing files and folders</div>
+</div>
+<div class="col-first even-row-color"><code>protected <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second even-row-color"><code><a href="#toDoTemplateGUID" class="member-name-link">toDoTemplateGUID</a></code></div>
+<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-first odd-row-color"><code>protected <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second odd-row-color"><code><a href="#toDoTemplateQualifiedName" class="member-name-link">toDoTemplateQualifiedName</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">Template for creating todos</div>
 </div>
-<div class="col-first odd-row-color"><code>protected boolean</code></div>
-<div class="col-second odd-row-color"><code><a href="#waitForDirectory" class="member-name-link">waitForDirectory</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code>protected boolean</code></div>
+<div class="col-second even-row-color"><code><a href="#waitForDirectory" class="member-name-link">waitForDirectory</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">Does the physical directory have to exist or will it wait?</div>
 </div>
 </div>
@@ -487,6 +492,13 @@ implements <a href="../../../../frameworks/openmetadata/filelistener/FileDirecto
 <h3>fallbackZones</h3>
 <div class="member-signature"><span class="modifiers">protected</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;</span>&nbsp;<span class="element-name">fallbackZones</span></div>
 <div class="block">Governance zones for a new file that has no catalogued parent folder with zones.</div>
+</section>
+</li>
+<li>
+<section class="detail" id="confirmMissingResources">
+<h3>confirmMissingResources</h3>
+<div class="member-signature"><span class="modifiers">protected</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">confirmMissingResources</span></div>
+<div class="block">Is a catalog entry kept, with a request for action, the first time that its resource can not be found?</div>
 </section>
 </li>
 <li>

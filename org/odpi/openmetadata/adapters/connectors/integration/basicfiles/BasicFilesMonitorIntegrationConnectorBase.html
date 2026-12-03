@@ -168,7 +168,8 @@ loadScripts(document, 'script');</script>
 <div class="block">Creates a monitor for the target.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#deleteFileInCatalog(java.io.File,java.lang.String)" class="member-name-link">deleteFileInCatalog</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/File.html" title="class or interface in java.io" class="external-link">File</a>&nbsp;file,
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#deleteFileInCatalog(java.io.File,boolean,java.lang.String)" class="member-name-link">deleteFileInCatalog</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/File.html" title="class or interface in java.io" class="external-link">File</a>&nbsp;file,
+ boolean&nbsp;confirmMissingResources,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;methodName)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">The file no longer exists so this method updates the metadata catalog.</div>
@@ -177,6 +178,22 @@ loadScripts(document, 'script');</script>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#disconnect()" class="member-name-link">disconnect</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Shutdown file monitoring</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected boolean</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#isAbsenceConfirmed(org.odpi.openmetadata.adapters.connectors.integration.basicfiles.MissingResourceFindings,org.odpi.openmetadata.frameworks.openmetadata.metadataelements.OpenMetadataRootElement,java.lang.String,java.lang.String)" class="member-name-link">isAbsenceConfirmed</a><wbr>(org.odpi.openmetadata.adapters.connectors.integration.basicfiles.MissingResourceFindings&nbsp;missingResourceFindings,
+ <a href="../../../../frameworks/openmetadata/metadataelements/OpenMetadataRootElement.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.metadataelements">OpenMetadataRootElement</a>&nbsp;element,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;pathName,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;methodName)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">The resource for a catalogued element can not be found.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#resourceFound(org.odpi.openmetadata.adapters.connectors.integration.basicfiles.MissingResourceFindings,org.odpi.openmetadata.frameworks.openmetadata.metadataelements.OpenMetadataRootElement,java.lang.String,java.lang.String)" class="member-name-link">resourceFound</a><wbr>(org.odpi.openmetadata.adapters.connectors.integration.basicfiles.MissingResourceFindings&nbsp;missingResourceFindings,
+ <a href="../../../../frameworks/openmetadata/metadataelements/OpenMetadataRootElement.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.metadataelements">OpenMetadataRootElement</a>&nbsp;element,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;pathName,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;methodName)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">The resource for a catalogued element is there.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#start()" class="member-name-link">start</a>()</code></div>
@@ -279,16 +296,75 @@ loadScripts(document, 'script');</script>
 </section>
 </li>
 <li>
-<section class="detail" id="deleteFileInCatalog(java.io.File,java.lang.String)">
+<section class="detail" id="deleteFileInCatalog(java.io.File,boolean,java.lang.String)">
 <h3>deleteFileInCatalog</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">deleteFileInCatalog</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/File.html" title="class or interface in java.io" class="external-link">File</a>&nbsp;file,
+ boolean&nbsp;confirmMissingResources,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;methodName)</span></div>
 <div class="block">The file no longer exists so this method updates the metadata catalog. This may be a call to delete() or an archive action
- depending on the setting of the allowCatalogDelete configuration property.</div>
+ depending on the setting of the allowCatalogDelete configuration property.
+
+ This method is called when the file system reports that a file has been deleted.  When absences are confirmed,
+ that report is not acted on: it is a single observation, and one absence is not reliable evidence that a file
+ has gone, particularly on network storage.  The catalog entry is left to the connector's refresh, which records
+ a Missing Resource request for action the first time it finds the file missing and removes the catalog entry
+ the next time.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>file</code> - Java file access object</dd>
+<dd><code>confirmMissingResources</code> - is the catalog entry kept until a second refresh finds the file missing?</dd>
 <dd><code>methodName</code> - calling method</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="isAbsenceConfirmed(org.odpi.openmetadata.adapters.connectors.integration.basicfiles.MissingResourceFindings,org.odpi.openmetadata.frameworks.openmetadata.metadataelements.OpenMetadataRootElement,java.lang.String,java.lang.String)">
+<h3>isAbsenceConfirmed</h3>
+<div class="member-signature"><span class="modifiers">protected</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">isAbsenceConfirmed</span><wbr><span class="parameters">(org.odpi.openmetadata.adapters.connectors.integration.basicfiles.MissingResourceFindings&nbsp;missingResourceFindings,
+ <a href="../../../../frameworks/openmetadata/metadataelements/OpenMetadataRootElement.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.metadataelements">OpenMetadataRootElement</a>&nbsp;element,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;pathName,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;methodName)</span>
+                              throws <span class="exceptions"><a href="../../../../frameworks/openmetadata/ffdc/InvalidParameterException.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.ffdc">InvalidParameterException</a>,
+<a href="../../../../frameworks/openmetadata/ffdc/PropertyServerException.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.ffdc">PropertyServerException</a>,
+<a href="../../../../frameworks/openmetadata/ffdc/UserNotAuthorizedException.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.ffdc">UserNotAuthorizedException</a></span></div>
+<div class="block">The resource for a catalogued element can not be found.  Decide whether the element can be removed from
+ the catalog.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>missingResourceFindings</code> - the missing resources reported so far - null if absences are not confirmed</dd>
+<dd><code>element</code> - catalogued file, folder or compound asset</dd>
+<dd><code>pathName</code> - path name of the resource</dd>
+<dd><code>methodName</code> - calling method</dd>
+<dt>Returns:</dt>
+<dd>true if the element can be removed</dd>
+<dt>Throws:</dt>
+<dd><code><a href="../../../../frameworks/openmetadata/ffdc/InvalidParameterException.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.ffdc">InvalidParameterException</a></code> - invalid parameter</dd>
+<dd><code><a href="../../../../frameworks/openmetadata/ffdc/PropertyServerException.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.ffdc">PropertyServerException</a></code> - unable to communicate with the repository</dd>
+<dd><code><a href="../../../../frameworks/openmetadata/ffdc/UserNotAuthorizedException.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.ffdc">UserNotAuthorizedException</a></code> - access problem for userId</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="resourceFound(org.odpi.openmetadata.adapters.connectors.integration.basicfiles.MissingResourceFindings,org.odpi.openmetadata.frameworks.openmetadata.metadataelements.OpenMetadataRootElement,java.lang.String,java.lang.String)">
+<h3>resourceFound</h3>
+<div class="member-signature"><span class="modifiers">protected</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">resourceFound</span><wbr><span class="parameters">(org.odpi.openmetadata.adapters.connectors.integration.basicfiles.MissingResourceFindings&nbsp;missingResourceFindings,
+ <a href="../../../../frameworks/openmetadata/metadataelements/OpenMetadataRootElement.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.metadataelements">OpenMetadataRootElement</a>&nbsp;element,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;pathName,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;methodName)</span>
+                      throws <span class="exceptions"><a href="../../../../frameworks/openmetadata/ffdc/InvalidParameterException.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.ffdc">InvalidParameterException</a>,
+<a href="../../../../frameworks/openmetadata/ffdc/PropertyServerException.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.ffdc">PropertyServerException</a>,
+<a href="../../../../frameworks/openmetadata/ffdc/UserNotAuthorizedException.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.ffdc">UserNotAuthorizedException</a></span></div>
+<div class="block">The resource for a catalogued element is there.  If it was reported as missing, the report is withdrawn.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>missingResourceFindings</code> - the missing resources reported so far - null if absences are not confirmed</dd>
+<dd><code>element</code> - catalogued file, folder or compound asset</dd>
+<dd><code>pathName</code> - path name of the resource</dd>
+<dd><code>methodName</code> - calling method</dd>
+<dt>Throws:</dt>
+<dd><code><a href="../../../../frameworks/openmetadata/ffdc/InvalidParameterException.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.ffdc">InvalidParameterException</a></code> - invalid parameter</dd>
+<dd><code><a href="../../../../frameworks/openmetadata/ffdc/PropertyServerException.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.ffdc">PropertyServerException</a></code> - unable to communicate with the repository</dd>
+<dd><code><a href="../../../../frameworks/openmetadata/ffdc/UserNotAuthorizedException.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.ffdc">UserNotAuthorizedException</a></code> - access problem for userId</dd>
 </dl>
 </section>
 </li>

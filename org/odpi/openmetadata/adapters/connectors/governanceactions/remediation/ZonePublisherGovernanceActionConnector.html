@@ -111,6 +111,14 @@ loadScripts(document, 'script');</script>
  If at least one element is updated, the output guard is zones-assigned.
  If no zones are supplied, the AssetZoneMembership classification is removed from the elements and the output
  guard is no-zones-detected.
+ The zones that the action targets were in beforehand are passed on in the previousZones request parameter.
+ <br><br>
+ When the cascade request parameter is true, the change is also made to the elements beneath each action target:
+ the folders and files in a folder (FolderHierarchy, NestedFile) and the members of a collection
+ (CollectionMembership), all the way down.  An element beneath the action target that is in one of the
+ protectedZones (quarantine by default) is left as it is, and so is everything beneath it, unless the zones
+ being published include that protected zone.  The whole change is made by this one engine action and is
+ summarized in a single audit log record.
  If there are no newAsset (or "*") action targets, the output guard is no-targets-detected.
  If an element can not be updated, the output guard is zone-publishing-failed.</div>
 </section>

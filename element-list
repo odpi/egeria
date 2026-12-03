@@ -70,6 +70,7 @@ org.odpi.openmetadata.adapters.connectors.integration.basicfiles.controls
 org.odpi.openmetadata.adapters.connectors.integration.basicfiles.ffdc
 org.odpi.openmetadata.adapters.connectors.integration.basicfiles.ffdc.exception
 org.odpi.openmetadata.adapters.connectors.integration.bitol
+org.odpi.openmetadata.adapters.connectors.integration.bitol.contractevaluator
 org.odpi.openmetadata.adapters.connectors.integration.bitol.ffdc
 org.odpi.openmetadata.adapters.connectors.integration.csvlineageimporter
 org.odpi.openmetadata.adapters.connectors.integration.csvlineageimporter.ffdc

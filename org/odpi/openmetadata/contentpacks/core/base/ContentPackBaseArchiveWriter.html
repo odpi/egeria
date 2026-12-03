@@ -1062,7 +1062,9 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">protected</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">addSolutionBlueprints</span><wbr><span class="parameters">(<a href="../ContentPackDefinition.html" title="enum class in org.odpi.openmetadata.contentpacks.core">ContentPackDefinition</a>&nbsp;contentPackDefinition,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;additionalComponentGUIDs)</span></div>
 <div class="block">Add the description of the solutions for each content pack.  There should be
- at least one solution blueprint in each content pack, used to describe its content.</div>
+ at least one solution blueprint in each content pack, used to describe its content.  The actors linked
+ to the solution components in the blueprint become members of it too, so call this after the
+ solution components and their actors have been set up.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>contentPackDefinition</code> - which content pack?</dd>

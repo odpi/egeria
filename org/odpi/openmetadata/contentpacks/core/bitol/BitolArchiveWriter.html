@@ -47,7 +47,7 @@ loadScripts(document, 'script');</script>
 <li>
 <p>Detail:</p>
 <ul>
-<li>Field</li>
+<li><a href="#field-detail">Field</a></li>
 <li><a href="#constructor-detail">Constr</a></li>
 <li><a href="#method-detail">Method</a></li>
 </ul>
@@ -65,7 +65,7 @@ loadScripts(document, 'script');</script>
 </ul>
 <ul class="sub-nav-list">
 <li>Detail:&nbsp;</li>
-<li>Field&nbsp;|&nbsp;</li>
+<li><a href="#field-detail">Field</a>&nbsp;|&nbsp;</li>
 <li><a href="#constructor-detail">Constr</a>&nbsp;|&nbsp;</li>
 <li><a href="#method-detail">Method</a></li>
 </ul>
@@ -99,7 +99,8 @@ loadScripts(document, 'script');</script>
 <div class="type-signature"><span class="modifiers">public class </span><span class="element-name type-name-label">BitolArchiveWriter</span>
 <span class="extends-implements">extends <a href="../base/ContentPackBaseArchiveWriter.html" title="class in org.odpi.openmetadata.contentpacks.core.base">ContentPackBaseArchiveWriter</a></span></div>
 <div class="block">BitolArchiveWriter creates an open metadata archive that includes the integration connectors that receive,
- catalog, generate and store Bitol Open Data Contract Standard (ODCS) and Open Data Product Standard (ODPS) documents.</div>
+ catalog, generate and store Bitol Open Data Contract Standard (ODCS) and Open Data Product Standard (ODPS) documents,
+ and the governance action process that checks an asset against its data contract.</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -107,6 +108,32 @@ loadScripts(document, 'script');</script>
 <li>
 <section class="field-summary" id="field-summary">
 <h2>Field Summary</h2>
+<div class="caption"><span>Fields</span></div>
+<div class="summary-table three-column-summary">
+<div class="table-header col-first">Modifier and Type</div>
+<div class="table-header col-second">Field</div>
+<div class="table-header col-last">Description</div>
+<div class="col-first even-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second even-row-color"><code><a href="#CONTRACT_FAILURE_TO_DO_TEMPLATE_QUALIFIED_NAME" class="member-name-link">CONTRACT_FAILURE_TO_DO_TEMPLATE_QUALIFIED_NAME</a></code></div>
+<div class="col-last even-row-color">
+<div class="block">The unique name of the template for the to do that asks a steward to deal with a contract failure.</div>
+</div>
+<div class="col-first odd-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second odd-row-color"><code><a href="#DATA_CONTRACT_ENFORCEMENT_PROCESS_QUALIFIED_NAME" class="member-name-link">DATA_CONTRACT_ENFORCEMENT_PROCESS_QUALIFIED_NAME</a></code></div>
+<div class="col-last odd-row-color">
+<div class="block">The unique name of the governance action process that checks an asset against its data contract.</div>
+</div>
+<div class="col-first even-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second even-row-color"><code><a href="#DEFAULT_QUARANTINE_ZONE" class="member-name-link">DEFAULT_QUARANTINE_ZONE</a></code></div>
+<div class="col-last even-row-color">
+<div class="block">The zone that an asset is moved to when it fails its contract, unless the request says otherwise.</div>
+</div>
+<div class="col-first odd-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second odd-row-color"><code><a href="#QUARANTINE_ZONES_PARAMETER" class="member-name-link">QUARANTINE_ZONES_PARAMETER</a></code></div>
+<div class="col-last odd-row-color">
+<div class="block">The request parameter that names the zones that an asset is moved to when it fails its contract.</div>
+</div>
+</div>
 <div class="inherited-list">
 <h3 id="fields-inherited-from-class-org.odpi.openmetadata.contentpacks.core.base.ContentPackBaseArchiveWriter">Fields inherited from class&nbsp;org.odpi.openmetadata.contentpacks.core.base.<a href="../base/ContentPackBaseArchiveWriter.html" title="class in org.odpi.openmetadata.contentpacks.core.base">ContentPackBaseArchiveWriter</a></h3>
 <code><a href="../base/ContentPackBaseArchiveWriter.html#deployedImplementationTypeQNAMEs">deployedImplementationTypeQNAMEs</a></code></div>
@@ -172,6 +199,74 @@ loadScripts(document, 'script');</script>
 </section>
 <section class="details">
 <ul class="details-list">
+<!-- ============ FIELD DETAIL =========== -->
+<li>
+<section class="field-details" id="field-detail">
+<h2>Field Details</h2>
+<ul class="member-list">
+<li>
+<section class="detail" id="DATA_CONTRACT_ENFORCEMENT_PROCESS_QUALIFIED_NAME">
+<h3>DATA_CONTRACT_ENFORCEMENT_PROCESS_QUALIFIED_NAME</h3>
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">DATA_CONTRACT_ENFORCEMENT_PROCESS_QUALIFIED_NAME</span></div>
+<div class="block">The unique name of the governance action process that checks an asset against its data contract.</div>
+<dl class="notes">
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list">
+<li><a href="../../../../../../constant-values.html#org.odpi.openmetadata.contentpacks.core.bitol.BitolArchiveWriter.DATA_CONTRACT_ENFORCEMENT_PROCESS_QUALIFIED_NAME">Constant Field Values</a></li>
+</ul>
+</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="CONTRACT_FAILURE_TO_DO_TEMPLATE_QUALIFIED_NAME">
+<h3>CONTRACT_FAILURE_TO_DO_TEMPLATE_QUALIFIED_NAME</h3>
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">CONTRACT_FAILURE_TO_DO_TEMPLATE_QUALIFIED_NAME</span></div>
+<div class="block">The unique name of the template for the to do that asks a steward to deal with a contract failure.</div>
+<dl class="notes">
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list">
+<li><a href="../../../../../../constant-values.html#org.odpi.openmetadata.contentpacks.core.bitol.BitolArchiveWriter.CONTRACT_FAILURE_TO_DO_TEMPLATE_QUALIFIED_NAME">Constant Field Values</a></li>
+</ul>
+</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="QUARANTINE_ZONES_PARAMETER">
+<h3>QUARANTINE_ZONES_PARAMETER</h3>
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">QUARANTINE_ZONES_PARAMETER</span></div>
+<div class="block">The request parameter that names the zones that an asset is moved to when it fails its contract.</div>
+<dl class="notes">
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list">
+<li><a href="../../../../../../constant-values.html#org.odpi.openmetadata.contentpacks.core.bitol.BitolArchiveWriter.QUARANTINE_ZONES_PARAMETER">Constant Field Values</a></li>
+</ul>
+</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="DEFAULT_QUARANTINE_ZONE">
+<h3>DEFAULT_QUARANTINE_ZONE</h3>
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">DEFAULT_QUARANTINE_ZONE</span></div>
+<div class="block">The zone that an asset is moved to when it fails its contract, unless the request says otherwise.</div>
+<dl class="notes">
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list">
+<li><a href="../../../../../../constant-values.html#org.odpi.openmetadata.contentpacks.core.bitol.BitolArchiveWriter.DEFAULT_QUARANTINE_ZONE">Constant Field Values</a></li>
+</ul>
+</dd>
+</dl>
+</section>
+</li>
+</ul>
+</section>
+</li>
 <!-- ========= CONSTRUCTOR DETAIL ======== -->
 <li>
 <section class="constructor-details" id="constructor-detail">
