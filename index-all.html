@@ -4842,6 +4842,10 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Returns the value of the <a href="./org/odpi/openmetadata/adapters/connectors/surveyaction/seal/SealManifest.html#param-algorithm"><code>algorithm</code></a> record component.</div>
 </dd>
+<dt><a href="org/odpi/openmetadata/adapters/connectors/surveyaction/fingerprint/ContentFingerprints.html#ALGORITHM" class="member-name-link">ALGORITHM</a> - Static variable in class org.odpi.openmetadata.adapters.connectors.surveyaction.fingerprint.<a href="org/odpi/openmetadata/adapters/connectors/surveyaction/fingerprint/ContentFingerprints.html" title="class in org.odpi.openmetadata.adapters.connectors.surveyaction.fingerprint">ContentFingerprints</a></dt>
+<dd>
+<div class="block">The algorithm used for the fingerprints.</div>
+</dd>
 <dt><a href="org/odpi/openmetadata/adapters/connectors/surveyaction/seal/ContentSeal.html#ALGORITHM" class="member-name-link">ALGORITHM</a> - Static variable in class org.odpi.openmetadata.adapters.connectors.surveyaction.seal.<a href="org/odpi/openmetadata/adapters/connectors/surveyaction/seal/ContentSeal.html" title="class in org.odpi.openmetadata.adapters.connectors.surveyaction.seal">ContentSeal</a></dt>
 <dd>
 <div class="block">The algorithm used to hash the content of each member, and the manifest.</div>
@@ -19731,9 +19735,34 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Identifies a software capability as a manager of controlled documents and related media.</div>
 </dd>
+<dt><a href="org/odpi/openmetadata/adapters/connectors/mendel/controls/MendelConfigurationProperty.html#CONTENT_COPY_DETECTION" class="member-name-link">CONTENT_COPY_DETECTION</a> - Enum constant in enum class org.odpi.openmetadata.adapters.connectors.mendel.controls.<a href="org/odpi/openmetadata/adapters/connectors/mendel/controls/MendelConfigurationProperty.html" title="enum class in org.odpi.openmetadata.adapters.connectors.mendel.controls">MendelConfigurationProperty</a></dt>
+<dd>
+<div class="block">Whether the folders, and the data sets stored as many files, that are copies of one another are linked.</div>
+</dd>
+<dt><a href="org/odpi/openmetadata/adapters/connectors/mendel/controls/MendelConfigurationProperty.html#CONTENT_COPY_OVERLAP_THRESHOLD" class="member-name-link">CONTENT_COPY_OVERLAP_THRESHOLD</a> - Enum constant in enum class org.odpi.openmetadata.adapters.connectors.mendel.controls.<a href="org/odpi/openmetadata/adapters/connectors/mendel/controls/MendelConfigurationProperty.html" title="enum class in org.odpi.openmetadata.adapters.connectors.mendel.controls">MendelConfigurationProperty</a></dt>
+<dd>
+<div class="block">The percentage of the files in the smaller of two folders that must be in the other, at the same place
+ and with the same content, for the two to be linked as copies that have diverged.</div>
+</dd>
+<dt><a href="org/odpi/openmetadata/frameworks/opensurvey/controls/SurveyFolderAnnotationType.html#CONTENT_FINGERPRINT" class="member-name-link">CONTENT_FINGERPRINT</a> - Enum constant in enum class org.odpi.openmetadata.frameworks.opensurvey.controls.<a href="org/odpi/openmetadata/frameworks/opensurvey/controls/SurveyFolderAnnotationType.html" title="enum class in org.odpi.openmetadata.frameworks.opensurvey.controls">SurveyFolderAnnotationType</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="org/odpi/openmetadata/adapters/connectors/surveyaction/controls/FolderRequestParameter.html#CONTENT_FINGERPRINTS" class="member-name-link">CONTENT_FINGERPRINTS</a> - Enum constant in enum class org.odpi.openmetadata.adapters.connectors.surveyaction.controls.<a href="org/odpi/openmetadata/adapters/connectors/surveyaction/controls/FolderRequestParameter.html" title="enum class in org.odpi.openmetadata.adapters.connectors.surveyaction.controls">FolderRequestParameter</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="org/odpi/openmetadata/adapters/connectors/surveyaction/ffdc/SurveyServiceAuditCode.html#CONTENT_FINGERPRINTS_NOT_RECORDED" class="member-name-link">CONTENT_FINGERPRINTS_NOT_RECORDED</a> - Enum constant in enum class org.odpi.openmetadata.adapters.connectors.surveyaction.ffdc.<a href="org/odpi/openmetadata/adapters/connectors/surveyaction/ffdc/SurveyServiceAuditCode.html" title="enum class in org.odpi.openmetadata.adapters.connectors.surveyaction.ffdc">SurveyServiceAuditCode</a></dt>
+<dd>
+<div class="block">SURVEY-ACTION-SERVICE-0030 - The {0} survey action service is unable to record the content fingerprints for {1}; the {2} exception had message: {3}</div>
+</dd>
+<dt><a href="org/odpi/openmetadata/adapters/connectors/surveyaction/ffdc/SurveyServiceAuditCode.html#CONTENT_FINGERPRINTS_RECORDED" class="member-name-link">CONTENT_FINGERPRINTS_RECORDED</a> - Enum constant in enum class org.odpi.openmetadata.adapters.connectors.surveyaction.ffdc.<a href="org/odpi/openmetadata/adapters/connectors/surveyaction/ffdc/SurveyServiceAuditCode.html" title="enum class in org.odpi.openmetadata.adapters.connectors.surveyaction.ffdc">SurveyServiceAuditCode</a></dt>
+<dd>
+<div class="block">SURVEY-ACTION-SERVICE-0029 - The {0} survey action service has read {2} files beneath {1} and worked out content fingerprints for them and for {3} directories; {4} of the {6} elements catalogued for the directory and its content were updated and {5} files could not be read</div>
+</dd>
 <dt><a href="org/odpi/openmetadata/repositoryservices/ffdc/OMRSErrorCode.html#CONTENT_MANAGER_LOGIC_ERROR" class="member-name-link">CONTENT_MANAGER_LOGIC_ERROR</a> - Enum constant in enum class org.odpi.openmetadata.repositoryservices.ffdc.<a href="org/odpi/openmetadata/repositoryservices/ffdc/OMRSErrorCode.html" title="enum class in org.odpi.openmetadata.repositoryservices.ffdc">OMRSErrorCode</a></dt>
 <dd>
 <div class="block">OMRS-LOCAL-REPOSITORY-503-006 - An OMRS repository connector {0} has passed an invalid parameter to the repository content manager {1} operation as part of the {2} request</div>
+</dd>
+<dt><a href="org/odpi/openmetadata/frameworks/openmetadata/types/OpenMetadataProperty.html#CONTENT_MATCH" class="member-name-link">CONTENT_MATCH</a> - Enum constant in enum class org.odpi.openmetadata.frameworks.openmetadata.types.<a href="org/odpi/openmetadata/frameworks/openmetadata/types/OpenMetadataProperty.html" title="enum class in org.odpi.openmetadata.frameworks.openmetadata.types">OpenMetadataProperty</a></dt>
+<dd>
+<div class="block">How the content of the two linked elements compares: identical, one a subset of the other, or diverged.</div>
 </dd>
 <dt><a href="org/odpi/openmetadata/adapters/connectors/surveyaction/ffdc/SurveyServiceAuditCode.html#CONTENT_NOT_SEALED" class="member-name-link">CONTENT_NOT_SEALED</a> - Enum constant in enum class org.odpi.openmetadata.adapters.connectors.surveyaction.ffdc.<a href="org/odpi/openmetadata/adapters/connectors/surveyaction/ffdc/SurveyServiceAuditCode.html" title="enum class in org.odpi.openmetadata.adapters.connectors.surveyaction.ffdc">SurveyServiceAuditCode</a></dt>
 <dd>
@@ -19809,6 +19838,32 @@ loadScripts(document, 'script');</script>
 <dt><a href="org/odpi/openmetadata/frameworks/openmetadata/properties/softwarecapabilities/ContentCollectionManagerProperties.html#%3Cinit%3E(org.odpi.openmetadata.frameworks.openmetadata.properties.softwarecapabilities.ContentCollectionManagerProperties)" class="member-name-link">ContentCollectionManagerProperties(ContentCollectionManagerProperties)</a> - Constructor for class org.odpi.openmetadata.frameworks.openmetadata.properties.softwarecapabilities.<a href="org/odpi/openmetadata/frameworks/openmetadata/properties/softwarecapabilities/ContentCollectionManagerProperties.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.properties.softwarecapabilities">ContentCollectionManagerProperties</a></dt>
 <dd>
 <div class="block">Copy/clone constructor.</div>
+</dd>
+<dt><a href="org/odpi/openmetadata/adapters/connectors/surveyaction/fingerprint/ContentFingerprintRecorder.html" class="type-name-link" title="class in org.odpi.openmetadata.adapters.connectors.surveyaction.fingerprint">ContentFingerprintRecorder</a> - Class in <a href="org/odpi/openmetadata/adapters/connectors/surveyaction/fingerprint/package-summary.html">org.odpi.openmetadata.adapters.connectors.surveyaction.fingerprint</a></dt>
+<dd>
+<div class="block">ContentFingerprintRecorder records the content fingerprints of the surveyed directory, and of the files,
+ directories and compound assets that are catalogued beneath it, in the fingerprint property of the elements
+ that describe them.</div>
+</dd>
+<dt><a href="org/odpi/openmetadata/adapters/connectors/surveyaction/fingerprint/ContentFingerprintRecorder.html#%3Cinit%3E(org.odpi.openmetadata.frameworks.opensurvey.SurveyActionServiceConnector,org.odpi.openmetadata.frameworks.opensurvey.SurveyContext,org.odpi.openmetadata.frameworks.auditlog.AuditLog,java.lang.String,org.odpi.openmetadata.frameworks.opensurvey.controls.AnnotationType)" class="member-name-link">ContentFingerprintRecorder(SurveyActionServiceConnector, SurveyContext, AuditLog, String, AnnotationType)</a> - Constructor for class org.odpi.openmetadata.adapters.connectors.surveyaction.fingerprint.<a href="org/odpi/openmetadata/adapters/connectors/surveyaction/fingerprint/ContentFingerprintRecorder.html" title="class in org.odpi.openmetadata.adapters.connectors.surveyaction.fingerprint">ContentFingerprintRecorder</a></dt>
+<dd>
+<div class="block">Constructor.</div>
+</dd>
+<dt><a href="org/odpi/openmetadata/adapters/connectors/surveyaction/fingerprint/ContentFingerprints.html" class="type-name-link" title="class in org.odpi.openmetadata.adapters.connectors.surveyaction.fingerprint">ContentFingerprints</a> - Class in <a href="org/odpi/openmetadata/adapters/connectors/surveyaction/fingerprint/package-summary.html">org.odpi.openmetadata.adapters.connectors.surveyaction.fingerprint</a></dt>
+<dd>
+<div class="block">ContentFingerprints reads every regular file beneath a directory and works out:
+ 
+     The content fingerprint of each file: the SHA-256 hash of its bytes.
+     The content fingerprint of each directory that has files beneath it: the SHA-256 hash of one line for
+     each of those files, in path order.</div>
+</dd>
+<dt><a href="org/odpi/openmetadata/adapters/connectors/surveyaction/fingerprint/ContentFingerprints.html#%3Cinit%3E(java.io.File)" class="member-name-link">ContentFingerprints(File)</a> - Constructor for class org.odpi.openmetadata.adapters.connectors.surveyaction.fingerprint.<a href="org/odpi/openmetadata/adapters/connectors/surveyaction/fingerprint/ContentFingerprints.html" title="class in org.odpi.openmetadata.adapters.connectors.surveyaction.fingerprint">ContentFingerprints</a></dt>
+<dd>
+<div class="block">Read the files beneath a directory.</div>
+</dd>
+<dt><a href="org/odpi/openmetadata/frameworks/openmetadata/enums/ContentMatch.html" class="type-name-link" title="enum class in org.odpi.openmetadata.frameworks.openmetadata.enums">ContentMatch</a> - Enum Class in <a href="org/odpi/openmetadata/frameworks/openmetadata/enums/package-summary.html">org.odpi.openmetadata.frameworks.openmetadata.enums</a></dt>
+<dd>
+<div class="block">ContentMatch records how the content of two elements compares.</div>
 </dd>
 <dt><a href="org/odpi/openmetadata/contentpacks/core/base/ContentPackBaseArchiveWriter.html" class="type-name-link" title="class in org.odpi.openmetadata.contentpacks.core.base">ContentPackBaseArchiveWriter</a> - Class in <a href="org/odpi/openmetadata/contentpacks/core/base/package-summary.html">org.odpi.openmetadata.contentpacks.core.base</a></dt>
 <dd>
@@ -27456,6 +27511,10 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">The confidence used when a rule does not supply one.</div>
 </dd>
+<dt><a href="org/odpi/openmetadata/adapters/connectors/mendel/controls/MendelConfigurationProperty.html#DEFAULT_CONTENT_COPY_OVERLAP_THRESHOLD" class="member-name-link">DEFAULT_CONTENT_COPY_OVERLAP_THRESHOLD</a> - Static variable in enum class org.odpi.openmetadata.adapters.connectors.mendel.controls.<a href="org/odpi/openmetadata/adapters/connectors/mendel/controls/MendelConfigurationProperty.html" title="enum class in org.odpi.openmetadata.adapters.connectors.mendel.controls">MendelConfigurationProperty</a></dt>
+<dd>
+<div class="block">The default percentage of matching files for two folders to be linked as copies that have diverged.</div>
+</dd>
 <dt><a href="org/odpi/openmetadata/adapters/connectors/pasteur/PasteurCleanUpPolicy.html#DEFAULT_DELETE_METHOD" class="member-name-link">DEFAULT_DELETE_METHOD</a> - Static variable in class org.odpi.openmetadata.adapters.connectors.pasteur.<a href="org/odpi/openmetadata/adapters/connectors/pasteur/PasteurCleanUpPolicy.html" title="class in org.odpi.openmetadata.adapters.connectors.pasteur">PasteurCleanUpPolicy</a></dt>
 <dd>
 <div class="block">The delete method used unless the deleteMethod configuration property names another.</div>
@@ -33205,6 +33264,10 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Throw the UserNotAuthorizedException exception if it is encoded in the REST response.</div>
 </dd>
+<dt><a href="org/odpi/openmetadata/adapters/connectors/mendel/MendelFolderCopyDetector.html#detectCopies(java.util.List)" class="member-name-link">detectCopies(List&lt;OpenMetadataRelationship&gt;)</a> - Method in class org.odpi.openmetadata.adapters.connectors.mendel.<a href="org/odpi/openmetadata/adapters/connectors/mendel/MendelFolderCopyDetector.html" title="class in org.odpi.openmetadata.adapters.connectors.mendel">MendelFolderCopyDetector</a></dt>
+<dd>
+<div class="block">Find the folders that are copies of one another and bring their duplicate links up to date.</div>
+</dd>
 <dt><a href="org/odpi/openmetadata/samples/archiveutilities/governanceengines/SolutionComponent.html#DETERMINE_ORIGIN_OF_DATA" class="member-name-link">DETERMINE_ORIGIN_OF_DATA</a> - Enum constant in enum class org.odpi.openmetadata.samples.archiveutilities.governanceengines.<a href="org/odpi/openmetadata/samples/archiveutilities/governanceengines/SolutionComponent.html" title="enum class in org.odpi.openmetadata.samples.archiveutilities.governanceengines">SolutionComponent</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="org/odpi/openmetadata/samples/governanceactions/clinicaltrials/CocoClinicalTrialActionTarget.html#DEV_PROJECT" class="member-name-link">DEV_PROJECT</a> - Enum constant in enum class org.odpi.openmetadata.samples.governanceactions.clinicaltrials.<a href="org/odpi/openmetadata/samples/governanceactions/clinicaltrials/CocoClinicalTrialActionTarget.html" title="enum class in org.odpi.openmetadata.samples.governanceactions.clinicaltrials">CocoClinicalTrialActionTarget</a></dt>
@@ -34663,6 +34726,10 @@ loadScripts(document, 'script');</script>
 </dd>
 <dt><a href="org/odpi/openmetadata/adapters/connectors/integration/openlineage/OpenLineageLogStoreConnectorBase.html#distributorName" class="member-name-link">distributorName</a> - Variable in class org.odpi.openmetadata.adapters.connectors.integration.openlineage.<a href="org/odpi/openmetadata/adapters/connectors/integration/openlineage/OpenLineageLogStoreConnectorBase.html" title="class in org.odpi.openmetadata.adapters.connectors.integration.openlineage">OpenLineageLogStoreConnectorBase</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="org/odpi/openmetadata/frameworks/openmetadata/enums/ContentMatch.html#DIVERGED" class="member-name-link">DIVERGED</a> - Enum constant in enum class org.odpi.openmetadata.frameworks.openmetadata.enums.<a href="org/odpi/openmetadata/frameworks/openmetadata/enums/ContentMatch.html" title="enum class in org.odpi.openmetadata.frameworks.openmetadata.enums">ContentMatch</a></dt>
+<dd>
+<div class="block">The two elements share members with the same content, and each also has members that are different from, or missing from, the other.</div>
+</dd>
 <dt><a href="org/odpi/openmetadata/frameworks/openmetadata/refdata/FileExtension.html#DMG_FILE" class="member-name-link">DMG_FILE</a> - Enum constant in enum class org.odpi.openmetadata.frameworks.openmetadata.refdata.<a href="org/odpi/openmetadata/frameworks/openmetadata/refdata/FileExtension.html" title="enum class in org.odpi.openmetadata.frameworks.openmetadata.refdata">FileExtension</a></dt>
 <dd>
 <div class="block">"A file containing an organized collection of files that represent an application for Apple macOS."</div>
@@ -37930,6 +37997,10 @@ loadScripts(document, 'script');</script>
 <div class="block">Indicates whether some other object is "equal to" this one.</div>
 </dd>
 <dt><a href="org/odpi/openmetadata/adapters/connectors/liskov/SurveySelector.Candidate.html#equals(java.lang.Object)" class="member-name-link">equals(Object)</a> - Method in record class org.odpi.openmetadata.adapters.connectors.liskov.<a href="org/odpi/openmetadata/adapters/connectors/liskov/SurveySelector.Candidate.html" title="class in org.odpi.openmetadata.adapters.connectors.liskov">SurveySelector.Candidate</a></dt>
+<dd>
+<div class="block">Indicates whether some other object is "equal to" this one.</div>
+</dd>
+<dt><a href="org/odpi/openmetadata/adapters/connectors/mendel/MendelFolderCopyDetector.Outcome.html#equals(java.lang.Object)" class="member-name-link">equals(Object)</a> - Method in record class org.odpi.openmetadata.adapters.connectors.mendel.<a href="org/odpi/openmetadata/adapters/connectors/mendel/MendelFolderCopyDetector.Outcome.html" title="class in org.odpi.openmetadata.adapters.connectors.mendel">MendelFolderCopyDetector.Outcome</a></dt>
 <dd>
 <div class="block">Indicates whether some other object is "equal to" this one.</div>
 </dd>
@@ -46949,6 +47020,10 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">An annotation capturing digital resource fingerprint information.</div>
 </dd>
+<dt><a href="org/odpi/openmetadata/contentpacks/core/RequestTypeDefinition.html#FINGERPRINT_FOLDER" class="member-name-link">FINGERPRINT_FOLDER</a> - Enum constant in enum class org.odpi.openmetadata.contentpacks.core.<a href="org/odpi/openmetadata/contentpacks/core/RequestTypeDefinition.html" title="enum class in org.odpi.openmetadata.contentpacks.core">RequestTypeDefinition</a></dt>
+<dd>
+<div class="block">fingerprint-folder - this reads every file, so it is run on request.</div>
+</dd>
 <dt><a href="org/odpi/openmetadata/frameworks/openmetadata/properties/surveyreports/FingerprintAnnotationProperties.html" class="type-name-link" title="class in org.odpi.openmetadata.frameworks.openmetadata.properties.surveyreports">FingerprintAnnotationProperties</a> - Class in <a href="org/odpi/openmetadata/frameworks/openmetadata/properties/surveyreports/package-summary.html">org.odpi.openmetadata.frameworks.openmetadata.properties.surveyreports</a></dt>
 <dd>
 <div class="block">FingerprintAnnotationProperties describes properties that describe a fingerprint that captures the characteristics
@@ -47079,6 +47154,14 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Is a compound asset - a single data set that is stored as many files - catalogued as one
  DataFileCollection?  If not, each of its files is catalogued.</div>
+</dd>
+<dt><a href="org/odpi/openmetadata/adapters/connectors/mendel/ffdc/MendelAuditCode.html#FOLDER_COPIES_LINKED" class="member-name-link">FOLDER_COPIES_LINKED</a> - Enum constant in enum class org.odpi.openmetadata.adapters.connectors.mendel.ffdc.<a href="org/odpi/openmetadata/adapters/connectors/mendel/ffdc/MendelAuditCode.html" title="enum class in org.odpi.openmetadata.adapters.connectors.mendel.ffdc">MendelAuditCode</a></dt>
+<dd>
+<div class="block">MENDEL-DUPLICATE-MANAGER-0022 - The {0} integration connector has compared the content fingerprints of {1} folders and data sets: {2} pairs of copies were linked, the evidence on {3} links was updated and {4} links were withdrawn</div>
+</dd>
+<dt><a href="org/odpi/openmetadata/adapters/connectors/mendel/ffdc/MendelAuditCode.html#FOLDER_COPY_DETECTION_FAILED" class="member-name-link">FOLDER_COPY_DETECTION_FAILED</a> - Enum constant in enum class org.odpi.openmetadata.adapters.connectors.mendel.ffdc.<a href="org/odpi/openmetadata/adapters/connectors/mendel/ffdc/MendelAuditCode.html" title="enum class in org.odpi.openmetadata.adapters.connectors.mendel.ffdc">MendelAuditCode</a></dt>
+<dd>
+<div class="block">MENDEL-DUPLICATE-MANAGER-0023 - The {0} integration connector was unable to compare the content fingerprints of the catalogued folders because of a {1} exception with message: {2}</div>
 </dd>
 <dt><a href="org/odpi/openmetadata/adapters/connectors/integration/basicfiles/ffdc/BasicFilesIntegrationConnectorsAuditCode.html#FOLDER_CREATED" class="member-name-link">FOLDER_CREATED</a> - Enum constant in enum class org.odpi.openmetadata.adapters.connectors.integration.basicfiles.ffdc.<a href="org/odpi/openmetadata/adapters/connectors/integration/basicfiles/ffdc/BasicFilesIntegrationConnectorsAuditCode.html" title="enum class in org.odpi.openmetadata.adapters.connectors.integration.basicfiles.ffdc">BasicFilesIntegrationConnectorsAuditCode</a></dt>
 <dd>
@@ -52670,6 +52753,10 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Return the size of the distribution in bytes (dcat:byteSize).</div>
 </dd>
+<dt><a href="org/odpi/openmetadata/adapters/connectors/surveyaction/fingerprint/ContentFingerprints.html#getBytesRead()" class="member-name-link">getBytesRead()</a> - Method in class org.odpi.openmetadata.adapters.connectors.surveyaction.fingerprint.<a href="org/odpi/openmetadata/adapters/connectors/surveyaction/fingerprint/ContentFingerprints.html" title="class in org.odpi.openmetadata.adapters.connectors.surveyaction.fingerprint">ContentFingerprints</a></dt>
+<dd>
+<div class="block">Return the number of bytes read.</div>
+</dd>
 <dt><a href="org/odpi/openmetadata/frameworks/openmetadata/metadataelements/ElementHeader.html#getCalculatedValue()" class="member-name-link">getCalculatedValue()</a> - Method in class org.odpi.openmetadata.frameworks.openmetadata.metadataelements.<a href="org/odpi/openmetadata/frameworks/openmetadata/metadataelements/ElementHeader.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.metadataelements">ElementHeader</a></dt>
 <dd>
 <div class="block">Return the CalculatedValue classification - only attached to a SchemaAttribute.</div>
@@ -56887,6 +56974,10 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Return the test body, for example a SQL query or expression.</div>
 </dd>
+<dt><a href="org/odpi/openmetadata/frameworks/openmetadata/properties/governance/PeerDuplicateLinkProperties.html#getContentMatch()" class="member-name-link">getContentMatch()</a> - Method in class org.odpi.openmetadata.frameworks.openmetadata.properties.governance.<a href="org/odpi/openmetadata/frameworks/openmetadata/properties/governance/PeerDuplicateLinkProperties.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.properties.governance">PeerDuplicateLinkProperties</a></dt>
+<dd>
+<div class="block">Return how the content of the two elements compares.</div>
+</dd>
 <dt><a href="org/odpi/openmetadata/contentpacks/core/ContentCollectionDefinition.html#getContentPackDefinition()" class="member-name-link">getContentPackDefinition()</a> - Method in enum class org.odpi.openmetadata.contentpacks.core.<a href="org/odpi/openmetadata/contentpacks/core/ContentCollectionDefinition.html" title="enum class in org.odpi.openmetadata.contentpacks.core">ContentCollectionDefinition</a></dt>
 <dd>
 <div class="block">Get identifier of content pack where this template should be located.</div>
@@ -61019,6 +61110,10 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Return the default description of the enumeration.</div>
 </dd>
+<dt><a href="org/odpi/openmetadata/frameworks/openmetadata/enums/ContentMatch.html#getDescription()" class="member-name-link">getDescription()</a> - Method in enum class org.odpi.openmetadata.frameworks.openmetadata.enums.<a href="org/odpi/openmetadata/frameworks/openmetadata/enums/ContentMatch.html" title="enum class in org.odpi.openmetadata.frameworks.openmetadata.enums">ContentMatch</a></dt>
+<dd>
+<div class="block">Return the default description of the enumeration.</div>
+</dd>
 <dt><a href="org/odpi/openmetadata/frameworks/openmetadata/enums/ContentStatus.html#getDescription()" class="member-name-link">getDescription()</a> - Method in enum class org.odpi.openmetadata.frameworks.openmetadata.enums.<a href="org/odpi/openmetadata/frameworks/openmetadata/enums/ContentStatus.html" title="enum class in org.odpi.openmetadata.frameworks.openmetadata.enums">ContentStatus</a></dt>
 <dd>
 <div class="block">Return the description for the enum.</div>
@@ -61930,6 +62025,10 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Return the unique identifier for the valid value that represents the enum value.</div>
 </dd>
+<dt><a href="org/odpi/openmetadata/frameworks/openmetadata/enums/ContentMatch.html#getDescriptionGUID()" class="member-name-link">getDescriptionGUID()</a> - Method in enum class org.odpi.openmetadata.frameworks.openmetadata.enums.<a href="org/odpi/openmetadata/frameworks/openmetadata/enums/ContentMatch.html" title="enum class in org.odpi.openmetadata.frameworks.openmetadata.enums">ContentMatch</a></dt>
+<dd>
+<div class="block">Return the unique identifier for the valid value that represents the enum value.</div>
+</dd>
 <dt><a href="org/odpi/openmetadata/frameworks/openmetadata/enums/ContentStatus.html#getDescriptionGUID()" class="member-name-link">getDescriptionGUID()</a> - Method in enum class org.odpi.openmetadata.frameworks.openmetadata.enums.<a href="org/odpi/openmetadata/frameworks/openmetadata/enums/ContentStatus.html" title="enum class in org.odpi.openmetadata.frameworks.openmetadata.enums">ContentStatus</a></dt>
 <dd>
 <div class="block">Return the unique identifier for the valid value that represents the enum value.</div>
@@ -62316,6 +62415,10 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Return the number of directories inside the compound asset.</div>
 </dd>
+<dt><a href="org/odpi/openmetadata/adapters/connectors/surveyaction/fingerprint/ContentFingerprints.html#getDirectoryFingerprints()" class="member-name-link">getDirectoryFingerprints()</a> - Method in class org.odpi.openmetadata.adapters.connectors.surveyaction.fingerprint.<a href="org/odpi/openmetadata/adapters/connectors/surveyaction/fingerprint/ContentFingerprints.html" title="class in org.odpi.openmetadata.adapters.connectors.surveyaction.fingerprint">ContentFingerprints</a></dt>
+<dd>
+<div class="block">Return the content fingerprints of the directories.</div>
+</dd>
 <dt><a href="org/odpi/openmetadata/frameworks/opensurvey/measurements/FileDirectoryMeasurement.html#getDirectoryName()" class="member-name-link">getDirectoryName()</a> - Method in class org.odpi.openmetadata.frameworks.opensurvey.measurements.<a href="org/odpi/openmetadata/frameworks/opensurvey/measurements/FileDirectoryMeasurement.html" title="class in org.odpi.openmetadata.frameworks.opensurvey.measurements">FileDirectoryMeasurement</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="org/odpi/openmetadata/reports/messages/MessageSetCategory.html#getDirectoryName()" class="member-name-link">getDirectoryName()</a> - Method in enum class org.odpi.openmetadata.reports.messages.<a href="org/odpi/openmetadata/reports/messages/MessageSetCategory.html" title="enum class in org.odpi.openmetadata.reports.messages">MessageSetCategory</a></dt>
@@ -62517,6 +62620,10 @@ loadScripts(document, 'script');</script>
 <div class="block">Return the default name of the enumeration.</div>
 </dd>
 <dt><a href="org/odpi/openmetadata/frameworks/openmetadata/enums/ContactMethodType.html#getDisplayName()" class="member-name-link">getDisplayName()</a> - Method in enum class org.odpi.openmetadata.frameworks.openmetadata.enums.<a href="org/odpi/openmetadata/frameworks/openmetadata/enums/ContactMethodType.html" title="enum class in org.odpi.openmetadata.frameworks.openmetadata.enums">ContactMethodType</a></dt>
+<dd>
+<div class="block">Return the default name of the enumeration.</div>
+</dd>
+<dt><a href="org/odpi/openmetadata/frameworks/openmetadata/enums/ContentMatch.html#getDisplayName()" class="member-name-link">getDisplayName()</a> - Method in enum class org.odpi.openmetadata.frameworks.openmetadata.enums.<a href="org/odpi/openmetadata/frameworks/openmetadata/enums/ContentMatch.html" title="enum class in org.odpi.openmetadata.frameworks.openmetadata.enums">ContentMatch</a></dt>
 <dd>
 <div class="block">Return the default name of the enumeration.</div>
 </dd>
@@ -67300,6 +67407,10 @@ loadScripts(document, 'script');</script>
 </dd>
 <dt><a href="org/odpi/openmetadata/frameworks/opensurvey/measurements/FileDirectoryMeasurement.html#getFileCount()" class="member-name-link">getFileCount()</a> - Method in class org.odpi.openmetadata.frameworks.opensurvey.measurements.<a href="org/odpi/openmetadata/frameworks/opensurvey/measurements/FileDirectoryMeasurement.html" title="class in org.odpi.openmetadata.frameworks.opensurvey.measurements">FileDirectoryMeasurement</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="org/odpi/openmetadata/adapters/connectors/surveyaction/fingerprint/ContentFingerprints.html#getFileCount(java.lang.String)" class="member-name-link">getFileCount(String)</a> - Method in class org.odpi.openmetadata.adapters.connectors.surveyaction.fingerprint.<a href="org/odpi/openmetadata/adapters/connectors/surveyaction/fingerprint/ContentFingerprints.html" title="class in org.odpi.openmetadata.adapters.connectors.surveyaction.fingerprint">ContentFingerprints</a></dt>
+<dd>
+<div class="block">Return the number of files beneath a directory that has a fingerprint.</div>
+</dd>
 <dt><a href="org/odpi/openmetadata/frameworks/openmetadata/fileclassifier/FileClassification.html#getFileExtension()" class="member-name-link">getFileExtension()</a> - Method in class org.odpi.openmetadata.frameworks.openmetadata.fileclassifier.<a href="org/odpi/openmetadata/frameworks/openmetadata/fileclassifier/FileClassification.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.fileclassifier">FileClassification</a></dt>
 <dd>
 <div class="block">Return the file extension of the file.</div>
@@ -67323,6 +67434,10 @@ loadScripts(document, 'script');</script>
 <dt><a href="org/odpi/openmetadata/frameworks/openmetadata/fileclassifier/CompoundAsset.html#getFileExtensionCounts()" class="member-name-link">getFileExtensionCounts()</a> - Method in class org.odpi.openmetadata.frameworks.openmetadata.fileclassifier.<a href="org/odpi/openmetadata/frameworks/openmetadata/fileclassifier/CompoundAsset.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.fileclassifier">CompoundAsset</a></dt>
 <dd>
 <div class="block">Return the number of files with each file extension.</div>
+</dd>
+<dt><a href="org/odpi/openmetadata/adapters/connectors/surveyaction/fingerprint/ContentFingerprints.html#getFileFingerprints()" class="member-name-link">getFileFingerprints()</a> - Method in class org.odpi.openmetadata.adapters.connectors.surveyaction.fingerprint.<a href="org/odpi/openmetadata/adapters/connectors/surveyaction/fingerprint/ContentFingerprints.html" title="class in org.odpi.openmetadata.adapters.connectors.surveyaction.fingerprint">ContentFingerprints</a></dt>
+<dd>
+<div class="block">Return the content fingerprints of the files.</div>
 </dd>
 <dt><a href="org/odpi/openmetadata/frameworks/integration/openlineage/OpenLineageStorageDataSetFacet.html#getFileFormat()" class="member-name-link">getFileFormat()</a> - Method in class org.odpi.openmetadata.frameworks.integration.openlineage.<a href="org/odpi/openmetadata/frameworks/integration/openlineage/OpenLineageStorageDataSetFacet.html" title="class in org.odpi.openmetadata.frameworks.integration.openlineage">OpenLineageStorageDataSetFacet</a></dt>
 <dd>
@@ -67535,6 +67650,10 @@ loadScripts(document, 'script');</script>
 <dt><a href="org/odpi/openmetadata/frameworks/openmetadata/properties/StampedRelationshipProperties.html#getFingerprint()" class="member-name-link">getFingerprint()</a> - Method in class org.odpi.openmetadata.frameworks.openmetadata.properties.<a href="org/odpi/openmetadata/frameworks/openmetadata/properties/StampedRelationshipProperties.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.properties">StampedRelationshipProperties</a></dt>
 <dd>
 <div class="block">Return the string value that represents the content of the relationship, or of the resources that it describes.</div>
+</dd>
+<dt><a href="org/odpi/openmetadata/adapters/connectors/surveyaction/fingerprint/ContentFingerprints.html#getFingerprint(java.lang.String)" class="member-name-link">getFingerprint(String)</a> - Method in class org.odpi.openmetadata.adapters.connectors.surveyaction.fingerprint.<a href="org/odpi/openmetadata/adapters/connectors/surveyaction/fingerprint/ContentFingerprints.html" title="class in org.odpi.openmetadata.adapters.connectors.surveyaction.fingerprint">ContentFingerprints</a></dt>
+<dd>
+<div class="block">Return the content fingerprint of a file or directory.</div>
 </dd>
 <dt><a href="org/odpi/openmetadata/frameworks/openmetadata/governancecontext/CanonicalJSONWriter.html#getFingerprint(java.lang.String)" class="member-name-link">getFingerprint(String)</a> - Method in class org.odpi.openmetadata.frameworks.openmetadata.governancecontext.<a href="org/odpi/openmetadata/frameworks/openmetadata/governancecontext/CanonicalJSONWriter.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.governancecontext">CanonicalJSONWriter</a></dt>
 <dd>
@@ -72295,6 +72414,10 @@ loadScripts(document, 'script');</script>
 <div class="block">This method returns the object for the tenant to use to work with the
  open metadata API</div>
 </dd>
+<dt><a href="org/odpi/openmetadata/frameworks/openmetadata/properties/governance/PeerDuplicateLinkProperties.html#getLikelySourceGUID()" class="member-name-link">getLikelySourceGUID()</a> - Method in class org.odpi.openmetadata.frameworks.openmetadata.properties.governance.<a href="org/odpi/openmetadata/frameworks/openmetadata/properties/governance/PeerDuplicateLinkProperties.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.properties.governance">PeerDuplicateLinkProperties</a></dt>
+<dd>
+<div class="block">Return the unique identifier of the element that is likely to be the original.</div>
+</dd>
 <dt><a href="org/odpi/openmetadata/frameworks/openmetadata/metadataelements/AttributedMetadataElement.html#getLikes()" class="member-name-link">getLikes()</a> - Method in class org.odpi.openmetadata.frameworks.openmetadata.metadataelements.<a href="org/odpi/openmetadata/frameworks/openmetadata/metadataelements/AttributedMetadataElement.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.metadataelements">AttributedMetadataElement</a></dt>
 <dd>
 <div class="block">Return the list of likes for this element.</div>
@@ -73510,6 +73633,10 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Return the team members.</div>
 </dd>
+<dt><a href="org/odpi/openmetadata/frameworks/openmetadata/properties/governance/PeerDuplicateLinkProperties.html#getMembersDiffering()" class="member-name-link">getMembersDiffering()</a> - Method in class org.odpi.openmetadata.frameworks.openmetadata.properties.governance.<a href="org/odpi/openmetadata/frameworks/openmetadata/properties/governance/PeerDuplicateLinkProperties.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.properties.governance">PeerDuplicateLinkProperties</a></dt>
+<dd>
+<div class="block">Return the number of members that are in both elements with different content.</div>
+</dd>
 <dt><a href="org/odpi/openmetadata/frameworks/openmetadata/properties/collections/CollectionMembershipProperties.html#getMembershipRationale()" class="member-name-link">getMembershipRationale()</a> - Method in class org.odpi.openmetadata.frameworks.openmetadata.properties.collections.<a href="org/odpi/openmetadata/frameworks/openmetadata/properties/collections/CollectionMembershipProperties.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.properties.collections">CollectionMembershipProperties</a></dt>
 <dd>
 <div class="block">Return the rationale or role of the asset in this collection.</div>
@@ -73521,6 +73648,18 @@ loadScripts(document, 'script');</script>
 <dt><a href="org/odpi/openmetadata/frameworks/openmetadata/properties/collections/CollectionMembershipProperties.html#getMembershipType()" class="member-name-link">getMembershipType()</a> - Method in class org.odpi.openmetadata.frameworks.openmetadata.properties.collections.<a href="org/odpi/openmetadata/frameworks/openmetadata/properties/collections/CollectionMembershipProperties.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.properties.collections">CollectionMembershipProperties</a></dt>
 <dd>
 <div class="block">Return the type of membership.</div>
+</dd>
+<dt><a href="org/odpi/openmetadata/frameworks/openmetadata/properties/governance/PeerDuplicateLinkProperties.html#getMembersMatched()" class="member-name-link">getMembersMatched()</a> - Method in class org.odpi.openmetadata.frameworks.openmetadata.properties.governance.<a href="org/odpi/openmetadata/frameworks/openmetadata/properties/governance/PeerDuplicateLinkProperties.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.properties.governance">PeerDuplicateLinkProperties</a></dt>
+<dd>
+<div class="block">Return the number of members that are in both elements with the same content.</div>
+</dd>
+<dt><a href="org/odpi/openmetadata/frameworks/openmetadata/properties/governance/PeerDuplicateLinkProperties.html#getMembersOnlyAtEnd1()" class="member-name-link">getMembersOnlyAtEnd1()</a> - Method in class org.odpi.openmetadata.frameworks.openmetadata.properties.governance.<a href="org/odpi/openmetadata/frameworks/openmetadata/properties/governance/PeerDuplicateLinkProperties.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.properties.governance">PeerDuplicateLinkProperties</a></dt>
+<dd>
+<div class="block">Return the number of members that are only in the element at end 1.</div>
+</dd>
+<dt><a href="org/odpi/openmetadata/frameworks/openmetadata/properties/governance/PeerDuplicateLinkProperties.html#getMembersOnlyAtEnd2()" class="member-name-link">getMembersOnlyAtEnd2()</a> - Method in class org.odpi.openmetadata.frameworks.openmetadata.properties.governance.<a href="org/odpi/openmetadata/frameworks/openmetadata/properties/governance/PeerDuplicateLinkProperties.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.properties.governance">PeerDuplicateLinkProperties</a></dt>
+<dd>
+<div class="block">Return the number of members that are only in the element at end 2.</div>
 </dd>
 <dt><a href="org/odpi/openmetadata/frameworks/openmetadata/metadataelements/ElementHeader.html#getMemento()" class="member-name-link">getMemento()</a> - Method in class org.odpi.openmetadata.frameworks.openmetadata.metadataelements.<a href="org/odpi/openmetadata/frameworks/openmetadata/metadataelements/ElementHeader.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.metadataelements">ElementHeader</a></dt>
 <dd>
@@ -79487,6 +79626,10 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Return the description for the open metadata enum type that this enum class represents.</div>
 </dd>
+<dt><a href="org/odpi/openmetadata/frameworks/openmetadata/enums/ContentMatch.html#getOpenTypeDescription()" class="member-name-link">getOpenTypeDescription()</a> - Static method in enum class org.odpi.openmetadata.frameworks.openmetadata.enums.<a href="org/odpi/openmetadata/frameworks/openmetadata/enums/ContentMatch.html" title="enum class in org.odpi.openmetadata.frameworks.openmetadata.enums">ContentMatch</a></dt>
+<dd>
+<div class="block">Return the description for the open metadata enum type that this enum class represents.</div>
+</dd>
 <dt><a href="org/odpi/openmetadata/frameworks/openmetadata/enums/ContentStatus.html#getOpenTypeDescription()" class="member-name-link">getOpenTypeDescription()</a> - Static method in enum class org.odpi.openmetadata.frameworks.openmetadata.enums.<a href="org/odpi/openmetadata/frameworks/openmetadata/enums/ContentStatus.html" title="enum class in org.odpi.openmetadata.frameworks.openmetadata.enums">ContentStatus</a></dt>
 <dd>
 <div class="block">Return the description for the open metadata enum type that this enum class represents.</div>
@@ -79619,6 +79762,10 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Return the unique identifier for the valid value element for the open metadata enum type that this enum class represents.</div>
 </dd>
+<dt><a href="org/odpi/openmetadata/frameworks/openmetadata/enums/ContentMatch.html#getOpenTypeDescriptionGUID()" class="member-name-link">getOpenTypeDescriptionGUID()</a> - Static method in enum class org.odpi.openmetadata.frameworks.openmetadata.enums.<a href="org/odpi/openmetadata/frameworks/openmetadata/enums/ContentMatch.html" title="enum class in org.odpi.openmetadata.frameworks.openmetadata.enums">ContentMatch</a></dt>
+<dd>
+<div class="block">Return the unique identifier for the valid value element for the open metadata enum type that this enum class represents.</div>
+</dd>
 <dt><a href="org/odpi/openmetadata/frameworks/openmetadata/enums/ContentStatus.html#getOpenTypeDescriptionGUID()" class="member-name-link">getOpenTypeDescriptionGUID()</a> - Static method in enum class org.odpi.openmetadata.frameworks.openmetadata.enums.<a href="org/odpi/openmetadata/frameworks/openmetadata/enums/ContentStatus.html" title="enum class in org.odpi.openmetadata.frameworks.openmetadata.enums">ContentStatus</a></dt>
 <dd>
 <div class="block">Return the unique identifier for the valid value element for the open metadata enum type that this enum class represents.</div>
@@ -79748,6 +79895,10 @@ loadScripts(document, 'script');</script>
 <div class="block">Return the unique identifier for the valid value element for the open metadata enum type that this enum class represents.</div>
 </dd>
 <dt><a href="org/odpi/openmetadata/frameworks/openmetadata/enums/ContactMethodType.html#getOpenTypeDescriptionWiki()" class="member-name-link">getOpenTypeDescriptionWiki()</a> - Static method in enum class org.odpi.openmetadata.frameworks.openmetadata.enums.<a href="org/odpi/openmetadata/frameworks/openmetadata/enums/ContactMethodType.html" title="enum class in org.odpi.openmetadata.frameworks.openmetadata.enums">ContactMethodType</a></dt>
+<dd>
+<div class="block">Return the unique identifier for the valid value element for the open metadata enum type that this enum class represents.</div>
+</dd>
+<dt><a href="org/odpi/openmetadata/frameworks/openmetadata/enums/ContentMatch.html#getOpenTypeDescriptionWiki()" class="member-name-link">getOpenTypeDescriptionWiki()</a> - Static method in enum class org.odpi.openmetadata.frameworks.openmetadata.enums.<a href="org/odpi/openmetadata/frameworks/openmetadata/enums/ContentMatch.html" title="enum class in org.odpi.openmetadata.frameworks.openmetadata.enums">ContentMatch</a></dt>
 <dd>
 <div class="block">Return the unique identifier for the valid value element for the open metadata enum type that this enum class represents.</div>
 </dd>
@@ -79885,6 +80036,10 @@ loadScripts(document, 'script');</script>
 <div class="block">Return the unique identifier for the open metadata enum type that this enum class represents.</div>
 </dd>
 <dt><a href="org/odpi/openmetadata/frameworks/openmetadata/enums/ContactMethodType.html#getOpenTypeGUID()" class="member-name-link">getOpenTypeGUID()</a> - Static method in enum class org.odpi.openmetadata.frameworks.openmetadata.enums.<a href="org/odpi/openmetadata/frameworks/openmetadata/enums/ContactMethodType.html" title="enum class in org.odpi.openmetadata.frameworks.openmetadata.enums">ContactMethodType</a></dt>
+<dd>
+<div class="block">Return the unique identifier for the open metadata enum type that this enum class represents.</div>
+</dd>
+<dt><a href="org/odpi/openmetadata/frameworks/openmetadata/enums/ContentMatch.html#getOpenTypeGUID()" class="member-name-link">getOpenTypeGUID()</a> - Static method in enum class org.odpi.openmetadata.frameworks.openmetadata.enums.<a href="org/odpi/openmetadata/frameworks/openmetadata/enums/ContentMatch.html" title="enum class in org.odpi.openmetadata.frameworks.openmetadata.enums">ContentMatch</a></dt>
 <dd>
 <div class="block">Return the unique identifier for the open metadata enum type that this enum class represents.</div>
 </dd>
@@ -80026,6 +80181,10 @@ loadScripts(document, 'script');</script>
 <div class="block">Return the unique name for the open metadata enum type that this enum class represents.</div>
 </dd>
 <dt><a href="org/odpi/openmetadata/frameworks/openmetadata/enums/ContactMethodType.html#getOpenTypeName()" class="member-name-link">getOpenTypeName()</a> - Static method in enum class org.odpi.openmetadata.frameworks.openmetadata.enums.<a href="org/odpi/openmetadata/frameworks/openmetadata/enums/ContactMethodType.html" title="enum class in org.odpi.openmetadata.frameworks.openmetadata.enums">ContactMethodType</a></dt>
+<dd>
+<div class="block">Return the unique name for the open metadata enum type that this enum class represents.</div>
+</dd>
+<dt><a href="org/odpi/openmetadata/frameworks/openmetadata/enums/ContentMatch.html#getOpenTypeName()" class="member-name-link">getOpenTypeName()</a> - Static method in enum class org.odpi.openmetadata.frameworks.openmetadata.enums.<a href="org/odpi/openmetadata/frameworks/openmetadata/enums/ContentMatch.html" title="enum class in org.odpi.openmetadata.frameworks.openmetadata.enums">ContentMatch</a></dt>
 <dd>
 <div class="block">Return the unique name for the open metadata enum type that this enum class represents.</div>
 </dd>
@@ -80446,6 +80605,10 @@ loadScripts(document, 'script');</script>
 <div class="block">Return the numeric representation of the enumeration.</div>
 </dd>
 <dt><a href="org/odpi/openmetadata/frameworks/openmetadata/enums/ContactMethodType.html#getOrdinal()" class="member-name-link">getOrdinal()</a> - Method in enum class org.odpi.openmetadata.frameworks.openmetadata.enums.<a href="org/odpi/openmetadata/frameworks/openmetadata/enums/ContactMethodType.html" title="enum class in org.odpi.openmetadata.frameworks.openmetadata.enums">ContactMethodType</a></dt>
+<dd>
+<div class="block">Return the numeric representation of the enumeration.</div>
+</dd>
+<dt><a href="org/odpi/openmetadata/frameworks/openmetadata/enums/ContentMatch.html#getOrdinal()" class="member-name-link">getOrdinal()</a> - Method in enum class org.odpi.openmetadata.frameworks.openmetadata.enums.<a href="org/odpi/openmetadata/frameworks/openmetadata/enums/ContentMatch.html" title="enum class in org.odpi.openmetadata.frameworks.openmetadata.enums">ContentMatch</a></dt>
 <dd>
 <div class="block">Return the numeric representation of the enumeration.</div>
 </dd>
@@ -97015,6 +97178,10 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Return the number of stored events that could not be read.</div>
 </dd>
+<dt><a href="org/odpi/openmetadata/adapters/connectors/surveyaction/fingerprint/ContentFingerprints.html#getUnreadableFiles()" class="member-name-link">getUnreadableFiles()</a> - Method in class org.odpi.openmetadata.adapters.connectors.surveyaction.fingerprint.<a href="org/odpi/openmetadata/adapters/connectors/surveyaction/fingerprint/ContentFingerprints.html" title="class in org.odpi.openmetadata.adapters.connectors.surveyaction.fingerprint">ContentFingerprints</a></dt>
+<dd>
+<div class="block">Return the files that could not be read.</div>
+</dd>
 <dt><a href="org/odpi/openmetadata/adapters/connectors/surveyaction/seal/SealVerification.html#getUnreadableMembers()" class="member-name-link">getUnreadableMembers()</a> - Method in class org.odpi.openmetadata.adapters.connectors.surveyaction.seal.<a href="org/odpi/openmetadata/adapters/connectors/surveyaction/seal/SealVerification.html" title="class in org.odpi.openmetadata.adapters.connectors.surveyaction.seal">SealVerification</a></dt>
 <dd>
 <div class="block">Return the members that could not be read, and so could not be hashed.</div>
@@ -102246,6 +102413,10 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Returns a hash code value for this object.</div>
 </dd>
+<dt><a href="org/odpi/openmetadata/adapters/connectors/mendel/MendelFolderCopyDetector.Outcome.html#hashCode()" class="member-name-link">hashCode()</a> - Method in record class org.odpi.openmetadata.adapters.connectors.mendel.<a href="org/odpi/openmetadata/adapters/connectors/mendel/MendelFolderCopyDetector.Outcome.html" title="class in org.odpi.openmetadata.adapters.connectors.mendel">MendelFolderCopyDetector.Outcome</a></dt>
+<dd>
+<div class="block">Returns a hash code value for this object.</div>
+</dd>
 <dt><a href="org/odpi/openmetadata/adapters/connectors/resource/jdbc/properties/JDBCDataValue.html#hashCode()" class="member-name-link">hashCode()</a> - Method in class org.odpi.openmetadata.adapters.connectors.resource.jdbc.properties.<a href="org/odpi/openmetadata/adapters/connectors/resource/jdbc/properties/JDBCDataValue.html" title="class in org.odpi.openmetadata.adapters.connectors.resource.jdbc.properties">JDBCDataValue</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="org/odpi/openmetadata/adapters/connectors/restclients/ffdc/exceptions/RESTClientCheckedExceptionBase.html#hashCode()" class="member-name-link">hashCode()</a> - Method in exception class org.odpi.openmetadata.adapters.connectors.restclients.ffdc.exceptions.<a href="org/odpi/openmetadata/adapters/connectors/restclients/ffdc/exceptions/RESTClientCheckedExceptionBase.html" title="class in org.odpi.openmetadata.adapters.connectors.restclients.ffdc.exceptions">RESTClientCheckedExceptionBase</a></dt>
@@ -106888,6 +107059,10 @@ loadScripts(document, 'script');</script>
 </dd>
 <dt><a href="org/odpi/openmetadata/adapters/connectors/EgeriaSolutionComponentWire.html#ID_OL_EVENTS_TO_MARQUEZ" class="member-name-link">ID_OL_EVENTS_TO_MARQUEZ</a> - Enum constant in enum class org.odpi.openmetadata.adapters.connectors.<a href="org/odpi/openmetadata/adapters/connectors/EgeriaSolutionComponentWire.html" title="enum class in org.odpi.openmetadata.adapters.connectors">EgeriaSolutionComponentWire</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="org/odpi/openmetadata/frameworks/openmetadata/enums/ContentMatch.html#IDENTICAL" class="member-name-link">IDENTICAL</a> - Enum constant in enum class org.odpi.openmetadata.frameworks.openmetadata.enums.<a href="org/odpi/openmetadata/frameworks/openmetadata/enums/ContentMatch.html" title="enum class in org.odpi.openmetadata.frameworks.openmetadata.enums">ContentMatch</a></dt>
+<dd>
+<div class="block">The two elements have the same members and each member has the same content.</div>
+</dd>
 <dt><a href="org/odpi/openmetadata/adapters/connectors/jacquard/productcatalog/ProductDataFieldDefinition.html#IDENTIFIER" class="member-name-link">IDENTIFIER</a> - Enum constant in enum class org.odpi.openmetadata.adapters.connectors.jacquard.productcatalog.<a href="org/odpi/openmetadata/adapters/connectors/jacquard/productcatalog/ProductDataFieldDefinition.html" title="enum class in org.odpi.openmetadata.adapters.connectors.jacquard.productcatalog">ProductDataFieldDefinition</a></dt>
 <dd>
 <div class="block">Readable identifier used to identify the element.</div>
@@ -110517,6 +110692,10 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Return whether the enum is the default value or not.</div>
 </dd>
+<dt><a href="org/odpi/openmetadata/frameworks/openmetadata/enums/ContentMatch.html#isDefault()" class="member-name-link">isDefault()</a> - Method in enum class org.odpi.openmetadata.frameworks.openmetadata.enums.<a href="org/odpi/openmetadata/frameworks/openmetadata/enums/ContentMatch.html" title="enum class in org.odpi.openmetadata.frameworks.openmetadata.enums">ContentMatch</a></dt>
+<dd>
+<div class="block">Return whether the enum is the default value or not.</div>
+</dd>
 <dt><a href="org/odpi/openmetadata/frameworks/openmetadata/enums/ContentStatus.html#isDefault()" class="member-name-link">isDefault()</a> - Method in enum class org.odpi.openmetadata.frameworks.openmetadata.enums.<a href="org/odpi/openmetadata/frameworks/openmetadata/enums/ContentStatus.html" title="enum class in org.odpi.openmetadata.frameworks.openmetadata.enums">ContentStatus</a></dt>
 <dd>
 <div class="block">Return whether the enum is the default value or not.</div>
@@ -113682,6 +113861,10 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Create a new handler.</div>
 </dd>
+<dt><a href="org/odpi/openmetadata/frameworks/openmetadata/types/OpenMetadataProperty.html#LIKELY_SOURCE_GUID" class="member-name-link">LIKELY_SOURCE_GUID</a> - Enum constant in enum class org.odpi.openmetadata.frameworks.openmetadata.types.<a href="org/odpi/openmetadata/frameworks/openmetadata/types/OpenMetadataProperty.html" title="enum class in org.odpi.openmetadata.frameworks.openmetadata.types">OpenMetadataProperty</a></dt>
+<dd>
+<div class="block">The unique identifier of the linked element that is likely to be the original that the other was copied from.</div>
+</dd>
 <dt><a href="org/odpi/openmetadata/frameworks/openmetadata/properties/feedback/LikeProperties.html" class="type-name-link" title="class in org.odpi.openmetadata.frameworks.openmetadata.properties.feedback">LikeProperties</a> - Class in <a href="org/odpi/openmetadata/frameworks/openmetadata/properties/feedback/package-summary.html">org.odpi.openmetadata.frameworks.openmetadata.properties.feedback</a></dt>
 <dd>
 <div class="block">The LikeProperties object records a single user's "like" of an element.</div>
@@ -114815,6 +114998,10 @@ loadScripts(document, 'script');</script>
 <dt><a href="org/odpi/openmetadata/frameworks/openmetadata/connectorcontext/CollectionClient.html#linkDigitalSupport(java.lang.String,java.lang.String,org.odpi.openmetadata.frameworks.openmetadata.search.MakeAnchorOptions,org.odpi.openmetadata.frameworks.openmetadata.properties.digitalbusiness.DigitalSupportProperties)" class="member-name-link">linkDigitalSupport(String, String, MakeAnchorOptions, DigitalSupportProperties)</a> - Method in class org.odpi.openmetadata.frameworks.openmetadata.connectorcontext.<a href="org/odpi/openmetadata/frameworks/openmetadata/connectorcontext/CollectionClient.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.connectorcontext">CollectionClient</a></dt>
 <dd>
 <div class="block">Attach a business capability to an element that provides digital support.</div>
+</dd>
+<dt><a href="org/odpi/openmetadata/adapters/connectors/mendel/MendelFolderCopyDetector.Outcome.html#linked()" class="member-name-link">linked()</a> - Method in record class org.odpi.openmetadata.adapters.connectors.mendel.<a href="org/odpi/openmetadata/adapters/connectors/mendel/MendelFolderCopyDetector.Outcome.html" title="class in org.odpi.openmetadata.adapters.connectors.mendel">MendelFolderCopyDetector.Outcome</a></dt>
+<dd>
+<div class="block">Returns the value of the <a href="./org/odpi/openmetadata/adapters/connectors/mendel/MendelFolderCopyDetector.Outcome.html#param-linked"><code>linked</code></a> record component.</div>
 </dd>
 <dt><a href="org/odpi/openmetadata/frameworks/openmetadata/types/OpenMetadataType.html#LINKED_DATA_FIELD_RELATIONSHIP" class="member-name-link">LINKED_DATA_FIELD_RELATIONSHIP</a> - Enum constant in enum class org.odpi.openmetadata.frameworks.openmetadata.types.<a href="org/odpi/openmetadata/frameworks/openmetadata/types/OpenMetadataType.html" title="enum class in org.odpi.openmetadata.frameworks.openmetadata.types">OpenMetadataType</a></dt>
 <dd>
@@ -118920,6 +119107,22 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Returns the value of the <a href="./org/odpi/openmetadata/adapters/connectors/surveyaction/seal/SealManifest.html#param-members"><code>members</code></a> record component.</div>
 </dd>
+<dt><a href="org/odpi/openmetadata/frameworks/openmetadata/types/OpenMetadataProperty.html#MEMBERS_DIFFERING" class="member-name-link">MEMBERS_DIFFERING</a> - Enum constant in enum class org.odpi.openmetadata.frameworks.openmetadata.types.<a href="org/odpi/openmetadata/frameworks/openmetadata/types/OpenMetadataProperty.html" title="enum class in org.odpi.openmetadata.frameworks.openmetadata.types">OpenMetadataProperty</a></dt>
+<dd>
+<div class="block">The number of members that are at the same place in both linked elements and have different content.</div>
+</dd>
+<dt><a href="org/odpi/openmetadata/frameworks/openmetadata/types/OpenMetadataProperty.html#MEMBERS_MATCHED" class="member-name-link">MEMBERS_MATCHED</a> - Enum constant in enum class org.odpi.openmetadata.frameworks.openmetadata.types.<a href="org/odpi/openmetadata/frameworks/openmetadata/types/OpenMetadataProperty.html" title="enum class in org.odpi.openmetadata.frameworks.openmetadata.types">OpenMetadataProperty</a></dt>
+<dd>
+<div class="block">The number of members, such as the files in a folder, that are at the same place in both linked elements and have the same content.</div>
+</dd>
+<dt><a href="org/odpi/openmetadata/frameworks/openmetadata/types/OpenMetadataProperty.html#MEMBERS_ONLY_AT_END1" class="member-name-link">MEMBERS_ONLY_AT_END1</a> - Enum constant in enum class org.odpi.openmetadata.frameworks.openmetadata.types.<a href="org/odpi/openmetadata/frameworks/openmetadata/types/OpenMetadataProperty.html" title="enum class in org.odpi.openmetadata.frameworks.openmetadata.types">OpenMetadataProperty</a></dt>
+<dd>
+<div class="block">The number of members that are only in the element at end 1 of the relationship.</div>
+</dd>
+<dt><a href="org/odpi/openmetadata/frameworks/openmetadata/types/OpenMetadataProperty.html#MEMBERS_ONLY_AT_END2" class="member-name-link">MEMBERS_ONLY_AT_END2</a> - Enum constant in enum class org.odpi.openmetadata.frameworks.openmetadata.types.<a href="org/odpi/openmetadata/frameworks/openmetadata/types/OpenMetadataProperty.html" title="enum class in org.odpi.openmetadata.frameworks.openmetadata.types">OpenMetadataProperty</a></dt>
+<dd>
+<div class="block">The number of members that are only in the element at end 2 of the relationship.</div>
+</dd>
 <dt><a href="org/odpi/openmetadata/frameworks/openmetadata/enums/OpenMetadataRelationshipPurpose.html#MEMBERSHIP" class="member-name-link">MEMBERSHIP</a> - Enum constant in enum class org.odpi.openmetadata.frameworks.openmetadata.enums.<a href="org/odpi/openmetadata/frameworks/openmetadata/enums/OpenMetadataRelationshipPurpose.html" title="enum class in org.odpi.openmetadata.frameworks.openmetadata.enums">OpenMetadataRelationshipPurpose</a></dt>
 <dd>
 <div class="block">Groups or organizes elements without owning them.</div>
@@ -119017,6 +119220,19 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">The MendelErrorCode is used to define first failure data capture (FFDC) for errors that occur when working with
  the Mendel Automated Duplicate Manager.</div>
+</dd>
+<dt><a href="org/odpi/openmetadata/adapters/connectors/mendel/MendelFolderCopyDetector.html" class="type-name-link" title="class in org.odpi.openmetadata.adapters.connectors.mendel">MendelFolderCopyDetector</a> - Class in <a href="org/odpi/openmetadata/adapters/connectors/mendel/package-summary.html">org.odpi.openmetadata.adapters.connectors.mendel</a></dt>
+<dd>
+<div class="block">MendelFolderCopyDetector finds the folders, and the data sets stored as many files, that are copies of one
+ another, and links each pair with a PeerDuplicateLink that carries the evidence.</div>
+</dd>
+<dt><a href="org/odpi/openmetadata/adapters/connectors/mendel/MendelFolderCopyDetector.html#%3Cinit%3E(org.odpi.openmetadata.frameworks.openmetadata.connectorcontext.OpenMetadataStore,int,org.odpi.openmetadata.frameworks.openmetadata.search.PropertyHelper,java.lang.String,int,org.odpi.openmetadata.frameworks.auditlog.AuditLog)" class="member-name-link">MendelFolderCopyDetector(OpenMetadataStore, int, PropertyHelper, String, int, AuditLog)</a> - Constructor for class org.odpi.openmetadata.adapters.connectors.mendel.<a href="org/odpi/openmetadata/adapters/connectors/mendel/MendelFolderCopyDetector.html" title="class in org.odpi.openmetadata.adapters.connectors.mendel">MendelFolderCopyDetector</a></dt>
+<dd>
+<div class="block">Constructor.</div>
+</dd>
+<dt><a href="org/odpi/openmetadata/adapters/connectors/mendel/MendelFolderCopyDetector.Outcome.html" class="type-name-link" title="class in org.odpi.openmetadata.adapters.connectors.mendel">MendelFolderCopyDetector.Outcome</a> - Record Class in <a href="org/odpi/openmetadata/adapters/connectors/mendel/package-summary.html">org.odpi.openmetadata.adapters.connectors.mendel</a></dt>
+<dd>
+<div class="block">What happened in one pass.</div>
 </dd>
 <dt><a href="org/odpi/openmetadata/repositoryservices/connectors/stores/metadatacollectionstore/utilities/InstanceChangeWindow.html#mergeChanges(java.util.Date,java.util.List)" class="member-name-link">mergeChanges(Date, List&lt;InstanceChangeList&gt;)</a> - Static method in class org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.utilities.<a href="org/odpi/openmetadata/repositoryservices/connectors/stores/metadatacollectionstore/utilities/InstanceChangeWindow.html" title="class in org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.utilities">InstanceChangeWindow</a></dt>
 <dd>
@@ -123201,6 +123417,10 @@ loadScripts(document, 'script');</script>
 <dt><a href="org/odpi/openmetadata/adapters/connectors/governanceactions/ffdc/GovernanceActionConnectorsAuditCode.html#NO_CONNECTOR" class="member-name-link">NO_CONNECTOR</a> - Enum constant in enum class org.odpi.openmetadata.adapters.connectors.governanceactions.ffdc.<a href="org/odpi/openmetadata/adapters/connectors/governanceactions/ffdc/GovernanceActionConnectorsAuditCode.html" title="enum class in org.odpi.openmetadata.adapters.connectors.governanceactions.ffdc">GovernanceActionConnectorsAuditCode</a></dt>
 <dd>
 <div class="block">GOVERNANCE-ACTION-CONNECTORS-00301- The {0} governance action service has not been passed the unique identifier of an integration connector as an action target</div>
+</dd>
+<dt><a href="org/odpi/openmetadata/adapters/connectors/mendel/controls/MendelConfigurationProperty.html#NO_CONTENT_COPY_DETECTION" class="member-name-link">NO_CONTENT_COPY_DETECTION</a> - Static variable in enum class org.odpi.openmetadata.adapters.connectors.mendel.controls.<a href="org/odpi/openmetadata/adapters/connectors/mendel/controls/MendelConfigurationProperty.html" title="enum class in org.odpi.openmetadata.adapters.connectors.mendel.controls">MendelConfigurationProperty</a></dt>
+<dd>
+<div class="block">The value of contentCopyDetection that turns the detection of copies off.</div>
 </dd>
 <dt><a href="org/odpi/openmetadata/adapters/connectors/jacquard/ffdc/JacquardAuditCode.html#NO_CREATION_DATE" class="member-name-link">NO_CREATION_DATE</a> - Enum constant in enum class org.odpi.openmetadata.adapters.connectors.jacquard.ffdc.<a href="org/odpi/openmetadata/adapters/connectors/jacquard/ffdc/JacquardAuditCode.html" title="enum class in org.odpi.openmetadata.adapters.connectors.jacquard.ffdc">JacquardAuditCode</a></dt>
 <dd>
@@ -132896,6 +133116,11 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">First Failure Data Capture (FFDC) definitions.</div>
 </dd>
+<dt><a href="org/odpi/openmetadata/adapters/connectors/surveyaction/fingerprint/package-summary.html">org.odpi.openmetadata.adapters.connectors.surveyaction.fingerprint</a> - package org.odpi.openmetadata.adapters.connectors.surveyaction.fingerprint</dt>
+<dd>
+<div class="block">Content fingerprints: the hash of the content of each file beneath a directory and, for each directory, a hash
+ of the paths and content of the files beneath it.</div>
+</dd>
 <dt><a href="org/odpi/openmetadata/adapters/connectors/surveyaction/seal/package-summary.html">org.odpi.openmetadata.adapters.connectors.surveyaction.seal</a> - package org.odpi.openmetadata.adapters.connectors.surveyaction.seal</dt>
 <dd>
 <div class="block">Support for sealing content: recording the members of a file or directory, with the size and content hash of
@@ -135859,6 +136084,10 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Another contact mechanism.</div>
 </dd>
+<dt><a href="org/odpi/openmetadata/frameworks/openmetadata/enums/ContentMatch.html#OTHER" class="member-name-link">OTHER</a> - Enum constant in enum class org.odpi.openmetadata.frameworks.openmetadata.enums.<a href="org/odpi/openmetadata/frameworks/openmetadata/enums/ContentMatch.html" title="enum class in org.odpi.openmetadata.frameworks.openmetadata.enums">ContentMatch</a></dt>
+<dd>
+<div class="block">The content of the two elements has not been compared, or compares in another way.</div>
+</dd>
 <dt><a href="org/odpi/openmetadata/frameworks/openmetadata/enums/ContentStatus.html#OTHER" class="member-name-link">OTHER</a> - Enum constant in enum class org.odpi.openmetadata.frameworks.openmetadata.enums.<a href="org/odpi/openmetadata/frameworks/openmetadata/enums/ContentStatus.html" title="enum class in org.odpi.openmetadata.frameworks.openmetadata.enums">ContentStatus</a></dt>
 <dd>
 <div class="block">The instance is in a locally defined state.</div>
@@ -136002,6 +136231,10 @@ loadScripts(document, 'script');</script>
 <dt><a href="org/odpi/openmetadata/repositoryservices/ffdc/OMRSAuditCode.html#OUTBOUND_TOPIC_EVENT" class="member-name-link">OUTBOUND_TOPIC_EVENT</a> - Enum constant in enum class org.odpi.openmetadata.repositoryservices.ffdc.<a href="org/odpi/openmetadata/repositoryservices/ffdc/OMRSAuditCode.html" title="enum class in org.odpi.openmetadata.repositoryservices.ffdc">OMRSAuditCode</a></dt>
 <dd>
 <div class="block">OMRS-AUDIT-8009 - The Open Metadata Repository Services (OMRS) has sent event of type {0} to the cohort topic {1}</div>
+</dd>
+<dt><a href="org/odpi/openmetadata/adapters/connectors/mendel/MendelFolderCopyDetector.Outcome.html#%3Cinit%3E(int,int,int)" class="member-name-link">Outcome(int, int, int)</a> - Constructor for record class org.odpi.openmetadata.adapters.connectors.mendel.<a href="org/odpi/openmetadata/adapters/connectors/mendel/MendelFolderCopyDetector.Outcome.html" title="class in org.odpi.openmetadata.adapters.connectors.mendel">MendelFolderCopyDetector.Outcome</a></dt>
+<dd>
+<div class="block">Creates an instance of a <code>Outcome</code> record class.</div>
 </dd>
 <dt><a href="org/odpi/openmetadata/samples/archiveutilities/governanceprogram/CocoSubjectAreaDefinition.html#OUTCOME" class="member-name-link">OUTCOME</a> - Enum constant in enum class org.odpi.openmetadata.samples.archiveutilities.governanceprogram.<a href="org/odpi/openmetadata/samples/archiveutilities/governanceprogram/CocoSubjectAreaDefinition.html" title="enum class in org.odpi.openmetadata.samples.archiveutilities.governanceprogram">CocoSubjectAreaDefinition</a></dt>
 <dd>
@@ -143979,6 +144212,14 @@ loadScripts(document, 'script');</script>
 </dd>
 <dt><a href="org/odpi/openmetadata/adapters/connectors/dynamicarchivers/DynamicArchiveProvider.html#recognizedConfigurationProperties" class="member-name-link">recognizedConfigurationProperties</a> - Variable in class org.odpi.openmetadata.adapters.connectors.dynamicarchivers.<a href="org/odpi/openmetadata/adapters/connectors/dynamicarchivers/DynamicArchiveProvider.html" title="class in org.odpi.openmetadata.adapters.connectors.dynamicarchivers">DynamicArchiveProvider</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="org/odpi/openmetadata/adapters/connectors/surveyaction/fingerprint/ContentFingerprintRecorder.html#record(java.lang.String,java.io.File,java.lang.String)" class="member-name-link">record(String, File, String)</a> - Method in class org.odpi.openmetadata.adapters.connectors.surveyaction.fingerprint.<a href="org/odpi/openmetadata/adapters/connectors/surveyaction/fingerprint/ContentFingerprintRecorder.html" title="class in org.odpi.openmetadata.adapters.connectors.surveyaction.fingerprint">ContentFingerprintRecorder</a></dt>
+<dd>
+<div class="block">Record the content fingerprints, if that is requested.</div>
+</dd>
+<dt><a href="org/odpi/openmetadata/adapters/connectors/surveyaction/fingerprint/ContentFingerprintRecorder.html#RECORD" class="member-name-link">RECORD</a> - Static variable in class org.odpi.openmetadata.adapters.connectors.surveyaction.fingerprint.<a href="org/odpi/openmetadata/adapters/connectors/surveyaction/fingerprint/ContentFingerprintRecorder.html" title="class in org.odpi.openmetadata.adapters.connectors.surveyaction.fingerprint">ContentFingerprintRecorder</a></dt>
+<dd>
+<div class="block">The value of the contentFingerprints request parameter that records the fingerprints.</div>
+</dd>
 <dt><a href="org/odpi/openmetadata/adapters/connectors/jacquard/productcatalog/ProductDataFieldDefinition.html#RECORD_COUNT" class="member-name-link">RECORD_COUNT</a> - Enum constant in enum class org.odpi.openmetadata.adapters.connectors.jacquard.productcatalog.<a href="org/odpi/openmetadata/adapters/connectors/jacquard/productcatalog/ProductDataFieldDefinition.html" title="enum class in org.odpi.openmetadata.adapters.connectors.jacquard.productcatalog">ProductDataFieldDefinition</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="org/odpi/openmetadata/frameworks/opensurvey/measurements/FileMetric.html#RECORD_COUNT" class="member-name-link">RECORD_COUNT</a> - Enum constant in enum class org.odpi.openmetadata.frameworks.opensurvey.measurements.<a href="org/odpi/openmetadata/frameworks/opensurvey/measurements/FileMetric.html" title="enum class in org.odpi.openmetadata.frameworks.opensurvey.measurements">FileMetric</a></dt>
@@ -148414,6 +148655,10 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Extract and delete the contactType property from the supplied element properties.</div>
 </dd>
+<dt><a href="org/odpi/openmetadata/frameworks/openmetadata/converters/OpenMetadataPropertyConverterBase.html#removeContentMatch(org.odpi.openmetadata.frameworks.openmetadata.search.ElementProperties)" class="member-name-link">removeContentMatch(ElementProperties)</a> - Method in class org.odpi.openmetadata.frameworks.openmetadata.converters.<a href="org/odpi/openmetadata/frameworks/openmetadata/converters/OpenMetadataPropertyConverterBase.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.converters">OpenMetadataPropertyConverterBase</a></dt>
+<dd>
+<div class="block">Extract and delete the contentMatch property from the supplied element properties.</div>
+</dd>
 <dt><a href="org/odpi/openmetadata/frameworks/openmetadata/converters/OpenMetadataPropertyConverterBase.html#removeContentStatus(org.odpi.openmetadata.frameworks.openmetadata.search.ElementProperties)" class="member-name-link">removeContentStatus(ElementProperties)</a> - Method in class org.odpi.openmetadata.frameworks.openmetadata.converters.<a href="org/odpi/openmetadata/frameworks/openmetadata/converters/OpenMetadataPropertyConverterBase.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.converters">OpenMetadataPropertyConverterBase</a></dt>
 <dd>
 <div class="block">Extract and delete the ActivityStatus property from the supplied element properties.</div>
@@ -149649,6 +149894,10 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Removes a "Like" added to the element by this user.</div>
 </dd>
+<dt><a href="org/odpi/openmetadata/frameworks/openmetadata/converters/OpenMetadataPropertyConverterBase.html#removeLikelySourceGUID(org.odpi.openmetadata.frameworks.openmetadata.search.ElementProperties)" class="member-name-link">removeLikelySourceGUID(ElementProperties)</a> - Method in class org.odpi.openmetadata.frameworks.openmetadata.converters.<a href="org/odpi/openmetadata/frameworks/openmetadata/converters/OpenMetadataPropertyConverterBase.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.converters">OpenMetadataPropertyConverterBase</a></dt>
+<dd>
+<div class="block">Extract and delete the likelySourceGUID property from the supplied element properties.</div>
+</dd>
 <dt><a href="org/odpi/openmetadata/frameworks/openmetadata/converters/OpenMetadataPropertyConverterBase.html#removeLineCount(org.odpi.openmetadata.frameworks.openmetadata.search.ElementProperties)" class="member-name-link">removeLineCount(ElementProperties)</a> - Method in class org.odpi.openmetadata.frameworks.openmetadata.converters.<a href="org/odpi/openmetadata/frameworks/openmetadata/converters/OpenMetadataPropertyConverterBase.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.converters">OpenMetadataPropertyConverterBase</a></dt>
 <dd>
 <div class="block">Extract and delete the property from the supplied element properties.</div>
@@ -149829,6 +150078,10 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Extract and delete the memberRole property from the supplied element properties.</div>
 </dd>
+<dt><a href="org/odpi/openmetadata/frameworks/openmetadata/converters/OpenMetadataPropertyConverterBase.html#removeMembersDiffering(org.odpi.openmetadata.frameworks.openmetadata.search.ElementProperties)" class="member-name-link">removeMembersDiffering(ElementProperties)</a> - Method in class org.odpi.openmetadata.frameworks.openmetadata.converters.<a href="org/odpi/openmetadata/frameworks/openmetadata/converters/OpenMetadataPropertyConverterBase.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.converters">OpenMetadataPropertyConverterBase</a></dt>
+<dd>
+<div class="block">Extract and delete the membersDiffering property from the supplied element properties.</div>
+</dd>
 <dt><a href="org/odpi/openmetadata/frameworks/openmetadata/converters/OpenMetadataPropertyConverterBase.html#removeMembershipRationale(org.odpi.openmetadata.frameworks.openmetadata.search.ElementProperties)" class="member-name-link">removeMembershipRationale(ElementProperties)</a> - Method in class org.odpi.openmetadata.frameworks.openmetadata.converters.<a href="org/odpi/openmetadata/frameworks/openmetadata/converters/OpenMetadataPropertyConverterBase.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.converters">OpenMetadataPropertyConverterBase</a></dt>
 <dd>
 <div class="block">Extract and delete the property from the supplied element properties.</div>
@@ -149836,6 +150089,18 @@ loadScripts(document, 'script');</script>
 <dt><a href="org/odpi/openmetadata/frameworks/openmetadata/converters/OpenMetadataPropertyConverterBase.html#removeMembershipType(org.odpi.openmetadata.frameworks.openmetadata.search.ElementProperties)" class="member-name-link">removeMembershipType(ElementProperties)</a> - Method in class org.odpi.openmetadata.frameworks.openmetadata.converters.<a href="org/odpi/openmetadata/frameworks/openmetadata/converters/OpenMetadataPropertyConverterBase.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.converters">OpenMetadataPropertyConverterBase</a></dt>
 <dd>
 <div class="block">Extract and delete the property from the supplied element properties.</div>
+</dd>
+<dt><a href="org/odpi/openmetadata/frameworks/openmetadata/converters/OpenMetadataPropertyConverterBase.html#removeMembersMatched(org.odpi.openmetadata.frameworks.openmetadata.search.ElementProperties)" class="member-name-link">removeMembersMatched(ElementProperties)</a> - Method in class org.odpi.openmetadata.frameworks.openmetadata.converters.<a href="org/odpi/openmetadata/frameworks/openmetadata/converters/OpenMetadataPropertyConverterBase.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.converters">OpenMetadataPropertyConverterBase</a></dt>
+<dd>
+<div class="block">Extract and delete the membersMatched property from the supplied element properties.</div>
+</dd>
+<dt><a href="org/odpi/openmetadata/frameworks/openmetadata/converters/OpenMetadataPropertyConverterBase.html#removeMembersOnlyAtEnd1(org.odpi.openmetadata.frameworks.openmetadata.search.ElementProperties)" class="member-name-link">removeMembersOnlyAtEnd1(ElementProperties)</a> - Method in class org.odpi.openmetadata.frameworks.openmetadata.converters.<a href="org/odpi/openmetadata/frameworks/openmetadata/converters/OpenMetadataPropertyConverterBase.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.converters">OpenMetadataPropertyConverterBase</a></dt>
+<dd>
+<div class="block">Extract and delete the membersOnlyAtEnd1 property from the supplied element properties.</div>
+</dd>
+<dt><a href="org/odpi/openmetadata/frameworks/openmetadata/converters/OpenMetadataPropertyConverterBase.html#removeMembersOnlyAtEnd2(org.odpi.openmetadata.frameworks.openmetadata.search.ElementProperties)" class="member-name-link">removeMembersOnlyAtEnd2(ElementProperties)</a> - Method in class org.odpi.openmetadata.frameworks.openmetadata.converters.<a href="org/odpi/openmetadata/frameworks/openmetadata/converters/OpenMetadataPropertyConverterBase.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.converters">OpenMetadataPropertyConverterBase</a></dt>
+<dd>
+<div class="block">Extract and delete the membersOnlyAtEnd2 property from the supplied element properties.</div>
 </dd>
 <dt><a href="org/odpi/openmetadata/frameworks/openmetadata/converters/OpenMetadataPropertyConverterBase.html#removeMetadataCollectionQualifiedName(org.odpi.openmetadata.frameworks.openmetadata.search.ElementProperties)" class="member-name-link">removeMetadataCollectionQualifiedName(ElementProperties)</a> - Method in class org.odpi.openmetadata.frameworks.openmetadata.converters.<a href="org/odpi/openmetadata/frameworks/openmetadata/converters/OpenMetadataPropertyConverterBase.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.converters">OpenMetadataPropertyConverterBase</a></dt>
 <dd>
@@ -156165,11 +156430,11 @@ loadScripts(document, 'script');</script>
 <dd>&nbsp;</dd>
 <dt><a href="org/odpi/openmetadata/contentpacks/core/RequestTypeDefinition.html#SEAL_FILE" class="member-name-link">SEAL_FILE</a> - Enum constant in enum class org.odpi.openmetadata.contentpacks.core.<a href="org/odpi/openmetadata/contentpacks/core/RequestTypeDefinition.html" title="enum class in org.odpi.openmetadata.contentpacks.core">RequestTypeDefinition</a></dt>
 <dd>
-<div class="block">seal-file</div>
+<div class="block">seal-file - sealing declares that content is not meant to change again, so it is run on request.</div>
 </dd>
 <dt><a href="org/odpi/openmetadata/contentpacks/core/RequestTypeDefinition.html#SEAL_FOLDER" class="member-name-link">SEAL_FOLDER</a> - Enum constant in enum class org.odpi.openmetadata.contentpacks.core.<a href="org/odpi/openmetadata/contentpacks/core/RequestTypeDefinition.html" title="enum class in org.odpi.openmetadata.contentpacks.core">RequestTypeDefinition</a></dt>
 <dd>
-<div class="block">seal-folder</div>
+<div class="block">seal-folder - sealing declares that content is not meant to change again, so it is run on request.</div>
 </dd>
 <dt><a href="org/odpi/openmetadata/adapters/connectors/surveyaction/ffdc/SurveyServiceAuditCode.html#SEAL_INTACT" class="member-name-link">SEAL_INTACT</a> - Enum constant in enum class org.odpi.openmetadata.adapters.connectors.surveyaction.ffdc.<a href="org/odpi/openmetadata/adapters/connectors/surveyaction/ffdc/SurveyServiceAuditCode.html" title="enum class in org.odpi.openmetadata.adapters.connectors.surveyaction.ffdc">SurveyServiceAuditCode</a></dt>
 <dd>
@@ -162632,6 +162897,10 @@ loadScripts(document, 'script');</script>
 <dd>&nbsp;</dd>
 <dt><a href="org/odpi/openmetadata/adapters/connectors/integration/openapis/properties/OpenAPIResponse.html#setContent(java.util.Map)" class="member-name-link">setContent(Map&lt;String, OpenAPIMediaType&gt;)</a> - Method in class org.odpi.openmetadata.adapters.connectors.integration.openapis.properties.<a href="org/odpi/openmetadata/adapters/connectors/integration/openapis/properties/OpenAPIResponse.html" title="class in org.odpi.openmetadata.adapters.connectors.integration.openapis.properties">OpenAPIResponse</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="org/odpi/openmetadata/frameworks/openmetadata/properties/governance/PeerDuplicateLinkProperties.html#setContentMatch(org.odpi.openmetadata.frameworks.openmetadata.enums.ContentMatch)" class="member-name-link">setContentMatch(ContentMatch)</a> - Method in class org.odpi.openmetadata.frameworks.openmetadata.properties.governance.<a href="org/odpi/openmetadata/frameworks/openmetadata/properties/governance/PeerDuplicateLinkProperties.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.properties.governance">PeerDuplicateLinkProperties</a></dt>
+<dd>
+<div class="block">Set up how the content of the two elements compares.</div>
+</dd>
 <dt><a href="org/odpi/openmetadata/frameworks/integration/bitol/mapping/BitolMapperBase.html#setContentStatus(java.lang.String,org.odpi.openmetadata.frameworks.openmetadata.properties.AuthoredReferenceableProperties)" class="member-name-link">setContentStatus(String, AuthoredReferenceableProperties)</a> - Method in class org.odpi.openmetadata.frameworks.integration.bitol.mapping.<a href="org/odpi/openmetadata/frameworks/integration/bitol/mapping/BitolMapperBase.html" title="class in org.odpi.openmetadata.frameworks.integration.bitol.mapping">BitolMapperBase</a></dt>
 <dd>
 <div class="block">Map a Bitol status onto the content status of an element.</div>
@@ -169211,6 +169480,10 @@ loadScripts(document, 'script');</script>
 </dd>
 <dt><a href="org/odpi/openmetadata/frameworks/openmetadata/metadataelements/AttributedMetadataElement.html#setLikedElement(org.odpi.openmetadata.frameworks.openmetadata.metadataelements.RelatedMetadataElementSummary)" class="member-name-link">setLikedElement(RelatedMetadataElementSummary)</a> - Method in class org.odpi.openmetadata.frameworks.openmetadata.metadataelements.<a href="org/odpi/openmetadata/frameworks/openmetadata/metadataelements/AttributedMetadataElement.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.metadataelements">AttributedMetadataElement</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="org/odpi/openmetadata/frameworks/openmetadata/properties/governance/PeerDuplicateLinkProperties.html#setLikelySourceGUID(java.lang.String)" class="member-name-link">setLikelySourceGUID(String)</a> - Method in class org.odpi.openmetadata.frameworks.openmetadata.properties.governance.<a href="org/odpi/openmetadata/frameworks/openmetadata/properties/governance/PeerDuplicateLinkProperties.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.properties.governance">PeerDuplicateLinkProperties</a></dt>
+<dd>
+<div class="block">Set up the unique identifier of the element that is likely to be the original.</div>
+</dd>
 <dt><a href="org/odpi/openmetadata/frameworks/openmetadata/metadataelements/AttributedMetadataElement.html#setLikes(java.util.List)" class="member-name-link">setLikes(List&lt;RelatedMetadataElementSummary&gt;)</a> - Method in class org.odpi.openmetadata.frameworks.openmetadata.metadataelements.<a href="org/odpi/openmetadata/frameworks/openmetadata/metadataelements/AttributedMetadataElement.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.metadataelements">AttributedMetadataElement</a></dt>
 <dd>
 <div class="block">Set up the list of likes for this element.</div>
@@ -170077,6 +170350,10 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Set up the list of team members.</div>
 </dd>
+<dt><a href="org/odpi/openmetadata/frameworks/openmetadata/properties/governance/PeerDuplicateLinkProperties.html#setMembersDiffering(java.lang.Integer)" class="member-name-link">setMembersDiffering(Integer)</a> - Method in class org.odpi.openmetadata.frameworks.openmetadata.properties.governance.<a href="org/odpi/openmetadata/frameworks/openmetadata/properties/governance/PeerDuplicateLinkProperties.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.properties.governance">PeerDuplicateLinkProperties</a></dt>
+<dd>
+<div class="block">Set up the number of members that are in both elements with different content.</div>
+</dd>
 <dt><a href="org/odpi/openmetadata/frameworks/openmetadata/properties/collections/CollectionMembershipProperties.html#setMembershipRationale(java.lang.String)" class="member-name-link">setMembershipRationale(String)</a> - Method in class org.odpi.openmetadata.frameworks.openmetadata.properties.collections.<a href="org/odpi/openmetadata/frameworks/openmetadata/properties/collections/CollectionMembershipProperties.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.properties.collections">CollectionMembershipProperties</a></dt>
 <dd>
 <div class="block">Set up the rationale or role of the asset in this collection.</div>
@@ -170088,6 +170365,18 @@ loadScripts(document, 'script');</script>
 <dt><a href="org/odpi/openmetadata/frameworks/openmetadata/properties/collections/CollectionMembershipProperties.html#setMembershipType(java.lang.String)" class="member-name-link">setMembershipType(String)</a> - Method in class org.odpi.openmetadata.frameworks.openmetadata.properties.collections.<a href="org/odpi/openmetadata/frameworks/openmetadata/properties/collections/CollectionMembershipProperties.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.properties.collections">CollectionMembershipProperties</a></dt>
 <dd>
 <div class="block">Set up the type of membership</div>
+</dd>
+<dt><a href="org/odpi/openmetadata/frameworks/openmetadata/properties/governance/PeerDuplicateLinkProperties.html#setMembersMatched(java.lang.Integer)" class="member-name-link">setMembersMatched(Integer)</a> - Method in class org.odpi.openmetadata.frameworks.openmetadata.properties.governance.<a href="org/odpi/openmetadata/frameworks/openmetadata/properties/governance/PeerDuplicateLinkProperties.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.properties.governance">PeerDuplicateLinkProperties</a></dt>
+<dd>
+<div class="block">Set up the number of members that are in both elements with the same content.</div>
+</dd>
+<dt><a href="org/odpi/openmetadata/frameworks/openmetadata/properties/governance/PeerDuplicateLinkProperties.html#setMembersOnlyAtEnd1(java.lang.Integer)" class="member-name-link">setMembersOnlyAtEnd1(Integer)</a> - Method in class org.odpi.openmetadata.frameworks.openmetadata.properties.governance.<a href="org/odpi/openmetadata/frameworks/openmetadata/properties/governance/PeerDuplicateLinkProperties.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.properties.governance">PeerDuplicateLinkProperties</a></dt>
+<dd>
+<div class="block">Set up the number of members that are only in the element at end 1.</div>
+</dd>
+<dt><a href="org/odpi/openmetadata/frameworks/openmetadata/properties/governance/PeerDuplicateLinkProperties.html#setMembersOnlyAtEnd2(java.lang.Integer)" class="member-name-link">setMembersOnlyAtEnd2(Integer)</a> - Method in class org.odpi.openmetadata.frameworks.openmetadata.properties.governance.<a href="org/odpi/openmetadata/frameworks/openmetadata/properties/governance/PeerDuplicateLinkProperties.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.properties.governance">PeerDuplicateLinkProperties</a></dt>
+<dd>
+<div class="block">Set up the number of members that are only in the element at end 2.</div>
 </dd>
 <dt><a href="org/odpi/openmetadata/commonservices/generichandlers/ReferenceableBuilder.html#setMemento(java.lang.String,java.util.Date,java.lang.String,java.lang.String,java.util.Map,java.lang.String)" class="member-name-link">setMemento(String, Date, String, String, Map&lt;String, String&gt;, String)</a> - Method in class org.odpi.openmetadata.commonservices.generichandlers.<a href="org/odpi/openmetadata/commonservices/generichandlers/ReferenceableBuilder.html" title="class in org.odpi.openmetadata.commonservices.generichandlers">ReferenceableBuilder</a></dt>
 <dd>
@@ -184442,6 +184731,10 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Variant of a Google Pub/Sub dataset whose name begins with "subscription:".</div>
 </dd>
+<dt><a href="org/odpi/openmetadata/frameworks/openmetadata/enums/ContentMatch.html#SUBSET" class="member-name-link">SUBSET</a> - Enum constant in enum class org.odpi.openmetadata.frameworks.openmetadata.enums.<a href="org/odpi/openmetadata/frameworks/openmetadata/enums/ContentMatch.html" title="enum class in org.odpi.openmetadata.frameworks.openmetadata.enums">ContentMatch</a></dt>
+<dd>
+<div class="block">Every member of one element is in the other with the same content, and the other has more members.</div>
+</dd>
 <dt><a href="org/odpi/openmetadata/adapters/connectors/integration/openlineage/postgres/PostgresOpenLineageEventDigest.DatasetRow.html#subsetType()" class="member-name-link">subsetType()</a> - Method in record class org.odpi.openmetadata.adapters.connectors.integration.openlineage.postgres.<a href="org/odpi/openmetadata/adapters/connectors/integration/openlineage/postgres/PostgresOpenLineageEventDigest.DatasetRow.html" title="class in org.odpi.openmetadata.adapters.connectors.integration.openlineage.postgres">PostgresOpenLineageEventDigest.DatasetRow</a></dt>
 <dd>
 <div class="block">Returns the value of the <a href="./org/odpi/openmetadata/adapters/connectors/integration/openlineage/postgres/PostgresOpenLineageEventDigest.DatasetRow.html#param-subsetType"><code>subsetType</code></a> record component.</div>
@@ -189199,6 +189492,10 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">JSON-style toString</div>
 </dd>
+<dt><a href="org/odpi/openmetadata/adapters/connectors/mendel/MendelFolderCopyDetector.Outcome.html#toString()" class="member-name-link">toString()</a> - Method in record class org.odpi.openmetadata.adapters.connectors.mendel.<a href="org/odpi/openmetadata/adapters/connectors/mendel/MendelFolderCopyDetector.Outcome.html" title="class in org.odpi.openmetadata.adapters.connectors.mendel">MendelFolderCopyDetector.Outcome</a></dt>
+<dd>
+<div class="block">Returns a string representation of this record class.</div>
+</dd>
 <dt><a href="org/odpi/openmetadata/adapters/connectors/mssql/controls/MSSQLConfigurationProperty.html#toString()" class="member-name-link">toString()</a> - Method in enum class org.odpi.openmetadata.adapters.connectors.mssql.controls.<a href="org/odpi/openmetadata/adapters/connectors/mssql/controls/MSSQLConfigurationProperty.html" title="enum class in org.odpi.openmetadata.adapters.connectors.mssql.controls">MSSQLConfigurationProperty</a></dt>
 <dd>
 <div class="block">Output of this enum class and main value.</div>
@@ -191661,6 +191958,10 @@ loadScripts(document, 'script');</script>
 <dt><a href="org/odpi/openmetadata/frameworks/openmetadata/enums/ContactMethodType.html#toString()" class="member-name-link">toString()</a> - Method in enum class org.odpi.openmetadata.frameworks.openmetadata.enums.<a href="org/odpi/openmetadata/frameworks/openmetadata/enums/ContactMethodType.html" title="enum class in org.odpi.openmetadata.frameworks.openmetadata.enums">ContactMethodType</a></dt>
 <dd>
 <div class="block">toString() JSON-style</div>
+</dd>
+<dt><a href="org/odpi/openmetadata/frameworks/openmetadata/enums/ContentMatch.html#toString()" class="member-name-link">toString()</a> - Method in enum class org.odpi.openmetadata.frameworks.openmetadata.enums.<a href="org/odpi/openmetadata/frameworks/openmetadata/enums/ContentMatch.html" title="enum class in org.odpi.openmetadata.frameworks.openmetadata.enums">ContentMatch</a></dt>
+<dd>
+<div class="block">Standard toString method.</div>
 </dd>
 <dt><a href="org/odpi/openmetadata/frameworks/openmetadata/enums/ContentStatus.html#toString()" class="member-name-link">toString()</a> - Method in enum class org.odpi.openmetadata.frameworks.openmetadata.enums.<a href="org/odpi/openmetadata/frameworks/openmetadata/enums/ContentStatus.html" title="enum class in org.odpi.openmetadata.frameworks.openmetadata.enums">ContentStatus</a></dt>
 <dd>
@@ -200873,6 +201174,10 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Update an existing contribution record.</div>
 </dd>
+<dt><a href="org/odpi/openmetadata/adapters/connectors/mendel/MendelFolderCopyDetector.Outcome.html#updated()" class="member-name-link">updated()</a> - Method in record class org.odpi.openmetadata.adapters.connectors.mendel.<a href="org/odpi/openmetadata/adapters/connectors/mendel/MendelFolderCopyDetector.Outcome.html" title="class in org.odpi.openmetadata.adapters.connectors.mendel">MendelFolderCopyDetector.Outcome</a></dt>
+<dd>
+<div class="block">Returns the value of the <a href="./org/odpi/openmetadata/adapters/connectors/mendel/MendelFolderCopyDetector.Outcome.html#param-updated"><code>updated</code></a> record component.</div>
+</dd>
 <dt><a href="org/odpi/openmetadata/frameworks/integration/bitol/mapping/BitolMappingResult.Action.html#UPDATED" class="member-name-link">UPDATED</a> - Enum constant in enum class org.odpi.openmetadata.frameworks.integration.bitol.mapping.<a href="org/odpi/openmetadata/frameworks/integration/bitol/mapping/BitolMappingResult.Action.html" title="enum class in org.odpi.openmetadata.frameworks.integration.bitol.mapping">BitolMappingResult.Action</a></dt>
 <dd>
 <div class="block">An existing element was updated.</div>
@@ -207626,6 +207931,10 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Returns the enum constant of this class with the specified name.</div>
 </dd>
+<dt><a href="org/odpi/openmetadata/frameworks/openmetadata/enums/ContentMatch.html#valueOf(java.lang.String)" class="member-name-link">valueOf(String)</a> - Static method in enum class org.odpi.openmetadata.frameworks.openmetadata.enums.<a href="org/odpi/openmetadata/frameworks/openmetadata/enums/ContentMatch.html" title="enum class in org.odpi.openmetadata.frameworks.openmetadata.enums">ContentMatch</a></dt>
+<dd>
+<div class="block">Returns the enum constant of this class with the specified name.</div>
+</dd>
 <dt><a href="org/odpi/openmetadata/frameworks/openmetadata/enums/ContentStatus.html#valueOf(java.lang.String)" class="member-name-link">valueOf(String)</a> - Static method in enum class org.odpi.openmetadata.frameworks.openmetadata.enums.<a href="org/odpi/openmetadata/frameworks/openmetadata/enums/ContentStatus.html" title="enum class in org.odpi.openmetadata.frameworks.openmetadata.enums">ContentStatus</a></dt>
 <dd>
 <div class="block">Returns the enum constant of this class with the specified name.</div>
@@ -210827,6 +211136,11 @@ the order they are declared.</div>
 <div class="block">Returns an array containing the constants of this enum class, in
 the order they are declared.</div>
 </dd>
+<dt><a href="org/odpi/openmetadata/frameworks/openmetadata/enums/ContentMatch.html#values()" class="member-name-link">values()</a> - Static method in enum class org.odpi.openmetadata.frameworks.openmetadata.enums.<a href="org/odpi/openmetadata/frameworks/openmetadata/enums/ContentMatch.html" title="enum class in org.odpi.openmetadata.frameworks.openmetadata.enums">ContentMatch</a></dt>
+<dd>
+<div class="block">Returns an array containing the constants of this enum class, in
+the order they are declared.</div>
+</dd>
 <dt><a href="org/odpi/openmetadata/frameworks/openmetadata/enums/ContentStatus.html#values()" class="member-name-link">values()</a> - Static method in enum class org.odpi.openmetadata.frameworks.openmetadata.enums.<a href="org/odpi/openmetadata/frameworks/openmetadata/enums/ContentStatus.html" title="enum class in org.odpi.openmetadata.frameworks.openmetadata.enums">ContentStatus</a></dt>
 <dd>
 <div class="block">Returns an array containing the constants of this enum class, in
@@ -213676,6 +213990,10 @@ the order they are declared.</div>
 <dt><a href="org/odpi/openmetadata/frameworks/openmetadata/connectorcontext/OpenMetadataStore.html#withdrawMetadataElement(java.lang.String,org.odpi.openmetadata.frameworks.openmetadata.search.MetadataSourceOptions)" class="member-name-link">withdrawMetadataElement(String, MetadataSourceOptions)</a> - Method in class org.odpi.openmetadata.frameworks.openmetadata.connectorcontext.<a href="org/odpi/openmetadata/frameworks/openmetadata/connectorcontext/OpenMetadataStore.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.connectorcontext">OpenMetadataStore</a></dt>
 <dd>
 <div class="block">Update the zone membership to reduce its visibility.</div>
+</dd>
+<dt><a href="org/odpi/openmetadata/adapters/connectors/mendel/MendelFolderCopyDetector.Outcome.html#withdrawn()" class="member-name-link">withdrawn()</a> - Method in record class org.odpi.openmetadata.adapters.connectors.mendel.<a href="org/odpi/openmetadata/adapters/connectors/mendel/MendelFolderCopyDetector.Outcome.html" title="class in org.odpi.openmetadata.adapters.connectors.mendel">MendelFolderCopyDetector.Outcome</a></dt>
+<dd>
+<div class="block">Returns the value of the <a href="./org/odpi/openmetadata/adapters/connectors/mendel/MendelFolderCopyDetector.Outcome.html#param-withdrawn"><code>withdrawn</code></a> record component.</div>
 </dd>
 <dt><a href="org/odpi/openmetadata/adapters/connectors/apacheatlas/integration/modules/AtlasIntegrationModuleBase.html#withExternalIds(T)" class="member-name-link">withExternalIds(T)</a> - Static method in class org.odpi.openmetadata.adapters.connectors.apacheatlas.integration.modules.<a href="org/odpi/openmetadata/adapters/connectors/apacheatlas/integration/modules/AtlasIntegrationModuleBase.html" title="class in org.odpi.openmetadata.adapters.connectors.apacheatlas.integration.modules">AtlasIntegrationModuleBase</a></dt>
 <dd>

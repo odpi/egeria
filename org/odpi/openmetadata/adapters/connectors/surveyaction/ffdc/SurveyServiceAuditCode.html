@@ -145,6 +145,14 @@ implements <a href="../../../../frameworks/auditlog/messagesets/AuditLogMessageS
 <div class="col-last odd-row-color">
 <div class="block">SURVEY-ACTION-SERVICE-0017 - The survey action service {0} is using {1} compound asset rules to survey directory {2}: {3}</div>
 </div>
+<div class="col-first even-row-color"><code><a href="#CONTENT_FINGERPRINTS_NOT_RECORDED" class="member-name-link">CONTENT_FINGERPRINTS_NOT_RECORDED</a></code></div>
+<div class="col-last even-row-color">
+<div class="block">SURVEY-ACTION-SERVICE-0030 - The {0} survey action service is unable to record the content fingerprints for {1}; the {2} exception had message: {3}</div>
+</div>
+<div class="col-first odd-row-color"><code><a href="#CONTENT_FINGERPRINTS_RECORDED" class="member-name-link">CONTENT_FINGERPRINTS_RECORDED</a></code></div>
+<div class="col-last odd-row-color">
+<div class="block">SURVEY-ACTION-SERVICE-0029 - The {0} survey action service has read {2} files beneath {1} and worked out content fingerprints for them and for {3} directories; {4} of the {6} elements catalogued for the directory and its content were updated and {5} files could not be read</div>
+</div>
 <div class="col-first even-row-color"><code><a href="#CONTENT_NOT_SEALED" class="member-name-link">CONTENT_NOT_SEALED</a></code></div>
 <div class="col-last even-row-color">
 <div class="block">SURVEY-ACTION-SERVICE-0022 - The {0} survey action service is unable to seal {1} ({2}): {3}</div>
@@ -484,6 +492,20 @@ the order they are declared.</div>
 <h3>SEAL_NOT_RECORDED</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="SurveyServiceAuditCode.html" title="enum class in org.odpi.openmetadata.adapters.connectors.surveyaction.ffdc">SurveyServiceAuditCode</a></span>&nbsp;<span class="element-name">SEAL_NOT_RECORDED</span></div>
 <div class="block">SURVEY-ACTION-SERVICE-0028 - The {0} survey action service is unable to update the Sealed classification on {1} ({2}); the {3} exception had message: {4}</div>
+</section>
+</li>
+<li>
+<section class="detail" id="CONTENT_FINGERPRINTS_RECORDED">
+<h3>CONTENT_FINGERPRINTS_RECORDED</h3>
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="SurveyServiceAuditCode.html" title="enum class in org.odpi.openmetadata.adapters.connectors.surveyaction.ffdc">SurveyServiceAuditCode</a></span>&nbsp;<span class="element-name">CONTENT_FINGERPRINTS_RECORDED</span></div>
+<div class="block">SURVEY-ACTION-SERVICE-0029 - The {0} survey action service has read {2} files beneath {1} and worked out content fingerprints for them and for {3} directories; {4} of the {6} elements catalogued for the directory and its content were updated and {5} files could not be read</div>
+</section>
+</li>
+<li>
+<section class="detail" id="CONTENT_FINGERPRINTS_NOT_RECORDED">
+<h3>CONTENT_FINGERPRINTS_NOT_RECORDED</h3>
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="SurveyServiceAuditCode.html" title="enum class in org.odpi.openmetadata.adapters.connectors.surveyaction.ffdc">SurveyServiceAuditCode</a></span>&nbsp;<span class="element-name">CONTENT_FINGERPRINTS_NOT_RECORDED</span></div>
+<div class="block">SURVEY-ACTION-SERVICE-0030 - The {0} survey action service is unable to record the content fingerprints for {1}; the {2} exception had message: {3}</div>
 </section>
 </li>
 </ul>

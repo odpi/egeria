@@ -120,6 +120,15 @@ loadScripts(document, 'script');</script>
 <div class="summary-table two-column-summary">
 <div class="table-header col-first">Enum Constant</div>
 <div class="table-header col-last">Description</div>
+<div class="col-first even-row-color"><code><a href="#CONTENT_COPY_DETECTION" class="member-name-link">CONTENT_COPY_DETECTION</a></code></div>
+<div class="col-last even-row-color">
+<div class="block">Whether the folders, and the data sets stored as many files, that are copies of one another are linked.</div>
+</div>
+<div class="col-first odd-row-color"><code><a href="#CONTENT_COPY_OVERLAP_THRESHOLD" class="member-name-link">CONTENT_COPY_OVERLAP_THRESHOLD</a></code></div>
+<div class="col-last odd-row-color">
+<div class="block">The percentage of the files in the smaller of two folders that must be in the other, at the same place
+ and with the same content, for the two to be linked as copies that have diverged.</div>
+</div>
 <div class="col-first even-row-color"><code><a href="#DUPLICATE_ATTACHMENT_TYPES" class="member-name-link">DUPLICATE_ATTACHMENT_TYPES</a></code></div>
 <div class="col-last even-row-color">
 <div class="block">The relationship types that attach elements to an element (at end 1) where duplicate attached elements are
@@ -153,35 +162,45 @@ loadScripts(document, 'script');</script>
 <div class="col-first even-row-color"><code>final <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
 <div class="col-second even-row-color"><code><a href="#dataType" class="member-name-link">dataType</a></code></div>
 <div class="col-last even-row-color">&nbsp;</div>
-<div class="col-first odd-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;</code></div>
-<div class="col-second odd-row-color"><code><a href="#DEFAULT_DUPLICATE_ATTACHMENT_TYPES" class="member-name-link">DEFAULT_DUPLICATE_ATTACHMENT_TYPES</a></code></div>
+<div class="col-first odd-row-color"><code>static final int</code></div>
+<div class="col-second odd-row-color"><code><a href="#DEFAULT_CONTENT_COPY_OVERLAP_THRESHOLD" class="member-name-link">DEFAULT_CONTENT_COPY_OVERLAP_THRESHOLD</a></code></div>
 <div class="col-last odd-row-color">
+<div class="block">The default percentage of matching files for two folders to be linked as copies that have diverged.</div>
+</div>
+<div class="col-first even-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;</code></div>
+<div class="col-second even-row-color"><code><a href="#DEFAULT_DUPLICATE_ATTACHMENT_TYPES" class="member-name-link">DEFAULT_DUPLICATE_ATTACHMENT_TYPES</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">The attachment relationship types whose duplicate attached elements are removed in the standard deployment.</div>
 </div>
-<div class="col-first even-row-color"><code>static final int</code></div>
-<div class="col-second even-row-color"><code><a href="#DEFAULT_DUPLICATE_CLUSTER_SIZE" class="member-name-link">DEFAULT_DUPLICATE_CLUSTER_SIZE</a></code></div>
-<div class="col-last even-row-color">
+<div class="col-first odd-row-color"><code>static final int</code></div>
+<div class="col-second odd-row-color"><code><a href="#DEFAULT_DUPLICATE_CLUSTER_SIZE" class="member-name-link">DEFAULT_DUPLICATE_CLUSTER_SIZE</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">The default number of validated peer duplicates in a cluster before they are consolidated.</div>
 </div>
-<div class="col-first odd-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;</code></div>
-<div class="col-second odd-row-color"><code><a href="#DEFAULT_DUPLICATE_RELATIONSHIP_TYPES" class="member-name-link">DEFAULT_DUPLICATE_RELATIONSHIP_TYPES</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;</code></div>
+<div class="col-second even-row-color"><code><a href="#DEFAULT_DUPLICATE_RELATIONSHIP_TYPES" class="member-name-link">DEFAULT_DUPLICATE_RELATIONSHIP_TYPES</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">The relationship types whose duplicates are removed in the standard deployment: the links that a
  connector re-creates each time it catalogues a document can multiply when the document is catalogued
  again.</div>
 </div>
+<div class="col-first odd-row-color"><code>final <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second odd-row-color"><code><a href="#description" class="member-name-link">description</a></code></div>
+<div class="col-last odd-row-color">&nbsp;</div>
 <div class="col-first even-row-color"><code>final <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second even-row-color"><code><a href="#description" class="member-name-link">description</a></code></div>
+<div class="col-second even-row-color"><code><a href="#example" class="member-name-link">example</a></code></div>
 <div class="col-last even-row-color">&nbsp;</div>
-<div class="col-first odd-row-color"><code>final <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second odd-row-color"><code><a href="#example" class="member-name-link">example</a></code></div>
+<div class="col-first odd-row-color"><code>final boolean</code></div>
+<div class="col-second odd-row-color"><code><a href="#isPlaceholder" class="member-name-link">isPlaceholder</a></code></div>
 <div class="col-last odd-row-color">&nbsp;</div>
-<div class="col-first even-row-color"><code>final boolean</code></div>
-<div class="col-second even-row-color"><code><a href="#isPlaceholder" class="member-name-link">isPlaceholder</a></code></div>
+<div class="col-first even-row-color"><code>final <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second even-row-color"><code><a href="#name" class="member-name-link">name</a></code></div>
 <div class="col-last even-row-color">&nbsp;</div>
-<div class="col-first odd-row-color"><code>final <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second odd-row-color"><code><a href="#name" class="member-name-link">name</a></code></div>
-<div class="col-last odd-row-color">&nbsp;</div>
+<div class="col-first odd-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second odd-row-color"><code><a href="#NO_CONTENT_COPY_DETECTION" class="member-name-link">NO_CONTENT_COPY_DETECTION</a></code></div>
+<div class="col-last odd-row-color">
+<div class="block">The value of contentCopyDetection that turns the detection of copies off.</div>
+</div>
 </div>
 </section>
 </li>
@@ -300,6 +319,21 @@ the order they are declared.</div>
 <div class="block">Report the duplicate relationships and attached elements in the audit log without removing them.</div>
 </section>
 </li>
+<li>
+<section class="detail" id="CONTENT_COPY_DETECTION">
+<h3>CONTENT_COPY_DETECTION</h3>
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="MendelConfigurationProperty.html" title="enum class in org.odpi.openmetadata.adapters.connectors.mendel.controls">MendelConfigurationProperty</a></span>&nbsp;<span class="element-name">CONTENT_COPY_DETECTION</span></div>
+<div class="block">Whether the folders, and the data sets stored as many files, that are copies of one another are linked.</div>
+</section>
+</li>
+<li>
+<section class="detail" id="CONTENT_COPY_OVERLAP_THRESHOLD">
+<h3>CONTENT_COPY_OVERLAP_THRESHOLD</h3>
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="MendelConfigurationProperty.html" title="enum class in org.odpi.openmetadata.adapters.connectors.mendel.controls">MendelConfigurationProperty</a></span>&nbsp;<span class="element-name">CONTENT_COPY_OVERLAP_THRESHOLD</span></div>
+<div class="block">The percentage of the files in the smaller of two folders that must be in the other, at the same place
+ and with the same content, for the two to be linked as copies that have diverged.</div>
+</section>
+</li>
 </ul>
 </section>
 </li>
@@ -336,6 +370,36 @@ the order they are declared.</div>
 <section class="detail" id="isPlaceholder">
 <h3>isPlaceholder</h3>
 <div class="member-signature"><span class="modifiers">public final</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">isPlaceholder</span></div>
+</section>
+</li>
+<li>
+<section class="detail" id="NO_CONTENT_COPY_DETECTION">
+<h3>NO_CONTENT_COPY_DETECTION</h3>
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">NO_CONTENT_COPY_DETECTION</span></div>
+<div class="block">The value of contentCopyDetection that turns the detection of copies off.</div>
+<dl class="notes">
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list">
+<li><a href="../../../../../../../constant-values.html#org.odpi.openmetadata.adapters.connectors.mendel.controls.MendelConfigurationProperty.NO_CONTENT_COPY_DETECTION">Constant Field Values</a></li>
+</ul>
+</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="DEFAULT_CONTENT_COPY_OVERLAP_THRESHOLD">
+<h3>DEFAULT_CONTENT_COPY_OVERLAP_THRESHOLD</h3>
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">DEFAULT_CONTENT_COPY_OVERLAP_THRESHOLD</span></div>
+<div class="block">The default percentage of matching files for two folders to be linked as copies that have diverged.</div>
+<dl class="notes">
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list">
+<li><a href="../../../../../../../constant-values.html#org.odpi.openmetadata.adapters.connectors.mendel.controls.MendelConfigurationProperty.DEFAULT_CONTENT_COPY_OVERLAP_THRESHOLD">Constant Field Values</a></li>
+</ul>
+</dd>
+</dl>
 </section>
 </li>
 <li>
