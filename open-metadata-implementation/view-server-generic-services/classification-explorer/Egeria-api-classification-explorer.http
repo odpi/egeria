@@ -1181,6 +1181,103 @@ Content-Type: application/json
 
 ###
 #==================================================
+# DerivedData
+#==================================================
+
+###
+# @name addDerivedData
+# Add the derived data classification to an element.
+#
+# DerivedData: https://egeria-project.org/types/0/0010-Base-Model/
+
+POST {{baseURL}}/servers/{{viewServer}}/api/open-metadata/classification-explorer/elements/{{elementGUID}}/derived-data
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+   "class" : "NewClassificationRequestBody",
+   "properties" : {
+       "class" : "DerivedDataProperties",
+       "regenerable" : "YES",
+       "recipeProcessGUID" : "add the guid of the process that produces the content here",
+       "inputCount" : 3,
+       "inputsPresent" : 3,
+       "inputsMissing" : 0,
+       "inputsNotMeasured" : 0,
+       "regenerationCostHint" : 5400000,
+       "costHintBasis" : "add value here",
+       "basis" : "add value here",
+       "typeName" : "DerivedData",
+       "extendedProperties" : {},
+       "effectiveFrom" : "{{$isoTimestamp}}",
+       "effectiveTo" : "{{$isoTimestamp}}"
+   },
+   "externalSourceGUID": "Add guid here",
+   "externalSourceName": "Add qualified name here",
+   "forLineage": false,
+   "forDuplicateProcessing": false,
+   "effectiveTime" : "{{$isoTimestamp}}"
+}
+
+
+###
+# @name updateDerivedData
+# Update the derived data classification to an element.
+#
+# DerivedData: https://egeria-project.org/types/0/0010-Base-Model/
+
+POST {{baseURL}}/servers/{{viewServer}}/api/open-metadata/classification-explorer/elements/{{elementGUID}}/derived-data/update
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+   "class" : "UpdateClassificationRequestBody",
+   "mergeUpdate" : true,
+   "properties" : {
+       "class" : "DerivedDataProperties",
+       "regenerable" : "YES",
+       "recipeProcessGUID" : "add the guid of the process that produces the content here",
+       "inputCount" : 3,
+       "inputsPresent" : 3,
+       "inputsMissing" : 0,
+       "inputsNotMeasured" : 0,
+       "regenerationCostHint" : 5400000,
+       "costHintBasis" : "add value here",
+       "basis" : "add value here",
+       "typeName" : "DerivedData",
+       "extendedProperties" : {},
+       "effectiveFrom" : "{{$isoTimestamp}}",
+       "effectiveTo" : "{{$isoTimestamp}}"
+   },
+   "externalSourceGUID": "Add guid here",
+   "externalSourceName": "Add qualified name here",
+   "forLineage": false,
+   "forDuplicateProcessing": false,
+   "effectiveTime" : "{{$isoTimestamp}}"
+}
+
+
+###
+# @name clearDerivedData
+# Remove the derived data classification from an element.
+#
+# DerivedData: https://egeria-project.org/types/0/0010-Base-Model/
+
+POST {{baseURL}}/servers/{{viewServer}}/api/open-metadata/classification-explorer/elements/{{elementGUID}}/derived-data/remove
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+   "class" : "DeleteClassificationRequestBody",
+   "externalSourceGUID": "Add guid here",
+   "externalSourceName": "Add qualified name here",
+   "forLineage": false,
+   "forDuplicateProcessing": false,
+   "effectiveTime" : "{{$isoTimestamp}}"
+}
+
+###
+#==================================================
 # Sealed
 #==================================================
 

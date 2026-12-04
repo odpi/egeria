@@ -654,6 +654,24 @@ public enum RequestTypeDefinition
                         ContentPackDefinition.CORE_CONTENT_PACK),
 
     /**
+     * assess-regenerability
+     */
+    ASSESS_REGENERABILITY("assess-regenerability",
+                          null,
+                          null,
+                          null,
+                          GovernanceEngineDefinition.STEWARDSHIP_ENGINE,
+                          GovernanceServiceDefinition.REGENERABILITY_ASSESSOR,
+                          "e951b35b-69b4-4ea7-b7b5-40a0191d5aed",
+                          GovernanceDomain.UNCLASSIFIED.getOrdinal(),
+                          null,
+                          "efaf2dcb-9525-4dfd-8e9e-d28be875e175",
+                          "Assess Regenerability",
+                          "Work out whether the content described by an element, and by the elements beneath it, can be produced again.  The lineage identifies the process that produces the content and its inputs; each input is counted by whether its real-world resource is present, has gone, or has not been measured.  The result is recorded in the DerivedData classification.",
+                          ContentCollectionDefinition.STEWARDSHIP,
+                          ContentPackDefinition.CORE_CONTENT_PACK),
+
+    /**
      * confirm-missing-resource
      */
     CONFIRM_MISSING_RESOURCE("confirm-missing-resource",
