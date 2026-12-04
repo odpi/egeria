@@ -207,7 +207,87 @@ public enum SurveyServiceAuditCode implements AuditLogMessageSet
                          "The {0} survey action service is recording path names beneath {2} for the files it finds in local directory {1}",
                          "The surveyed directory is catalogued with a path name that is different from the place it is mounted on this machine.  The path names in the survey report use the catalogued path name so that they match the catalogued files, and the results of surveys run on other machines.",
                          "No action is required.  To use a different path name, set the canonicalPathName request parameter.",
-                         "https://egeria-project.org/concepts/survey-action-service/")
+                         "https://egeria-project.org/concepts/survey-action-service/"),
+
+    /**
+     * SURVEY-ACTION-SERVICE-0021 - The {0} survey action service has sealed {1} ({2}): {3} members and {4} bytes are listed in manifest {5}
+     */
+    CONTENT_SEALED("SURVEY-ACTION-SERVICE-0021",
+                   AuditLogRecordSeverityLevel.INFO,
+                   "The {0} survey action service has sealed {1} ({2}): {3} members and {4} bytes are listed in manifest {5}",
+                   "The survey has read every member of the content, written the manifest and attached the Sealed classification to the catalog entry.  Later surveys compare the content with the manifest.",
+                   "No action is required.  Make sure that the manifest is kept where later surveys can read it, and where it can not be changed.",
+                   "https://egeria-project.org/concepts/survey-action-service/"),
+
+    /**
+     * SURVEY-ACTION-SERVICE-0022 - The {0} survey action service is unable to seal {1} ({2}): {3}
+     */
+    CONTENT_NOT_SEALED("SURVEY-ACTION-SERVICE-0022",
+                       AuditLogRecordSeverityLevel.ERROR,
+                       "The {0} survey action service is unable to seal {1} ({2}): {3}",
+                       "The content is not sealed.  No Sealed classification is attached, and any manifest written is not referred to by the catalog.",
+                       "Use the reason in the message to correct the problem, then run the survey with sealAction=SEAL again.",
+                       "https://egeria-project.org/concepts/survey-action-service/"),
+
+    /**
+     * SURVEY-ACTION-SERVICE-0023 - The {0} survey action service has verified the seal on {1} ({2}) at level {3}: all {4} members are as they were when the content was sealed
+     */
+    SEAL_INTACT("SURVEY-ACTION-SERVICE-0023",
+                AuditLogRecordSeverityLevel.INFO,
+                "The {0} survey action service has verified the seal on {1} ({2}) at level {3}: all {4} members are as they were when the content was sealed",
+                "The Sealed classification records the time and level of this verification, and that the seal is intact.",
+                "No action is required.  A QUICK verification does not open the files; run the survey with sealVerification=FULL to compare their content hashes.",
+                "https://egeria-project.org/concepts/survey-action-service/"),
+
+    /**
+     * SURVEY-ACTION-SERVICE-0024 - The {0} survey action service has found that sealed content {1} ({2}) is not as it was sealed.  The status is {3} after a {4} verification: {5} members changed, {6} missing and {7} added.  {8}
+     */
+    SEAL_BROKEN("SURVEY-ACTION-SERVICE-0024",
+                AuditLogRecordSeverityLevel.ERROR,
+                "The {0} survey action service has found that sealed content {1} ({2}) is not as it was sealed.  The status is {3} after a {4} verification: {5} members changed, {6} missing and {7} added.  {8}",
+                "The Sealed classification records the status.  The survey report has a Broken Seal request for action that names the members affected.  This is an integrity finding about content that was not meant to change; it is not treated as routine change.",
+                "Investigate at once.  Sealed content is evidence, and a change to it needs an explanation.  If the verification level was QUICK, run the survey with sealVerification=FULL to find out whether the content, or only the modification time, is different.",
+                "https://egeria-project.org/concepts/survey-action-service/"),
+
+    /**
+     * SURVEY-ACTION-SERVICE-0025 - The {0} survey action service is unable to verify the seal on {1} ({2}): {3}
+     */
+    SEAL_NOT_VERIFIED("SURVEY-ACTION-SERVICE-0025",
+                      AuditLogRecordSeverityLevel.ACTION,
+                      "The {0} survey action service is unable to verify the seal on {1} ({2}): {3}",
+                      "The Sealed classification records that the content was not verified.  Nothing is known about whether the content has changed.",
+                      "Make the manifest, and every member of the sealed content, readable by the engine host and run the survey again.",
+                      "https://egeria-project.org/concepts/survey-action-service/"),
+
+    /**
+     * SURVEY-ACTION-SERVICE-0026 - The {0} survey action service was asked to seal {1} ({2}), which is already sealed with manifest {3}.  It is being given a full verification instead
+     */
+    ALREADY_SEALED("SURVEY-ACTION-SERVICE-0026",
+                   AuditLogRecordSeverityLevel.INFO,
+                   "The {0} survey action service was asked to seal {1} ({2}), which is already sealed with manifest {3}.  It is being given a full verification instead",
+                   "The existing seal is the evidence, so it is never replaced by a survey.",
+                   "No action is required if the existing seal is the one wanted.  To seal the content afresh, a steward first removes the Sealed classification, which is recorded in the history of the catalog entry.",
+                   "https://egeria-project.org/concepts/survey-action-service/"),
+
+    /**
+     * SURVEY-ACTION-SERVICE-0027 - The {0} survey action service is unable to locate the content of {1} beneath the surveyed directory {2}: {3}
+     */
+    SEALED_CONTENT_NOT_LOCATED("SURVEY-ACTION-SERVICE-0027",
+                               AuditLogRecordSeverityLevel.ACTION,
+                               "The {0} survey action service is unable to locate the content of {1} beneath the surveyed directory {2}: {3}",
+                               "The element is skipped.  It is neither sealed nor verified by this survey.",
+                               "Check that the element is a catalogued file, directory or compound asset whose path name is beneath the path name of the surveyed directory.",
+                               "https://egeria-project.org/concepts/survey-action-service/"),
+
+    /**
+     * SURVEY-ACTION-SERVICE-0028 - The {0} survey action service is unable to update the Sealed classification on {1} ({2}); the {3} exception had message: {4}
+     */
+    SEAL_NOT_RECORDED("SURVEY-ACTION-SERVICE-0028",
+                      AuditLogRecordSeverityLevel.EXCEPTION,
+                      "The {0} survey action service is unable to update the Sealed classification on {1} ({2}); the {3} exception had message: {4}",
+                      "The survey continues.  The result of the verification is in the survey report but the Sealed classification does not show it.",
+                      "Use the exception to correct the problem and run the survey again.",
+                      "https://egeria-project.org/concepts/survey-action-service/")
     ;
 
     private final String                     logMessageId;

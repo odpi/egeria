@@ -15,6 +15,9 @@ import org.odpi.openmetadata.commonservices.generichandlers.OpenMetadataAPIGener
 import org.odpi.openmetadata.commonservices.generichandlers.OpenMetadataAPIGenericHandler;
 import org.odpi.openmetadata.frameworks.auditlog.AuditLog;
 import org.odpi.openmetadata.frameworks.openmetadata.enums.DeleteMethod;
+import org.odpi.openmetadata.frameworks.openmetadata.enums.OpenMetadataChangeCategory;
+import org.odpi.openmetadata.frameworks.openmetadata.enums.OpenMetadataChangeType;
+import org.odpi.openmetadata.frameworks.openmetadata.enums.RestatementReason;
 import org.odpi.openmetadata.frameworks.openmetadata.search.ElementProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.search.FilteredElementList;
 import org.odpi.openmetadata.frameworkservices.omf.handlers.ContentRelevanceFilter;
@@ -6461,5 +6464,356 @@ ContentRelevanceFilter.addExclusion(searchClassifications, skippedRelevanceClass
         }
 
         return null;
+    }
+
+
+    /*
+     * A change is written with the time that the request started, and is not visible until the request
+     * completes.  The change feed stops short of now by this many milliseconds, so that it does not move its
+     * watermark past a change that is about to appear.
+     */
+    private static final long changeSettlingTime = 2000L;
+
+    /*
+     * The number of changes returned when the caller does not ask for a particular number.
+     */
+    private static final int  defaultMaxChanges  = 500;
+
+
+    /**
+     * Return the changes made to open metadata since a watermark, oldest first, with the watermark to pass on
+     * the next request.  Purged elements, relationships and classifications do not appear.
+     *
+     * @param serverName     name of server instance to route request to
+     * @param userId caller's userId
+     * @param requestBody the watermark
+     *
+     * @return the changes and the next watermark or
+     *  InvalidParameterException one of the parameters is invalid
+     *  UserNotAuthorizedException the user is not able to access the changes
+     *  PropertyServerException a problem accessing the metadata store
+     */
+    public MetadataChangesResponse getMetadataChanges(String                     serverName,
+                                                      String                     userId,
+                                                      MetadataChangesRequestBody requestBody)
+    {
+        final String methodName = "getMetadataChanges";
+
+        RESTCallToken token = restCallLogger.logRESTCall(serverName, userId, methodName);
+
+        AuditLog auditLog = null;
+        MetadataChangesResponse response = new MetadataChangesResponse();
+
+        try
+        {
+            auditLog = instanceHandler.getAuditLog(userId, serverName, methodName);
+
+            MetadataElementHandler<OpenMetadataElement> handler = instanceHandler.getMetadataElementHandler(userId, serverName, methodName);
+
+            Date watermark  = null;
+            Date toTime     = new Date(System.currentTimeMillis() - changeSettlingTime);
+            int  maxChanges = defaultMaxChanges;
+
+            if (requestBody != null)
+            {
+                watermark = requestBody.getWatermark();
+
+                if ((requestBody.getToTime() != null) && (requestBody.getToTime().before(toTime)))
+                {
+                    toTime = requestBody.getToTime();
+                }
+
+                if (requestBody.getMaxChanges() > 0)
+                {
+                    maxChanges = requestBody.getMaxChanges();
+                }
+            }
+
+            OpenMetadataChangeList changeList = new OpenMetadataChangeList();
+
+            changeList.setFromWatermark(watermark);
+
+            if ((watermark != null) && (! watermark.before(toTime)))
+            {
+                /*
+                 * The caller is up-to-date.
+                 */
+                changeList.setNextWatermark(watermark);
+                changeList.setCaughtUp(true);
+            }
+            else
+            {
+                InstanceChangeList instanceChanges = handler.getRepositoryHandler().getInstanceChanges(userId, watermark, toTime, maxChanges, methodName);
+
+                if (instanceChanges != null)
+                {
+                    changeList.setNextWatermark(instanceChanges.getNextWatermark());
+                    changeList.setCaughtUp((instanceChanges.getNextWatermark() != null) && (! instanceChanges.getNextWatermark().before(toTime)));
+
+                    /*
+                     * A change is only returned if the caller is able to read the element it was made to (or,
+                     * for a relationship, the elements at both of its ends) as it was at the time.  The read
+                     * applies the same checks - governance zones included - as any other retrieval.
+                     */
+                    final MetadataElementHandler<OpenMetadataElement> elementHandler = handler;
+
+                    List<OpenMetadataChange> changes = this.getVisibleChanges(instanceChanges.getChanges(),
+                                                                              (elementGUID, asOfTime) ->
+                                                                                      elementHandler.getMetadataElementByGUID(userId,
+                                                                                                                              elementGUID,
+                                                                                                                              null,
+                                                                                                                              true,
+                                                                                                                              true,
+                                                                                                                              asOfTime,
+                                                                                                                              null,
+                                                                                                                              methodName) != null);
+
+                    changeList.setChanges(changes.isEmpty() ? null : changes);
+                }
+            }
+
+            response.setChangeList(changeList);
+        }
+        catch (Throwable error)
+        {
+            restExceptionHandler.captureRuntimeExceptions(response, error, methodName, auditLog);
+        }
+
+        restCallLogger.logRESTCallReturn(token, response.toString());
+        return response;
+    }
+
+
+    /**
+     * ElementReader reads an element on behalf of the caller of the change feed.
+     */
+    protected interface ElementReader
+    {
+        /**
+         * Read an element as it was at a point in time.
+         *
+         * @param elementGUID unique identifier of the element
+         * @param asOfTime time to read the repository as of
+         * @return true if the element was returned
+         * @throws InvalidParameterException the element is not known at that time, or is not visible to the caller
+         * @throws UserNotAuthorizedException the caller is not allowed to read the element
+         * @throws PropertyServerException a problem accessing the metadata store
+         */
+        boolean canRead(String elementGUID,
+                        Date   asOfTime) throws InvalidParameterException,
+                                                UserNotAuthorizedException,
+                                                PropertyServerException;
+    }
+
+
+    /**
+     * Convert the changes from the repository into changes to open metadata, leaving out the changes to
+     * elements that the caller is not able to read.
+     *
+     * @param instanceChanges changes from the repository
+     * @param elementReader reads an element with the caller's authority
+     * @return the changes that the caller is able to see - empty if there are none
+     * @throws PropertyServerException a problem accessing the metadata store
+     */
+    protected List<OpenMetadataChange> getVisibleChanges(List<InstanceChange> instanceChanges,
+                                                         ElementReader        elementReader) throws PropertyServerException
+    {
+        List<OpenMetadataChange> changes = new ArrayList<>();
+
+        if (instanceChanges != null)
+        {
+            /*
+             * Several changes are often made to one element at the same time (the element and its
+             * classifications, for example), so each answer is remembered while the page is processed.
+             */
+            Map<String, Boolean> knownAnswers = new HashMap<>();
+
+            for (InstanceChange instanceChange : instanceChanges)
+            {
+                if ((instanceChange != null) && (instanceChange.getChangeTime() != null))
+                {
+                    boolean visible;
+
+                    if (instanceChange.getInstanceCategory() == TypeDefCategory.RELATIONSHIP_DEF)
+                    {
+                        visible = this.isElementVisible(instanceChange.getEntityOneGUID(), instanceChange.getChangeTime(), elementReader, knownAnswers) &&
+                                  this.isElementVisible(instanceChange.getEntityTwoGUID(), instanceChange.getChangeTime(), elementReader, knownAnswers);
+                    }
+                    else
+                    {
+                        visible = this.isElementVisible(instanceChange.getInstanceGUID(), instanceChange.getChangeTime(), elementReader, knownAnswers);
+                    }
+
+                    if (visible)
+                    {
+                        changes.add(this.getOpenMetadataChange(instanceChange));
+                    }
+                }
+            }
+        }
+
+        return changes;
+    }
+
+
+    /**
+     * Determine whether the caller is able to read an element as it was when a change was made.  The element
+     * is read as it was at the time of the change and, if it is not there (because the change deleted it),
+     * as it was just before.
+     *
+     * @param elementGUID unique identifier of the element
+     * @param changeTime time of the change
+     * @param elementReader reads an element with the caller's authority
+     * @param knownAnswers the answers already worked out for this page
+     * @return true if the caller can read the element
+     * @throws PropertyServerException a problem accessing the metadata store
+     */
+    private boolean isElementVisible(String               elementGUID,
+                                     Date                 changeTime,
+                                     ElementReader        elementReader,
+                                     Map<String, Boolean> knownAnswers) throws PropertyServerException
+    {
+        if (elementGUID == null)
+        {
+            return false;
+        }
+
+        String  key         = elementGUID + ":" + changeTime.getTime();
+        Boolean knownAnswer = knownAnswers.get(key);
+
+        if (knownAnswer != null)
+        {
+            return knownAnswer;
+        }
+
+        boolean visible = false;
+
+        for (Date asOfTime : new Date[]{changeTime, new Date(changeTime.getTime() - 1)})
+        {
+            try
+            {
+                if (elementReader.canRead(elementGUID, asOfTime))
+                {
+                    visible = true;
+                    break;
+                }
+            }
+            catch (InvalidParameterException | UserNotAuthorizedException notVisible)
+            {
+                /*
+                 * The element is not there at this time, or the caller may not see it.
+                 */
+            }
+        }
+
+        knownAnswers.put(key, visible);
+
+        return visible;
+    }
+
+
+    /**
+     * Convert a change from the repository into a change to open metadata, working out what the change did
+     * and whether it restates what was previously understood to be true.
+     *
+     * @param instanceChange change from the repository
+     * @return change to open metadata
+     */
+    protected OpenMetadataChange getOpenMetadataChange(InstanceChange instanceChange)
+    {
+        OpenMetadataChange change = new OpenMetadataChange();
+
+        if (instanceChange.getInstanceCategory() == TypeDefCategory.RELATIONSHIP_DEF)
+        {
+            change.setChangeCategory(OpenMetadataChangeCategory.RELATIONSHIP);
+            change.setRelationshipGUID(instanceChange.getInstanceGUID());
+            change.setElementGUIDAtEnd1(instanceChange.getEntityOneGUID());
+            change.setElementGUIDAtEnd2(instanceChange.getEntityTwoGUID());
+        }
+        else if (instanceChange.getInstanceCategory() == TypeDefCategory.CLASSIFICATION_DEF)
+        {
+            change.setChangeCategory(OpenMetadataChangeCategory.CLASSIFICATION);
+            change.setElementGUID(instanceChange.getInstanceGUID());
+            change.setClassificationName(instanceChange.getClassificationName());
+        }
+        else
+        {
+            change.setChangeCategory(OpenMetadataChangeCategory.ELEMENT);
+            change.setElementGUID(instanceChange.getInstanceGUID());
+        }
+
+        change.setTypeName(instanceChange.getTypeName());
+        change.setVersion(instanceChange.getVersion());
+        change.setChangeTime(instanceChange.getChangeTime());
+        change.setStatus(this.getElementStatus(instanceChange.getStatus()));
+        change.setPreviousStatus(this.getElementStatus(instanceChange.getPreviousStatus()));
+        change.setEffectiveFromTime(instanceChange.getEffectiveFromTime());
+        change.setEffectiveToTime(instanceChange.getEffectiveToTime());
+        change.setUpdatedBy(instanceChange.getUpdatedBy());
+        change.setLastOperationId(instanceChange.getLastOperationId());
+        change.setMetadataCollectionId(instanceChange.getMetadataCollectionId());
+
+        /*
+         * What did the change do?
+         */
+        if (instanceChange.getStatus() == InstanceStatus.DELETED)
+        {
+            change.setChangeType(OpenMetadataChangeType.DELETED);
+        }
+        else if (instanceChange.getPreviousStatus() == null)
+        {
+            change.setChangeType(OpenMetadataChangeType.CREATED);
+        }
+        else if (instanceChange.getPreviousStatus() == InstanceStatus.DELETED)
+        {
+            change.setChangeType(OpenMetadataChangeType.RESTORED);
+        }
+        else
+        {
+            change.setChangeType(OpenMetadataChangeType.UPDATED);
+        }
+
+        /*
+         * Does it restate what was previously understood to be true?
+         */
+        List<RestatementReason> restatementReasons = new ArrayList<>();
+
+        if (change.getChangeType() == OpenMetadataChangeType.RESTORED)
+        {
+            restatementReasons.add(RestatementReason.RESTORED);
+        }
+
+        if ((change.getChangeCategory() == OpenMetadataChangeCategory.CLASSIFICATION) &&
+                (OpenMetadataType.SUPERSEDED_CLASSIFICATION.typeName.equals(instanceChange.getClassificationName())) &&
+                ((change.getChangeType() == OpenMetadataChangeType.CREATED) || (change.getChangeType() == OpenMetadataChangeType.RESTORED)))
+        {
+            restatementReasons.add(RestatementReason.SUPERSEDED);
+        }
+
+        if ((change.getChangeType() != OpenMetadataChangeType.DELETED) && (instanceChange.getChangeTime() != null))
+        {
+            boolean firstVersion = (instanceChange.getPreviousStatus() == null);
+
+            boolean backDatedFrom = (instanceChange.getEffectiveFromTime() != null) &&
+                                    (instanceChange.getEffectiveFromTime().before(instanceChange.getChangeTime())) &&
+                                    ((firstVersion) || (! Objects.equals(instanceChange.getEffectiveFromTime(), instanceChange.getPreviousEffectiveFromTime())));
+
+            boolean backDatedTo   = (instanceChange.getEffectiveToTime() != null) &&
+                                    (instanceChange.getEffectiveToTime().before(instanceChange.getChangeTime())) &&
+                                    ((firstVersion) || (! Objects.equals(instanceChange.getEffectiveToTime(), instanceChange.getPreviousEffectiveToTime())));
+
+            if (backDatedFrom || backDatedTo)
+            {
+                restatementReasons.add(RestatementReason.BACK_DATED_EFFECTIVITY);
+            }
+        }
+
+        if (! restatementReasons.isEmpty())
+        {
+            change.setRestatement(true);
+            change.setRestatementReasons(restatementReasons);
+        }
+
+        return change;
     }
 }

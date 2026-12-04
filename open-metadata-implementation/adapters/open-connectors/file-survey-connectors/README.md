@@ -131,6 +131,53 @@ If the file is a manifest, or is in a scientific format that describes itself, t
 * If the file declares fields, they are in a `SchemaAnalysisAnnotation` (annotation type *Declared Schema*).
 * Set the `formatExtraction` request parameter to `NONE` to turn this off.  `formatByteBudget` sets the most bytes read from the file (default 1048576).
 
+## Sealing and seal verification
+
+Both the Folder Survey Service and the File Survey Service can seal content, and both verify the sealed content
+that they cover.  The code is in the `seal` package: `ContentSeal` creates and checks manifests, and
+`SealProcessor` drives it for a survey.
+
+**Sealing** happens when the `sealAction` request parameter is `SEAL` (the `seal-folder` and `seal-file` request
+types in the Files Content Pack set this).
+
+- Every regular file in the directory, and the directories beneath it, is read.  Symbolic links are not followed
+  and are not members.
+- The manifest is written to `<sealManifestDirectory>/<elementGUID>-<yyyyMMddTHHmmssZ>.seal.json`.  The default
+  directory is `seals` beneath the working directory of the engine host.  The manifest is never written inside
+  the sealed content, and never over an existing file.
+- The catalog entry is given the `Sealed` classification with the manifest's path, its SHA-256 hash and a
+  status of `INTACT`.
+- `sealElementGUID` (folder survey) seals a catalogued element beneath the surveyed directory instead.  Its
+  `pathName` (or `resourceName`, for a compound asset) must be beneath the path name of the surveyed directory.
+- Content that is already sealed is not sealed again: it is given a `FULL` verification.
+- Content with no files, content that can not be read, and a manifest directory inside the content are refused
+  (`SURVEY-ACTION-SERVICE-0022`).
+
+**Verification** happens in every survey unless `sealVerification` is `NONE`.
+
+- The surveyed asset is verified if it is sealed.  The folder survey also verifies every `Asset` with the
+  `Sealed` classification whose path name is beneath the surveyed directory.
+- `QUICK` (default) compares member names, sizes and last modified times.  `FULL` compares names, sizes and
+  content hashes.  Both report files that have been added, and both check the manifest against the
+  `manifestFingerprint` first.
+- The `Sealed` classification is updated with `sealStatus`, `lastVerifiedTime`, `lastVerifiedBy` and
+  `verificationLevel`.
+- A `ResourceMeasureAnnotation` (annotation type *Seal Verification*) is added for each seal, associated with
+  the sealed element.
+- If the status is not `INTACT`, a `RequestForActionAnnotation` (annotation type *Broken Seal*) is added in the
+  *Produce Actions* step, with a `RequestForActionTarget` relationship named `sealedElement` to the sealed
+  element.  Its `actionProperties` include `severity=high` and `findingType=integrity`; its `jsonProperties`
+  name up to 100 members of each kind.
+
+| Status | When |
+|---|---|
+| `INTACT` | Every member matches. |
+| `CHANGED` | A member differs, a file was added, or the manifest's hash is not the one recorded. |
+| `MISSING_MEMBERS` | A member is not there (reported in preference to `CHANGED`). |
+| `NOT_VERIFIED` | The manifest, or (full verification) a member, can not be read. |
+
+The audit log messages `SURVEY-ACTION-SERVICE-0021` to `-0028` record sealing and each verification.
+
 ## Format extractors
 
 A format extractor reads the description that a file carries about the data: a manifest, or the header of a scientific file.  It reads only the manifest or header, up to the byte budget, and never the data.  The extractors are in the `extractors.format` package and are used by the File Survey Service and the Folder Survey Service.  They need no extra libraries.

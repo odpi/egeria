@@ -265,6 +265,7 @@ public class PostgresOMRSRepositoryConnector extends OMRSRepositoryConnector
             this.createTypeNameIndexes(jdbcResourceConnector, jdbcConnection, schemaName);
             this.createLookupIndexes(jdbcResourceConnector, jdbcConnection, schemaName);
             this.createCurrentVersionIndexes(jdbcResourceConnector, jdbcConnection, schemaName);
+            this.createChangeTimeIndexes(jdbcResourceConnector, jdbcConnection, schemaName);
 
             jdbcConnection.commit();
         }
@@ -447,6 +448,33 @@ public class PostgresOMRSRepositoryConnector extends OMRSRepositoryConnector
                                                       " (" + RepositoryColumn.INSTANCE_GUID.getColumnName() + ", " +
                                                       RepositoryColumn.CLASSIFICATION_NAME.getColumnName() + ") where " +
                                                       RepositoryColumn.VERSION_END_TIME.getColumnName() + " is null;");
+    }
+
+
+    /**
+     * The change feed (getInstanceChanges) asks each instance table for the versions that became current in a
+     * period of time: "version_start_time >= ? and version_start_time < ?".  Without an index on that column
+     * every request reads every version of every instance.  These indexes let it read only the versions made in
+     * the period, in the order the feed returns them.
+     *
+     * @param jdbcResourceConnector connector to the database
+     * @param jdbcConnection connection to use
+     * @param schemaName name of the schema holding the tables
+     * @throws PropertyServerException problem issuing the statement
+     */
+    private void createChangeTimeIndexes(JDBCResourceConnector jdbcResourceConnector,
+                                         java.sql.Connection   jdbcConnection,
+                                         String                schemaName) throws PropertyServerException
+    {
+        for (RepositoryTable table : new RepositoryTable[]{RepositoryTable.ENTITY, RepositoryTable.RELATIONSHIP, RepositoryTable.CLASSIFICATION})
+        {
+            jdbcResourceConnector.issueSQLCommand(jdbcConnection,
+                                                  "create index if not exists " +
+                                                          table.getTableName() + "_" +
+                                                          RepositoryColumn.VERSION_START_TIME.getColumnName() + "_idx on " +
+                                                          table.getTableName(schemaName) +
+                                                          " (" + RepositoryColumn.VERSION_START_TIME.getColumnName() + ");");
+        }
     }
 
 

@@ -1206,3 +1206,57 @@ Authorization: Bearer {{token}}
 POST {{baseURL}}/servers/{{viewServer}}/api/open-metadata/metadata-expert/open-metadata-attribute-types/enum-defs/guid/{{enumDefGUID}}/delete?enumDefName=CuisineType
 Authorization: Bearer {{token}}
 
+
+
+###
+# group: Change feed and governance context
+
+###
+# @name getMetadataChanges
+# Return the changes made to open metadata since a watermark, oldest first.  Each change is a new version of an
+# element, relationship or classification.  Pass the nextWatermark from the response as the watermark of the next
+# request to carry on from where this page ends.  Leave the watermark out to start from the earliest change.
+# A change that alters what was previously understood to be true (a restore, an element marked as Superseded, or
+# effectivity dates set in the past) has "restatement" : true and a list of restatementReasons.
+# A change appears a few seconds after it was made.  Purged elements do not appear.
+POST {{baseURL}}/servers/{{viewServer}}/api/open-metadata/metadata-expert/metadata-changes/since-watermark
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "class" : "MetadataChangesRequestBody",
+  "watermark" : "{{$isoTimestamp}}",
+  "maxChanges" : 100
+}
+
+
+###
+# @name getGovernanceContextBundle
+# Return the governance context of an element as it was at a point in time: its zones and governance
+# classifications, the glossary terms, data value specifications and valid values assigned to it and to its schema
+# attributes, the governance definitions, licenses, certifications and agreements that cover it, and its external
+# references.  The context is returned as canonical JSON (canonicalBundle) with its SHA-256 fingerprint.
+# Supply an asOfTime to get a bundle that can be reproduced later; the same governance context always has the
+# same fingerprint.
+POST {{baseURL}}/servers/{{viewServer}}/api/open-metadata/metadata-expert/metadata-elements/{{metadataElementGUID}}/governance-context-bundle
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "class" : "GovernanceContextBundleRequestBody",
+  "asOfTime" : "{{$isoTimestamp}}"
+}
+
+
+###
+# @name getGovernanceContextBundles
+# Return the governance context bundle of each of the elements listed, all read at the same time.
+POST {{baseURL}}/servers/{{viewServer}}/api/open-metadata/metadata-expert/metadata-elements/governance-context-bundles
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "class" : "GovernanceContextBundleRequestBody",
+  "elementGUIDs" : [ "{{metadataElementGUID}}" ],
+  "asOfTime" : "{{$isoTimestamp}}"
+}

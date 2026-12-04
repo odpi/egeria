@@ -2202,6 +2202,46 @@ public enum OpenMetadataProperty
     SUPERSEDED_BY("supersededBy", DataType.STRING, DataType.STRING.getDisplayName(), "Unique identifier (GUID) of the element that supersedes this element - for example, the replacement data, or the run of the process that restated it.", "f6c9b8c2-6d7b-4c59-9a43-0f0c2a5d3e11", "591c81a0-1cb7-456d-be86-ac853de8c752"),
 
     /**
+     * The time when the content was sealed.
+     */
+    SEALED_TIME("sealedTime", DataType.DATE, DataType.DATE.getDisplayName(), "The time when the content was sealed.", null, "5f3c4838-a5ce-4e8a-af5f-657fee212e5e"),
+
+    /**
+     * The person, team or engine that sealed the content.
+     */
+    SEALED_BY("sealedBy", DataType.STRING, DataType.STRING.getDisplayName(), "The person, team or engine that sealed the content.", null, "d903581d-bd02-41d2-93be-11a3c12d3ee1"),
+
+    /**
+     * Where to find the manifest that lists the members of the sealed content, with the size and content hash of each one, as they were when the content was sealed.
+     */
+    MANIFEST_REFERENCE("manifestReference", DataType.STRING, DataType.STRING.getDisplayName(), "Where to find the manifest that lists the members of the sealed content, with the size and content hash of each one, as they were when the content was sealed.", "seals/5f0c5c2a-7d0e-4a65-8f4e-0f6f6f1b2a11.seal.json", "5c0e490a-6ea7-4f20-99c7-a115128c73dc"),
+
+    /**
+     * The hash of the manifest, so that a change to the manifest itself is detected.  The algorithm is in fingerprintAlgorithm.
+     */
+    MANIFEST_FINGERPRINT("manifestFingerprint", DataType.STRING, DataType.STRING.getDisplayName(), "The hash of the manifest, so that a change to the manifest itself is detected.  The algorithm is in fingerprintAlgorithm.", null, "c004e491-2cc1-4f33-8d19-454649af4391"),
+
+    /**
+     * The time when the content was last compared with what was recorded about it.
+     */
+    LAST_VERIFIED_TIME("lastVerifiedTime", DataType.DATE, DataType.DATE.getDisplayName(), "The time when the content was last compared with what was recorded about it.", null, "cc7cb258-00cc-4a24-8855-5f65224cce43"),
+
+    /**
+     * The person, team or engine that last compared the content with what was recorded about it.
+     */
+    LAST_VERIFIED_BY("lastVerifiedBy", DataType.STRING, DataType.STRING.getDisplayName(), "The person, team or engine that last compared the content with what was recorded about it.", null, "f6b18ea3-1fb3-49ff-9099-103ae0b7f08c"),
+
+    /**
+     * How thorough the last verification was: QUICK compares the names, sizes and modification times of the members; FULL also compares their content hashes.
+     */
+    VERIFICATION_LEVEL("verificationLevel", DataType.STRING, DataType.STRING.getDisplayName(), "How thorough the last verification was: QUICK compares the names, sizes and modification times of the members; FULL also compares their content hashes.", "QUICK", "6fb0f994-fe01-4bcf-9756-09f7cee7c3ee"),
+
+    /**
+     * What the last verification of the sealed content found.
+     */
+    SEAL_STATUS("sealStatus", DataType.STRING, SealStatus.getOpenTypeName(), "What the last verification of the sealed content found.", null, "ac92b3e7-da0c-48e9-9ee1-4139eade84fc"),
+
+    /**
      * The part that an element plays in the content that it belongs to.
      */
     RELEVANCE_CLASS("relevanceClass", DataType.STRING, DataType.STRING.getDisplayName(), "The part that an element plays in the content that it belongs to - for example, whether it is a primary result, supporting material, an intermediate, scratch, or a backup.  The standard values are defined as valid metadata values.", "scratch", "6c1effbe-9638-4560-81b4-55d0f9d21f5e"),

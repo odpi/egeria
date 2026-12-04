@@ -204,6 +204,17 @@ public enum OpenMetadataType
                                      OpenMetadataClassificationPurpose.DESCRIPTIVE),
 
     /**
+     * Evidence that the content described by an element was sealed - recorded as it was at a point in time and not expected to change again - and whether it was still as sealed when last verified.
+     */
+    SEALED_CLASSIFICATION("323b12a1-0913-4a45-a597-b905100ca7c4",
+                          "Sealed",
+                          OpenMetadataWikiPages.MODEL_0010_BASE_MODEL,
+                          "6721bd2d-9ca8-49a6-a9a5-6dd2d1a1a015",
+                          "Evidence that the content described by an element was sealed - recorded as it was at a point in time and not expected to change again - and whether it was still as sealed when last verified.",
+                          SealedProperties.class,
+                          OpenMetadataClassificationPurpose.GOVERNANCE),
+
+    /**
      * A promise to deliver a real-world digital resource/artifact.  It is only visible in lineage requests (forLineage=true).
      */
     PROMISE_CLASSIFICATION("bb8da6cc-7868-4f13-808e-faf78e77ec40",

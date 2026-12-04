@@ -22,6 +22,7 @@ import org.odpi.openmetadata.adapters.connectors.surveyaction.extractors.format.
 import org.odpi.openmetadata.adapters.connectors.surveyaction.extractors.format.FormatMetadata;
 import org.odpi.openmetadata.adapters.connectors.surveyaction.extractors.FileStatsExtractor;
 import org.odpi.openmetadata.adapters.connectors.surveyaction.ffdc.SurveyServiceAuditCode;
+import org.odpi.openmetadata.adapters.connectors.surveyaction.seal.SealProcessor;
 import org.odpi.openmetadata.frameworks.auditlog.AuditLog;
 import org.odpi.openmetadata.frameworks.auditlog.AuditLoggingBase;
 import org.odpi.openmetadata.frameworks.connectors.ffdc.ConnectorCheckedException;
@@ -448,6 +449,21 @@ public class FolderSurveyService extends SurveyActionServiceConnector
             this.storeAnnotations(layoutAnalysis.profileAnnotations, annotationStore);
 
             /*
+             * Seal the content if that is asked for, and compare the sealed content in, and beneath, the
+             * surveyed directory with its manifests.  A seal that is not intact is an integrity finding.
+             */
+            SealProcessor sealProcessor = new SealProcessor(this,
+                                                            surveyContext,
+                                                            auditLog,
+                                                            surveyActionServiceName,
+                                                            SurveyFolderAnnotationType.SEAL_VERIFICATION,
+                                                            SurveyFolderAnnotationType.BROKEN_SEAL);
+
+            sealProcessor.process(assetElement, rootFolder, canonicalRootPathName, true);
+
+            this.storeSealAnnotations(sealProcessor.getProfileAnnotations(), annotationStore);
+
+            /*
              * Stopping here records the folder's measurements and profiles without writing out the files that
              * could not be classified or accessed, or the inventory of file names.
              */
@@ -460,6 +476,7 @@ public class FolderSurveyService extends SurveyActionServiceConnector
 
             this.storeAnnotations(folderProfile.getActionAnnotations(annotationStore.getSurveyReportGUID()), annotationStore);
             this.storeAnnotations(layoutAnalysis.actionAnnotations, annotationStore);
+            this.storeSealAnnotations(sealProcessor.getActionAnnotations(), annotationStore);
 
             /*
              * Stopping here records the requests for action without writing the inventory of file names.
@@ -511,6 +528,38 @@ public class FolderSurveyService extends SurveyActionServiceConnector
 
                 annotationStore.linkRequestForActionTarget(annotationGUID,
                                                            annotation.actionTargetGUID,
+                                                           requestForActionTargetProperties);
+            }
+        }
+    }
+
+
+    /**
+     * Store the annotations that describe the sealed content.  Each is associated with the sealed element.
+     *
+     * @param annotations annotations to store
+     * @param annotationStore destination of the annotations
+     * @throws InvalidParameterException invalid parameter
+     * @throws PropertyServerException problem connecting to the open metadata repositories
+     * @throws UserNotAuthorizedException insufficient access
+     */
+    private void storeSealAnnotations(List<SealProcessor.SealAnnotation> annotations,
+                                      AnnotationStore                    annotationStore) throws InvalidParameterException,
+                                                                                                 PropertyServerException,
+                                                                                                 UserNotAuthorizedException
+    {
+        for (SealProcessor.SealAnnotation annotation : annotations)
+        {
+            String annotationGUID = annotationStore.addAnnotation(annotation.annotationProperties(), annotation.sealedElementGUID());
+
+            if (annotation.actionTargetName() != null)
+            {
+                RequestForActionTargetProperties requestForActionTargetProperties = new RequestForActionTargetProperties();
+
+                requestForActionTargetProperties.setActionTargetName(annotation.actionTargetName());
+
+                annotationStore.linkRequestForActionTarget(annotationGUID,
+                                                           annotation.sealedElementGUID(),
                                                            requestForActionTargetProperties);
             }
         }

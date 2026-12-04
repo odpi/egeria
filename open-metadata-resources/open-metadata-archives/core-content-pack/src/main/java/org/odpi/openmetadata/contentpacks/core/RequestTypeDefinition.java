@@ -19,6 +19,7 @@ import org.odpi.openmetadata.adapters.connectors.governanceactions.stewardship.M
 import org.odpi.openmetadata.adapters.connectors.jacquard.productcatalog.GovernanceActionTypeDefinition;
 import org.odpi.openmetadata.adapters.connectors.lineageinsight.openlineage.OpenLineageAnalysisRequestParameter;
 import org.odpi.openmetadata.adapters.connectors.surveyaction.controls.FolderRequestParameter;
+import org.odpi.openmetadata.adapters.connectors.surveyaction.controls.SealRequestParameter;
 import org.odpi.openmetadata.adapters.connectors.controls.UnityCatalogDeployedImplementationType;
 import org.odpi.openmetadata.frameworks.opengovernance.controls.ActionTarget;
 import org.odpi.openmetadata.frameworks.openmetadata.definitions.DeployedImplementationTypeDefinition;
@@ -826,6 +827,48 @@ public enum RequestTypeDefinition
                   true,
                   ContentCollectionDefinition.SURVEY_ACTIONS,
                   ContentPackDefinition.FILES_CONTENT_PACK),
+
+    /**
+     * seal-folder
+     */
+    SEAL_FOLDER("seal-folder",
+                null,
+                getSealRequestParameters(),
+                null,
+                GovernanceEngineDefinition.FILE_SURVEY_ENGINE,
+                GovernanceServiceDefinition.FOLDER_SURVEY,
+                "54b31efb-7c95-44aa-a751-e8894b12c50c",
+                GovernanceDomain.IT_INFRASTRUCTURE.getOrdinal(),
+                DeployedImplementationType.FILE_SYSTEM_DIRECTORY.getQualifiedName(),
+                "435815fb-08ec-406f-b422-6bf45fc392b3",
+                "Seal File System Directory",
+                "Seal the files in a directory (folder) and the directories beneath it.  Every file is read and listed in a manifest with its size, last modified time and SHA-256 content hash, and the Sealed classification is attached to the directory's catalog entry.  Later surveys compare the directory with the manifest and report any change as an integrity finding.",
+                DeployedImplementationType.FILE_SYSTEM_DIRECTORY,
+                null,
+                true,
+                ContentCollectionDefinition.SURVEY_ACTIONS,
+                ContentPackDefinition.FILES_CONTENT_PACK),
+
+    /**
+     * seal-file
+     */
+    SEAL_FILE("seal-file",
+              null,
+              getSealRequestParameters(),
+              null,
+              GovernanceEngineDefinition.FILE_SURVEY_ENGINE,
+              GovernanceServiceDefinition.DATA_FILE_SURVEY,
+              "f1de9613-db99-437b-ad4c-5f3fc5f8d691",
+              GovernanceDomain.DATA.getOrdinal(),
+              DeployedImplementationType.DATA_FILE.getQualifiedName(),
+              "30257827-f9db-48e2-9d99-5a7445d9895e",
+              "Seal Data File",
+              "Seal a file.  The file is read and listed in a manifest with its size, last modified time and SHA-256 content hash, and the Sealed classification is attached to the file's catalog entry.  Later surveys compare the file with the manifest and report any change as an integrity finding.",
+              DeployedImplementationType.FILE,
+              null,
+              true,
+              ContentCollectionDefinition.SURVEY_ACTIONS,
+              ContentPackDefinition.FILES_CONTENT_PACK),
 
     /**
      * survey-folder-and-files
@@ -2576,6 +2619,21 @@ public enum RequestTypeDefinition
         Map<String,String> requestParameters = new HashMap<>();
 
         requestParameters.put(FolderRequestParameter.ANALYSIS_LEVEL.getName(), "TOP_LEVEL_ONLY");
+
+        return requestParameters;
+    }
+
+
+    /**
+     * Set up the request parameters that seal the surveyed file or directory.
+     *
+     * @return map
+     */
+    static Map<String, String> getSealRequestParameters()
+    {
+        Map<String,String> requestParameters = new HashMap<>();
+
+        requestParameters.put(SealRequestParameter.SEAL_ACTION.getName(), SealRequestParameter.SEAL);
 
         return requestParameters;
     }

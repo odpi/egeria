@@ -7,6 +7,7 @@ import org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollec
 import org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.instances.*;
 import org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.typedefs.AttributeTypeDef;
 import org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.typedefs.TypeDef;
+import org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.typedefs.TypeDefCategory;
 import org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.typedefs.TypeDefGallery;
 import org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.repositoryconnector.OMRSRepositoryHelper;
 import org.odpi.openmetadata.repositoryservices.ffdc.exception.RepositoryErrorException;
@@ -667,6 +668,223 @@ class InMemoryOMRSMetadataStore implements OMRSDynamicTypeStore
 
 
     /**
+     * Return the changes made to the repository in a period of time.  Each version of an entity, relationship
+     * or classification that the store holds is a change.  A purged instance has been removed from the store
+     * and so it does not appear.
+     *
+     * @param fromTime start of the period (inclusive) - null means from the earliest change
+     * @param toTime end of the period (exclusive)
+     * @return list of changes in no particular order
+     */
+    synchronized List<InstanceChange> getInstanceChanges(Date fromTime,
+                                                         Date toTime)
+    {
+        List<InstanceChange> changes = new ArrayList<>();
+
+        for (StoredEntity storedEntity : entityStore.values())
+        {
+            if ((storedEntity != null) && (storedEntity.entity != null))
+            {
+                /*
+                 * The history has the latest version first.
+                 */
+                List<EntityDetail> versions = new ArrayList<>(storedEntity.entityHistory);
+
+                Collections.reverse(versions);
+                versions.add(storedEntity.entity);
+
+                Map<String, Map<Long, Classification>> classificationVersions = new HashMap<>();
+                EntityDetail                           previousVersion        = null;
+
+                for (EntityDetail version : versions)
+                {
+                    if (version != null)
+                    {
+                        addInstanceChange(changes, TypeDefCategory.ENTITY_DEF, version.getGUID(), null, version, previousVersion, null, null, fromTime, toTime);
+
+                        if (version.getClassifications() != null)
+                        {
+                            for (Classification classification : version.getClassifications())
+                            {
+                                if ((classification != null) && (classification.getName() != null))
+                                {
+                                    classificationVersions.computeIfAbsent(classification.getName(), name -> new TreeMap<>())
+                                                          .put(classification.getVersion(), classification);
+                                }
+                            }
+                        }
+
+                        previousVersion = version;
+                    }
+                }
+
+                for (String classificationName : classificationVersions.keySet())
+                {
+                    Classification previousClassification = null;
+
+                    for (Classification classification : classificationVersions.get(classificationName).values())
+                    {
+                        addInstanceChange(changes, TypeDefCategory.CLASSIFICATION_DEF, storedEntity.entity.getGUID(), classificationName, classification, previousClassification, null, null, fromTime, toTime);
+
+                        previousClassification = classification;
+                    }
+                }
+            }
+        }
+
+        for (StoredRelationship storedRelationship : relationshipStore.values())
+        {
+            if ((storedRelationship != null) && (storedRelationship.relationship != null))
+            {
+                List<Relationship> versions = new ArrayList<>(storedRelationship.relationshipHistory);
+
+                Collections.reverse(versions);
+                versions.add(storedRelationship.relationship);
+
+                Relationship previousVersion = null;
+
+                for (Relationship version : versions)
+                {
+                    if (version != null)
+                    {
+                        addInstanceChange(changes,
+                                          TypeDefCategory.RELATIONSHIP_DEF,
+                                          version.getGUID(),
+                                          null,
+                                          version,
+                                          previousVersion,
+                                          (version.getEntityOneProxy() == null) ? null : version.getEntityOneProxy().getGUID(),
+                                          (version.getEntityTwoProxy() == null) ? null : version.getEntityTwoProxy().getGUID(),
+                                          fromTime,
+                                          toTime);
+
+                        previousVersion = version;
+                    }
+                }
+            }
+        }
+
+        return changes;
+    }
+
+
+    /**
+     * Add the change that created a version of an instance to the list of changes, if it was made in the
+     * requested period.
+     *
+     * @param changes list to add to
+     * @param instanceCategory entity, relationship or classification
+     * @param instanceGUID unique identifier of the entity or relationship
+     * @param classificationName name of the classification, or null
+     * @param version version of the instance
+     * @param previousVersion the version it replaced, or null
+     * @param entityOneGUID end one of a relationship, or null
+     * @param entityTwoGUID end two of a relationship, or null
+     * @param fromTime start of the period (inclusive) - null means from the earliest change
+     * @param toTime end of the period (exclusive)
+     */
+    private static void addInstanceChange(List<InstanceChange> changes,
+                                          TypeDefCategory      instanceCategory,
+                                          String               instanceGUID,
+                                          String               classificationName,
+                                          InstanceAuditHeader  version,
+                                          InstanceAuditHeader  previousVersion,
+                                          String               entityOneGUID,
+                                          String               entityTwoGUID,
+                                          Date                 fromTime,
+                                          Date                 toTime)
+    {
+        Date changeTime = (version.getUpdateTime() != null) ? version.getUpdateTime() : version.getCreateTime();
+
+        if ((changeTime == null) ||
+                ((fromTime != null) && (changeTime.before(fromTime))) ||
+                ((toTime != null) && (! changeTime.before(toTime))))
+        {
+            return;
+        }
+
+        InstanceChange change = new InstanceChange();
+
+        change.setInstanceCategory(instanceCategory);
+        change.setInstanceGUID(instanceGUID);
+        change.setClassificationName(classificationName);
+        change.setTypeName((version.getType() == null) ? null : version.getType().getTypeDefName());
+        change.setVersion(version.getVersion());
+        change.setChangeTime(changeTime);
+        change.setStatus(version.getStatus());
+        change.setUpdatedBy((version.getUpdatedBy() != null) ? version.getUpdatedBy() : version.getCreatedBy());
+        change.setMetadataCollectionId(version.getMetadataCollectionId());
+        change.setEntityOneGUID(entityOneGUID);
+        change.setEntityTwoGUID(entityTwoGUID);
+        change.setLastOperationId(version.getLastOperationId());
+        change.setEffectiveFromTime(getEffectiveFromTime(version));
+        change.setEffectiveToTime(getEffectiveToTime(version));
+
+        if (previousVersion != null)
+        {
+            change.setPreviousStatus(previousVersion.getStatus());
+            change.setPreviousEffectiveFromTime(getEffectiveFromTime(previousVersion));
+            change.setPreviousEffectiveToTime(getEffectiveToTime(previousVersion));
+        }
+
+        changes.add(change);
+    }
+
+
+    /**
+     * Return the time that an instance is effective from.
+     *
+     * @param instance entity, relationship or classification
+     * @return date, or null
+     */
+    private static Date getEffectiveFromTime(InstanceAuditHeader instance)
+    {
+        InstanceProperties properties = getInstanceProperties(instance);
+
+        return (properties == null) ? null : properties.getEffectiveFromTime();
+    }
+
+
+    /**
+     * Return the time that an instance is effective to.
+     *
+     * @param instance entity, relationship or classification
+     * @return date, or null
+     */
+    private static Date getEffectiveToTime(InstanceAuditHeader instance)
+    {
+        InstanceProperties properties = getInstanceProperties(instance);
+
+        return (properties == null) ? null : properties.getEffectiveToTime();
+    }
+
+
+    /**
+     * Return the properties of an instance.
+     *
+     * @param instance entity, relationship or classification
+     * @return properties, or null
+     */
+    private static InstanceProperties getInstanceProperties(InstanceAuditHeader instance)
+    {
+        if (instance instanceof EntityDetail entityDetail)
+        {
+            return entityDetail.getProperties();
+        }
+        else if (instance instanceof Relationship relationship)
+        {
+            return relationship.getProperties();
+        }
+        else if (instance instanceof Classification classification)
+        {
+            return classification.getProperties();
+        }
+
+        return null;
+    }
+
+
+    /**
      * Remove all record of an entity - including its history.
      *
      * @param guid - entity to remove
@@ -904,6 +1122,14 @@ class InMemoryOMRSMetadataStore implements OMRSDynamicTypeStore
     {
         private final Map<String, HomeClassification> homeClassifications = new HashMap<>();
         private final List<EntityDetail>              entityHistory       = new ArrayList<>();
+
+        /*
+         * The time that each snapshot of the entity became the current one.  An update to the entity creates a
+         * new version and its update time is the start of the snapshot.  A change to a classification creates a
+         * snapshot with the same entity version and update time - the time kept here is what tells an asOfTime
+         * query which of them was current.  The snapshots are identified by object, not by value.
+         */
+        private final Map<EntityDetail, Date>         snapshotStartTimes  = new IdentityHashMap<>();
 
         private EntityDetail entity = null;
         private EntityProxy  entityProxy = null;
@@ -1222,12 +1448,40 @@ class InMemoryOMRSMetadataStore implements OMRSDynamicTypeStore
              */
             if ((this.entity == null) || (entity.getVersion() >= this.entity.getVersion()))
             {
+                Date snapshotStartTime = getInstanceTime(entity);
+
                 if (this.entity != null)
                 {
+                    if (entity.getVersion() == this.entity.getVersion())
+                    {
+                        /*
+                         * Only the classifications have changed, so the entity's own times say nothing about when
+                         * this snapshot became current.  A classification that was added or updated carries the
+                         * time.  If none is later than the snapshot being replaced, a classification was removed
+                         * and that happened now.
+                         */
+                        Date previousStartTime        = getSnapshotStartTime(this.entity);
+                        Date latestClassificationTime = getLatestClassificationTime(entity);
+
+                        if ((latestClassificationTime != null) && ((previousStartTime == null) || (latestClassificationTime.after(previousStartTime))))
+                        {
+                            snapshotStartTime = latestClassificationTime;
+                        }
+                        else
+                        {
+                            snapshotStartTime = new Date();
+                        }
+                    }
+
                     entityHistory.add(0, this.entity);
                 }
 
                 this.entity = new EntityDetail(entity);
+
+                if (snapshotStartTime != null)
+                {
+                    snapshotStartTimes.put(this.entity, snapshotStartTime);
+                }
             }
 
             addHomeClassifications(this.entity);
@@ -1313,6 +1567,62 @@ class InMemoryOMRSMetadataStore implements OMRSDynamicTypeStore
 
 
         /**
+         * Return the time that a snapshot of the entity became the current one.
+         *
+         * @param snapshot a snapshot held in this stored entity
+         * @return the recorded time, or the entity's update (or create) time if none was recorded
+         */
+        private Date getSnapshotStartTime(EntityDetail snapshot)
+        {
+            Date snapshotStartTime = snapshotStartTimes.get(snapshot);
+
+            return (snapshotStartTime != null) ? snapshotStartTime : getInstanceTime(snapshot);
+        }
+
+
+        /**
+         * Return the time that a version of an instance was created.
+         *
+         * @param instance entity or classification
+         * @return update time, or the create time for a first version
+         */
+        private Date getInstanceTime(InstanceAuditHeader instance)
+        {
+            return (instance.getUpdateTime() != null) ? instance.getUpdateTime() : instance.getCreateTime();
+        }
+
+
+        /**
+         * Return the time of the most recent change to the classifications that an entity carries.
+         *
+         * @param snapshot entity
+         * @return time, or null if it has no classifications
+         */
+        private Date getLatestClassificationTime(EntityDetail snapshot)
+        {
+            Date latestTime = null;
+
+            if (snapshot.getClassifications() != null)
+            {
+                for (Classification classification : snapshot.getClassifications())
+                {
+                    if (classification != null)
+                    {
+                        Date classificationTime = getInstanceTime(classification);
+
+                        if ((classificationTime != null) && ((latestTime == null) || (classificationTime.after(latestTime))))
+                        {
+                            latestTime = classificationTime;
+                        }
+                    }
+                }
+            }
+
+            return latestTime;
+        }
+
+
+        /**
          * Retrieve the version that was active in the repository at a particular time.
          *
          * @param asOfTime time to use on the query
@@ -1338,12 +1648,12 @@ class InMemoryOMRSMetadataStore implements OMRSDynamicTypeStore
                 /*
                  * The element has never been updated so the initial version is still valid.
                  */
-                if (entity.getUpdateTime() == null)
+                if ((entity.getUpdateTime() == null) && (entityHistory.isEmpty()))
                 {
                     return entity;
                 }
 
-                if ((asOfTime.equals(entity.getUpdateTime())) || (asOfTime.after(entity.getUpdateTime())))
+                if (! asOfTime.before(getSnapshotStartTime(entity)))
                 {
                     /*
                      * The asOfTime is within the window of when this instance is valid.
@@ -1354,19 +1664,14 @@ class InMemoryOMRSMetadataStore implements OMRSDynamicTypeStore
 
             for (EntityDetail historicalEntity : entityHistory)
             {
-                if (historicalEntity.getUpdateTime() == null)
-                {
-                    /*
-                     * This is the first version of the instance.
-                     */
-                    return historicalEntity;
-                }
+                Date snapshotStartTime = getSnapshotStartTime(historicalEntity);
 
-                if ((asOfTime.equals(historicalEntity.getUpdateTime())) ||
-                            (asOfTime.after(historicalEntity.getUpdateTime())))
+                if ((snapshotStartTime == null) || (! asOfTime.before(snapshotStartTime)))
                 {
                     /*
-                     * The asOfTime is within the window of when this instance was valid.
+                     * The asOfTime is within the window of when this instance was valid.  The snapshots made
+                     * by classification changes are checked along with the versions of the entity, so that the
+                     * entity is returned with the classifications it had at the time.
                      */
                     return historicalEntity;
                 }

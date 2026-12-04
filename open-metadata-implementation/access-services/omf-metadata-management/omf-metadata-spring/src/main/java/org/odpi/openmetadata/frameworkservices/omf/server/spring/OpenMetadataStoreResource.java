@@ -2169,4 +2169,33 @@ public class OpenMetadataStoreResource
     {
         return restAPI.logAssetAuditMessage(serverName, userId, assetGUID, callingService, message);
     }
+
+
+    /**
+     * Return the changes made to open metadata since a watermark, oldest first, with the watermark to pass on
+     * the next request.
+     *
+     * @param serverName name of the server to route the request to
+     * @param userId calling user
+     * @param requestBody the watermark
+     * @return the changes and the next watermark or
+     *  InvalidParameterException one of the parameters is null or invalid.
+     *  PropertyServerException a problem reading the changes from the repositories.
+     *  UserNotAuthorizedException the requesting user is not authorized to issue this request.
+     */
+    @PostMapping(path = "/metadata-changes/since-watermark")
+    @SecurityRequirement(name = "BearerAuthorization")
+
+    @Operation(summary="getMetadataChanges",
+            description="Return the changes made to open metadata since a watermark, oldest first, with the watermark to pass on the next request.  A change that alters what was previously understood to be true is marked as a restatement.  Purged elements do not appear.",
+            externalDocs=@ExternalDocumentation(description="Further Information",
+                    url="https://egeria-project.org/services/framework-services/"))
+
+    public MetadataChangesResponse getMetadataChanges(@PathVariable String                     serverName,
+                                                      @PathVariable String                     userId,
+                                                      @RequestBody(required = false)
+                                                      MetadataChangesRequestBody requestBody)
+    {
+        return restAPI.getMetadataChanges(serverName, userId, requestBody);
+    }
 }

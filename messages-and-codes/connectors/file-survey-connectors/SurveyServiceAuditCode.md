@@ -9,7 +9,7 @@ The SurveyServiceAuditCode is used to define the message content for the OMRS Au
 |  |  |
 |---|---|
 | **Type of message** | Audit log messages |
-| **Number of messages** | 19 |
+| **Number of messages** | 27 |
 | **Message identifiers begin** | `SURVEY-ACTION-SERVICE-` |
 | **Java class** | `org.odpi.openmetadata.adapters.connectors.surveyaction.ffdc.SurveyServiceAuditCode` |
 | **Module** | [open-metadata-implementation/adapters/open-connectors/file-survey-connectors](../../../open-metadata-implementation/adapters/open-connectors/file-survey-connectors) |
@@ -39,6 +39,14 @@ The SurveyServiceAuditCode is used to define the message content for the OMRS Au
 | [SURVEY-ACTION-SERVICE-0018](#survey-action-service-0018) | ERROR | The survey action service {0} is ignoring a compound asset rule from the open metadata reference data because it is not valid: {1} |
 | [SURVEY-ACTION-SERVICE-0019](#survey-action-service-0019) | INFO | The survey action service {0} found {1} compound assets in directory {2}; of the {3} directories checked for change, {4} were unchanged since an earlier survey and their {5} files were not profiled again |
 | [SURVEY-ACTION-SERVICE-0020](#survey-action-service-0020) | INFO | The {0} survey action service is recording path names beneath {2} for the files it finds in local directory {1} |
+| [SURVEY-ACTION-SERVICE-0021](#survey-action-service-0021) | INFO | The {0} survey action service has sealed {1} ({2}): {3} members and {4} bytes are listed in manifest {5} |
+| [SURVEY-ACTION-SERVICE-0022](#survey-action-service-0022) | ERROR | The {0} survey action service is unable to seal {1} ({2}): {3} |
+| [SURVEY-ACTION-SERVICE-0023](#survey-action-service-0023) | INFO | The {0} survey action service has verified the seal on {1} ({2}) at level {3}: all {4} members are as they were when the content was sealed |
+| [SURVEY-ACTION-SERVICE-0024](#survey-action-service-0024) | ERROR | The {0} survey action service has found that sealed content {1} ({2}) is not as it was sealed.  The status is {3} after a {4} verification: {5} members changed, {6} missing and {7} added.  {8} |
+| [SURVEY-ACTION-SERVICE-0025](#survey-action-service-0025) | ACTION | The {0} survey action service is unable to verify the seal on {1} ({2}): {3} |
+| [SURVEY-ACTION-SERVICE-0026](#survey-action-service-0026) | INFO | The {0} survey action service was asked to seal {1} ({2}), which is already sealed with manifest {3}.  It is being given a full verification instead |
+| [SURVEY-ACTION-SERVICE-0027](#survey-action-service-0027) | ACTION | The {0} survey action service is unable to locate the content of {1} beneath the surveyed directory {2}: {3} |
+| [SURVEY-ACTION-SERVICE-0028](#survey-action-service-0028) | EXCEPTION | The {0} survey action service is unable to update the Sealed classification on {1} ({2}); the {3} exception had message: {4} |
 
 ----
 
@@ -453,6 +461,182 @@ The surveyed directory is catalogued with a path name that is different from the
 **User action**
 
 No action is required.  To use a different path name, set the canonicalPathName request parameter.
+
+
+----
+
+### SURVEY-ACTION-SERVICE-0021
+
+> The {0} survey action service has sealed {1} ({2}): {3} members and {4} bytes are listed in manifest {5}
+
+|  |  |
+|---|---|
+| **Java constant** | `SurveyServiceAuditCode.CONTENT_SEALED` |
+| **Severity** | INFO - The server is providing information about its normal operation. |
+| **Message inserts** | `{0}`, `{1}`, `{2}`, `{3}`, `{4}`, `{5}` |
+| **Further reading** | <https://egeria-project.org/concepts/survey-action-service/> |
+
+**System action**
+
+The survey has read every member of the content, written the manifest and attached the Sealed classification to the catalog entry.  Later surveys compare the content with the manifest.
+
+**User action**
+
+No action is required.  Make sure that the manifest is kept where later surveys can read it, and where it can not be changed.
+
+
+----
+
+### SURVEY-ACTION-SERVICE-0022
+
+> The {0} survey action service is unable to seal {1} ({2}): {3}
+
+|  |  |
+|---|---|
+| **Java constant** | `SurveyServiceAuditCode.CONTENT_NOT_SEALED` |
+| **Severity** | ERROR - An error occurred. This may restrict some of the server's operations. |
+| **Message inserts** | `{0}`, `{1}`, `{2}`, `{3}` |
+| **Further reading** | <https://egeria-project.org/concepts/survey-action-service/> |
+
+**System action**
+
+The content is not sealed.  No Sealed classification is attached, and any manifest written is not referred to by the catalog.
+
+**User action**
+
+Use the reason in the message to correct the problem, then run the survey with sealAction=SEAL again.
+
+
+----
+
+### SURVEY-ACTION-SERVICE-0023
+
+> The {0} survey action service has verified the seal on {1} ({2}) at level {3}: all {4} members are as they were when the content was sealed
+
+|  |  |
+|---|---|
+| **Java constant** | `SurveyServiceAuditCode.SEAL_INTACT` |
+| **Severity** | INFO - The server is providing information about its normal operation. |
+| **Message inserts** | `{0}`, `{1}`, `{2}`, `{3}`, `{4}` |
+| **Further reading** | <https://egeria-project.org/concepts/survey-action-service/> |
+
+**System action**
+
+The Sealed classification records the time and level of this verification, and that the seal is intact.
+
+**User action**
+
+No action is required.  A QUICK verification does not open the files; run the survey with sealVerification=FULL to compare their content hashes.
+
+
+----
+
+### SURVEY-ACTION-SERVICE-0024
+
+> The {0} survey action service has found that sealed content {1} ({2}) is not as it was sealed.  The status is {3} after a {4} verification: {5} members changed, {6} missing and {7} added.  {8}
+
+|  |  |
+|---|---|
+| **Java constant** | `SurveyServiceAuditCode.SEAL_BROKEN` |
+| **Severity** | ERROR - An error occurred. This may restrict some of the server's operations. |
+| **Message inserts** | `{0}`, `{1}`, `{2}`, `{3}`, `{4}`, `{5}`, `{6}`, `{7}`, `{8}` |
+| **Further reading** | <https://egeria-project.org/concepts/survey-action-service/> |
+
+**System action**
+
+The Sealed classification records the status.  The survey report has a Broken Seal request for action that names the members affected.  This is an integrity finding about content that was not meant to change; it is not treated as routine change.
+
+**User action**
+
+Investigate at once.  Sealed content is evidence, and a change to it needs an explanation.  If the verification level was QUICK, run the survey with sealVerification=FULL to find out whether the content, or only the modification time, is different.
+
+
+----
+
+### SURVEY-ACTION-SERVICE-0025
+
+> The {0} survey action service is unable to verify the seal on {1} ({2}): {3}
+
+|  |  |
+|---|---|
+| **Java constant** | `SurveyServiceAuditCode.SEAL_NOT_VERIFIED` |
+| **Severity** | ACTION - Action is required by the administrator. At a minimum, the situation needs to be investigated and if necessary, corrective action taken. |
+| **Message inserts** | `{0}`, `{1}`, `{2}`, `{3}` |
+| **Further reading** | <https://egeria-project.org/concepts/survey-action-service/> |
+
+**System action**
+
+The Sealed classification records that the content was not verified.  Nothing is known about whether the content has changed.
+
+**User action**
+
+Make the manifest, and every member of the sealed content, readable by the engine host and run the survey again.
+
+
+----
+
+### SURVEY-ACTION-SERVICE-0026
+
+> The {0} survey action service was asked to seal {1} ({2}), which is already sealed with manifest {3}.  It is being given a full verification instead
+
+|  |  |
+|---|---|
+| **Java constant** | `SurveyServiceAuditCode.ALREADY_SEALED` |
+| **Severity** | INFO - The server is providing information about its normal operation. |
+| **Message inserts** | `{0}`, `{1}`, `{2}`, `{3}` |
+| **Further reading** | <https://egeria-project.org/concepts/survey-action-service/> |
+
+**System action**
+
+The existing seal is the evidence, so it is never replaced by a survey.
+
+**User action**
+
+No action is required if the existing seal is the one wanted.  To seal the content afresh, a steward first removes the Sealed classification, which is recorded in the history of the catalog entry.
+
+
+----
+
+### SURVEY-ACTION-SERVICE-0027
+
+> The {0} survey action service is unable to locate the content of {1} beneath the surveyed directory {2}: {3}
+
+|  |  |
+|---|---|
+| **Java constant** | `SurveyServiceAuditCode.SEALED_CONTENT_NOT_LOCATED` |
+| **Severity** | ACTION - Action is required by the administrator. At a minimum, the situation needs to be investigated and if necessary, corrective action taken. |
+| **Message inserts** | `{0}`, `{1}`, `{2}`, `{3}` |
+| **Further reading** | <https://egeria-project.org/concepts/survey-action-service/> |
+
+**System action**
+
+The element is skipped.  It is neither sealed nor verified by this survey.
+
+**User action**
+
+Check that the element is a catalogued file, directory or compound asset whose path name is beneath the path name of the surveyed directory.
+
+
+----
+
+### SURVEY-ACTION-SERVICE-0028
+
+> The {0} survey action service is unable to update the Sealed classification on {1} ({2}); the {3} exception had message: {4}
+
+|  |  |
+|---|---|
+| **Java constant** | `SurveyServiceAuditCode.SEAL_NOT_RECORDED` |
+| **Severity** | EXCEPTION - An unexpected exception occurred. Details of the exception and stack trace are included in the log record. |
+| **Message inserts** | `{0}`, `{1}`, `{2}`, `{3}`, `{4}` |
+| **Further reading** | <https://egeria-project.org/concepts/survey-action-service/> |
+
+**System action**
+
+The survey continues.  The result of the verification is in the survey report but the Sealed classification does not show it.
+
+**User action**
+
+Use the exception to correct the problem and run the survey again.
 
 
 ----

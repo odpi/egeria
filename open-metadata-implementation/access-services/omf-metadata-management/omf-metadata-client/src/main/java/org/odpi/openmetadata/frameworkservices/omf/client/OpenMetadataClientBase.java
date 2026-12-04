@@ -3224,4 +3224,54 @@ public abstract class OpenMetadataClientBase extends OpenMetadataClient
 
         return null;
     }
+
+
+    /**
+     * Return the changes made to open metadata since a watermark, oldest first.  Each change is a new version of
+     * an element, relationship or classification.  The result includes the watermark to pass on the next
+     * request, so that the caller can follow the changes without missing or repeating one.  A change that
+     * alters what was previously understood to be true - a restore, an element marked as superseded, or
+     * effectivity dates set in the past - is marked as a restatement.
+     * <br><br>
+     * A change appears once it has settled, which is a few seconds after it was made.  Purged elements,
+     * relationships and classifications do not appear: a purge leaves nothing behind.
+     *
+     * @param userId caller's userId
+     * @param watermark the nextWatermark returned by the previous request - null to start from the earliest change
+     * @param toTime the time to stop at - null for all the changes that have settled
+     * @param maxChanges the number of changes wanted - 0 for the default.  More are returned if more changes
+     *                   than this were made at the same time.
+     * @return the changes and the next watermark
+     * @throws InvalidParameterException one of the parameters is invalid
+     * @throws UserNotAuthorizedException the userId is not permitted to perform this operation.
+     * @throws PropertyServerException a problem accessing the metadata store, or it does not keep the versions
+     *                                 of its elements
+     */
+    @Override
+    public OpenMetadataChangeList getMetadataChanges(String userId,
+                                                     Date   watermark,
+                                                     Date   toTime,
+                                                     int    maxChanges) throws InvalidParameterException,
+                                                                               UserNotAuthorizedException,
+                                                                               PropertyServerException
+    {
+        final String methodName  = "getMetadataChanges";
+        final String urlTemplate = serverPlatformURLRoot + "/servers/{0}/open-metadata/access-services/open-metadata-store/users/{1}/metadata-changes/since-watermark";
+
+        invalidParameterHandler.validateUserId(userId, methodName);
+
+        MetadataChangesRequestBody requestBody = new MetadataChangesRequestBody();
+
+        requestBody.setWatermark(watermark);
+        requestBody.setToTime(toTime);
+        requestBody.setMaxChanges(maxChanges);
+
+        MetadataChangesResponse restResult = restClient.callMetadataChangesPostRESTCall(methodName,
+                                                                                        urlTemplate,
+                                                                                        requestBody,
+                                                                                        serverName,
+                                                                                        userId);
+
+        return restResult.getChangeList();
+    }
 }

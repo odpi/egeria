@@ -7,6 +7,8 @@ import org.odpi.openmetadata.frameworks.openmetadata.client.OpenMetadataClient;
 import org.odpi.openmetadata.frameworks.openmetadata.ffdc.InvalidParameterException;
 import org.odpi.openmetadata.frameworks.openmetadata.ffdc.PropertyServerException;
 import org.odpi.openmetadata.frameworks.openmetadata.ffdc.UserNotAuthorizedException;
+import org.odpi.openmetadata.frameworks.openmetadata.governancecontext.GovernanceContextBundle;
+import org.odpi.openmetadata.frameworks.openmetadata.governancecontext.GovernanceContextBundleBuilder;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.*;
 import org.odpi.openmetadata.frameworks.openmetadata.search.*;
 
@@ -2323,5 +2325,64 @@ public class OpenMetadataStore extends ConnectorContextClientBase
         {
             parentContext.getActivityReportWriter().reportElementUpdate(relationshipGUID);
         }
+    }
+
+
+    /**
+     * Return the changes made to open metadata since a watermark, oldest first.  Each change is a new version of
+     * an element, relationship or classification.  The result includes the watermark to pass on the next
+     * request, so that the caller can follow the changes without missing or repeating one.  A change that
+     * alters what was previously understood to be true - a restore, an element marked as superseded, or
+     * effectivity dates set in the past - is marked as a restatement.
+     * <br><br>
+     * A change appears once it has settled, which is a few seconds after it was made.  Purged elements,
+     * relationships and classifications do not appear: a purge leaves nothing behind.
+     *
+     * @param watermark the nextWatermark returned by the previous request - null to start from the earliest change
+     * @param toTime the time to stop at - null for all the changes that have settled
+     * @param maxChanges the number of changes wanted - 0 for the default.  More are returned if more changes
+     *                   than this were made at the same time.
+     * @return the changes and the next watermark
+     * @throws InvalidParameterException one of the parameters is invalid
+     * @throws UserNotAuthorizedException the userId is not permitted to perform this operation.
+     * @throws PropertyServerException a problem accessing the metadata store, or it does not keep the versions
+     *                                 of its elements
+     */
+    public OpenMetadataChangeList getMetadataChanges(Date watermark,
+                                                     Date toTime,
+                                                     int  maxChanges) throws InvalidParameterException,
+                                                                             UserNotAuthorizedException,
+                                                                             PropertyServerException
+    {
+        return openMetadataClient.getMetadataChanges(connectorUserId, watermark, toTime, maxChanges);
+    }
+
+
+    /**
+     * Return the governance context of an element as it was at a point in time: its zones and governance
+     * classifications, the glossary terms, data value specifications and valid values assigned to it and to
+     * its schema attributes, the governance definitions, licenses, certifications and agreements that cover
+     * it, and its external references.  The context is returned in a canonical form with its fingerprint.
+     * The same governance context always has the same fingerprint.
+     *
+     * @param elementGUID unique identifier of the element
+     * @param asOfTime the time to read the repository as of - null for now.  Supply a time to get a bundle
+     *                 that can be reproduced later.
+     * @param effectiveTime the time that the classifications and relationships must be effective at - null to
+     *                      use the asOfTime
+     * @return bundle
+     * @throws InvalidParameterException the element is not known at the requested time
+     * @throws UserNotAuthorizedException the user is not permitted to read the element
+     * @throws PropertyServerException a problem accessing the metadata store
+     */
+    public GovernanceContextBundle getGovernanceContextBundle(String elementGUID,
+                                                              Date   asOfTime,
+                                                              Date   effectiveTime) throws InvalidParameterException,
+                                                                                           UserNotAuthorizedException,
+                                                                                           PropertyServerException
+    {
+        GovernanceContextBundleBuilder bundleBuilder = new GovernanceContextBundleBuilder(openMetadataClient);
+
+        return bundleBuilder.getGovernanceContextBundle(connectorUserId, elementGUID, asOfTime, effectiveTime);
     }
 }

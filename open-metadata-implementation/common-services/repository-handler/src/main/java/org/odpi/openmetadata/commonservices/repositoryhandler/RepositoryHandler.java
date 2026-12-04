@@ -7140,4 +7140,46 @@ public class RepositoryHandler
             }
         }
     }
+
+
+    /**
+     * Return the changes that the repositories stored in a period of time, oldest first, with the watermark
+     * to use as the fromTime of the next request.  Purged instances are not returned.
+     *
+     * @param userId unique identifier for requesting user.
+     * @param fromTime the start of the period (inclusive).  Null means from the earliest change.
+     * @param toTime the end of the period (exclusive).  Null means now.
+     * @param maxChanges the number of changes wanted - 0 for all the changes in the period.
+     * @param methodName name of calling method
+     * @return the changes and the next watermark
+     *
+     * @throws PropertyServerException    problem accessing property server, or it does not keep versions
+     * @throws UserNotAuthorizedException security access problem
+     * @throws InvalidParameterException  the fromTime is after the toTime
+     */
+    public InstanceChangeList getInstanceChanges(String userId,
+                                                 Date   fromTime,
+                                                 Date   toTime,
+                                                 int    maxChanges,
+                                                 String methodName) throws UserNotAuthorizedException,
+                                                                           PropertyServerException,
+                                                                           InvalidParameterException
+    {
+        final String localMethodName = "getInstanceChanges";
+
+        try
+        {
+            return metadataCollection.getInstanceChanges(userId, fromTime, toTime, maxChanges);
+        }
+        catch (UserNotAuthorizedException error)
+        {
+            errorHandler.handleUnauthorizedUser(userId, methodName);
+        }
+        catch (Exception error)
+        {
+            errorHandler.handleRepositoryError(error, methodName, localMethodName);
+        }
+
+        return null;
+    }
 }

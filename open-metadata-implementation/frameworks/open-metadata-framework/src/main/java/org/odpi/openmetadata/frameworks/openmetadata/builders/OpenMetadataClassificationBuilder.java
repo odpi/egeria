@@ -7,6 +7,7 @@ import org.odpi.openmetadata.frameworks.openmetadata.properties.softwaredevelopm
 import org.odpi.openmetadata.frameworks.openmetadata.enums.ActivityType;
 import org.odpi.openmetadata.frameworks.openmetadata.enums.DeploymentStatus;
 import org.odpi.openmetadata.frameworks.openmetadata.enums.KeyPattern;
+import org.odpi.openmetadata.frameworks.openmetadata.enums.SealStatus;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.*;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.assets.processes.RunMetricsProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.assets.DataAssetEncodingProperties;
@@ -985,6 +986,48 @@ public class OpenMetadataClassificationBuilder
                     elementProperties = propertyHelper.addIntProperty(elementProperties,
                                                                       OpenMetadataProperty.CONFIDENCE.name,
                                                                       contentRelevanceProperties.getConfidence());
+                }
+            }
+            else if (properties instanceof SealedProperties sealedProperties)
+            {
+                elementProperties = propertyHelper.addDateProperty(elementProperties,
+                                                                     OpenMetadataProperty.SEALED_TIME.name,
+                                                                     sealedProperties.getSealedTime());
+
+                elementProperties = propertyHelper.addStringProperty(elementProperties,
+                                                                     OpenMetadataProperty.SEALED_BY.name,
+                                                                     sealedProperties.getSealedBy());
+
+                elementProperties = propertyHelper.addStringProperty(elementProperties,
+                                                                     OpenMetadataProperty.MANIFEST_REFERENCE.name,
+                                                                     sealedProperties.getManifestReference());
+
+                elementProperties = propertyHelper.addStringProperty(elementProperties,
+                                                                     OpenMetadataProperty.MANIFEST_FINGERPRINT.name,
+                                                                     sealedProperties.getManifestFingerprint());
+
+                elementProperties = propertyHelper.addStringProperty(elementProperties,
+                                                                     OpenMetadataProperty.FINGERPRINT_ALGORITHM.name,
+                                                                     sealedProperties.getFingerprintAlgorithm());
+
+                elementProperties = propertyHelper.addDateProperty(elementProperties,
+                                                                     OpenMetadataProperty.LAST_VERIFIED_TIME.name,
+                                                                     sealedProperties.getLastVerifiedTime());
+
+                elementProperties = propertyHelper.addStringProperty(elementProperties,
+                                                                     OpenMetadataProperty.LAST_VERIFIED_BY.name,
+                                                                     sealedProperties.getLastVerifiedBy());
+
+                elementProperties = propertyHelper.addStringProperty(elementProperties,
+                                                                     OpenMetadataProperty.VERIFICATION_LEVEL.name,
+                                                                     sealedProperties.getVerificationLevel());
+
+                if (sealedProperties.getSealStatus() != null)
+                {
+                    elementProperties = propertyHelper.addEnumProperty(elementProperties,
+                                                                       OpenMetadataProperty.SEAL_STATUS.name,
+                                                                       SealStatus.getOpenTypeName(),
+                                                                       sealedProperties.getSealStatus().name());
                 }
             }
             else if (properties instanceof SupersededProperties supersededProperties)

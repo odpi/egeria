@@ -1181,6 +1181,103 @@ Content-Type: application/json
 
 ###
 #==================================================
+# Sealed
+#==================================================
+
+###
+# @name addSealed
+# Add the sealed classification to an element.
+#
+# Sealed: https://egeria-project.org/types/0/0010-Base-Model/
+
+POST {{baseURL}}/servers/{{viewServer}}/api/open-metadata/classification-explorer/elements/{{elementGUID}}/sealed
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+   "class" : "NewClassificationRequestBody",
+   "properties" : {
+       "class" : "SealedProperties",
+       "sealedTime" : "{{$isoTimestamp}}",
+       "sealedBy" : "add value here",
+       "manifestReference" : "add the location of the manifest here",
+       "manifestFingerprint" : "add the SHA-256 hash of the manifest here",
+       "fingerprintAlgorithm" : "SHA-256",
+       "lastVerifiedTime" : "{{$isoTimestamp}}",
+       "lastVerifiedBy" : "add value here",
+       "verificationLevel" : "FULL",
+       "sealStatus" : "INTACT",
+       "typeName" : "Sealed",
+       "extendedProperties" : {},
+       "effectiveFrom" : "{{$isoTimestamp}}",
+       "effectiveTo" : "{{$isoTimestamp}}"
+   },
+   "externalSourceGUID": "Add guid here",
+   "externalSourceName": "Add qualified name here",
+   "forLineage": false,
+   "forDuplicateProcessing": false,
+   "effectiveTime" : "{{$isoTimestamp}}"
+}
+
+
+###
+# @name updateSealed
+# Update the sealed classification to an element.
+#
+# Sealed: https://egeria-project.org/types/0/0010-Base-Model/
+
+POST {{baseURL}}/servers/{{viewServer}}/api/open-metadata/classification-explorer/elements/{{elementGUID}}/sealed/update
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+   "class" : "UpdateClassificationRequestBody",
+   "mergeUpdate" : true,
+   "properties" : {
+       "class" : "SealedProperties",
+       "sealedTime" : "{{$isoTimestamp}}",
+       "sealedBy" : "add value here",
+       "manifestReference" : "add the location of the manifest here",
+       "manifestFingerprint" : "add the SHA-256 hash of the manifest here",
+       "fingerprintAlgorithm" : "SHA-256",
+       "lastVerifiedTime" : "{{$isoTimestamp}}",
+       "lastVerifiedBy" : "add value here",
+       "verificationLevel" : "FULL",
+       "sealStatus" : "INTACT",
+       "typeName" : "Sealed",
+       "extendedProperties" : {},
+       "effectiveFrom" : "{{$isoTimestamp}}",
+       "effectiveTo" : "{{$isoTimestamp}}"
+   },
+   "externalSourceGUID": "Add guid here",
+   "externalSourceName": "Add qualified name here",
+   "forLineage": false,
+   "forDuplicateProcessing": false,
+   "effectiveTime" : "{{$isoTimestamp}}"
+}
+
+
+###
+# @name clearSealed
+# Remove the sealed classification from an element.
+#
+# Sealed: https://egeria-project.org/types/0/0010-Base-Model/
+
+POST {{baseURL}}/servers/{{viewServer}}/api/open-metadata/classification-explorer/elements/{{elementGUID}}/sealed/remove
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+   "class" : "DeleteClassificationRequestBody",
+   "externalSourceGUID": "Add guid here",
+   "externalSourceName": "Add qualified name here",
+   "forLineage": false,
+   "forDuplicateProcessing": false,
+   "effectiveTime" : "{{$isoTimestamp}}"
+}
+
+###
+#==================================================
 # UsageActivity
 #==================================================
 

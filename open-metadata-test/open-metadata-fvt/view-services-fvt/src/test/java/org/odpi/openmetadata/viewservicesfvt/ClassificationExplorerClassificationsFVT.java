@@ -18,6 +18,8 @@ import org.odpi.openmetadata.frameworks.openmetadata.enums.DeploymentStatus;
 import org.odpi.openmetadata.frameworks.openmetadata.metadataelements.ElementClassification;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.ClassificationBeanProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.ContentRelevanceProperties;
+import org.odpi.openmetadata.frameworks.openmetadata.enums.SealStatus;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.SealedProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.IncompleteProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.InstanceMetadataProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.MemberPopularityProfileProperties;
@@ -49,6 +51,7 @@ import org.odpi.openmetadata.frameworks.openmetadata.search.LevelIdentifierQuery
 import org.odpi.openmetadata.frameworks.openmetadata.search.SecurityTagQueryProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.types.OpenMetadataType;
 
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
@@ -433,6 +436,63 @@ public class ClassificationExplorerClassificationsFVT
 
         assertNull(classification(elementGUID, OpenMetadataType.CONTENT_RELEVANCE_CLASSIFICATION.typeName));
         assertFalse(byClassification(OpenMetadataType.CONTENT_RELEVANCE_CLASSIFICATION.typeName).contains(elementGUID));
+    }
+
+
+    /**
+     * Sealed: add, update (merge) with the result of a verification, found by the classification, remove.
+     */
+    @Test
+    @Order(9)
+    void sealed()
+    {
+        Date sealedTime = new Date(1796326812000L);
+
+        SealedProperties sealed = new SealedProperties();
+        sealed.setSealedTime(sealedTime);
+        sealed.setSealedBy("garygeeke");
+        sealed.setManifestReference("/mnt/governance/seals/results.seal.json");
+        sealed.setManifestFingerprint("9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08");
+        sealed.setFingerprintAlgorithm("SHA-256");
+        sealed.setSealStatus(SealStatus.INTACT);
+        sealed.setVerificationLevel("FULL");
+
+        classify(elementGUID, "/sealed", sealed);
+
+        SealedProperties storedSealed = assertInstanceOf(SealedProperties.class,
+                                                         classificationProperties(OpenMetadataType.SEALED_CLASSIFICATION.typeName));
+        assertEquals(sealedTime, storedSealed.getSealedTime());
+        assertEquals("garygeeke", storedSealed.getSealedBy());
+        assertEquals("/mnt/governance/seals/results.seal.json", storedSealed.getManifestReference());
+        assertEquals("SHA-256", storedSealed.getFingerprintAlgorithm());
+        assertEquals(SealStatus.INTACT, storedSealed.getSealStatus());
+        assertNull(storedSealed.getLastVerifiedTime());
+
+        assertTrue(byClassification(OpenMetadataType.SEALED_CLASSIFICATION.typeName).contains(elementGUID));
+
+        Date verifiedTime = new Date(1796413212000L);
+
+        SealedProperties verification = new SealedProperties();
+        verification.setSealStatus(SealStatus.MISSING_MEMBERS);
+        verification.setLastVerifiedTime(verifiedTime);
+        verification.setLastVerifiedBy("survey");
+        verification.setVerificationLevel("QUICK");
+
+        update(elementGUID, "/sealed", verification);
+
+        storedSealed = assertInstanceOf(SealedProperties.class,
+                                        classificationProperties(OpenMetadataType.SEALED_CLASSIFICATION.typeName));
+        assertEquals(SealStatus.MISSING_MEMBERS, storedSealed.getSealStatus());
+        assertEquals(verifiedTime, storedSealed.getLastVerifiedTime());
+        assertEquals("survey", storedSealed.getLastVerifiedBy());
+        assertEquals("QUICK", storedSealed.getVerificationLevel());
+        assertEquals(sealedTime, storedSealed.getSealedTime());
+        assertEquals("9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08", storedSealed.getManifestFingerprint());
+
+        declassify(elementGUID, "/sealed");
+
+        assertNull(classification(elementGUID, OpenMetadataType.SEALED_CLASSIFICATION.typeName));
+        assertFalse(byClassification(OpenMetadataType.SEALED_CLASSIFICATION.typeName).contains(elementGUID));
     }
 
 
