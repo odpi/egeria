@@ -8547,6 +8547,190 @@ public class OpenMetadataPropertyConverterBase
 
 
     /**
+     * Extract and delete the regenerable property from the supplied element properties.
+     *
+     * @param elementProperties properties from element
+     * @return enum or null
+     */
+    protected Regenerability removeRegenerable(ElementProperties elementProperties)
+    {
+        final String methodName = "removeRegenerable";
+
+        if (elementProperties != null)
+        {
+            String retrievedProperty = propertyHelper.removeEnumProperty(localServiceName,
+                                                                         OpenMetadataProperty.REGENERABLE.name,
+                                                                         elementProperties,
+                                                                         methodName);
+
+            for (Regenerability regenerability : Regenerability.values())
+            {
+                if (regenerability.name().equals(retrievedProperty))
+                {
+                    return regenerability;
+                }
+            }
+        }
+
+        return null;
+    }
+
+
+    /**
+     * Extract and delete the recipeProcessGUID property from the supplied element properties.
+     *
+     * @param elementProperties properties from element
+     * @return string text or null
+     */
+    protected String removeRecipeProcessGUID(ElementProperties elementProperties)
+    {
+        final String methodName = "removeRecipeProcessGUID";
+
+        if (elementProperties != null)
+        {
+            return propertyHelper.removeStringProperty(localServiceName,
+                                                       OpenMetadataProperty.RECIPE_PROCESS_GUID.name,
+                                                       elementProperties,
+                                                       methodName);
+        }
+
+        return null;
+    }
+
+
+    /**
+     * Extract and delete the inputCount property from the supplied element properties.
+     *
+     * @param elementProperties properties from element
+     * @return integer or null
+     */
+    protected Integer removeInputCount(ElementProperties elementProperties)
+    {
+        final String methodName = "removeInputCount";
+
+        if (elementProperties != null)
+        {
+            return propertyHelper.removeNullableIntProperty(localServiceName,
+                                                       OpenMetadataProperty.INPUT_COUNT.name,
+                                                       elementProperties,
+                                                       methodName);
+        }
+
+        return null;
+    }
+
+
+    /**
+     * Extract and delete the inputsPresent property from the supplied element properties.
+     *
+     * @param elementProperties properties from element
+     * @return integer or null
+     */
+    protected Integer removeInputsPresent(ElementProperties elementProperties)
+    {
+        final String methodName = "removeInputsPresent";
+
+        if (elementProperties != null)
+        {
+            return propertyHelper.removeNullableIntProperty(localServiceName,
+                                                       OpenMetadataProperty.INPUTS_PRESENT.name,
+                                                       elementProperties,
+                                                       methodName);
+        }
+
+        return null;
+    }
+
+
+    /**
+     * Extract and delete the inputsMissing property from the supplied element properties.
+     *
+     * @param elementProperties properties from element
+     * @return integer or null
+     */
+    protected Integer removeInputsMissing(ElementProperties elementProperties)
+    {
+        final String methodName = "removeInputsMissing";
+
+        if (elementProperties != null)
+        {
+            return propertyHelper.removeNullableIntProperty(localServiceName,
+                                                       OpenMetadataProperty.INPUTS_MISSING.name,
+                                                       elementProperties,
+                                                       methodName);
+        }
+
+        return null;
+    }
+
+
+    /**
+     * Extract and delete the inputsNotMeasured property from the supplied element properties.
+     *
+     * @param elementProperties properties from element
+     * @return integer or null
+     */
+    protected Integer removeInputsNotMeasured(ElementProperties elementProperties)
+    {
+        final String methodName = "removeInputsNotMeasured";
+
+        if (elementProperties != null)
+        {
+            return propertyHelper.removeNullableIntProperty(localServiceName,
+                                                       OpenMetadataProperty.INPUTS_NOT_MEASURED.name,
+                                                       elementProperties,
+                                                       methodName);
+        }
+
+        return null;
+    }
+
+
+    /**
+     * Extract and delete the regenerationCostHint property from the supplied element properties.
+     *
+     * @param elementProperties properties from element
+     * @return long or null
+     */
+    protected Long removeRegenerationCostHint(ElementProperties elementProperties)
+    {
+        final String methodName = "removeRegenerationCostHint";
+
+        if (elementProperties != null)
+        {
+            return propertyHelper.removeNullableLongProperty(localServiceName,
+                                                       OpenMetadataProperty.REGENERATION_COST_HINT.name,
+                                                       elementProperties,
+                                                       methodName);
+        }
+
+        return null;
+    }
+
+
+    /**
+     * Extract and delete the costHintBasis property from the supplied element properties.
+     *
+     * @param elementProperties properties from element
+     * @return string text or null
+     */
+    protected String removeCostHintBasis(ElementProperties elementProperties)
+    {
+        final String methodName = "removeCostHintBasis";
+
+        if (elementProperties != null)
+        {
+            return propertyHelper.removeStringProperty(localServiceName,
+                                                       OpenMetadataProperty.COST_HINT_BASIS.name,
+                                                       elementProperties,
+                                                       methodName);
+        }
+
+        return null;
+    }
+
+
+    /**
      * Extract and delete the relevanceClass property from the supplied element properties.
      *
      * @param elementProperties properties from element
@@ -16294,6 +16478,20 @@ public class OpenMetadataPropertyConverterBase
                 ((ContentRelevanceProperties)beanProperties).setRelevanceClass(this.removeRelevanceClass(elementProperties));
                 ((ContentRelevanceProperties)beanProperties).setBasis(this.removeBasis(elementProperties));
                 ((ContentRelevanceProperties)beanProperties).setConfidence(this.removeConfidence(elementProperties));
+            }
+            else if (propertyHelper.isTypeOf(attachedClassification, OpenMetadataType.DERIVED_DATA_CLASSIFICATION.typeName))
+            {
+                beanProperties = new DerivedDataProperties();
+
+                ((DerivedDataProperties)beanProperties).setRegenerable(this.removeRegenerable(elementProperties));
+                ((DerivedDataProperties)beanProperties).setRecipeProcessGUID(this.removeRecipeProcessGUID(elementProperties));
+                ((DerivedDataProperties)beanProperties).setInputCount(this.removeInputCount(elementProperties));
+                ((DerivedDataProperties)beanProperties).setInputsPresent(this.removeInputsPresent(elementProperties));
+                ((DerivedDataProperties)beanProperties).setInputsMissing(this.removeInputsMissing(elementProperties));
+                ((DerivedDataProperties)beanProperties).setInputsNotMeasured(this.removeInputsNotMeasured(elementProperties));
+                ((DerivedDataProperties)beanProperties).setRegenerationCostHint(this.removeRegenerationCostHint(elementProperties));
+                ((DerivedDataProperties)beanProperties).setCostHintBasis(this.removeCostHintBasis(elementProperties));
+                ((DerivedDataProperties)beanProperties).setBasis(this.removeBasis(elementProperties));
             }
             else if (propertyHelper.isTypeOf(attachedClassification, OpenMetadataType.SEALED_CLASSIFICATION.typeName))
             {

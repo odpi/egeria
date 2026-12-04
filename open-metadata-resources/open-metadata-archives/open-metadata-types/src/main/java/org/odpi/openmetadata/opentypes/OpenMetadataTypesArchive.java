@@ -3,6 +3,7 @@
 package org.odpi.openmetadata.opentypes;
 
 
+import org.odpi.openmetadata.frameworks.openmetadata.enums.Regenerability;
 import org.odpi.openmetadata.frameworks.openmetadata.enums.SealStatus;
 import org.odpi.openmetadata.frameworks.openmetadata.types.OpenMetadataProperty;
 import org.odpi.openmetadata.frameworks.openmetadata.types.OpenMetadataType;
@@ -189,6 +190,8 @@ public class OpenMetadataTypesArchive
         this.archiveBuilder.addClassificationDef(getContentRelevanceClassification());
         this.archiveBuilder.addEnumDef(getSealStatusEnum());
         this.archiveBuilder.addClassificationDef(getSealedClassification());
+        this.archiveBuilder.addEnumDef(getRegenerabilityEnum());
+        this.archiveBuilder.addClassificationDef(getDerivedDataClassification());
         this.archiveBuilder.addTypeDefPatch(updateReferenceableEntity());
 
         this.archiveBuilder.addRelationshipDef(getStampedRelationship());
@@ -933,6 +936,77 @@ public class OpenMetadataTypesArchive
         properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.LAST_VERIFIED_BY));
         properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.VERIFICATION_LEVEL));
         properties.add(archiveHelper.getEnumTypeDefAttribute(OpenMetadataProperty.SEAL_STATUS));
+
+        classificationDef.setPropertiesDefinition(properties);
+
+        return classificationDef;
+    }
+
+
+    /**
+     * Regenerability records whether content can be produced again from its inputs.
+     *
+     * @return enum def
+     */
+    private EnumDef getRegenerabilityEnum()
+    {
+        EnumDef enumDef = archiveHelper.getEmptyEnumDef(Regenerability.getOpenTypeGUID(),
+                                                        Regenerability.getOpenTypeName(),
+                                                        Regenerability.getOpenTypeDescription(),
+                                                        Regenerability.getOpenTypeDescriptionGUID(),
+                                                        Regenerability.getOpenTypeDescriptionWiki());
+
+        ArrayList<EnumElementDef> elementDefs = new ArrayList<>();
+        EnumElementDef            elementDef;
+
+        for (Regenerability enumValue : Regenerability.values())
+        {
+            elementDef = archiveHelper.getEnumElementDef(enumValue.getOrdinal(),
+                                                         enumValue.name(),
+                                                         enumValue.getDescription(),
+                                                         enumValue.getDescriptionGUID());
+
+            elementDefs.add(elementDef);
+
+            if (enumValue.isDefault())
+            {
+                enumDef.setDefaultValue(elementDef);
+            }
+        }
+
+        enumDef.setElementDefs(elementDefs);
+
+        return enumDef;
+    }
+
+
+    /**
+     * DerivedData records whether the content described by an element can be produced again: the process
+     * that produces it, how many of that process's inputs were found to be present, and what it costs to run.
+     *
+     * @return classification def
+     */
+    private ClassificationDef getDerivedDataClassification()
+    {
+        ClassificationDef classificationDef = archiveHelper.getClassificationDef(OpenMetadataType.DERIVED_DATA_CLASSIFICATION,
+                                                                                 null,
+                                                                                 this.archiveBuilder.getEntityDef(OpenMetadataType.REFERENCEABLE.typeName),
+                                                                                 false);
+
+        /*
+         * Build the attributes
+         */
+        List<TypeDefAttribute> properties = new ArrayList<>();
+
+        properties.add(archiveHelper.getEnumTypeDefAttribute(OpenMetadataProperty.REGENERABLE));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.RECIPE_PROCESS_GUID));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.INPUT_COUNT));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.INPUTS_PRESENT));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.INPUTS_MISSING));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.INPUTS_NOT_MEASURED));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.REGENERATION_COST_HINT));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.COST_HINT_BASIS));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.BASIS));
 
         classificationDef.setPropertiesDefinition(properties);
 

@@ -2242,6 +2242,46 @@ public enum OpenMetadataProperty
     SEAL_STATUS("sealStatus", DataType.STRING, SealStatus.getOpenTypeName(), "What the last verification of the sealed content found.", null, "ac92b3e7-da0c-48e9-9ee1-4139eade84fc"),
 
     /**
+     * Whether the content can be produced again: the process that produces it is known and all of its inputs were found to be present.
+     */
+    REGENERABLE("regenerable", DataType.STRING, Regenerability.getOpenTypeName(), "Whether the content can be produced again: the process that produces it is known and all of its inputs were found to be present.", null, "767fe49c-e2e8-4bb5-995a-ba7ccf225729"),
+
+    /**
+     * The unique identifier of the process that produces the content - its recipe.
+     */
+    RECIPE_PROCESS_GUID("recipeProcessGUID", DataType.STRING, DataType.STRING.getDisplayName(), "The unique identifier of the process that produces the content - its recipe.", null, "4dbe3906-57eb-4e84-8e7f-ebac2d06d695"),
+
+    /**
+     * The number of inputs that the recipe process reads.
+     */
+    INPUT_COUNT("inputCount", DataType.INT, DataType.INT.getDisplayName(), "The number of inputs that the recipe process reads.", null, "461f6f34-a10d-4ee9-a461-fc0243cb9067"),
+
+    /**
+     * The number of inputs to the recipe process whose real-world resource was looked for and found.
+     */
+    INPUTS_PRESENT("inputsPresent", DataType.INT, DataType.INT.getDisplayName(), "The number of inputs to the recipe process whose real-world resource was looked for and found.", null, "85299cde-9e5c-4a7c-ad18-16e3bda935e3"),
+
+    /**
+     * The number of inputs to the recipe process whose real-world resource is confirmed to have gone.
+     */
+    INPUTS_MISSING("inputsMissing", DataType.INT, DataType.INT.getDisplayName(), "The number of inputs to the recipe process whose real-world resource is confirmed to have gone.", null, "cfbf1b36-8b70-4043-a8b6-02eafbdc4233"),
+
+    /**
+     * The number of inputs to the recipe process where it is not known whether the real-world resource is present.
+     */
+    INPUTS_NOT_MEASURED("inputsNotMeasured", DataType.INT, DataType.INT.getDisplayName(), "The number of inputs to the recipe process where it is not known whether the real-world resource is present.", null, "ab9b96fd-47a6-40f7-86b2-ec38991c00c8"),
+
+    /**
+     * An indication of the cost of producing the content again: the elapsed time, in milliseconds, of the last successful run of the recipe process.
+     */
+    REGENERATION_COST_HINT("regenerationCostHint", DataType.LONG, DataType.LONG.getDisplayName(), "An indication of the cost of producing the content again: the elapsed time, in milliseconds, of the last successful run of the recipe process.", "5400000", "441d8ff4-1015-4fcc-aa7d-9a5650145631"),
+
+    /**
+     * Where the cost hint came from.
+     */
+    COST_HINT_BASIS("costHintBasis", DataType.STRING, DataType.STRING.getDisplayName(), "Where the cost hint came from.", "Elapsed time of the last successful run", "df151476-fde4-4400-97a6-e6291d2b5e77"),
+
+    /**
      * The part that an element plays in the content that it belongs to.
      */
     RELEVANCE_CLASS("relevanceClass", DataType.STRING, DataType.STRING.getDisplayName(), "The part that an element plays in the content that it belongs to - for example, whether it is a primary result, supporting material, an intermediate, scratch, or a backup.  The standard values are defined as valid metadata values.", "scratch", "6c1effbe-9638-4560-81b4-55d0f9d21f5e"),

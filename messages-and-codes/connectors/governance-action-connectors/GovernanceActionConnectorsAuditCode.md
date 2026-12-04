@@ -9,7 +9,7 @@ The GovernanceActionConnectorsAuditCode is used to define the message content fo
 |  |  |
 |---|---|
 | **Type of message** | Audit log messages |
-| **Number of messages** | 66 |
+| **Number of messages** | 67 |
 | **Message identifiers begin** | `GOVERNANCE-ACTION-CONNECTORS-` |
 | **Java class** | `org.odpi.openmetadata.adapters.connectors.governanceactions.ffdc.GovernanceActionConnectorsAuditCode` |
 | **Module** | [open-metadata-implementation/adapters/open-connectors/governance-action-connectors](../../../open-metadata-implementation/adapters/open-connectors/governance-action-connectors) |
@@ -86,6 +86,7 @@ The GovernanceActionConnectorsAuditCode is used to define the message content fo
 | [GOVERNANCE-ACTION-CONNECTORS-0065](#governance-action-connectors-0065) | INFO | The {0} governance action service has recorded decision {1} ({2}) with disposition {3}; it is about {4} element(s) and {5} element(s) were assessed in making it |
 | [GOVERNANCE-ACTION-CONNECTORS-0066](#governance-action-connectors-0066) | INFO | The {0} governance action service has cascaded zones {1} down from {2} action target(s): {3} element(s) beneath them were changed, {4} already had these zones and {5} were left alone, with everything beneath them, because they are in a protected zone: {6} |
 | [GOVERNANCE-ACTION-CONNECTORS-0067](#governance-action-connectors-0067) | INFO | The {0} governance action service has resolved {1} missing resource request(s) for action as {2} on behalf of {3}; {4} element(s) were archived |
+| [GOVERNANCE-ACTION-CONNECTORS-0068](#governance-action-connectors-0068) | INFO | The {0} governance action service has assessed {1} element(s): {2} can be regenerated, {3} can not, {4} are not established, {5} are not derived and {6} were left with the assessment that a steward made |
 
 ----
 
@@ -1537,6 +1538,28 @@ The resolution, who made it and when are recorded in each request for action.  W
 **User action**
 
 No specific action is required.
+
+
+----
+
+### GOVERNANCE-ACTION-CONNECTORS-0068
+
+> The {0} governance action service has assessed {1} element(s): {2} can be regenerated, {3} can not, {4} are not established, {5} are not derived and {6} were left with the assessment that a steward made
+
+|  |  |
+|---|---|
+| **Java constant** | `GovernanceActionConnectorsAuditCode.REGENERABILITY_ASSESSED` |
+| **Severity** | INFO - The server is providing information about its normal operation. |
+| **Message inserts** | `{0}`, `{1}`, `{2}`, `{3}`, `{4}`, `{5}`, `{6}` |
+| **Further reading** | <https://egeria-project.org/concepts/governance-action-service/> |
+
+**System action**
+
+For each element, the service looked in the lineage for the process that produces it, and counted the inputs to that process by whether their real-world resource is present, has gone, or has not been measured.  The result is recorded in the DerivedData classification of each element that a process produces.
+
+**User action**
+
+No specific action is required.  Content that can not be regenerated needs to be retained and backed up if it is still needed.  Where the result is not established, complete the lineage, or arrange for the inputs to be monitored or surveyed, and run the service again.
 
 
 ----

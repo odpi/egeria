@@ -18,7 +18,9 @@ import org.odpi.openmetadata.frameworks.openmetadata.enums.DeploymentStatus;
 import org.odpi.openmetadata.frameworks.openmetadata.metadataelements.ElementClassification;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.ClassificationBeanProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.ContentRelevanceProperties;
+import org.odpi.openmetadata.frameworks.openmetadata.enums.Regenerability;
 import org.odpi.openmetadata.frameworks.openmetadata.enums.SealStatus;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.DerivedDataProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.SealedProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.IncompleteProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.InstanceMetadataProperties;
@@ -493,6 +495,63 @@ public class ClassificationExplorerClassificationsFVT
 
         assertNull(classification(elementGUID, OpenMetadataType.SEALED_CLASSIFICATION.typeName));
         assertFalse(byClassification(OpenMetadataType.SEALED_CLASSIFICATION.typeName).contains(elementGUID));
+    }
+
+
+    /**
+     * DerivedData: add, update (merge) with a later assessment, found by the classification, remove.
+     */
+    @Test
+    @Order(9)
+    void derivedData()
+    {
+        DerivedDataProperties derivedData = new DerivedDataProperties();
+        derivedData.setRegenerable(Regenerability.YES);
+        derivedData.setRecipeProcessGUID("3b1f3a56-1d0e-4f4c-9d3a-2b1c4d5e6f70");
+        derivedData.setInputCount(3);
+        derivedData.setInputsPresent(3);
+        derivedData.setInputsMissing(0);
+        derivedData.setInputsNotMeasured(0);
+        derivedData.setRegenerationCostHint(5400000L);
+        derivedData.setCostHintBasis("Elapsed time of the last successful run");
+        derivedData.setBasis("Lineage");
+
+        classify(elementGUID, "/derived-data", derivedData);
+
+        DerivedDataProperties storedDerivedData = assertInstanceOf(DerivedDataProperties.class,
+                                                                   classificationProperties(OpenMetadataType.DERIVED_DATA_CLASSIFICATION.typeName));
+        assertEquals(Regenerability.YES, storedDerivedData.getRegenerable());
+        assertEquals("3b1f3a56-1d0e-4f4c-9d3a-2b1c4d5e6f70", storedDerivedData.getRecipeProcessGUID());
+        assertEquals(3, storedDerivedData.getInputCount());
+        assertEquals(3, storedDerivedData.getInputsPresent());
+        assertEquals(0, storedDerivedData.getInputsMissing());
+        assertEquals(0, storedDerivedData.getInputsNotMeasured());
+        assertEquals(5400000L, storedDerivedData.getRegenerationCostHint());
+        assertEquals("Elapsed time of the last successful run", storedDerivedData.getCostHintBasis());
+        assertEquals("Lineage", storedDerivedData.getBasis());
+
+        assertTrue(byClassification(OpenMetadataType.DERIVED_DATA_CLASSIFICATION.typeName).contains(elementGUID));
+
+        DerivedDataProperties assessment = new DerivedDataProperties();
+        assessment.setRegenerable(Regenerability.NO);
+        assessment.setInputsPresent(2);
+        assessment.setInputsMissing(1);
+
+        update(elementGUID, "/derived-data", assessment);
+
+        storedDerivedData = assertInstanceOf(DerivedDataProperties.class,
+                                             classificationProperties(OpenMetadataType.DERIVED_DATA_CLASSIFICATION.typeName));
+        assertEquals(Regenerability.NO, storedDerivedData.getRegenerable());
+        assertEquals(2, storedDerivedData.getInputsPresent());
+        assertEquals(1, storedDerivedData.getInputsMissing());
+        assertEquals(3, storedDerivedData.getInputCount());
+        assertEquals("3b1f3a56-1d0e-4f4c-9d3a-2b1c4d5e6f70", storedDerivedData.getRecipeProcessGUID());
+        assertEquals(5400000L, storedDerivedData.getRegenerationCostHint());
+
+        declassify(elementGUID, "/derived-data");
+
+        assertNull(classification(elementGUID, OpenMetadataType.DERIVED_DATA_CLASSIFICATION.typeName));
+        assertFalse(byClassification(OpenMetadataType.DERIVED_DATA_CLASSIFICATION.typeName).contains(elementGUID));
     }
 
 

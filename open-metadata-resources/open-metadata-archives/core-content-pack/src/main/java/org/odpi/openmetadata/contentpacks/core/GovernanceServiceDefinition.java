@@ -25,6 +25,7 @@ import org.odpi.openmetadata.adapters.connectors.subscriptions.CancelSubscriptio
 import org.odpi.openmetadata.adapters.connectors.subscriptions.CreateSubscriptionGovernanceActionProvider;
 import org.odpi.openmetadata.adapters.connectors.governanceactions.stewardship.DecisionRecorderGovernanceActionProvider;
 import org.odpi.openmetadata.adapters.connectors.governanceactions.stewardship.MissingResourceResolverGovernanceActionProvider;
+import org.odpi.openmetadata.adapters.connectors.governanceactions.stewardship.RegenerabilityAssessorGovernanceActionProvider;
 import org.odpi.openmetadata.adapters.connectors.governanceactions.verification.TypeCasterGovernanceActionProvider;
 import org.odpi.openmetadata.adapters.connectors.integration.bitol.contractevaluator.ODCSContractEvaluatorGovernanceActionProvider;
 import org.odpi.openmetadata.adapters.connectors.governanceactions.verification.TypeDetectorGovernanceActionProvider;
@@ -293,6 +294,17 @@ public enum GovernanceServiceDefinition
                   ResourceUse.CHOOSE_PATH,
                   DeployedImplementationType.GOVERNANCE_ACTION_SERVICE_CONNECTOR,
                   ContentPackDefinition.CORE_CONTENT_PACK),
+
+    /**
+     * Work out whether derived content can be produced again from its inputs.
+     */
+    REGENERABILITY_ASSESSOR("f0677309-48f2-4be9-93ef-84b9baec04bf",
+                            "regenerability-assessor-governance-action-service",
+                            "Assess Regenerability Governance Action Service",
+                            new RegenerabilityAssessorGovernanceActionProvider(),
+                            ResourceUse.IMPROVE_METADATA,
+                            DeployedImplementationType.GOVERNANCE_ACTION_SERVICE_CONNECTOR,
+                            ContentPackDefinition.CORE_CONTENT_PACK),
 
     /**
      * Record a steward's decision about a resource that the files monitor has reported as missing.

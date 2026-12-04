@@ -740,6 +740,16 @@ public enum GovernanceActionConnectorsAuditCode implements AuditLogMessageSet
                               "No specific action is required.",
                               "https://egeria-project.org/concepts/governance-action-service/"),
 
+    /**
+     * GOVERNANCE-ACTION-CONNECTORS-0068 - The {0} governance action service has assessed {1} element(s): {2} can be regenerated, {3} can not, {4} are not established, {5} are not derived and {6} were left with the assessment that a steward made
+     */
+    REGENERABILITY_ASSESSED("GOVERNANCE-ACTION-CONNECTORS-0068",
+                            AuditLogRecordSeverityLevel.INFO,
+                            "The {0} governance action service has assessed {1} element(s): {2} can be regenerated, {3} can not, {4} are not established, {5} are not derived and {6} were left with the assessment that a steward made",
+                            "For each element, the service looked in the lineage for the process that produces it, and counted the inputs to that process by whether their real-world resource is present, has gone, or has not been measured.  The result is recorded in the DerivedData classification of each element that a process produces.",
+                            "No specific action is required.  Content that can not be regenerated needs to be retained and backed up if it is still needed.  Where the result is not established, complete the lineage, or arrange for the inputs to be monitored or surveyed, and run the service again.",
+                            "https://egeria-project.org/concepts/governance-action-service/"),
+
     ;
 
     private final String                      logMessageId;

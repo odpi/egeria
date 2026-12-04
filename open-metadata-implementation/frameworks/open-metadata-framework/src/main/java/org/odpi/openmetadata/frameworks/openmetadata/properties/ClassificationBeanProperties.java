@@ -99,6 +99,7 @@ import static com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.PUBLIC_
                 @JsonSubTypes.Type(value = MementoProperties.class, name = "MementoProperties"),
                 @JsonSubTypes.Type(value = SupersededProperties.class, name = "SupersededProperties"),
                 @JsonSubTypes.Type(value = SealedProperties.class, name = "SealedProperties"),
+                @JsonSubTypes.Type(value = DerivedDataProperties.class, name = "DerivedDataProperties"),
                 @JsonSubTypes.Type(value = ContentRelevanceProperties.class, name = "ContentRelevanceProperties"),
                 @JsonSubTypes.Type(value = MetamodelInstanceProperties.class, name = "MetamodelInstanceProperties"),
                 @JsonSubTypes.Type(value = MeteringLogProperties.class, name = "MeteringLogProperties"),

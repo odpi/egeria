@@ -215,6 +215,17 @@ public enum OpenMetadataType
                           OpenMetadataClassificationPurpose.GOVERNANCE),
 
     /**
+     * Whether the content described by an element can be produced again from its inputs, which process produces it, how many of that process's inputs were found to be present, and an indication of what it costs to run.
+     */
+    DERIVED_DATA_CLASSIFICATION("86806233-2462-4680-b8ac-a859efb60e4a",
+                                "DerivedData",
+                                OpenMetadataWikiPages.MODEL_0010_BASE_MODEL,
+                                "94f9675b-a06b-4db4-8f08-e9ce77876dd8",
+                                "Whether the content described by an element can be produced again from its inputs, which process produces it, how many of that process's inputs were found to be present, and an indication of what it costs to run.",
+                                DerivedDataProperties.class,
+                                OpenMetadataClassificationPurpose.DESCRIPTIVE),
+
+    /**
      * A promise to deliver a real-world digital resource/artifact.  It is only visible in lineage requests (forLineage=true).
      */
     PROMISE_CLASSIFICATION("bb8da6cc-7868-4f13-808e-faf78e77ec40",
