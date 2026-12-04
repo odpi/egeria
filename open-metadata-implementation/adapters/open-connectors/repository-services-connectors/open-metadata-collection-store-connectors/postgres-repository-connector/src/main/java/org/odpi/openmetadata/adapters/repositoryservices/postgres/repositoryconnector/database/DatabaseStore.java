@@ -6,12 +6,16 @@ package org.odpi.openmetadata.adapters.repositoryservices.postgres.repositorycon
 
 import org.odpi.openmetadata.adapters.connectors.resource.jdbc.JDBCResourceConnector;
 import org.odpi.openmetadata.adapters.connectors.resource.jdbc.mappers.BaseMapper;
+import org.odpi.openmetadata.adapters.connectors.resource.jdbc.properties.ColumnType;
 import org.odpi.openmetadata.adapters.connectors.resource.jdbc.properties.JDBCDataValue;
 import org.odpi.openmetadata.adapters.repositoryservices.postgres.repositoryconnector.ffdc.PostgresErrorCode;
 import org.odpi.openmetadata.adapters.repositoryservices.postgres.repositoryconnector.mappers.*;
 import org.odpi.openmetadata.adapters.repositoryservices.postgres.repositoryconnector.schema.RepositoryColumn;
 import org.odpi.openmetadata.adapters.repositoryservices.postgres.repositoryconnector.schema.RepositoryTable;
 import org.odpi.openmetadata.frameworks.openmetadata.ffdc.PropertyServerException;
+import org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.instances.InstanceChange;
+import org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.instances.InstanceStatus;
+import org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.typedefs.TypeDefCategory;
 import org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.typedefs.TypeDefLink;
 import org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.repositoryconnector.OMRSRepositoryHelper;
 import org.odpi.openmetadata.repositoryservices.ffdc.exception.RepositoryErrorException;
@@ -1818,6 +1822,292 @@ public class DatabaseStore implements AutoCloseable
 
 
     /**
+     * Return the versions of the entities, relationships and classifications that became the latest version in
+     * a period of time.  Each version is a change to the repository.  The versions of a purged instance are no
+     * longer in the tables and so they are not returned.
+     *
+     * @param fromTime start of the period (inclusive) - null means from the earliest change
+     * @param toTime end of the period (exclusive)
+     * @param maxChanges maximum number of changes to return, taking the oldest first - 0 for no limit
+     * @return list of changes, oldest first
+     * @throws RepositoryErrorException problem communicating with the database
+     */
+    public List<InstanceChange> getInstanceChangesFromStore(Date fromTime,
+                                                            Date toTime,
+                                                            int  maxChanges) throws RepositoryErrorException
+    {
+        final String methodName = "getInstanceChangesFromStore";
+
+        final String instanceCategoryColumn      = "instance_category";
+        final String previousStatusColumn        = "previous_status";
+        final String previousEffectiveFromColumn = "previous_effective_from_time";
+        final String previousEffectiveToColumn   = "previous_effective_to_time";
+
+        /*
+         * Each version is joined to the version before it, so that the caller can tell a restore from an update,
+         * and a change to the effectivity dates from a change to the properties.  The versions of an instance
+         * created in this repository are numbered consecutively.
+         */
+        String sqlCommand = this.getInstanceChangesSelect(TypeDefCategory.ENTITY_DEF, RepositoryTable.ENTITY, fromTime, toTime) +
+                " union all " +
+                this.getInstanceChangesSelect(TypeDefCategory.RELATIONSHIP_DEF, RepositoryTable.RELATIONSHIP, fromTime, toTime) +
+                " union all " +
+                this.getInstanceChangesSelect(TypeDefCategory.CLASSIFICATION_DEF, RepositoryTable.CLASSIFICATION, fromTime, toTime) +
+                " order by " + RepositoryColumn.VERSION_START_TIME.getColumnName() + ", " +
+                               RepositoryColumn.INSTANCE_GUID.getColumnName() + ", " +
+                               instanceCategoryColumn + ", " +
+                               RepositoryColumn.CLASSIFICATION_NAME.getColumnName() + ", " +
+                               RepositoryColumn.VERSION.getColumnName();
+
+        if (maxChanges > 0)
+        {
+            sqlCommand = sqlCommand + " limit " + maxChanges;
+        }
+
+        Map<String, Integer> columnNameTypeMap = new HashMap<>();
+
+        columnNameTypeMap.put(instanceCategoryColumn, ColumnType.STRING.getJdbcType());
+        columnNameTypeMap.put(previousStatusColumn, ColumnType.STRING.getJdbcType());
+        columnNameTypeMap.put(previousEffectiveFromColumn, ColumnType.DATE.getJdbcType());
+        columnNameTypeMap.put(previousEffectiveToColumn, ColumnType.DATE.getJdbcType());
+
+        for (RepositoryColumn column : instanceChangeColumns)
+        {
+            columnNameTypeMap.put(column.getColumnName(), column.getColumnType().getJdbcType());
+        }
+
+        columnNameTypeMap.put(RepositoryColumn.CLASSIFICATION_NAME.getColumnName(), ColumnType.STRING.getJdbcType());
+        columnNameTypeMap.put(RepositoryColumn.END_1_GUID.getColumnName(), ColumnType.STRING.getJdbcType());
+        columnNameTypeMap.put(RepositoryColumn.END_2_GUID.getColumnName(), ColumnType.STRING.getJdbcType());
+
+        List<InstanceChange> changes = new ArrayList<>();
+
+        try
+        {
+            List<Map<String, JDBCDataValue>> rows = jdbcResourceConnector.getMatchingRows(jdbcConnection, sqlCommand, columnNameTypeMap);
+
+            if (rows != null)
+            {
+                for (Map<String, JDBCDataValue> row : rows)
+                {
+                    InstanceChange change = new InstanceChange();
+
+                    change.setInstanceCategory(this.getInstanceCategory(baseMapper.getStringPropertyFromColumn(instanceCategoryColumn, row, true)));
+                    change.setInstanceGUID(baseMapper.getStringPropertyFromColumn(RepositoryColumn.INSTANCE_GUID.getColumnName(), row, true));
+                    change.setClassificationName(baseMapper.getStringPropertyFromColumn(RepositoryColumn.CLASSIFICATION_NAME.getColumnName(), row, false));
+                    change.setTypeName(this.getTypeNameFromChain(baseMapper.getStringPropertyFromColumn(RepositoryColumn.TYPE_NAME.getColumnName(), row, false)));
+                    change.setVersion(baseMapper.getLongPropertyFromColumn(RepositoryColumn.VERSION.getColumnName(), row, true));
+                    change.setChangeTime(baseMapper.getDatePropertyFromColumn(RepositoryColumn.VERSION_START_TIME.getColumnName(), row, true));
+                    change.setStatus(this.getInstanceStatus(baseMapper.getStringPropertyFromColumn(RepositoryColumn.CURRENT_STATUS.getColumnName(), row, false)));
+                    change.setPreviousStatus(this.getInstanceStatus(baseMapper.getStringPropertyFromColumn(previousStatusColumn, row, false)));
+                    change.setEffectiveFromTime(baseMapper.getDatePropertyFromColumn(RepositoryColumn.EFFECTIVE_FROM_TIME.getColumnName(), row, false));
+                    change.setEffectiveToTime(baseMapper.getDatePropertyFromColumn(RepositoryColumn.EFFECTIVE_TO_TIME.getColumnName(), row, false));
+                    change.setPreviousEffectiveFromTime(baseMapper.getDatePropertyFromColumn(previousEffectiveFromColumn, row, false));
+                    change.setPreviousEffectiveToTime(baseMapper.getDatePropertyFromColumn(previousEffectiveToColumn, row, false));
+                    change.setUpdatedBy(baseMapper.getStringPropertyFromColumn(RepositoryColumn.UPDATED_BY.getColumnName(), row, false));
+                    change.setMetadataCollectionId(baseMapper.getStringPropertyFromColumn(RepositoryColumn.METADATA_COLLECTION_GUID.getColumnName(), row, false));
+                    change.setEntityOneGUID(baseMapper.getStringPropertyFromColumn(RepositoryColumn.END_1_GUID.getColumnName(), row, false));
+                    change.setEntityTwoGUID(baseMapper.getStringPropertyFromColumn(RepositoryColumn.END_2_GUID.getColumnName(), row, false));
+                    change.setLastOperationId(baseMapper.getStringPropertyFromColumn(RepositoryColumn.LAST_OPERATION_ID.getColumnName(), row, false));
+
+                    if (change.getUpdatedBy() == null)
+                    {
+                        /*
+                         * The first version of an instance has no updatedBy.
+                         */
+                        change.setUpdatedBy(baseMapper.getStringPropertyFromColumn(RepositoryColumn.CREATED_BY.getColumnName(), row, false));
+                    }
+
+                    changes.add(change);
+                }
+            }
+        }
+        catch (PropertyServerException sqlException)
+        {
+            throw new RepositoryErrorException(PostgresErrorCode.UNEXPECTED_EXCEPTION.getMessageDefinition(repositoryName,
+                                                                                                           sqlException.getClass().getName(),
+                                                                                                           methodName,
+                                                                                                           sqlException.getMessage()),
+                                               this.getClass().getName(),
+                                               methodName,
+                                               sqlException);
+        }
+
+        return changes;
+    }
+
+
+    /*
+     * The columns that every instance table has, and that describe a change.
+     */
+    private static final RepositoryColumn[] instanceChangeColumns = new RepositoryColumn[]{
+            RepositoryColumn.INSTANCE_GUID,
+            RepositoryColumn.TYPE_NAME,
+            RepositoryColumn.VERSION,
+            RepositoryColumn.VERSION_START_TIME,
+            RepositoryColumn.CURRENT_STATUS,
+            RepositoryColumn.EFFECTIVE_FROM_TIME,
+            RepositoryColumn.EFFECTIVE_TO_TIME,
+            RepositoryColumn.CREATED_BY,
+            RepositoryColumn.UPDATED_BY,
+            RepositoryColumn.METADATA_COLLECTION_GUID,
+            RepositoryColumn.LAST_OPERATION_ID};
+
+
+    /**
+     * Create the select statement that retrieves the versions of one kind of instance that became the latest
+     * version in a period of time.
+     *
+     * @param instanceCategory kind of instance
+     * @param table table that holds the instances
+     * @param fromTime start of the period (inclusive) - null means from the earliest change
+     * @param toTime end of the period (exclusive)
+     * @return SQL
+     */
+    private String getInstanceChangesSelect(TypeDefCategory instanceCategory,
+                                            RepositoryTable table,
+                                            Date            fromTime,
+                                            Date            toTime)
+    {
+        final String current  = "c";
+        final String previous = "p";
+
+        StringBuilder sql = new StringBuilder("select '");
+
+        sql.append(instanceCategory.getOrdinal()).append("' as instance_category");
+
+        for (RepositoryColumn column : instanceChangeColumns)
+        {
+            sql.append(", ").append(current).append(".").append(column.getColumnName());
+        }
+
+        if (table == RepositoryTable.CLASSIFICATION)
+        {
+            sql.append(", ").append(current).append(".").append(RepositoryColumn.CLASSIFICATION_NAME.getColumnName());
+        }
+        else
+        {
+            sql.append(", cast(null as text) as ").append(RepositoryColumn.CLASSIFICATION_NAME.getColumnName());
+        }
+
+        if (table == RepositoryTable.RELATIONSHIP)
+        {
+            sql.append(", ").append(current).append(".").append(RepositoryColumn.END_1_GUID.getColumnName());
+            sql.append(", ").append(current).append(".").append(RepositoryColumn.END_2_GUID.getColumnName());
+        }
+        else
+        {
+            sql.append(", cast(null as text) as ").append(RepositoryColumn.END_1_GUID.getColumnName());
+            sql.append(", cast(null as text) as ").append(RepositoryColumn.END_2_GUID.getColumnName());
+        }
+
+        sql.append(", ").append(previous).append(".").append(RepositoryColumn.CURRENT_STATUS.getColumnName()).append(" as previous_status");
+        sql.append(", ").append(previous).append(".").append(RepositoryColumn.EFFECTIVE_FROM_TIME.getColumnName()).append(" as previous_effective_from_time");
+        sql.append(", ").append(previous).append(".").append(RepositoryColumn.EFFECTIVE_TO_TIME.getColumnName()).append(" as previous_effective_to_time");
+
+        sql.append(" from ").append(table.getTableName()).append(" ").append(current);
+        sql.append(" left join ").append(table.getTableName()).append(" ").append(previous);
+        sql.append(" on ").append(previous).append(".").append(RepositoryColumn.INSTANCE_GUID.getColumnName());
+        sql.append(" = ").append(current).append(".").append(RepositoryColumn.INSTANCE_GUID.getColumnName());
+        sql.append(" and ").append(previous).append(".").append(RepositoryColumn.VERSION.getColumnName());
+        sql.append(" = ").append(current).append(".").append(RepositoryColumn.VERSION.getColumnName()).append(" - 1");
+
+        if (table == RepositoryTable.CLASSIFICATION)
+        {
+            sql.append(" and ").append(previous).append(".").append(RepositoryColumn.CLASSIFICATION_NAME.getColumnName());
+            sql.append(" = ").append(current).append(".").append(RepositoryColumn.CLASSIFICATION_NAME.getColumnName());
+        }
+
+        /*
+         * The literals keep their milliseconds (see getAsOfTimeClause).
+         */
+        sql.append(" where ").append(current).append(".").append(RepositoryColumn.VERSION_START_TIME.getColumnName());
+        sql.append(" < '").append(new java.sql.Timestamp(toTime.getTime())).append("'");
+
+        if (fromTime != null)
+        {
+            sql.append(" and ").append(current).append(".").append(RepositoryColumn.VERSION_START_TIME.getColumnName());
+            sql.append(" >= '").append(new java.sql.Timestamp(fromTime.getTime())).append("'");
+        }
+
+        if (table == RepositoryTable.ENTITY)
+        {
+            /*
+             * An entity proxy is a stub for an entity that is stored somewhere else.
+             */
+            sql.append(" and (").append(current).append(".").append(RepositoryColumn.IS_PROXY.getColumnName()).append(" is null or ");
+            sql.append(current).append(".").append(RepositoryColumn.IS_PROXY.getColumnName()).append(" = false)");
+        }
+
+        return sql.toString();
+    }
+
+
+    /**
+     * The type name column holds the name of the instance's type followed by the names of its supertypes,
+     * each wrapped in colons - for example ":Location:Referenceable:OpenMetadataRoot:".  Return the first
+     * name, which is the type of the instance.
+     *
+     * @param storedTypeName value from the type name column
+     * @return type name, or null
+     */
+    private String getTypeNameFromChain(String storedTypeName)
+    {
+        if ((storedTypeName == null) || (! storedTypeName.startsWith(":")))
+        {
+            return storedTypeName;
+        }
+
+        int endOfTypeName = storedTypeName.indexOf(':', 1);
+
+        return (endOfTypeName > 1) ? storedTypeName.substring(1, endOfTypeName) : storedTypeName;
+    }
+
+
+    /**
+     * Convert the category stored in a change row into its enum.
+     *
+     * @param ordinal ordinal of the enum as a string
+     * @return enum
+     */
+    private TypeDefCategory getInstanceCategory(String ordinal)
+    {
+        for (TypeDefCategory typeDefCategory : TypeDefCategory.values())
+        {
+            if (String.valueOf(typeDefCategory.getOrdinal()).equals(ordinal))
+            {
+                return typeDefCategory;
+            }
+        }
+
+        return TypeDefCategory.UNKNOWN_DEF;
+    }
+
+
+    /**
+     * Convert the name of a status stored in a row into its enum.
+     *
+     * @param statusName name of the status
+     * @return enum, or null if there is no status
+     */
+    private InstanceStatus getInstanceStatus(String statusName)
+    {
+        if (statusName != null)
+        {
+            for (InstanceStatus instanceStatus : InstanceStatus.values())
+            {
+                if (instanceStatus.getName().equals(statusName))
+                {
+                    return instanceStatus;
+                }
+            }
+        }
+
+        return null;
+    }
+
+
+    /**
      * Return the list of versions for an entity's classification.
      *
      * @param guid unique identifier of the instance
@@ -1950,8 +2240,12 @@ public class DatabaseStore implements AutoCloseable
             // asOfTime is compared against (version_start_time/version_end_time) - wrapping in
             // java.sql.Timestamp keeps the millisecond component in the generated SQL literal.
             String asOfTimeLiteral = new java.sql.Timestamp(asOfTime.getTime()).toString();
-
-            return " and (" + RepositoryColumn.VERSION_START_TIME.getColumnName() + " <= '" + asOfTimeLiteral + "' and (" + RepositoryColumn.VERSION_END_TIME.getColumnName() + " is null or " + RepositoryColumn.VERSION_END_TIME.getColumnName() + " > '" + asOfTimeLiteral + "'))";
+            // A version is current from its version_start_time up to, and including, its version_end_time:
+            // the end time is set to one millisecond before the next version starts (see getVersionEndDate).
+            // Both comparisons therefore include the boundary.  When either excluded it, there was a
+            // millisecond at each change when no version of the instance was current, and an asOfTime read
+            // for that moment reported that the instance did not exist.
+            return " and (" + RepositoryColumn.VERSION_START_TIME.getColumnName() + " <= '" + asOfTimeLiteral + "' and (" + RepositoryColumn.VERSION_END_TIME.getColumnName() + " is null or " + RepositoryColumn.VERSION_END_TIME.getColumnName() + " >= '" + asOfTimeLiteral + "'))";
         }
     }
 

@@ -7282,4 +7282,44 @@ public class LocalOMRSMetadataCollection extends OMRSMetadataCollectionBase
             }
         }
     }
+
+
+    /**
+     * Return the changes that this metadata collection stored in a period of time, oldest first.  Each change is
+     * a version of an entity, relationship or classification.  The result includes the watermark to use as the
+     * fromTime of the next request.  Purged instances are not returned.
+     *
+     * @param userId unique identifier for requesting user.
+     * @param fromTime the start of the period (inclusive).  Null means from the earliest change.
+     * @param toTime the end of the period (exclusive).  Null means now.
+     * @param maxChanges the number of changes wanted - 0 for all the changes in the period.
+     * @return the changes and the next watermark
+     * @throws InvalidParameterException the userId is null or the fromTime is after the toTime
+     * @throws RepositoryErrorException a problem communicating with the metadata repository where the metadata collection is stored.
+     * @throws FunctionNotSupportedException the repository does not keep the versions of its instances.
+     * @throws UserNotAuthorizedException the userId is not permitted to perform this operation.
+     */
+    @Override
+    public InstanceChangeList getInstanceChanges(String userId,
+                                                 Date   fromTime,
+                                                 Date   toTime,
+                                                 int    maxChanges) throws InvalidParameterException,
+                                                                           RepositoryErrorException,
+                                                                           FunctionNotSupportedException,
+                                                                           UserNotAuthorizedException
+    {
+        final String methodName              = "getInstanceChanges";
+        final String timeRangeParameterNames = "fromTime/toTime";
+
+        /*
+         * Validate parameters
+         */
+        super.basicRequestValidation(userId, methodName);
+        repositoryValidator.validateDateRange(repositoryName, timeRangeParameterNames, fromTime, toTime, methodName);
+
+        /*
+         * Perform operation
+         */
+        return realMetadataCollection.getInstanceChanges(userId, fromTime, toTime, maxChanges);
+    }
 }

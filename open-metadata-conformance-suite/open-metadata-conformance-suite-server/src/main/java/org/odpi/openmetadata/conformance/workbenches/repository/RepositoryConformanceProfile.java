@@ -171,6 +171,14 @@ public enum RepositoryConformanceProfile
     RESTORE_FROM_BACKUP             (19, "Restore metadata from a backup",
                                      "The technology under test is able to process events that load metadata from its own backup.",
                                      "https://egeria-project.org/guides/cts/repository-workbench/profiles/restore-from-backup/",
+                                     OpenMetadataConformanceProfilePriority.OPTIONAL_PROFILE),
+
+    /**
+     * The technology under test is able to return the changes made to its instances in a period of time, so that a caller can follow them.
+     */
+    INSTANCE_CHANGES                (20, "Follow the changes to instances",
+                                     "The technology under test is able to return the changes made to its instances in a period of time, so that a caller can follow them.",
+                                     "https://egeria-project.org/guides/cts/repository-workbench/profiles/instance-changes/",
                                      OpenMetadataConformanceProfilePriority.OPTIONAL_PROFILE);
 
     private final int                                    profileId;
