@@ -61,9 +61,13 @@ The remaining governance action services, grouped by category, are:
     follow-on work.
   * **IncidentReporterGovernanceActionConnector** - creates an incident report using the configured template.  The request
     parameters fill out the template and the action targets are linked to the report as impacted resources.
-  * **EvaluateAnnotationsGovernanceActionConnector** - looks through the annotations from a survey report and opens
-    a to do for the steward for each request for action annotation.  The to dos are passed on as `stewardAction`
-    action targets.
+  * **EvaluateAnnotationsGovernanceActionConnector** - looks through the annotations from the survey report supplied
+    as the `surveyReport` action target and opens a to do for the `steward` action target for each request for action
+    annotation, including subtypes such as `PathViolationAnnotation`.  The to do is linked to its request for action,
+    and to the `sponsor` action target if there is one.  The to dos are passed on as `stewardAction` action targets
+    with the guard `actions-actioned`, which is also used when there are no requests for action.  The other guards
+    are `no-survey-report`, `missing-steward` and `evaluation-failed`.  The unique name of each to do is made from the
+    engine action and the request for action, so a restarted engine action reuses the to dos that it has already opened.
   * **StewardInformerGovernanceActionConnector** - creates a to do for the steward supplied as an action target using
     the configured template.  The request parameters fill out the template and the other action targets are attached to the to do.
     The to do is passed on as the `newAsset` action target, or under the name given in the `toDoActionTargetName` request

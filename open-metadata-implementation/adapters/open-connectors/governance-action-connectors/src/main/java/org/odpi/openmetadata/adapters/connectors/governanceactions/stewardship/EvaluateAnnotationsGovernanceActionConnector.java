@@ -10,24 +10,28 @@ import org.odpi.openmetadata.frameworks.connectors.ffdc.ConnectorCheckedExceptio
 import org.odpi.openmetadata.frameworks.opengovernance.GeneralGovernanceActionService;
 import org.odpi.openmetadata.frameworks.opengovernance.controls.ActionTarget;
 import org.odpi.openmetadata.frameworks.opengovernance.properties.*;
+import org.odpi.openmetadata.frameworks.openmetadata.ffdc.InvalidParameterException;
+import org.odpi.openmetadata.frameworks.openmetadata.ffdc.PropertyServerException;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.OpenMetadataElement;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.assets.processes.actions.ToDoProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.refdata.ActionType;
 import org.odpi.openmetadata.frameworks.openmetadata.refdata.CompletionStatus;
 import org.odpi.openmetadata.frameworks.openmetadata.ffdc.UserNotAuthorizedException;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.NewActionTarget;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.RelatedMetadataElement;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.RelatedMetadataElementList;
-import org.odpi.openmetadata.frameworks.openmetadata.refdata.AssignmentType;
-import org.odpi.openmetadata.frameworks.openmetadata.search.NewElementProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.types.OpenMetadataProperty;
 import org.odpi.openmetadata.frameworks.openmetadata.types.OpenMetadataType;
 import org.odpi.openmetadata.frameworks.opensurvey.controls.SurveyActionTarget;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 /**
  * EvaluateAnnotationsGovernanceActionConnector is a governance action service that looks through the
  * annotations from a survey report and opens a to do for the steward for each request for action annotation.
+ * This includes the annotations whose type is a subtype of RequestForAction, such as PathViolationAnnotation.
  * The to dos are passed on as stewardAction action targets.
  */
 public class EvaluateAnnotationsGovernanceActionConnector extends GeneralGovernanceActionService
@@ -57,11 +61,11 @@ public class EvaluateAnnotationsGovernanceActionConnector extends GeneralGoverna
 
         try
         {
-            List<String>          outputGuards        = new ArrayList<>();
+            List<String>              outputGuards        = new ArrayList<>();
             List<NewActionTarget>     outputActionTargets = new ArrayList<>();
             CompletionStatus          completionStatus;
             AuditLogMessageDefinition messageDefinition;
-            ActionTargetElement       surveyReport        = null;
+            String                    surveyReportGUID    = null;
             String                    stewardGUID         = null;
             String                    sponsorGUID         = null;
 
@@ -73,21 +77,21 @@ public class EvaluateAnnotationsGovernanceActionConnector extends GeneralGoverna
                     {
                         if (SurveyActionTarget.SURVEY_REPORT.getName().equals(actionTargetElement.getActionTargetName()))
                         {
-                            surveyReport = actionTargetElement;
+                            surveyReportGUID = actionTargetElement.getActionTargetGUID();
                         }
                         else if (ActionTarget.STEWARD.getName().equals(actionTargetElement.getActionTargetName()))
                         {
-                            stewardGUID = actionTargetElement.getTargetElement().getElementGUID();
+                            stewardGUID = actionTargetElement.getActionTargetGUID();
                         }
                         else if (ActionTarget.SPONSOR.getName().equals(actionTargetElement.getActionTargetName()))
                         {
-                            sponsorGUID = actionTargetElement.getTargetElement().getElementGUID();
+                            sponsorGUID = actionTargetElement.getActionTargetGUID();
                         }
                     }
                 }
             }
 
-            if (surveyReport == null)
+            if (surveyReportGUID == null)
             {
                 messageDefinition = GovernanceActionConnectorsAuditCode.NO_SURVEY_REPORT.getMessageDefinition(governanceServiceName);
                 outputGuards.add(EvaluateAnnotationsGuard.NO_SURVEY_REPORT.getName());
@@ -102,76 +106,64 @@ public class EvaluateAnnotationsGovernanceActionConnector extends GeneralGoverna
             else
             {
                 /*
-                 * Search the survey report looking for request for action annotations
+                 * Search the survey report looking for request for action annotations.  The search carries on
+                 * until the store returns no more annotations, because a page can hold fewer annotations than the
+                 * page size when some of them are not visible to this service.  With no maximum page size, the
+                 * start point can not move on, so the survey report is read once.
                  */
+                int pageSize  = governanceContext.getMaxPageSize();
                 int startFrom = 0;
                 int rfaCount  = 0;
-                RelatedMetadataElementList reportedAnnotations = governanceContext.getOpenMetadataStore().getRelatedMetadataElements(surveyReport.getActionTargetGUID(),
+
+                RelatedMetadataElementList reportedAnnotations = governanceContext.getOpenMetadataStore().getRelatedMetadataElements(surveyReportGUID,
                                                                                                                                      1,
                                                                                                                                      OpenMetadataType.REPORTED_ANNOTATION_RELATIONSHIP.typeName,
                                                                                                                                      startFrom,
-                                                                                                                                     governanceContext.getMaxPageSize());
+                                                                                                                                     pageSize);
                 while ((reportedAnnotations != null) && (reportedAnnotations.getElementList() != null))
                 {
                     for (RelatedMetadataElement reportedAnnotation : reportedAnnotations.getElementList())
                     {
-                        if (reportedAnnotation != null)
+                        if ((reportedAnnotation != null) &&
+                                (propertyHelper.isTypeOf(reportedAnnotation.getElement(), OpenMetadataType.REQUEST_FOR_ACTION_ANNOTATION.typeName)))
                         {
-                            if (reportedAnnotation.getElement().getType().getTypeName().equals(OpenMetadataType.REQUEST_FOR_ACTION_ANNOTATION.typeName))
+                            rfaCount++;
+
+                            String toDoGUID = this.getToDo(reportedAnnotation.getElement().getElementGUID(), stewardGUID, sponsorGUID);
+
+                            if (toDoGUID != null)
                             {
-                                rfaCount++;
+                                NewActionTarget actionTarget = new NewActionTarget();
 
-                                String toDoGUID = governanceContext.openToDo(governanceServiceName + "::" + connectorInstanceId,
-                                                                             ActionType.REQUEST_FOR_ACTION.getDescription(),
-                                                                             "Follow the link for the request for action to discover the issue and suggested remedy.",
-                                                                             ActionType.REQUEST_FOR_ACTION.getDisplayName(),
-                                                                             0,
-                                                                             null,
-                                                                             stewardGUID,
-                                                                             reportedAnnotation.getElement().getElementGUID(),
-                                                                             ActionType.REQUEST_FOR_ACTION.getActionTargetName());
+                                actionTarget.setActionTargetName(SurveyActionTarget.TO_DO_ELEMENT.getName());
+                                actionTarget.setActionTargetGUID(toDoGUID);
 
-                                if (toDoGUID != null)
-                                {
-                                    NewActionTarget actionTarget = new NewActionTarget();
-
-                                    actionTarget.setActionTargetName(SurveyActionTarget.TO_DO_ELEMENT.getName());
-                                    actionTarget.setActionTargetGUID(toDoGUID);
-
-                                    outputActionTargets.add(actionTarget);
-
-                                    if (sponsorGUID != null)
-                                    {
-                                        governanceContext.getOpenMetadataStore().createRelatedElementsInStore(OpenMetadataType.ASSIGNMENT_SCOPE_RELATIONSHIP.typeName,
-                                                                                                              sponsorGUID,
-                                                                                                              toDoGUID,
-                                                                                                              null,
-                                                                                                              null,
-                                                                                                              new NewElementProperties(propertyHelper.addStringProperty(null,
-                                                                                                                                                                        OpenMetadataProperty.ASSIGNMENT_TYPE.name,
-                                                                                                                                                                        AssignmentType.SPONSOR.getDisplayName())));
-                                    }
-                                }
+                                outputActionTargets.add(actionTarget);
                             }
                         }
                     }
 
-                    startFrom = startFrom + governanceContext.getMaxPageSize();
-                    reportedAnnotations = governanceContext.getOpenMetadataStore().getRelatedMetadataElements(surveyReport.getActionTargetGUID(),
+                    if (pageSize <= 0)
+                    {
+                        break;
+                    }
+
+                    startFrom = startFrom + pageSize;
+                    reportedAnnotations = governanceContext.getOpenMetadataStore().getRelatedMetadataElements(surveyReportGUID,
                                                                                                               1,
                                                                                                               OpenMetadataType.REPORTED_ANNOTATION_RELATIONSHIP.typeName,
                                                                                                               startFrom,
-                                                                                                              governanceContext.getMaxPageSize());
+                                                                                                              pageSize);
                 }
 
                 if (rfaCount == 0)
                 {
-                    messageDefinition = GovernanceActionConnectorsAuditCode.NO_RFAS.getMessageDefinition(surveyReport.getTargetElement().getElementGUID());
+                    messageDefinition = GovernanceActionConnectorsAuditCode.NO_RFAS.getMessageDefinition(surveyReportGUID);
                 }
                 else
                 {
                     messageDefinition = GovernanceActionConnectorsAuditCode.RFAS_DETECTED.getMessageDefinition(Integer.toString(rfaCount),
-                                                                                                               surveyReport.getTargetElement().getElementGUID());
+                                                                                                               surveyReportGUID);
                 }
 
                 completionStatus = EvaluateAnnotationsGuard.ACTIONS_ACTIONED.getCompletionStatus();
@@ -189,12 +181,94 @@ public class EvaluateAnnotationsGovernanceActionConnector extends GeneralGoverna
         }
         catch (Exception error)
         {
+            this.recordFailure(error);
+
             throw new ConnectorCheckedException(GovernanceActionConnectorsErrorCode.UNEXPECTED_EXCEPTION.getMessageDefinition(governanceServiceName,
                                                                                                                               error.getClass().getName(),
                                                                                                                               error.getMessage()),
                                                 error.getClass().getName(),
                                                 methodName,
                                                 error);
+        }
+    }
+
+
+    /**
+     * Return the to do for a request for action, opening it for the steward if this engine action has not done so
+     * already.  Each to do has a unique name made from the engine action and the request for action.  An engine
+     * action that ends without recording its completion status is restarted, and it then reuses the to dos that it
+     * opened before rather than failing because their unique names are in use.
+     *
+     * @param requestForActionGUID unique identifier of the request for action annotation
+     * @param stewardGUID unique identifier of the steward to assign the to do to
+     * @param sponsorGUID unique identifier of the sponsor of the to do, or null
+     * @return unique identifier of the to do
+     * @throws InvalidParameterException a parameter is invalid
+     * @throws UserNotAuthorizedException the service is not authorized to retrieve or create the to do
+     * @throws PropertyServerException a problem connecting to (or inside) the metadata store
+     */
+    private String getToDo(String requestForActionGUID,
+                           String stewardGUID,
+                           String sponsorGUID) throws InvalidParameterException,
+                                                      UserNotAuthorizedException,
+                                                      PropertyServerException
+    {
+        String toDoQualifiedName = governanceServiceName + "::" + governanceContext.getEngineActionGUID() + "::" + requestForActionGUID;
+
+        OpenMetadataElement existingToDo = governanceContext.getOpenMetadataStore().getMetadataElementByUniqueName(toDoQualifiedName,
+                                                                                                                    OpenMetadataProperty.QUALIFIED_NAME.name);
+
+        if (existingToDo != null)
+        {
+            return existingToDo.getElementGUID();
+        }
+
+        ToDoProperties toDoProperties = new ToDoProperties();
+
+        toDoProperties.setQualifiedName(toDoQualifiedName);
+        toDoProperties.setDisplayName(ActionType.REQUEST_FOR_ACTION.getDescription());
+        toDoProperties.setDescription("Follow the link for the request for action to discover the issue and suggested remedy.");
+        toDoProperties.setCategory(ActionType.REQUEST_FOR_ACTION.getDisplayName());
+        toDoProperties.setPriority(0);
+
+        NewActionTarget requestForAction = new NewActionTarget();
+
+        requestForAction.setActionTargetGUID(requestForActionGUID);
+        requestForAction.setActionTargetName(ActionType.REQUEST_FOR_ACTION.getActionTargetName());
+
+        return governanceContext.openToDo(null,
+                                          toDoProperties,
+                                          stewardGUID,
+                                          sponsorGUID,
+                                          Collections.singletonList(requestForAction));
+    }
+
+
+    /**
+     * Record the evaluation-failed guard, so that a governance action process can respond to the failure.
+     * The exception is still thrown by the caller.
+     *
+     * @param error exception that stopped the service
+     */
+    private void recordFailure(Exception error)
+    {
+        try
+        {
+            List<String> outputGuards = new ArrayList<>();
+
+            outputGuards.add(EvaluateAnnotationsGuard.EVALUATION_FAILED.getName());
+
+            governanceContext.recordCompletionStatus(EvaluateAnnotationsGuard.EVALUATION_FAILED.getCompletionStatus(),
+                                                     outputGuards,
+                                                     null,
+                                                     null,
+                                                     error.getMessage());
+        }
+        catch (Exception recordError)
+        {
+            /*
+             * The exception from the service is more important, and is thrown by the caller.
+             */
         }
     }
 }
