@@ -287,7 +287,27 @@ public enum SurveyServiceAuditCode implements AuditLogMessageSet
                       "The {0} survey action service is unable to update the Sealed classification on {1} ({2}); the {3} exception had message: {4}",
                       "The survey continues.  The result of the verification is in the survey report but the Sealed classification does not show it.",
                       "Use the exception to correct the problem and run the survey again.",
-                      "https://egeria-project.org/concepts/survey-action-service/")
+                      "https://egeria-project.org/concepts/survey-action-service/"),
+
+    /**
+     * SURVEY-ACTION-SERVICE-0029 - The {0} survey action service has read {2} files beneath {1} and worked out content fingerprints for them and for {3} directories; {4} of the {6} elements catalogued for the directory and its content were updated and {5} files could not be read
+     */
+    CONTENT_FINGERPRINTS_RECORDED("SURVEY-ACTION-SERVICE-0029",
+                                  AuditLogRecordSeverityLevel.INFO,
+                                  "The {0} survey action service has read {2} files beneath {1} and worked out content fingerprints for them and for {3} directories; {4} of the {6} elements catalogued for the directory and its content were updated and {5} files could not be read",
+                                  "The content fingerprint of each catalogued file, directory and compound asset beneath the surveyed directory is recorded in its fingerprint property.  A directory with a file beneath it that could not be read has no fingerprint.",
+                                  "No action is required.  A duplicate manager, such as Mendel, compares the fingerprints to find the directories that are copies of one another.",
+                                  "https://egeria-project.org/concepts/survey-action-service/"),
+
+    /**
+     * SURVEY-ACTION-SERVICE-0030 - The {0} survey action service is unable to record the content fingerprints for {1}; the {2} exception had message: {3}
+     */
+    CONTENT_FINGERPRINTS_NOT_RECORDED("SURVEY-ACTION-SERVICE-0030",
+                                      AuditLogRecordSeverityLevel.EXCEPTION,
+                                      "The {0} survey action service is unable to record the content fingerprints for {1}; the {2} exception had message: {3}",
+                                      "The survey continues.  Some or all of the content fingerprints are not recorded.",
+                                      "Use the exception to correct the problem, then run the survey again with the contentFingerprints request parameter set to RECORD.",
+                                      "https://egeria-project.org/concepts/survey-action-service/")
     ;
 
     private final String                     logMessageId;

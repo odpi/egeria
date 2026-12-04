@@ -35,6 +35,11 @@ public enum FolderRequestParameter
     CHANGE_DETECTION_DEPTH ("changeDetectionDepth",
                             "The number of levels of directory, beneath the surveyed directory, that a change fingerprint is recorded for.  The default value is 2: the surveyed directory, the directories in it and the directories in those.  A larger value allows smaller parts of a changed directory tree to be skipped, at the cost of more annotations.", "int", "3"),
 
+    CONTENT_FINGERPRINTS ("contentFingerprints",
+                          "Determines whether the survey records content fingerprints.  The default value is 'NONE'.  If it is set to 'RECORD', the survey reads every file beneath the surveyed directory and records the SHA-256 hash of its content in the fingerprint property of the element that describes it, and records a fingerprint for the surveyed directory, and for each directory and compound asset catalogued beneath it, that is a hash of the relative paths and content of the files beneath it.  Two directories with the same fingerprint hold the same files with the same content.  The Mendel duplicate manager compares the fingerprints to find the directories that are copies of one another.",
+                          "string",
+                          "RECORD"),
+
     CANONICAL_PATH_NAME ("canonicalPathName",
                          "The path name of the surveyed directory that is used in the survey's results.  Every path name that the survey records is this value followed by the path beneath the surveyed directory, so that surveys run on machines that mount the files in different places describe the same files.  The default value is the pathName of the asset being surveyed.", "string", "/shared/cae/campaigns"),
     ;

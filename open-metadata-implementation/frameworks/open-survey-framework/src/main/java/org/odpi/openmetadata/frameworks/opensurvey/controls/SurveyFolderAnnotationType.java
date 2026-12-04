@@ -124,6 +124,13 @@ public enum SurveyFolderAnnotationType implements AnnotationType
                     "The manifest or header names the fields in the data of the compound asset: the columns of the tables in a data package, the arrays of a Zarr store or the data sets of an HDF5 file.  The jsonProperties list each field with its container, data type and shape.  The schema is what the file declares; the data is not read to check it.",
                     null),
 
+    CONTENT_FINGERPRINT("Content Fingerprint",
+                        OpenMetadataType.RESOURCE_MEASURE_ANNOTATION.typeName,
+                        AnalysisStep.PROFILING_ASSOCIATED_RESOURCES,
+                        "A fingerprint of the content of the files under the surveyed directory.",
+                        "The content fingerprint of a file is the SHA-256 hash of its content.  The content fingerprint of a directory is a hash of the relative paths and content fingerprints of the files beneath it, so two directories with the same fingerprint hold the same files with the same content, wherever they are and whenever they were written.  This annotation records the fingerprint of the surveyed directory, how many files were read and how many elements had their fingerprint property updated.  It is created when the contentFingerprints request parameter is RECORD.",
+                        null),
+
     SEAL_VERIFICATION("Seal Verification",
                       OpenMetadataType.RESOURCE_MEASURE_ANNOTATION.typeName,
                       AnalysisStep.PROFILING_ASSOCIATED_RESOURCES,

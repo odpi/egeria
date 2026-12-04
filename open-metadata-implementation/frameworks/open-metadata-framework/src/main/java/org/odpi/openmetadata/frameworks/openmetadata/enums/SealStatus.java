@@ -36,7 +36,7 @@ public enum SealStatus implements OpenMetadataEnum
 
     private static final String ENUM_DESCRIPTION = "What the last verification of sealed content found.";
     private static final String ENUM_DESCRIPTION_GUID = "15ad2473-197d-4fe2-908a-d7910d5be3a9";
-    private static final String ENUM_DESCRIPTION_WIKI = OpenMetadataWikiPages.MODEL_0010_BASE_MODEL;
+    private static final String ENUM_DESCRIPTION_WIKI = OpenMetadataWikiPages.MODEL_0265_ANALYTIC_ASSETS;
 
     private final String  descriptionGUID;
     private final int     ordinal;

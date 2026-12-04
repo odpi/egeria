@@ -9,7 +9,7 @@ The SurveyServiceAuditCode is used to define the message content for the OMRS Au
 |  |  |
 |---|---|
 | **Type of message** | Audit log messages |
-| **Number of messages** | 27 |
+| **Number of messages** | 29 |
 | **Message identifiers begin** | `SURVEY-ACTION-SERVICE-` |
 | **Java class** | `org.odpi.openmetadata.adapters.connectors.surveyaction.ffdc.SurveyServiceAuditCode` |
 | **Module** | [open-metadata-implementation/adapters/open-connectors/file-survey-connectors](../../../open-metadata-implementation/adapters/open-connectors/file-survey-connectors) |
@@ -47,6 +47,8 @@ The SurveyServiceAuditCode is used to define the message content for the OMRS Au
 | [SURVEY-ACTION-SERVICE-0026](#survey-action-service-0026) | INFO | The {0} survey action service was asked to seal {1} ({2}), which is already sealed with manifest {3}.  It is being given a full verification instead |
 | [SURVEY-ACTION-SERVICE-0027](#survey-action-service-0027) | ACTION | The {0} survey action service is unable to locate the content of {1} beneath the surveyed directory {2}: {3} |
 | [SURVEY-ACTION-SERVICE-0028](#survey-action-service-0028) | EXCEPTION | The {0} survey action service is unable to update the Sealed classification on {1} ({2}); the {3} exception had message: {4} |
+| [SURVEY-ACTION-SERVICE-0029](#survey-action-service-0029) | INFO | The {0} survey action service has read {2} files beneath {1} and worked out content fingerprints for them and for {3} directories; {4} of the {6} elements catalogued for the directory and its content were updated and {5} files could not be read |
+| [SURVEY-ACTION-SERVICE-0030](#survey-action-service-0030) | EXCEPTION | The {0} survey action service is unable to record the content fingerprints for {1}; the {2} exception had message: {3} |
 
 ----
 
@@ -637,6 +639,50 @@ The survey continues.  The result of the verification is in the survey report bu
 **User action**
 
 Use the exception to correct the problem and run the survey again.
+
+
+----
+
+### SURVEY-ACTION-SERVICE-0029
+
+> The {0} survey action service has read {2} files beneath {1} and worked out content fingerprints for them and for {3} directories; {4} of the {6} elements catalogued for the directory and its content were updated and {5} files could not be read
+
+|  |  |
+|---|---|
+| **Java constant** | `SurveyServiceAuditCode.CONTENT_FINGERPRINTS_RECORDED` |
+| **Severity** | INFO - The server is providing information about its normal operation. |
+| **Message inserts** | `{0}`, `{1}`, `{2}`, `{3}`, `{4}`, `{5}`, `{6}` |
+| **Further reading** | <https://egeria-project.org/concepts/survey-action-service/> |
+
+**System action**
+
+The content fingerprint of each catalogued file, directory and compound asset beneath the surveyed directory is recorded in its fingerprint property.  A directory with a file beneath it that could not be read has no fingerprint.
+
+**User action**
+
+No action is required.  A duplicate manager, such as Mendel, compares the fingerprints to find the directories that are copies of one another.
+
+
+----
+
+### SURVEY-ACTION-SERVICE-0030
+
+> The {0} survey action service is unable to record the content fingerprints for {1}; the {2} exception had message: {3}
+
+|  |  |
+|---|---|
+| **Java constant** | `SurveyServiceAuditCode.CONTENT_FINGERPRINTS_NOT_RECORDED` |
+| **Severity** | EXCEPTION - An unexpected exception occurred. Details of the exception and stack trace are included in the log record. |
+| **Message inserts** | `{0}`, `{1}`, `{2}`, `{3}` |
+| **Further reading** | <https://egeria-project.org/concepts/survey-action-service/> |
+
+**System action**
+
+The survey continues.  Some or all of the content fingerprints are not recorded.
+
+**User action**
+
+Use the exception to correct the problem, then run the survey again with the contentFingerprints request parameter set to RECORD.
 
 
 ----

@@ -2282,6 +2282,36 @@ public enum OpenMetadataProperty
     COST_HINT_BASIS("costHintBasis", DataType.STRING, DataType.STRING.getDisplayName(), "Where the cost hint came from.", "Elapsed time of the last successful run", "df151476-fde4-4400-97a6-e6291d2b5e77"),
 
     /**
+     * How the content of the two linked elements compares: identical, one a subset of the other, or diverged.
+     */
+    CONTENT_MATCH("contentMatch", DataType.STRING, ContentMatch.getOpenTypeName(), "How the content of the two linked elements compares: identical, one a subset of the other, or diverged.", null, "c7acdc22-e302-496b-83b1-89a2d3bf1a3d"),
+
+    /**
+     * The unique identifier of the linked element that is likely to be the original that the other was copied from.
+     */
+    LIKELY_SOURCE_GUID("likelySourceGUID", DataType.STRING, DataType.STRING.getDisplayName(), "The unique identifier of the linked element that is likely to be the original that the other was copied from.", null, "37d8a937-ccec-4b32-8f4d-0dba39d51a61"),
+
+    /**
+     * The number of members, such as the files in a folder, that are at the same place in both linked elements and have the same content.
+     */
+    MEMBERS_MATCHED("membersMatched", DataType.INT, DataType.INT.getDisplayName(), "The number of members, such as the files in a folder, that are at the same place in both linked elements and have the same content.", null, "f5352376-e32f-4851-99b3-2260d9e8e08e"),
+
+    /**
+     * The number of members that are at the same place in both linked elements and have different content.
+     */
+    MEMBERS_DIFFERING("membersDiffering", DataType.INT, DataType.INT.getDisplayName(), "The number of members that are at the same place in both linked elements and have different content.", null, "a1ba3c3d-21e2-44b6-a766-4f5e77c47eaa"),
+
+    /**
+     * The number of members that are only in the element at end 1 of the relationship.
+     */
+    MEMBERS_ONLY_AT_END1("membersOnlyAtEnd1", DataType.INT, DataType.INT.getDisplayName(), "The number of members that are only in the element at end 1 of the relationship.", null, "f437e7bf-9c59-4510-9866-75a1cefb08d2"),
+
+    /**
+     * The number of members that are only in the element at end 2 of the relationship.
+     */
+    MEMBERS_ONLY_AT_END2("membersOnlyAtEnd2", DataType.INT, DataType.INT.getDisplayName(), "The number of members that are only in the element at end 2 of the relationship.", null, "5cfc7be4-da44-4f42-a13c-8e32b70c017c"),
+
+    /**
      * The part that an element plays in the content that it belongs to.
      */
     RELEVANCE_CLASS("relevanceClass", DataType.STRING, DataType.STRING.getDisplayName(), "The part that an element plays in the content that it belongs to - for example, whether it is a primary result, supporting material, an intermediate, scratch, or a backup.  The standard values are defined as valid metadata values.", "scratch", "6c1effbe-9638-4560-81b4-55d0f9d21f5e"),
