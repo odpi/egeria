@@ -863,9 +863,30 @@ public class DataFilesMonitorForTarget extends DirectoryToMonitor
                                                                                parentFolder,
                                                                                fallbackZones);
 
+                        /*
+                         * A placeholder can only supply a string, so the times that the file system records for
+                         * the file are passed as replacement properties.  Without them, a file catalogued from
+                         * a template has no storeCreateTime or storeUpdateTime.
+                         */
+                        ElementProperties storeTimes = null;
+
+                        if (fileClassification.getCreationTime() != null)
+                        {
+                            storeTimes = propertyHelper.addDateProperty(storeTimes,
+                                                                        OpenMetadataProperty.STORE_CREATE_TIME.name,
+                                                                        fileClassification.getCreationTime());
+                        }
+
+                        if (fileClassification.getLastModifiedTime() != null)
+                        {
+                            storeTimes = propertyHelper.addDateProperty(storeTimes,
+                                                                        OpenMetadataProperty.STORE_UPDATE_TIME.name,
+                                                                        fileClassification.getLastModifiedTime());
+                        }
+
                         String newFileGUID = this.addDataFileViaTemplate(fileClassification.getAssetTypeName(),
                                                                          fileTemplateGUID,
-                                                                         null,
+                                                                         storeTimes,
                                                                          placeholderProperties);
 
                         if (newFileGUID != null)

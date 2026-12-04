@@ -35,6 +35,7 @@ import org.odpi.openmetadata.frameworks.opensurvey.SurveyAssetStore;
 import org.odpi.openmetadata.frameworks.opensurvey.SurveyContext;
 import org.odpi.openmetadata.frameworks.opensurvey.controls.AnalysisStep;
 import org.odpi.openmetadata.frameworks.opensurvey.controls.SurveyRequestParameter;
+import org.mockito.ArgumentCaptor;
 import org.testng.annotations.Test;
 
 import java.io.File;
@@ -50,6 +51,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -134,8 +136,19 @@ public class ParquetSurveyServiceTest
         /*
          * The schema type is created and then a schema attribute for each top-level column.
          */
-        verify(openMetadataStore, times(1)).createMetadataElementInStore(eq(OpenMetadataType.TABULAR_SCHEMA_TYPE.typeName), any(NewElementProperties.class));
+        ArgumentCaptor<NewElementOptions> schemaTypeOptions = ArgumentCaptor.forClass(NewElementOptions.class);
+
+        verify(openMetadataStore, times(1)).createMetadataElementInStore(eq(OpenMetadataType.TABULAR_SCHEMA_TYPE.typeName), schemaTypeOptions.capture(), isNull(), any(NewElementProperties.class), isNull());
         verify(openMetadataStore, never()).deleteMetadataElementInStore(anyString(), any(DeleteOptions.class));
+
+        /*
+         * The schema type is anchored to the file and attached to it, so that it is removed with the file.
+         */
+        assertNotNull(schemaTypeOptions.getValue().getAnchorGUID());
+        assertEquals(schemaTypeOptions.getValue().getParentGUID(), schemaTypeOptions.getValue().getAnchorGUID());
+        assertEquals(schemaTypeOptions.getValue().getParentRelationshipTypeName(), OpenMetadataType.SCHEMA_RELATIONSHIP.typeName);
+        assertFalse(schemaTypeOptions.getValue().getIsOwnAnchor());
+        assertTrue(schemaTypeOptions.getValue().getParentAtEnd1());
 
         assertEquals(newColumnProperties.size(), 5);
 
@@ -237,7 +250,7 @@ public class ParquetSurveyServiceTest
         assertEquals(annotations.get(1).getAnnotationType(), "Extract Parquet File Properties");
         assertTrue(newColumnProperties.isEmpty());
 
-        verify(openMetadataStore, never()).createMetadataElementInStore(anyString(), any(NewElementProperties.class));
+        verify(openMetadataStore, never()).createMetadataElementInStore(anyString(), any(NewElementOptions.class), any(), any(NewElementProperties.class), any());
     }
 
 
@@ -272,7 +285,7 @@ public class ParquetSurveyServiceTest
 
         this.runSurvey(parquetFileName, null, existingColumns);
 
-        verify(openMetadataStore, never()).createMetadataElementInStore(eq(OpenMetadataType.TABULAR_SCHEMA_TYPE.typeName), any(NewElementProperties.class));
+        verify(openMetadataStore, never()).createMetadataElementInStore(eq(OpenMetadataType.TABULAR_SCHEMA_TYPE.typeName), any(NewElementOptions.class), isNull(), any(NewElementProperties.class), isNull());
         verify(openMetadataStore, times(1)).deleteMetadataElementInStore(eq("existing-obsolete-guid"), any(DeleteOptions.class));
         verify(openMetadataStore, never()).deleteMetadataElementInStore(eq("existing-id-guid"), any(DeleteOptions.class));
         verify(openMetadataStore, times(1)).updateMetadataElementInStore(eq("existing-id-guid"), eq(false), any(ElementProperties.class));
@@ -572,7 +585,7 @@ public class ParquetSurveyServiceTest
 
         when(fileClassifier.classifyFile(any(File.class))).thenAnswer(invocation -> getFileClassification(invocation.getArgument(0)));
 
-        when(openMetadataStore.createMetadataElementInStore(eq(OpenMetadataType.TABULAR_SCHEMA_TYPE.typeName), any(NewElementProperties.class))).thenReturn(SCHEMA_TYPE_GUID);
+        when(openMetadataStore.createMetadataElementInStore(eq(OpenMetadataType.TABULAR_SCHEMA_TYPE.typeName), any(NewElementOptions.class), isNull(), any(NewElementProperties.class), isNull())).thenReturn(SCHEMA_TYPE_GUID);
         when(openMetadataStore.createMetadataElementInStore(eq(OpenMetadataType.TABULAR_COLUMN.typeName),
                                                             any(NewElementOptions.class),
                                                             any(Map.class),

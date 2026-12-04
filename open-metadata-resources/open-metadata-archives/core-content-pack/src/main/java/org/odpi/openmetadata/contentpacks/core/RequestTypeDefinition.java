@@ -18,6 +18,7 @@ import org.odpi.openmetadata.adapters.connectors.egeriainfrastructure.control.Eg
 import org.odpi.openmetadata.adapters.connectors.governanceactions.stewardship.ManageAssetRequestParameter;
 import org.odpi.openmetadata.adapters.connectors.jacquard.productcatalog.GovernanceActionTypeDefinition;
 import org.odpi.openmetadata.adapters.connectors.lineageinsight.openlineage.OpenLineageAnalysisRequestParameter;
+import org.odpi.openmetadata.adapters.connectors.surveyaction.fingerprint.ContentFingerprintRecorder;
 import org.odpi.openmetadata.adapters.connectors.surveyaction.controls.FolderRequestParameter;
 import org.odpi.openmetadata.adapters.connectors.surveyaction.controls.SealRequestParameter;
 import org.odpi.openmetadata.adapters.connectors.controls.UnityCatalogDeployedImplementationType;
@@ -847,7 +848,9 @@ public enum RequestTypeDefinition
                   ContentPackDefinition.FILES_CONTENT_PACK),
 
     /**
-     * seal-folder
+     * seal-folder - sealing declares that content is not meant to change again, so it is run on request.  It is
+     * not listed as a survey of the file system directory technology type, since surveys listed there are run
+     * automatically (by Liskov, for one).
      */
     SEAL_FOLDER("seal-folder",
                 null,
@@ -857,7 +860,7 @@ public enum RequestTypeDefinition
                 GovernanceServiceDefinition.FOLDER_SURVEY,
                 "54b31efb-7c95-44aa-a751-e8894b12c50c",
                 GovernanceDomain.IT_INFRASTRUCTURE.getOrdinal(),
-                DeployedImplementationType.FILE_SYSTEM_DIRECTORY.getQualifiedName(),
+                null,
                 "435815fb-08ec-406f-b422-6bf45fc392b3",
                 "Seal File System Directory",
                 "Seal the files in a directory (folder) and the directories beneath it.  Every file is read and listed in a manifest with its size, last modified time and SHA-256 content hash, and the Sealed classification is attached to the directory's catalog entry.  Later surveys compare the directory with the manifest and report any change as an integrity finding.",
@@ -868,7 +871,31 @@ public enum RequestTypeDefinition
                 ContentPackDefinition.FILES_CONTENT_PACK),
 
     /**
-     * seal-file
+     * fingerprint-folder - this reads every file, so it is run on request.  It is not listed as a survey of the
+     * file system directory technology type, since surveys listed there are run automatically (by Liskov, for one).
+     */
+    FINGERPRINT_FOLDER("fingerprint-folder",
+                       null,
+                       getContentFingerprintRequestParameters(),
+                       null,
+                       GovernanceEngineDefinition.FILE_SURVEY_ENGINE,
+                       GovernanceServiceDefinition.FOLDER_SURVEY,
+                       "2f3c6ccf-e1e4-4243-aabf-85c3b7a329d8",
+                       GovernanceDomain.IT_INFRASTRUCTURE.getOrdinal(),
+                       null,
+                       "4420ebb1-04b4-41a5-8473-11aae091618b",
+                       "Fingerprint File System Directory",
+                       "Record the content fingerprints of the files in a directory (folder) and the directories beneath it.  Every file is read, and the SHA-256 hash of its content is recorded in its catalog entry.  Each catalogued directory records a hash of the relative paths and content of the files beneath it, so that the directories that are copies of one another can be found.",
+                       DeployedImplementationType.FILE_SYSTEM_DIRECTORY,
+                       null,
+                       true,
+                       ContentCollectionDefinition.SURVEY_ACTIONS,
+                       ContentPackDefinition.FILES_CONTENT_PACK),
+
+    /**
+     * seal-file - sealing declares that content is not meant to change again, so it is run on request.  It is
+     * not listed as a survey of the data file technology type, since surveys listed there are run
+     * automatically (by Liskov, for one).
      */
     SEAL_FILE("seal-file",
               null,
@@ -878,7 +905,7 @@ public enum RequestTypeDefinition
               GovernanceServiceDefinition.DATA_FILE_SURVEY,
               "f1de9613-db99-437b-ad4c-5f3fc5f8d691",
               GovernanceDomain.DATA.getOrdinal(),
-              DeployedImplementationType.DATA_FILE.getQualifiedName(),
+              null,
               "30257827-f9db-48e2-9d99-5a7445d9895e",
               "Seal Data File",
               "Seal a file.  The file is read and listed in a manifest with its size, last modified time and SHA-256 content hash, and the Sealed classification is attached to the file's catalog entry.  Later surveys compare the file with the manifest and report any change as an integrity finding.",
@@ -2637,6 +2664,21 @@ public enum RequestTypeDefinition
         Map<String,String> requestParameters = new HashMap<>();
 
         requestParameters.put(FolderRequestParameter.ANALYSIS_LEVEL.getName(), "TOP_LEVEL_ONLY");
+
+        return requestParameters;
+    }
+
+
+    /**
+     * Return the request parameters that ask the Folder Survey Service to record content fingerprints.
+     *
+     * @return map of request parameters
+     */
+    static Map<String, String> getContentFingerprintRequestParameters()
+    {
+        Map<String, String> requestParameters = new HashMap<>();
+
+        requestParameters.put(FolderRequestParameter.CONTENT_FINGERPRINTS.getName(), ContentFingerprintRecorder.RECORD);
 
         return requestParameters;
     }

@@ -57,6 +57,25 @@ public enum MendelConfigurationProperty
                            "true",
                            false),
 
+    /**
+     * Whether the folders, and the data sets stored as many files, that are copies of one another are linked.
+     */
+    CONTENT_COPY_DETECTION("contentCopyDetection",
+                           "Whether the folders, and the data sets stored as many files, that are copies of one another are linked.  The default value is 'DETECT': the content fingerprints recorded by the surveys are compared on each refresh and each pair of copies is linked with a PeerDuplicateLink relationship that carries the evidence.  Set it to 'NONE' to turn this off.",
+                           DataType.STRING.getDisplayName(),
+                           "NONE",
+                           false),
+
+    /**
+     * The percentage of the files in the smaller of two folders that must be in the other, at the same place
+     * and with the same content, for the two to be linked as copies that have diverged.
+     */
+    CONTENT_COPY_OVERLAP_THRESHOLD("contentCopyOverlapThreshold",
+                                   "The percentage of the files in the smaller of two folders that must be in the other, at the same place and with the same content, for the two to be linked as copies that have diverged.  The default value is 50.",
+                                   DataType.INT.getDisplayName(),
+                                   "75",
+                                   false),
+
     ;
 
     public final String  name;
@@ -64,6 +83,18 @@ public enum MendelConfigurationProperty
     public final String  dataType;
     public final String  example;
     public final boolean isPlaceholder;
+
+
+    /**
+     * The value of contentCopyDetection that turns the detection of copies off.
+     */
+    public static final String NO_CONTENT_COPY_DETECTION = "NONE";
+
+
+    /**
+     * The default percentage of matching files for two folders to be linked as copies that have diverged.
+     */
+    public static final int DEFAULT_CONTENT_COPY_OVERLAP_THRESHOLD = 50;
 
 
     /**

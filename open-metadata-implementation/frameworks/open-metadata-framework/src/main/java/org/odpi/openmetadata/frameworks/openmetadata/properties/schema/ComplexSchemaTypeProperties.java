@@ -25,7 +25,6 @@ import static com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.PUBLIC_
 @JsonSubTypes({
         @JsonSubTypes.Type(value = RootSchemaTypeProperties.class, name = "RootSchemaTypeProperties"),
         @JsonSubTypes.Type(value = StructSchemaTypeProperties.class, name = "StructSchemaTypeProperties"),
-        @JsonSubTypes.Type(value = DirectorySchemaTypeProperties.class, name = "DirectorySchemaTypeProperties"),
         @JsonSubTypes.Type(value = APIParameterListProperties.class, name = "APIParameterListProperties"),
               })
 public class ComplexSchemaTypeProperties extends SchemaTypeProperties

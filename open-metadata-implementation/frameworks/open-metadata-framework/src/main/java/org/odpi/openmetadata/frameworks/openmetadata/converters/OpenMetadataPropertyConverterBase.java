@@ -8547,6 +8547,146 @@ public class OpenMetadataPropertyConverterBase
 
 
     /**
+     * Extract and delete the contentMatch property from the supplied element properties.
+     *
+     * @param elementProperties properties from element
+     * @return enum or null
+     */
+    protected ContentMatch removeContentMatch(ElementProperties elementProperties)
+    {
+        final String methodName = "removeContentMatch";
+
+        if (elementProperties != null)
+        {
+            String retrievedProperty = propertyHelper.removeEnumProperty(localServiceName,
+                                                                         OpenMetadataProperty.CONTENT_MATCH.name,
+                                                                         elementProperties,
+                                                                         methodName);
+
+            for (ContentMatch contentMatch : ContentMatch.values())
+            {
+                if (contentMatch.name().equals(retrievedProperty))
+                {
+                    return contentMatch;
+                }
+            }
+        }
+
+        return null;
+    }
+
+
+    /**
+     * Extract and delete the likelySourceGUID property from the supplied element properties.
+     *
+     * @param elementProperties properties from element
+     * @return string text or null
+     */
+    protected String removeLikelySourceGUID(ElementProperties elementProperties)
+    {
+        final String methodName = "removeLikelySourceGUID";
+
+        if (elementProperties != null)
+        {
+            return propertyHelper.removeStringProperty(localServiceName,
+                                                       OpenMetadataProperty.LIKELY_SOURCE_GUID.name,
+                                                       elementProperties,
+                                                       methodName);
+        }
+
+        return null;
+    }
+
+
+    /**
+     * Extract and delete the membersMatched property from the supplied element properties.
+     *
+     * @param elementProperties properties from element
+     * @return integer or null
+     */
+    protected Integer removeMembersMatched(ElementProperties elementProperties)
+    {
+        final String methodName = "removeMembersMatched";
+
+        if (elementProperties != null)
+        {
+            return propertyHelper.removeNullableIntProperty(localServiceName,
+                                                       OpenMetadataProperty.MEMBERS_MATCHED.name,
+                                                       elementProperties,
+                                                       methodName);
+        }
+
+        return null;
+    }
+
+
+    /**
+     * Extract and delete the membersDiffering property from the supplied element properties.
+     *
+     * @param elementProperties properties from element
+     * @return integer or null
+     */
+    protected Integer removeMembersDiffering(ElementProperties elementProperties)
+    {
+        final String methodName = "removeMembersDiffering";
+
+        if (elementProperties != null)
+        {
+            return propertyHelper.removeNullableIntProperty(localServiceName,
+                                                       OpenMetadataProperty.MEMBERS_DIFFERING.name,
+                                                       elementProperties,
+                                                       methodName);
+        }
+
+        return null;
+    }
+
+
+    /**
+     * Extract and delete the membersOnlyAtEnd1 property from the supplied element properties.
+     *
+     * @param elementProperties properties from element
+     * @return integer or null
+     */
+    protected Integer removeMembersOnlyAtEnd1(ElementProperties elementProperties)
+    {
+        final String methodName = "removeMembersOnlyAtEnd1";
+
+        if (elementProperties != null)
+        {
+            return propertyHelper.removeNullableIntProperty(localServiceName,
+                                                       OpenMetadataProperty.MEMBERS_ONLY_AT_END1.name,
+                                                       elementProperties,
+                                                       methodName);
+        }
+
+        return null;
+    }
+
+
+    /**
+     * Extract and delete the membersOnlyAtEnd2 property from the supplied element properties.
+     *
+     * @param elementProperties properties from element
+     * @return integer or null
+     */
+    protected Integer removeMembersOnlyAtEnd2(ElementProperties elementProperties)
+    {
+        final String methodName = "removeMembersOnlyAtEnd2";
+
+        if (elementProperties != null)
+        {
+            return propertyHelper.removeNullableIntProperty(localServiceName,
+                                                       OpenMetadataProperty.MEMBERS_ONLY_AT_END2.name,
+                                                       elementProperties,
+                                                       methodName);
+        }
+
+        return null;
+    }
+
+
+    /**
      * Extract and delete the regenerable property from the supplied element properties.
      *
      * @param elementProperties properties from element
@@ -17694,6 +17834,12 @@ public class OpenMetadataPropertyConverterBase
                 ((PeerDuplicateLinkProperties)relationshipBeanProperties).setStewardPropertyName(this.removeStewardPropertyName(elementProperties));
                 ((PeerDuplicateLinkProperties)relationshipBeanProperties).setSource(this.removeSource(elementProperties));
                 ((PeerDuplicateLinkProperties)relationshipBeanProperties).setNotes(this.removeNotes(elementProperties));
+                ((PeerDuplicateLinkProperties)relationshipBeanProperties).setContentMatch(this.removeContentMatch(elementProperties));
+                ((PeerDuplicateLinkProperties)relationshipBeanProperties).setLikelySourceGUID(this.removeLikelySourceGUID(elementProperties));
+                ((PeerDuplicateLinkProperties)relationshipBeanProperties).setMembersMatched(this.removeMembersMatched(elementProperties));
+                ((PeerDuplicateLinkProperties)relationshipBeanProperties).setMembersDiffering(this.removeMembersDiffering(elementProperties));
+                ((PeerDuplicateLinkProperties)relationshipBeanProperties).setMembersOnlyAtEnd1(this.removeMembersOnlyAtEnd1(elementProperties));
+                ((PeerDuplicateLinkProperties)relationshipBeanProperties).setMembersOnlyAtEnd2(this.removeMembersOnlyAtEnd2(elementProperties));
             }
             else if (propertyHelper.isTypeOf(relationshipHeader, OpenMetadataType.PERMITTED_PROCESSING_RELATIONSHIP.typeName))
             {
@@ -19641,17 +19787,17 @@ public class OpenMetadataPropertyConverterBase
 
                                     ((APIParameterListProperties)beanProperties).setRequired(this.removeRequired(elementProperties));
                                 }
-                                else if (propertyHelper.isTypeOf(openMetadataElement, OpenMetadataType.DIRECTORY_SCHEMA_TYPE.typeName))
-                                {
-                                    beanProperties = new DirectorySchemaTypeProperties();
-                                }
                                 else if (propertyHelper.isTypeOf(openMetadataElement, OpenMetadataType.STRUCT_SCHEMA_TYPE.typeName))
                                 {
                                     beanProperties = new StructSchemaTypeProperties();
                                 }
                                 else if (propertyHelper.isTypeOf(openMetadataElement, OpenMetadataType.ROOT_SCHEMA_TYPE.typeName))
                                 {
-                                    if (propertyHelper.isTypeOf(openMetadataElement, OpenMetadataType.API_SCHEMA_TYPE.typeName))
+                                    if (propertyHelper.isTypeOf(openMetadataElement, OpenMetadataType.DIRECTORY_SCHEMA_TYPE.typeName))
+                                    {
+                                        beanProperties = new DirectorySchemaTypeProperties();
+                                    }
+                                    else if (propertyHelper.isTypeOf(openMetadataElement, OpenMetadataType.API_SCHEMA_TYPE.typeName))
                                     {
                                         beanProperties = new APISchemaTypeProperties();
                                     }

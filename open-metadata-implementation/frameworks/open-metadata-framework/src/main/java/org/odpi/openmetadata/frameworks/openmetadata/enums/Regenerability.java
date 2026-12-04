@@ -31,7 +31,7 @@ public enum Regenerability implements OpenMetadataEnum
 
     private static final String ENUM_DESCRIPTION = "Whether content can be produced again from its inputs.";
     private static final String ENUM_DESCRIPTION_GUID = "c2fbcaf1-ab4e-4c68-aa63-858c39a64c77";
-    private static final String ENUM_DESCRIPTION_WIKI = OpenMetadataWikiPages.MODEL_0010_BASE_MODEL;
+    private static final String ENUM_DESCRIPTION_WIKI = OpenMetadataWikiPages.MODEL_0265_ANALYTIC_ASSETS;
 
     private final String  descriptionGUID;
     private final int     ordinal;

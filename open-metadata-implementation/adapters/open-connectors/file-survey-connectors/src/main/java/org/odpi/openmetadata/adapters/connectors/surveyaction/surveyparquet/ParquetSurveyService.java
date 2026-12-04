@@ -625,19 +625,25 @@ public class ParquetSurveyService extends SurveyActionServiceConnector
                                                                                    OpenMetadataProperty.QUALIFIED_NAME.name,
                                                                                    assetProperties.getQualifiedName() + "_rootSchemaType");
 
-            String schemaTypeGUID = openMetadataStore.createMetadataElementInStore(schemaType,
-                                                                                   new NewElementProperties(elementProperties));
-            if (schemaTypeGUID != null)
-            {
-                openMetadataStore.createRelatedElementsInStore(OpenMetadataType.SCHEMA_RELATIONSHIP.typeName,
-                                                               assetElement.getElementHeader().getGUID(),
-                                                               schemaTypeGUID,
-                                                               null,
-                                                               null,
-                                                               null);
-            }
+            /*
+             * The schema type is anchored to the file and created already attached to it, so that it is
+             * removed with the file.  A schema type that was its own anchor outlived the file, and its
+             * qualified name then stopped a later file with the same path name from being surveyed.
+             */
+            NewElementOptions newElementOptions = new NewElementOptions(openMetadataStore.getMetadataSourceOptions());
 
-            return schemaTypeGUID;
+            newElementOptions.setAnchorGUID(assetElement.getElementHeader().getGUID());
+            newElementOptions.setIsOwnAnchor(false);
+            newElementOptions.setAnchorScopeGUIDs(null);
+            newElementOptions.setParentGUID(assetElement.getElementHeader().getGUID());
+            newElementOptions.setParentAtEnd1(true);
+            newElementOptions.setParentRelationshipTypeName(OpenMetadataType.SCHEMA_RELATIONSHIP.typeName);
+
+            return openMetadataStore.createMetadataElementInStore(schemaType,
+                                                                  newElementOptions,
+                                                                  null,
+                                                                  new NewElementProperties(elementProperties),
+                                                                  null);
         }
 
         return null;

@@ -6,6 +6,7 @@ package org.odpi.openmetadata.frameworks.openmetadata.properties.governance;
 import com.fasterxml.jackson.annotation.JsonAutoDetect;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
+import org.odpi.openmetadata.frameworks.openmetadata.enums.ContentMatch;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.RelationshipBeanProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.types.OpenMetadataType;
 
@@ -29,6 +30,12 @@ public class PeerDuplicateLinkProperties extends RelationshipBeanProperties
     private String stewardPropertyName = null;
     private String source              = null;
     private String notes               = null;
+    private ContentMatch contentMatch        = null;
+    private String       likelySourceGUID    = null;
+    private Integer      membersMatched      = null;
+    private Integer      membersDiffering    = null;
+    private Integer      membersOnlyAtEnd1   = null;
+    private Integer      membersOnlyAtEnd2   = null;
 
 
     /**
@@ -54,10 +61,16 @@ public class PeerDuplicateLinkProperties extends RelationshipBeanProperties
         {
             statusIdentifier = template.getStatusIdentifier();
             steward = template.getSteward();
-            stewardTypeName = template.getStewardPropertyName();
+            stewardTypeName = template.getStewardTypeName();
             stewardPropertyName = template.getStewardPropertyName();
             source = template.getSource();
             notes = template.getNotes();
+            contentMatch = template.getContentMatch();
+            likelySourceGUID = template.getLikelySourceGUID();
+            membersMatched = template.getMembersMatched();
+            membersDiffering = template.getMembersDiffering();
+            membersOnlyAtEnd1 = template.getMembersOnlyAtEnd1();
+            membersOnlyAtEnd2 = template.getMembersOnlyAtEnd2();
         }
     }
 
@@ -195,6 +208,138 @@ public class PeerDuplicateLinkProperties extends RelationshipBeanProperties
 
 
     /**
+     * Return how the content of the two elements compares.
+     *
+     * @return enum
+     */
+    public ContentMatch getContentMatch()
+    {
+        return contentMatch;
+    }
+
+
+    /**
+     * Set up how the content of the two elements compares.
+     *
+     * @param contentMatch enum
+     */
+    public void setContentMatch(ContentMatch contentMatch)
+    {
+        this.contentMatch = contentMatch;
+    }
+
+
+    /**
+     * Return the unique identifier of the element that is likely to be the original.
+     *
+     * @return string
+     */
+    public String getLikelySourceGUID()
+    {
+        return likelySourceGUID;
+    }
+
+
+    /**
+     * Set up the unique identifier of the element that is likely to be the original.
+     *
+     * @param likelySourceGUID string
+     */
+    public void setLikelySourceGUID(String likelySourceGUID)
+    {
+        this.likelySourceGUID = likelySourceGUID;
+    }
+
+
+    /**
+     * Return the number of members that are in both elements with the same content.
+     *
+     * @return integer
+     */
+    public Integer getMembersMatched()
+    {
+        return membersMatched;
+    }
+
+
+    /**
+     * Set up the number of members that are in both elements with the same content.
+     *
+     * @param membersMatched integer
+     */
+    public void setMembersMatched(Integer membersMatched)
+    {
+        this.membersMatched = membersMatched;
+    }
+
+
+    /**
+     * Return the number of members that are in both elements with different content.
+     *
+     * @return integer
+     */
+    public Integer getMembersDiffering()
+    {
+        return membersDiffering;
+    }
+
+
+    /**
+     * Set up the number of members that are in both elements with different content.
+     *
+     * @param membersDiffering integer
+     */
+    public void setMembersDiffering(Integer membersDiffering)
+    {
+        this.membersDiffering = membersDiffering;
+    }
+
+
+    /**
+     * Return the number of members that are only in the element at end 1.
+     *
+     * @return integer
+     */
+    public Integer getMembersOnlyAtEnd1()
+    {
+        return membersOnlyAtEnd1;
+    }
+
+
+    /**
+     * Set up the number of members that are only in the element at end 1.
+     *
+     * @param membersOnlyAtEnd1 integer
+     */
+    public void setMembersOnlyAtEnd1(Integer membersOnlyAtEnd1)
+    {
+        this.membersOnlyAtEnd1 = membersOnlyAtEnd1;
+    }
+
+
+    /**
+     * Return the number of members that are only in the element at end 2.
+     *
+     * @return integer
+     */
+    public Integer getMembersOnlyAtEnd2()
+    {
+        return membersOnlyAtEnd2;
+    }
+
+
+    /**
+     * Set up the number of members that are only in the element at end 2.
+     *
+     * @param membersOnlyAtEnd2 integer
+     */
+    public void setMembersOnlyAtEnd2(Integer membersOnlyAtEnd2)
+    {
+        this.membersOnlyAtEnd2 = membersOnlyAtEnd2;
+    }
+
+
+    /**
      * JSON-style toString.
      *
      * @return list of properties and their values.
@@ -209,6 +354,12 @@ public class PeerDuplicateLinkProperties extends RelationshipBeanProperties
                 ", stewardPropertyName='" + stewardPropertyName + '\'' +
                 ", source='" + source + '\'' +
                 ", notes='" + notes + '\'' +
+                ", contentMatch=" + contentMatch +
+                ", likelySourceGUID=" + likelySourceGUID +
+                ", membersMatched=" + membersMatched +
+                ", membersDiffering=" + membersDiffering +
+                ", membersOnlyAtEnd1=" + membersOnlyAtEnd1 +
+                ", membersOnlyAtEnd2=" + membersOnlyAtEnd2 +
                 "} " + super.toString();
     }
 
@@ -231,7 +382,13 @@ public class PeerDuplicateLinkProperties extends RelationshipBeanProperties
                 Objects.equals(stewardTypeName, that.stewardTypeName) &&
                 Objects.equals(stewardPropertyName, that.stewardPropertyName) &&
                 Objects.equals(source, that.source) &&
-                Objects.equals(notes, that.notes);
+                Objects.equals(notes, that.notes) &&
+                contentMatch == that.contentMatch &&
+                Objects.equals(likelySourceGUID, that.likelySourceGUID) &&
+                Objects.equals(membersMatched, that.membersMatched) &&
+                Objects.equals(membersDiffering, that.membersDiffering) &&
+                Objects.equals(membersOnlyAtEnd1, that.membersOnlyAtEnd1) &&
+                Objects.equals(membersOnlyAtEnd2, that.membersOnlyAtEnd2);
     }
 
     /**
@@ -242,6 +399,7 @@ public class PeerDuplicateLinkProperties extends RelationshipBeanProperties
     @Override
     public int hashCode()
     {
-        return Objects.hash(super.hashCode(), statusIdentifier, steward, stewardTypeName, stewardPropertyName, source, notes);
+        return Objects.hash(super.hashCode(), statusIdentifier, steward, stewardTypeName, stewardPropertyName, source, notes,
+                            contentMatch, likelySourceGUID, membersMatched, membersDiffering, membersOnlyAtEnd1, membersOnlyAtEnd2);
     }
 }

@@ -154,6 +154,8 @@ public class MendelAutomatedDuplicateManagerConnector extends IntegrationConnect
     private List<String> duplicateRelationshipTypes = new ArrayList<>();
     private List<String> duplicateAttachmentTypes   = new ArrayList<>();
     private boolean      reportDuplicatesOnly       = false;
+    private boolean      contentCopyDetection       = true;
+    private int          contentCopyThreshold       = MendelConfigurationProperty.DEFAULT_CONTENT_COPY_OVERLAP_THRESHOLD;
 
     private static final Logger log = LoggerFactory.getLogger(MendelAutomatedDuplicateManagerConnector.class);
 
@@ -188,6 +190,20 @@ public class MendelAutomatedDuplicateManagerConnector extends IntegrationConnect
         reportDuplicatesOnly       = super.getBooleanConfigurationProperty(MendelConfigurationProperty.REPORT_DUPLICATES_ONLY.getName(),
                                                                            connectionBean.getConfigurationProperties());
 
+        Object configuredCopyDetection = (connectionBean.getConfigurationProperties() == null) ? null :
+                connectionBean.getConfigurationProperties().get(MendelConfigurationProperty.CONTENT_COPY_DETECTION.getName());
+
+        contentCopyDetection = (configuredCopyDetection == null) ||
+                               (! MendelConfigurationProperty.NO_CONTENT_COPY_DETECTION.equalsIgnoreCase(configuredCopyDetection.toString().trim()));
+
+        int configuredCopyThreshold = super.getIntConfigurationProperty(MendelConfigurationProperty.CONTENT_COPY_OVERLAP_THRESHOLD.getName(),
+                                                                        connectionBean.getConfigurationProperties());
+
+        if ((configuredCopyThreshold > 0) && (configuredCopyThreshold <= 100))
+        {
+            contentCopyThreshold = configuredCopyThreshold;
+        }
+
         logRecord(methodName,
                   MendelAuditCode.STARTING_CONNECTOR.getMessageDefinition(connectorName,
                                                                           integrationContext.getMetadataAccessServer(),
@@ -217,6 +233,23 @@ public class MendelAutomatedDuplicateManagerConnector extends IntegrationConnect
                 this.reconsiderOwnValidations(duplicateLinks);
                 this.removeRetiredClassifications(duplicateLinks);
                 this.consolidateValidatedClusters(duplicateLinks);
+            }
+
+            /*
+             * The folders that are copies of one another are linked, with the evidence.  These links are not
+             * reviewed by the passes above: a copy is a separate resource, so nothing is validated or
+             * consolidated.
+             */
+            if (contentCopyDetection)
+            {
+                MendelFolderCopyDetector copyDetector = new MendelFolderCopyDetector(integrationContext.getOpenMetadataStore(),
+                                                                                     integrationContext.getMaxPageSize(),
+                                                                                     propertyHelper,
+                                                                                     connectorName,
+                                                                                     contentCopyThreshold,
+                                                                                     auditLog);
+
+                copyDetector.detectCopies(duplicateLinks);
             }
 
             if ((! duplicateRelationshipTypes.isEmpty()) || (! duplicateAttachmentTypes.isEmpty()))
@@ -505,6 +538,19 @@ public class MendelAutomatedDuplicateManagerConnector extends IntegrationConnect
             /*
              * A steward (or a previous pass of this connector) has already ruled on this link.  This is also
              * the case for the event that results from this connector's own update, which is why there is no loop.
+             */
+            return;
+        }
+
+        if (propertyHelper.getEnumPropertySymbolicName(connectorName,
+                                                       OpenMetadataProperty.CONTENT_MATCH.name,
+                                                       duplicateLink.getRelationshipProperties(),
+                                                       "reviewUndecidedLink") != null)
+        {
+            /*
+             * The link records that one element is a copy of the content of the other.  The two are separate
+             * resources, so the link is not validated and no to do is raised: it is evidence for the people
+             * deciding which copies to keep.
              */
             return;
         }

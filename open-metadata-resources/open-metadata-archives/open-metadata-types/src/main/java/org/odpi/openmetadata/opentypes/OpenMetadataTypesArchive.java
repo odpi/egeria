@@ -3,6 +3,7 @@
 package org.odpi.openmetadata.opentypes;
 
 
+import org.odpi.openmetadata.frameworks.openmetadata.enums.ContentMatch;
 import org.odpi.openmetadata.frameworks.openmetadata.enums.Regenerability;
 import org.odpi.openmetadata.frameworks.openmetadata.enums.SealStatus;
 import org.odpi.openmetadata.frameworks.openmetadata.types.OpenMetadataProperty;
@@ -166,6 +167,7 @@ public class OpenMetadataTypesArchive
         update0265AnalyticsAssets();
         update0280SoftwareDevelopmentAssets();
         update0438NamingStandards();
+        update0465DuplicateProcessing();
         add0520ProcessSchemas();
         add0538DirectorySchemas();
         add0565DesignModelBoundaries();
@@ -186,12 +188,6 @@ public class OpenMetadataTypesArchive
      */
     private void update0010BaseModel()
     {
-        this.archiveBuilder.addClassificationDef(getSupersededClassification());
-        this.archiveBuilder.addClassificationDef(getContentRelevanceClassification());
-        this.archiveBuilder.addEnumDef(getSealStatusEnum());
-        this.archiveBuilder.addClassificationDef(getSealedClassification());
-        this.archiveBuilder.addEnumDef(getRegenerabilityEnum());
-        this.archiveBuilder.addClassificationDef(getDerivedDataClassification());
         this.archiveBuilder.addTypeDefPatch(updateReferenceableEntity());
 
         this.archiveBuilder.addRelationshipDef(getStampedRelationship());
@@ -817,6 +813,321 @@ public class OpenMetadataTypesArchive
      */
 
     /**
+     * Identify the element holding the files for a branch of a source code repository.
+     */
+    private void update0280SoftwareDevelopmentAssets()
+    {
+        this.archiveBuilder.addClassificationDef(getBranchClassification());
+    }
+
+
+    /**
+     * Branch identifies the element that holds the files for a specific branch of a source code repository.
+     *
+     * @return classification def
+     */
+    private ClassificationDef getBranchClassification()
+    {
+        ClassificationDef classificationDef = archiveHelper.getClassificationDef(OpenMetadataType.BRANCH_CLASSIFICATION,
+                                                                                 null,
+                                                                                 this.archiveBuilder.getEntityDef(OpenMetadataType.REFERENCEABLE.typeName),
+                                                                                 false);
+
+        /*
+         * Build the attributes
+         */
+        List<TypeDefAttribute> properties = new ArrayList<>();
+
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.DISPLAY_NAME));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.SCOPE));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.PURPOSE));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.URL));
+
+        classificationDef.setPropertiesDefinition(properties);
+
+        return classificationDef;
+    }
+
+
+    /*
+     * -------------------------------------------------------------------------------------------------------
+     */
+
+    /**
+     * A layout standard rule requires the files and directories beneath a directory to follow a defined layout.
+     */
+    private void update0438NamingStandards()
+    {
+        this.archiveBuilder.addEntityDef(getLayoutStandardRuleEntity());
+    }
+
+
+    /**
+     * LayoutStandardRule is a governance rule that requires the files and directories beneath a directory to follow
+     * the layout described by a DirectorySchemaType.  The rule is linked to the DirectorySchemaType using the
+     * ImplementedBy relationship and to each directory it applies to using the GovernedBy relationship.
+     *
+     * @return entity definition
+     */
+    private EntityDef getLayoutStandardRuleEntity()
+    {
+        EntityDef entityDef = archiveHelper.getDefaultEntityDef(OpenMetadataType.LAYOUT_STANDARD_RULE,
+                                                                this.archiveBuilder.getEntityDef(OpenMetadataType.GOVERNANCE_RULE.typeName));
+
+        /*
+         * Build the attributes
+         */
+        List<TypeDefAttribute> properties = new ArrayList<>();
+
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.ENFORCEMENT_MODE));
+
+        entityDef.setPropertiesDefinition(properties);
+
+        return entityDef;
+    }
+
+
+    /*
+     * -------------------------------------------------------------------------------------------------------
+     */
+
+    /**
+     * PeerDuplicateLink gains the evidence for a link between two elements where one appears to be a copy of
+     * the other: how their content compares, which is likely to be the original, and the counts of the
+     * members that were compared.
+     */
+    private void update0465DuplicateProcessing()
+    {
+        this.archiveBuilder.addEnumDef(getContentMatchEnum());
+        this.archiveBuilder.addTypeDefPatch(updatePeerDuplicateLinkRelationship());
+    }
+
+
+    /**
+     * ContentMatch records how the content of two elements compares.
+     *
+     * @return enum def
+     */
+    private EnumDef getContentMatchEnum()
+    {
+        EnumDef enumDef = archiveHelper.getEmptyEnumDef(ContentMatch.getOpenTypeGUID(),
+                                                        ContentMatch.getOpenTypeName(),
+                                                        ContentMatch.getOpenTypeDescription(),
+                                                        ContentMatch.getOpenTypeDescriptionGUID(),
+                                                        ContentMatch.getOpenTypeDescriptionWiki());
+
+        ArrayList<EnumElementDef> elementDefs = new ArrayList<>();
+        EnumElementDef            elementDef;
+
+        for (ContentMatch enumValue : ContentMatch.values())
+        {
+            elementDef = archiveHelper.getEnumElementDef(enumValue.getOrdinal(),
+                                                         enumValue.name(),
+                                                         enumValue.getDescription(),
+                                                         enumValue.getDescriptionGUID());
+
+            elementDefs.add(elementDef);
+
+            if (enumValue.isDefault())
+            {
+                enumDef.setDefaultValue(elementDef);
+            }
+        }
+
+        enumDef.setElementDefs(elementDefs);
+
+        return enumDef;
+    }
+
+
+    /**
+     * PeerDuplicateLink gains the attributes that describe how the content of the two linked elements compares.
+     *
+     * @return patch
+     */
+    private TypeDefPatch updatePeerDuplicateLinkRelationship()
+    {
+        TypeDefPatch typeDefPatch = archiveBuilder.getPatchForType(OpenMetadataType.PEER_DUPLICATE_LINK.typeName);
+
+        typeDefPatch.setUpdatedBy(originatorName);
+        typeDefPatch.setUpdateTime(creationDate);
+
+        List<TypeDefAttribute> properties = new ArrayList<>();
+
+        properties.add(archiveHelper.getEnumTypeDefAttribute(OpenMetadataProperty.CONTENT_MATCH));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.LIKELY_SOURCE_GUID));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.MEMBERS_MATCHED));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.MEMBERS_DIFFERING));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.MEMBERS_ONLY_AT_END1));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.MEMBERS_ONLY_AT_END2));
+
+        typeDefPatch.setPropertyDefinitions(properties);
+
+        return typeDefPatch;
+    }
+
+
+    /*
+     * -------------------------------------------------------------------------------------------------------
+     */
+
+    /**
+     * The types of data values that are used to initialize a process when it runs.
+     */
+    private void add0520ProcessSchemas()
+    {
+        this.archiveBuilder.addRelationshipDef(getSupportedVariableTypeRelationship());
+    }
+
+
+    /**
+     * SupportedVariableType describes a type of data value that is used to initialize/configure an element such as a process.
+     *
+     * @return relationship definition
+     */
+    private RelationshipDef getSupportedVariableTypeRelationship()
+    {
+        RelationshipDef relationshipDef = archiveHelper.getBasicRelationshipDef(OpenMetadataType.SUPPORTED_VARIABLE_TYPE_RELATIONSHIP,
+                                                                                this.archiveBuilder.getRelationshipDef(OpenMetadataType.LABELED_RELATIONSHIP.typeName),
+                                                                                ClassificationPropagationRule.NONE);
+
+        RelationshipEndDef relationshipEndDef;
+
+        /*
+         * Set up end 1.
+         */
+        final String                     end1AttributeName            = "processVariableTypeUses";
+        final String                     end1AttributeDescription     = "The elements that are configured with data values of this type.";
+        final String                     end1AttributeDescriptionGUID = null;
+
+        relationshipEndDef = archiveHelper.getRelationshipEndDef(this.archiveBuilder.getEntityDef(OpenMetadataType.REFERENCEABLE.typeName),
+                                                                 end1AttributeName,
+                                                                 end1AttributeDescription,
+                                                                 end1AttributeDescriptionGUID,
+                                                                 RelationshipEndCardinality.ANY_NUMBER);
+        relationshipDef.setEndDef1(relationshipEndDef);
+
+        /*
+         * Set up end 2.
+         */
+        final String                     end2AttributeName            = "processVariableTypes";
+        final String                     end2AttributeDescription     = "The types of data values used to configure the element.";
+        final String                     end2AttributeDescriptionGUID = null;
+
+        relationshipEndDef = archiveHelper.getRelationshipEndDef(this.archiveBuilder.getEntityDef(OpenMetadataType.SCHEMA_TYPE.typeName),
+                                                                 end2AttributeName,
+                                                                 end2AttributeDescription,
+                                                                 end2AttributeDescriptionGUID,
+                                                                 RelationshipEndCardinality.ANY_NUMBER);
+        relationshipDef.setEndDef2(relationshipEndDef);
+
+        /*
+         * Build the attributes
+         */
+        List<TypeDefAttribute> properties = new ArrayList<>();
+
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.POSITION));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.MIN_CARDINALITY));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.MAX_CARDINALITY));
+
+        relationshipDef.setPropertiesDefinition(properties);
+
+        return relationshipDef;
+    }
+
+
+    /*
+     * -------------------------------------------------------------------------------------------------------
+     */
+
+    /**
+     * A directory schema describes the layout of the files and directories beneath a directory.
+     */
+    private void add0538DirectorySchemas()
+    {
+        this.archiveBuilder.addEntityDef(getDirectorySchemaTypeEntity());
+        this.archiveBuilder.addEntityDef(getPathSegmentAttributeEntity());
+    }
+
+
+    /**
+     * DirectorySchemaType describes the layout of the files and directories beneath a directory.  It is attached
+     * to the FileFolder for the directory using the Schema relationship, and its top-level path segments are
+     * attached to it using the AttributeForSchema relationship.
+     *
+     * @return entity definition
+     */
+    private EntityDef getDirectorySchemaTypeEntity()
+    {
+        return archiveHelper.getDefaultEntityDef(OpenMetadataType.DIRECTORY_SCHEMA_TYPE,
+                                                 this.archiveBuilder.getEntityDef(OpenMetadataType.ROOT_SCHEMA_TYPE.typeName));
+    }
+
+
+    /**
+     * PathSegmentAttribute describes a file or directory that is expected at one level of a directory layout.
+     * The segments for the next level down are attached to it using the NestedSchemaAttribute relationship.
+     *
+     * @return entity definition
+     */
+    private EntityDef getPathSegmentAttributeEntity()
+    {
+        EntityDef entityDef = archiveHelper.getDefaultEntityDef(OpenMetadataType.PATH_SEGMENT_ATTRIBUTE,
+                                                                this.archiveBuilder.getEntityDef(OpenMetadataType.SCHEMA_ATTRIBUTE.typeName));
+
+        /*
+         * Build the attributes
+         */
+        List<TypeDefAttribute> properties = new ArrayList<>();
+
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.SEGMENT_TYPE));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.NAME_PATTERN));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.REQUIRED));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.MULTIPLE));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.ARTIFACT_ROLE));
+
+        entityDef.setPropertiesDefinition(properties);
+
+        return entityDef;
+    }
+
+
+    /*
+     * -------------------------------------------------------------------------------------------------------
+     */
+
+    /**
+     * A parametric sweep groups the runs of the same processing that use different combinations of parameter values.
+     * The classifications describe the files and directories that analytics work produces and consumes: content
+     * that has been superseded, sealed, classified by its relevance or derived from other content.
+     */
+    private void update0265AnalyticsAssets()
+    {
+        this.archiveBuilder.addEntityDef(getParametricSweepEntity());
+
+        this.archiveBuilder.addClassificationDef(getSupersededClassification());
+        this.archiveBuilder.addClassificationDef(getContentRelevanceClassification());
+        this.archiveBuilder.addEnumDef(getSealStatusEnum());
+        this.archiveBuilder.addClassificationDef(getSealedClassification());
+        this.archiveBuilder.addEnumDef(getRegenerabilityEnum());
+        this.archiveBuilder.addClassificationDef(getDerivedDataClassification());
+    }
+
+
+    /**
+     * ParametricSweep is a collection of runs of the same processing, such as an analytics model, where each run
+     * uses a different combination of parameter values.
+     *
+     * @return entity definition
+     */
+    private EntityDef getParametricSweepEntity()
+    {
+        return archiveHelper.getDefaultEntityDef(OpenMetadataType.PARAMETRIC_SWEEP,
+                                                 this.archiveBuilder.getEntityDef(OpenMetadataType.COLLECTION.typeName));
+    }
+
+
+    /**
      * Superseded marks an element that describes something that has been replaced by a later version,
      * a restatement or a correction.
      *
@@ -1019,143 +1330,6 @@ public class OpenMetadataTypesArchive
      */
 
     /**
-     * Identify the element holding the files for a branch of a source code repository.
-     */
-    private void update0280SoftwareDevelopmentAssets()
-    {
-        this.archiveBuilder.addClassificationDef(getBranchClassification());
-    }
-
-
-    /**
-     * Branch identifies the element that holds the files for a specific branch of a source code repository.
-     *
-     * @return classification def
-     */
-    private ClassificationDef getBranchClassification()
-    {
-        ClassificationDef classificationDef = archiveHelper.getClassificationDef(OpenMetadataType.BRANCH_CLASSIFICATION,
-                                                                                 null,
-                                                                                 this.archiveBuilder.getEntityDef(OpenMetadataType.REFERENCEABLE.typeName),
-                                                                                 false);
-
-        /*
-         * Build the attributes
-         */
-        List<TypeDefAttribute> properties = new ArrayList<>();
-
-        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.DISPLAY_NAME));
-        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.SCOPE));
-        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.PURPOSE));
-        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.URL));
-
-        classificationDef.setPropertiesDefinition(properties);
-
-        return classificationDef;
-    }
-
-
-    /*
-     * -------------------------------------------------------------------------------------------------------
-     */
-
-    /**
-     * The types of data values that are used to initialize a process when it runs.
-     */
-    private void add0520ProcessSchemas()
-    {
-        this.archiveBuilder.addRelationshipDef(getSupportedVariableTypeRelationship());
-    }
-
-
-    /**
-     * SupportedVariableType describes a type of data value that is used to initialize/configure an element such as a process.
-     *
-     * @return relationship definition
-     */
-    private RelationshipDef getSupportedVariableTypeRelationship()
-    {
-        RelationshipDef relationshipDef = archiveHelper.getBasicRelationshipDef(OpenMetadataType.SUPPORTED_VARIABLE_TYPE_RELATIONSHIP,
-                                                                                this.archiveBuilder.getRelationshipDef(OpenMetadataType.LABELED_RELATIONSHIP.typeName),
-                                                                                ClassificationPropagationRule.NONE);
-
-        RelationshipEndDef relationshipEndDef;
-
-        /*
-         * Set up end 1.
-         */
-        final String                     end1AttributeName            = "processVariableTypeUses";
-        final String                     end1AttributeDescription     = "The elements that are configured with data values of this type.";
-        final String                     end1AttributeDescriptionGUID = null;
-
-        relationshipEndDef = archiveHelper.getRelationshipEndDef(this.archiveBuilder.getEntityDef(OpenMetadataType.REFERENCEABLE.typeName),
-                                                                 end1AttributeName,
-                                                                 end1AttributeDescription,
-                                                                 end1AttributeDescriptionGUID,
-                                                                 RelationshipEndCardinality.ANY_NUMBER);
-        relationshipDef.setEndDef1(relationshipEndDef);
-
-        /*
-         * Set up end 2.
-         */
-        final String                     end2AttributeName            = "processVariableTypes";
-        final String                     end2AttributeDescription     = "The types of data values used to configure the element.";
-        final String                     end2AttributeDescriptionGUID = null;
-
-        relationshipEndDef = archiveHelper.getRelationshipEndDef(this.archiveBuilder.getEntityDef(OpenMetadataType.SCHEMA_TYPE.typeName),
-                                                                 end2AttributeName,
-                                                                 end2AttributeDescription,
-                                                                 end2AttributeDescriptionGUID,
-                                                                 RelationshipEndCardinality.ANY_NUMBER);
-        relationshipDef.setEndDef2(relationshipEndDef);
-
-        /*
-         * Build the attributes
-         */
-        List<TypeDefAttribute> properties = new ArrayList<>();
-
-        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.POSITION));
-        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.MIN_CARDINALITY));
-        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.MAX_CARDINALITY));
-
-        relationshipDef.setPropertiesDefinition(properties);
-
-        return relationshipDef;
-    }
-
-
-
-    /*
-     * -------------------------------------------------------------------------------------------------------
-     */
-
-    /**
-     * A parametric sweep groups the runs of the same processing that use different combinations of parameter values.
-     */
-    private void update0265AnalyticsAssets()
-    {
-        this.archiveBuilder.addEntityDef(getParametricSweepEntity());
-    }
-
-
-    /**
-     * ParametricSweep is a collection of runs of the same processing, such as an analytics model, where each run
-     * uses a different combination of parameter values.
-     *
-     * @return entity definition
-     */
-    private EntityDef getParametricSweepEntity()
-    {
-        return archiveHelper.getDefaultEntityDef(OpenMetadataType.PARAMETRIC_SWEEP,
-                                                 this.archiveBuilder.getEntityDef(OpenMetadataType.COLLECTION.typeName));
-    }
-
-
-    /*
-     * -------------------------------------------------------------------------------------------------------
-     */
-
-    /**
      * A design model boundary organizes the content of a design model into a hierarchical structure.
      */
     private void add0565DesignModelBoundaries()
@@ -1198,100 +1372,6 @@ public class OpenMetadataTypesArchive
     {
         return archiveHelper.getDefaultEntityDef(OpenMetadataType.SOLUTION_BOUNDARY,
                                                  this.archiveBuilder.getEntityDef(OpenMetadataType.DESIGN_MODEL_BOUNDARY.typeName));
-    }
-
-
-    /*
-     * -------------------------------------------------------------------------------------------------------
-     */
-
-    /**
-     * A layout standard rule requires the files and directories beneath a directory to follow a defined layout.
-     */
-    private void update0438NamingStandards()
-    {
-        this.archiveBuilder.addEntityDef(getLayoutStandardRuleEntity());
-    }
-
-
-    /**
-     * LayoutStandardRule is a governance rule that requires the files and directories beneath a directory to follow
-     * the layout described by a DirectorySchemaType.  The rule is linked to the DirectorySchemaType using the
-     * ImplementedBy relationship and to each directory it applies to using the GovernedBy relationship.
-     *
-     * @return entity definition
-     */
-    private EntityDef getLayoutStandardRuleEntity()
-    {
-        EntityDef entityDef = archiveHelper.getDefaultEntityDef(OpenMetadataType.LAYOUT_STANDARD_RULE,
-                                                                this.archiveBuilder.getEntityDef(OpenMetadataType.GOVERNANCE_RULE.typeName));
-
-        /*
-         * Build the attributes
-         */
-        List<TypeDefAttribute> properties = new ArrayList<>();
-
-        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.ENFORCEMENT_MODE));
-
-        entityDef.setPropertiesDefinition(properties);
-
-        return entityDef;
-    }
-
-
-    /*
-     * -------------------------------------------------------------------------------------------------------
-     */
-
-    /**
-     * A directory schema describes the layout of the files and directories beneath a directory.
-     */
-    private void add0538DirectorySchemas()
-    {
-        this.archiveBuilder.addEntityDef(getDirectorySchemaTypeEntity());
-        this.archiveBuilder.addEntityDef(getPathSegmentAttributeEntity());
-    }
-
-
-    /**
-     * DirectorySchemaType describes the layout of the files and directories beneath a directory.  It is attached
-     * to the FileFolder for the directory using the Schema relationship, and its top-level path segments are
-     * attached to it using the AttributeForSchema relationship.
-     *
-     * @return entity definition
-     */
-    private EntityDef getDirectorySchemaTypeEntity()
-    {
-        return archiveHelper.getDefaultEntityDef(OpenMetadataType.DIRECTORY_SCHEMA_TYPE,
-                                                 this.archiveBuilder.getEntityDef(OpenMetadataType.COMPLEX_SCHEMA_TYPE.typeName));
-    }
-
-
-    /**
-     * PathSegmentAttribute describes a file or directory that is expected at one level of a directory layout.
-     * The segments for the next level down are attached to it using the NestedSchemaAttribute relationship.
-     *
-     * @return entity definition
-     */
-    private EntityDef getPathSegmentAttributeEntity()
-    {
-        EntityDef entityDef = archiveHelper.getDefaultEntityDef(OpenMetadataType.PATH_SEGMENT_ATTRIBUTE,
-                                                                this.archiveBuilder.getEntityDef(OpenMetadataType.SCHEMA_ATTRIBUTE.typeName));
-
-        /*
-         * Build the attributes
-         */
-        List<TypeDefAttribute> properties = new ArrayList<>();
-
-        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.SEGMENT_TYPE));
-        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.NAME_PATTERN));
-        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.REQUIRED));
-        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.MULTIPLE));
-        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.ARTIFACT_ROLE));
-
-        entityDef.setPropertiesDefinition(properties);
-
-        return entityDef;
     }
 
 

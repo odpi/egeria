@@ -22,6 +22,7 @@ import org.odpi.openmetadata.adapters.connectors.surveyaction.extractors.format.
 import org.odpi.openmetadata.adapters.connectors.surveyaction.extractors.format.FormatMetadata;
 import org.odpi.openmetadata.adapters.connectors.surveyaction.extractors.FileStatsExtractor;
 import org.odpi.openmetadata.adapters.connectors.surveyaction.ffdc.SurveyServiceAuditCode;
+import org.odpi.openmetadata.adapters.connectors.surveyaction.fingerprint.ContentFingerprintRecorder;
 import org.odpi.openmetadata.adapters.connectors.surveyaction.seal.SealProcessor;
 import org.odpi.openmetadata.frameworks.auditlog.AuditLog;
 import org.odpi.openmetadata.frameworks.auditlog.AuditLoggingBase;
@@ -462,6 +463,25 @@ public class FolderSurveyService extends SurveyActionServiceConnector
             sealProcessor.process(assetElement, rootFolder, canonicalRootPathName, true);
 
             this.storeSealAnnotations(sealProcessor.getProfileAnnotations(), annotationStore);
+
+            /*
+             * Record the content fingerprints of the files and directories if that is asked for, so that the
+             * directories that are copies of one another can be found.
+             */
+            ContentFingerprintRecorder fingerprintRecorder = new ContentFingerprintRecorder(this,
+                                                                                            surveyContext,
+                                                                                            auditLog,
+                                                                                            surveyActionServiceName,
+                                                                                            SurveyFolderAnnotationType.CONTENT_FINGERPRINT);
+
+            ResourceMeasureAnnotationProperties fingerprintAnnotation = fingerprintRecorder.record(assetElement.getElementHeader().getGUID(),
+                                                                                                   rootFolder,
+                                                                                                   canonicalRootPathName);
+
+            if (fingerprintAnnotation != null)
+            {
+                annotationStore.addAnnotation(fingerprintAnnotation, null);
+            }
 
             /*
              * Stopping here records the folder's measurements and profiles without writing out the files that

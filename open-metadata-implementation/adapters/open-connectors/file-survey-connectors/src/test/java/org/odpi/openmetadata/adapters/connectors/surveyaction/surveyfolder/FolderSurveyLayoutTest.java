@@ -305,7 +305,7 @@ public class FolderSurveyLayoutTest
     {
         DirectoryLayoutTest.createCampaignTree(rootFolder);
 
-        OpenMetadataElement schemaType = this.getElement(SCHEMA_GUID, OpenMetadataType.DIRECTORY_SCHEMA_TYPE.typeName, List.of(OpenMetadataType.COMPLEX_SCHEMA_TYPE.typeName), SCHEMA_NAME);
+        OpenMetadataElement schemaType = this.getElement(SCHEMA_GUID, OpenMetadataType.DIRECTORY_SCHEMA_TYPE.typeName, List.of(OpenMetadataType.ROOT_SCHEMA_TYPE.typeName, OpenMetadataType.COMPLEX_SCHEMA_TYPE.typeName), SCHEMA_NAME);
 
         this.relate(ASSET_GUID, 1, OpenMetadataType.SCHEMA_RELATIONSHIP.typeName, schemaType);
         this.relate(SCHEMA_GUID, 1, OpenMetadataType.ATTRIBUTE_FOR_SCHEMA_RELATIONSHIP.typeName, this.getSegmentElement(new PathSegment(PathSegment.FILE, "ok"), "run_{n"));
@@ -362,7 +362,7 @@ public class FolderSurveyLayoutTest
     private void catalogLayout(String startingGUID,
                                String relationshipTypeName)
     {
-        OpenMetadataElement schemaType = this.getElement(SCHEMA_GUID, OpenMetadataType.DIRECTORY_SCHEMA_TYPE.typeName, List.of(OpenMetadataType.COMPLEX_SCHEMA_TYPE.typeName), SCHEMA_NAME);
+        OpenMetadataElement schemaType = this.getElement(SCHEMA_GUID, OpenMetadataType.DIRECTORY_SCHEMA_TYPE.typeName, List.of(OpenMetadataType.ROOT_SCHEMA_TYPE.typeName, OpenMetadataType.COMPLEX_SCHEMA_TYPE.typeName), SCHEMA_NAME);
 
         this.relate(startingGUID, 1, relationshipTypeName, schemaType);
 
