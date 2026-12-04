@@ -174,6 +174,7 @@ org.odpi.openmetadata.adapters.connectors.surveyaction.controls
 org.odpi.openmetadata.adapters.connectors.surveyaction.extractors
 org.odpi.openmetadata.adapters.connectors.surveyaction.extractors.format
 org.odpi.openmetadata.adapters.connectors.surveyaction.ffdc
+org.odpi.openmetadata.adapters.connectors.surveyaction.seal
 org.odpi.openmetadata.adapters.connectors.surveyaction.surveycsv
 org.odpi.openmetadata.adapters.connectors.surveyaction.surveyfile
 org.odpi.openmetadata.adapters.connectors.surveyaction.surveyfolder
@@ -372,6 +373,7 @@ org.odpi.openmetadata.frameworks.openmetadata.events
 org.odpi.openmetadata.frameworks.openmetadata.ffdc
 org.odpi.openmetadata.frameworks.openmetadata.fileclassifier
 org.odpi.openmetadata.frameworks.openmetadata.filelistener
+org.odpi.openmetadata.frameworks.openmetadata.governancecontext
 org.odpi.openmetadata.frameworks.openmetadata.handlers
 org.odpi.openmetadata.frameworks.openmetadata.mapper
 org.odpi.openmetadata.frameworks.openmetadata.mermaid

@@ -311,10 +311,27 @@ loadScripts(document, 'script');</script>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Retrieve all the versions of an element's classification.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../rest/MatchCriteriaListResponse.html" title="class in org.odpi.openmetadata.viewservices.metadataexpert.rest">MatchCriteriaListResponse</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getMatchCriteriaList(java.lang.String)" class="member-name-link">getMatchCriteriaList</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;serverName)</code></div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../../../frameworkservices/omf/rest/GovernanceContextBundlesResponse.html" title="class in org.odpi.openmetadata.frameworkservices.omf.rest">GovernanceContextBundlesResponse</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getGovernanceContextBundles(java.lang.String,java.lang.String,java.lang.String,org.odpi.openmetadata.frameworkservices.omf.rest.GovernanceContextBundleRequestBody)" class="member-name-link">getGovernanceContextBundles</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;serverName,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;urlMarker,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;elementGUID,
+ <a href="../../../frameworkservices/omf/rest/GovernanceContextBundleRequestBody.html" title="class in org.odpi.openmetadata.frameworkservices.omf.rest">GovernanceContextBundleRequestBody</a>&nbsp;requestBody)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Return the governance context of an element as it was at a point in time, in a canonical form with its
+ fingerprint.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../rest/MatchCriteriaListResponse.html" title="class in org.odpi.openmetadata.viewservices.metadataexpert.rest">MatchCriteriaListResponse</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getMatchCriteriaList(java.lang.String)" class="member-name-link">getMatchCriteriaList</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;serverName)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Return the list of enum values.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../../../frameworkservices/omf/rest/MetadataChangesResponse.html" title="class in org.odpi.openmetadata.frameworkservices.omf.rest">MetadataChangesResponse</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getMetadataChanges(java.lang.String,java.lang.String,org.odpi.openmetadata.frameworkservices.omf.rest.MetadataChangesRequestBody)" class="member-name-link">getMetadataChanges</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;serverName,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;urlMarker,
+ <a href="../../../frameworkservices/omf/rest/MetadataChangesRequestBody.html" title="class in org.odpi.openmetadata.frameworkservices.omf.rest">MetadataChangesRequestBody</a>&nbsp;requestBody)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Return the changes made to open metadata since a watermark, oldest first, with the watermark to pass on
+ the next request.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../../../frameworkservices/omf/rest/OpenMetadataElementResponse.html" title="class in org.odpi.openmetadata.frameworkservices.omf.rest">OpenMetadataElementResponse</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getMetadataElementByGUID(java.lang.String,java.lang.String,java.lang.String,org.odpi.openmetadata.commonservices.ffdc.rest.GetRequestBody)" class="member-name-link">getMetadataElementByGUID</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;serverName,
@@ -1760,6 +1777,53 @@ loadScripts(document, 'script');</script>
   InvalidParameterException the enum definition is not known or was not added through the API
   UserNotAuthorizedException the userId is not permitted to perform this operation
   PropertyServerException a problem with the metadata store, or the enum is still in use</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="getMetadataChanges(java.lang.String,java.lang.String,org.odpi.openmetadata.frameworkservices.omf.rest.MetadataChangesRequestBody)">
+<h3>getMetadataChanges</h3>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="../../../frameworkservices/omf/rest/MetadataChangesResponse.html" title="class in org.odpi.openmetadata.frameworkservices.omf.rest">MetadataChangesResponse</a></span>&nbsp;<span class="element-name">getMetadataChanges</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;serverName,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;urlMarker,
+ <a href="../../../frameworkservices/omf/rest/MetadataChangesRequestBody.html" title="class in org.odpi.openmetadata.frameworkservices.omf.rest">MetadataChangesRequestBody</a>&nbsp;requestBody)</span></div>
+<div class="block">Return the changes made to open metadata since a watermark, oldest first, with the watermark to pass on
+ the next request.  A change that alters what was previously understood to be true - a restore, an
+ element marked as superseded, or effectivity dates set in the past - is marked as a restatement.
+ A change appears once it has settled, which is a few seconds after it was made.  Purged elements,
+ relationships and classifications do not appear.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>serverName</code> - name of server instance to route request to</dd>
+<dd><code>urlMarker</code> - view service URL marker</dd>
+<dd><code>requestBody</code> - the watermark</dd>
+<dt>Returns:</dt>
+<dd>the changes and the next watermark or
+  InvalidParameterException one of the parameters is invalid
+  UserNotAuthorizedException the user is not able to access the changes
+  PropertyServerException a problem accessing the metadata store</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="getGovernanceContextBundles(java.lang.String,java.lang.String,java.lang.String,org.odpi.openmetadata.frameworkservices.omf.rest.GovernanceContextBundleRequestBody)">
+<h3>getGovernanceContextBundles</h3>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="../../../frameworkservices/omf/rest/GovernanceContextBundlesResponse.html" title="class in org.odpi.openmetadata.frameworkservices.omf.rest">GovernanceContextBundlesResponse</a></span>&nbsp;<span class="element-name">getGovernanceContextBundles</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;serverName,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;urlMarker,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;elementGUID,
+ <a href="../../../frameworkservices/omf/rest/GovernanceContextBundleRequestBody.html" title="class in org.odpi.openmetadata.frameworkservices.omf.rest">GovernanceContextBundleRequestBody</a>&nbsp;requestBody)</span></div>
+<div class="block">Return the governance context of an element as it was at a point in time, in a canonical form with its
+ fingerprint.  The same governance context always has the same fingerprint.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>serverName</code> - name of server instance to route request to</dd>
+<dd><code>urlMarker</code> - view service URL marker</dd>
+<dd><code>elementGUID</code> - unique identifier for the metadata element - null to use the list in the request body</dd>
+<dd><code>requestBody</code> - the times to read at and, optionally, a list of elements</dd>
+<dt>Returns:</dt>
+<dd>a bundle for each element or
+  InvalidParameterException an element is not known at the requested time
+  UserNotAuthorizedException the user is not able to access an element
+  PropertyServerException a problem accessing the metadata store</dd>
 </dl>
 </section>
 </li>

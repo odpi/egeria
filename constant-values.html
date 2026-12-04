@@ -1184,6 +1184,20 @@ loadScripts(document, 'script');</script>
 <div class="col-last odd-row-color"><code>"NONE"</code></div>
 </div>
 </li>
+<li>
+<div class="caption"><span>org.odpi.openmetadata.adapters.connectors.surveyaction.controls.<a href="org/odpi/openmetadata/adapters/connectors/surveyaction/controls/SealRequestParameter.html" title="enum class in org.odpi.openmetadata.adapters.connectors.surveyaction.controls">SealRequestParameter</a></span></div>
+<div class="summary-table three-column-summary">
+<div class="table-header col-first">Modifier and Type</div>
+<div class="table-header col-second">Constant Field</div>
+<div class="table-header col-last">Value</div>
+<div class="col-first even-row-color"><code id="org.odpi.openmetadata.adapters.connectors.surveyaction.controls.SealRequestParameter.DEFAULT_MANIFEST_DIRECTORY">public&nbsp;static&nbsp;final&nbsp;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second even-row-color"><code><a href="org/odpi/openmetadata/adapters/connectors/surveyaction/controls/SealRequestParameter.html#DEFAULT_MANIFEST_DIRECTORY">DEFAULT_MANIFEST_DIRECTORY</a></code></div>
+<div class="col-last even-row-color"><code>"seals"</code></div>
+<div class="col-first odd-row-color"><code id="org.odpi.openmetadata.adapters.connectors.surveyaction.controls.SealRequestParameter.SEAL">public&nbsp;static&nbsp;final&nbsp;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second odd-row-color"><code><a href="org/odpi/openmetadata/adapters/connectors/surveyaction/controls/SealRequestParameter.html#SEAL">SEAL</a></code></div>
+<div class="col-last odd-row-color"><code>"SEAL"</code></div>
+</div>
+</li>
 </ul>
 <ul class="block-list">
 <li>
@@ -1253,6 +1267,41 @@ loadScripts(document, 'script');</script>
 <div class="col-first odd-row-color"><code id="org.odpi.openmetadata.adapters.connectors.surveyaction.extractors.format.KPIValuesExtractor.VALUE_PREFIX">public&nbsp;static&nbsp;final&nbsp;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
 <div class="col-second odd-row-color"><code><a href="org/odpi/openmetadata/adapters/connectors/surveyaction/extractors/format/KPIValuesExtractor.html#VALUE_PREFIX">VALUE_PREFIX</a></code></div>
 <div class="col-last odd-row-color"><code>"value."</code></div>
+</div>
+</li>
+</ul>
+<ul class="block-list">
+<li>
+<div class="caption"><span>org.odpi.openmetadata.adapters.connectors.surveyaction.seal.<a href="org/odpi/openmetadata/adapters/connectors/surveyaction/seal/ContentSeal.html" title="class in org.odpi.openmetadata.adapters.connectors.surveyaction.seal">ContentSeal</a></span></div>
+<div class="summary-table three-column-summary">
+<div class="table-header col-first">Modifier and Type</div>
+<div class="table-header col-second">Constant Field</div>
+<div class="table-header col-last">Value</div>
+<div class="col-first even-row-color"><code id="org.odpi.openmetadata.adapters.connectors.surveyaction.seal.ContentSeal.ALGORITHM">public&nbsp;static&nbsp;final&nbsp;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second even-row-color"><code><a href="org/odpi/openmetadata/adapters/connectors/surveyaction/seal/ContentSeal.html#ALGORITHM">ALGORITHM</a></code></div>
+<div class="col-last even-row-color"><code>"SHA-256"</code></div>
+</div>
+</li>
+<li>
+<div class="caption"><span>org.odpi.openmetadata.adapters.connectors.surveyaction.seal.<a href="org/odpi/openmetadata/adapters/connectors/surveyaction/seal/SealManifest.html" title="class in org.odpi.openmetadata.adapters.connectors.surveyaction.seal">SealManifest</a></span></div>
+<div class="summary-table three-column-summary">
+<div class="table-header col-first">Modifier and Type</div>
+<div class="table-header col-second">Constant Field</div>
+<div class="table-header col-last">Value</div>
+<div class="col-first even-row-color"><code id="org.odpi.openmetadata.adapters.connectors.surveyaction.seal.SealManifest.CURRENT_VERSION">public&nbsp;static&nbsp;final&nbsp;int</code></div>
+<div class="col-second even-row-color"><code><a href="org/odpi/openmetadata/adapters/connectors/surveyaction/seal/SealManifest.html#CURRENT_VERSION">CURRENT_VERSION</a></code></div>
+<div class="col-last even-row-color"><code>1</code></div>
+</div>
+</li>
+<li>
+<div class="caption"><span>org.odpi.openmetadata.adapters.connectors.surveyaction.seal.<a href="org/odpi/openmetadata/adapters/connectors/surveyaction/seal/SealProcessor.html" title="class in org.odpi.openmetadata.adapters.connectors.surveyaction.seal">SealProcessor</a></span></div>
+<div class="summary-table three-column-summary">
+<div class="table-header col-first">Modifier and Type</div>
+<div class="table-header col-second">Constant Field</div>
+<div class="table-header col-last">Value</div>
+<div class="col-first even-row-color"><code id="org.odpi.openmetadata.adapters.connectors.surveyaction.seal.SealProcessor.SEALED_ELEMENT_ACTION_TARGET">public&nbsp;static&nbsp;final&nbsp;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second even-row-color"><code><a href="org/odpi/openmetadata/adapters/connectors/surveyaction/seal/SealProcessor.html#SEALED_ELEMENT_ACTION_TARGET">SEALED_ELEMENT_ACTION_TARGET</a></code></div>
+<div class="col-last even-row-color"><code>"sealedElement"</code></div>
 </div>
 </li>
 </ul>
@@ -2376,6 +2425,30 @@ loadScripts(document, 'script');</script>
 <div class="col-first odd-row-color"><code id="org.odpi.openmetadata.frameworks.openmetadata.fileclassifier.ContentRelevanceRuleDefinition.VALID_VALUE_PROPERTY_NAME">public&nbsp;static&nbsp;final&nbsp;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
 <div class="col-second odd-row-color"><code><a href="org/odpi/openmetadata/frameworks/openmetadata/fileclassifier/ContentRelevanceRuleDefinition.html#VALID_VALUE_PROPERTY_NAME">VALID_VALUE_PROPERTY_NAME</a></code></div>
 <div class="col-last odd-row-color"><code>"contentRelevanceRule"</code></div>
+</div>
+</li>
+</ul>
+<ul class="block-list">
+<li>
+<div class="caption"><span>org.odpi.openmetadata.frameworks.openmetadata.governancecontext.<a href="org/odpi/openmetadata/frameworks/openmetadata/governancecontext/CanonicalJSONWriter.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.governancecontext">CanonicalJSONWriter</a></span></div>
+<div class="summary-table three-column-summary">
+<div class="table-header col-first">Modifier and Type</div>
+<div class="table-header col-second">Constant Field</div>
+<div class="table-header col-last">Value</div>
+<div class="col-first even-row-color"><code id="org.odpi.openmetadata.frameworks.openmetadata.governancecontext.CanonicalJSONWriter.FINGERPRINT_ALGORITHM">public&nbsp;static&nbsp;final&nbsp;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second even-row-color"><code><a href="org/odpi/openmetadata/frameworks/openmetadata/governancecontext/CanonicalJSONWriter.html#FINGERPRINT_ALGORITHM">FINGERPRINT_ALGORITHM</a></code></div>
+<div class="col-last even-row-color"><code>"SHA-256"</code></div>
+</div>
+</li>
+<li>
+<div class="caption"><span>org.odpi.openmetadata.frameworks.openmetadata.governancecontext.<a href="org/odpi/openmetadata/frameworks/openmetadata/governancecontext/GovernanceContextBundleBuilder.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.governancecontext">GovernanceContextBundleBuilder</a></span></div>
+<div class="summary-table three-column-summary">
+<div class="table-header col-first">Modifier and Type</div>
+<div class="table-header col-second">Constant Field</div>
+<div class="table-header col-last">Value</div>
+<div class="col-first even-row-color"><code id="org.odpi.openmetadata.frameworks.openmetadata.governancecontext.GovernanceContextBundleBuilder.BUNDLE_FORMAT">public&nbsp;static&nbsp;final&nbsp;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second even-row-color"><code><a href="org/odpi/openmetadata/frameworks/openmetadata/governancecontext/GovernanceContextBundleBuilder.html#BUNDLE_FORMAT">BUNDLE_FORMAT</a></code></div>
+<div class="col-last even-row-color"><code>"egeria-governance-context/1"</code></div>
 </div>
 </li>
 </ul>
