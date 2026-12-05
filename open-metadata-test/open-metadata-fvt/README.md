@@ -19,9 +19,11 @@ report - use [run-all-fvts.zsh](run-all-fvts.zsh):
 open-metadata-test/open-metadata-fvt/run-all-fvts.zsh
 ```
 
-It takes about 45 minutes. It runs the suites one at a time, because they share the PostgreSQL server and
-bind ports, and writes a log per step plus `summary.txt` to `build/fvt-runs/<date-time>`, or to the
-directory given as its argument. It stops before starting if PostgreSQL on localhost:5442 is not answering.
+It takes about an hour. It runs the suites one at a time, because they share the PostgreSQL server and
+bind ports. The suites that can use either repository - security-fvt, query-fvt, anchor-fvt and
+view-services-fvt - run once against the in-memory repository and once against PostgreSQL. It writes a log
+per step plus `summary.txt` to `build/fvt-runs/<date-time>`, or to the directory given as its argument, and
+copies each step's test-results XML to `results/<step>` there, so that both runs of a suite are kept. It stops before starting if PostgreSQL on localhost:5442 is not answering.
 Each suite needs the same services as when run on its own, so start Kafka and Unity Catalog first for the
 suites that use them.
 
