@@ -17,7 +17,7 @@ import java.util.List;
 public enum EvaluateAnnotationsGuard
 {
     ACTIONS_DETECTED("actions-detected", CompletionStatus.INVALID, "The survey report does contain at least one Request For Action (RfA) but no template is provided to action them."),
-    ACTIONS_ACTIONED("actions-actioned", CompletionStatus.ACTIONED, "The survey report contains at least one Request For Action and ToDos have been created to resolve any issues they report."),
+    ACTIONS_ACTIONED("actions-actioned", CompletionStatus.ACTIONED, "The survey report has been evaluated.  A ToDo has been opened for each Request For Action (RfA) in the report, if there are any, to resolve the issue that it reports."),
     MISSING_STEWARD("missing-steward", CompletionStatus.INVALID, "No steward has been provided in the action targets."),
     NO_SURVEY_REPORT("no-survey-report", CompletionStatus.INVALID, "There is no survey report to process.  Details of the survey report should be provided as an action target."),
     EVALUATION_FAILED("evaluation-failed", CompletionStatus.FAILED, "An unexpected error occurred during the evaluation and it is not able to complete."),
