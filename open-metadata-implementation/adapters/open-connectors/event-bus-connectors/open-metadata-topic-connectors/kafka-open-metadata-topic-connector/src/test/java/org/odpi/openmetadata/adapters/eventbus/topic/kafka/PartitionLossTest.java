@@ -2,6 +2,7 @@
 /* Copyright Contributors to the ODPi Egeria project. */
 package org.odpi.openmetadata.adapters.eventbus.topic.kafka;
 
+import org.apache.kafka.clients.consumer.CloseOptions;
 import org.apache.kafka.clients.consumer.ConsumerRebalanceListener;
 import org.apache.kafka.clients.consumer.KafkaConsumer;
 import org.apache.kafka.clients.consumer.OffsetAndMetadata;
@@ -115,7 +116,7 @@ public class PartitionLossTest
         RecordingConsumer(Properties properties)
         {
             super(properties);
-            super.close(Duration.ZERO);
+            super.close(CloseOptions.timeout(Duration.ZERO));
         }
 
         @Override
@@ -149,7 +150,7 @@ public class PartitionLossTest
             component = new KafkaOpenMetadataEventConsumer("test-topic", "test-server",
                     new KafkaOpenMetadataEventConsumerConfiguration(new Properties(), null),
                     properties, new KafkaOpenMetadataTopicConnector(), null);
-            ((KafkaConsumer<?, ?>) field("consumer").get(component)).close(Duration.ZERO);
+            ((KafkaConsumer<?, ?>) field("consumer").get(component)).close(CloseOptions.timeout(Duration.ZERO));
             recorder = new RecordingConsumer(properties);
             field("consumer").set(component, recorder);
 
