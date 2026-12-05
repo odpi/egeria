@@ -5,6 +5,7 @@ package org.odpi.openmetadata.adapters.connectors.governanceactions.stewardship;
 
 import org.odpi.openmetadata.frameworks.connectors.properties.beans.ConnectorType;
 import org.odpi.openmetadata.frameworks.opengovernance.GovernanceActionServiceProviderBase;
+import org.odpi.openmetadata.frameworks.opengovernance.controls.ActionTarget;
 import org.odpi.openmetadata.frameworks.opensurvey.controls.SurveyActionTarget;
 
 /**
@@ -31,8 +32,9 @@ public class EvaluateAnnotationsGovernanceActionProvider extends GovernanceActio
         super.setConnectorClassName(connectorClassName);
 
         super.supportedActionTargetTypes = SurveyActionTarget.getStewardshipReviewActionTargetTypes();
+        super.supportedActionTargetTypes.add(ActionTarget.SPONSOR.getActionTargetType());
+        super.producedActionTargetTypes  = SurveyActionTarget.getStewardshipHandoverActionTargetTypes();
         super.producedGuards             = EvaluateAnnotationsGuard.getGuardTypes();
-        super.supportedActionTargetTypes = SurveyActionTarget.getStewardshipHandoverActionTargetTypes();
 
 
         ConnectorType connectorType = new ConnectorType();

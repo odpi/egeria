@@ -45,14 +45,17 @@ for each one.
 - [Mockito](https://github.com/mockito/mockito) mockito-core, mockito-inline, mockito-junit-jupiter licensed under [MIT License](https://github.com/mockito/mockito/blob/release/3.x/LICENSE)
 - [Oracle NoSQL Database Community Edition](https://www.oracle.com/database/technologies/nosql-database-server-downloads.html) licensed under [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0)
 - [plexus-utils](https://github.com/codehaus-plexus/plexus-utils) licensed under [Apache License 2.0](https://search.maven.org/artifact/org.codehaus.plexus/plexus-utils/3.3.0/jar)
+- [PostgreSQL JDBC Driver](https://github.com/pgjdbc/pgjdbc) licensed under [BSD 2-Clause License](https://github.com/pgjdbc/pgjdbc/blob/master/LICENSE)
 - [Quartz Scheduler](https://github.com/quartz-scheduler/quartz) licensed under [Apache License 2.0](https://github.com/quartz-scheduler/quartz/blob/master/docs/license.adoc)
 - [slf4j](https://github.com/qos-ch/slf4j) slf4j-api licensed under [MIT License](https://github.com/qos-ch/slf4j/blob/master/LICENSE.txt)
+- [SnakeYAML](https://bitbucket.org/snakeyaml/snakeyaml) licensed under [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0.txt)
 - Spring
     - [spring-framework](https://github.com/spring-projects/spring-framework) spring-core, spring-beans, spring-context, spring-web, spring-webmvc, spring-tx licensed under [Apache License 2.0](https://github.com/spring-projects/spring-framework/blob/master/LICENSE.txt)
     - [spring-boot](https://github.com/spring-projects/spring-boot) spring-boot-autoconfigure, spring-boot-starter-data-jpa, spring-boot-starter-security, spring-boot-starter-web licensed under [Apache License 2.0](https://github.com/spring-projects/spring-boot/blob/master/LICENSE.txt)
     - [spring-data-commons](https://github.com/spring-projects/spring-data-commons) licensed under [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0.html)
     - [spring-data-jpa](https://github.com/spring-projects/spring-data-jpa) licensed under [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0.html)
     - [spring-security](https://github.com/spring-projects/spring-security) spring-security-config, spring-security-core, spring-security-ldap, spring-security-web licensed under [Apache License 2.0](https://github.com/spring-projects/spring-security/blob/master/LICENSE.txt)
+- [springdoc-openapi](https://github.com/springdoc/springdoc-openapi) springdoc-openapi-starter-webmvc-ui licensed under [Apache License 2.0](https://github.com/springdoc/springdoc-openapi/blob/main/LICENSE)
 - [springfox](https://github.com/springfox/springfox) core, spi, spring-web, swagger-ui, swagger2 licensed under [Apache License 2.0](https://github.com/springfox/springfox/blob/master/LICENSE)
 - [TestNG](https://github.com/cbeust/testng) licensed under [Apache License 2.0](https://github.com/cbeust/testng/blob/master/LICENSE.txt)
 
