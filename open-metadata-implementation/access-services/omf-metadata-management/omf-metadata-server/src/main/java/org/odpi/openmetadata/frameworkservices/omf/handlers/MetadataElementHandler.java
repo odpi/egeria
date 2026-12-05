@@ -1018,13 +1018,6 @@ public class MetadataElementHandler<B> extends ReferenceableHandler<B>
 
 
     /**
-     * Convert the omf searchProperties to OMRS searchProperties.
-     *
-     * @param omfSearchProperties omf searchProperties
-     * @return OMRS searchProperties
-     * @throws InvalidParameterException invalid property specification
-     */
-    /**
      * Return a list of metadata elements that match the supplied criteria, leaving out the elements that have a
      * ContentRelevance classification with one of the listed relevance classes.  The list that is returned
      * carries the number of elements that were hidden for each relevance class (see FilteredElementList).
@@ -1251,6 +1244,13 @@ public class MetadataElementHandler<B> extends ReferenceableHandler<B>
     }
 
 
+    /**
+     * Convert the omf searchProperties to OMRS searchProperties.
+     *
+     * @param omfSearchProperties omf searchProperties
+     * @return OMRS searchProperties
+     * @throws InvalidParameterException invalid property specification
+     */
     private org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.search.SearchProperties
                    getSearchProperties(SearchProperties omfSearchProperties) throws InvalidParameterException
     {

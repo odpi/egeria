@@ -86,6 +86,33 @@ public class InstanceChangeWindowTest
     }
 
 
+    /**
+     * A request for Integer.MAX_VALUE changes is a request for all of them.  Reading one more than that wrapped
+     * round to a negative limit, which a store could reject or misread.
+     */
+    @Test
+    public void largestPageSizeReadsEverything() throws Exception
+    {
+        List<InstanceChange> stored = List.of(getChange("a", 1, 1000L),
+                                              getChange("b", 1, 2000L));
+        List<Integer>        limits = new ArrayList<>();
+
+        InstanceChangeWindow.ChangeReader reader = getReader(stored);
+
+        InstanceChangeList changeList = InstanceChangeWindow.getChanges(null,
+                                                                        new Date(10000L),
+                                                                        Integer.MAX_VALUE,
+                                                                        (fromTime, toTime, maxChanges) ->
+                                                                        {
+                                                                            limits.add(maxChanges);
+                                                                            return reader.getChanges(fromTime, toTime, maxChanges);
+                                                                        });
+
+        assertEquals(limits, List.of(0));
+        assertEquals(changeList.getChanges().size(), 2);
+    }
+
+
     @Test
     public void everyChangeIsReturnedOnceInOrder() throws Exception
     {

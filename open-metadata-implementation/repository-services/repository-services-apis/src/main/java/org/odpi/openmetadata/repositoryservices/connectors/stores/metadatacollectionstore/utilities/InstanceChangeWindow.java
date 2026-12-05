@@ -78,8 +78,12 @@ public class InstanceChangeWindow
     {
         /*
          * One more change than requested is read, to discover whether there are more changes in the period.
+         * A request for Integer.MAX_VALUE changes can not have one more, so it is a request for all of them
+         * (maxChanges + 1 would wrap round to a negative number).
          */
-        List<InstanceChange> changes = getSortedChanges(changeReader.getChanges(fromTime, toTime, (maxChanges > 0) ? maxChanges + 1 : 0));
+        int readLimit = ((maxChanges > 0) && (maxChanges < Integer.MAX_VALUE)) ? maxChanges + 1 : 0;
+
+        List<InstanceChange> changes = getSortedChanges(changeReader.getChanges(fromTime, toTime, readLimit));
 
         if ((maxChanges <= 0) || (changes.size() <= maxChanges))
         {

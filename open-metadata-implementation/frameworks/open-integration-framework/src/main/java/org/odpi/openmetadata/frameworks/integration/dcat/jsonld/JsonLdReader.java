@@ -217,7 +217,7 @@ public class JsonLdReader
 
                         if (typeIRI != null)
                         {
-                            node.getTypes().add(typeIRI);
+                            node.addType(typeIRI);
                         }
                     }
                 }

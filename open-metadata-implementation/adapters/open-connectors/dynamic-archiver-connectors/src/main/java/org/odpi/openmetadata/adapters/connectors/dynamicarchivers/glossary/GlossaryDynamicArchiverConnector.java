@@ -29,7 +29,7 @@ public class GlossaryDynamicArchiverConnector extends DynamicArchiveService
      * @throws UserNotAuthorizedException the connector was disconnected before/during start
      */
     @Override
-    public void start() throws ConnectorCheckedException, UserNotAuthorizedException
+    public synchronized void start() throws ConnectorCheckedException, UserNotAuthorizedException
     {
         final String methodName = "start";
 

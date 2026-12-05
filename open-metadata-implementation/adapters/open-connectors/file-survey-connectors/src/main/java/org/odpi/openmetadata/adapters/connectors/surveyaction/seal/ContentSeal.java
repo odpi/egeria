@@ -314,11 +314,11 @@ public class ContentSeal
 
                 if (! Files.isRegularFile(file.toPath(), LinkOption.NOFOLLOW_LINKS))
                 {
-                    verification.getMissingMembers().add(member.path());
+                    verification.addMissingMember(member.path());
                 }
                 else if (file.length() != member.size())
                 {
-                    verification.getChangedMembers().add(member.path());
+                    verification.addChangedMember(member.path());
                 }
                 else if (verification.getLevel() == SealVerificationLevel.FULL)
                 {
@@ -326,17 +326,17 @@ public class ContentSeal
                     {
                         if (! hashFile(file).equalsIgnoreCase(member.hash()))
                         {
-                            verification.getChangedMembers().add(member.path());
+                            verification.addChangedMember(member.path());
                         }
                     }
                     catch (IOException notReadable)
                     {
-                        verification.getUnreadableMembers().add(member.path());
+                        verification.addUnreadableMember(member.path());
                     }
                 }
                 else if (file.lastModified() != member.lastModified())
                 {
-                    verification.getChangedMembers().add(member.path());
+                    verification.addChangedMember(member.path());
                 }
             }
         }
@@ -349,13 +349,13 @@ public class ContentSeal
                 {
                     if (! manifestPaths.contains(path))
                     {
-                        verification.getAddedMembers().add(path);
+                        verification.addAddedMember(path);
                     }
                 }
             }
             catch (IOException notListable)
             {
-                verification.getUnreadableMembers().add(".");
+                verification.addUnreadableMember(".");
             }
         }
     }
