@@ -6,6 +6,8 @@ import com.fasterxml.jackson.annotation.JsonAutoDetect;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Objects;
 
 import static com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE;
@@ -20,7 +22,8 @@ import static com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.PUBLIC_
 @JsonIgnoreProperties(ignoreUnknown=true)
 public class UpdateWithTemplateOptions extends UpdateOptions
 {
-    private boolean mergeClassifications = true;
+    private boolean             mergeClassifications      = true;
+    private Map<String, String> placeholderPropertyValues = null;
 
 
     /**
@@ -44,6 +47,11 @@ public class UpdateWithTemplateOptions extends UpdateOptions
         if (template != null)
         {
             mergeClassifications = template.getMergeClassifications();
+
+            if (template.getPlaceholderPropertyValues() != null)
+            {
+                placeholderPropertyValues = new HashMap<>(template.getPlaceholderPropertyValues());
+            }
         }
     }
 
@@ -99,6 +107,38 @@ public class UpdateWithTemplateOptions extends UpdateOptions
 
 
     /**
+     * Return the values for the template's placeholder properties.  Placeholders in the template's properties and
+     * classification properties are replaced by these values before they are copied to the element.  A string
+     * property that still contains a placeholder after the replacement is not copied, so the element keeps its own
+     * value (or has none when mergeUpdate is false).  To clear a property, supply its placeholder with a null
+     * value: a template property that is just that placeholder is then removed from the element, even when
+     * mergeUpdate is true.  Within a longer string a null value is replaced by nothing.
+     *
+     * @return map of placeholder name to value
+     */
+    public Map<String, String> getPlaceholderPropertyValues()
+    {
+        return placeholderPropertyValues;
+    }
+
+
+    /**
+     * Set up the values for the template's placeholder properties.  Placeholders in the template's properties and
+     * classification properties are replaced by these values before they are copied to the element.  A string
+     * property that still contains a placeholder after the replacement is not copied, so the element keeps its own
+     * value (or has none when mergeUpdate is false).  To clear a property, supply its placeholder with a null
+     * value: a template property that is just that placeholder is then removed from the element, even when
+     * mergeUpdate is true.  Within a longer string a null value is replaced by nothing.
+     *
+     * @param placeholderPropertyValues map of placeholder name to value
+     */
+    public void setPlaceholderPropertyValues(Map<String, String> placeholderPropertyValues)
+    {
+        this.placeholderPropertyValues = placeholderPropertyValues;
+    }
+
+
+    /**
      * Standard toString method.
      *
      * @return JSON style description of variables.
@@ -108,6 +148,7 @@ public class UpdateWithTemplateOptions extends UpdateOptions
     {
         return "UpdateWithTemplateOptions{" +
                 "mergeClassifications=" + mergeClassifications +
+                ", placeholderPropertyValues=" + placeholderPropertyValues +
                 "} " + super.toString();
     }
 
@@ -125,7 +166,8 @@ public class UpdateWithTemplateOptions extends UpdateOptions
         if (objectToCompare == null || getClass() != objectToCompare.getClass()) return false;
         if (!super.equals(objectToCompare)) return false;
         UpdateWithTemplateOptions that = (UpdateWithTemplateOptions) objectToCompare;
-        return mergeClassifications == that.mergeClassifications;
+        return mergeClassifications == that.mergeClassifications &&
+                Objects.equals(placeholderPropertyValues, that.placeholderPropertyValues);
     }
 
 
@@ -137,7 +179,7 @@ public class UpdateWithTemplateOptions extends UpdateOptions
     @Override
     public int hashCode()
     {
-        return Objects.hash(super.hashCode(), mergeClassifications);
+        return Objects.hash(super.hashCode(), mergeClassifications, placeholderPropertyValues);
     }
 }
 

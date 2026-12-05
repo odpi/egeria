@@ -108,6 +108,39 @@ public enum DeployedImplementationType implements DeployedImplementationTypeDefi
 
 
     /**
+     * A physical store of data.
+     */
+    DATA_STORE("8683aa6f-82df-4a60-a65d-77fc51e8ee7e",
+               "Data Store",
+               DeployedImplementationType.DATA_ASSET,
+               OpenMetadataType.DATA_STORE.typeName,
+               null,
+               "A physical store of data, such as a database, file or object store.",
+               OpenMetadataWikiPages.MODEL_0210_DATA_STORES),
+
+    /**
+     * A database organized into tables and columns that is accessed using SQL.
+     */
+    RELATIONAL_DATABASE("0dda035d-8b86-41b6-b435-296bf32e4b34",
+                        "Relational Database",
+                        DeployedImplementationType.DATA_STORE,
+                        OpenMetadataType.RELATIONAL_DATABASE.typeName,
+                        null,
+                        "A database whose data is organized into tables and columns and accessed using the Structured Query Language (SQL).",
+                        OpenMetadataWikiPages.MODEL_0224_DATABASES),
+
+    /**
+     * A particular data value, which may be a primitive value or a complex value.
+     */
+    DATA_VALUE("4ca44d34-1e58-454c-94ce-94fd3a36fa97",
+               "Data Value",
+               DeployedImplementationType.DATA_ASSET,
+               OpenMetadataType.DATA_VALUE.typeName,
+               null,
+               "A particular data value, which may be a primitive value or a complex value such as an array, map, nested structure, multidimensional cube, or graph.",
+               OpenMetadataWikiPages.MODEL_0208_DATA_VALUES),
+
+    /**
      * A data set containing metadata.
      */
     METADATA_COLLECTION("aafc544d-9b9d-4d9c-86a7-3d6ecaf26fb9",
@@ -934,6 +967,17 @@ public enum DeployedImplementationType implements DeployedImplementationTypeDefi
                     null),
 
     /**
+     * A software platform that hosts software servers.
+     */
+    SOFTWARE_PLATFORM("ee5d0995-9771-42e7-aaf6-4d8f1b4e1ca9",
+                      "Software Platform",
+                      DeployedImplementationType.ASSET,
+                      OpenMetadataType.SOFTWARE_SERVER_PLATFORM.typeName,
+                      null,
+                      "A software platform that provides the runtime environment for software servers.",
+                      OpenMetadataWikiPages.MODEL_0040_SOFTWARE_SERVERS),
+
+    /**
      * A software server that supports databases.
      */
     DATABASE_SERVER("ff82019c-8faa-4ac3-8f99-c3a8477743e9",
@@ -1210,6 +1254,39 @@ public enum DeployedImplementationType implements DeployedImplementationTypeDefi
                        null,
                        "A deployable software component.",
                        OpenMetadataWikiPages.MODEL_0215_SOFTWARE_COMPONENTS),
+
+    /**
+     * A remotely callable interface.
+     */
+    DEPLOYED_API("cfdb50fa-00e1-4093-9956-8f55ec2774d0",
+                 "Deployed API",
+                 DeployedImplementationType.SOFTWARE_COMPONENT,
+                 OpenMetadataType.DEPLOYED_API.typeName,
+                 null,
+                 "A remotely callable interface that has been deployed.",
+                 OpenMetadataWikiPages.MODEL_0212_DEPLOYED_APIS),
+
+    /**
+     * A deployed analytics model.
+     */
+    ANALYTIC_MODEL("6992507a-b6de-4d84-ba64-669f20b19304",
+                   "Analytic Model",
+                   DeployedImplementationType.SOFTWARE_COMPONENT,
+                   OpenMetadataType.DEPLOYED_ANALYTICS_MODEL.typeName,
+                   null,
+                   "A deployed analytics model, such as a machine learning model, that can be run to produce insights or predictions.",
+                   OpenMetadataWikiPages.MODEL_0265_ANALYTIC_ASSETS),
+
+    /**
+     * A single run of an analytics model.
+     */
+    ANALYTIC_MODEL_RUN("42e9c51b-1f8e-4b55-beba-bc3ea3b54779",
+                       "Analytic Model Run",
+                       DeployedImplementationType.PROCESS,
+                       OpenMetadataType.ANALYTICS_MODEL_RUN.typeName,
+                       null,
+                       "A single run of an analytics model.",
+                       OpenMetadataWikiPages.MODEL_0265_ANALYTIC_ASSETS),
 
     /**
      * Python language library supporting calls to Egeria's REST APIs.
@@ -1593,7 +1670,7 @@ public enum DeployedImplementationType implements DeployedImplementationTypeDefi
      * An organized event-based data source that supports subscription to a named data feed.
      */
     TOPIC("e3e25371-65da-47a8-bb73-feb7a00b2afe",
-          "Data Feed",
+          "Topic",
           DeployedImplementationType.DATA_FEED,
           OpenMetadataType.TOPIC.typeName,
           null,

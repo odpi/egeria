@@ -9,6 +9,7 @@ import org.odpi.openmetadata.frameworks.openmetadata.ffdc.InvalidParameterExcept
 import org.odpi.openmetadata.frameworks.openmetadata.ffdc.PropertyServerException;
 import org.odpi.openmetadata.frameworks.openmetadata.ffdc.UserNotAuthorizedException;
 import org.odpi.openmetadata.frameworks.openmetadata.metadataelements.OpenMetadataRootElement;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.OpenMetadataRootProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.ClassificationProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.EntityProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.RelatedMetadataElement;
@@ -174,6 +175,32 @@ public class GlossaryTermHandler extends OpenMetadataHandlerBase
                                                                                                            UserNotAuthorizedException,
                                                                                                            PropertyServerException
     {
+        this.updateGlossaryTermFromTemplate(userId, glossaryTermGUID, templateGUID, updateWithTemplateOptions, null);
+    }
+
+
+    /**
+     * Update the glossary term using the properties and classifications from the template, and then the supplied
+     * properties, which take precedence over the template's.
+     *
+     * @param userId calling user
+     * @param glossaryTermGUID unique identifier of the glossary term to update
+     * @param templateGUID identifier for the template glossary term
+     * @param updateWithTemplateOptions options for the change to the term
+     * @param properties optional properties that override the template's
+     *
+     * @throws InvalidParameterException  one of the parameters is invalid
+     * @throws UserNotAuthorizedException the user is not authorized to issue this request
+     * @throws PropertyServerException    a problem reported in the open metadata server(s)
+     */
+    public void updateGlossaryTermFromTemplate(String                     userId,
+                                               String                     glossaryTermGUID,
+                                               String                     templateGUID,
+                                               UpdateWithTemplateOptions  updateWithTemplateOptions,
+                                               OpenMetadataRootProperties properties) throws InvalidParameterException,
+                                                                                             UserNotAuthorizedException,
+                                                                                             PropertyServerException
+    {
         final String methodName                    = "updateGlossaryTermFromTemplate";
         final String templateGUIDParameterName     = "templateGUID";
         final String glossaryTermGUIDParameterName = "glossaryTermGUID";
@@ -184,6 +211,7 @@ public class GlossaryTermHandler extends OpenMetadataHandlerBase
                                         templateGUID,
                                         templateGUIDParameterName,
                                         updateWithTemplateOptions,
+                                        properties,
                                         methodName);
     }
 

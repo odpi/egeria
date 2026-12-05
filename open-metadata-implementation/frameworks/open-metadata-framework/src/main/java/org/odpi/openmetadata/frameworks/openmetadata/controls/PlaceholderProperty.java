@@ -37,6 +37,16 @@ public enum PlaceholderProperty
     SERVER_NETWORK_ADDRESS("serverNetworkAddress", "The network address of the server.", DataType.STRING.getDisplayName(), "http://localhost:8080"),
 
     /**
+     * The network address used to connect to the resource.
+     */
+    NETWORK_ADDRESS("networkAddress", "The network address used to connect to the resource - for example a URL, or a host name and port number.", DataType.STRING.getDisplayName(), "https://coconet.com:8080"),
+
+    /**
+     * The name of the software capability that describes the function supported by the software server or platform.
+     */
+    CAPABILITY_NAME("capabilityName", "The name of the software capability that describes the function supported by the software server or platform.", DataType.STRING.getDisplayName(), "Payroll Services"),
+
+    /**
      * The name of the operation to append onto the server host name/port number, or set it to an empty string if not needed.
      */
     API_OPERATION("apiOperation", "The name of the operation to append onto the server host name/port number, or set it to an empty string if not needed.", DataType.STRING.getDisplayName(), "/api/v1/lineage"),

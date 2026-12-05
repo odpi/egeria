@@ -11,6 +11,7 @@ import org.odpi.openmetadata.frameworks.openmetadata.ffdc.PropertyServerExceptio
 import org.odpi.openmetadata.frameworks.openmetadata.ffdc.UserNotAuthorizedException;
 import org.odpi.openmetadata.frameworks.openmetadata.metadataelements.OpenMetadataRootElement;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.OpenMetadataElement;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.OpenMetadataRootProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.assets.SourcedFromProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.templates.CatalogTemplateProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.templates.TemplateProperties;
@@ -238,6 +239,44 @@ public class TemplateHandler extends OpenMetadataHandlerBase
                                                         elementGUID,
                                                         templateGUID,
                                                         deleteOptions);
+    }
+
+
+    /**
+     * Update an element using the properties and classifications of a template.  The template's placeholders are
+     * replaced by the placeholderPropertyValues in the options, and the supplied properties (if any) take precedence
+     * over the template's.  The element keeps its own qualified name unless the supplied properties include one.
+     * Only the element itself is changed - elements anchored to the template (such as its connection) are not.
+     *
+     * @param userId                    userId of the user making the request
+     * @param elementGUID               unique identifier of the element to update
+     * @param templateGUID              unique identifier of the template
+     * @param updateWithTemplateOptions options controlling the update, including the placeholder values
+     * @param properties                optional properties that override the template's
+     * @throws InvalidParameterException  one of the parameters is null or invalid.
+     * @throws PropertyServerException    a problem retrieving information from the property server(s).
+     * @throws UserNotAuthorizedException the requesting user is not authorized to issue this request.
+     */
+    public void updateElementFromTemplate(String                     userId,
+                                          String                     elementGUID,
+                                          String                     templateGUID,
+                                          UpdateWithTemplateOptions  updateWithTemplateOptions,
+                                          OpenMetadataRootProperties properties) throws InvalidParameterException,
+                                                                                        PropertyServerException,
+                                                                                        UserNotAuthorizedException
+    {
+        final String methodName                = "updateElementFromTemplate";
+        final String elementGUIDParameterName  = "elementGUID";
+        final String templateGUIDParameterName = "templateGUID";
+
+        super.updateElementFromTemplate(userId,
+                                        elementGUID,
+                                        elementGUIDParameterName,
+                                        templateGUID,
+                                        templateGUIDParameterName,
+                                        updateWithTemplateOptions,
+                                        properties,
+                                        methodName);
     }
 
 

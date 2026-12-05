@@ -445,7 +445,8 @@ public abstract class  ContentPackBaseArchiveWriter extends EgeriaBaseArchiveWri
                                                templateDefinition.getSecretsStoreConnectorTypeGUID(),
                                                templateDefinition.getSecretsStoreFileName(),
                                                templateDefinition.getReplacementAttributes(),
-                                               templateDefinition.getPlaceholders());
+                                               templateDefinition.getPlaceholders(),
+                                               templateDefinition.getContentStatus());
             }
         }
     }
@@ -604,6 +605,7 @@ public abstract class  ContentPackBaseArchiveWriter extends EgeriaBaseArchiveWri
             {
                 createDataSetCatalogTemplate(templateDefinition.getTemplateGUID(),
                                              templateDefinition.getDeployedImplementationType(),
+                                             templateDefinition.getTypeName(),
                                              templateDefinition.getQualifiedName(),
                                              templateDefinition.getConnectorTypeGUID());
             }
@@ -615,11 +617,15 @@ public abstract class  ContentPackBaseArchiveWriter extends EgeriaBaseArchiveWri
      * The template consists of a DataFile asset plus an optional connection, linked
      * to the supplied connector type and an endpoint,
      *
+     * @param templateGUID               fixed unique identifier
      * @param deployedImplementationType values for the template
+     * @param typeName                   open metadata type of the asset
+     * @param qualifiedName              unique name for the template
      * @param connectorTypeGUID          connector type to link to the connection
      */
     protected void createDataSetCatalogTemplate(String                               templateGUID,
                                                 DeployedImplementationTypeDefinition deployedImplementationType,
+                                                String                               typeName,
                                                 String                               qualifiedName,
                                                 String                               connectorTypeGUID)
     {
@@ -627,8 +633,15 @@ public abstract class  ContentPackBaseArchiveWriter extends EgeriaBaseArchiveWri
 
         List<Classification> classifications    = new ArrayList<>();
 
+        String templateDescription = "Create a data set of type " + typeName + ".";
+
+        if (connectorTypeGUID != null)
+        {
+            templateDescription = "Create a data set of type " + typeName + " with an associated Connection.";
+        }
+
         classifications.add(archiveHelper.getTemplateClassification(deployedImplementationType.getDeployedImplementationType() + " template",
-                                                                    "Create a data set of type " + deployedImplementationType.getAssociatedTypeName() + " with an associated Connection.",
+                                                                    templateDescription,
                                                                     "V1.0",
                                                                     null, methodName));
 
@@ -638,7 +651,7 @@ public abstract class  ContentPackBaseArchiveWriter extends EgeriaBaseArchiveWri
                                                                              null));
 
         archiveHelper.setGUID(qualifiedName, templateGUID);
-        String assetGUID = archiveHelper.addDataAsset(deployedImplementationType.getAssociatedTypeName(),
+        String assetGUID = archiveHelper.addDataAsset(typeName,
                                                       qualifiedName,
                                                       PlaceholderProperty.DISPLAY_NAME.getPlaceholder(),
                                                       PlaceholderProperty.DISPLAY_NAME.getPlaceholder(),
@@ -668,7 +681,7 @@ public abstract class  ContentPackBaseArchiveWriter extends EgeriaBaseArchiveWri
                                                                 connectorTypeGUID,
                                                                 null,
                                                                 assetGUID,
-                                                                deployedImplementationType.getAssociatedTypeName(),
+                                                                typeName,
                                                                 OpenMetadataType.ASSET.typeName,
                                                                 null);
 
@@ -680,9 +693,9 @@ public abstract class  ContentPackBaseArchiveWriter extends EgeriaBaseArchiveWri
         archiveHelper.addCatalogTemplateRelationship(deployedImplementationTypeGUID, assetGUID);
 
         archiveHelper.addPlaceholderProperties(assetGUID,
-                                               deployedImplementationType.getAssociatedTypeName(),
+                                               typeName,
                                                assetGUID,
-                                               deployedImplementationType.getAssociatedTypeName(),
+                                               typeName,
                                                OpenMetadataType.ASSET.typeName,
                                                null,
                                                PlaceholderProperty.getDataSetPlaceholderPropertyTypes());
@@ -1229,6 +1242,7 @@ public abstract class  ContentPackBaseArchiveWriter extends EgeriaBaseArchiveWri
      * @param secretsStoreFileName             location of the secrets store
      * @param replacementAttributeTypes attributes that should have a replacement value to successfully use the template
      * @param placeholderPropertyTypes placeholder variables used in the supplied parameters
+     * @param contentStatus content status of the asset - null for an asset that is not a data asset
      */
     protected void createDataAssetCatalogTemplate(String                               templateGUID,
                                                   String                               templateVersion,
@@ -1248,14 +1262,31 @@ public abstract class  ContentPackBaseArchiveWriter extends EgeriaBaseArchiveWri
                                                   String                               secretsStoreConnectorTypeGUID,
                                                   String                               secretsStoreFileName,
                                                   List<ReplacementAttributeType>       replacementAttributeTypes,
-                                                  List<PlaceholderPropertyType>        placeholderPropertyTypes)
+                                                  List<PlaceholderPropertyType>        placeholderPropertyTypes,
+                                                  ContentStatus                        contentStatus)
     {
         final String methodName = "createDataAssetCatalogTemplate";
 
         List<Classification> classifications = new ArrayList<>();
 
+        String templateDescription = "Create a data asset of type " + deployedImplementationType.getAssociatedTypeName();
+
+        if (contentStatus == null)
+        {
+            templateDescription = "Create an asset of type " + deployedImplementationType.getAssociatedTypeName();
+        }
+
+        if ((connectorTypeGUID != null) || (networkAddress != null))
+        {
+            templateDescription = templateDescription + " with an associated Connection.";
+        }
+        else
+        {
+            templateDescription = templateDescription + ".";
+        }
+
         classifications.add(archiveHelper.getTemplateClassification(deployedImplementationType.getDeployedImplementationType() + " template",
-                                                                    "Create a data asset of type " + deployedImplementationType.getAssociatedTypeName() + " with an associated Connection.",
+                                                                    templateDescription,
                                                                     templateVersion,
                                                                     null,
                                                                     methodName));
@@ -1301,7 +1332,7 @@ public abstract class  ContentPackBaseArchiveWriter extends EgeriaBaseArchiveWri
                                                       assetDeployedImplementationType,
                                                       versionIdentifier,
                                                       assetDescription,
-                                                      ContentStatus.ACTIVE,
+                                                      contentStatus,
                                                       null,
                                                       extendedProperties,
                                                       classifications);
@@ -1529,7 +1560,8 @@ public abstract class  ContentPackBaseArchiveWriter extends EgeriaBaseArchiveWri
      * @param secretsStoreCollectionName collection name for the optional embedded secrets store connector
      * @param secretsStoreFileName file name for the optional embedded secrets store connector
      * @param secretsStorePurpose purpose of the optional embedded secrets store connector
-     * @return unique identifier of the connection - or null if connectorTypeGUID is null
+     * @return unique identifier of the connection - or null if there is neither a connector type nor a network
+     * address.  A connection with no connector type records where a generic asset is and how to authenticate with it.
      */
     protected String addTechnologyConnection(String                               assetGUID,
                                              DeployedImplementationTypeDefinition deployedImplementationType,
@@ -1543,7 +1575,7 @@ public abstract class  ContentPackBaseArchiveWriter extends EgeriaBaseArchiveWri
                                              String                               secretsStoreFileName,
                                              String                               secretsStorePurpose)
     {
-        if (connectorTypeGUID != null)
+        if ((connectorTypeGUID != null) || (networkAddress != null))
         {
             String endpointGUID = archiveHelper.addEndpoint(assetGUID,
                                                             deployedImplementationType.getAssociatedTypeName(),

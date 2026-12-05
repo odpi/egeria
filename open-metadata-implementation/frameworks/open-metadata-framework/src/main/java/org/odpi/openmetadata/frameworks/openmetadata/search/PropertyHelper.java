@@ -4284,10 +4284,12 @@ public class PropertyHelper
             for (String placeholderName : placeholderProperties.keySet())
             {
                 String placeholderMatchString = "~{"+ placeholderName + "}~";
+                String placeholderValue       = placeholderProperties.get(placeholderName);
+                String replacementString      = (placeholderValue == null) ? "" : placeholderValue;
 
                 if (propertyValue.equals(placeholderMatchString))
                 {
-                    propertyValue = placeholderProperties.get(placeholderName);
+                    return placeholderValue;
                 }
                 else
                 {
@@ -4298,7 +4300,7 @@ public class PropertyHelper
                     {
                         if (! propertyValue.equals(configBits[0]))
                         {
-                            propertyValue = configBits[0] + placeholderProperties.get(placeholderName);
+                            propertyValue = configBits[0] + replacementString;
                         }
                     }
                     else if (configBits.length > 1)
@@ -4310,7 +4312,7 @@ public class PropertyHelper
                         {
                             if (! firstPart)
                             {
-                                newConfigString.append(placeholderProperties.get(placeholderName));
+                                newConfigString.append(replacementString);
                             }
 
                             firstPart = false;
@@ -4323,7 +4325,7 @@ public class PropertyHelper
 
                         if (propertyValue.endsWith(placeholderMatchString))
                         {
-                            newConfigString.append(placeholderProperties.get(placeholderName));
+                            newConfigString.append(replacementString);
                         }
 
                         propertyValue = newConfigString.toString();

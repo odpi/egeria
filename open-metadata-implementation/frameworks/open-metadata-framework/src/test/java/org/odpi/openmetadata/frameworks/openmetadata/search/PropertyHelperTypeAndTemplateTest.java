@@ -13,6 +13,7 @@ import java.util.Map;
 
 import static org.testng.Assert.assertEquals;
 import static org.testng.Assert.assertFalse;
+import static org.testng.Assert.assertNull;
 import static org.testng.Assert.assertTrue;
 
 /**
@@ -190,6 +191,27 @@ public class PropertyHelperTypeAndTemplateTest
 
         assertEquals(propertyHelper.replacePrimitiveStringWithPlaceholders("https://~{hostName}~:~{portNumber}~", placeholders),
                      "https://localhost:9443");
+    }
+
+
+    /**
+     * A placeholder whose value is null is removed from a longer string rather than replaced by the word
+     * "null", and a property that is only that placeholder becomes null - without failing on the placeholders
+     * that are checked after it.
+     */
+    @Test
+    public void aNullPlaceholderValueIsRemoved()
+    {
+        Map<String, String> placeholders = new LinkedHashMap<>();
+
+        placeholders.put("description", null);
+        placeholders.put("serverName", "coco-mds1");
+
+        assertEquals(propertyHelper.replacePrimitiveStringWithPlaceholders("Server ~{serverName}~ ~{description}~", placeholders),
+                     "Server coco-mds1 ");
+        assertEquals(propertyHelper.replacePrimitiveStringWithPlaceholders("Egeria:~{description}~:~{serverName}~", placeholders),
+                     "Egeria::coco-mds1");
+        assertNull(propertyHelper.replacePrimitiveStringWithPlaceholders("~{description}~", placeholders));
     }
 
 

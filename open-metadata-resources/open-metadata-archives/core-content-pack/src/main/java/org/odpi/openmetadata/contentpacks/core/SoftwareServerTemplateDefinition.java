@@ -30,6 +30,7 @@ import org.odpi.openmetadata.adapters.connectors.unitycatalog.controls.UnityCata
 import org.odpi.openmetadata.adapters.connectors.unitycatalog.controls.UnityCatalogTemplateType;
 import org.odpi.openmetadata.adapters.connectors.unitycatalog.resource.OSSUnityCatalogResourceProvider;
 import org.odpi.openmetadata.frameworks.connectors.controls.SecretsStorePurpose;
+import org.odpi.openmetadata.frameworks.openmetadata.controls.GenericAssetTemplateType;
 import org.odpi.openmetadata.frameworks.openmetadata.controls.PlaceholderProperty;
 import org.odpi.openmetadata.frameworks.openmetadata.specificationproperties.PlaceholderPropertyType;
 import org.odpi.openmetadata.frameworks.openmetadata.specificationproperties.ReplacementAttributeType;
@@ -208,6 +209,50 @@ public enum SoftwareServerTemplateDefinition implements TemplateDefinition
                           KafkaPlaceholderProperty.getKafkaServerPlaceholderPropertyTypes(),
                           ContentPackDefinition.APACHE_KAFKA_CONTENT_PACK),
 
+    /**
+     * The generic server template - see GenericAssetTemplateType.  There is no connector type for a
+     * generic server, so the connection records where the server is and how to authenticate with it.
+     */
+    SOFTWARE_SERVER_TEMPLATE(GenericAssetTemplateType.SOFTWARE_SERVER_TEMPLATE.getTemplateGUID(),
+                             DeployedImplementationType.SOFTWARE_SERVER,
+                             DeployedImplementationType.SOFTWARE_CAPABILITY,
+                             PlaceholderProperty.CAPABILITY_NAME.getPlaceholder(),
+                             PlaceholderProperty.SERVER_NAME.getPlaceholder(),
+                             PlaceholderProperty.DESCRIPTION.getPlaceholder(),
+                             PlaceholderProperty.CONNECTION_USER_ID.getPlaceholder(),
+                             null,
+                             PlaceholderProperty.NETWORK_ADDRESS.getPlaceholder(),
+                             null,
+                             PlaceholderProperty.SECRETS_COLLECTION_NAME.getPlaceholder(),
+                             SecretsStorePurpose.REST_BASIC_AUTHENTICATION.getName(),
+                             new YAMLSecretsStoreProvider().getConnectorType().getGUID(),
+                             PlaceholderProperty.SECRETS_STORE.getPlaceholder(),
+                             null,
+                             GenericAssetTemplateType.SOFTWARE_SERVER_TEMPLATE.getPlaceholders(),
+                             ContentPackDefinition.CORE_CONTENT_PACK),
+
+    /**
+     * The generic platform template - see GenericAssetTemplateType.  There is no connector type for a
+     * generic server, so the connection records where the server is and how to authenticate with it.
+     */
+    SOFTWARE_PLATFORM_TEMPLATE(GenericAssetTemplateType.SOFTWARE_PLATFORM_TEMPLATE.getTemplateGUID(),
+                               DeployedImplementationType.SOFTWARE_PLATFORM,
+                               DeployedImplementationType.SOFTWARE_CAPABILITY,
+                               PlaceholderProperty.CAPABILITY_NAME.getPlaceholder(),
+                               PlaceholderProperty.SERVER_NAME.getPlaceholder(),
+                               PlaceholderProperty.DESCRIPTION.getPlaceholder(),
+                               PlaceholderProperty.CONNECTION_USER_ID.getPlaceholder(),
+                               null,
+                               PlaceholderProperty.NETWORK_ADDRESS.getPlaceholder(),
+                               null,
+                               PlaceholderProperty.SECRETS_COLLECTION_NAME.getPlaceholder(),
+                               SecretsStorePurpose.REST_BASIC_AUTHENTICATION.getName(),
+                               new YAMLSecretsStoreProvider().getConnectorType().getGUID(),
+                               PlaceholderProperty.SECRETS_STORE.getPlaceholder(),
+                               null,
+                               GenericAssetTemplateType.SOFTWARE_PLATFORM_TEMPLATE.getPlaceholders(),
+                               ContentPackDefinition.CORE_CONTENT_PACK),
+
     ;
 
 
@@ -333,7 +378,7 @@ public enum SoftwareServerTemplateDefinition implements TemplateDefinition
     @Override
     public String getTemplateDescription()
     {
-        return "Create a " + deployedImplementationType.getDeployedImplementationType() + " SoftwareServer with an associated SoftwareCapability and Connection.";
+        return "Create a " + deployedImplementationType.getDeployedImplementationType() + " " + deployedImplementationType.getAssociatedTypeName() + " with an associated SoftwareCapability and Connection.";
     }
 
 
