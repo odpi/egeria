@@ -690,6 +690,18 @@ public class KafkaOpenMetadataEventConsumer extends AuditLoggingBase implements 
         }
 
         @Override
+        public void onPartitionsLost(Collection<TopicPartition> partitions)
+        {
+            // These partitions may already belong to another consumer. Discard their state without committing,
+            // including queued work whose completion must no longer advance this consumer's offsets.
+            for (TopicPartition partition : partitions)
+            {
+                currentOffsets.remove(partition);
+                unprocessedEventQueues.remove(partition);
+            }
+        }
+
+        @Override
         public void onPartitionsRevoked(Collection<TopicPartition> partitions)
         {
             final String methodName = "onPartitionsRevoked.commitSync";
