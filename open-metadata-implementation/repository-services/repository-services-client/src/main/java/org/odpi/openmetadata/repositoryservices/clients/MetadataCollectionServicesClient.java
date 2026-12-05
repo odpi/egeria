@@ -2169,6 +2169,57 @@ public abstract class MetadataCollectionServicesClient implements AuditLoggingCo
 
 
     /**
+     * Return the changes that this metadata collection stored in a period of time, oldest first.  Each change is
+     * a version of an entity, relationship or classification.  The result includes the watermark to use as the
+     * fromTime of the next request, so that a caller can follow the changes without missing or repeating one.
+     * A soft-delete is a version and so it is returned.  A purge removes every version of an instance and so
+     * neither it, nor the changes to the purged instance, are returned.
+     *
+     * @param userId unique identifier for requesting user.
+     * @param fromTime the start of the period (inclusive) - typically the watermark from the previous request.
+     *                 Null means from the earliest change.
+     * @param toTime the end of the period (exclusive).  Null means now.
+     * @param maxChanges the number of changes wanted - 0 for all the changes in the period.  More are returned
+     *                   if more than this number of changes were made at the same time.
+     * @return the changes and the next watermark
+     * @throws InvalidParameterException the userId is null or the fromTime is after the toTime
+     * @throws RepositoryErrorException a problem communicating with the metadata repository where the metadata collection is stored.
+     * @throws FunctionNotSupportedException the repository does not keep the versions of its instances.
+     * @throws UserNotAuthorizedException the userId is not permitted to perform this operation.
+     */
+    public InstanceChangeList getInstanceChanges(String userId,
+                                                 Date   fromTime,
+                                                 Date   toTime,
+                                                 int    maxChanges) throws InvalidParameterException,
+                                                                           RepositoryErrorException,
+                                                                           FunctionNotSupportedException,
+                                                                           UserNotAuthorizedException
+    {
+        final String methodName = "getInstanceChanges";
+        final String operationSpecificURL = "instances/changes";
+
+        HistoryRangeRequest requestBody = new HistoryRangeRequest();
+
+        requestBody.setFromTime(fromTime);
+        requestBody.setToTime(toTime);
+        requestBody.setPageSize(maxChanges);
+
+        InstanceChangeListResponse restResult = this.callPostRESTCall(methodName,
+                                                                      InstanceChangeListResponse.class,
+                                                                      restURLRoot + rootServiceNameInURL + userIdInURL + serviceURLMarker + operationSpecificURL,
+                                                                      requestBody,
+                                                                      userId);
+
+        this.detectAndThrowFunctionNotSupportedException(methodName, restResult);
+        this.detectAndThrowInvalidParameterException(methodName, restResult);
+        this.detectAndThrowUserNotAuthorizedException(methodName, restResult);
+        this.detectAndThrowRepositoryErrorException(methodName, restResult);
+
+        return restResult.getInstanceChanges();
+    }
+
+
+    /**
      * Return all historical versions of a relationship within the bounds of the provided timestamps. To retrieve all
      * historical versions of a relationship, set both the 'fromTime' and 'toTime' to null.
      *

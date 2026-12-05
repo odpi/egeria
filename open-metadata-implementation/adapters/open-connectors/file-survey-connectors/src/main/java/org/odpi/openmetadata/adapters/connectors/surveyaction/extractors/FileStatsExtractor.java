@@ -11,6 +11,7 @@ import org.odpi.openmetadata.frameworks.openmetadata.ffdc.UserNotAuthorizedExcep
 import org.odpi.openmetadata.frameworks.openmetadata.fileclassifier.FileClassification;
 import org.odpi.openmetadata.frameworks.openmetadata.fileclassifier.FileClassifier;
 import org.odpi.openmetadata.frameworks.opensurvey.SurveyActionServiceConnector;
+import org.odpi.openmetadata.frameworks.opensurvey.measurements.DormancyEvidence;
 import org.odpi.openmetadata.frameworks.opensurvey.measurements.FileMeasurement;
 import org.odpi.openmetadata.frameworks.opensurvey.measurements.FileMetric;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.surveyreports.ResourcePhysicalStatusAnnotationProperties;
@@ -115,6 +116,14 @@ public class FileStatsExtractor
             dataSourceProperties.put(FileMetric.LAST_MODIFIED_TIME.displayName, fileClassification.getLastModifiedTime().toString());
         }
 
+        /*
+         * If the file system did not supply a modification time, the dormancy of the file is explicitly
+         * not established - no substitute value (such as zero or the survey time) is reported.
+         */
+        String dormancyEvidence = DormancyEvidence.getEvidence(fileClassification.getLastModifiedTime());
+
+        dataSourceProperties.put(FileMetric.DORMANCY_EVIDENCE.displayName, dormancyEvidence);
+
         measurementAnnotation.setResourceProperties(dataSourceProperties);
 
         FileMeasurement fileMeasurement = new FileMeasurement();
@@ -134,6 +143,7 @@ public class FileStatsExtractor
         fileMeasurement.setHidden(fileClassification.isHidden());
         fileMeasurement.setCreationTime(fileClassification.getCreationTime());
         fileMeasurement.setLastModifiedTime(fileClassification.getLastModifiedTime());
+        fileMeasurement.setDormancyEvidence(dormancyEvidence);
         fileMeasurement.setFileSize(fileClassification.getFileSize());
 
         measurementAnnotation.setJsonProperties(surveyActionServiceConnector.getJSONProperties(fileMeasurement));

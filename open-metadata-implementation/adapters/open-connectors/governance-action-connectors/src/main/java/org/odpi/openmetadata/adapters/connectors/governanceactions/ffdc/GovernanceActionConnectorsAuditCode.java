@@ -241,9 +241,9 @@ public enum GovernanceActionConnectorsAuditCode implements AuditLogMessageSet
     NO_ZONES("GOVERNANCE-ACTION-CONNECTORS-0019",
              AuditLogRecordSeverityLevel.INFO,
                                 "The {0} governance action service has publishZones set to null",
-                                "The governance action service will remove the AssetZoneMembership from ",
-                                "Verify that this is the intended behaviour.  If zones are needed, the zone names are passed with as a configuration property or as a " +
-                                        "request parameter.  Either method can provide a valid list of zone names expressed as a comma separated list" +
+                                "The governance action service will remove the AssetZoneMembership classification from the action target elements so that they are visible to all.",
+                                "Verify that this is the intended behaviour.  If zones are needed, the zone names are passed as a configuration property or as a " +
+                                        "request parameter.  Either method can provide a valid list of zone names expressed as a comma separated list " +
                                         "(for example: zone1,zone2) that will control the visibility of the asset.",
                                         "https://egeria-project.org/concepts/governance-action-service/"),
 
@@ -709,6 +709,46 @@ public enum GovernanceActionConnectorsAuditCode implements AuditLogMessageSet
                      "The governance action service returns an INVALID completion status with the multiple-targets-detected guard without choosing a guard for any of the action targets.",
                      "Change the governance action process, or the call to initiate the governance action, so that the service is passed a single action target, and then rerun the request.",
                      "https://egeria-project.org/concepts/governance-action-service/"),
+
+    /**
+     * GOVERNANCE-ACTION-CONNECTORS-0065 - The {0} governance action service has recorded decision {1} ({2}) with disposition {3}; it is about {4} element(s) and {5} element(s) were assessed in making it
+     */
+    DECISION_RECORDED("GOVERNANCE-ACTION-CONNECTORS-0065",
+                      AuditLogRecordSeverityLevel.INFO,
+                      "The {0} governance action service has recorded decision {1} ({2}) with disposition {3}; it is about {4} element(s) and {5} element(s) were assessed in making it",
+                      "The governance action service returns an ACTIONED completion status with the decision-recorded guard, and passes the decision on as the decision action target.",
+                      "No specific action is required.  The decision can be found from any of the elements that it is linked to.",
+                      "https://egeria-project.org/concepts/governance-action-service/"),
+
+    /**
+     * GOVERNANCE-ACTION-CONNECTORS-0066 - The {0} governance action service has cascaded zones {1} down from {2} action target(s): {3} element(s) beneath them were changed, {4} already had these zones and {5} were left alone, with everything beneath them, because they are in a protected zone: {6}
+     */
+    ZONES_CASCADED("GOVERNANCE-ACTION-CONNECTORS-0066",
+                   AuditLogRecordSeverityLevel.INFO,
+                   "The {0} governance action service has cascaded zones {1} down from {2} action target(s): {3} element(s) beneath them were changed, {4} already had these zones and {5} were left alone, with everything beneath them, because they are in a protected zone: {6}",
+                   "The folders and files in each folder, and the members of each collection, that the service was given have been moved to the same zones as the action target, all the way down.  The elements in a protected zone, such as quarantine, keep their zones.",
+                   "Validate that these are the intended zones.  The elements that were left alone need their own request once the reason that they are in a protected zone has been dealt with.",
+                   "https://egeria-project.org/concepts/governance-action-service/"),
+
+    /**
+     * GOVERNANCE-ACTION-CONNECTORS-0067 - The {0} governance action service has resolved {1} missing resource request(s) for action as {2} on behalf of {3}; {4} element(s) were archived
+     */
+    MISSING_RESOURCE_RESOLVED("GOVERNANCE-ACTION-CONNECTORS-0067",
+                              AuditLogRecordSeverityLevel.INFO,
+                              "The {0} governance action service has resolved {1} missing resource request(s) for action as {2} on behalf of {3}; {4} element(s) were archived",
+                              "The resolution, who made it and when are recorded in each request for action.  When the resolution is confirmed, the element whose resource has gone, and the folders, files and data sets catalogued beneath it, are archived.  When it is dismissed, nothing else changes and the connector that reported the missing resource leaves the element alone.",
+                              "No specific action is required.",
+                              "https://egeria-project.org/concepts/governance-action-service/"),
+
+    /**
+     * GOVERNANCE-ACTION-CONNECTORS-0068 - The {0} governance action service has assessed {1} element(s): {2} can be regenerated, {3} can not, {4} are not established, {5} are not derived and {6} were left with the assessment that a steward made
+     */
+    REGENERABILITY_ASSESSED("GOVERNANCE-ACTION-CONNECTORS-0068",
+                            AuditLogRecordSeverityLevel.INFO,
+                            "The {0} governance action service has assessed {1} element(s): {2} can be regenerated, {3} can not, {4} are not established, {5} are not derived and {6} were left with the assessment that a steward made",
+                            "For each element, the service looked in the lineage for the process that produces it, and counted the inputs to that process by whether their real-world resource is present, has gone, or has not been measured.  The result is recorded in the DerivedData classification of each element that a process produces.",
+                            "No specific action is required.  Content that can not be regenerated needs to be retained and backed up if it is still needed.  Where the result is not established, complete the lineage, or arrange for the inputs to be monitored or surveyed, and run the service again.",
+                            "https://egeria-project.org/concepts/governance-action-service/"),
 
     ;
 

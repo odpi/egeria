@@ -10,13 +10,17 @@ import org.odpi.openmetadata.adapters.connectors.controls.DuckDBDeployedImplemen
 import org.odpi.openmetadata.adapters.connectors.controls.MSSQLDeployedImplementationType;
 import org.odpi.openmetadata.adapters.connectors.controls.OracleDeployedImplementationType;
 import org.odpi.openmetadata.adapters.connectors.controls.PostgresDeployedImplementationType;
+import org.odpi.openmetadata.adapters.connectors.governanceactions.stewardship.MissingResourceResolverRequestParameter;
 import org.odpi.openmetadata.adapters.connectors.jacquard.solutionblueprint.ProductSolutionComponent;
+import org.odpi.openmetadata.frameworks.openmetadata.controls.MissingResourceRequest;
 import org.odpi.openmetadata.adapters.connectors.controls.EgeriaDeployedImplementationType;
 import org.odpi.openmetadata.adapters.connectors.egeriainfrastructure.control.EgeriaSoftwareServerTemplateDefinition;
 import org.odpi.openmetadata.adapters.connectors.governanceactions.stewardship.ManageAssetRequestParameter;
 import org.odpi.openmetadata.adapters.connectors.jacquard.productcatalog.GovernanceActionTypeDefinition;
 import org.odpi.openmetadata.adapters.connectors.lineageinsight.openlineage.OpenLineageAnalysisRequestParameter;
+import org.odpi.openmetadata.adapters.connectors.surveyaction.fingerprint.ContentFingerprintRecorder;
 import org.odpi.openmetadata.adapters.connectors.surveyaction.controls.FolderRequestParameter;
+import org.odpi.openmetadata.adapters.connectors.surveyaction.controls.SealRequestParameter;
 import org.odpi.openmetadata.adapters.connectors.controls.UnityCatalogDeployedImplementationType;
 import org.odpi.openmetadata.frameworks.opengovernance.controls.ActionTarget;
 import org.odpi.openmetadata.frameworks.openmetadata.definitions.DeployedImplementationTypeDefinition;
@@ -172,6 +176,27 @@ public enum RequestTypeDefinition
                 true,
                 ContentCollectionDefinition.FILE_ACTIONS,
                 ContentPackDefinition.FILES_CONTENT_PACK),
+
+    /**
+     * adopt-directory-layout
+     */
+    ADOPT_DIRECTORY_LAYOUT("adopt-directory-layout",
+                           null,
+                           null,
+                           null,
+                           GovernanceEngineDefinition.FILE_GOVERNANCE_ENGINE,
+                           GovernanceServiceDefinition.ADOPT_DIRECTORY_LAYOUT,
+                           "146aa4cb-6661-486f-9ab6-8c660d7f3ac1",
+                           GovernanceDomain.UNCLASSIFIED.getOrdinal(),
+                           DeployedImplementationType.FILE_SYSTEM_DIRECTORY.getQualifiedName(),
+                           "c3e277ea-cc0b-44d4-b0ab-3126f30bc8da",
+                           "Adopt Directory Layout",
+                           "Adopt the layout that the folder survey proposed for a directory (folder) as its layout standard, so that later surveys check the directory against it.",
+                           DeployedImplementationType.FILE_SYSTEM_DIRECTORY,
+                           null,
+                           true,
+                           ContentCollectionDefinition.FILE_ACTIONS,
+                           ContentPackDefinition.FILES_CONTENT_PACK),
 
     /**
      * profile-open-lineage-runs
@@ -630,6 +655,96 @@ public enum RequestTypeDefinition
                         ContentPackDefinition.CORE_CONTENT_PACK),
 
     /**
+     * assess-regenerability
+     */
+    ASSESS_REGENERABILITY("assess-regenerability",
+                          null,
+                          null,
+                          null,
+                          GovernanceEngineDefinition.STEWARDSHIP_ENGINE,
+                          GovernanceServiceDefinition.REGENERABILITY_ASSESSOR,
+                          "e951b35b-69b4-4ea7-b7b5-40a0191d5aed",
+                          GovernanceDomain.UNCLASSIFIED.getOrdinal(),
+                          null,
+                          "efaf2dcb-9525-4dfd-8e9e-d28be875e175",
+                          "Assess Regenerability",
+                          "Work out whether the content described by an element, and by the elements beneath it, can be produced again.  The lineage identifies the process that produces the content and its inputs; each input is counted by whether its real-world resource is present, has gone, or has not been measured.  The result is recorded in the DerivedData classification.",
+                          ContentCollectionDefinition.STEWARDSHIP,
+                          ContentPackDefinition.CORE_CONTENT_PACK),
+
+    /**
+     * confirm-missing-resource
+     */
+    CONFIRM_MISSING_RESOURCE("confirm-missing-resource",
+                             null,
+                             getMissingResourceRequestParameters(MissingResourceRequest.RESOLUTION_CONFIRMED),
+                             null,
+                             GovernanceEngineDefinition.STEWARDSHIP_ENGINE,
+                             GovernanceServiceDefinition.MISSING_RESOURCE_RESOLVER,
+                             "716bd7e6-177f-47dd-801e-0c1ae56dcf7d",
+                             GovernanceDomain.UNCLASSIFIED.getOrdinal(),
+                             null,
+                             "0bbf745a-7f20-44a8-9588-dd3562587aca",
+                             "Confirm Missing Resource",
+                             "Confirm that the resource reported as missing by the files monitor has gone for good.  The element that describes it, and the elements beneath it, are archived (given the Memento classification) without waiting for the monitor to find the resource missing a second time.",
+                             ContentCollectionDefinition.STEWARDSHIP,
+                             ContentPackDefinition.CORE_CONTENT_PACK),
+
+    /**
+     * dismiss-missing-resource
+     */
+    DISMISS_MISSING_RESOURCE("dismiss-missing-resource",
+                             null,
+                             getMissingResourceRequestParameters(MissingResourceRequest.RESOLUTION_DISMISSED),
+                             null,
+                             GovernanceEngineDefinition.STEWARDSHIP_ENGINE,
+                             GovernanceServiceDefinition.MISSING_RESOURCE_RESOLVER,
+                             "0e95ff0c-d149-42ee-9f37-d8eb8b0c7234",
+                             GovernanceDomain.UNCLASSIFIED.getOrdinal(),
+                             null,
+                             "fdaaae06-cba7-49b4-9562-78dfb8b8125b",
+                             "Dismiss Missing Resource",
+                             "Dismiss the report from the files monitor that a resource is missing.  The element that describes the resource is kept, and the monitor leaves it alone while the resource is absent.",
+                             ContentCollectionDefinition.STEWARDSHIP,
+                             ContentPackDefinition.CORE_CONTENT_PACK),
+
+    /**
+     * record-decision
+     */
+    RECORD_DECISION("record-decision",
+                    null,
+                    null,
+                    null,
+                    GovernanceEngineDefinition.STEWARDSHIP_ENGINE,
+                    GovernanceServiceDefinition.DECISION_RECORDER,
+                    "b6b9db14-e247-4a11-a6fc-7d993087d884",
+                    GovernanceDomain.UNCLASSIFIED.getOrdinal(),
+                    null,
+                    "27173f23-36dd-48df-bd73-eeb11dbbe818",
+                    "Record Decision",
+                    "Record a decision about the requested elements.  The other action targets are linked to the decision as the elements that were assessed in making it.",
+                    ContentCollectionDefinition.STEWARDSHIP,
+                    ContentPackDefinition.CORE_CONTENT_PACK),
+
+    /**
+     * evaluate-data-contract
+     */
+    EVALUATE_DATA_CONTRACT("evaluate-data-contract",
+                           null,
+                           null,
+                           null,
+                           GovernanceEngineDefinition.STEWARDSHIP_ENGINE,
+                           GovernanceServiceDefinition.ODCS_CONTRACT_EVALUATOR,
+                           "520064f3-11da-473f-a338-0e9c49bee9e8",
+                           GovernanceDomain.DATA_SHARING.getOrdinal(),
+                           null,
+                           "0931300c-d684-40c4-bb01-92675c7cbcd1",
+                           "Evaluate Data Contract",
+                           "Check what is known about the requested element against the Bitol data contract (ODCS) that covers it.  The guard shows whether the element meets the contract, breaks one of its quality rules or no longer has the shape that the contract describes.",
+                           ContentCollectionDefinition.STEWARDSHIP,
+                           ContentPackDefinition.BITOL_CONTENT_PACK),
+
+    /**
      * get-element-type
      */
     GET_ELEMENT_TYPE("get-element-type",
@@ -731,6 +846,74 @@ public enum RequestTypeDefinition
                   true,
                   ContentCollectionDefinition.SURVEY_ACTIONS,
                   ContentPackDefinition.FILES_CONTENT_PACK),
+
+    /**
+     * seal-folder - sealing declares that content is not meant to change again, so it is run on request.  It is
+     * not listed as a survey of the file system directory technology type, since surveys listed there are run
+     * automatically (by Liskov, for one).
+     */
+    SEAL_FOLDER("seal-folder",
+                null,
+                getSealRequestParameters(),
+                null,
+                GovernanceEngineDefinition.FILE_SURVEY_ENGINE,
+                GovernanceServiceDefinition.FOLDER_SURVEY,
+                "54b31efb-7c95-44aa-a751-e8894b12c50c",
+                GovernanceDomain.IT_INFRASTRUCTURE.getOrdinal(),
+                null,
+                "435815fb-08ec-406f-b422-6bf45fc392b3",
+                "Seal File System Directory",
+                "Seal the files in a directory (folder) and the directories beneath it.  Every file is read and listed in a manifest with its size, last modified time and SHA-256 content hash, and the Sealed classification is attached to the directory's catalog entry.  Later surveys compare the directory with the manifest and report any change as an integrity finding.",
+                DeployedImplementationType.FILE_SYSTEM_DIRECTORY,
+                null,
+                true,
+                ContentCollectionDefinition.SURVEY_ACTIONS,
+                ContentPackDefinition.FILES_CONTENT_PACK),
+
+    /**
+     * fingerprint-folder - this reads every file, so it is run on request.  It is not listed as a survey of the
+     * file system directory technology type, since surveys listed there are run automatically (by Liskov, for one).
+     */
+    FINGERPRINT_FOLDER("fingerprint-folder",
+                       null,
+                       getContentFingerprintRequestParameters(),
+                       null,
+                       GovernanceEngineDefinition.FILE_SURVEY_ENGINE,
+                       GovernanceServiceDefinition.FOLDER_SURVEY,
+                       "2f3c6ccf-e1e4-4243-aabf-85c3b7a329d8",
+                       GovernanceDomain.IT_INFRASTRUCTURE.getOrdinal(),
+                       null,
+                       "4420ebb1-04b4-41a5-8473-11aae091618b",
+                       "Fingerprint File System Directory",
+                       "Record the content fingerprints of the files in a directory (folder) and the directories beneath it.  Every file is read, and the SHA-256 hash of its content is recorded in its catalog entry.  Each catalogued directory records a hash of the relative paths and content of the files beneath it, so that the directories that are copies of one another can be found.",
+                       DeployedImplementationType.FILE_SYSTEM_DIRECTORY,
+                       null,
+                       true,
+                       ContentCollectionDefinition.SURVEY_ACTIONS,
+                       ContentPackDefinition.FILES_CONTENT_PACK),
+
+    /**
+     * seal-file - sealing declares that content is not meant to change again, so it is run on request.  It is
+     * not listed as a survey of the data file technology type, since surveys listed there are run
+     * automatically (by Liskov, for one).
+     */
+    SEAL_FILE("seal-file",
+              null,
+              getSealRequestParameters(),
+              null,
+              GovernanceEngineDefinition.FILE_SURVEY_ENGINE,
+              GovernanceServiceDefinition.DATA_FILE_SURVEY,
+              "f1de9613-db99-437b-ad4c-5f3fc5f8d691",
+              GovernanceDomain.DATA.getOrdinal(),
+              null,
+              "30257827-f9db-48e2-9d99-5a7445d9895e",
+              "Seal Data File",
+              "Seal a file.  The file is read and listed in a manifest with its size, last modified time and SHA-256 content hash, and the Sealed classification is attached to the file's catalog entry.  Later surveys compare the file with the manifest and report any change as an integrity finding.",
+              DeployedImplementationType.FILE,
+              null,
+              true,
+              ContentCollectionDefinition.SURVEY_ACTIONS,
+              ContentPackDefinition.FILES_CONTENT_PACK),
 
     /**
      * survey-folder-and-files
@@ -2442,6 +2625,22 @@ public enum RequestTypeDefinition
 
 
     /**
+     * Set up the request parameters for a request type that resolves a missing resource finding.
+     *
+     * @param resolution the steward's resolution
+     * @return map
+     */
+    static Map<String, String> getMissingResourceRequestParameters(String resolution)
+    {
+        Map<String,String> requestParameters = new HashMap<>();
+
+        requestParameters.put(MissingResourceResolverRequestParameter.RESOLUTION.getName(), resolution);
+
+        return requestParameters;
+    }
+
+
+    /**
      * Set up the default request parameters for the OpenLineage analysis services.
      *
      * @return map
@@ -2465,6 +2664,36 @@ public enum RequestTypeDefinition
         Map<String,String> requestParameters = new HashMap<>();
 
         requestParameters.put(FolderRequestParameter.ANALYSIS_LEVEL.getName(), "TOP_LEVEL_ONLY");
+
+        return requestParameters;
+    }
+
+
+    /**
+     * Return the request parameters that ask the Folder Survey Service to record content fingerprints.
+     *
+     * @return map of request parameters
+     */
+    static Map<String, String> getContentFingerprintRequestParameters()
+    {
+        Map<String, String> requestParameters = new HashMap<>();
+
+        requestParameters.put(FolderRequestParameter.CONTENT_FINGERPRINTS.getName(), ContentFingerprintRecorder.RECORD);
+
+        return requestParameters;
+    }
+
+
+    /**
+     * Set up the request parameters that seal the surveyed file or directory.
+     *
+     * @return map
+     */
+    static Map<String, String> getSealRequestParameters()
+    {
+        Map<String,String> requestParameters = new HashMap<>();
+
+        requestParameters.put(SealRequestParameter.SEAL_ACTION.getName(), SealRequestParameter.SEAL);
 
         return requestParameters;
     }

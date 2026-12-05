@@ -1013,6 +1013,368 @@ Content-Type: application/json
 
 ###
 #==================================================
+# Superseded
+#==================================================
+
+###
+# @name addSuperseded
+# Add the superseded classification to an element.
+#
+# Superseded: https://egeria-project.org/types/0/0010-Base-Model/
+
+POST {{baseURL}}/servers/{{viewServer}}/api/open-metadata/classification-explorer/elements/{{elementGUID}}/superseded
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+   "class" : "NewClassificationRequestBody",
+   "properties" : {
+       "class" : "SupersededProperties",
+       "supersededBy" : "add guid here",
+       "reason" : "add value here",
+       "typeName" : "Superseded",
+       "extendedProperties" : {},
+       "effectiveFrom" : "{{$isoTimestamp}}",
+       "effectiveTo" : "{{$isoTimestamp}}"
+   },
+   "externalSourceGUID": "Add guid here",
+   "externalSourceName": "Add qualified name here",
+   "forLineage": false,
+   "forDuplicateProcessing": false,
+   "effectiveTime" : "{{$isoTimestamp}}"
+}
+
+
+###
+# @name updateSuperseded
+# Update the superseded classification to an element.
+#
+# Superseded: https://egeria-project.org/types/0/0010-Base-Model/
+
+POST {{baseURL}}/servers/{{viewServer}}/api/open-metadata/classification-explorer/elements/{{elementGUID}}/superseded/update
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+   "class" : "UpdateClassificationRequestBody",
+   "mergeUpdate" : true,
+   "properties" : {
+       "class" : "SupersededProperties",
+       "supersededBy" : "add guid here",
+       "reason" : "add value here",
+       "typeName" : "Superseded",
+       "extendedProperties" : {},
+       "effectiveFrom" : "{{$isoTimestamp}}",
+       "effectiveTo" : "{{$isoTimestamp}}"
+   },
+   "externalSourceGUID": "Add guid here",
+   "externalSourceName": "Add qualified name here",
+   "forLineage": false,
+   "forDuplicateProcessing": false,
+   "effectiveTime" : "{{$isoTimestamp}}"
+}
+
+
+###
+# @name clearSuperseded
+# Remove the superseded classification from an element.
+#
+# Superseded: https://egeria-project.org/types/0/0010-Base-Model/
+
+POST {{baseURL}}/servers/{{viewServer}}/api/open-metadata/classification-explorer/elements/{{elementGUID}}/superseded/remove
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+   "class" : "DeleteClassificationRequestBody",
+   "externalSourceGUID": "Add guid here",
+   "externalSourceName": "Add qualified name here",
+   "forLineage": false,
+   "forDuplicateProcessing": false,
+   "effectiveTime" : "{{$isoTimestamp}}"
+}
+
+###
+#==================================================
+# ContentRelevance
+#==================================================
+
+###
+# @name addContentRelevance
+# Add the content relevance classification to an element.
+#
+# ContentRelevance: https://egeria-project.org/types/0/0010-Base-Model/
+
+POST {{baseURL}}/servers/{{viewServer}}/api/open-metadata/classification-explorer/elements/{{elementGUID}}/content-relevance
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+   "class" : "NewClassificationRequestBody",
+   "properties" : {
+       "class" : "ContentRelevanceProperties",
+       "relevanceClass" : "scratch",
+       "basis" : "add value here",
+       "confidence" : 100,
+       "typeName" : "ContentRelevance",
+       "extendedProperties" : {},
+       "effectiveFrom" : "{{$isoTimestamp}}",
+       "effectiveTo" : "{{$isoTimestamp}}"
+   },
+   "externalSourceGUID": "Add guid here",
+   "externalSourceName": "Add qualified name here",
+   "forLineage": false,
+   "forDuplicateProcessing": false,
+   "effectiveTime" : "{{$isoTimestamp}}"
+}
+
+
+###
+# @name updateContentRelevance
+# Update the content relevance classification to an element.
+#
+# ContentRelevance: https://egeria-project.org/types/0/0010-Base-Model/
+
+POST {{baseURL}}/servers/{{viewServer}}/api/open-metadata/classification-explorer/elements/{{elementGUID}}/content-relevance/update
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+   "class" : "UpdateClassificationRequestBody",
+   "mergeUpdate" : true,
+   "properties" : {
+       "class" : "ContentRelevanceProperties",
+       "relevanceClass" : "scratch",
+       "basis" : "add value here",
+       "confidence" : 100,
+       "typeName" : "ContentRelevance",
+       "extendedProperties" : {},
+       "effectiveFrom" : "{{$isoTimestamp}}",
+       "effectiveTo" : "{{$isoTimestamp}}"
+   },
+   "externalSourceGUID": "Add guid here",
+   "externalSourceName": "Add qualified name here",
+   "forLineage": false,
+   "forDuplicateProcessing": false,
+   "effectiveTime" : "{{$isoTimestamp}}"
+}
+
+
+###
+# @name clearContentRelevance
+# Remove the content relevance classification from an element.
+#
+# ContentRelevance: https://egeria-project.org/types/0/0010-Base-Model/
+
+POST {{baseURL}}/servers/{{viewServer}}/api/open-metadata/classification-explorer/elements/{{elementGUID}}/content-relevance/remove
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+   "class" : "DeleteClassificationRequestBody",
+   "externalSourceGUID": "Add guid here",
+   "externalSourceName": "Add qualified name here",
+   "forLineage": false,
+   "forDuplicateProcessing": false,
+   "effectiveTime" : "{{$isoTimestamp}}"
+}
+
+###
+#==================================================
+# DerivedData
+#==================================================
+
+###
+# @name addDerivedData
+# Add the derived data classification to an element.
+#
+# DerivedData: https://egeria-project.org/types/0/0010-Base-Model/
+
+POST {{baseURL}}/servers/{{viewServer}}/api/open-metadata/classification-explorer/elements/{{elementGUID}}/derived-data
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+   "class" : "NewClassificationRequestBody",
+   "properties" : {
+       "class" : "DerivedDataProperties",
+       "regenerable" : "YES",
+       "recipeProcessGUID" : "add the guid of the process that produces the content here",
+       "inputCount" : 3,
+       "inputsPresent" : 3,
+       "inputsMissing" : 0,
+       "inputsNotMeasured" : 0,
+       "regenerationCostHint" : 5400000,
+       "costHintBasis" : "add value here",
+       "basis" : "add value here",
+       "typeName" : "DerivedData",
+       "extendedProperties" : {},
+       "effectiveFrom" : "{{$isoTimestamp}}",
+       "effectiveTo" : "{{$isoTimestamp}}"
+   },
+   "externalSourceGUID": "Add guid here",
+   "externalSourceName": "Add qualified name here",
+   "forLineage": false,
+   "forDuplicateProcessing": false,
+   "effectiveTime" : "{{$isoTimestamp}}"
+}
+
+
+###
+# @name updateDerivedData
+# Update the derived data classification to an element.
+#
+# DerivedData: https://egeria-project.org/types/0/0010-Base-Model/
+
+POST {{baseURL}}/servers/{{viewServer}}/api/open-metadata/classification-explorer/elements/{{elementGUID}}/derived-data/update
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+   "class" : "UpdateClassificationRequestBody",
+   "mergeUpdate" : true,
+   "properties" : {
+       "class" : "DerivedDataProperties",
+       "regenerable" : "YES",
+       "recipeProcessGUID" : "add the guid of the process that produces the content here",
+       "inputCount" : 3,
+       "inputsPresent" : 3,
+       "inputsMissing" : 0,
+       "inputsNotMeasured" : 0,
+       "regenerationCostHint" : 5400000,
+       "costHintBasis" : "add value here",
+       "basis" : "add value here",
+       "typeName" : "DerivedData",
+       "extendedProperties" : {},
+       "effectiveFrom" : "{{$isoTimestamp}}",
+       "effectiveTo" : "{{$isoTimestamp}}"
+   },
+   "externalSourceGUID": "Add guid here",
+   "externalSourceName": "Add qualified name here",
+   "forLineage": false,
+   "forDuplicateProcessing": false,
+   "effectiveTime" : "{{$isoTimestamp}}"
+}
+
+
+###
+# @name clearDerivedData
+# Remove the derived data classification from an element.
+#
+# DerivedData: https://egeria-project.org/types/0/0010-Base-Model/
+
+POST {{baseURL}}/servers/{{viewServer}}/api/open-metadata/classification-explorer/elements/{{elementGUID}}/derived-data/remove
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+   "class" : "DeleteClassificationRequestBody",
+   "externalSourceGUID": "Add guid here",
+   "externalSourceName": "Add qualified name here",
+   "forLineage": false,
+   "forDuplicateProcessing": false,
+   "effectiveTime" : "{{$isoTimestamp}}"
+}
+
+###
+#==================================================
+# Sealed
+#==================================================
+
+###
+# @name addSealed
+# Add the sealed classification to an element.
+#
+# Sealed: https://egeria-project.org/types/0/0010-Base-Model/
+
+POST {{baseURL}}/servers/{{viewServer}}/api/open-metadata/classification-explorer/elements/{{elementGUID}}/sealed
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+   "class" : "NewClassificationRequestBody",
+   "properties" : {
+       "class" : "SealedProperties",
+       "sealedTime" : "{{$isoTimestamp}}",
+       "sealedBy" : "add value here",
+       "manifestReference" : "add the location of the manifest here",
+       "manifestFingerprint" : "add the SHA-256 hash of the manifest here",
+       "fingerprintAlgorithm" : "SHA-256",
+       "lastVerifiedTime" : "{{$isoTimestamp}}",
+       "lastVerifiedBy" : "add value here",
+       "verificationLevel" : "FULL",
+       "sealStatus" : "INTACT",
+       "typeName" : "Sealed",
+       "extendedProperties" : {},
+       "effectiveFrom" : "{{$isoTimestamp}}",
+       "effectiveTo" : "{{$isoTimestamp}}"
+   },
+   "externalSourceGUID": "Add guid here",
+   "externalSourceName": "Add qualified name here",
+   "forLineage": false,
+   "forDuplicateProcessing": false,
+   "effectiveTime" : "{{$isoTimestamp}}"
+}
+
+
+###
+# @name updateSealed
+# Update the sealed classification to an element.
+#
+# Sealed: https://egeria-project.org/types/0/0010-Base-Model/
+
+POST {{baseURL}}/servers/{{viewServer}}/api/open-metadata/classification-explorer/elements/{{elementGUID}}/sealed/update
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+   "class" : "UpdateClassificationRequestBody",
+   "mergeUpdate" : true,
+   "properties" : {
+       "class" : "SealedProperties",
+       "sealedTime" : "{{$isoTimestamp}}",
+       "sealedBy" : "add value here",
+       "manifestReference" : "add the location of the manifest here",
+       "manifestFingerprint" : "add the SHA-256 hash of the manifest here",
+       "fingerprintAlgorithm" : "SHA-256",
+       "lastVerifiedTime" : "{{$isoTimestamp}}",
+       "lastVerifiedBy" : "add value here",
+       "verificationLevel" : "FULL",
+       "sealStatus" : "INTACT",
+       "typeName" : "Sealed",
+       "extendedProperties" : {},
+       "effectiveFrom" : "{{$isoTimestamp}}",
+       "effectiveTo" : "{{$isoTimestamp}}"
+   },
+   "externalSourceGUID": "Add guid here",
+   "externalSourceName": "Add qualified name here",
+   "forLineage": false,
+   "forDuplicateProcessing": false,
+   "effectiveTime" : "{{$isoTimestamp}}"
+}
+
+
+###
+# @name clearSealed
+# Remove the sealed classification from an element.
+#
+# Sealed: https://egeria-project.org/types/0/0010-Base-Model/
+
+POST {{baseURL}}/servers/{{viewServer}}/api/open-metadata/classification-explorer/elements/{{elementGUID}}/sealed/remove
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+   "class" : "DeleteClassificationRequestBody",
+   "externalSourceGUID": "Add guid here",
+   "externalSourceName": "Add qualified name here",
+   "forLineage": false,
+   "forDuplicateProcessing": false,
+   "effectiveTime" : "{{$isoTimestamp}}"
+}
+
+###
+#==================================================
 # UsageActivity
 #==================================================
 

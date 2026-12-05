@@ -510,10 +510,11 @@ public class NotificationHandler extends GovernanceDefinitionHandler
 
                 if (zoneMembership != null)
                 {
-                    if (combinedClassifications == null)
-                    {
-                        combinedClassifications = new HashMap<>();
-                    }
+                    /*
+                     * The supplied map is shared by every subscriber of the notification type, so it is copied
+                     * rather than updated: one subscriber's zones must not leak into the next one's notification.
+                     */
+                    combinedClassifications = (initialClassifications == null) ? new HashMap<>() : new HashMap<>(initialClassifications);
 
                     ZoneMembershipProperties zoneMembershipProperties = new ZoneMembershipProperties();
                     zoneMembershipProperties.setZoneMembership(zoneMembership);
@@ -530,76 +531,81 @@ public class NotificationHandler extends GovernanceDefinitionHandler
                 /*
                  * Issue notification.  This depends on the type of subscriber.
                  *
-                 * The notification's identifier is kept rather than returned from inside each branch, so that
-                 * every kind of subscriber reaches the recording of its lastNotification time below.  Returning
-                 * from the branch skipped that step for actors, note logs and governance actions alike - which is
-                 * every kind of subscriber there is - so no subscriber ever had a lastNotification, and each one
-                 * was treated as new, and welcomed, on every pass.
+                 * Nothing is returned from inside each branch, so that every kind of subscriber reaches the
+                 * recording of its lastNotification time below.  Returning from the branch skipped that step for
+                 * actors, note logs and governance actions alike - which is every kind of subscriber there is - so
+                 * no subscriber ever had a lastNotification, and each one was treated as new, and welcomed, on
+                 * every pass.
                  */
-                String actionGUID = null;
-
                 if (propertyHelper.isTypeOf(subscriberHeader, OpenMetadataType.ACTOR.typeName))
                 {
-                    actionGUID = assetHandler.createActorAction(userId,
-                                                                initialClassifications,
-                                                                subscriberNotificationProperties,
-                                                                actionRequesterGUID,
-                                                                notificationSubscriberProperties.getISCQualifiedName(),
-                                                                Collections.singletonList(notificationTypeGUID),
-                                                                subscriberGUID,
-                                                                AssignmentType.REVIEWER,
-                                                                actionTargets);
+                    assetHandler.createActorAction(userId,
+                                                   combinedClassifications,
+                                                   subscriberNotificationProperties,
+                                                   actionRequesterGUID,
+                                                   notificationSubscriberProperties.getISCQualifiedName(),
+                                                   Collections.singletonList(notificationTypeGUID),
+                                                   subscriberGUID,
+                                                   AssignmentType.REVIEWER,
+                                                   actionTargets);
                 }
                 else if (propertyHelper.isTypeOf(subscriberHeader, OpenMetadataType.NOTE_LOG.typeName))
                 {
-                    actionGUID = assetHandler.createNoteLogEntry(userId,
-                                                                 initialClassifications,
-                                                                 subscriberNotificationProperties,
-                                                                 actionRequesterGUID,
-                                                                 notificationSubscriberProperties.getISCQualifiedName(),
-                                                                 Collections.singletonList(notificationTypeGUID),
-                                                                 subscriberGUID,
-                                                                 actionTargets);
+                    assetHandler.createNoteLogEntry(userId,
+                                                    combinedClassifications,
+                                                    subscriberNotificationProperties,
+                                                    actionRequesterGUID,
+                                                    notificationSubscriberProperties.getISCQualifiedName(),
+                                                    Collections.singletonList(notificationTypeGUID),
+                                                    subscriberGUID,
+                                                    actionTargets);
                 }
                 else if (propertyHelper.isTypeOf(subscriberHeader, OpenMetadataType.GOVERNANCE_ACTION.typeName))
                 {
-                    if (propertyHelper.isTypeOf(subscriberHeader, OpenMetadataType.GOVERNANCE_ACTION_PROCESS.typeName))
-                    {
-                        OpenMetadataElement process = openMetadataClient.getMetadataElementByGUID(userId, subscriberGUID, null);
+                    /*
+                     * Both kinds of governance action are started by their qualified name, which is the subscriber's
+                     * own.  (The governance action type was called with the qualified name of the notification,
+                     * which never names a governance action type, so the subscriber was never started.)
+                     */
+                    OpenMetadataElement governanceAction = openMetadataClient.getMetadataElementByGUID(userId, subscriberGUID, null);
+                    String              actionQualifiedName = null;
 
-                        if (process != null)
-                        {
-                            String processQualifiedName = propertyHelper.getStringProperty(localServiceName,
-                                                                                           OpenMetadataProperty.QUALIFIED_NAME.name,
-                                                                                           process.getElementProperties(),
-                                                                                           methodName);
-                            if (processQualifiedName != null)
-                            {
-                                actionGUID = openGovernanceClient.initiateGovernanceActionProcess(userId,
-                                                                                                  processQualifiedName,
-                                                                                                  Collections.singletonList(actionRequesterGUID),
-                                                                                                  Collections.singletonList(notificationTypeGUID),
-                                                                                                  actionTargets,
-                                                                                                  null,
-                                                                                                  requestParameters,
-                                                                                                  localServiceName,
-                                                                                                  null,
-                                                                                                  notificationSubscriberProperties.getISCQualifiedName());
-                            }
-                        }
-                    }
-                    else if (propertyHelper.isTypeOf(subscriberHeader, OpenMetadataType.GOVERNANCE_ACTION_TYPE.typeName))
+                    if (governanceAction != null)
                     {
-                        actionGUID = openGovernanceClient.initiateGovernanceActionType(userId,
-                                                                                       subscriberNotificationProperties.getQualifiedName(),
-                                                                                       Collections.singletonList(actionRequesterGUID),
-                                                                                       Collections.singletonList(notificationTypeGUID),
-                                                                                       actionTargets,
-                                                                                       null,
-                                                                                       requestParameters,
-                                                                                       localServiceName,
-                                                                                       null,
-                                                                                       notificationSubscriberProperties.getISCQualifiedName());
+                        actionQualifiedName = propertyHelper.getStringProperty(localServiceName,
+                                                                               OpenMetadataProperty.QUALIFIED_NAME.name,
+                                                                               governanceAction.getElementProperties(),
+                                                                               methodName);
+                    }
+
+                    if (actionQualifiedName != null)
+                    {
+                        if (propertyHelper.isTypeOf(subscriberHeader, OpenMetadataType.GOVERNANCE_ACTION_PROCESS.typeName))
+                        {
+                            openGovernanceClient.initiateGovernanceActionProcess(userId,
+                                                                                 actionQualifiedName,
+                                                                                 Collections.singletonList(actionRequesterGUID),
+                                                                                 Collections.singletonList(notificationTypeGUID),
+                                                                                 actionTargets,
+                                                                                 null,
+                                                                                 requestParameters,
+                                                                                 localServiceName,
+                                                                                 null,
+                                                                                 notificationSubscriberProperties.getISCQualifiedName());
+                        }
+                        else if (propertyHelper.isTypeOf(subscriberHeader, OpenMetadataType.GOVERNANCE_ACTION_TYPE.typeName))
+                        {
+                            openGovernanceClient.initiateGovernanceActionType(userId,
+                                                                              actionQualifiedName,
+                                                                              Collections.singletonList(actionRequesterGUID),
+                                                                              Collections.singletonList(notificationTypeGUID),
+                                                                              actionTargets,
+                                                                              null,
+                                                                              requestParameters,
+                                                                              localServiceName,
+                                                                              null,
+                                                                              notificationSubscriberProperties.getISCQualifiedName());
+                        }
                     }
                 }
                 else

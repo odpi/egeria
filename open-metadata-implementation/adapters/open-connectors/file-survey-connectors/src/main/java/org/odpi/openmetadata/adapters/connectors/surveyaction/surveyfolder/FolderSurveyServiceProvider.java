@@ -4,6 +4,8 @@ package org.odpi.openmetadata.adapters.connectors.surveyaction.surveyfolder;
 
 import org.odpi.openmetadata.adapters.connectors.EgeriaOpenConnectorDefinition;
 import org.odpi.openmetadata.adapters.connectors.surveyaction.controls.FolderRequestParameter;
+import org.odpi.openmetadata.adapters.connectors.surveyaction.controls.FormatExtractionRequestParameter;
+import org.odpi.openmetadata.adapters.connectors.surveyaction.controls.SealRequestParameter;
 import org.odpi.openmetadata.frameworks.opensurvey.controls.SurveyFolderAnnotationType;
 import org.odpi.openmetadata.frameworks.connectors.controls.SupportedTechnologyType;
 import org.odpi.openmetadata.frameworks.openmetadata.specificationproperties.ActionTargetType;
@@ -52,6 +54,8 @@ public class FolderSurveyServiceProvider extends SurveyActionServiceProvider
         super.supportedActionTargetTypes.add(actionTargetType);
         super.producedAnnotationTypes = SurveyFolderAnnotationType.getAnnotationTypeTypes();
         super.supportedRequestParameters = FolderRequestParameter.getRequestParameterTypes();
+        super.supportedRequestParameters.addAll(FormatExtractionRequestParameter.getRequestParameterTypes());
+        super.supportedRequestParameters.addAll(SealRequestParameter.getRequestParameterTypes());
 
         super.supportedAnalysisSteps = AnalysisStep.getAnalysisStepTypes(new AnalysisStep[] {
                 AnalysisStep.CHECK_ASSET, AnalysisStep.PROFILING_ASSOCIATED_RESOURCES, AnalysisStep.PRODUCE_ACTIONS, AnalysisStep.PRODUCE_INVENTORY});

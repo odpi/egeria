@@ -28,7 +28,7 @@ Every Egeria message is defined once, as a constant in a *message set*.  A messa
 | Type | Message sets | Messages | Description |
 |---|---|---|---|
 | Exception messages | 68 | 654 | These messages are used to fill out the exceptions thrown by Egeria.  Each message carries an HTTP error code so that the exception can be faithfully passed across a REST API call and rebuilt by the client. |
-| Audit log messages | 110 | 1144 | These messages are written to the audit log destinations configured for the OMAG Server Platform.  Each message carries a severity that describes the type of activity being reported and is used to route the message to the appropriate audit log destinations. |
+| Audit log messages | 110 | 1196 | These messages are written to the audit log destinations configured for the OMAG Server Platform.  Each message carries a severity that describes the type of activity being reported and is used to route the message to the appropriate audit log destinations. |
 | Notification messages | 1 | 5 | These messages are the general purpose message sets.  They are used for message content that is neither an exception nor an audit log record - such as the notifications sent to a subscriber. |
 
 
@@ -94,13 +94,13 @@ The message sets are grouped to match the part of Egeria that defines them.
 | [User Security](user-security) | 1 | 1 | The user security services authenticate the callers of the OMAG Server Platform's REST APIs. |
 | [Data Manager Connectors](connectors/data-manager-connectors) | 15 | 95 | These connectors catalog and survey the contents of database servers and other data managers. |
 | [Data Store Connectors](connectors/data-store-connectors) | 6 | 35 | These connectors provide access to the contents of files, folders and databases. |
-| [Integration Connectors](connectors/integration-connectors) | 15 | 117 | Integration connectors run in an integration daemon.  They keep the open metadata ecosystem synchronized with the third party technologies that they monitor. |
+| [Integration Connectors](connectors/integration-connectors) | 15 | 141 | Integration connectors run in an integration daemon.  They keep the open metadata ecosystem synchronized with the third party technologies that they monitor. |
 | [System Connectors](connectors/system-connectors) | 13 | 80 | These connectors call the APIs of third party systems such as Apache Atlas, Apache Kafka and the Egeria runtime itself. |
 | [Repository Services Connectors](connectors/repository-services-connectors) | 7 | 34 | These connectors provide the pluggable implementations used by the repository services - the metadata repositories, the audit log destinations, the cohort registry stores and the open metadata archive stores. |
 | [Event Bus Connectors](connectors/event-bus-connectors) | 2 | 25 | These connectors send and receive events over the event bus - typically Apache Kafka. |
-| [Governance Action Connectors](connectors/governance-action-connectors) | 2 | 67 | These governance services run in an engine host to make changes to the open metadata ecosystem and the resources it describes. |
-| [File Survey Connectors](connectors/file-survey-connectors) | 1 | 7 | These survey action services analyse the content of files and folders and record what they find in a survey report. |
-| [Nanny Connectors](connectors/nanny-connectors) | 17 | 146 | The nanny connectors look after the open metadata ecosystem itself, recording its activity and deriving insight from it so that the operation of Egeria can be analysed. |
+| [Governance Action Connectors](connectors/governance-action-connectors) | 2 | 71 | These governance services run in an engine host to make changes to the open metadata ecosystem and the resources it describes. |
+| [File Survey Connectors](connectors/file-survey-connectors) | 1 | 29 | These survey action services analyse the content of files and folders and record what they find in a survey report. |
+| [Nanny Connectors](connectors/nanny-connectors) | 17 | 148 | The nanny connectors look after the open metadata ecosystem itself, recording its activity and deriving insight from it so that the operation of Egeria can be analysed. |
 | [Lovelace Insights](connectors/lovelace-insights) | 2 | 13 | These are the analytical governance services orchestrated by the Babbage Analytical Engine.  Each analyses the open metadata ecosystem, or a store of observations about it such as an OpenLineage log store, and records what it finds as classifications or survey reports on the appropriate open metadata elements. |
 | [Report Generating Connectors](connectors/report-generating-connectors) | 1 | 2 | These connectors turn the contents of the open metadata ecosystem into human-readable documents. |
 | [Secrets Store Connectors](connectors/secrets-store-connectors) | 2 | 5 | These connectors supply the credentials that other connectors need when they call a third party technology. |
@@ -132,11 +132,11 @@ Every message identifier begins with a prefix that names the component that rais
 | `BABBAGE-ANALYTICAL-ENGINE-` | Audit log messages | 4 | [BabbageAuditCode](connectors/nanny-connectors/BabbageAuditCode.md) |
 | `BABBAGE-ANALYTICAL-ENGINE-500-` | Exception messages | 1 | [BabbageErrorCode](connectors/nanny-connectors/BabbageErrorCode.md) |
 | `BASIC-FILE-CONNECTOR-` | Exception messages | 10 | [BasicFileConnectorErrorCode](connectors/data-store-connectors/BasicFileConnectorErrorCode.md) |
-| `BASIC-FILES-INTEGRATION-CONNECTORS-` | Audit log messages | 19 | [BasicFilesIntegrationConnectorsAuditCode](connectors/integration-connectors/BasicFilesIntegrationConnectorsAuditCode.md) |
+| `BASIC-FILES-INTEGRATION-CONNECTORS-` | Audit log messages | 37 | [BasicFilesIntegrationConnectorsAuditCode](connectors/integration-connectors/BasicFilesIntegrationConnectorsAuditCode.md) |
 | `BASIC-FILES-INTEGRATION-CONNECTORS-` | Exception messages | 7 | [BasicFilesIntegrationConnectorsErrorCode](connectors/integration-connectors/BasicFilesIntegrationConnectorsErrorCode.md) |
 | `BAUDOT-SUBSCRIPTION-MANAGEMENT-` | Notification messages | 5 | [BaudotNotificationMessageSet](connectors/nanny-connectors/BaudotNotificationMessageSet.md) |
 | `BAUDOT-SUBSCRIPTION-MANAGER-` | Audit log messages | 9 | [BaudotAuditCode](connectors/nanny-connectors/BaudotAuditCode.md) |
-| `BITOL-INTEGRATION-CONNECTOR-` | Audit log messages | 12 | [BitolIntegrationConnectorAuditCode](connectors/integration-connectors/BitolIntegrationConnectorAuditCode.md) |
+| `BITOL-INTEGRATION-CONNECTOR-` | Audit log messages | 16 | [BitolIntegrationConnectorAuditCode](connectors/integration-connectors/BitolIntegrationConnectorAuditCode.md) |
 | `BITOL-INTEGRATION-CONNECTOR-500-` | Exception messages | 1 | [BitolIntegrationConnectorErrorCode](connectors/integration-connectors/BitolIntegrationConnectorErrorCode.md) |
 | `CLIENT-SIDE-REST-API-CONNECTOR-503-` | Exception messages | 2 | [RESTClientConnectorErrorCode](connectors/rest-client-connectors/RESTClientConnectorErrorCode.md) |
 | `CONFORMANCE-SUITE-` | Audit log messages | 15 | [ConformanceSuiteAuditCode](conformance-suite/ConformanceSuiteAuditCode.md) |
@@ -161,7 +161,7 @@ Every message identifier begins with a prefix that names the component that rais
 | `FILE-DOC-STORE-400-` | Exception messages | 2 | [DocStoreErrorCode](connectors/configuration-store-connectors/DocStoreErrorCode.md) |
 | `FILE-OPEN-METADATA-ARCHIVE-STORE-CONNECTOR-` | Audit log messages | 2 | [FileBasedOpenMetadataArchiveStoreConnectorAuditCode](connectors/repository-services-connectors/FileBasedOpenMetadataArchiveStoreConnectorAuditCode.md) |
 | `FILE-OPEN-METADATA-ARCHIVE-STORE-CONNECTOR-400-` | Exception messages | 1 | [FileBasedOpenMetadataArchiveStoreConnectorErrorCode](connectors/repository-services-connectors/FileBasedOpenMetadataArchiveStoreConnectorErrorCode.md) |
-| `GOVERNANCE-ACTION-CONNECTORS-` | Audit log messages | 63 | [GovernanceActionConnectorsAuditCode](connectors/governance-action-connectors/GovernanceActionConnectorsAuditCode.md) |
+| `GOVERNANCE-ACTION-CONNECTORS-` | Audit log messages | 67 | [GovernanceActionConnectorsAuditCode](connectors/governance-action-connectors/GovernanceActionConnectorsAuditCode.md) |
 | `GOVERNANCE-ACTION-CONNECTORS-` | Exception messages | 4 | [GovernanceActionConnectorsErrorCode](connectors/governance-action-connectors/GovernanceActionConnectorsErrorCode.md) |
 | `GOVERNANCE-ACTION-SAMPLES-` | Audit log messages | 5 | [GovernanceActionSamplesAuditCode](samples/GovernanceActionSamplesAuditCode.md) |
 | `GOVERNANCE-ACTION-SAMPLES-` | Exception messages | 4 | [GovernanceActionSamplesErrorCode](samples/GovernanceActionSamplesErrorCode.md) |
@@ -176,7 +176,7 @@ Every message identifier begins with a prefix that names the component that rais
 | `LISKOV-DATA-HUB-MANAGER-500-` | Exception messages | 1 | [LiskovErrorCode](connectors/nanny-connectors/LiskovErrorCode.md) |
 | `LOVELACE-INSIGHTS-` | Audit log messages | 12 | [LovelaceInsightAuditCode](connectors/lovelace-insights/LovelaceInsightAuditCode.md) |
 | `LOVELACE-INSIGHTS-500-` | Exception messages | 1 | [LovelaceInsightErrorCode](connectors/lovelace-insights/LovelaceInsightErrorCode.md) |
-| `MENDEL-DUPLICATE-MANAGER-` | Audit log messages | 21 | [MendelAuditCode](connectors/nanny-connectors/MendelAuditCode.md) |
+| `MENDEL-DUPLICATE-MANAGER-` | Audit log messages | 23 | [MendelAuditCode](connectors/nanny-connectors/MendelAuditCode.md) |
 | `MENDEL-DUPLICATE-MANAGER-500-` | Exception messages | 1 | [MendelErrorCode](connectors/nanny-connectors/MendelErrorCode.md) |
 | `METADATA-OBSERVABILITY-` | Audit log messages | 11 | [OpenMetadataObservabilityAuditCode](common-services/OpenMetadataObservabilityAuditCode.md) |
 | `MSSQL-CONNECTOR-` | Audit log messages | 9 | [MSSQLAuditCode](connectors/data-manager-connectors/MSSQLAuditCode.md) |
@@ -260,7 +260,7 @@ Every message identifier begins with a prefix that names the component that rais
 | `OPEN-GOVERNANCE-` | Exception messages | 5 | [OpenGovernanceErrorCode](access-services/OpenGovernanceErrorCode.md) |
 | `OPEN-GOVERNANCE-ACTION-` | Audit log messages | 2 | [OGFAuditCode](frameworks/OGFAuditCode.md) |
 | `OPEN-GOVERNANCE-ACTION-` | Exception messages | 2 | [OGFErrorCode](frameworks/OGFErrorCode.md) |
-| `OPEN-LINEAGE-INTEGRATION-CONNECTOR-` | Audit log messages | 17 | [OpenLineageIntegrationConnectorAuditCode](connectors/integration-connectors/OpenLineageIntegrationConnectorAuditCode.md) |
+| `OPEN-LINEAGE-INTEGRATION-CONNECTOR-` | Audit log messages | 19 | [OpenLineageIntegrationConnectorAuditCode](connectors/integration-connectors/OpenLineageIntegrationConnectorAuditCode.md) |
 | `OPEN-LINEAGE-INTEGRATION-CONNECTOR-500-` | Exception messages | 2 | [OpenLineageIntegrationConnectorErrorCode](connectors/integration-connectors/OpenLineageIntegrationConnectorErrorCode.md) |
 | `OPEN-METADATA-` | Audit log messages | 17 | [OMFAuditCode](frameworks/OMFAuditCode.md) |
 | `OPEN-METADATA-` | Exception messages | 33 | [OMFErrorCode](frameworks/OMFErrorCode.md) |
@@ -287,7 +287,7 @@ Every message identifier begins with a prefix that names the component that rais
 | `SIMON-CONTRIBUTION-RECORDER-` | Audit log messages | 7 | [SimonAuditCode](connectors/nanny-connectors/SimonAuditCode.md) |
 | `SMART-COLLECTIONS-INTEGRATION-CONNECTOR-` | Audit log messages | 4 | [SmartCollectionsAuditCode](connectors/integration-connectors/SmartCollectionsAuditCode.md) |
 | `SMART-COLLECTIONS-INTEGRATION-CONNECTOR-` | Exception messages | 2 | [SmartCollectionsErrorCode](connectors/integration-connectors/SmartCollectionsErrorCode.md) |
-| `SURVEY-ACTION-SERVICE-` | Audit log messages | 7 | [SurveyServiceAuditCode](connectors/file-survey-connectors/SurveyServiceAuditCode.md) |
+| `SURVEY-ACTION-SERVICE-` | Audit log messages | 29 | [SurveyServiceAuditCode](connectors/file-survey-connectors/SurveyServiceAuditCode.md) |
 | `TABULAR-METADATA-CONNECTORS-` | Audit log messages | 6 | [TabularDataAuditCode](connectors/nanny-connectors/TabularDataAuditCode.md) |
 | `TOKEN-CONTROLLER-401-` | Exception messages | 1 | [TokenControllerErrorCode](user-security/TokenControllerErrorCode.md) |
 | `UNITY-CATALOG-CONNECTOR-` | Audit log messages | 21 | [UCAuditCode](connectors/data-manager-connectors/UCAuditCode.md) |

@@ -431,15 +431,22 @@ tasks.register('aggregateJavadoc', Javadoc) {
 
 // Jacoco reporting -- from gradle docs
 task codeCoverageReport(type: JacocoReport) {
-    // Gather execution data from all subprojects
-    executionData fileTree(project.rootDir.absolutePath).include("**/build/jacoco/*.exec")
     // Add all relevant sourcesets from the subprojects
     subprojects.each {
         // Only projects that actually apply the java plugin have a sourceSets container of their own.
         // Asking the others for one used to fall through to their parent project, which Gradle 9
         // deprecates and Gradle 10 rejects - and they have no source to report on in any case.
         if (it.plugins.hasPlugin('java')) {
-            sourceSets it.sourceSets.main
+            def mainSources = it.sourceSets.main
+            sourceDirectories.from(mainSources.allJava.srcDirs)
+            // The assembly module also registers distribution archives as source-set output.  Report
+            // on compiled classes only, so those archives are neither inputs nor counted a second time.
+            classDirectories.from(mainSources.output.classesDirs)
+            // Use the test tasks' JaCoCo destinations instead of scanning the repository root, which
+            // Gradle treats as overlapping unrelated distribution and documentation task outputs.
+            def coverageTests = it.tasks.withType(Test)
+            executionData(coverageTests)
+            dependsOn(coverageTests)
         }
     }
     // enable the different report types (html, xml, csv)
@@ -454,14 +461,6 @@ task codeCoverageReport(type: JacocoReport) {
         csv.required = true
     }
 }
-// always run the tests before generating the report
-codeCoverageReport.dependsOn {
-    // Only projects that apply the java plugin have a test task.  Asking the others - the bom platform,
-    // and the grouping projects that carry no source - for one fails the whole task at configuration time
-    // with "Could not get unknown property 'test'", which is why this report could not be generated at all.
-    subprojects.findAll { it.plugins.hasPlugin('java') }*.test
-}
-
 // Dependency checking - see https://github.com/autonomousapps/dependency-analysis-android-gradle-plugin
 dependencyAnalysis {
     issues {

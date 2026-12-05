@@ -3175,6 +3175,50 @@ public enum OpenMetadataType
                      ParametricSweepProperties.class),
 
     /**
+     * An element that describes something that has been replaced by a later version, a restatement or a correction.
+     */
+    SUPERSEDED_CLASSIFICATION("70b071cf-be18-4f81-900f-6e9ab5602137",
+                              "Superseded",
+                              OpenMetadataWikiPages.MODEL_0265_ANALYTIC_ASSETS,
+                              "0d6e80e0-6a27-4b7f-9ab1-98c835d9b92e",
+                              "An element that describes something that has been replaced by a later version, a restatement or a correction.",
+                              SupersededProperties.class,
+                              OpenMetadataClassificationPurpose.MANAGEMENT),
+
+    /**
+     * The part that an element plays in the content that it belongs to, so that scratch, intermediate and backup content can be told apart from the results.
+     */
+    CONTENT_RELEVANCE_CLASSIFICATION("1bf1e2e0-3f47-42f7-8bdc-97d040da6f0d",
+                                     "ContentRelevance",
+                                     OpenMetadataWikiPages.MODEL_0265_ANALYTIC_ASSETS,
+                                     "62279b40-d0e2-4577-86a7-40f3cca699a1",
+                                     "The part that an element plays in the content that it belongs to, so that scratch, intermediate and backup content can be told apart from the results.",
+                                     ContentRelevanceProperties.class,
+                                     OpenMetadataClassificationPurpose.DESCRIPTIVE),
+
+    /**
+     * Evidence that the content described by an element was sealed - recorded as it was at a point in time and not expected to change again - and whether it was still as sealed when last verified.
+     */
+    SEALED_CLASSIFICATION("323b12a1-0913-4a45-a597-b905100ca7c4",
+                          "Sealed",
+                          OpenMetadataWikiPages.MODEL_0265_ANALYTIC_ASSETS,
+                          "6721bd2d-9ca8-49a6-a9a5-6dd2d1a1a015",
+                          "Evidence that the content described by an element was sealed - recorded as it was at a point in time and not expected to change again - and whether it was still as sealed when last verified.",
+                          SealedProperties.class,
+                          OpenMetadataClassificationPurpose.GOVERNANCE),
+
+    /**
+     * Whether the content described by an element can be produced again from its inputs, which process produces it, how many of that process's inputs were found to be present, and an indication of what it costs to run.
+     */
+    DERIVED_DATA_CLASSIFICATION("86806233-2462-4680-b8ac-a859efb60e4a",
+                                "DerivedData",
+                                OpenMetadataWikiPages.MODEL_0265_ANALYTIC_ASSETS,
+                                "94f9675b-a06b-4db4-8f08-e9ce77876dd8",
+                                "Whether the content described by an element can be produced again from its inputs, which process produces it, how many of that process's inputs were found to be present, and an indication of what it costs to run.",
+                                DerivedDataProperties.class,
+                                OpenMetadataClassificationPurpose.DESCRIPTIVE),
+
+    /**
      * A text file containing a program written in a language that needs to be complied into an executable form before it can run.
      */
     SOURCE_CODE_FILE("5b26a2d2-3159-4e8e-bf28-e71904113fc8",
@@ -4259,6 +4303,16 @@ public enum OpenMetadataType
                          "bf547932-cfaf-483a-a3c9-facac1aa50e6",
                          "Describes a parsing rule used to create compliant names.",
                          NamingStandardRuleProperties.class),
+
+    /**
+     * A rule that requires the files and directories beneath a directory to follow a defined layout.
+     */
+    LAYOUT_STANDARD_RULE("b5b771b6-791e-4f2e-998d-0d8a9d009b3c",
+                         "LayoutStandardRule",
+                         OpenMetadataWikiPages.MODEL_0438_NAMING_STANDARDS,
+                         "6091f501-63ca-4d5f-89e7-d82a567a71e2",
+                         "A rule that requires the files and directories beneath a directory to follow a defined layout.",
+                         LayoutStandardRuleProperties.class),
 
     /**
      * A rule that checks the quality of data, for example that a data field has no null values or that a data set has an expected number of rows.
@@ -5392,6 +5446,16 @@ public enum OpenMetadataType
                        "A schema type that has a list of attributes, typically of different types.",
                        StructSchemaTypeProperties.class),
 
+    /**
+     * A schema type that describes the layout of the files and directories beneath a directory.
+     */
+    DIRECTORY_SCHEMA_TYPE("1a202572-ce39-43bf-b06f-64f27905614c",
+                          "DirectorySchemaType",
+                          OpenMetadataWikiPages.MODEL_0538_DIRECTORY_SCHEMAS,
+                          "5a7570d4-3477-48f6-8051-6f2f9287c5e7",
+                          "A schema type that describes the layout of the files and directories beneath a directory.",
+                          DirectorySchemaTypeProperties.class),
+
 
     /**
      * Link between a complex schema type and its attributes.
@@ -5563,6 +5627,16 @@ public enum OpenMetadataType
                         "ebe8d246-9c59-415b-b920-ea251a02185f",
                         "A column in a tabular file.",
                         TabularFileColumnProperties.class),
+
+    /**
+     * A schema attribute that describes a file or directory expected at one level of a directory layout.
+     */
+    PATH_SEGMENT_ATTRIBUTE("0a0e8be7-335a-4b62-83e6-dff30b6117e2",
+                           "PathSegmentAttribute",
+                           OpenMetadataWikiPages.MODEL_0538_DIRECTORY_SCHEMAS,
+                           "d4e24b9d-e953-45c6-8928-c0edca25f611",
+                           "A schema attribute that describes a file or directory expected at one level of a directory layout.",
+                           PathSegmentAttributeProperties.class),
 
     /**
      * A schema type for a document.
@@ -6627,6 +6701,16 @@ public enum OpenMetadataType
                                SchemaAnalysisAnnotationProperties.class),
 
     /**
+     * A description of the layout of the files and directories found beneath a directory, and how well they conform to its layout standard.
+     */
+    DIRECTORY_STRUCTURE_ANNOTATION("3317c49f-eb5e-439f-8914-cd68c7864cb6",
+                                   "DirectoryStructureAnnotation",
+                                   OpenMetadataWikiPages.MODEL_0615_SCHEMA_EXTRACTION,
+                                   "984dbc78-4dad-4ae3-8796-4adc530f82cf",
+                                   "A description of the layout of the files and directories found beneath a directory, and how well they conform to its layout standard.",
+                                   DirectoryStructureAnnotationProperties.class),
+
+    /**
      * Attached data field level annotations.
      */
     CLASSIFICATION_ANNOTATION("23e8287f-5c7e-4e03-8bd3-471fc7fc029c",
@@ -6805,6 +6889,16 @@ public enum OpenMetadataType
                                   "2a94d1d6-ead8-4d57-a419-90c8704a27a2",
                                   "A request for a stewardship action to be initiated against an element.",
                                   RequestForActionProperties.class),
+
+    /**
+     * A request for action on a file or directory that breaks the layout standard for its parent directory.
+     */
+    PATH_VIOLATION_ANNOTATION("d93db46c-d925-4320-83e8-828bca0bb794",
+                              "PathViolationAnnotation",
+                              OpenMetadataWikiPages.MODEL_0690_REQUEST_FOR_ACTION,
+                              "f2df6de5-3487-428c-acf5-03b7f901539b",
+                              "A request for action on a file or directory that breaks the layout standard for its parent directory.",
+                              PathViolationAnnotationProperties.class),
 
     /**
      * A link to the element that should be acted upon by the resulting action.

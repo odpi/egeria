@@ -132,6 +132,46 @@ public enum BitolIntegrationConnectorAuditCode implements AuditLogMessageSet
                         "https://egeria-project.org/content-packs/files-content-pack/overview/"),
 
     /**
+     * BITOL-INTEGRATION-CONNECTOR-0013 - The {0} governance action service checked {1} {2} against version {3} of data contract {4} ({5}); {6} checks were made and the result is {7}
+     */
+    CONTRACT_EVALUATED("BITOL-INTEGRATION-CONNECTOR-0013",
+                       AuditLogRecordSeverityLevel.INFO,
+                       "The {0} governance action service checked {1} {2} against version {3} of data contract {4} ({5}); {6} checks were made and the result is {7}",
+                       "The governance action service completes with the result as its guard.  In a governance action process the guard decides which step runs next.",
+                       "No specific action is required if the result is contract-passed.  Otherwise look for message BITOL-INTEGRATION-CONNECTOR-0014, which describes each problem that was found.",
+                       "https://egeria-project.org/concepts/digital-product/"),
+
+    /**
+     * BITOL-INTEGRATION-CONNECTOR-0014 - The {0} governance action service found that {1} does not meet data contract {2}: {3}
+     */
+    CONTRACT_FINDING("BITOL-INTEGRATION-CONNECTOR-0014",
+                     AuditLogRecordSeverityLevel.INFO,
+                     "The {0} governance action service found that {1} does not meet data contract {2}: {3}",
+                     "The finding contributes to the guard that the governance action service completes with.  A SHAPE_DRIFT finding gives contract-critical-drift, a VALUE_VIOLATION finding gives contract-business-violation, and a WARNING or INFORMATION finding is reported without failing the asset.",
+                     "Correct the data, or agree a change to the contract, and evaluate the asset again.",
+                     "https://egeria-project.org/concepts/digital-product/"),
+
+    /**
+     * BITOL-INTEGRATION-CONNECTOR-0015 - The {0} governance action service did not find a data contract for {1} {2}: {3}
+     */
+    CONTRACT_NOT_FOUND("BITOL-INTEGRATION-CONNECTOR-0015",
+                       AuditLogRecordSeverityLevel.INFO,
+                       "The {0} governance action service did not find a data contract for {1} {2}: {3}",
+                       "The governance action service completes with the contract-not-found guard.  Nothing has been checked.",
+                       "Link the element, or the data set or a folder that it belongs to, to the Agreement for its contract with an AgreementItem relationship; or name the contract in the contractGUID or contractId request parameter.",
+                       "https://egeria-project.org/concepts/digital-product/"),
+
+    /**
+     * BITOL-INTEGRATION-CONNECTOR-0016 - The {0} governance action service could not check {1} {2} against data contract {3} because none of the {4} measurements known about it are described by the contract
+     */
+    CONTRACT_NOT_MEASURED("BITOL-INTEGRATION-CONNECTOR-0016",
+                          AuditLogRecordSeverityLevel.INFO,
+                          "The {0} governance action service could not check {1} {2} against data contract {3} because none of the {4} measurements known about it are described by the contract",
+                          "The governance action service completes with the contract-not-measured guard.  The measurements come from the survey annotations and data values of the element, and none of them matched a field or quality rule in the contract.",
+                          "Survey the element so that its measurements are recorded, or attach data values to it, and evaluate it again.  Check that the names of the measurements match the names of the properties in the contract.",
+                          "https://egeria-project.org/concepts/digital-product/"),
+
+    /**
      * BITOL-INTEGRATION-CONNECTOR-0010 - The {0} integration connector received an unexpected {1} exception in method {2} when working with Bitol documents; the error message was: {3}
      */
     UNEXPECTED_EXCEPTION("BITOL-INTEGRATION-CONNECTOR-0010",

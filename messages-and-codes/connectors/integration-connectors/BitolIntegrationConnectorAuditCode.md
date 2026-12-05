@@ -9,7 +9,7 @@ The BitolIntegrationConnectorAuditCode is used to define the message content for
 |  |  |
 |---|---|
 | **Type of message** | Audit log messages |
-| **Number of messages** | 12 |
+| **Number of messages** | 16 |
 | **Message identifiers begin** | `BITOL-INTEGRATION-CONNECTOR-` |
 | **Java class** | `org.odpi.openmetadata.adapters.connectors.integration.bitol.ffdc.BitolIntegrationConnectorAuditCode` |
 | **Module** | [open-metadata-implementation/adapters/open-connectors/integration-connectors/bitol-integration-connectors](../../../open-metadata-implementation/adapters/open-connectors/integration-connectors/bitol-integration-connectors) |
@@ -31,6 +31,10 @@ The BitolIntegrationConnectorAuditCode is used to define the message content for
 | [BITOL-INTEGRATION-CONNECTOR-0009](#bitol-integration-connector-0009) | INFO | The {0} integration connector generated and published the {1} document {2} version {3} from element {4} |
 | [BITOL-INTEGRATION-CONNECTOR-0011](#bitol-integration-connector-0011) | INFO | The {0} integration connector catalogued the {1} document file {2} as asset {3} with deployed implementation type {4} |
 | [BITOL-INTEGRATION-CONNECTOR-0012](#bitol-integration-connector-0012) | INFO | The {0} integration connector could not catalog the {1} document file {2}: {3} |
+| [BITOL-INTEGRATION-CONNECTOR-0013](#bitol-integration-connector-0013) | INFO | The {0} governance action service checked {1} {2} against version {3} of data contract {4} ({5}); {6} checks were made and the result is {7} |
+| [BITOL-INTEGRATION-CONNECTOR-0014](#bitol-integration-connector-0014) | INFO | The {0} governance action service found that {1} does not meet data contract {2}: {3} |
+| [BITOL-INTEGRATION-CONNECTOR-0015](#bitol-integration-connector-0015) | INFO | The {0} governance action service did not find a data contract for {1} {2}: {3} |
+| [BITOL-INTEGRATION-CONNECTOR-0016](#bitol-integration-connector-0016) | INFO | The {0} governance action service could not check {1} {2} against data contract {3} because none of the {4} measurements known about it are described by the contract |
 | [BITOL-INTEGRATION-CONNECTOR-0010](#bitol-integration-connector-0010) | EXCEPTION | The {0} integration connector received an unexpected {1} exception in method {2} when working with Bitol documents; the error message was: {3} |
 
 ----
@@ -273,6 +277,94 @@ The document was published to the Bitol listeners as normal, but the file itself
 **User action**
 
 Load the Files Content Pack (or another content pack that supplies the YAML and JSON file templates) if the document files should appear in the catalog.  Otherwise no action is required.
+
+
+----
+
+### BITOL-INTEGRATION-CONNECTOR-0013
+
+> The {0} governance action service checked {1} {2} against version {3} of data contract {4} ({5}); {6} checks were made and the result is {7}
+
+|  |  |
+|---|---|
+| **Java constant** | `BitolIntegrationConnectorAuditCode.CONTRACT_EVALUATED` |
+| **Severity** | INFO - The server is providing information about its normal operation. |
+| **Message inserts** | `{0}`, `{1}`, `{2}`, `{3}`, `{4}`, `{5}`, `{6}`, `{7}` |
+| **Further reading** | <https://egeria-project.org/concepts/digital-product/> |
+
+**System action**
+
+The governance action service completes with the result as its guard.  In a governance action process the guard decides which step runs next.
+
+**User action**
+
+No specific action is required if the result is contract-passed.  Otherwise look for message BITOL-INTEGRATION-CONNECTOR-0014, which describes each problem that was found.
+
+
+----
+
+### BITOL-INTEGRATION-CONNECTOR-0014
+
+> The {0} governance action service found that {1} does not meet data contract {2}: {3}
+
+|  |  |
+|---|---|
+| **Java constant** | `BitolIntegrationConnectorAuditCode.CONTRACT_FINDING` |
+| **Severity** | INFO - The server is providing information about its normal operation. |
+| **Message inserts** | `{0}`, `{1}`, `{2}`, `{3}` |
+| **Further reading** | <https://egeria-project.org/concepts/digital-product/> |
+
+**System action**
+
+The finding contributes to the guard that the governance action service completes with.  A SHAPE\_DRIFT finding gives contract-critical-drift, a VALUE\_VIOLATION finding gives contract-business-violation, and a WARNING or INFORMATION finding is reported without failing the asset.
+
+**User action**
+
+Correct the data, or agree a change to the contract, and evaluate the asset again.
+
+
+----
+
+### BITOL-INTEGRATION-CONNECTOR-0015
+
+> The {0} governance action service did not find a data contract for {1} {2}: {3}
+
+|  |  |
+|---|---|
+| **Java constant** | `BitolIntegrationConnectorAuditCode.CONTRACT_NOT_FOUND` |
+| **Severity** | INFO - The server is providing information about its normal operation. |
+| **Message inserts** | `{0}`, `{1}`, `{2}`, `{3}` |
+| **Further reading** | <https://egeria-project.org/concepts/digital-product/> |
+
+**System action**
+
+The governance action service completes with the contract-not-found guard.  Nothing has been checked.
+
+**User action**
+
+Link the element, or the data set or a folder that it belongs to, to the Agreement for its contract with an AgreementItem relationship; or name the contract in the contractGUID or contractId request parameter.
+
+
+----
+
+### BITOL-INTEGRATION-CONNECTOR-0016
+
+> The {0} governance action service could not check {1} {2} against data contract {3} because none of the {4} measurements known about it are described by the contract
+
+|  |  |
+|---|---|
+| **Java constant** | `BitolIntegrationConnectorAuditCode.CONTRACT_NOT_MEASURED` |
+| **Severity** | INFO - The server is providing information about its normal operation. |
+| **Message inserts** | `{0}`, `{1}`, `{2}`, `{3}`, `{4}` |
+| **Further reading** | <https://egeria-project.org/concepts/digital-product/> |
+
+**System action**
+
+The governance action service completes with the contract-not-measured guard.  The measurements come from the survey annotations and data values of the element, and none of them matched a field or quality rule in the contract.
+
+**User action**
+
+Survey the element so that its measurements are recorded, or attach data values to it, and evaluate it again.  Check that the names of the measurements match the names of the properties in the contract.
 
 
 ----

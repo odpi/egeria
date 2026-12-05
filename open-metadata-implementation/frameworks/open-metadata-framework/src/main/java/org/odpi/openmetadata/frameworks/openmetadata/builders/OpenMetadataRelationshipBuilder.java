@@ -210,6 +210,9 @@ public class OpenMetadataRelationshipBuilder
                         elementProperties = propertyHelper.addStringProperty(elementProperties,
                                                                              OpenMetadataProperty.DERIVATION.name,
                                                                              lineageRelationshipProperties.getDerivation());
+                        elementProperties = propertyHelper.addStringArrayProperty(elementProperties,
+                                                                                  OpenMetadataProperty.INNER_PATHS.name,
+                                                                                  lineageRelationshipProperties.getInnerPaths());
 
                         if (properties instanceof DataLineageRelationshipProperties dataLineageRelationshipProperties)
                         {
@@ -1355,7 +1358,45 @@ public class OpenMetadataRelationshipBuilder
                                                                      OpenMetadataProperty.NOTES.name,
                                                                      peerDuplicateLinkProperties.getNotes());
 
+                if (peerDuplicateLinkProperties.getContentMatch() != null)
+                {
+                    elementProperties = propertyHelper.addEnumProperty(elementProperties,
+                                                                       OpenMetadataProperty.CONTENT_MATCH.name,
+                                                                       ContentMatch.getOpenTypeName(),
+                                                                       peerDuplicateLinkProperties.getContentMatch().name());
+                }
 
+                elementProperties = propertyHelper.addStringProperty(elementProperties,
+                                                                     OpenMetadataProperty.LIKELY_SOURCE_GUID.name,
+                                                                     peerDuplicateLinkProperties.getLikelySourceGUID());
+
+                if (peerDuplicateLinkProperties.getMembersMatched() != null)
+                {
+                    elementProperties = propertyHelper.addIntProperty(elementProperties,
+                                                                      OpenMetadataProperty.MEMBERS_MATCHED.name,
+                                                                      peerDuplicateLinkProperties.getMembersMatched());
+                }
+
+                if (peerDuplicateLinkProperties.getMembersDiffering() != null)
+                {
+                    elementProperties = propertyHelper.addIntProperty(elementProperties,
+                                                                      OpenMetadataProperty.MEMBERS_DIFFERING.name,
+                                                                      peerDuplicateLinkProperties.getMembersDiffering());
+                }
+
+                if (peerDuplicateLinkProperties.getMembersOnlyAtEnd1() != null)
+                {
+                    elementProperties = propertyHelper.addIntProperty(elementProperties,
+                                                                      OpenMetadataProperty.MEMBERS_ONLY_AT_END1.name,
+                                                                      peerDuplicateLinkProperties.getMembersOnlyAtEnd1());
+                }
+
+                if (peerDuplicateLinkProperties.getMembersOnlyAtEnd2() != null)
+                {
+                    elementProperties = propertyHelper.addIntProperty(elementProperties,
+                                                                      OpenMetadataProperty.MEMBERS_ONLY_AT_END2.name,
+                                                                      peerDuplicateLinkProperties.getMembersOnlyAtEnd2());
+                }
             }
             else if (properties instanceof PersonRoleAppointmentProperties personRoleAppointmentProperties)
             {

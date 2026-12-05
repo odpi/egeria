@@ -1018,6 +1018,233 @@ public class MetadataElementHandler<B> extends ReferenceableHandler<B>
 
 
     /**
+     * Return a list of metadata elements that match the supplied criteria, leaving out the elements that have a
+     * ContentRelevance classification with one of the listed relevance classes.  The list that is returned
+     * carries the number of elements that were hidden for each relevance class (see FilteredElementList).
+     * The counts cover the whole result set, not just the page of results.
+     *
+     * @param userId caller's userId
+     * @param metadataElementTypeName type of interest (null means any element type)
+     * @param metadataElementSubtypeName optional list of the subtypes of the metadataElementTypeName to
+     *                           include in (or, if skipSubtypes is true, exclude from) the search results. Null means all subtypes.
+     * @param skipSubtypes if true, metadataElementSubtypeName is treated as the list of subtypes to exclude
+     * @param searchProperties Optional list of entity property conditions to match.
+     * @param limitResultsByStatus statuses to restrict the results to.  Null means all status values (other than DELETE).
+     * @param searchClassifications Optional list of classifications to match.
+     * @param asOfTime Requests a historical query of the entity.  Null means return the present values.
+     * @param sequencingProperty String name of the property that is to be used to sequence the results.
+     * @param sequencingOrder Enum defining how the results should be ordered.
+     * @param forLineage the retrieved elements are for lineage processing so include archived elements
+     * @param forDuplicateProcessing the retrieved element is for duplicate processing so do not combine results from known duplicates.
+     * @param effectiveTime only return an element if it is effective at this time. Null means anytime. Use "new Date()" for now.
+     * @param startingFrom paging start point
+     * @param pageSize maximum results that can be returned
+     * @param skippedRelevanceClasses relevance classes to leave out; null means nothing is hidden
+     * @param methodName calling method
+     *
+     * @return a list of elements matching the supplied criteria; null means no matching elements in the metadata store.
+     * @throws InvalidParameterException one of the search parameters is invalid
+     * @throws UserNotAuthorizedException the caller is not able to access the elements
+     * @throws PropertyServerException a problem accessing the metadata store
+     */
+    public List<B> findMetadataElements(String                userId,
+                                        String                metadataElementTypeName,
+                                        List<String>          metadataElementSubtypeName,
+                                        boolean               skipSubtypes,
+                                        SearchProperties      searchProperties,
+                                        List<ElementStatus>   limitResultsByStatus,
+                                        SearchClassifications searchClassifications,
+                                        Date                  asOfTime,
+                                        String                sequencingProperty,
+                                        SequencingOrder       sequencingOrder,
+                                        boolean               forLineage,
+                                        boolean               forDuplicateProcessing,
+                                        Date                  effectiveTime,
+                                        int                   startingFrom,
+                                        int                   pageSize,
+                                        List<String>          skippedRelevanceClasses,
+                                        String                methodName) throws InvalidParameterException,
+                                                                                 UserNotAuthorizedException,
+                                                                                 PropertyServerException
+    {
+        if ((skippedRelevanceClasses == null) || (skippedRelevanceClasses.isEmpty()))
+        {
+            return this.findMetadataElements(userId,
+                                             metadataElementTypeName,
+                                             metadataElementSubtypeName,
+                                             skipSubtypes,
+                                             searchProperties,
+                                             limitResultsByStatus,
+                                             searchClassifications,
+                                             asOfTime,
+                                             sequencingProperty,
+                                             sequencingOrder,
+                                             forLineage,
+                                             forDuplicateProcessing,
+                                             effectiveTime,
+                                             startingFrom,
+                                             pageSize,
+                                             methodName);
+        }
+
+        org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.search.SearchProperties omrsSearchProperties      = this.getSearchProperties(searchProperties);
+        org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.search.SearchClassifications omrsSearchClassifications = this.getSearchClassifications(searchClassifications);
+        List<InstanceStatus> instanceStatuses = this.getInstanceStatuses(limitResultsByStatus);
+
+        List<B> retrievedElements = super.findBeans(userId,
+                                                    metadataElementTypeName,
+                                                    metadataElementSubtypeName,
+                                                    skipSubtypes,
+                                                    omrsSearchProperties,
+                                                    instanceStatuses,
+                                                    ContentRelevanceFilter.addExclusion(omrsSearchClassifications, skippedRelevanceClasses),
+                                                    asOfTime,
+                                                    sequencingProperty,
+                                                    this.getSequencingOrder(sequencingOrder),
+                                                    forLineage,
+                                                    forDuplicateProcessing,
+                                                    startingFrom,
+                                                    pageSize,
+                                                    effectiveTime,
+                                                    methodName);
+
+        if ((retrievedElements == null) && (startingFrom > 0))
+        {
+            return null;
+        }
+
+        Map<String, Long> hiddenElementCounts = this.countHiddenElements(userId,
+                                                                         metadataElementTypeName,
+                                                                         metadataElementSubtypeName,
+                                                                         skipSubtypes,
+                                                                         omrsSearchProperties,
+                                                                         instanceStatuses,
+                                                                         omrsSearchClassifications,
+                                                                         asOfTime,
+                                                                         forLineage,
+                                                                         forDuplicateProcessing,
+                                                                         effectiveTime,
+                                                                         skippedRelevanceClasses,
+                                                                         methodName);
+
+        if ((retrievedElements == null) && (! this.isAnythingHidden(hiddenElementCounts)))
+        {
+            return null;
+        }
+
+        /*
+         * The exclusion is not part of the repository's query when the caller's classification conditions use a
+         * different match criteria, so the elements are checked here as well.
+         */
+        List<B> visibleElements = new ArrayList<>();
+
+        if (retrievedElements != null)
+        {
+            for (B retrievedElement : retrievedElements)
+            {
+                if (! ((retrievedElement instanceof OpenMetadataElement openMetadataElement) &&
+                       (ContentRelevanceFilter.isHidden(openMetadataElement, skippedRelevanceClasses))))
+                {
+                    visibleElements.add(retrievedElement);
+                }
+            }
+        }
+
+        return new FilteredElementList<>(visibleElements, hiddenElementCounts);
+    }
+
+
+    /**
+     * Count the elements that match a search and have a ContentRelevance classification with one of the
+     * relevance classes that the caller asked to leave out.  There is one count for each relevance class.
+     * They are counts of what is stored: they are not reduced to the elements that the caller is permitted to see.
+     *
+     * @param userId caller's userId
+     * @param metadataElementTypeName type of interest (null means any element type)
+     * @param metadataElementSubtypeNames optional list of subtypes to include or exclude
+     * @param skipSubtypes if true, metadataElementSubtypeNames is the list of subtypes to exclude
+     * @param searchProperties property conditions used in the search
+     * @param limitResultsByStatus statuses used in the search
+     * @param searchClassifications classification conditions used in the search, before the exclusion was added
+     * @param asOfTime historical query time used in the search
+     * @param forLineage lineage option used in the search
+     * @param forDuplicateProcessing duplicate processing option used in the search
+     * @param effectiveTime effective time used in the search
+     * @param skippedRelevanceClasses relevance classes that were left out
+     * @param methodName calling method
+     * @return map of relevance class to the number of elements hidden
+     * @throws InvalidParameterException one of the search parameters is invalid
+     * @throws UserNotAuthorizedException the caller is not able to access the elements
+     * @throws PropertyServerException a problem accessing the metadata store
+     */
+    public Map<String, Long> countHiddenElements(String               userId,
+                                                 String               metadataElementTypeName,
+                                                 List<String>         metadataElementSubtypeNames,
+                                                 boolean              skipSubtypes,
+                                                 org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.search.SearchProperties               searchProperties,
+                                                 List<InstanceStatus> limitResultsByStatus,
+                                                 org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.search.SearchClassifications               searchClassifications,
+                                                 Date                 asOfTime,
+                                                 boolean              forLineage,
+                                                 boolean              forDuplicateProcessing,
+                                                 Date                 effectiveTime,
+                                                 List<String>         skippedRelevanceClasses,
+                                                 String               methodName) throws InvalidParameterException,
+                                                                                         UserNotAuthorizedException,
+                                                                                         PropertyServerException
+    {
+        Map<String, Long> hiddenElementCounts = new TreeMap<>();
+
+        if (skippedRelevanceClasses != null)
+        {
+            for (String relevanceClass : skippedRelevanceClasses)
+            {
+                long hiddenElementCount = super.countEntities(userId,
+                                                              metadataElementTypeName,
+                                                              metadataElementSubtypeNames,
+                                                              skipSubtypes,
+                                                              searchProperties,
+                                                              limitResultsByStatus,
+                                                              ContentRelevanceFilter.getCountSearch(searchClassifications, relevanceClass),
+                                                              asOfTime,
+                                                              forLineage,
+                                                              forDuplicateProcessing,
+                                                              effectiveTime,
+                                                              true,
+                                                              methodName);
+
+                hiddenElementCounts.put(relevanceClass, hiddenElementCount);
+            }
+        }
+
+        return hiddenElementCounts;
+    }
+
+
+    /**
+     * Has the search hidden any elements?
+     *
+     * @param hiddenElementCounts map of relevance class to the number of elements hidden
+     * @return true if at least one element was hidden
+     */
+    public boolean isAnythingHidden(Map<String, Long> hiddenElementCounts)
+    {
+        if (hiddenElementCounts != null)
+        {
+            for (Long hiddenElementCount : hiddenElementCounts.values())
+            {
+                if ((hiddenElementCount != null) && (hiddenElementCount > 0))
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+
+    /**
      * Convert the omf searchProperties to OMRS searchProperties.
      *
      * @param omfSearchProperties omf searchProperties

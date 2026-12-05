@@ -969,6 +969,36 @@ public class LocalRepositoryServicesResource
 
 
     /**
+     * Return the changes that this metadata collection stored in a period of time, oldest first.  Each change is
+     * a version of an entity, relationship or classification.  The result includes the watermark to use as the
+     * fromTime of the next request, so that a caller can follow the changes without missing or repeating one.
+     * A soft-delete is a version and so it is returned.  A purge removes every version of an instance and so
+     * neither it, nor the changes to the purged instance, are returned.
+     *
+     * @param serverName unique identifier for requested server.
+     * @param userId unique identifier for requesting user.
+     * @param requestBody the period (fromTime inclusive - null for the earliest change; toTime exclusive - null
+     *                    for now) and the number of changes wanted in pageSize (0 for all the changes in the period).
+     * @return InstanceChangeListResponse:
+     * the changes and the next watermark or
+     * InvalidParameterException the userId is null or the fromTime is after the toTime or
+     * RepositoryErrorException a problem communicating with the metadata repository where
+     *                                    the metadata collection is stored or
+     * FunctionNotSupportedException the repository does not keep the versions of its instances or
+     * UserNotAuthorizedException the userId is not permitted to perform this operation.
+     */
+    @PostMapping(path = "/instances/changes")
+    @SecurityRequirement(name = "BearerAuthorization")
+
+    public InstanceChangeListResponse getInstanceChanges(@PathVariable String              serverName,
+                                                         @PathVariable String              userId,
+                                                         @RequestBody  HistoryRangeRequest requestBody)
+    {
+        return restAPI.getInstanceChanges(serverName, userId, requestBody);
+    }
+
+
+    /**
      * Return a count of the entities that match the supplied conditions.  This has the same search semantics as
      * findEntities()/findEntitiesByHistory(), returning the number of matching entities rather than the entities
      * themselves.

@@ -665,6 +665,378 @@ public class ClassificationExplorerResource
 
 
     /**
+     * Add the superseded classification to an element.
+     *
+     * @param serverName  name of the server instance to connect to
+     * @param urlMarker  view service URL marker
+     * @param elementGUID unique identifier of element to attach to
+     * @param requestBody properties for the request
+     *
+     * @return void or
+     *      InvalidParameterException guid or userId is null or
+     * PropertyServerException problem accessing property server or
+     * UserNotAuthorizedException security access problem
+     */
+    @PostMapping(path = "/elements/{elementGUID}/superseded")
+    @SecurityRequirement(name = "BearerAuthorization")
+
+    @Operation(summary="addSuperseded",
+            description="Add the superseded classification to an element.",
+            externalDocs=@ExternalDocumentation(description="Superseded",
+                    url="https://egeria-project.org/types/0/0010-Base-Model/"))
+
+    public VoidResponse addSuperseded(@PathVariable String                    serverName,
+                                      @PathVariable String                    urlMarker,
+                                      @PathVariable String                    elementGUID,
+                                      @RequestBody  (required = false)
+                                      NewClassificationRequestBody requestBody)
+    {
+        return restAPI.addSuperseded(serverName, urlMarker, elementGUID, requestBody);
+    }
+
+
+    /**
+     * Update the superseded classification for an element.
+     *
+     * @param serverName  name of the server instance to connect to
+     * @param urlMarker  view service URL marker
+     * @param elementGUID unique identifier of element to attach to
+     * @param requestBody properties for the request
+     *
+     * @return void or
+     *      InvalidParameterException guid or userId is null or
+     * PropertyServerException problem accessing property server or
+     * UserNotAuthorizedException security access problem
+     */
+    @PostMapping(path = "/elements/{elementGUID}/superseded/update")
+    @SecurityRequirement(name = "BearerAuthorization")
+
+    @Operation(summary="updateSuperseded",
+            description="Update the superseded classification for an element.",
+            externalDocs=@ExternalDocumentation(description="Superseded",
+                    url="https://egeria-project.org/types/0/0010-Base-Model/"))
+
+    public VoidResponse updateSuperseded(@PathVariable String                    serverName,
+                                         @PathVariable String                    urlMarker,
+                                         @PathVariable String                    elementGUID,
+                                         @RequestBody  (required = false)
+                                         UpdateClassificationRequestBody requestBody)
+    {
+        return restAPI.updateSuperseded(serverName, urlMarker, elementGUID, requestBody);
+    }
+
+
+    /**
+     * Remove the superseded classification from an element.
+     *
+     * @param serverName  name of the server instance to connect to
+     * @param urlMarker  view service URL marker
+     * @param elementGUID   unique identifier of element
+     * @param requestBody null request body
+     *
+     * @return void or
+     *      InvalidParameterException guid or userId is null or
+     * PropertyServerException problem accessing property server or
+     * UserNotAuthorizedException security access problem
+     */
+    @PostMapping(path = "/elements/{elementGUID}/superseded/remove")
+    @SecurityRequirement(name = "BearerAuthorization")
+
+    @Operation(summary="clearSuperseded",
+            description="Clear the superseded classification from an element.",
+            externalDocs=@ExternalDocumentation(description="Superseded",
+                    url="https://egeria-project.org/types/0/0010-Base-Model/"))
+
+    public VoidResponse clearSuperseded(@PathVariable String          serverName,
+                                        @PathVariable String                    urlMarker,
+                                        @PathVariable String          elementGUID,
+                                        @RequestBody(required = false)
+                                        DeleteClassificationRequestBody requestBody)
+    {
+        return restAPI.clearSuperseded(serverName, urlMarker, elementGUID, requestBody);
+    }
+
+
+    /**
+     * Add the derived data classification to an element.
+     *
+     * @param serverName  name of the server instance to connect to
+     * @param urlMarker  view service URL marker
+     * @param elementGUID unique identifier of element to attach to
+     * @param requestBody properties for the request
+     *
+     * @return void or
+     *      InvalidParameterException guid or userId is null or
+     * PropertyServerException problem accessing property server or
+     * UserNotAuthorizedException security access problem
+     */
+    @PostMapping(path = "/elements/{elementGUID}/derived-data")
+    @SecurityRequirement(name = "BearerAuthorization")
+
+    @Operation(summary="addDerivedData",
+            description="Add the derived data classification to an element.",
+            externalDocs=@ExternalDocumentation(description="DerivedData",
+                    url="https://egeria-project.org/types/0/0010-Base-Model/"))
+
+    public VoidResponse addDerivedData(@PathVariable String                    serverName,
+                                      @PathVariable String                    urlMarker,
+                                      @PathVariable String                    elementGUID,
+                                      @RequestBody  (required = false)
+                                      NewClassificationRequestBody requestBody)
+    {
+        return restAPI.addDerivedData(serverName, urlMarker, elementGUID, requestBody);
+    }
+
+
+    /**
+     * Update the derived data classification for an element.
+     *
+     * @param serverName  name of the server instance to connect to
+     * @param urlMarker  view service URL marker
+     * @param elementGUID unique identifier of element to attach to
+     * @param requestBody properties for the request
+     *
+     * @return void or
+     *      InvalidParameterException guid or userId is null or
+     * PropertyServerException problem accessing property server or
+     * UserNotAuthorizedException security access problem
+     */
+    @PostMapping(path = "/elements/{elementGUID}/derived-data/update")
+    @SecurityRequirement(name = "BearerAuthorization")
+
+    @Operation(summary="updateDerivedData",
+            description="Update the derived data classification for an element.",
+            externalDocs=@ExternalDocumentation(description="DerivedData",
+                    url="https://egeria-project.org/types/0/0010-Base-Model/"))
+
+    public VoidResponse updateDerivedData(@PathVariable String                    serverName,
+                                         @PathVariable String                    urlMarker,
+                                         @PathVariable String                    elementGUID,
+                                         @RequestBody  (required = false)
+                                         UpdateClassificationRequestBody requestBody)
+    {
+        return restAPI.updateDerivedData(serverName, urlMarker, elementGUID, requestBody);
+    }
+
+
+    /**
+     * Remove the derived data classification from an element.
+     *
+     * @param serverName  name of the server instance to connect to
+     * @param urlMarker  view service URL marker
+     * @param elementGUID   unique identifier of element
+     * @param requestBody null request body
+     *
+     * @return void or
+     *      InvalidParameterException guid or userId is null or
+     * PropertyServerException problem accessing property server or
+     * UserNotAuthorizedException security access problem
+     */
+    @PostMapping(path = "/elements/{elementGUID}/derived-data/remove")
+    @SecurityRequirement(name = "BearerAuthorization")
+
+    @Operation(summary="clearDerivedData",
+            description="Clear the derived data classification from an element.",
+            externalDocs=@ExternalDocumentation(description="DerivedData",
+                    url="https://egeria-project.org/types/0/0010-Base-Model/"))
+
+    public VoidResponse clearDerivedData(@PathVariable String          serverName,
+                                        @PathVariable String                    urlMarker,
+                                        @PathVariable String          elementGUID,
+                                        @RequestBody(required = false)
+                                        DeleteClassificationRequestBody requestBody)
+    {
+        return restAPI.clearDerivedData(serverName, urlMarker, elementGUID, requestBody);
+    }
+
+
+    /**
+     * Add the sealed classification to an element.
+     *
+     * @param serverName  name of the server instance to connect to
+     * @param urlMarker  view service URL marker
+     * @param elementGUID unique identifier of element to attach to
+     * @param requestBody properties for the request
+     *
+     * @return void or
+     *      InvalidParameterException guid or userId is null or
+     * PropertyServerException problem accessing property server or
+     * UserNotAuthorizedException security access problem
+     */
+    @PostMapping(path = "/elements/{elementGUID}/sealed")
+    @SecurityRequirement(name = "BearerAuthorization")
+
+    @Operation(summary="addSealed",
+            description="Add the sealed classification to an element.",
+            externalDocs=@ExternalDocumentation(description="Sealed",
+                    url="https://egeria-project.org/types/0/0010-Base-Model/"))
+
+    public VoidResponse addSealed(@PathVariable String                    serverName,
+                                      @PathVariable String                    urlMarker,
+                                      @PathVariable String                    elementGUID,
+                                      @RequestBody  (required = false)
+                                      NewClassificationRequestBody requestBody)
+    {
+        return restAPI.addSealed(serverName, urlMarker, elementGUID, requestBody);
+    }
+
+
+    /**
+     * Update the sealed classification for an element.
+     *
+     * @param serverName  name of the server instance to connect to
+     * @param urlMarker  view service URL marker
+     * @param elementGUID unique identifier of element to attach to
+     * @param requestBody properties for the request
+     *
+     * @return void or
+     *      InvalidParameterException guid or userId is null or
+     * PropertyServerException problem accessing property server or
+     * UserNotAuthorizedException security access problem
+     */
+    @PostMapping(path = "/elements/{elementGUID}/sealed/update")
+    @SecurityRequirement(name = "BearerAuthorization")
+
+    @Operation(summary="updateSealed",
+            description="Update the sealed classification for an element.",
+            externalDocs=@ExternalDocumentation(description="Sealed",
+                    url="https://egeria-project.org/types/0/0010-Base-Model/"))
+
+    public VoidResponse updateSealed(@PathVariable String                    serverName,
+                                         @PathVariable String                    urlMarker,
+                                         @PathVariable String                    elementGUID,
+                                         @RequestBody  (required = false)
+                                         UpdateClassificationRequestBody requestBody)
+    {
+        return restAPI.updateSealed(serverName, urlMarker, elementGUID, requestBody);
+    }
+
+
+    /**
+     * Remove the sealed classification from an element.
+     *
+     * @param serverName  name of the server instance to connect to
+     * @param urlMarker  view service URL marker
+     * @param elementGUID   unique identifier of element
+     * @param requestBody null request body
+     *
+     * @return void or
+     *      InvalidParameterException guid or userId is null or
+     * PropertyServerException problem accessing property server or
+     * UserNotAuthorizedException security access problem
+     */
+    @PostMapping(path = "/elements/{elementGUID}/sealed/remove")
+    @SecurityRequirement(name = "BearerAuthorization")
+
+    @Operation(summary="clearSealed",
+            description="Clear the sealed classification from an element.",
+            externalDocs=@ExternalDocumentation(description="Sealed",
+                    url="https://egeria-project.org/types/0/0010-Base-Model/"))
+
+    public VoidResponse clearSealed(@PathVariable String          serverName,
+                                        @PathVariable String                    urlMarker,
+                                        @PathVariable String          elementGUID,
+                                        @RequestBody(required = false)
+                                        DeleteClassificationRequestBody requestBody)
+    {
+        return restAPI.clearSealed(serverName, urlMarker, elementGUID, requestBody);
+    }
+
+
+    /**
+     * Add the content relevance classification to an element.
+     *
+     * @param serverName  name of the server instance to connect to
+     * @param urlMarker  view service URL marker
+     * @param elementGUID unique identifier of element to attach to
+     * @param requestBody properties for the request
+     *
+     * @return void or
+     *      InvalidParameterException guid or userId is null or
+     * PropertyServerException problem accessing property server or
+     * UserNotAuthorizedException security access problem
+     */
+    @PostMapping(path = "/elements/{elementGUID}/content-relevance")
+    @SecurityRequirement(name = "BearerAuthorization")
+
+    @Operation(summary="addContentRelevance",
+            description="Add the content relevance classification to an element.",
+            externalDocs=@ExternalDocumentation(description="ContentRelevance",
+                    url="https://egeria-project.org/types/0/0010-Base-Model/"))
+
+    public VoidResponse addContentRelevance(@PathVariable String                    serverName,
+                                      @PathVariable String                    urlMarker,
+                                      @PathVariable String                    elementGUID,
+                                      @RequestBody  (required = false)
+                                      NewClassificationRequestBody requestBody)
+    {
+        return restAPI.addContentRelevance(serverName, urlMarker, elementGUID, requestBody);
+    }
+
+
+    /**
+     * Update the content relevance classification for an element.
+     *
+     * @param serverName  name of the server instance to connect to
+     * @param urlMarker  view service URL marker
+     * @param elementGUID unique identifier of element to attach to
+     * @param requestBody properties for the request
+     *
+     * @return void or
+     *      InvalidParameterException guid or userId is null or
+     * PropertyServerException problem accessing property server or
+     * UserNotAuthorizedException security access problem
+     */
+    @PostMapping(path = "/elements/{elementGUID}/content-relevance/update")
+    @SecurityRequirement(name = "BearerAuthorization")
+
+    @Operation(summary="updateContentRelevance",
+            description="Update the content relevance classification for an element.",
+            externalDocs=@ExternalDocumentation(description="ContentRelevance",
+                    url="https://egeria-project.org/types/0/0010-Base-Model/"))
+
+    public VoidResponse updateContentRelevance(@PathVariable String                    serverName,
+                                         @PathVariable String                    urlMarker,
+                                         @PathVariable String                    elementGUID,
+                                         @RequestBody  (required = false)
+                                         UpdateClassificationRequestBody requestBody)
+    {
+        return restAPI.updateContentRelevance(serverName, urlMarker, elementGUID, requestBody);
+    }
+
+
+    /**
+     * Remove the content relevance classification from an element.
+     *
+     * @param serverName  name of the server instance to connect to
+     * @param urlMarker  view service URL marker
+     * @param elementGUID   unique identifier of element
+     * @param requestBody null request body
+     *
+     * @return void or
+     *      InvalidParameterException guid or userId is null or
+     * PropertyServerException problem accessing property server or
+     * UserNotAuthorizedException security access problem
+     */
+    @PostMapping(path = "/elements/{elementGUID}/content-relevance/remove")
+    @SecurityRequirement(name = "BearerAuthorization")
+
+    @Operation(summary="clearContentRelevance",
+            description="Clear the content relevance classification from an element.",
+            externalDocs=@ExternalDocumentation(description="ContentRelevance",
+                    url="https://egeria-project.org/types/0/0010-Base-Model/"))
+
+    public VoidResponse clearContentRelevance(@PathVariable String          serverName,
+                                        @PathVariable String                    urlMarker,
+                                        @PathVariable String          elementGUID,
+                                        @RequestBody(required = false)
+                                        DeleteClassificationRequestBody requestBody)
+    {
+        return restAPI.clearContentRelevance(serverName, urlMarker, elementGUID, requestBody);
+    }
+
+
+    /**
      * Add the usage activity classification to an element.
      *
      * @param serverName  name of the server instance to connect to

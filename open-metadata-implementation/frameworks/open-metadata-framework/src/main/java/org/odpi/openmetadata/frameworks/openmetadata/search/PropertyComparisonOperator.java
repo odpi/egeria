@@ -157,7 +157,7 @@ public enum PropertyComparisonOperator implements OpenMetadataRefData
     /**
      * Has a value that starts with the provided string if the case is ignored.
      */
-    CASE_INSENSITIVE_STARTS_WITH(15, "Case Insensitive Ends With", "Has a value that starts with the provided string if the case is ignored.", "26573927-90f7-418d-a9ea-a605da09048b"),
+    CASE_INSENSITIVE_STARTS_WITH(15, "Case Insensitive Starts With", "Has a value that starts with the provided string if the case is ignored.", "26573927-90f7-418d-a9ea-a605da09048b"),
 
     /**
      * Has a value that ends with the provided string if the case is ignored.

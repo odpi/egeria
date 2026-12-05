@@ -17,6 +17,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -550,6 +551,68 @@ public class RepositoryConformanceWorkbench extends OpenMetadataConformanceWorkb
             {
                 testCase.executeTest();
                 testCase.cleanTest();
+            }
+
+            /*
+             * The changes to instances are not specific to a type, so they are tested once.  The test needs
+             * an entity type that has a classification, and a relationship type whose ends are both supported
+             * entity types.  The types are taken in name order so that the same ones are used each time the
+             * suite runs against the same repository.
+             */
+            if ((entityDefs != null) && (! entityDefs.isEmpty()))
+            {
+                List<String> sortedEntityNames = new ArrayList<>(entityDefs.keySet());
+
+                sortedEntityNames.sort(Comparator.naturalOrder());
+
+                EntityDef         changesEntityDef         = entityDefs.get(sortedEntityNames.get(0));
+                ClassificationDef changesClassificationDef = null;
+
+                for (String entityName : sortedEntityNames)
+                {
+                    List<ClassificationDef> entityClassificationDefs = classificationsByEntity.get(entityName);
+
+                    if ((entityClassificationDefs != null) && (! entityClassificationDefs.isEmpty()))
+                    {
+                        changesEntityDef         = entityDefs.get(entityName);
+                        changesClassificationDef = entityClassificationDefs.get(0);
+                        break;
+                    }
+                }
+
+                RelationshipDef changesRelationshipDef = null;
+                EntityDef       changesEndOneDef       = null;
+                EntityDef       changesEndTwoDef       = null;
+
+                if (relationshipDefs != null)
+                {
+                    List<RelationshipDef> sortedRelationshipDefs = new ArrayList<>(relationshipDefs);
+
+                    sortedRelationshipDefs.sort(Comparator.comparing(RelationshipDef::getName));
+
+                    for (RelationshipDef relationshipDef : sortedRelationshipDefs)
+                    {
+                        if ((relationshipDef.getEndDef1() != null) && (relationshipDef.getEndDef1().getEntityType() != null) &&
+                            (relationshipDef.getEndDef2() != null) && (relationshipDef.getEndDef2().getEntityType() != null) &&
+                            (entityDefs.containsKey(relationshipDef.getEndDef1().getEntityType().getName())) &&
+                            (entityDefs.containsKey(relationshipDef.getEndDef2().getEntityType().getName())))
+                        {
+                            changesRelationshipDef = relationshipDef;
+                            changesEndOneDef       = entityDefs.get(relationshipDef.getEndDef1().getEntityType().getName());
+                            changesEndTwoDef       = entityDefs.get(relationshipDef.getEndDef2().getEntityType().getName());
+                            break;
+                        }
+                    }
+                }
+
+                TestSupportedInstanceChanges testInstanceChanges = new TestSupportedInstanceChanges(workPad,
+                                                                                                    changesEntityDef,
+                                                                                                    changesClassificationDef,
+                                                                                                    changesRelationshipDef,
+                                                                                                    changesEndOneDef,
+                                                                                                    changesEndTwoDef);
+                testInstanceChanges.executeTest();
+                testInstanceChanges.cleanTest();
             }
 
             /*

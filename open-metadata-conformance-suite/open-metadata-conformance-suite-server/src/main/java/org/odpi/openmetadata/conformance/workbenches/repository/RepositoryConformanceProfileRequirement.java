@@ -447,7 +447,47 @@ public enum RepositoryConformanceProfileRequirement
     STORE_EXTERNAL_CLASSIFICATIONS        (57, "Store external classifications",
                                            "The technology under test supports the command to create external classifications and retrieve them with the correct provenance.",
                                            "https://egeria-project.org/guides/cts/repository-workbench/profiles/external-instances/#store-external-classifications",
-                                           RepositoryConformanceProfile.EXTERNAL_INSTANCES);
+                                           RepositoryConformanceProfile.EXTERNAL_INSTANCES),
+
+    /**
+     * The technology under test returns each version of an entity - its creation, updates, soft-delete and restore - as a change.
+     */
+    GET_ENTITY_CHANGES                     (58, "Get entity changes",
+                                            "The technology under test returns each version of an entity - its creation, updates, soft-delete and restore - as a change.",
+                                            "https://egeria-project.org/guides/cts/repository-workbench/profiles/instance-changes/#get-entity-changes",
+                                            RepositoryConformanceProfile.INSTANCE_CHANGES),
+
+    /**
+     * The technology under test returns each version of a classification as a change that identifies the entity it is attached to.
+     */
+    GET_CLASSIFICATION_CHANGES             (59, "Get classification changes",
+                                            "The technology under test returns each version of a classification as a change that identifies the entity it is attached to.",
+                                            "https://egeria-project.org/guides/cts/repository-workbench/profiles/instance-changes/#get-classification-changes",
+                                            RepositoryConformanceProfile.INSTANCE_CHANGES),
+
+    /**
+     * The technology under test returns each version of a relationship as a change that identifies the entities at its ends.
+     */
+    GET_RELATIONSHIP_CHANGES               (60, "Get relationship changes",
+                                            "The technology under test returns each version of a relationship as a change that identifies the entities at its ends.",
+                                            "https://egeria-project.org/guides/cts/repository-workbench/profiles/instance-changes/#get-relationship-changes",
+                                            RepositoryConformanceProfile.INSTANCE_CHANGES),
+
+    /**
+     * The technology under test returns changes oldest first with a watermark for the next request, so that no change is missed or repeated.
+     */
+    FOLLOW_CHANGES_BY_WATERMARK            (61, "Follow changes by watermark",
+                                            "The technology under test returns changes oldest first with a watermark for the next request, so that no change is missed or repeated.",
+                                            "https://egeria-project.org/guides/cts/repository-workbench/profiles/instance-changes/#follow-changes-by-watermark",
+                                            RepositoryConformanceProfile.INSTANCE_CHANGES),
+
+    /**
+     * The technology under test returns no changes for an instance that has been purged.
+     */
+    PURGE_REMOVES_CHANGES                  (62, "Purge removes changes",
+                                            "The technology under test returns no changes for an instance that has been purged.",
+                                            "https://egeria-project.org/guides/cts/repository-workbench/profiles/instance-changes/#purge-removes-changes",
+                                            RepositoryConformanceProfile.INSTANCE_CHANGES);
 
     private final int                          ordinal;
     private final String                       name;

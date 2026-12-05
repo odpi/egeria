@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.odpi.openmetadata.conformance.beans.OpenMetadataConformanceProfilePriority;
 import org.odpi.openmetadata.conformance.beans.OpenMetadataConformanceProfileSummary;
+import org.odpi.openmetadata.conformance.beans.OpenMetadataConformanceRequirementSummary;
 import org.odpi.openmetadata.conformance.beans.OpenMetadataConformanceStatus;
 import org.odpi.openmetadata.conformance.beans.OpenMetadataConformanceTestLabSummary;
 import org.odpi.openmetadata.conformance.beans.OpenMetadataConformanceWorkbenchStatus;
@@ -24,6 +25,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.fail;
@@ -501,6 +503,73 @@ public class RepositoryConformanceFVT
                    failures.size() + " conformance test case(s) failed: " + failures
                            + ".  The full result for each one, including the assertions that failed and the"
                            + " properties involved, is in " + REPORT_DIRECTORY.getPath() + "/failed-test-cases.json.");
+    }
+
+
+    /**
+     * The changes to instances can be followed.  This profile is optional, so the suite accepts a repository
+     * that does not support it - but both of the repositories that this FVT runs against keep the versions
+     * of their instances, and the layers above them rely on the changes being returned.  "No support" here
+     * means that getInstanceChanges() was never reached - in the repository, or in the OMRS REST API and
+     * client that the conformance suite calls it through - and that would otherwise pass unnoticed.
+     */
+    @Test
+    void theChangesToInstancesCanBeFollowed()
+    {
+        final int instanceChangesProfileId = 20;
+
+        OpenMetadataConformanceWorkbenchSummary workbenchSummary = getRepositoryWorkbenchSummary();
+        OpenMetadataConformanceStatus           conformanceStatus = null;
+        List<String>                            notProven         = new ArrayList<>();
+        int                                     requirementCount  = 0;
+
+        if ((workbenchSummary != null) && (workbenchSummary.getProfileSummaries() != null))
+        {
+            for (OpenMetadataConformanceProfileSummary profileSummary : workbenchSummary.getProfileSummaries())
+            {
+                if ((profileSummary != null) && (profileSummary.getId() != null) && (profileSummary.getId() == instanceChangesProfileId))
+                {
+                    conformanceStatus = profileSummary.getConformanceStatus();
+
+                    /*
+                     * A profile is reported as fully supported when the requirements that were tested
+                     * passed, even if one of them was never tested - so each requirement is checked too.
+                     */
+                    if (profileSummary.getRequirementSummary() != null)
+                    {
+                        for (OpenMetadataConformanceRequirementSummary requirementSummary : profileSummary.getRequirementSummary())
+                        {
+                            if (requirementSummary != null)
+                            {
+                                requirementCount++;
+
+                                if (! OpenMetadataConformanceStatus.CONFORMANT_FULL_SUPPORT.equals(requirementSummary.getConformanceStatus()))
+                                {
+                                    notProven.add(requirementSummary.getName() + " (" + requirementSummary.getConformanceStatus() + ")");
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        assertEquals(OpenMetadataConformanceStatus.CONFORMANT_FULL_SUPPORT,
+                     conformanceStatus,
+                     "The \"Follow the changes to instances\" profile (" + instanceChangesProfileId + ") was reported as "
+                             + conformanceStatus + ".  Both repositories under test support getInstanceChanges(), so"
+                             + " anything less than full support means the call did not get through or returned the wrong"
+                             + " changes.  The assertions are in " + REPORT_DIRECTORY.getPath() + ".");
+
+        assertEquals(5, requirementCount,
+                     "The \"Follow the changes to instances\" profile has five requirements - changes to entities,"
+                             + " classifications and relationships, following by watermark, and purge - but "
+                             + requirementCount + " were reported.");
+
+        assertTrue(notProven.isEmpty(),
+                   "These requirements of the \"Follow the changes to instances\" profile were not shown to be fully"
+                           + " supported: " + notProven + ".  An unknown status means that the types in the scope of"
+                           + " this run did not give the test case what it needed to test the requirement.");
     }
 
 

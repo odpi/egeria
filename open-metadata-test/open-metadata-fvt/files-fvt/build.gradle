@@ -79,6 +79,9 @@ dependencies {
     testImplementation project(':open-metadata-implementation:frameworks:open-connector-framework')
     testImplementation project(':open-metadata-implementation:frameworks:open-governance-framework')
     testImplementation project(':open-metadata-implementation:frameworks:open-survey-framework')
+    // DataContractEnforcementFVT catalogues a data contract with the framework's mapper, and the engine host runs the contract evaluator.
+    testImplementation project(':open-metadata-implementation:frameworks:open-integration-framework')
+    testRuntimeOnly project(':open-metadata-implementation:adapters:open-connectors:integration-connectors:bitol-integration-connectors')
     testImplementation project(':open-metadata-implementation:frameworks:open-watchdog-framework')
     testImplementation project(':open-metadata-implementation:frameworks:audit-log-framework')
 

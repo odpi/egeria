@@ -7,6 +7,8 @@ import org.odpi.openmetadata.frameworks.openmetadata.properties.softwaredevelopm
 import org.odpi.openmetadata.frameworks.openmetadata.enums.ActivityType;
 import org.odpi.openmetadata.frameworks.openmetadata.enums.DeploymentStatus;
 import org.odpi.openmetadata.frameworks.openmetadata.enums.KeyPattern;
+import org.odpi.openmetadata.frameworks.openmetadata.enums.Regenerability;
+import org.odpi.openmetadata.frameworks.openmetadata.enums.SealStatus;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.*;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.assets.processes.RunMetricsProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.assets.DataAssetEncodingProperties;
@@ -969,6 +971,132 @@ public class OpenMetadataClassificationBuilder
                 elementProperties = propertyHelper.addStringProperty(elementProperties,
                                                                      OpenMetadataProperty.SOURCE.name,
                                                                      securityLogProperties.getSource());
+            }
+            else if (properties instanceof ContentRelevanceProperties contentRelevanceProperties)
+            {
+                elementProperties = propertyHelper.addStringProperty(elementProperties,
+                                                                     OpenMetadataProperty.RELEVANCE_CLASS.name,
+                                                                     contentRelevanceProperties.getRelevanceClass());
+
+                elementProperties = propertyHelper.addStringProperty(elementProperties,
+                                                                     OpenMetadataProperty.BASIS.name,
+                                                                     contentRelevanceProperties.getBasis());
+
+                if (contentRelevanceProperties.getConfidence() != null)
+                {
+                    elementProperties = propertyHelper.addIntProperty(elementProperties,
+                                                                      OpenMetadataProperty.CONFIDENCE.name,
+                                                                      contentRelevanceProperties.getConfidence());
+                }
+            }
+            else if (properties instanceof DerivedDataProperties derivedDataProperties)
+            {
+                if (derivedDataProperties.getRegenerable() != null)
+                {
+                    elementProperties = propertyHelper.addEnumProperty(elementProperties,
+                                                                       OpenMetadataProperty.REGENERABLE.name,
+                                                                       Regenerability.getOpenTypeName(),
+                                                                       derivedDataProperties.getRegenerable().name());
+                }
+
+                elementProperties = propertyHelper.addStringProperty(elementProperties,
+                                                                     OpenMetadataProperty.RECIPE_PROCESS_GUID.name,
+                                                                     derivedDataProperties.getRecipeProcessGUID());
+
+                if (derivedDataProperties.getInputCount() != null)
+                {
+                    elementProperties = propertyHelper.addIntProperty(elementProperties,
+                                                                      OpenMetadataProperty.INPUT_COUNT.name,
+                                                                      derivedDataProperties.getInputCount());
+                }
+
+                if (derivedDataProperties.getInputsPresent() != null)
+                {
+                    elementProperties = propertyHelper.addIntProperty(elementProperties,
+                                                                      OpenMetadataProperty.INPUTS_PRESENT.name,
+                                                                      derivedDataProperties.getInputsPresent());
+                }
+
+                if (derivedDataProperties.getInputsMissing() != null)
+                {
+                    elementProperties = propertyHelper.addIntProperty(elementProperties,
+                                                                      OpenMetadataProperty.INPUTS_MISSING.name,
+                                                                      derivedDataProperties.getInputsMissing());
+                }
+
+                if (derivedDataProperties.getInputsNotMeasured() != null)
+                {
+                    elementProperties = propertyHelper.addIntProperty(elementProperties,
+                                                                      OpenMetadataProperty.INPUTS_NOT_MEASURED.name,
+                                                                      derivedDataProperties.getInputsNotMeasured());
+                }
+
+                if (derivedDataProperties.getRegenerationCostHint() != null)
+                {
+                    elementProperties = propertyHelper.addLongProperty(elementProperties,
+                                                                      OpenMetadataProperty.REGENERATION_COST_HINT.name,
+                                                                      derivedDataProperties.getRegenerationCostHint());
+                }
+
+                elementProperties = propertyHelper.addStringProperty(elementProperties,
+                                                                     OpenMetadataProperty.COST_HINT_BASIS.name,
+                                                                     derivedDataProperties.getCostHintBasis());
+
+                elementProperties = propertyHelper.addStringProperty(elementProperties,
+                                                                     OpenMetadataProperty.BASIS.name,
+                                                                     derivedDataProperties.getBasis());
+            }
+            else if (properties instanceof SealedProperties sealedProperties)
+            {
+                elementProperties = propertyHelper.addDateProperty(elementProperties,
+                                                                     OpenMetadataProperty.SEALED_TIME.name,
+                                                                     sealedProperties.getSealedTime());
+
+                elementProperties = propertyHelper.addStringProperty(elementProperties,
+                                                                     OpenMetadataProperty.SEALED_BY.name,
+                                                                     sealedProperties.getSealedBy());
+
+                elementProperties = propertyHelper.addStringProperty(elementProperties,
+                                                                     OpenMetadataProperty.MANIFEST_REFERENCE.name,
+                                                                     sealedProperties.getManifestReference());
+
+                elementProperties = propertyHelper.addStringProperty(elementProperties,
+                                                                     OpenMetadataProperty.MANIFEST_FINGERPRINT.name,
+                                                                     sealedProperties.getManifestFingerprint());
+
+                elementProperties = propertyHelper.addStringProperty(elementProperties,
+                                                                     OpenMetadataProperty.FINGERPRINT_ALGORITHM.name,
+                                                                     sealedProperties.getFingerprintAlgorithm());
+
+                elementProperties = propertyHelper.addDateProperty(elementProperties,
+                                                                     OpenMetadataProperty.LAST_VERIFIED_TIME.name,
+                                                                     sealedProperties.getLastVerifiedTime());
+
+                elementProperties = propertyHelper.addStringProperty(elementProperties,
+                                                                     OpenMetadataProperty.LAST_VERIFIED_BY.name,
+                                                                     sealedProperties.getLastVerifiedBy());
+
+                elementProperties = propertyHelper.addStringProperty(elementProperties,
+                                                                     OpenMetadataProperty.VERIFICATION_LEVEL.name,
+                                                                     sealedProperties.getVerificationLevel());
+
+                if (sealedProperties.getSealStatus() != null)
+                {
+                    elementProperties = propertyHelper.addEnumProperty(elementProperties,
+                                                                       OpenMetadataProperty.SEAL_STATUS.name,
+                                                                       SealStatus.getOpenTypeName(),
+                                                                       sealedProperties.getSealStatus().name());
+                }
+            }
+            else if (properties instanceof SupersededProperties supersededProperties)
+            {
+                elementProperties = propertyHelper.addStringProperty(elementProperties,
+                                                                     OpenMetadataProperty.SUPERSEDED_BY.name,
+                                                                     supersededProperties.getSupersededBy());
+
+                elementProperties = propertyHelper.addStringProperty(elementProperties,
+                                                                     OpenMetadataProperty.REASON.name,
+                                                                     supersededProperties.getReason());
             }
             else if (properties instanceof BranchProperties branchProperties)
             {

@@ -1383,6 +1383,26 @@ class PostgresOMRSMetadataStore implements OMRSDynamicTypeStore
 
 
     /**
+     * Return the changes made to the repository in a period of time.
+     *
+     * @param fromTime start of the period (inclusive) - null means from the earliest change
+     * @param toTime end of the period (exclusive)
+     * @param maxChanges maximum number of changes to return, taking the oldest first - 0 for no limit
+     * @return list of changes
+     * @throws RepositoryErrorException problem communicating with the database
+     */
+    List<InstanceChange> getInstanceChanges(Date fromTime,
+                                            Date toTime,
+                                            int  maxChanges) throws RepositoryErrorException
+    {
+        try (DatabaseStore databaseStore = new DatabaseStore(jdbcResourceConnector, repositoryName, repositoryHelper))
+        {
+            return databaseStore.getInstanceChangesFromStore(fromTime, toTime, maxChanges);
+        }
+    }
+
+
+    /**
      * Return the versions of the instance that where active between the "from" and "to" times.
      *
      * @param guid unique identifier of the instance

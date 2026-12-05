@@ -7,8 +7,10 @@ import com.fasterxml.jackson.annotation.JsonAutoDetect;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.AnchorSearchMatches;
+import org.odpi.openmetadata.frameworks.openmetadata.search.FilteredElementList;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 import static com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE;
@@ -25,6 +27,7 @@ import static com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.PUBLIC_
 public class AnchorSearchMatchesListResponse extends OMAGOMFAPIResponse
 {
     private List<AnchorSearchMatches> elements = null;
+    private Map<String, Long>         hiddenElementCounts = null;
 
     /**
      * Default constructor
@@ -47,6 +50,7 @@ public class AnchorSearchMatchesListResponse extends OMAGOMFAPIResponse
         if (template != null)
         {
             this.elements = template.getElements();
+            hiddenElementCounts = template.getHiddenElementCounts();
         }
     }
 
@@ -70,6 +74,41 @@ public class AnchorSearchMatchesListResponse extends OMAGOMFAPIResponse
     public void setElements(List<AnchorSearchMatches> elements)
     {
         this.elements = elements;
+
+        /*
+         * A list of search results may carry the number of elements that the search hid.
+         */
+        Map<String, Long> carriedCounts = FilteredElementList.getHiddenElementCounts(elements);
+
+        if (carriedCounts != null)
+        {
+            this.hiddenElementCounts = carriedCounts;
+        }
+    }
+
+
+    /**
+     * Return the number of matching elements that were hidden because the caller asked for their content
+     * relevance class to be left out (skipContentRelevanceClasses).  The counts cover the whole result set,
+     * not just this page of results.
+     *
+     * @return map of relevance class to count, or null if nothing was asked to be hidden
+     */
+    public Map<String, Long> getHiddenElementCounts()
+    {
+        return hiddenElementCounts;
+    }
+
+
+    /**
+     * Set up the number of matching elements that were hidden because the caller asked for their content
+     * relevance class to be left out.
+     *
+     * @param hiddenElementCounts map of relevance class to count
+     */
+    public void setHiddenElementCounts(Map<String, Long> hiddenElementCounts)
+    {
+        this.hiddenElementCounts = hiddenElementCounts;
     }
 
 
@@ -83,6 +122,7 @@ public class AnchorSearchMatchesListResponse extends OMAGOMFAPIResponse
     {
         return "AnchorSearchMatchesListResponse{" +
                 "elements=" + elements +
+                ", hiddenElementCounts=" + hiddenElementCounts +
                 "} " + super.toString();
     }
 

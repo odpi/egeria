@@ -91,6 +91,223 @@ public enum SurveyServiceAuditCode implements AuditLogMessageSet
                                "Use the details from the exception to determine why the values could not be read.  The file may have been changed or removed while the survey was running, in which case rerun the survey.",
                                "https://egeria-project.org/concepts/survey-action-service/"),
 
+    /**
+     * SURVEY-ACTION-SERVICE-0009 - The survey action service {0} is checking directory {1} against the layout described by {2}; the layout standard rule is {3} and the enforcement mode is {4}
+     */
+    VALIDATING_LAYOUT("SURVEY-ACTION-SERVICE-0009",
+                      AuditLogRecordSeverityLevel.INFO,
+                      "The survey action service {0} is checking directory {1} against the layout described by {2}; the layout standard rule is {3} and the enforcement mode is {4}",
+                      "The survey compares each file and directory beneath the surveyed directory with the layout.",
+                      "No action is required.  This message shows which layout standard applies to the surveyed directory.",
+                      "https://egeria-project.org/concepts/survey-action-service/"),
+
+    /**
+     * SURVEY-ACTION-SERVICE-0010 - The survey action service {0} has checked directory {1} against its layout: {2} checks were made, {3} violations were found and the conformance score is {4}
+     */
+    LAYOUT_VALIDATED("SURVEY-ACTION-SERVICE-0010",
+                     AuditLogRecordSeverityLevel.INFO,
+                     "The survey action service {0} has checked directory {1} against its layout: {2} checks were made, {3} violations were found and the conformance score is {4}",
+                     "The conformance score and the violations are recorded in a directory structure annotation.  If the layout standard is enforced, a path violation annotation is created for each violation in the Produce Actions analysis step.",
+                     "If there are violations, review the directory structure annotation in the survey report and either correct the files and directories or change the layout.",
+                     "https://egeria-project.org/concepts/survey-action-service/"),
+
+    /**
+     * SURVEY-ACTION-SERVICE-0011 - The survey action service {0} has proposed a layout for directory {1}: {2} of {3} sibling directories share the most common structure, giving a homogeneity of {4} and a confidence of {5}
+     */
+    LAYOUT_PROPOSED("SURVEY-ACTION-SERVICE-0011",
+                    AuditLogRecordSeverityLevel.INFO,
+                    "The survey action service {0} has proposed a layout for directory {1}: {2} of {3} sibling directories share the most common structure, giving a homogeneity of {4} and a confidence of {5}",
+                    "The proposed layout is recorded in a directory structure annotation.  Nothing is enforced.",
+                    "Review the proposed layout in the survey report.  To adopt it, set it up as a DirectorySchemaType attached to the directory.",
+                    "https://egeria-project.org/concepts/survey-action-service/"),
+
+    /**
+     * SURVEY-ACTION-SERVICE-0012 - The survey action service {0} found {1} layout violations in directory {2}; path violation annotations are created for the first {3} only
+     */
+    PATH_VIOLATIONS_CAPPED("SURVEY-ACTION-SERVICE-0012",
+                           AuditLogRecordSeverityLevel.INFO,
+                           "The survey action service {0} found {1} layout violations in directory {2}; path violation annotations are created for the first {3} only",
+                           "The survey continues.  Every violation is counted in the conformance score, but only the first ones each have a path violation annotation.",
+                           "Correct the violations and rerun the survey to see the others, or increase the maxPathViolations request parameter.",
+                           "https://egeria-project.org/concepts/survey-action-service/"),
+
+    /**
+     * SURVEY-ACTION-SERVICE-0013 - The survey action service {0} is not able to use the layout {1} attached to directory {2}; the problem is: {3}
+     */
+    INVALID_LAYOUT("SURVEY-ACTION-SERVICE-0013",
+                   AuditLogRecordSeverityLevel.ERROR,
+                   "The survey action service {0} is not able to use the layout {1} attached to directory {2}; the problem is: {3}",
+                   "The survey continues without checking the layout of the directory.",
+                   "Correct the name pattern of the path segment named in the message and rerun the survey.",
+                   "https://egeria-project.org/concepts/survey-action-service/"),
+
+    /**
+     * SURVEY-ACTION-SERVICE-0014 - The survey action service {0} was not able to retrieve the layout standard for directory {1}; the exception was {2} with message: {3}
+     */
+    LAYOUT_NOT_READ("SURVEY-ACTION-SERVICE-0014",
+                    AuditLogRecordSeverityLevel.EXCEPTION,
+                    "The survey action service {0} was not able to retrieve the layout standard for directory {1}; the exception was {2} with message: {3}",
+                    "The survey continues.  No directory structure annotation or path violation annotations are produced for the directory.",
+                    "Use the details from the exception to determine why the layout standard could not be retrieved.  The userId of the survey action service may not have access to the layout or its rule.",
+                    "https://egeria-project.org/concepts/survey-action-service/"),
+
+    /**
+     * SURVEY-ACTION-SERVICE-0015 - The governance action service {0} has adopted layout {1} as the layout standard for directory {2}; the rule is {3} and the enforcement mode is {4}
+     */
+    LAYOUT_ADOPTED("SURVEY-ACTION-SERVICE-0015",
+                   AuditLogRecordSeverityLevel.INFO,
+                   "The governance action service {0} has adopted layout {1} as the layout standard for directory {2}; the rule is {3} and the enforcement mode is {4}",
+                   "The layout is stored as a DirectorySchemaType.  Either it is attached to the directory, or it is attached to a new LayoutStandardRule that governs the directory.",
+                   "No action is required.  The next folder survey checks the directory against this layout.",
+                   "https://egeria-project.org/concepts/governance-action-service/"),
+
+    /**
+     * SURVEY-ACTION-SERVICE-0016 - The governance action service {0} has not adopted a layout for element {1}; the guard is {2} and the reason is: {3}
+     */
+    LAYOUT_NOT_ADOPTED("SURVEY-ACTION-SERVICE-0016",
+                       AuditLogRecordSeverityLevel.INFO,
+                       "The governance action service {0} has not adopted a layout for element {1}; the guard is {2} and the reason is: {3}",
+                       "The governance action service makes no change for this element and returns the guard.",
+                       "Use the reason in the message to decide what to change, then run the governance action again.",
+                       "https://egeria-project.org/concepts/governance-action-service/"),
+
+    /**
+     * SURVEY-ACTION-SERVICE-0017 - The survey action service {0} is using {1} compound asset rules to survey directory {2}: {3}
+     */
+    COMPOUND_ASSET_RULES("SURVEY-ACTION-SERVICE-0017",
+                         AuditLogRecordSeverityLevel.INFO,
+                         "The survey action service {0} is using {1} compound asset rules to survey directory {2}: {3}",
+                         "A directory, or group of files, that matches one of the rules is reported as a single data set.  The files inside it are counted and measured but are not surveyed individually.",
+                         "No action is required.  To survey every file individually, set the compoundAssetFolding request parameter to NONE.  To add a rule, add a valid metadata value for the compoundAssetRule property or use the compoundAssetRules request parameter."),
+
+    /**
+     * SURVEY-ACTION-SERVICE-0018 - The survey action service {0} is ignoring a compound asset rule from the open metadata reference data because it is not valid: {1}
+     */
+    INVALID_COMPOUND_ASSET_RULE("SURVEY-ACTION-SERVICE-0018",
+                                AuditLogRecordSeverityLevel.ERROR,
+                                "The survey action service {0} is ignoring a compound asset rule from the open metadata reference data because it is not valid: {1}",
+                                "The survey continues with the other rules.  Directories that this rule was intended to recognize are surveyed file by file.",
+                                "Correct the additional properties of the valid metadata value for the compoundAssetRule property that is named in the message, then run the survey again."),
+
+    /**
+     * SURVEY-ACTION-SERVICE-0019 - The survey action service {0} found {1} compound assets in directory {2}; of the {3} directories checked for change, {4} were unchanged since an earlier survey and their {5} files were not profiled again
+     */
+    CHANGE_DETECTION_RESULT("SURVEY-ACTION-SERVICE-0019",
+                            AuditLogRecordSeverityLevel.INFO,
+                            "The survey action service {0} found {1} compound assets in directory {2}; of the {3} directories checked for change, {4} were unchanged since an earlier survey and their {5} files were not profiled again",
+                            "The figures for an unchanged directory are taken from the change fingerprint annotation recorded by the earlier survey.  A directory is unchanged if the names, sizes and last modified times of everything beneath it are the same.",
+                            "No action is required.  To profile every directory again, for example after adding to the file reference data, set the changeDetection request parameter to FULL_RESCAN."),
+
+
+    /**
+     * SURVEY-ACTION-SERVICE-0020 - The {0} survey action service is recording path names beneath {2} for the files it finds in local directory {1}
+     */
+    CANONICAL_PATH_NAMES("SURVEY-ACTION-SERVICE-0020",
+                         AuditLogRecordSeverityLevel.INFO,
+                         "The {0} survey action service is recording path names beneath {2} for the files it finds in local directory {1}",
+                         "The surveyed directory is catalogued with a path name that is different from the place it is mounted on this machine.  The path names in the survey report use the catalogued path name so that they match the catalogued files, and the results of surveys run on other machines.",
+                         "No action is required.  To use a different path name, set the canonicalPathName request parameter.",
+                         "https://egeria-project.org/concepts/survey-action-service/"),
+
+    /**
+     * SURVEY-ACTION-SERVICE-0021 - The {0} survey action service has sealed {1} ({2}): {3} members and {4} bytes are listed in manifest {5}
+     */
+    CONTENT_SEALED("SURVEY-ACTION-SERVICE-0021",
+                   AuditLogRecordSeverityLevel.INFO,
+                   "The {0} survey action service has sealed {1} ({2}): {3} members and {4} bytes are listed in manifest {5}",
+                   "The survey has read every member of the content, written the manifest and attached the Sealed classification to the catalog entry.  Later surveys compare the content with the manifest.",
+                   "No action is required.  Make sure that the manifest is kept where later surveys can read it, and where it can not be changed.",
+                   "https://egeria-project.org/concepts/survey-action-service/"),
+
+    /**
+     * SURVEY-ACTION-SERVICE-0022 - The {0} survey action service is unable to seal {1} ({2}): {3}
+     */
+    CONTENT_NOT_SEALED("SURVEY-ACTION-SERVICE-0022",
+                       AuditLogRecordSeverityLevel.ERROR,
+                       "The {0} survey action service is unable to seal {1} ({2}): {3}",
+                       "The content is not sealed.  No Sealed classification is attached, and any manifest written is not referred to by the catalog.",
+                       "Use the reason in the message to correct the problem, then run the survey with sealAction=SEAL again.",
+                       "https://egeria-project.org/concepts/survey-action-service/"),
+
+    /**
+     * SURVEY-ACTION-SERVICE-0023 - The {0} survey action service has verified the seal on {1} ({2}) at level {3}: all {4} members are as they were when the content was sealed
+     */
+    SEAL_INTACT("SURVEY-ACTION-SERVICE-0023",
+                AuditLogRecordSeverityLevel.INFO,
+                "The {0} survey action service has verified the seal on {1} ({2}) at level {3}: all {4} members are as they were when the content was sealed",
+                "The Sealed classification records the time and level of this verification, and that the seal is intact.",
+                "No action is required.  A QUICK verification does not open the files; run the survey with sealVerification=FULL to compare their content hashes.",
+                "https://egeria-project.org/concepts/survey-action-service/"),
+
+    /**
+     * SURVEY-ACTION-SERVICE-0024 - The {0} survey action service has found that sealed content {1} ({2}) is not as it was sealed.  The status is {3} after a {4} verification: {5} members changed, {6} missing and {7} added.  {8}
+     */
+    SEAL_BROKEN("SURVEY-ACTION-SERVICE-0024",
+                AuditLogRecordSeverityLevel.ERROR,
+                "The {0} survey action service has found that sealed content {1} ({2}) is not as it was sealed.  The status is {3} after a {4} verification: {5} members changed, {6} missing and {7} added.  {8}",
+                "The Sealed classification records the status.  The survey report has a Broken Seal request for action that names the members affected.  This is an integrity finding about content that was not meant to change; it is not treated as routine change.",
+                "Investigate at once.  Sealed content is evidence, and a change to it needs an explanation.  If the verification level was QUICK, run the survey with sealVerification=FULL to find out whether the content, or only the modification time, is different.",
+                "https://egeria-project.org/concepts/survey-action-service/"),
+
+    /**
+     * SURVEY-ACTION-SERVICE-0025 - The {0} survey action service is unable to verify the seal on {1} ({2}): {3}
+     */
+    SEAL_NOT_VERIFIED("SURVEY-ACTION-SERVICE-0025",
+                      AuditLogRecordSeverityLevel.ACTION,
+                      "The {0} survey action service is unable to verify the seal on {1} ({2}): {3}",
+                      "The Sealed classification records that the content was not verified.  Nothing is known about whether the content has changed.",
+                      "Make the manifest, and every member of the sealed content, readable by the engine host and run the survey again.",
+                      "https://egeria-project.org/concepts/survey-action-service/"),
+
+    /**
+     * SURVEY-ACTION-SERVICE-0026 - The {0} survey action service was asked to seal {1} ({2}), which is already sealed with manifest {3}.  It is being given a full verification instead
+     */
+    ALREADY_SEALED("SURVEY-ACTION-SERVICE-0026",
+                   AuditLogRecordSeverityLevel.INFO,
+                   "The {0} survey action service was asked to seal {1} ({2}), which is already sealed with manifest {3}.  It is being given a full verification instead",
+                   "The existing seal is the evidence, so it is never replaced by a survey.",
+                   "No action is required if the existing seal is the one wanted.  To seal the content afresh, a steward first removes the Sealed classification, which is recorded in the history of the catalog entry.",
+                   "https://egeria-project.org/concepts/survey-action-service/"),
+
+    /**
+     * SURVEY-ACTION-SERVICE-0027 - The {0} survey action service is unable to locate the content of {1} beneath the surveyed directory {2}: {3}
+     */
+    SEALED_CONTENT_NOT_LOCATED("SURVEY-ACTION-SERVICE-0027",
+                               AuditLogRecordSeverityLevel.ACTION,
+                               "The {0} survey action service is unable to locate the content of {1} beneath the surveyed directory {2}: {3}",
+                               "The element is skipped.  It is neither sealed nor verified by this survey.",
+                               "Check that the element is a catalogued file, directory or compound asset whose path name is beneath the path name of the surveyed directory.",
+                               "https://egeria-project.org/concepts/survey-action-service/"),
+
+    /**
+     * SURVEY-ACTION-SERVICE-0028 - The {0} survey action service is unable to update the Sealed classification on {1} ({2}); the {3} exception had message: {4}
+     */
+    SEAL_NOT_RECORDED("SURVEY-ACTION-SERVICE-0028",
+                      AuditLogRecordSeverityLevel.EXCEPTION,
+                      "The {0} survey action service is unable to update the Sealed classification on {1} ({2}); the {3} exception had message: {4}",
+                      "The survey continues.  The result of the verification is in the survey report but the Sealed classification does not show it.",
+                      "Use the exception to correct the problem and run the survey again.",
+                      "https://egeria-project.org/concepts/survey-action-service/"),
+
+    /**
+     * SURVEY-ACTION-SERVICE-0029 - The {0} survey action service has read {2} files beneath {1} and worked out content fingerprints for them and for {3} directories; {4} of the {6} elements catalogued for the directory and its content were updated and {5} files could not be read
+     */
+    CONTENT_FINGERPRINTS_RECORDED("SURVEY-ACTION-SERVICE-0029",
+                                  AuditLogRecordSeverityLevel.INFO,
+                                  "The {0} survey action service has read {2} files beneath {1} and worked out content fingerprints for them and for {3} directories; {4} of the {6} elements catalogued for the directory and its content were updated and {5} files could not be read",
+                                  "The content fingerprint of each catalogued file, directory and compound asset beneath the surveyed directory is recorded in its fingerprint property.  A directory with a file beneath it that could not be read has no fingerprint.",
+                                  "No action is required.  A duplicate manager, such as Mendel, compares the fingerprints to find the directories that are copies of one another.",
+                                  "https://egeria-project.org/concepts/survey-action-service/"),
+
+    /**
+     * SURVEY-ACTION-SERVICE-0030 - The {0} survey action service is unable to record the content fingerprints for {1}; the {2} exception had message: {3}
+     */
+    CONTENT_FINGERPRINTS_NOT_RECORDED("SURVEY-ACTION-SERVICE-0030",
+                                      AuditLogRecordSeverityLevel.EXCEPTION,
+                                      "The {0} survey action service is unable to record the content fingerprints for {1}; the {2} exception had message: {3}",
+                                      "The survey continues.  Some or all of the content fingerprints are not recorded.",
+                                      "Use the exception to correct the problem, then run the survey again with the contentFingerprints request parameter set to RECORD.",
+                                      "https://egeria-project.org/concepts/survey-action-service/")
     ;
 
     private final String                     logMessageId;

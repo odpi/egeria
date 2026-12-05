@@ -9,12 +9,15 @@
 #   open-metadata-test/open-metadata-fvt/run-all-fvts.zsh [log-directory]
 #
 # Logs, one per step, and summary.txt (exit code and duration of each step) are written to the log directory,
-# by default build/fvt-runs/<date-time> under the repository root.  A run takes about 45 minutes.
+# by default build/fvt-runs/<date-time> under the repository root.  A run takes about an hour.
 #
 # Every step is run whatever happened to the one before, so summary.txt is the place to look first - and a
 # step's exit code is not the whole story: check the test counts in each suite's build/test-results XML too.
 #
-# Suites run one at a time because they share the PostgreSQL server and bind ports.  cts-fvt is not included:
+# Suites run one at a time because they share the PostgreSQL server and bind ports.  The suites that can use
+# either repository - security-fvt, query-fvt, anchor-fvt and view-services-fvt - run once against each, and
+# every run's test-results XML is copied to results/<log-name> in the log directory, because the second run of
+# a suite replaces the first run's XML in its build directory.  cts-fvt is not included:
 # it runs much longer than everything else together and certifies one repository per run.
 #
 # Each step uses --no-build-cache.  Without it Gradle can restore a whole test run, results and coverage data
@@ -42,8 +45,11 @@ SUITES=(auth-fvt:runAuthFvt
         security-fvt:runSecurityFvt
         security-fvt:runSecurityFvtPostgres
         query-fvt:runQueryFvt
+        query-fvt:runQueryFvtInMemory
         anchor-fvt:runAnchorFvt
+        anchor-fvt:runAnchorFvtInMemory
         view-services-fvt:runViewServicesFvt
+        view-services-fvt:runViewServicesFvtInMemory
         type-fvt:runTypeFvt
         client-fvt:runClientFvt
         templates-fvt:runTemplatesFvt
@@ -74,13 +80,16 @@ for entry in ${SUITES[@]}
 do
     suite=${entry%%:*}
     flag=${entry##*:}
-    # A suite run twice (security-fvt, on each repository) logs its second run under the flag's name.
-    # Its test-results XML and coverage data replace those of the first run.
+    # A suite run twice (once on each repository) logs its second run under the flag's name.  Its coverage
+    # data replaces that of the first run; its test-results XML is kept under results/ below.
     log=${suite}
     [[ -e ${L}/${log}.log ]] && log=${suite}-${flag}
     t0=$(date +%s)
     ${R}/gradlew ":open-metadata-test:open-metadata-fvt:${suite}:test" "-P${flag}" --no-build-cache --continue < /dev/null > ${L}/${log}.log 2>&1
-    echo "${log} EXIT $? $(( $(date +%s) - t0 ))s $(date '+%H:%M:%S')" | tee -a ${L}/summary.txt
+    rc=$?
+    echo "${log} EXIT ${rc} $(( $(date +%s) - t0 ))s $(date '+%H:%M:%S')" | tee -a ${L}/summary.txt
+    mkdir -p ${L}/results/${log}
+    cp -R ${R}/open-metadata-test/open-metadata-fvt/${suite}/build/test-results/test/. ${L}/results/${log}/ 2>/dev/null
 done
 
 t0=$(date +%s)

@@ -10,6 +10,7 @@ import org.odpi.openmetadata.frameworks.openmetadata.properties.digitalbusiness.
 import org.odpi.openmetadata.frameworks.openmetadata.properties.schema.DerivedSchemaTypeQueryTargetProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.types.OpenMetadataType;
 
+import java.util.List;
 import java.util.Objects;
 
 import static com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE;
@@ -38,6 +39,7 @@ public class LineageRelationshipProperties extends StampedRelationshipProperties
 {
     private String iscQualifiedName = null;
     private String derivation       = null;
+    private List<String> innerPaths = null;
 
 
     /**
@@ -63,6 +65,7 @@ public class LineageRelationshipProperties extends StampedRelationshipProperties
         {
             iscQualifiedName = template.getISCQualifiedName();
             derivation       = template.getDerivation();
+            innerPaths       = template.getInnerPaths();
         }
     }
 
@@ -116,6 +119,30 @@ public class LineageRelationshipProperties extends StampedRelationshipProperties
 
 
     /**
+     * Set up the paths of the files, inside a data set that is stored as many files, that this relationship is
+     * about.  Each path is relative to the location of the data set.
+     *
+     * @param innerPaths list of relative paths
+     */
+    public void setInnerPaths(List<String> innerPaths)
+    {
+        this.innerPaths = innerPaths;
+    }
+
+
+    /**
+     * Return the paths of the files, inside a data set that is stored as many files, that this relationship is
+     * about.  Each path is relative to the location of the data set.
+     *
+     * @return list of relative paths
+     */
+    public List<String> getInnerPaths()
+    {
+        return innerPaths;
+    }
+
+
+    /**
      * Standard toString method.
      *
      * @return print out of variables in a JSON-style
@@ -126,6 +153,7 @@ public class LineageRelationshipProperties extends StampedRelationshipProperties
         return "LineageRelationshipProperties{" +
                 "iscQualifiedName='" + iscQualifiedName + '\'' +
                 ", derivation='" + derivation + '\'' +
+                ", innerPaths=" + innerPaths +
                 "} " + super.toString();
     }
 
@@ -150,7 +178,8 @@ public class LineageRelationshipProperties extends StampedRelationshipProperties
         if (!super.equals(objectToCompare)) return false;
         LineageRelationshipProperties that = (LineageRelationshipProperties) objectToCompare;
         return Objects.equals(getISCQualifiedName(), that.getISCQualifiedName()) &&
-                Objects.equals(getDerivation(), that.getDerivation());
+                Objects.equals(getDerivation(), that.getDerivation()) &&
+                Objects.equals(getInnerPaths(), that.getInnerPaths());
     }
 
 
@@ -162,6 +191,6 @@ public class LineageRelationshipProperties extends StampedRelationshipProperties
     @Override
     public int hashCode()
     {
-        return Objects.hash(super.hashCode(), iscQualifiedName, derivation);
+        return Objects.hash(super.hashCode(), iscQualifiedName, derivation, innerPaths);
     }
 }

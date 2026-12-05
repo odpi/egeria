@@ -4,6 +4,10 @@
 package org.odpi.openmetadata.contentpacks.core;
 
 import org.odpi.openmetadata.adapters.connectors.EgeriaSolutionComponent;
+import org.odpi.openmetadata.adapters.connectors.controls.DB2LUWDeployedImplementationType;
+import org.odpi.openmetadata.adapters.connectors.controls.DuckDBDeployedImplementationType;
+import org.odpi.openmetadata.adapters.connectors.controls.MSSQLDeployedImplementationType;
+import org.odpi.openmetadata.adapters.connectors.controls.OracleDeployedImplementationType;
 import org.odpi.openmetadata.adapters.connectors.controls.PostgresDeployedImplementationType;
 
 /**
@@ -210,6 +214,78 @@ public enum ContentPackSolutionLinkingWire
                         "works with",
                         "PostgreSQL is a JDBC database server, and the contents of one of its databases can be catalogued through JDBC.",
                         ContentPackDefinition.POSTGRES_CONTENT_PACK),
+
+    /**
+     * Pass responsibility for cataloguing schema, tables, and columns.
+     */
+    MSSQL_FRIENDSHIP(IntegrationConnectorDefinition.MSSQL_SERVER_CATALOGUER.getSolutionComponentGUID(),
+                     IntegrationConnectorDefinition.JDBC_CATALOGUER.getSolutionComponentGUID(),
+                     "handoff",
+                     "Pass responsibility for cataloguing schema, tables, and columns.",
+                     ContentPackDefinition.MSSQL_CONTENT_PACK),
+
+    /**
+     * Microsoft SQL Server is a JDBC database server, and the contents of its databases can be catalogued through JDBC.
+     */
+    JDBC_AND_MSSQL(IntegrationConnectorDefinition.JDBC_CATALOGUER.getSolutionComponentGUID(),
+                   MSSQLDeployedImplementationType.MSSQL_SERVER.getSolutionComponentGUID(),
+                   "works with",
+                   "Microsoft SQL Server is a JDBC database server, and the contents of its databases can be catalogued through JDBC.",
+                   ContentPackDefinition.MSSQL_CONTENT_PACK),
+
+    /**
+     * Pass responsibility for cataloguing schema, tables, and columns.
+     */
+    ORACLE_FRIENDSHIP(IntegrationConnectorDefinition.ORACLE_SERVER_CATALOGUER.getSolutionComponentGUID(),
+                      IntegrationConnectorDefinition.JDBC_CATALOGUER.getSolutionComponentGUID(),
+                      "handoff",
+                      "Pass responsibility for cataloguing schema, tables, and columns.",
+                      ContentPackDefinition.ORACLE_CONTENT_PACK),
+
+    /**
+     * Oracle Database is a JDBC database server, and the contents of its databases can be catalogued through JDBC.
+     */
+    JDBC_AND_ORACLE(IntegrationConnectorDefinition.JDBC_CATALOGUER.getSolutionComponentGUID(),
+                    OracleDeployedImplementationType.ORACLE_SERVER.getSolutionComponentGUID(),
+                    "works with",
+                    "Oracle Database is a JDBC database server, and the contents of its databases can be catalogued through JDBC.",
+                    ContentPackDefinition.ORACLE_CONTENT_PACK),
+
+    /**
+     * Pass responsibility for cataloguing schema, tables, and columns.
+     */
+    DB2LUW_FRIENDSHIP(IntegrationConnectorDefinition.DB2LUW_SERVER_CATALOGUER.getSolutionComponentGUID(),
+                      IntegrationConnectorDefinition.JDBC_CATALOGUER.getSolutionComponentGUID(),
+                      "handoff",
+                      "Pass responsibility for cataloguing schema, tables, and columns.",
+                      ContentPackDefinition.DB2LUW_CONTENT_PACK),
+
+    /**
+     * Db2 for Linux, UNIX and Windows is a JDBC database server, and the contents of its databases can be catalogued through JDBC.
+     */
+    JDBC_AND_DB2LUW(IntegrationConnectorDefinition.JDBC_CATALOGUER.getSolutionComponentGUID(),
+                    DB2LUWDeployedImplementationType.DB2LUW_SERVER.getSolutionComponentGUID(),
+                    "works with",
+                    "Db2 for Linux, UNIX and Windows is a JDBC database server, and the contents of its databases can be catalogued through JDBC.",
+                    ContentPackDefinition.DB2LUW_CONTENT_PACK),
+
+    /**
+     * Pass responsibility for cataloguing schema, tables, and columns.
+     */
+    DUCKDB_FRIENDSHIP(IntegrationConnectorDefinition.DUCKDB_DATABASE_CATALOGUER.getSolutionComponentGUID(),
+                      IntegrationConnectorDefinition.JDBC_CATALOGUER.getSolutionComponentGUID(),
+                      "handoff",
+                      "Pass responsibility for cataloguing schema, tables, and columns.",
+                      ContentPackDefinition.DUCKDB_CONTENT_PACK),
+
+    /**
+     * DuckDB is a JDBC database, and the contents of its databases can be catalogued through JDBC.
+     */
+    JDBC_AND_DUCKDB(IntegrationConnectorDefinition.JDBC_CATALOGUER.getSolutionComponentGUID(),
+                    DuckDBDeployedImplementationType.DUCKDB_DATABASE.getSolutionComponentGUID(),
+                    "works with",
+                    "DuckDB is a JDBC database, and the contents of its databases can be catalogued through JDBC.",
+                    ContentPackDefinition.DUCKDB_CONTENT_PACK),
 
     ;
 

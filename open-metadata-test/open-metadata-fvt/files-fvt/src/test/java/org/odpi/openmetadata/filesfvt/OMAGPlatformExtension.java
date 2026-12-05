@@ -48,7 +48,9 @@ import java.util.Map;
  *     publishing to a real Apache Kafka broker.</li>
  *     <li><b>{@value #ENGINE_HOST_NAME}</b> - an engine host running the two governance engines the
  *     Files content pack defines: {@code FileSurvey} and {@code FileGovernance}, plus the Core content pack's
- *     {@code Stewardship} and {@code EgeriaWatchdog} engines that the Files content pack's actions rely on.</li>
+ *     {@code Stewardship} and {@code EgeriaWatchdog} engines that the Files content pack's actions rely on, and
+ *     its {@code AssetOnboarding} engine, which sets the zones for the Bitol content pack's contract enforcement
+ *     process.</li>
  *     <li><b>{@value #INTEGRATION_DAEMON_NAME}</b> - an integration daemon running the content pack's
  *     {@code FilesIntegrationGroup}, which is where the folder cataloguers live.</li>
  *     <li><b>{@value #VIEW_SERVER_NAME}</b> - a view server running the Automated Curation OMVS, the API a
@@ -124,7 +126,9 @@ public class OMAGPlatformExtension implements BeforeAllCallback, ExtensionContex
      * again, add it to an integration connector as a catalog target - and the Stewardship engine that writes
      * a survey report out as markdown.  The Files content pack itself supplies everything this suite is here
      * to test: the file and folder survey services, the folder cataloguers, and the twenty-odd catalog
-     * templates for the file types Egeria recognises.
+     * templates for the file types Egeria recognises.  The Bitol content pack supplies the data contract
+     * evaluator and the process that quarantines a file that breaks its contract, which DataContractEnforcementFVT
+     * runs against the values that the file survey reads.
      * <br>
      * Nothing else is loaded.  The other content packs would add load time and a large amount of unrelated
      * metadata for the suite's searches to work around, and none of it is reachable from the processes under
@@ -132,7 +136,8 @@ public class OMAGPlatformExtension implements BeforeAllCallback, ExtensionContex
      */
     private static final List<String> ARCHIVE_FILES = List.of("OpenMetadataTypes.omarchive",
                                                               "CoreContentPack.omarchive",
-                                                              "FilesContentPack.omarchive");
+                                                              "FilesContentPack.omarchive",
+                                                              "BitolContentPack.omarchive");
 
     /**
      * The integration group this suite's integration daemon runs, and the engines its engine host runs.  They
@@ -167,6 +172,7 @@ public class OMAGPlatformExtension implements BeforeAllCallback, ExtensionContex
     static final List<GovernanceEngineDefinition> GOVERNANCE_ENGINES = List.of(GovernanceEngineDefinition.FILE_SURVEY_ENGINE,
                                                                                GovernanceEngineDefinition.FILE_GOVERNANCE_ENGINE,
                                                                                GovernanceEngineDefinition.STEWARDSHIP_ENGINE,
+                                                                               GovernanceEngineDefinition.ASSET_ONBOARDING_ENGINE,
                                                                                GovernanceEngineDefinition.EGERIA_WATCHDOG_ENGINE);
 
     private static volatile boolean               started = false;

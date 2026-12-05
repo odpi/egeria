@@ -27,6 +27,7 @@ public enum FileMetric implements SurveyMetric
     IS_HIDDEN ("hidden", "boolean", "Hidden file?", "Is this file hidden from standard users?"),
     CREATION_TIME ("creationTime", "date", "Creation time", "The time that the file was created."),
     LAST_MODIFIED_TIME ("lastModifiedTime", "date", "Last modified time", "The time that the file was last modified."),
+    DORMANCY_EVIDENCE ("dormancyEvidence", "string", "Dormancy evidence", "Whether the last modified time is a measured value (measured) or could not be read from the file system (notEstablished).  When it is not established, no last modified time is reported."),
     FILE_SIZE ("fileSize", "long", "File Size", "How many bytes are in the file."),
     RECORD_COUNT ("recordCount", "long", "Record Count", "How many record does this data file contain?"),
 

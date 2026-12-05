@@ -23,7 +23,11 @@ import org.odpi.openmetadata.adapters.connectors.securityinsight.zoneprofile.Lov
 import org.odpi.openmetadata.adapters.connectors.usageinsight.popularity.LovelacePopularityProfilerServiceProvider;
 import org.odpi.openmetadata.adapters.connectors.subscriptions.CancelSubscriptionGovernanceActionProvider;
 import org.odpi.openmetadata.adapters.connectors.subscriptions.CreateSubscriptionGovernanceActionProvider;
+import org.odpi.openmetadata.adapters.connectors.governanceactions.stewardship.DecisionRecorderGovernanceActionProvider;
+import org.odpi.openmetadata.adapters.connectors.governanceactions.stewardship.MissingResourceResolverGovernanceActionProvider;
+import org.odpi.openmetadata.adapters.connectors.governanceactions.stewardship.RegenerabilityAssessorGovernanceActionProvider;
 import org.odpi.openmetadata.adapters.connectors.governanceactions.verification.TypeCasterGovernanceActionProvider;
+import org.odpi.openmetadata.adapters.connectors.integration.bitol.contractevaluator.ODCSContractEvaluatorGovernanceActionProvider;
 import org.odpi.openmetadata.adapters.connectors.governanceactions.verification.TypeDetectorGovernanceActionProvider;
 import org.odpi.openmetadata.adapters.connectors.governanceactions.verification.VerifyAssetGovernanceActionProvider;
 import org.odpi.openmetadata.adapters.connectors.governanceactions.watchdog.GenericElementWatchdogGovernanceActionProvider;
@@ -41,6 +45,7 @@ import org.odpi.openmetadata.adapters.connectors.reports.surveyreport.SurveyRepo
 import org.odpi.openmetadata.adapters.connectors.surveyaction.surveycsv.CSVSurveyServiceProvider;
 import org.odpi.openmetadata.adapters.connectors.surveyaction.surveyparquet.ParquetSurveyServiceProvider;
 import org.odpi.openmetadata.adapters.connectors.surveyaction.surveyfile.FileSurveyServiceProvider;
+import org.odpi.openmetadata.adapters.connectors.surveyaction.surveyfolder.AdoptDirectoryLayoutGovernanceActionProvider;
 import org.odpi.openmetadata.adapters.connectors.surveyaction.surveyfolder.FolderSurveyServiceProvider;
 import org.odpi.openmetadata.adapters.connectors.unitycatalog.provision.ProvisionUnityCatalogGovernanceActionProvider;
 import org.odpi.openmetadata.adapters.connectors.unitycatalog.survey.OSSUnityCatalogInsideCatalogSurveyProvider;
@@ -70,6 +75,17 @@ public enum GovernanceServiceDefinition
                      ResourceUse.PROVISION_RESOURCE,
                      DeployedImplementationType.GOVERNANCE_ACTION_SERVICE_CONNECTOR,
                      ContentPackDefinition.CORE_CONTENT_PACK),
+
+    /**
+     * Adopt Directory Layout Governance Action Service
+     */
+    ADOPT_DIRECTORY_LAYOUT("f81d1cc3-732d-4744-a31e-61abfce23502",
+                           "adopt-directory-layout-governance-action-service",
+                           "Adopt Directory Layout Governance Action Service",
+                           new AdoptDirectoryLayoutGovernanceActionProvider(),
+                           ResourceUse.IMPROVE_METADATA,
+                           DeployedImplementationType.GOVERNANCE_ACTION_SERVICE_CONNECTOR,
+                           ContentPackDefinition.CORE_CONTENT_PACK),
 
     TABULAR_DATA_PROVISIONER("862c5534-2d07-4ccb-947e-5d58a99b50b0",
                              "tabular-data-provisioning-governance-action-service",
@@ -278,6 +294,50 @@ public enum GovernanceServiceDefinition
                   ResourceUse.CHOOSE_PATH,
                   DeployedImplementationType.GOVERNANCE_ACTION_SERVICE_CONNECTOR,
                   ContentPackDefinition.CORE_CONTENT_PACK),
+
+    /**
+     * Work out whether derived content can be produced again from its inputs.
+     */
+    REGENERABILITY_ASSESSOR("f0677309-48f2-4be9-93ef-84b9baec04bf",
+                            "regenerability-assessor-governance-action-service",
+                            "Assess Regenerability Governance Action Service",
+                            new RegenerabilityAssessorGovernanceActionProvider(),
+                            ResourceUse.IMPROVE_METADATA,
+                            DeployedImplementationType.GOVERNANCE_ACTION_SERVICE_CONNECTOR,
+                            ContentPackDefinition.CORE_CONTENT_PACK),
+
+    /**
+     * Record a steward's decision about a resource that the files monitor has reported as missing.
+     */
+    MISSING_RESOURCE_RESOLVER("8584c66d-0081-4768-b0b9-85b9d5d5d545",
+                              "missing-resource-resolver-governance-action-service",
+                              "Resolve a Missing Resource Governance Action Service",
+                              new MissingResourceResolverGovernanceActionProvider(),
+                              ResourceUse.IMPROVE_METADATA,
+                              DeployedImplementationType.GOVERNANCE_ACTION_SERVICE_CONNECTOR,
+                              ContentPackDefinition.CORE_CONTENT_PACK),
+
+    /**
+     * Record a decision about the action targets.
+     */
+    DECISION_RECORDER("9168ac1f-0de6-4d5c-bfed-8fc6efeb8462",
+                      "decision-recorder-governance-action-service",
+                      "Record a Decision Governance Action Service",
+                      new DecisionRecorderGovernanceActionProvider(),
+                      ResourceUse.IMPROVE_METADATA,
+                      DeployedImplementationType.GOVERNANCE_ACTION_SERVICE_CONNECTOR,
+                      ContentPackDefinition.CORE_CONTENT_PACK),
+
+    /**
+     * Check an asset against its Bitol data contract.
+     */
+    ODCS_CONTRACT_EVALUATOR("8a7b428d-1a3b-47af-bbb1-493466e77b25",
+                            "odcs-contract-evaluator-governance-action-service",
+                            "ODCS Contract Evaluator Governance Action Service",
+                            new ODCSContractEvaluatorGovernanceActionProvider(),
+                            ResourceUse.VALIDATE_RESOURCE,
+                            DeployedImplementationType.GOVERNANCE_ACTION_SERVICE_CONNECTOR,
+                            ContentPackDefinition.BITOL_CONTENT_PACK),
 
     /**
      * Output the type of the action target as a guard.

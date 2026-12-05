@@ -11,6 +11,7 @@ import org.odpi.openmetadata.frameworks.connectors.ffdc.ConnectorCheckedExceptio
 import org.odpi.openmetadata.frameworks.connectors.properties.beans.Connection;
 import org.odpi.openmetadata.frameworks.integration.connectors.CatalogTargetProcessorBase;
 import org.odpi.openmetadata.frameworks.integration.context.CatalogTargetContext;
+import org.odpi.openmetadata.frameworks.integration.openlineage.OpenLineageEgeriaFacetReader;
 import org.odpi.openmetadata.frameworks.integration.openlineage.OpenLineageRunEvent;
 import org.odpi.openmetadata.frameworks.openmetadata.ffdc.UserNotAuthorizedException;
 import org.odpi.openmetadata.frameworks.opengovernance.properties.CatalogTarget;
@@ -32,6 +33,8 @@ public class PostgresOpenLineageLogStoreCatalogTargetProcessor extends CatalogTa
     private final Map<String, Object>               connectorConfigurationProperties;
     private       PostgresOpenLineageLogStoreSchema schema         = null;
     private       Long                              daysToCleanUp  = null;
+    private       List<String>                      runRetryFacetNames        = null;
+    private       List<String>                      parametricSweepFacetNames = null;
 
     /*
      * Set last, once the log store is ready, by start() or a later refresh() on the refresh thread; read by
@@ -76,6 +79,20 @@ public class PostgresOpenLineageLogStoreCatalogTargetProcessor extends CatalogTa
         super.start();
 
         setUpLogStore("start");
+    }
+
+
+    /**
+     * Retrieve a configuration property that lists facet names.
+     *
+     * @param propertyName name of the configuration property
+     * @return list of facet names (empty if none are configured)
+     */
+    private List<String> getFacetNames(String propertyName)
+    {
+        Object value = (this.getConfigurationProperties() == null) ? null : this.getConfigurationProperties().get(propertyName);
+
+        return OpenLineageEgeriaFacetReader.parseFacetNames((value == null) ? null : value.toString());
     }
 
 
@@ -131,7 +148,9 @@ public class PostgresOpenLineageLogStoreCatalogTargetProcessor extends CatalogTa
             return;
         }
 
-        this.daysToCleanUp = getDaysToCleanUp();
+        this.daysToCleanUp             = getDaysToCleanUp();
+        this.runRetryFacetNames        = getFacetNames(PostgresOpenLineageLogStoreConfigurationProperty.RUN_RETRY_FACET_NAMES.getName());
+        this.parametricSweepFacetNames = getFacetNames(PostgresOpenLineageLogStoreConfigurationProperty.PARAMETRIC_SWEEP_FACET_NAMES.getName());
         this.schema        = newSchema;
         this.writer        = newWriter;
 
@@ -273,7 +292,7 @@ public class PostgresOpenLineageLogStoreCatalogTargetProcessor extends CatalogTa
             return;
         }
 
-        PostgresOpenLineageEventDigest digest = PostgresOpenLineageEventDigest.digest(event);
+        PostgresOpenLineageEventDigest digest = PostgresOpenLineageEventDigest.digest(event, runRetryFacetNames, parametricSweepFacetNames);
 
         if (digest == null)
         {
