@@ -125,6 +125,14 @@ implements <a href="../definitions/DeployedImplementationTypeDefinition.html" ti
 <div class="col-last even-row-color">
 <div class="block">A python component that implements a micro-workflow that runs in Apache Airflow.</div>
 </div>
+<div class="col-first odd-row-color"><code><a href="#ANALYTIC_MODEL" class="member-name-link">ANALYTIC_MODEL</a></code></div>
+<div class="col-last odd-row-color">
+<div class="block">A deployed analytics model.</div>
+</div>
+<div class="col-first even-row-color"><code><a href="#ANALYTIC_MODEL_RUN" class="member-name-link">ANALYTIC_MODEL_RUN</a></code></div>
+<div class="col-last even-row-color">
+<div class="block">A single run of an analytics model.</div>
+</div>
 <div class="col-first odd-row-color"><code><a href="#ANDROID_PHONE" class="member-name-link">ANDROID_PHONE</a></code></div>
 <div class="col-last odd-row-color">
 <div class="block">A smartphone that runs the Android operating system.</div>
@@ -229,6 +237,14 @@ implements <a href="../definitions/DeployedImplementationTypeDefinition.html" ti
 <div class="col-last even-row-color">
 <div class="block">A collection of data, either at rest or in motion.</div>
 </div>
+<div class="col-first odd-row-color"><code><a href="#DATA_STORE" class="member-name-link">DATA_STORE</a></code></div>
+<div class="col-last odd-row-color">
+<div class="block">A physical store of data.</div>
+</div>
+<div class="col-first even-row-color"><code><a href="#DATA_VALUE" class="member-name-link">DATA_VALUE</a></code></div>
+<div class="col-last even-row-color">
+<div class="block">A particular data value, which may be a primitive value or a complex value.</div>
+</div>
 <div class="col-first odd-row-color"><code><a href="#DATABASE_SERVER" class="member-name-link">DATABASE_SERVER</a></code></div>
 <div class="col-last odd-row-color">
 <div class="block">A software server that supports databases.</div>
@@ -237,233 +253,241 @@ implements <a href="../definitions/DeployedImplementationTypeDefinition.html" ti
 <div class="col-last even-row-color">
 <div class="block">A Delta Lake table: a directory holding the data files of a table and the transaction log that describes them.</div>
 </div>
-<div class="col-first odd-row-color"><code><a href="#DOCKER_CONTAINER" class="member-name-link">DOCKER_CONTAINER</a></code></div>
+<div class="col-first odd-row-color"><code><a href="#DEPLOYED_API" class="member-name-link">DEPLOYED_API</a></code></div>
 <div class="col-last odd-row-color">
+<div class="block">A remotely callable interface.</div>
+</div>
+<div class="col-first even-row-color"><code><a href="#DOCKER_CONTAINER" class="member-name-link">DOCKER_CONTAINER</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">A virtual container using the docker platform.</div>
 </div>
-<div class="col-first even-row-color"><code><a href="#DOCUMENT" class="member-name-link">DOCUMENT</a></code></div>
-<div class="col-last even-row-color">
+<div class="col-first odd-row-color"><code><a href="#DOCUMENT" class="member-name-link">DOCUMENT</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">Document File</div>
 </div>
-<div class="col-first odd-row-color"><code><a href="#ENDPOINT" class="member-name-link">ENDPOINT</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code><a href="#ENDPOINT" class="member-name-link">ENDPOINT</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">A callable network address.</div>
 </div>
-<div class="col-first even-row-color"><code><a href="#EVENT_BROKER" class="member-name-link">EVENT_BROKER</a></code></div>
-<div class="col-last even-row-color">
+<div class="col-first odd-row-color"><code><a href="#EVENT_BROKER" class="member-name-link">EVENT_BROKER</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">A system that manages the asynchronous exchange of messages (events) from once to potentially many recipients.</div>
 </div>
-<div class="col-first odd-row-color"><code><a href="#EVENT_MAPPER_REPOSITORY_CONNECTOR" class="member-name-link">EVENT_MAPPER_REPOSITORY_CONNECTOR</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code><a href="#EVENT_MAPPER_REPOSITORY_CONNECTOR" class="member-name-link">EVENT_MAPPER_REPOSITORY_CONNECTOR</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">OMRS Event Mapper Repository Connector - Maps events from a metadata repository to open metadata events defined by the Open Metadata Repository Services (OMRS)..</div>
 </div>
-<div class="col-first even-row-color"><code><a href="#EXECUTABLE_FILE" class="member-name-link">EXECUTABLE_FILE</a></code></div>
-<div class="col-last even-row-color">
+<div class="col-first odd-row-color"><code><a href="#EXECUTABLE_FILE" class="member-name-link">EXECUTABLE_FILE</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">Executable File</div>
 </div>
-<div class="col-first odd-row-color"><code><a href="#FILE" class="member-name-link">FILE</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code><a href="#FILE" class="member-name-link">FILE</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">A file containing externally accessible data - other fields provide information on the internal format.</div>
 </div>
-<div class="col-first even-row-color"><code><a href="#FILE_SYSTEM" class="member-name-link">FILE_SYSTEM</a></code></div>
-<div class="col-last even-row-color">
+<div class="col-first odd-row-color"><code><a href="#FILE_SYSTEM" class="member-name-link">FILE_SYSTEM</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">A system that manages hierarchically organized files on persistent storage.</div>
 </div>
-<div class="col-first odd-row-color"><code><a href="#FILE_SYSTEM_DIRECTORY" class="member-name-link">FILE_SYSTEM_DIRECTORY</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code><a href="#FILE_SYSTEM_DIRECTORY" class="member-name-link">FILE_SYSTEM_DIRECTORY</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">A directory (folder) that holds files that are potential data sources.</div>
 </div>
-<div class="col-first even-row-color"><code><a href="#FRICTIONLESS_DATA_PACKAGE" class="member-name-link">FRICTIONLESS_DATA_PACKAGE</a></code></div>
-<div class="col-last even-row-color">
+<div class="col-first odd-row-color"><code><a href="#FRICTIONLESS_DATA_PACKAGE" class="member-name-link">FRICTIONLESS_DATA_PACKAGE</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">A Frictionless data package: a directory holding data files and the manifest that describes them.</div>
 </div>
-<div class="col-first odd-row-color"><code><a href="#GOVERNANCE_ACTION" class="member-name-link">GOVERNANCE_ACTION</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code><a href="#GOVERNANCE_ACTION" class="member-name-link">GOVERNANCE_ACTION</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">Governance Action - A description of an action that supports the implementation of a governance program.</div>
 </div>
-<div class="col-first even-row-color"><code><a href="#GOVERNANCE_ACTION_ENGINE" class="member-name-link">GOVERNANCE_ACTION_ENGINE</a></code></div>
-<div class="col-last even-row-color">
+<div class="col-first odd-row-color"><code><a href="#GOVERNANCE_ACTION_ENGINE" class="member-name-link">GOVERNANCE_ACTION_ENGINE</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">Governance Action Engine - A governance engine that runs governance action services.</div>
 </div>
-<div class="col-first odd-row-color"><code><a href="#GOVERNANCE_ACTION_PROCESS" class="member-name-link">GOVERNANCE_ACTION_PROCESS</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code><a href="#GOVERNANCE_ACTION_PROCESS" class="member-name-link">GOVERNANCE_ACTION_PROCESS</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">Governance Action Process - A modelled workflow process to perform a governance action.</div>
 </div>
-<div class="col-first even-row-color"><code><a href="#GOVERNANCE_ACTION_SERVICE_CONNECTOR" class="member-name-link">GOVERNANCE_ACTION_SERVICE_CONNECTOR</a></code></div>
-<div class="col-last even-row-color">
+<div class="col-first odd-row-color"><code><a href="#GOVERNANCE_ACTION_SERVICE_CONNECTOR" class="member-name-link">GOVERNANCE_ACTION_SERVICE_CONNECTOR</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">Governance Action Service - A connector that coordinates governance of digital resources and metadata.</div>
 </div>
-<div class="col-first odd-row-color"><code><a href="#GOVERNANCE_ACTION_TYPE" class="member-name-link">GOVERNANCE_ACTION_TYPE</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code><a href="#GOVERNANCE_ACTION_TYPE" class="member-name-link">GOVERNANCE_ACTION_TYPE</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">Governance Action Type - A modelled governance action with a single step.</div>
 </div>
-<div class="col-first even-row-color"><code><a href="#GOVERNANCE_ENGINE" class="member-name-link">GOVERNANCE_ENGINE</a></code></div>
-<div class="col-last even-row-color">
+<div class="col-first odd-row-color"><code><a href="#GOVERNANCE_ENGINE" class="member-name-link">GOVERNANCE_ENGINE</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">Manages the execution of automated governance activity requested via engine actions.</div>
 </div>
-<div class="col-first odd-row-color"><code><a href="#GOVERNANCE_SERVICE" class="member-name-link">GOVERNANCE_SERVICE</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code><a href="#GOVERNANCE_SERVICE" class="member-name-link">GOVERNANCE_SERVICE</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">Provides the description of a component that implements an automated governance activity.</div>
 </div>
-<div class="col-first even-row-color"><code><a href="#HADOOP_CLUSTER" class="member-name-link">HADOOP_CLUSTER</a></code></div>
-<div class="col-last even-row-color">
+<div class="col-first odd-row-color"><code><a href="#HADOOP_CLUSTER" class="member-name-link">HADOOP_CLUSTER</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">A cluster of nodes for big data workloads.</div>
 </div>
-<div class="col-first odd-row-color"><code><a href="#I_PAD" class="member-name-link">I_PAD</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code><a href="#I_PAD" class="member-name-link">I_PAD</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">A tablet from Apple Inc.</div>
 </div>
-<div class="col-first even-row-color"><code><a href="#I_PHONE" class="member-name-link">I_PHONE</a></code></div>
-<div class="col-last even-row-color">
+<div class="col-first odd-row-color"><code><a href="#I_PHONE" class="member-name-link">I_PHONE</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">A smartphone from Apple Inc.</div>
 </div>
-<div class="col-first odd-row-color"><code><a href="#INTEGRATION_CONNECTOR" class="member-name-link">INTEGRATION_CONNECTOR</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code><a href="#INTEGRATION_CONNECTOR" class="member-name-link">INTEGRATION_CONNECTOR</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">Connector that manages metadata exchange with a third party technology.</div>
 </div>
-<div class="col-first even-row-color"><code><a href="#INTEGRATION_GROUP" class="member-name-link">INTEGRATION_GROUP</a></code></div>
-<div class="col-last even-row-color">
+<div class="col-first odd-row-color"><code><a href="#INTEGRATION_GROUP" class="member-name-link">INTEGRATION_GROUP</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">Provides the list of integration connectors that should run in an Integration Daemon.</div>
 </div>
-<div class="col-first odd-row-color"><code><a href="#INTEGRATION_SERVER" class="member-name-link">INTEGRATION_SERVER</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code><a href="#INTEGRATION_SERVER" class="member-name-link">INTEGRATION_SERVER</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">A software server that supports the exchange of data.</div>
 </div>
-<div class="col-first even-row-color"><code><a href="#JDBC_ENDPOINT" class="member-name-link">JDBC_ENDPOINT</a></code></div>
-<div class="col-last even-row-color">
+<div class="col-first odd-row-color"><code><a href="#JDBC_ENDPOINT" class="member-name-link">JDBC_ENDPOINT</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">A callable network address supporting the JDBC protocol.</div>
 </div>
-<div class="col-first odd-row-color"><code><a href="#JDBC_RELATIONAL_DATABASE" class="member-name-link">JDBC_RELATIONAL_DATABASE</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code><a href="#JDBC_RELATIONAL_DATABASE" class="member-name-link">JDBC_RELATIONAL_DATABASE</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">A database hosted on a relational database server callable through a JDBC Driver.</div>
 </div>
-<div class="col-first even-row-color"><code><a href="#JDBC_RELATIONAL_DATABASE_SCHEMA" class="member-name-link">JDBC_RELATIONAL_DATABASE_SCHEMA</a></code></div>
-<div class="col-last even-row-color">
+<div class="col-first odd-row-color"><code><a href="#JDBC_RELATIONAL_DATABASE_SCHEMA" class="member-name-link">JDBC_RELATIONAL_DATABASE_SCHEMA</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">A database schema hosted on a relational database server callable through a JDBC Driver.</div>
 </div>
-<div class="col-first odd-row-color"><code><a href="#JSON_FILE" class="member-name-link">JSON_FILE</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code><a href="#JSON_FILE" class="member-name-link">JSON_FILE</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">JSON Data File</div>
 </div>
-<div class="col-first even-row-color"><code><a href="#JUPYTER_NOTEBOOK" class="member-name-link">JUPYTER_NOTEBOOK</a></code></div>
-<div class="col-last even-row-color">
+<div class="col-first odd-row-color"><code><a href="#JUPYTER_NOTEBOOK" class="member-name-link">JUPYTER_NOTEBOOK</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">Jupyter Notebook File</div>
 </div>
-<div class="col-first odd-row-color"><code><a href="#KEYSTORE_FILE" class="member-name-link">KEYSTORE_FILE</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code><a href="#KEYSTORE_FILE" class="member-name-link">KEYSTORE_FILE</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">Keystore File</div>
 </div>
-<div class="col-first even-row-color"><code><a href="#KUBERNETES_CLUSTER" class="member-name-link">KUBERNETES_CLUSTER</a></code></div>
-<div class="col-last even-row-color">
+<div class="col-first odd-row-color"><code><a href="#KUBERNETES_CLUSTER" class="member-name-link">KUBERNETES_CLUSTER</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">A host cluster managing containerized applications.</div>
 </div>
-<div class="col-first odd-row-color"><code><a href="#LAPTOP_COMPUTER" class="member-name-link">LAPTOP_COMPUTER</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code><a href="#LAPTOP_COMPUTER" class="member-name-link">LAPTOP_COMPUTER</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">A portable computer with a screen, keyboard, and battery power.</div>
 </div>
-<div class="col-first even-row-color"><code><a href="#LOG_FILE" class="member-name-link">LOG_FILE</a></code></div>
-<div class="col-last even-row-color">
+<div class="col-first odd-row-color"><code><a href="#LOG_FILE" class="member-name-link">LOG_FILE</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">Log File</div>
 </div>
-<div class="col-first odd-row-color"><code><a href="#MACBOOK_PRO" class="member-name-link">MACBOOK_PRO</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code><a href="#MACBOOK_PRO" class="member-name-link">MACBOOK_PRO</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">A professional laptop supplied by Apple that runs the macOS operating system.</div>
 </div>
-<div class="col-first even-row-color"><code><a href="#MARKDOWN_DOCUMENT" class="member-name-link">MARKDOWN_DOCUMENT</a></code></div>
-<div class="col-last even-row-color">
+<div class="col-first odd-row-color"><code><a href="#MARKDOWN_DOCUMENT" class="member-name-link">MARKDOWN_DOCUMENT</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">Markdown Document File</div>
 </div>
-<div class="col-first odd-row-color"><code><a href="#MARQUEZ_SERVER" class="member-name-link">MARQUEZ_SERVER</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code><a href="#MARQUEZ_SERVER" class="member-name-link">MARQUEZ_SERVER</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">A data catalog for data observability.</div>
 </div>
-<div class="col-first even-row-color"><code><a href="#METADATA_COLLECTION" class="member-name-link">METADATA_COLLECTION</a></code></div>
-<div class="col-last even-row-color">
+<div class="col-first odd-row-color"><code><a href="#METADATA_COLLECTION" class="member-name-link">METADATA_COLLECTION</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">A data set containing metadata.</div>
 </div>
-<div class="col-first odd-row-color"><code><a href="#METADATA_REPOSITORY" class="member-name-link">METADATA_REPOSITORY</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code><a href="#METADATA_REPOSITORY" class="member-name-link">METADATA_REPOSITORY</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">A data store containing metadata.</div>
 </div>
-<div class="col-first even-row-color"><code><a href="#METADATA_SERVER" class="member-name-link">METADATA_SERVER</a></code></div>
-<div class="col-last even-row-color">
+<div class="col-first odd-row-color"><code><a href="#METADATA_SERVER" class="member-name-link">METADATA_SERVER</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">A software server that supports the storage of metadata.</div>
 </div>
-<div class="col-first odd-row-color"><code><a href="#OCF_CONNECTOR" class="member-name-link">OCF_CONNECTOR</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code><a href="#OCF_CONNECTOR" class="member-name-link">OCF_CONNECTOR</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">A pluggable software component that conforms to the Open Connector Framework (OCF).</div>
 </div>
-<div class="col-first even-row-color"><code><a href="#OPEN_DATA_CONTRACT_FILE" class="member-name-link">OPEN_DATA_CONTRACT_FILE</a></code></div>
-<div class="col-last even-row-color">
+<div class="col-first odd-row-color"><code><a href="#OPEN_DATA_CONTRACT_FILE" class="member-name-link">OPEN_DATA_CONTRACT_FILE</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">A data file containing user accounts, groups, roles, and security controls, encoded in YAML format.</div>
 </div>
-<div class="col-first odd-row-color"><code><a href="#OPEN_DATA_CONTRACT_JSON_FILE" class="member-name-link">OPEN_DATA_CONTRACT_JSON_FILE</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code><a href="#OPEN_DATA_CONTRACT_JSON_FILE" class="member-name-link">OPEN_DATA_CONTRACT_JSON_FILE</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">A JSON file containing a Bitol Open Data Contract Standard (ODCS) document that describes a dataset and the agreement for sharing it.</div>
 </div>
-<div class="col-first even-row-color"><code><a href="#OPEN_DATA_PRODUCT_FILE" class="member-name-link">OPEN_DATA_PRODUCT_FILE</a></code></div>
-<div class="col-last even-row-color">
+<div class="col-first odd-row-color"><code><a href="#OPEN_DATA_PRODUCT_FILE" class="member-name-link">OPEN_DATA_PRODUCT_FILE</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">A YAML file containing a Bitol Open Data Product Standard (ODPS) document that describes a data product and its ports.</div>
 </div>
-<div class="col-first odd-row-color"><code><a href="#OPEN_DATA_PRODUCT_JSON_FILE" class="member-name-link">OPEN_DATA_PRODUCT_JSON_FILE</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code><a href="#OPEN_DATA_PRODUCT_JSON_FILE" class="member-name-link">OPEN_DATA_PRODUCT_JSON_FILE</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">A JSON file containing a Bitol Open Data Product Standard (ODPS) document that describes a data product and its ports.</div>
 </div>
-<div class="col-first even-row-color"><code><a href="#OPEN_METADATA_ARCHIVE" class="member-name-link">OPEN_METADATA_ARCHIVE</a></code></div>
-<div class="col-last even-row-color">
+<div class="col-first odd-row-color"><code><a href="#OPEN_METADATA_ARCHIVE" class="member-name-link">OPEN_METADATA_ARCHIVE</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">Open Metadata Archive</div>
 </div>
-<div class="col-first odd-row-color"><code><a href="#OPEN_METADATA_ARCHIVE_CONNECTOR" class="member-name-link">OPEN_METADATA_ARCHIVE_CONNECTOR</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code><a href="#OPEN_METADATA_ARCHIVE_CONNECTOR" class="member-name-link">OPEN_METADATA_ARCHIVE_CONNECTOR</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">Open Metadata Archive Store Connector - Reads and writes open metadata types and instances to an open metadata archive.</div>
 </div>
-<div class="col-first even-row-color"><code><a href="#OPEN_METADATA_REPOSITORY" class="member-name-link">OPEN_METADATA_REPOSITORY</a></code></div>
-<div class="col-last even-row-color">
+<div class="col-first odd-row-color"><code><a href="#OPEN_METADATA_REPOSITORY" class="member-name-link">OPEN_METADATA_REPOSITORY</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">A metadata repository supporting open metadata types and interfaces.</div>
 </div>
-<div class="col-first odd-row-color"><code><a href="#OPEN_METADATA_TOPIC_CONNECTOR" class="member-name-link">OPEN_METADATA_TOPIC_CONNECTOR</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code><a href="#OPEN_METADATA_TOPIC_CONNECTOR" class="member-name-link">OPEN_METADATA_TOPIC_CONNECTOR</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">Open Metadata Topic Connector - Reads and writes open metadata events to a topic.</div>
 </div>
-<div class="col-first even-row-color"><code><a href="#OPENFOAM_CASE" class="member-name-link">OPENFOAM_CASE</a></code></div>
-<div class="col-last even-row-color">
+<div class="col-first odd-row-color"><code><a href="#OPENFOAM_CASE" class="member-name-link">OPENFOAM_CASE</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">The directory of an OpenFOAM simulation case, holding its constant, system and time directories.</div>
 </div>
-<div class="col-first odd-row-color"><code><a href="#PARQUET_FILE" class="member-name-link">PARQUET_FILE</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code><a href="#PARQUET_FILE" class="member-name-link">PARQUET_FILE</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">Parquet Data File</div>
 </div>
-<div class="col-first even-row-color"><code><a href="#PARQUET_TABULAR_DATA_SET" class="member-name-link">PARQUET_TABULAR_DATA_SET</a></code></div>
-<div class="col-last even-row-color">
+<div class="col-first odd-row-color"><code><a href="#PARQUET_TABULAR_DATA_SET" class="member-name-link">PARQUET_TABULAR_DATA_SET</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">An Apache Parquet file accessed as a tabular data set.</div>
 </div>
-<div class="col-first odd-row-color"><code><a href="#PARQUET_TABULAR_DATA_SET_COLLECTION" class="member-name-link">PARQUET_TABULAR_DATA_SET_COLLECTION</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code><a href="#PARQUET_TABULAR_DATA_SET_COLLECTION" class="member-name-link">PARQUET_TABULAR_DATA_SET_COLLECTION</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">A collection of logically related Apache Parquet files each representing a tabular data set.</div>
 </div>
-<div class="col-first even-row-color"><code><a href="#PLATFORM_SECURITY_CONNECTOR" class="member-name-link">PLATFORM_SECURITY_CONNECTOR</a></code></div>
-<div class="col-last even-row-color">
+<div class="col-first odd-row-color"><code><a href="#PLATFORM_SECURITY_CONNECTOR" class="member-name-link">PLATFORM_SECURITY_CONNECTOR</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">Platform Metadata Security Connector - A connector that manages authorization requests to the OMAG Server Platform.</div>
 </div>
-<div class="col-first odd-row-color"><code><a href="#PROCESS" class="member-name-link">PROCESS</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code><a href="#PROCESS" class="member-name-link">PROCESS</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">A well-defined set of processing steps and decisions that drive a particular aspect of the organization's business.</div>
 </div>
-<div class="col-first even-row-color"><code><a href="#PROGRAM_FILE" class="member-name-link">PROGRAM_FILE</a></code></div>
-<div class="col-last even-row-color">
+<div class="col-first odd-row-color"><code><a href="#PROGRAM_FILE" class="member-name-link">PROGRAM_FILE</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">A file containing program logic.</div>
 </div>
-<div class="col-first odd-row-color"><code><a href="#PROPERTIES_FILE" class="member-name-link">PROPERTIES_FILE</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code><a href="#PROPERTIES_FILE" class="member-name-link">PROPERTIES_FILE</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">Properties File</div>
 </div>
-<div class="col-first even-row-color"><code><a href="#PYEGERIA" class="member-name-link">PYEGERIA</a></code></div>
-<div class="col-last even-row-color">
+<div class="col-first odd-row-color"><code><a href="#PYEGERIA" class="member-name-link">PYEGERIA</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">Python language library supporting calls to Egeria's REST APIs.</div>
 </div>
-<div class="col-first odd-row-color"><code><a href="#RASTER_DATA_FILE" class="member-name-link">RASTER_DATA_FILE</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code><a href="#RASTER_DATA_FILE" class="member-name-link">RASTER_DATA_FILE</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">Raster Data File</div>
+</div>
+<div class="col-first odd-row-color"><code><a href="#RELATIONAL_DATABASE" class="member-name-link">RELATIONAL_DATABASE</a></code></div>
+<div class="col-last odd-row-color">
+<div class="block">A database organized into tables and columns that is accessed using SQL.</div>
 </div>
 <div class="col-first even-row-color"><code><a href="#RELATIONAL_DATABASE_MANAGER" class="member-name-link">RELATIONAL_DATABASE_MANAGER</a></code></div>
 <div class="col-last even-row-color">
@@ -533,100 +557,104 @@ implements <a href="../definitions/DeployedImplementationTypeDefinition.html" ti
 <div class="col-last even-row-color">
 <div class="block">A deployable software component.</div>
 </div>
-<div class="col-first odd-row-color"><code><a href="#SOFTWARE_SERVER" class="member-name-link">SOFTWARE_SERVER</a></code></div>
+<div class="col-first odd-row-color"><code><a href="#SOFTWARE_PLATFORM" class="member-name-link">SOFTWARE_PLATFORM</a></code></div>
 <div class="col-last odd-row-color">
+<div class="block">A software platform that hosts software servers.</div>
+</div>
+<div class="col-first even-row-color"><code><a href="#SOFTWARE_SERVER" class="member-name-link">SOFTWARE_SERVER</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">A callable software server.</div>
 </div>
-<div class="col-first even-row-color"><code><a href="#SOURCE_CODE_FILE" class="member-name-link">SOURCE_CODE_FILE</a></code></div>
-<div class="col-last even-row-color">
+<div class="col-first odd-row-color"><code><a href="#SOURCE_CODE_FILE" class="member-name-link">SOURCE_CODE_FILE</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">Source Code File</div>
 </div>
-<div class="col-first odd-row-color"><code><a href="#SPREADSHEET_FILE" class="member-name-link">SPREADSHEET_FILE</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code><a href="#SPREADSHEET_FILE" class="member-name-link">SPREADSHEET_FILE</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">Spreadsheet Data File</div>
 </div>
-<div class="col-first even-row-color"><code><a href="#SURVEY_ACTION_ENGINE" class="member-name-link">SURVEY_ACTION_ENGINE</a></code></div>
-<div class="col-last even-row-color">
+<div class="col-first odd-row-color"><code><a href="#SURVEY_ACTION_ENGINE" class="member-name-link">SURVEY_ACTION_ENGINE</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">Survey Action Engine - A governance engine that runs survey action services.</div>
 </div>
-<div class="col-first odd-row-color"><code><a href="#SURVEY_ACTION_SERVICE_CONNECTOR" class="member-name-link">SURVEY_ACTION_SERVICE_CONNECTOR</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code><a href="#SURVEY_ACTION_SERVICE_CONNECTOR" class="member-name-link">SURVEY_ACTION_SERVICE_CONNECTOR</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">Survey Action Service - A connector that coordinates asset surveys.</div>
 </div>
-<div class="col-first even-row-color"><code><a href="#TABLET" class="member-name-link">TABLET</a></code></div>
-<div class="col-last even-row-color">
+<div class="col-first odd-row-color"><code><a href="#TABLET" class="member-name-link">TABLET</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">A two-handed portable device with network, touchscreen, and battery power.</div>
 </div>
-<div class="col-first odd-row-color"><code><a href="#TABULAR_DATA_SET" class="member-name-link">TABULAR_DATA_SET</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code><a href="#TABULAR_DATA_SET" class="member-name-link">TABULAR_DATA_SET</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">A logical collection of data, either at rest or in motion, organized into a tabular (columnar) format.</div>
 </div>
-<div class="col-first even-row-color"><code><a href="#TABULAR_DATA_SET_COLLECTION" class="member-name-link">TABULAR_DATA_SET_COLLECTION</a></code></div>
-<div class="col-last even-row-color">
+<div class="col-first odd-row-color"><code><a href="#TABULAR_DATA_SET_COLLECTION" class="member-name-link">TABULAR_DATA_SET_COLLECTION</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">A collection of tabular data sets.</div>
 </div>
-<div class="col-first odd-row-color"><code><a href="#TECHNOLOGY" class="member-name-link">TECHNOLOGY</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code><a href="#TECHNOLOGY" class="member-name-link">TECHNOLOGY</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">Root technology type.</div>
 </div>
-<div class="col-first even-row-color"><code><a href="#THREE_D_IMAGE_DATA_FILE" class="member-name-link">THREE_D_IMAGE_DATA_FILE</a></code></div>
-<div class="col-last even-row-color">
+<div class="col-first odd-row-color"><code><a href="#THREE_D_IMAGE_DATA_FILE" class="member-name-link">THREE_D_IMAGE_DATA_FILE</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">3D Image Data File</div>
 </div>
-<div class="col-first odd-row-color"><code><a href="#TOPIC" class="member-name-link">TOPIC</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code><a href="#TOPIC" class="member-name-link">TOPIC</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">An organized event-based data source that supports subscription to a named data feed.</div>
 </div>
-<div class="col-first even-row-color"><code><a href="#UNIX_FILE_SYSTEM" class="member-name-link">UNIX_FILE_SYSTEM</a></code></div>
-<div class="col-last even-row-color">
+<div class="col-first odd-row-color"><code><a href="#UNIX_FILE_SYSTEM" class="member-name-link">UNIX_FILE_SYSTEM</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">A UNIX capability that manages hierarchically organized files on persistent storage.</div>
 </div>
-<div class="col-first odd-row-color"><code><a href="#USER_AUTHENTICATION_MANAGER" class="member-name-link">USER_AUTHENTICATION_MANAGER</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code><a href="#USER_AUTHENTICATION_MANAGER" class="member-name-link">USER_AUTHENTICATION_MANAGER</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">Software supporting a business function.</div>
 </div>
-<div class="col-first even-row-color"><code><a href="#VECTOR_DATA_FILE" class="member-name-link">VECTOR_DATA_FILE</a></code></div>
-<div class="col-last even-row-color">
+<div class="col-first odd-row-color"><code><a href="#VECTOR_DATA_FILE" class="member-name-link">VECTOR_DATA_FILE</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">Vector Data File</div>
 </div>
-<div class="col-first odd-row-color"><code><a href="#VIDEO_DATA_FILE" class="member-name-link">VIDEO_DATA_FILE</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code><a href="#VIDEO_DATA_FILE" class="member-name-link">VIDEO_DATA_FILE</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">Video Data File</div>
 </div>
-<div class="col-first even-row-color"><code><a href="#VIRTUAL_MACHINE" class="member-name-link">VIRTUAL_MACHINE</a></code></div>
-<div class="col-last even-row-color">
+<div class="col-first odd-row-color"><code><a href="#VIRTUAL_MACHINE" class="member-name-link">VIRTUAL_MACHINE</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">A virtual machine (VM) is a software implementation of a machine (computer) that executes programs like a physical machine</div>
 </div>
-<div class="col-first odd-row-color"><code><a href="#WATCHDOG_ACTION_ENGINE" class="member-name-link">WATCHDOG_ACTION_ENGINE</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code><a href="#WATCHDOG_ACTION_ENGINE" class="member-name-link">WATCHDOG_ACTION_ENGINE</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">Watchdog Action Engine - A governance engine that runs survey action services.</div>
 </div>
-<div class="col-first even-row-color"><code><a href="#WATCHDOG_ACTION_SERVICE_CONNECTOR" class="member-name-link">WATCHDOG_ACTION_SERVICE_CONNECTOR</a></code></div>
-<div class="col-last even-row-color">
+<div class="col-first odd-row-color"><code><a href="#WATCHDOG_ACTION_SERVICE_CONNECTOR" class="member-name-link">WATCHDOG_ACTION_SERVICE_CONNECTOR</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">Watchdog Action Service - A connector that coordinates notifications based on situations/events.</div>
 </div>
-<div class="col-first odd-row-color"><code><a href="#WEBPAGE" class="member-name-link">WEBPAGE</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code><a href="#WEBPAGE" class="member-name-link">WEBPAGE</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">Webpage File</div>
 </div>
-<div class="col-first even-row-color"><code><a href="#XDMF_DATA_SET" class="member-name-link">XDMF_DATA_SET</a></code></div>
-<div class="col-last even-row-color">
+<div class="col-first odd-row-color"><code><a href="#XDMF_DATA_SET" class="member-name-link">XDMF_DATA_SET</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">An XDMF file with the HDF5 file that holds the data it describes.</div>
 </div>
-<div class="col-first odd-row-color"><code><a href="#XML_FILE" class="member-name-link">XML_FILE</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code><a href="#XML_FILE" class="member-name-link">XML_FILE</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">XML Data File</div>
 </div>
-<div class="col-first even-row-color"><code><a href="#YAML_FILE" class="member-name-link">YAML_FILE</a></code></div>
-<div class="col-last even-row-color">
+<div class="col-first odd-row-color"><code><a href="#YAML_FILE" class="member-name-link">YAML_FILE</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">YAML File</div>
 </div>
-<div class="col-first odd-row-color"><code><a href="#YAML_SECRETS_COLLECTION_FILE" class="member-name-link">YAML_SECRETS_COLLECTION_FILE</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code><a href="#YAML_SECRETS_COLLECTION_FILE" class="member-name-link">YAML_SECRETS_COLLECTION_FILE</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">A YAML encoded file containing a secrets store read by the YAMLSecretsStoreConnector.</div>
 </div>
-<div class="col-first even-row-color"><code><a href="#ZARR_STORE" class="member-name-link">ZARR_STORE</a></code></div>
-<div class="col-last even-row-color">
+<div class="col-first odd-row-color"><code><a href="#ZARR_STORE" class="member-name-link">ZARR_STORE</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">A Zarr store: a directory holding the metadata and chunk files for a hierarchy of arrays.</div>
 </div>
 </div>
@@ -789,6 +817,27 @@ the order they are declared.</div>
 <h3>TABULAR_DATA_SET_COLLECTION</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="DeployedImplementationType.html" title="enum class in org.odpi.openmetadata.frameworks.openmetadata.refdata">DeployedImplementationType</a></span>&nbsp;<span class="element-name">TABULAR_DATA_SET_COLLECTION</span></div>
 <div class="block">A collection of tabular data sets.</div>
+</section>
+</li>
+<li>
+<section class="detail" id="DATA_STORE">
+<h3>DATA_STORE</h3>
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="DeployedImplementationType.html" title="enum class in org.odpi.openmetadata.frameworks.openmetadata.refdata">DeployedImplementationType</a></span>&nbsp;<span class="element-name">DATA_STORE</span></div>
+<div class="block">A physical store of data.</div>
+</section>
+</li>
+<li>
+<section class="detail" id="RELATIONAL_DATABASE">
+<h3>RELATIONAL_DATABASE</h3>
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="DeployedImplementationType.html" title="enum class in org.odpi.openmetadata.frameworks.openmetadata.refdata">DeployedImplementationType</a></span>&nbsp;<span class="element-name">RELATIONAL_DATABASE</span></div>
+<div class="block">A database organized into tables and columns that is accessed using SQL.</div>
+</section>
+</li>
+<li>
+<section class="detail" id="DATA_VALUE">
+<h3>DATA_VALUE</h3>
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="DeployedImplementationType.html" title="enum class in org.odpi.openmetadata.frameworks.openmetadata.refdata">DeployedImplementationType</a></span>&nbsp;<span class="element-name">DATA_VALUE</span></div>
+<div class="block">A particular data value, which may be a primitive value or a complex value.</div>
 </section>
 </li>
 <li>
@@ -1261,6 +1310,13 @@ the order they are declared.</div>
 </section>
 </li>
 <li>
+<section class="detail" id="SOFTWARE_PLATFORM">
+<h3>SOFTWARE_PLATFORM</h3>
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="DeployedImplementationType.html" title="enum class in org.odpi.openmetadata.frameworks.openmetadata.refdata">DeployedImplementationType</a></span>&nbsp;<span class="element-name">SOFTWARE_PLATFORM</span></div>
+<div class="block">A software platform that hosts software servers.</div>
+</section>
+</li>
+<li>
 <section class="detail" id="DATABASE_SERVER">
 <h3>DATABASE_SERVER</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="DeployedImplementationType.html" title="enum class in org.odpi.openmetadata.frameworks.openmetadata.refdata">DeployedImplementationType</a></span>&nbsp;<span class="element-name">DATABASE_SERVER</span></div>
@@ -1412,6 +1468,27 @@ the order they are declared.</div>
 <h3>SOFTWARE_COMPONENT</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="DeployedImplementationType.html" title="enum class in org.odpi.openmetadata.frameworks.openmetadata.refdata">DeployedImplementationType</a></span>&nbsp;<span class="element-name">SOFTWARE_COMPONENT</span></div>
 <div class="block">A deployable software component.</div>
+</section>
+</li>
+<li>
+<section class="detail" id="DEPLOYED_API">
+<h3>DEPLOYED_API</h3>
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="DeployedImplementationType.html" title="enum class in org.odpi.openmetadata.frameworks.openmetadata.refdata">DeployedImplementationType</a></span>&nbsp;<span class="element-name">DEPLOYED_API</span></div>
+<div class="block">A remotely callable interface.</div>
+</section>
+</li>
+<li>
+<section class="detail" id="ANALYTIC_MODEL">
+<h3>ANALYTIC_MODEL</h3>
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="DeployedImplementationType.html" title="enum class in org.odpi.openmetadata.frameworks.openmetadata.refdata">DeployedImplementationType</a></span>&nbsp;<span class="element-name">ANALYTIC_MODEL</span></div>
+<div class="block">A deployed analytics model.</div>
+</section>
+</li>
+<li>
+<section class="detail" id="ANALYTIC_MODEL_RUN">
+<h3>ANALYTIC_MODEL_RUN</h3>
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="DeployedImplementationType.html" title="enum class in org.odpi.openmetadata.frameworks.openmetadata.refdata">DeployedImplementationType</a></span>&nbsp;<span class="element-name">ANALYTIC_MODEL_RUN</span></div>
+<div class="block">A single run of an analytics model.</div>
 </section>
 </li>
 <li>

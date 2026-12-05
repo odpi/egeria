@@ -370,7 +370,7 @@ loadScripts(document, 'script');</script>
  and then adds it as a catalog target for an appropriate integration connector.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#createDataAssetCatalogTemplate(java.lang.String,java.lang.String,org.odpi.openmetadata.frameworks.openmetadata.definitions.DeployedImplementationTypeDefinition,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.util.Map,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.util.Map,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.util.List,java.util.List)" class="member-name-link">createDataAssetCatalogTemplate</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;templateGUID,
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#createDataAssetCatalogTemplate(java.lang.String,java.lang.String,org.odpi.openmetadata.frameworks.openmetadata.definitions.DeployedImplementationTypeDefinition,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.util.Map,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.util.Map,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.util.List,java.util.List,org.odpi.openmetadata.frameworks.openmetadata.enums.ContentStatus)" class="member-name-link">createDataAssetCatalogTemplate</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;templateGUID,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;templateVersion,
  <a href="../../../frameworks/openmetadata/definitions/DeployedImplementationTypeDefinition.html" title="interface in org.odpi.openmetadata.frameworks.openmetadata.definitions">DeployedImplementationTypeDefinition</a>&nbsp;deployedImplementationType,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;assetDisplayName,
@@ -388,7 +388,8 @@ loadScripts(document, 'script');</script>
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;secretsStoreConnectorTypeGUID,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;secretsStoreFileName,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="../../../frameworks/openmetadata/specificationproperties/ReplacementAttributeType.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.specificationproperties">ReplacementAttributeType</a>&gt;&nbsp;replacementAttributeTypes,
- <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="../../../frameworks/openmetadata/specificationproperties/PlaceholderPropertyType.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.specificationproperties">PlaceholderPropertyType</a>&gt;&nbsp;placeholderPropertyTypes)</code></div>
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="../../../frameworks/openmetadata/specificationproperties/PlaceholderPropertyType.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.specificationproperties">PlaceholderPropertyType</a>&gt;&nbsp;placeholderPropertyTypes,
+ <a href="../../../frameworks/openmetadata/enums/ContentStatus.html" title="enum class in org.odpi.openmetadata.frameworks.openmetadata.enums">ContentStatus</a>&nbsp;contentStatus)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Create a template for a type of asset and link it to the associated deployed implementation type.</div>
 </div>
@@ -402,8 +403,9 @@ loadScripts(document, 'script');</script>
 <div class="block">Create a template for a data file and link it to the associated open metadata type.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#createDataSetCatalogTemplate(java.lang.String,org.odpi.openmetadata.frameworks.openmetadata.definitions.DeployedImplementationTypeDefinition,java.lang.String,java.lang.String)" class="member-name-link">createDataSetCatalogTemplate</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;templateGUID,
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#createDataSetCatalogTemplate(java.lang.String,org.odpi.openmetadata.frameworks.openmetadata.definitions.DeployedImplementationTypeDefinition,java.lang.String,java.lang.String,java.lang.String)" class="member-name-link">createDataSetCatalogTemplate</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;templateGUID,
  <a href="../../../frameworks/openmetadata/definitions/DeployedImplementationTypeDefinition.html" title="interface in org.odpi.openmetadata.frameworks.openmetadata.definitions">DeployedImplementationTypeDefinition</a>&nbsp;deployedImplementationType,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;typeName,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;qualifiedName,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;connectorTypeGUID)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
@@ -720,10 +722,11 @@ loadScripts(document, 'script');</script>
 </section>
 </li>
 <li>
-<section class="detail" id="createDataSetCatalogTemplate(java.lang.String,org.odpi.openmetadata.frameworks.openmetadata.definitions.DeployedImplementationTypeDefinition,java.lang.String,java.lang.String)">
+<section class="detail" id="createDataSetCatalogTemplate(java.lang.String,org.odpi.openmetadata.frameworks.openmetadata.definitions.DeployedImplementationTypeDefinition,java.lang.String,java.lang.String,java.lang.String)">
 <h3>createDataSetCatalogTemplate</h3>
 <div class="member-signature"><span class="modifiers">protected</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">createDataSetCatalogTemplate</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;templateGUID,
  <a href="../../../frameworks/openmetadata/definitions/DeployedImplementationTypeDefinition.html" title="interface in org.odpi.openmetadata.frameworks.openmetadata.definitions">DeployedImplementationTypeDefinition</a>&nbsp;deployedImplementationType,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;typeName,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;qualifiedName,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;connectorTypeGUID)</span></div>
 <div class="block">Create a template for a dataset and link it to the associated open metadata type.
@@ -731,7 +734,10 @@ loadScripts(document, 'script');</script>
  to the supplied connector type and an endpoint,</div>
 <dl class="notes">
 <dt>Parameters:</dt>
+<dd><code>templateGUID</code> - fixed unique identifier</dd>
 <dd><code>deployedImplementationType</code> - values for the template</dd>
+<dd><code>typeName</code> - open metadata type of the asset</dd>
+<dd><code>qualifiedName</code> - unique name for the template</dd>
 <dd><code>connectorTypeGUID</code> - connector type to link to the connection</dd>
 </dl>
 </section>
@@ -881,7 +887,7 @@ loadScripts(document, 'script');</script>
 </section>
 </li>
 <li>
-<section class="detail" id="createDataAssetCatalogTemplate(java.lang.String,java.lang.String,org.odpi.openmetadata.frameworks.openmetadata.definitions.DeployedImplementationTypeDefinition,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.util.Map,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.util.Map,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.util.List,java.util.List)">
+<section class="detail" id="createDataAssetCatalogTemplate(java.lang.String,java.lang.String,org.odpi.openmetadata.frameworks.openmetadata.definitions.DeployedImplementationTypeDefinition,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.util.Map,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.util.Map,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.util.List,java.util.List,org.odpi.openmetadata.frameworks.openmetadata.enums.ContentStatus)">
 <h3>createDataAssetCatalogTemplate</h3>
 <div class="member-signature"><span class="modifiers">protected</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">createDataAssetCatalogTemplate</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;templateGUID,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;templateVersion,
@@ -901,7 +907,8 @@ loadScripts(document, 'script');</script>
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;secretsStoreConnectorTypeGUID,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;secretsStoreFileName,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="../../../frameworks/openmetadata/specificationproperties/ReplacementAttributeType.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.specificationproperties">ReplacementAttributeType</a>&gt;&nbsp;replacementAttributeTypes,
- <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="../../../frameworks/openmetadata/specificationproperties/PlaceholderPropertyType.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.specificationproperties">PlaceholderPropertyType</a>&gt;&nbsp;placeholderPropertyTypes)</span></div>
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="../../../frameworks/openmetadata/specificationproperties/PlaceholderPropertyType.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.specificationproperties">PlaceholderPropertyType</a>&gt;&nbsp;placeholderPropertyTypes,
+ <a href="../../../frameworks/openmetadata/enums/ContentStatus.html" title="enum class in org.odpi.openmetadata.frameworks.openmetadata.enums">ContentStatus</a>&nbsp;contentStatus)</span></div>
 <div class="block">Create a template for a type of asset and link it to the associated deployed implementation type.
  The template consists of an asset linked to a connection, that is in turn linked
  to the supplied connector type and an endpoint, along with a nested secrets store</div>
@@ -926,6 +933,7 @@ loadScripts(document, 'script');</script>
 <dd><code>secretsStoreFileName</code> - location of the secrets store</dd>
 <dd><code>replacementAttributeTypes</code> - attributes that should have a replacement value to successfully use the template</dd>
 <dd><code>placeholderPropertyTypes</code> - placeholder variables used in the supplied parameters</dd>
+<dd><code>contentStatus</code> - content status of the asset - null for an asset that is not a data asset</dd>
 </dl>
 </section>
 </li>
@@ -1012,7 +1020,8 @@ loadScripts(document, 'script');</script>
 <dd><code>secretsStoreFileName</code> - file name for the optional embedded secrets store connector</dd>
 <dd><code>secretsStorePurpose</code> - purpose of the optional embedded secrets store connector</dd>
 <dt>Returns:</dt>
-<dd>unique identifier of the connection - or null if connectorTypeGUID is null</dd>
+<dd>unique identifier of the connection - or null if there is neither a connector type nor a network
+ address.  A connection with no connector type records where a generic asset is and how to authenticate with it.</dd>
 </dl>
 </section>
 </li>
