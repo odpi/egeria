@@ -5,6 +5,7 @@ package org.odpi.openmetadata.adapters.connectors.surveyaction.seal;
 import org.odpi.openmetadata.frameworks.openmetadata.enums.SealStatus;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -47,7 +48,15 @@ public class SealVerification
      *
      * @return relative paths
      */
-    public List<String> getChangedMembers() { return changedMembers; }
+    public List<String> getChangedMembers() { return Collections.unmodifiableList(changedMembers); }
+
+
+    /**
+     * Record a member (relative path) for getChangedMembers.
+     *
+     * @param path relative path
+     */
+    void addChangedMember(String path) { changedMembers.add(path); }
 
 
     /**
@@ -55,7 +64,15 @@ public class SealVerification
      *
      * @return relative paths
      */
-    public List<String> getMissingMembers() { return missingMembers; }
+    public List<String> getMissingMembers() { return Collections.unmodifiableList(missingMembers); }
+
+
+    /**
+     * Record a member (relative path) for getMissingMembers.
+     *
+     * @param path relative path
+     */
+    void addMissingMember(String path) { missingMembers.add(path); }
 
 
     /**
@@ -63,7 +80,15 @@ public class SealVerification
      *
      * @return relative paths
      */
-    public List<String> getAddedMembers() { return addedMembers; }
+    public List<String> getAddedMembers() { return Collections.unmodifiableList(addedMembers); }
+
+
+    /**
+     * Record a member (relative path) for getAddedMembers.
+     *
+     * @param path relative path
+     */
+    void addAddedMember(String path) { addedMembers.add(path); }
 
 
     /**
@@ -71,7 +96,15 @@ public class SealVerification
      *
      * @return relative paths
      */
-    public List<String> getUnreadableMembers() { return unreadableMembers; }
+    public List<String> getUnreadableMembers() { return Collections.unmodifiableList(unreadableMembers); }
+
+
+    /**
+     * Record a member (relative path) for getUnreadableMembers.
+     *
+     * @param path relative path
+     */
+    void addUnreadableMember(String path) { unreadableMembers.add(path); }
 
 
     /**

@@ -156,7 +156,7 @@ public enum PropertyComparisonOperator
     /**
      * Has a value that starts with the provided string if the case is ignored.
      */
-    CASE_INSENSITIVE_STARTS_WITH(15, "Case Insensitive Ends With", "Has a value that starts with the provided string if the case is ignored."),
+    CASE_INSENSITIVE_STARTS_WITH(15, "Case Insensitive Starts With", "Has a value that starts with the provided string if the case is ignored."),
 
     /**
      * Has a value that ends with the provided string if the case is ignored.

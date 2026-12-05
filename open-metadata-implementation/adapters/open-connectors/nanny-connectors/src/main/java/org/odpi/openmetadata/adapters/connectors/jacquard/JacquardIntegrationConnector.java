@@ -1785,11 +1785,10 @@ public class JacquardIntegrationConnector extends DynamicIntegrationConnectorBas
             return;
         }
 
-        ClassificationExplorerClient classificationExplorerClient = integrationContext.getClassificationExplorerClient();
-        SolutionComponentClient      solutionComponentClient      = integrationContext.getSolutionComponentClient();
-        SolutionPortClient           solutionPortClient           = integrationContext.getSolutionPortClient();
-        CollectionClient             agreementClient              = integrationContext.getCollectionClient(OpenMetadataType.AGREEMENT.typeName);
-        GovernanceDefinitionClient   governanceDefinitionClient   = integrationContext.getGovernanceDefinitionClient();
+        SolutionComponentClient    solutionComponentClient    = integrationContext.getSolutionComponentClient();
+        SolutionPortClient         solutionPortClient         = integrationContext.getSolutionPortClient();
+        CollectionClient           agreementClient            = integrationContext.getCollectionClient(OpenMetadataType.AGREEMENT.typeName);
+        GovernanceDefinitionClient governanceDefinitionClient = integrationContext.getGovernanceDefinitionClient();
 
         /*
          * The solution component that owns the ports.
@@ -2871,26 +2870,20 @@ public class JacquardIntegrationConnector extends DynamicIntegrationConnectorBas
 
         platformLookupDone = true;
 
-        String      platformURLRoot = integrationContext.getMetadataAccessServerPlatformURLRoot();
-        AssetClient assetClient     = integrationContext.getAssetClient();
-        int         startFrom       = 0;
-        int         pageSize        = integrationContext.getMaxPageSize();
+        String platformURLRoot = integrationContext.getMetadataAccessServerPlatformURLRoot();
 
-        while (platformURLRoot != null)
+        if (platformURLRoot == null)
         {
-            QueryOptions queryOptions = assetClient.getQueryOptions(startFrom, pageSize);
+            return null;
+        }
 
-            queryOptions.setGraphQueryDepth(1);
-            queryOptions.setIncludeOnlyRelationships(List.of(OpenMetadataType.SERVER_ENDPOINT_RELATIONSHIP.typeName));
+        AssetClient                   assetClient = integrationContext.getAssetClient();
+        int                           startFrom   = 0;
+        int                           pageSize    = integrationContext.getMaxPageSize();
+        List<OpenMetadataRootElement> platforms   = this.getPlatformPage(assetClient, startFrom, pageSize);
 
-            List<OpenMetadataRootElement> platforms = assetClient.getAssetsByDeployedImplementationType(EgeriaDeployedImplementationType.OMAG_SERVER_PLATFORM.getDeployedImplementationType(),
-                                                                                                         queryOptions);
-
-            if (platforms == null)
-            {
-                break;
-            }
-
+        while (platforms != null)
+        {
             for (OpenMetadataRootElement platform : platforms)
             {
                 /*
@@ -2917,9 +2910,38 @@ public class JacquardIntegrationConnector extends DynamicIntegrationConnectorBas
              * An empty page is one whose elements were all filtered out, so the search carries on.
              */
             startFrom = startFrom + pageSize;
+            platforms = this.getPlatformPage(assetClient, startFrom, pageSize);
         }
 
         return null;
+    }
+
+
+    /**
+     * Return a page of OMAG Server Platforms, each with its server endpoints.
+     *
+     * @param assetClient client to retrieve the platforms
+     * @param startFrom starting element in the results
+     * @param pageSize maximum number of elements to return
+     * @return page of platforms (empty if all were filtered out), or null when there are no more
+     * @throws InvalidParameterException invalid parameter passed - probably a bug in this code
+     * @throws PropertyServerException repository is probably down
+     * @throws UserNotAuthorizedException connector's userId not defined to open metadata, or the connector has
+     * been disconnected
+     */
+    private List<OpenMetadataRootElement> getPlatformPage(AssetClient assetClient,
+                                                          int         startFrom,
+                                                          int         pageSize) throws InvalidParameterException,
+                                                                                       PropertyServerException,
+                                                                                       UserNotAuthorizedException
+    {
+        QueryOptions queryOptions = assetClient.getQueryOptions(startFrom, pageSize);
+
+        queryOptions.setGraphQueryDepth(1);
+        queryOptions.setIncludeOnlyRelationships(List.of(OpenMetadataType.SERVER_ENDPOINT_RELATIONSHIP.typeName));
+
+        return assetClient.getAssetsByDeployedImplementationType(EgeriaDeployedImplementationType.OMAG_SERVER_PLATFORM.getDeployedImplementationType(),
+                                                                 queryOptions);
     }
 
 

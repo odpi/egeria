@@ -32,6 +32,7 @@ import java.util.Date;
 import java.util.Deque;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -527,14 +528,16 @@ public class RegenerabilityAssessorGovernanceActionConnector extends GeneralGove
          * With more than one recipe, use the one that ran successfully most recently.  The unique identifier
          * settles a tie so that the choice is the same each time.
          */
-        OpenMetadataElement recipe        = null;
-        LastRun             recipeLastRun = null;
+        Iterator<OpenMetadataElement> candidates    = recipes.values().iterator();
+        OpenMetadataElement           recipe        = candidates.next();
+        LastRun                       recipeLastRun = this.getLastSuccessfulRun(store, recipe);
 
-        for (OpenMetadataElement candidate : recipes.values())
+        while (candidates.hasNext())
         {
-            LastRun candidateLastRun = this.getLastSuccessfulRun(store, candidate);
+            OpenMetadataElement candidate        = candidates.next();
+            LastRun             candidateLastRun = this.getLastSuccessfulRun(store, candidate);
 
-            if ((recipe == null) || (this.isBetterRecipe(candidate, candidateLastRun, recipe, recipeLastRun)))
+            if (this.isBetterRecipe(candidate, candidateLastRun, recipe, recipeLastRun))
             {
                 recipe        = candidate;
                 recipeLastRun = candidateLastRun;

@@ -891,7 +891,7 @@ class HDF5HeaderReader
         }
 
         int          elementSize = variableString ? 8 + sizeOfOffsets : datatype.size();
-        long         shown       = Math.min(dataspace.elementCount(), MAX_ATTRIBUTE_ELEMENTS);
+        int          shown       = (int) Math.min(dataspace.elementCount(), MAX_ATTRIBUTE_ELEMENTS);
         List<String> values      = new ArrayList<>();
 
         for (int i = 0; i < shown; i++)
