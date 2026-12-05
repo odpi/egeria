@@ -5530,7 +5530,7 @@ public class OpenLineageCataloguerIntegrationConnector extends IntegrationConnec
             {
                 if ((parameter != null) && (parameter.getKey() != null) && (parameter.getValue() != null))
                 {
-                    parameters.put(parameter.getKey(), parameter.getValue().toString());
+                    parameters.put(parameter.getKey(), parameter.getValue());
                 }
             }
         }

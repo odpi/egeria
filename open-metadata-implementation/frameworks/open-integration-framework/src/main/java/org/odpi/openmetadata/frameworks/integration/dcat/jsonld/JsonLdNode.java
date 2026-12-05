@@ -3,6 +3,7 @@
 package org.odpi.openmetadata.frameworks.integration.dcat.jsonld;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -76,7 +77,18 @@ public class JsonLdNode
      */
     public Set<String> getTypes()
     {
-        return types;
+        return Collections.unmodifiableSet(types);
+    }
+
+
+    /**
+     * Add a type to the node.
+     *
+     * @param typeIRI IRI of the type
+     */
+    public void addType(String typeIRI)
+    {
+        types.add(typeIRI);
     }
 
 

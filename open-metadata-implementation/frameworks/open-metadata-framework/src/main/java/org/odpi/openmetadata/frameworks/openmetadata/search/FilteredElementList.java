@@ -65,6 +65,19 @@ public class FilteredElementList<T> extends ArrayList<T>
 
 
     /**
+     * Return a copy of the list that carries its own copy of the hidden element counts.  (The clone inherited
+     * from ArrayList would share the counts map with this list.)
+     *
+     * @return copy of the list
+     */
+    @Override
+    public FilteredElementList<T> clone()
+    {
+        return new FilteredElementList<>(this, hiddenElementCounts);
+    }
+
+
+    /**
      * Return the hidden element counts carried by a list of search results.
      *
      * @param elements list returned by a search

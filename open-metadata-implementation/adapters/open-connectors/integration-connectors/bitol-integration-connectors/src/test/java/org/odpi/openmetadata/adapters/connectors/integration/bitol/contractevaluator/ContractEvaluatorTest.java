@@ -39,7 +39,7 @@ public class ContractEvaluatorTest
      */
     @BeforeClass public void loadContract() throws Exception
     {
-        try (InputStream stream = this.getClass().getResourceAsStream("/bitol/simulation-kpis.odcs.yaml"))
+        try (InputStream stream = ContractEvaluatorTest.class.getResourceAsStream("/bitol/simulation-kpis.odcs.yaml"))
         {
             assertNotNull(stream);
 
