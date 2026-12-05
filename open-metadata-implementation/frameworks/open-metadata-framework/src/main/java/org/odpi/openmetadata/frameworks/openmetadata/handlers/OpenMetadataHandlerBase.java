@@ -350,6 +350,9 @@ public class OpenMetadataHandlerBase
      * mergeClassifications set (the default) the template's classifications are added to the element's;
      * otherwise the element's classifications that the template does not have are removed.  Classifications that
      * manage the element - Anchors, Template, TemplateSubstitute and Memento - are never copied or removed.
+     * Placeholders in the template's properties are replaced by the placeholderPropertyValues from the options;
+     * a string property that still has a placeholder after this is not copied.  A property whose value is just a
+     * placeholder that is supplied with a null value is removed from the element, even on a merge update.
      *
      * @param userId calling user
      * @param elementGUID unique identifier of the element to update
@@ -371,6 +374,44 @@ public class OpenMetadataHandlerBase
                                              String                    methodName) throws InvalidParameterException,
                                                                                           UserNotAuthorizedException,
                                                                                           PropertyServerException
+    {
+        this.updateElementFromTemplate(userId,
+                                       elementGUID,
+                                       elementGUIDParameterName,
+                                       templateGUID,
+                                       templateGUIDParameterName,
+                                       updateWithTemplateOptions,
+                                       null,
+                                       methodName);
+    }
+
+
+    /**
+     * Update an element using the properties and classifications of a template, as described above, and then the
+     * supplied properties.  The supplied properties take precedence over the template's.
+     *
+     * @param userId calling user
+     * @param elementGUID unique identifier of the element to update
+     * @param elementGUIDParameterName parameter name for elementGUID
+     * @param templateGUID unique identifier of the template
+     * @param templateGUIDParameterName parameter name for templateGUID
+     * @param updateWithTemplateOptions options for the update
+     * @param properties optional properties that override the template's
+     * @param methodName calling method
+     * @throws InvalidParameterException  one of the parameters is invalid
+     * @throws UserNotAuthorizedException the user is not authorized to issue this request
+     * @throws PropertyServerException    a problem reported in the open metadata server(s)
+     */
+    protected void updateElementFromTemplate(String                     userId,
+                                             String                     elementGUID,
+                                             String                     elementGUIDParameterName,
+                                             String                     templateGUID,
+                                             String                     templateGUIDParameterName,
+                                             UpdateWithTemplateOptions  updateWithTemplateOptions,
+                                             OpenMetadataRootProperties properties,
+                                             String                     methodName) throws InvalidParameterException,
+                                                                                           UserNotAuthorizedException,
+                                                                                           PropertyServerException
     {
         propertyHelper.validateUserId(userId, methodName);
         propertyHelper.validateGUID(elementGUID, elementGUIDParameterName, methodName);
@@ -401,16 +442,48 @@ public class OpenMetadataHandlerBase
         /*
          * The properties - the element keeps its own qualified name.
          */
-        Map<String, PropertyValue> newPropertyValues = new HashMap<>();
+        Set<String>                clearedPropertyNames = this.getClearedPropertyNames(template.getElementProperties(),
+                                                                                       options.getPlaceholderPropertyValues());
+        Map<String, PropertyValue> newPropertyValues    = new HashMap<>();
+        UpdateOptions              propertyUpdateOptions = options;
 
-        if ((template.getElementProperties() != null) && (template.getElementProperties().getPropertyValueMap() != null))
+        if (options.getMergeUpdate() && (! clearedPropertyNames.isEmpty()))
         {
-            newPropertyValues.putAll(template.getElementProperties().getPropertyValueMap());
+            /*
+             * A merge update can add or change properties but not remove them, so an element with properties to
+             * clear is sent in full: its current properties, less the cleared ones, with the template's on top.
+             */
+            if ((element.getElementProperties() != null) && (element.getElementProperties().getPropertyValueMap() != null))
+            {
+                newPropertyValues.putAll(element.getElementProperties().getPropertyValueMap());
+            }
+
+            propertyUpdateOptions = new UpdateOptions(options);
+            propertyUpdateOptions.setMergeUpdate(false);
         }
 
-        newPropertyValues.remove(OpenMetadataProperty.QUALIFIED_NAME.name);
+        for (String clearedPropertyName : clearedPropertyNames)
+        {
+            newPropertyValues.remove(clearedPropertyName);
+        }
 
-        if ((! options.getMergeUpdate()) && (element.getElementProperties() != null) && (element.getElementProperties().getPropertyValueMap() != null))
+        Map<String, PropertyValue> templatePropertyValues = this.resolvePlaceholders(template.getElementProperties(), options.getPlaceholderPropertyValues());
+
+        templatePropertyValues.remove(OpenMetadataProperty.QUALIFIED_NAME.name);
+        newPropertyValues.putAll(templatePropertyValues);
+
+        if (properties != null)
+        {
+            ElementProperties overrides = elementBuilder.getElementProperties(properties, options);
+
+            if ((overrides != null) && (overrides.getPropertyValueMap() != null))
+            {
+                newPropertyValues.putAll(overrides.getPropertyValueMap());
+            }
+        }
+
+        if ((! propertyUpdateOptions.getMergeUpdate()) && (! newPropertyValues.containsKey(OpenMetadataProperty.QUALIFIED_NAME.name)) &&
+                (element.getElementProperties() != null) && (element.getElementProperties().getPropertyValueMap() != null))
         {
             PropertyValue qualifiedName = element.getElementProperties().getPropertyValueMap().get(OpenMetadataProperty.QUALIFIED_NAME.name);
 
@@ -424,7 +497,7 @@ public class OpenMetadataHandlerBase
 
         newProperties.setPropertyValueMap(newPropertyValues);
 
-        openMetadataClient.updateMetadataElementInStore(userId, elementGUID, options, newProperties);
+        openMetadataClient.updateMetadataElementInStore(userId, elementGUID, propertyUpdateOptions, newProperties);
 
         /*
          * The classifications.
@@ -462,11 +535,13 @@ public class OpenMetadataHandlerBase
                                                                             elementGUID,
                                                                             classification.getClassificationName(),
                                                                             reclassifyOptions,
-                                                                            classification.getClassificationProperties());
+                                                                            this.getResolvedProperties(classification.getClassificationProperties(),
+                                                                                                       options.getPlaceholderPropertyValues()));
                     }
                     else
                     {
-                        NewElementProperties classificationProperties = new NewElementProperties(classification.getClassificationProperties());
+                        NewElementProperties classificationProperties = new NewElementProperties(this.getResolvedProperties(classification.getClassificationProperties(),
+                                                                                                                             options.getPlaceholderPropertyValues()));
 
                         classificationProperties.setEffectiveFrom(classification.getEffectiveFromTime());
                         classificationProperties.setEffectiveTo(classification.getEffectiveToTime());
@@ -490,6 +565,185 @@ public class OpenMetadataHandlerBase
                     openMetadataClient.declassifyMetadataElementInStore(userId, elementGUID, classificationName, options);
                 }
             }
+        }
+    }
+
+
+    /**
+     * Return the names of the template's string properties that a placeholder value of null clears.  These are
+     * the properties whose value is just a placeholder that is supplied with a null value.  A placeholder that is
+     * not supplied at all does not clear anything.
+     *
+     * @param templateProperties properties from the template
+     * @param placeholderPropertyValues values for the placeholders
+     * @return set of property names (never null)
+     */
+    private Set<String> getClearedPropertyNames(ElementProperties   templateProperties,
+                                                Map<String, String> placeholderPropertyValues)
+    {
+        Set<String> clearedPropertyNames = new HashSet<>();
+
+        if ((templateProperties != null) && (templateProperties.getPropertyValueMap() != null) && (placeholderPropertyValues != null))
+        {
+            for (Map.Entry<String, PropertyValue> entry : templateProperties.getPropertyValueMap().entrySet())
+            {
+                if ((entry.getValue() instanceof PrimitiveTypePropertyValue primitiveValue) &&
+                        (primitiveValue.getPrimitiveValue() instanceof String stringValue) &&
+                        (stringValue.startsWith("~{")) && (stringValue.endsWith("}~")))
+                {
+                    String placeholderName = stringValue.substring(2, stringValue.length() - 2);
+
+                    if ((placeholderPropertyValues.containsKey(placeholderName)) && (placeholderPropertyValues.get(placeholderName) == null))
+                    {
+                        clearedPropertyNames.add(entry.getKey());
+                    }
+                }
+            }
+        }
+
+        return clearedPropertyNames;
+    }
+
+
+    /**
+     * Return a template's properties with their placeholders replaced, as properties.
+     *
+     * @param templateProperties properties from the template
+     * @param placeholderPropertyValues values for the placeholders
+     * @return resolved properties, or null if none remain
+     */
+    private ElementProperties getResolvedProperties(ElementProperties   templateProperties,
+                                                    Map<String, String> placeholderPropertyValues)
+    {
+        Map<String, PropertyValue> resolvedValues = this.resolvePlaceholders(templateProperties, placeholderPropertyValues);
+
+        if (resolvedValues.isEmpty())
+        {
+            return null;
+        }
+
+        ElementProperties resolvedProperties = new ElementProperties();
+
+        resolvedProperties.setPropertyValueMap(resolvedValues);
+
+        return resolvedProperties;
+    }
+
+
+    /**
+     * Return a template's property values with their placeholders replaced by the supplied values.  A string
+     * that still contains a placeholder once the values are substituted is left out, as is an array element or map
+     * value that does.
+     *
+     * @param templateProperties properties from the template
+     * @param placeholderPropertyValues values for the placeholders
+     * @return map of property name to resolved value (never null)
+     */
+    private Map<String, PropertyValue> resolvePlaceholders(ElementProperties   templateProperties,
+                                                           Map<String, String> placeholderPropertyValues)
+    {
+        Map<String, PropertyValue> resolvedValues = new HashMap<>();
+
+        if ((templateProperties != null) && (templateProperties.getPropertyValueMap() != null))
+        {
+            for (Map.Entry<String, PropertyValue> entry : templateProperties.getPropertyValueMap().entrySet())
+            {
+                PropertyValue resolvedValue = this.resolvePlaceholders(entry.getValue(), placeholderPropertyValues);
+
+                if (resolvedValue != null)
+                {
+                    resolvedValues.put(entry.getKey(), resolvedValue);
+                }
+            }
+        }
+
+        return resolvedValues;
+    }
+
+
+    /**
+     * Return a property value with its placeholders replaced by the supplied values.  Strings within arrays and
+     * maps are resolved too.
+     *
+     * @param propertyValue value from the template
+     * @param placeholderPropertyValues values for the placeholders
+     * @return resolved value, or null if it is a string that still has a placeholder
+     */
+    private PropertyValue resolvePlaceholders(PropertyValue       propertyValue,
+                                              Map<String, String> placeholderPropertyValues)
+    {
+        if ((propertyValue instanceof PrimitiveTypePropertyValue primitiveValue) &&
+                (primitiveValue.getPrimitiveTypeCategory() == PrimitiveTypeCategory.OM_PRIMITIVE_TYPE_STRING) &&
+                (primitiveValue.getPrimitiveValue() instanceof String stringValue))
+        {
+            String resolvedString = propertyHelper.replacePrimitiveStringWithPlaceholders(stringValue, placeholderPropertyValues);
+
+            if ((resolvedString == null) || (resolvedString.contains("~{") && resolvedString.contains("}~")))
+            {
+                return null;
+            }
+
+            PrimitiveTypePropertyValue resolvedValue = new PrimitiveTypePropertyValue(primitiveValue);
+
+            resolvedValue.setPrimitiveValue(resolvedString);
+
+            return resolvedValue;
+        }
+        else if (propertyValue instanceof ArrayTypePropertyValue arrayValue)
+        {
+            ArrayTypePropertyValue resolvedValue = new ArrayTypePropertyValue(arrayValue);
+            Map<String, PropertyValue> resolvedElements = this.resolvePlaceholders(arrayValue.getArrayValues(), placeholderPropertyValues);
+
+            List<String> indexes = new ArrayList<>(resolvedElements.keySet());
+
+            indexes.sort(Comparator.comparingLong(this::getArrayIndexNumber));
+
+            resolvedValue.setArrayValues(null);
+            resolvedValue.setArrayCount(indexes.size());
+
+            int elementNumber = 0;
+
+            for (String index : indexes)
+            {
+                resolvedValue.setArrayValue(elementNumber, resolvedElements.get(index));
+                elementNumber++;
+            }
+
+            return resolvedValue;
+        }
+        else if (propertyValue instanceof MapTypePropertyValue mapValue)
+        {
+            MapTypePropertyValue resolvedValue = new MapTypePropertyValue(mapValue);
+
+            resolvedValue.setMapValues(null);
+
+            for (Map.Entry<String, PropertyValue> entry : this.resolvePlaceholders(mapValue.getMapValues(), placeholderPropertyValues).entrySet())
+            {
+                resolvedValue.setMapValue(entry.getKey(), entry.getValue());
+            }
+
+            return resolvedValue;
+        }
+
+        return propertyValue;
+    }
+
+
+    /**
+     * Return an array element's index as a number for sorting.  An index that is not a number sorts last.
+     *
+     * @param index key of the array element
+     * @return index as a number
+     */
+    private long getArrayIndexNumber(String index)
+    {
+        try
+        {
+            return Long.parseLong(index);
+        }
+        catch (NumberFormatException notANumber)
+        {
+            return Long.MAX_VALUE;
         }
     }
 

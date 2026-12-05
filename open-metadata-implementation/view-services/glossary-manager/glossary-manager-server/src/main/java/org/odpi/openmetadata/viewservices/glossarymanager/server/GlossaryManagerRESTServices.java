@@ -729,7 +729,7 @@ public class GlossaryManagerRESTServices extends TokenController
             {
                 GlossaryTermHandler handler = instanceHandler.getGlossaryTermHandler(userId, serverName, methodName);
 
-                handler.updateGlossaryTermFromTemplate(userId, glossaryTermGUID, templateGUID, requestBody);
+                handler.updateGlossaryTermFromTemplate(userId, glossaryTermGUID, templateGUID, requestBody, requestBody.getProperties());
             }
             else
             {

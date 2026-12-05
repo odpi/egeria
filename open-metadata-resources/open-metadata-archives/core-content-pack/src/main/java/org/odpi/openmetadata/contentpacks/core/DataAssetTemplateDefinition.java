@@ -32,7 +32,9 @@ import org.odpi.openmetadata.adapters.connectors.resource.jdbc.controls.JDBCConf
 import org.odpi.openmetadata.adapters.connectors.secretsstore.yaml.YAMLSecretsStoreProvider;
 import org.odpi.openmetadata.adapters.eventbus.topic.kafka.KafkaOpenMetadataTopicProvider;
 import org.odpi.openmetadata.frameworks.connectors.controls.SecretsStorePurpose;
+import org.odpi.openmetadata.frameworks.openmetadata.controls.GenericAssetTemplateType;
 import org.odpi.openmetadata.frameworks.openmetadata.controls.PlaceholderProperty;
+import org.odpi.openmetadata.frameworks.openmetadata.enums.ContentStatus;
 import org.odpi.openmetadata.frameworks.openmetadata.specificationproperties.PlaceholderPropertyType;
 import org.odpi.openmetadata.frameworks.openmetadata.specificationproperties.ReplacementAttributeType;
 import org.odpi.openmetadata.frameworks.openmetadata.controls.TemplateDefinition;
@@ -720,7 +722,218 @@ public enum DataAssetTemplateDefinition implements TemplateDefinition
                              null,
                              PlaceholderProperty.getSoftwareFilesPlaceholderPropertyTypes(),
                              ContentPackDefinition.FILES_CONTENT_PACK),
+
+    /**
+     * The generic data store template - see GenericAssetTemplateType.  There is no connector type for a generic asset, so the
+     * connection records where it is and how to authenticate with it.
+     */
+    DATA_STORE_TEMPLATE(GenericAssetTemplateType.DATA_STORE_TEMPLATE.getTemplateGUID(),
+                        DeployedImplementationType.DATA_STORE,
+                        PlaceholderProperty.DISPLAY_NAME.getPlaceholder(),
+                        PlaceholderProperty.DESCRIPTION.getPlaceholder(),
+                        DeployedImplementationType.DATA_STORE.getDeployedImplementationType() + "::" + PlaceholderProperty.DISPLAY_NAME.getPlaceholder(),
+                        getGenericAssetExtendedProperties(),
+                        null,
+                        null,
+                        null,
+                        PlaceholderProperty.NETWORK_ADDRESS.getPlaceholder(),
+                        null,
+                        PlaceholderProperty.SECRETS_COLLECTION_NAME.getPlaceholder(),
+                        SecretsStorePurpose.REST_BASIC_AUTHENTICATION.getName(),
+                        new YAMLSecretsStoreProvider().getConnectorType().getGUID(),
+                        PlaceholderProperty.SECRETS_STORE.getPlaceholder(),
+                        null,
+                        GenericAssetTemplateType.DATA_STORE_TEMPLATE.getPlaceholders(),
+                        ContentPackDefinition.CORE_CONTENT_PACK,
+                        ContentStatus.ACTIVE),
+
+    /**
+     * The generic relational database template - see GenericAssetTemplateType.  There is no connector type for a generic asset, so the
+     * connection records where it is and how to authenticate with it.
+     */
+    RELATIONAL_DATABASE_TEMPLATE(GenericAssetTemplateType.RELATIONAL_DATABASE_TEMPLATE.getTemplateGUID(),
+                                 DeployedImplementationType.RELATIONAL_DATABASE,
+                                 PlaceholderProperty.DISPLAY_NAME.getPlaceholder(),
+                                 PlaceholderProperty.DESCRIPTION.getPlaceholder(),
+                                 DeployedImplementationType.RELATIONAL_DATABASE.getDeployedImplementationType() + "::" + PlaceholderProperty.DISPLAY_NAME.getPlaceholder(),
+                                 getGenericAssetExtendedProperties(),
+                                 null,
+                                 null,
+                                 null,
+                                 PlaceholderProperty.NETWORK_ADDRESS.getPlaceholder(),
+                                 null,
+                                 PlaceholderProperty.SECRETS_COLLECTION_NAME.getPlaceholder(),
+                                 SecretsStorePurpose.REST_BASIC_AUTHENTICATION.getName(),
+                                 new YAMLSecretsStoreProvider().getConnectorType().getGUID(),
+                                 PlaceholderProperty.SECRETS_STORE.getPlaceholder(),
+                                 null,
+                                 GenericAssetTemplateType.RELATIONAL_DATABASE_TEMPLATE.getPlaceholders(),
+                                 ContentPackDefinition.CORE_CONTENT_PACK,
+                                 ContentStatus.ACTIVE),
+
+    /**
+     * The generic data feed template - see GenericAssetTemplateType.  There is no connector type for a generic asset, so the
+     * connection records where it is and how to authenticate with it.
+     */
+    DATA_FEED_TEMPLATE(GenericAssetTemplateType.DATA_FEED_TEMPLATE.getTemplateGUID(),
+                       DeployedImplementationType.DATA_FEED,
+                       PlaceholderProperty.DISPLAY_NAME.getPlaceholder(),
+                       PlaceholderProperty.DESCRIPTION.getPlaceholder(),
+                       DeployedImplementationType.DATA_FEED.getDeployedImplementationType() + "::" + PlaceholderProperty.DISPLAY_NAME.getPlaceholder(),
+                       getGenericAssetExtendedProperties(),
+                       null,
+                       null,
+                       null,
+                       PlaceholderProperty.NETWORK_ADDRESS.getPlaceholder(),
+                       null,
+                       PlaceholderProperty.SECRETS_COLLECTION_NAME.getPlaceholder(),
+                       SecretsStorePurpose.REST_BASIC_AUTHENTICATION.getName(),
+                       new YAMLSecretsStoreProvider().getConnectorType().getGUID(),
+                       PlaceholderProperty.SECRETS_STORE.getPlaceholder(),
+                       null,
+                       GenericAssetTemplateType.DATA_FEED_TEMPLATE.getPlaceholders(),
+                       ContentPackDefinition.CORE_CONTENT_PACK,
+                       ContentStatus.ACTIVE),
+
+    /**
+     * The generic data value template - see GenericAssetTemplateType.  It is not called through a connection.
+     */
+    DATA_VALUE_TEMPLATE(GenericAssetTemplateType.DATA_VALUE_TEMPLATE.getTemplateGUID(),
+                        DeployedImplementationType.DATA_VALUE,
+                        PlaceholderProperty.DISPLAY_NAME.getPlaceholder(),
+                        PlaceholderProperty.DESCRIPTION.getPlaceholder(),
+                        DeployedImplementationType.DATA_VALUE.getDeployedImplementationType() + "::" + PlaceholderProperty.DISPLAY_NAME.getPlaceholder(),
+                        getGenericAssetExtendedProperties(),
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        GenericAssetTemplateType.DATA_VALUE_TEMPLATE.getPlaceholders(),
+                        ContentPackDefinition.CORE_CONTENT_PACK,
+                        ContentStatus.ACTIVE),
+
+    /**
+     * The generic deployed software component template - see GenericAssetTemplateType.  There is no connector type for a generic asset, so the
+     * connection records where it is and how to authenticate with it.
+     * A software component is not a data asset, so it has no content status.
+     */
+    DEPLOYED_SOFTWARE_COMPONENT_TEMPLATE(GenericAssetTemplateType.DEPLOYED_SOFTWARE_COMPONENT_TEMPLATE.getTemplateGUID(),
+                                         DeployedImplementationType.SOFTWARE_COMPONENT,
+                                         PlaceholderProperty.DISPLAY_NAME.getPlaceholder(),
+                                         PlaceholderProperty.DESCRIPTION.getPlaceholder(),
+                                         DeployedImplementationType.SOFTWARE_COMPONENT.getDeployedImplementationType() + "::" + PlaceholderProperty.DISPLAY_NAME.getPlaceholder(),
+                                         getGenericAssetExtendedProperties(),
+                                         null,
+                                         null,
+                                         null,
+                                         PlaceholderProperty.NETWORK_ADDRESS.getPlaceholder(),
+                                         null,
+                                         PlaceholderProperty.SECRETS_COLLECTION_NAME.getPlaceholder(),
+                                         SecretsStorePurpose.REST_BASIC_AUTHENTICATION.getName(),
+                                         new YAMLSecretsStoreProvider().getConnectorType().getGUID(),
+                                         PlaceholderProperty.SECRETS_STORE.getPlaceholder(),
+                                         null,
+                                         GenericAssetTemplateType.DEPLOYED_SOFTWARE_COMPONENT_TEMPLATE.getPlaceholders(),
+                                         ContentPackDefinition.CORE_CONTENT_PACK,
+                                         null),
+
+    /**
+     * The generic deployed API template - see GenericAssetTemplateType.  There is no connector type for a generic asset, so the
+     * connection records where it is and how to authenticate with it.
+     * An API is not a data asset, so it has no content status.
+     */
+    DEPLOYED_API_TEMPLATE(GenericAssetTemplateType.DEPLOYED_API_TEMPLATE.getTemplateGUID(),
+                          DeployedImplementationType.DEPLOYED_API,
+                          PlaceholderProperty.DISPLAY_NAME.getPlaceholder(),
+                          PlaceholderProperty.DESCRIPTION.getPlaceholder(),
+                          DeployedImplementationType.DEPLOYED_API.getDeployedImplementationType() + "::" + PlaceholderProperty.DISPLAY_NAME.getPlaceholder(),
+                          getGenericAssetExtendedProperties(),
+                          null,
+                          null,
+                          null,
+                          PlaceholderProperty.NETWORK_ADDRESS.getPlaceholder(),
+                          null,
+                          PlaceholderProperty.SECRETS_COLLECTION_NAME.getPlaceholder(),
+                          SecretsStorePurpose.REST_BASIC_AUTHENTICATION.getName(),
+                          new YAMLSecretsStoreProvider().getConnectorType().getGUID(),
+                          PlaceholderProperty.SECRETS_STORE.getPlaceholder(),
+                          null,
+                          GenericAssetTemplateType.DEPLOYED_API_TEMPLATE.getPlaceholders(),
+                          ContentPackDefinition.CORE_CONTENT_PACK,
+                          null),
+
+    /**
+     * The generic analytic model template - see GenericAssetTemplateType.  There is no connector type for a generic asset, so the
+     * connection records where it is and how to authenticate with it.
+     * An analytic model is not a data asset, so it has no content status.
+     */
+    ANALYTIC_MODEL_TEMPLATE(GenericAssetTemplateType.ANALYTIC_MODEL_TEMPLATE.getTemplateGUID(),
+                            DeployedImplementationType.ANALYTIC_MODEL,
+                            PlaceholderProperty.DISPLAY_NAME.getPlaceholder(),
+                            PlaceholderProperty.DESCRIPTION.getPlaceholder(),
+                            DeployedImplementationType.ANALYTIC_MODEL.getDeployedImplementationType() + "::" + PlaceholderProperty.DISPLAY_NAME.getPlaceholder(),
+                            getGenericAssetExtendedProperties(),
+                            null,
+                            null,
+                            null,
+                            PlaceholderProperty.NETWORK_ADDRESS.getPlaceholder(),
+                            null,
+                            PlaceholderProperty.SECRETS_COLLECTION_NAME.getPlaceholder(),
+                            SecretsStorePurpose.REST_BASIC_AUTHENTICATION.getName(),
+                            new YAMLSecretsStoreProvider().getConnectorType().getGUID(),
+                            PlaceholderProperty.SECRETS_STORE.getPlaceholder(),
+                            null,
+                            GenericAssetTemplateType.ANALYTIC_MODEL_TEMPLATE.getPlaceholders(),
+                            ContentPackDefinition.CORE_CONTENT_PACK,
+                            null),
+
+    /**
+     * The generic analytic model run template - see GenericAssetTemplateType.  It is not called through a connection.
+     * A run is a process rather than a data asset, so it has no content status.
+     */
+    ANALYTIC_MODEL_RUN_TEMPLATE(GenericAssetTemplateType.ANALYTIC_MODEL_RUN_TEMPLATE.getTemplateGUID(),
+                                DeployedImplementationType.ANALYTIC_MODEL_RUN,
+                                PlaceholderProperty.DISPLAY_NAME.getPlaceholder(),
+                                PlaceholderProperty.DESCRIPTION.getPlaceholder(),
+                                DeployedImplementationType.ANALYTIC_MODEL_RUN.getDeployedImplementationType() + "::" + PlaceholderProperty.DISPLAY_NAME.getPlaceholder(),
+                                getGenericAssetExtendedProperties(),
+                                null,
+                                null,
+                                null,
+                                null,
+                                null,
+                                null,
+                                null,
+                                null,
+                                null,
+                                null,
+                                GenericAssetTemplateType.ANALYTIC_MODEL_RUN_TEMPLATE.getPlaceholders(),
+                                ContentPackDefinition.CORE_CONTENT_PACK,
+                                null),
+
     ;
+
+
+    /**
+     * Build the extended properties for a generic asset: its resource name and the namespace it is unique within.
+     *
+     * @return extended properties
+     */
+    private static Map<String, Object> getGenericAssetExtendedProperties()
+    {
+        Map<String, Object> extendedProperties = new HashMap<>();
+
+        extendedProperties.put(OpenMetadataProperty.RESOURCE_NAME.name, PlaceholderProperty.RESOURCE_NAME.getPlaceholder());
+        extendedProperties.put(OpenMetadataProperty.NAMESPACE_PATH.name, PlaceholderProperty.NAMESPACE_PATH.getPlaceholder());
+
+        return extendedProperties;
+    }
 
 
     /**
@@ -903,10 +1116,11 @@ public enum DataAssetTemplateDefinition implements TemplateDefinition
     private final List<ReplacementAttributeType>       replacementAttributeTypes;
     private final List<PlaceholderPropertyType>        placeholderPropertyTypes;
     private final ContentPackDefinition                contentPackDefinition;
+    private final ContentStatus                        contentStatus;
 
 
     /**
-     * Construct the description of the template.
+     * Construct the description of the template for a data asset whose content is active.
      *
      * @param guid fixed unique identifier
      * @param deployedImplementationType deployed implementation type for the technology
@@ -946,6 +1160,71 @@ public enum DataAssetTemplateDefinition implements TemplateDefinition
                                 List<PlaceholderPropertyType>        placeholderPropertyTypes,
                                 ContentPackDefinition                contentPackDefinition)
     {
+        this(guid,
+             deployedImplementationType,
+             assetName,
+             assetDescription,
+             qualifiedName,
+             extendedProperties,
+             encoding,
+             encodingLanguage,
+             connectorTypeGUID,
+             networkAddress,
+             configurationProperties,
+             secretsCollectionName,
+             secretsStorePurpose,
+             secretsStoreConnectorTypeGUID,
+             secretsStoreFileName,
+             replacementAttributeTypes,
+             placeholderPropertyTypes,
+             contentPackDefinition,
+             ContentStatus.ACTIVE);
+    }
+
+
+    /**
+     * Construct the description of the template.
+     *
+     * @param guid fixed unique identifier
+     * @param deployedImplementationType deployed implementation type for the technology
+     * @param assetName name for the asset
+     * @param assetDescription description
+     * @param qualifiedName optional server name
+     * @param extendedProperties subtype properties for the asset
+     * @param encoding           what encoding is needed?
+     * @param encodingLanguage           language used to encode the contents of the file
+     * @param connectorTypeGUID connector type to link to the connection
+     * @param networkAddress network address for the endpoint
+     * @param secretsCollectionName name of collection of secrets to use in the secrets store
+     * @param secretsStorePurpose              type of authentication information provided by the secrets store
+     * @param secretsStoreConnectorTypeGUID    optional connector type for secrets store
+     * @param secretsStoreFileName             location of the secrets store
+     * @param configurationProperties  additional properties for the connection
+     * @param replacementAttributeTypes attributes that should have a replacement value to successfully use the template
+     * @param placeholderPropertyTypes placeholder variables used in the supplied parameters
+     * @param contentPackDefinition            which content pack does this server belong?
+     * @param contentStatus            content status of the asset - null for an asset that is not a data asset
+     */
+    DataAssetTemplateDefinition(String                               guid,
+                                DeployedImplementationTypeDefinition deployedImplementationType,
+                                String                               assetName,
+                                String                               assetDescription,
+                                String                               qualifiedName,
+                                Map<String, Object>                  extendedProperties,
+                                String                               encoding,
+                                String                               encodingLanguage,
+                                String                               connectorTypeGUID,
+                                String                               networkAddress,
+                                Map<String, Object>                  configurationProperties,
+                                String                               secretsCollectionName,
+                                String                               secretsStorePurpose,
+                                String                               secretsStoreConnectorTypeGUID,
+                                String                               secretsStoreFileName,
+                                List<ReplacementAttributeType>       replacementAttributeTypes,
+                                List<PlaceholderPropertyType>        placeholderPropertyTypes,
+                                ContentPackDefinition                contentPackDefinition,
+                                ContentStatus                        contentStatus)
+    {
         this.guid                          = guid;
         this.deployedImplementationType    = deployedImplementationType;
         this.assetName                     = assetName;
@@ -964,6 +1243,7 @@ public enum DataAssetTemplateDefinition implements TemplateDefinition
         this.replacementAttributeTypes     = replacementAttributeTypes;
         this.placeholderPropertyTypes      = placeholderPropertyTypes;
         this.contentPackDefinition         = contentPackDefinition;
+        this.contentStatus                 = contentStatus;
     }
 
 
@@ -1212,6 +1492,17 @@ public enum DataAssetTemplateDefinition implements TemplateDefinition
     public ContentPackDefinition getContentPackDefinition()
     {
         return contentPackDefinition;
+    }
+
+
+    /**
+     * Return the content status to give the asset - null if the asset is not a data asset.
+     *
+     * @return content status
+     */
+    public ContentStatus getContentStatus()
+    {
+        return contentStatus;
     }
 
 

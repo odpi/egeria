@@ -234,6 +234,40 @@ public class AutomatedCurationResource
     }
 
 
+    /**
+     * Update an existing element using the properties and classifications of a template.  The template's
+     * placeholders are replaced by the placeholderPropertyValues in the request body, and any properties in the
+     * request body take precedence over the template's.  The element keeps its own qualified name unless the
+     * request body's properties include one.
+     *
+     * @param serverName name of the service to route the request to
+     * @param urlMarker  view service URL marker
+     * @param templateGUID unique identifier of the template
+     * @param elementGUID unique identifier of the element to update
+     * @param requestBody options, placeholder values and optional properties
+     *
+     * @return void or
+     *  InvalidParameterException  one of the parameters is invalid
+     *  UserNotAuthorizedException the user is not authorized to issue this request
+     *  PropertyServerException    a problem reported in the open metadata server(s)
+     */
+    @PostMapping(path = "/catalog-templates/{templateGUID}/update-element/{elementGUID}")
+    @SecurityRequirement(name = "BearerAuthorization")
+    @Operation(summary="updateElementFromTemplate",
+            description="Update an existing element using the properties and classifications of a template.  The template's placeholders are replaced by the placeholderPropertyValues in the request body, and any properties in the request body take precedence over the template's.",
+            externalDocs=@ExternalDocumentation(description="Further Information",
+                    url="https://egeria-project.org/features/templated-cataloguing/overview/"))
+
+    public VoidResponse updateElementFromTemplate(@PathVariable String                        serverName,
+                                                  @PathVariable String                        urlMarker,
+                                                  @PathVariable String                        templateGUID,
+                                                  @PathVariable String                        elementGUID,
+                                                  @RequestBody (required = false) UpdateWithTemplateRequestBody requestBody)
+    {
+        return restAPI.updateElementFromTemplate(serverName, urlMarker, templateGUID, elementGUID, requestBody);
+    }
+
+
     /* =====================================================================================================================
      * Manage client-side secrets
      */

@@ -287,6 +287,20 @@ public class GlossaryManagerFVT
 
         assertEquals("Summary from the update template",
                      assertInstanceOf(GlossaryTermProperties.class, getTerm(targetGUID).getProperties()).getSummary());
+
+        /*
+         * Properties in the request body win over the template's.
+         */
+        GlossaryTermProperties overrideProperties = new GlossaryTermProperties();
+
+        overrideProperties.setSummary("Summary from the request");
+
+        updateRequestBody.setProperties(overrideProperties);
+
+        glossaryManager.call("/glossaries/terms/" + targetGUID + "/update/from-template/" + templateGUID, updateRequestBody);
+
+        assertEquals("Summary from the request",
+                     assertInstanceOf(GlossaryTermProperties.class, getTerm(targetGUID).getProperties()).getSummary());
     }
 
 

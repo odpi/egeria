@@ -18,6 +18,7 @@ import org.odpi.openmetadata.frameworks.openmetadata.builders.OpenMetadataClassi
 import org.odpi.openmetadata.frameworks.openmetadata.builders.OpenMetadataElementBuilder;
 import org.odpi.openmetadata.frameworks.openmetadata.builders.OpenMetadataRelationshipBuilder;
 import org.odpi.openmetadata.frameworks.openmetadata.client.OpenMetadataClient;
+import org.odpi.openmetadata.frameworks.openmetadata.handlers.TemplateHandler;
 import org.odpi.openmetadata.frameworkservices.gaf.rest.EngineActionElementsResponse;
 import org.odpi.openmetadata.frameworkservices.gaf.rest.InitiateEngineActionRequestBody;
 import org.odpi.openmetadata.frameworkservices.gaf.rest.InitiateGovernanceActionProcessRequestBody;
@@ -417,6 +418,66 @@ public class AutomatedCurationRESTServices extends TokenController
             else
             {
                 restExceptionHandler.handleNoRequestBody(userId, methodName, serverName);
+            }
+        }
+        catch (Throwable error)
+        {
+            restExceptionHandler.captureRuntimeExceptions(response, error, methodName, auditLog);
+        }
+
+        restCallLogger.logRESTCallReturn(token, response);
+        return response;
+    }
+
+
+    /**
+     * Update an existing element using the properties and classifications of a template.  The template's
+     * placeholders are replaced by the placeholderPropertyValues in the request body, and any properties in the
+     * request body take precedence over the template's.  The element keeps its own qualified name unless the
+     * request body's properties include one.
+     *
+     * @param serverName name of the service to route the request to
+     * @param urlMarker  view service URL marker
+     * @param templateGUID unique identifier of the template
+     * @param elementGUID unique identifier of the element to update
+     * @param requestBody options, placeholder values and optional properties
+     *
+     * @return void or
+     *  InvalidParameterException  one of the parameters is invalid
+     *  UserNotAuthorizedException the user is not authorized to issue this request
+     *  PropertyServerException    a problem reported in the open metadata server(s)
+     */
+    public VoidResponse updateElementFromTemplate(String                        serverName,
+                                                  String                        urlMarker,
+                                                  String                        templateGUID,
+                                                  String                        elementGUID,
+                                                  UpdateWithTemplateRequestBody requestBody)
+    {
+        final String methodName = "updateElementFromTemplate";
+
+        RESTCallToken token = restCallLogger.logRESTCall(serverName, methodName, requestBody);
+
+        VoidResponse response = new VoidResponse();
+        AuditLog     auditLog = null;
+
+        try
+        {
+            String userId = super.getUser(instanceHandler.getServiceName(), methodName);
+
+            restCallLogger.setUserId(token, userId);
+
+            auditLog = instanceHandler.getAuditLog(userId, serverName, methodName);
+
+            OpenMetadataClient openHandler = instanceHandler.getOpenMetadataStoreClient(userId, serverName, urlMarker, methodName);
+            TemplateHandler    handler     = new TemplateHandler(serverName, auditLog, instanceHandler.getServiceName(), openHandler);
+
+            if (requestBody != null)
+            {
+                handler.updateElementFromTemplate(userId, elementGUID, templateGUID, requestBody, requestBody.getProperties());
+            }
+            else
+            {
+                handler.updateElementFromTemplate(userId, elementGUID, templateGUID, null, null);
             }
         }
         catch (Throwable error)

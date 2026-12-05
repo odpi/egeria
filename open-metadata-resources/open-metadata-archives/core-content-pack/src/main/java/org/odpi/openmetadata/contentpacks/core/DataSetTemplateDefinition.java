@@ -4,9 +4,11 @@
 package org.odpi.openmetadata.contentpacks.core;
 
 
+import org.odpi.openmetadata.frameworks.openmetadata.controls.GenericAssetTemplateType;
 import org.odpi.openmetadata.frameworks.openmetadata.controls.PlaceholderProperty;
 import org.odpi.openmetadata.frameworks.openmetadata.definitions.DeployedImplementationTypeDefinition;
 import org.odpi.openmetadata.frameworks.openmetadata.refdata.DeployedImplementationType;
+import org.odpi.openmetadata.frameworks.openmetadata.types.OpenMetadataType;
 
 /**
  * A description of templates for simple data sets.  These templates include an asset that may or may not have a connection.
@@ -20,19 +22,30 @@ public enum DataSetTemplateDefinition
                          null,
                          ContentPackDefinition.CORE_CONTENT_PACK),
 
+    /**
+     * The generic data set template - see GenericAssetTemplateType.  The Data Set technology type describes any
+     * data asset, so the template names the DataSet type explicitly.
+     */
+    DATA_SET(GenericAssetTemplateType.DATA_SET_TEMPLATE.getTemplateGUID(),
+             DeployedImplementationType.DATA_SET,
+             OpenMetadataType.DATA_SET.typeName,
+             DeployedImplementationType.DATA_SET.getDeployedImplementationType() + "::" + PlaceholderProperty.DISPLAY_NAME.getPlaceholder(),
+             null,
+             ContentPackDefinition.CORE_CONTENT_PACK),
 
     ;
 
 
     private final String                               guid;
     private final DeployedImplementationTypeDefinition deployedImplementationType;
+    private final String                               typeName;
     private final String                               qualifiedName;
     private final String                               connectorTypeGUID;
     private final ContentPackDefinition                contentPackDefinition;
 
 
     /**
-     * Construct the description of the template.
+     * Construct the description of a template whose asset has the technology type's open metadata type.
      *
      * @param guid fixed unique identifier
      * @param deployedImplementationType deployed implementation type for the technology
@@ -46,8 +59,35 @@ public enum DataSetTemplateDefinition
                               String                               connectorTypeGUID,
                               ContentPackDefinition                contentPackDefinition)
     {
+        this(guid,
+             deployedImplementationType,
+             deployedImplementationType.getAssociatedTypeName(),
+             qualifiedName,
+             connectorTypeGUID,
+             contentPackDefinition);
+    }
+
+
+    /**
+     * Construct the description of the template.
+     *
+     * @param guid fixed unique identifier
+     * @param deployedImplementationType deployed implementation type for the technology
+     * @param typeName open metadata type of the asset
+     * @param qualifiedName optional server name
+     * @param connectorTypeGUID connector type to link to the connection
+     * @param contentPackDefinition            which content pack does this server belong?
+     */
+    DataSetTemplateDefinition(String                               guid,
+                              DeployedImplementationTypeDefinition deployedImplementationType,
+                              String                               typeName,
+                              String                               qualifiedName,
+                              String                               connectorTypeGUID,
+                              ContentPackDefinition                contentPackDefinition)
+    {
         this.guid                          = guid;
         this.deployedImplementationType    = deployedImplementationType;
+        this.typeName                      = typeName;
         this.qualifiedName                 = qualifiedName;
         this.connectorTypeGUID             = connectorTypeGUID;
         this.contentPackDefinition         = contentPackDefinition;
@@ -75,6 +115,17 @@ public enum DataSetTemplateDefinition
         return deployedImplementationType;
     }
 
+
+
+    /**
+     * Return the open metadata type of the asset.
+     *
+     * @return type name
+     */
+    public String getTypeName()
+    {
+        return typeName;
+    }
 
 
     /**

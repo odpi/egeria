@@ -409,6 +409,29 @@ Content-Type: application/json
 
 
 ###
+# @name updateElementFromTemplate
+# Update an existing element using the properties and classifications of a template.  The template's
+# placeholders are replaced by the placeholderPropertyValues, and any properties in the request body take
+# precedence over the template's.  A template property that still has a placeholder is not copied.
+# A placeholder supplied as null clears a template property that is just that placeholder
+# (here the element's versionIdentifier is removed).  The element keeps its own qualified name.
+# Further Information: https://egeria-project.org/features/templated-cataloguing/overview/
+POST {{baseURL}}/servers/{{viewServer}}/api/open-metadata/automated-curation/catalog-templates/{{templateGUID}}/update-element/{{elementGUID}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "mergeUpdate" : true,
+  "mergeClassifications" : true,
+  "placeholderPropertyValues" : {
+    "displayName" : "new display name",
+    "description" : "new description",
+    "versionIdentifier" : null
+  }
+}
+
+
+###
 # @name getElementFromTemplate
 # Retrieve existing element/create a new element from a template.
 # Further Information: https://egeria-project.org/features/templated-cataloguing/overview/
