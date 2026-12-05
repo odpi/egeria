@@ -5,7 +5,11 @@ package org.odpi.openmetadata.contentpacks.core;
 
 import org.odpi.openmetadata.adapters.connectors.EgeriaSolutionComponent;
 import org.odpi.openmetadata.adapters.connectors.controls.AtlasDeployedImplementationType;
+import org.odpi.openmetadata.adapters.connectors.controls.DB2LUWDeployedImplementationType;
+import org.odpi.openmetadata.adapters.connectors.controls.DuckDBDeployedImplementationType;
 import org.odpi.openmetadata.adapters.connectors.controls.EgeriaDeployedImplementationType;
+import org.odpi.openmetadata.adapters.connectors.controls.MSSQLDeployedImplementationType;
+import org.odpi.openmetadata.adapters.connectors.controls.OracleDeployedImplementationType;
 import org.odpi.openmetadata.adapters.connectors.controls.PostgresDeployedImplementationType;
 import org.odpi.openmetadata.adapters.connectors.controls.UnityCatalogDeployedImplementationType;
 import org.odpi.openmetadata.frameworks.openmetadata.refdata.DeployedImplementationType;
@@ -115,7 +119,16 @@ public enum ContentPackSolutionBlueprint
                        "BITOL-CONTENT-PACK",
                        "Solution blueprint containing integration connectors for working with Bitol data contract (ODCS) and data product (ODPS) documents.",
                        new String[]{
-                               EgeriaDeployedImplementationType.METADATA_ACCESS_STORE.getSolutionComponentGUID()
+                               EgeriaDeployedImplementationType.METADATA_ACCESS_STORE.getSolutionComponentGUID(),
+                               /*
+                                * The request types from the core content pack that are steps in the
+                                * Enforce Data Contract process.
+                                */
+                               RequestTypeDefinition.GET_ELEMENT_TYPE.getSolutionComponentGUID(),
+                               RequestTypeDefinition.ZONE_MEMBER.getSolutionComponentGUID(),
+                               RequestTypeDefinition.INFORM_STEWARD.getSolutionComponentGUID(),
+                               RequestTypeDefinition.WAIT_FOR_STEWARD.getSolutionComponentGUID(),
+                               RequestTypeDefinition.RECORD_DECISION.getSolutionComponentGUID()
                        },
                        new DeployedImplementationTypeDefinition[]{
                                DeployedImplementationType.FILE_SYSTEM_DIRECTORY,
@@ -189,6 +202,74 @@ public enum ContentPackSolutionBlueprint
                                   PostgresDeployedImplementationType.POSTGRESQL_SERVER
                           },
                           ContentPackDefinition.POSTGRES_CONTENT_PACK),
+
+    /**
+     * Reference data, templates, connectors, and governance services for working with a Microsoft SQL Server.
+     */
+    MSSQL_CONTENT_PACK("1e1ef7f9-3847-4da2-9df0-ab01b1448d2d",
+                       "Egeria::SolutionBlueprint::MSSQLContentPack",
+                       "Microsoft SQL Server Content Pack",
+                       "MICROSOFT-SQL-SERVER-CONTENT-PACK",
+                       "Solution blueprint supporting integration connectors connecting to Microsoft SQL Servers.",
+                       new String[]{
+                               RequestTypeDefinition.PRINT_SURVEY_REPORT.getSolutionComponentGUID(),
+                               IntegrationConnectorDefinition.JDBC_CATALOGUER.getSolutionComponentGUID()
+                       },
+                       new DeployedImplementationTypeDefinition[]{
+                               MSSQLDeployedImplementationType.MSSQL_SERVER
+                       },
+                       ContentPackDefinition.MSSQL_CONTENT_PACK),
+
+    /**
+     * Reference data, templates, connectors, and governance services for working with an Oracle Database Server.
+     */
+    ORACLE_CONTENT_PACK("f1061cf4-cd30-4a03-81f9-bfdb54d6f764",
+                        "Egeria::SolutionBlueprint::OracleContentPack",
+                        "Oracle Database Content Pack",
+                        "ORACLE-DATABASE-CONTENT-PACK",
+                        "Solution blueprint supporting integration connectors connecting to Oracle Database Servers.",
+                        new String[]{
+                                RequestTypeDefinition.PRINT_SURVEY_REPORT.getSolutionComponentGUID(),
+                                IntegrationConnectorDefinition.JDBC_CATALOGUER.getSolutionComponentGUID()
+                        },
+                        new DeployedImplementationTypeDefinition[]{
+                                OracleDeployedImplementationType.ORACLE_SERVER
+                        },
+                        ContentPackDefinition.ORACLE_CONTENT_PACK),
+
+    /**
+     * Reference data, templates, connectors, and governance services for working with an IBM Db2 for Linux, UNIX and Windows Server.
+     */
+    DB2LUW_CONTENT_PACK("7877a53c-3169-430f-99fa-8ec5bc8f51cc",
+                        "Egeria::SolutionBlueprint::DB2LUWContentPack",
+                        "Db2 for Linux, UNIX and Windows Content Pack",
+                        "DB2LUW-CONTENT-PACK",
+                        "Solution blueprint supporting integration connectors connecting to IBM Db2 for Linux, UNIX and Windows Servers.",
+                        new String[]{
+                                RequestTypeDefinition.PRINT_SURVEY_REPORT.getSolutionComponentGUID(),
+                                IntegrationConnectorDefinition.JDBC_CATALOGUER.getSolutionComponentGUID()
+                        },
+                        new DeployedImplementationTypeDefinition[]{
+                                DB2LUWDeployedImplementationType.DB2LUW_SERVER
+                        },
+                        ContentPackDefinition.DB2LUW_CONTENT_PACK),
+
+    /**
+     * Reference data, templates, connectors, and governance services for working with a DuckDB database.
+     */
+    DUCKDB_CONTENT_PACK("b3157da7-c2d4-45d4-838c-51c8967ac7c5",
+                        "Egeria::SolutionBlueprint::DuckDBContentPack",
+                        "DuckDB Content Pack",
+                        "DUCKDB-CONTENT-PACK",
+                        "Solution blueprint supporting integration connectors connecting to DuckDB databases.",
+                        new String[]{
+                                RequestTypeDefinition.PRINT_SURVEY_REPORT.getSolutionComponentGUID(),
+                                IntegrationConnectorDefinition.JDBC_CATALOGUER.getSolutionComponentGUID()
+                        },
+                        new DeployedImplementationTypeDefinition[]{
+                                DuckDBDeployedImplementationType.DUCKDB_DATABASE
+                        },
+                        ContentPackDefinition.DUCKDB_CONTENT_PACK),
 
     /**
      * Reference data, templates, connectors, and governance services for working with an Apache Kafka Server.

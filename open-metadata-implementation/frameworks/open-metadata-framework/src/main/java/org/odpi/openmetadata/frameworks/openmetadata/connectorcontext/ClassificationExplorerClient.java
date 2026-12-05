@@ -17,6 +17,10 @@ import org.odpi.openmetadata.frameworks.openmetadata.metadataelements.OpenMetada
 import org.odpi.openmetadata.frameworks.openmetadata.properties.SupplementaryPropertiesProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.actors.AssignmentScopeProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.assets.processes.RunMetricsProperties;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.ContentRelevanceProperties;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.SealedProperties;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.DerivedDataProperties;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.SupersededProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.assets.DataScopeProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.governance.*;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.resources.MoreInformationProperties;
@@ -1412,6 +1416,250 @@ public class ClassificationExplorerClient extends ConnectorContextClientBase
                                                                                                  PropertyServerException
     {
         stewardshipManagementHandler.clearDataScopeClassification(connectorUserId, elementGUID, metadataSourceOptions);
+    }
+
+
+    /**
+     * Add the superseded classification for an element.
+     *
+     * @param elementGUID element to link it to - its type must inherit from Referenceable.
+     * @param metadataSourceOptions  options to control access to open metadata
+     * @param properties why the element is superseded and what replaced it
+     *
+     * @throws InvalidParameterException element not known, null userId or guid
+     * @throws PropertyServerException problem accessing property server
+     * @throws UserNotAuthorizedException security access problem
+     */
+    public void  addSupersededClassification(String                elementGUID,
+                                             SupersededProperties  properties,
+                                             MetadataSourceOptions metadataSourceOptions) throws InvalidParameterException,
+                                                                                                 UserNotAuthorizedException,
+                                                                                                 PropertyServerException
+    {
+        stewardshipManagementHandler.addSupersededClassification(connectorUserId, elementGUID, properties, metadataSourceOptions);
+    }
+
+
+    /**
+     * Update the superseded classification for an element.
+     *
+     * @param elementGUID element to link it to - its type must inherit from Referenceable.
+     * @param updateOptions  options to control access to open metadata
+     * @param properties why the element is superseded and what replaced it
+     *
+     * @throws InvalidParameterException element not known, null userId or guid
+     * @throws PropertyServerException problem accessing property server
+     * @throws UserNotAuthorizedException security access problem
+     */
+    public void updateSupersededClassification(String              elementGUID,
+                                               SupersededProperties properties,
+                                               UpdateOptions       updateOptions) throws InvalidParameterException,
+                                                                                         UserNotAuthorizedException,
+                                                                                         PropertyServerException
+    {
+        stewardshipManagementHandler.updateSupersededClassification(connectorUserId, elementGUID, properties, updateOptions);
+    }
+
+
+    /**
+     * Remove the superseded classification from an element.
+     *
+     * @param elementGUID element where the classification needs to be removed.
+     * @param metadataSourceOptions  options to control access to open metadata
+     *
+     * @throws InvalidParameterException asset or element not known, null userId or guid
+     * @throws PropertyServerException problem accessing property server
+     * @throws UserNotAuthorizedException security access problem
+     */
+    public void clearSupersededClassification(String                elementGUID,
+                                              MetadataSourceOptions metadataSourceOptions) throws InvalidParameterException,
+                                                                                                  UserNotAuthorizedException,
+                                                                                                  PropertyServerException
+    {
+        stewardshipManagementHandler.clearSupersededClassification(connectorUserId, elementGUID, metadataSourceOptions);
+    }
+
+
+    /**
+     * Add the derived data classification for an element.
+     *
+     * @param elementGUID element to link it to - its type must inherit from Referenceable.
+     * @param metadataSourceOptions  options to control access to open metadata
+     * @param properties whether the content can be produced again, its recipe process, the state of the inputs and the cost hint
+     *
+     * @throws InvalidParameterException element not known, null userId or guid
+     * @throws PropertyServerException problem accessing property server
+     * @throws UserNotAuthorizedException security access problem
+     */
+    public void  addDerivedDataClassification(String                elementGUID,
+                                             DerivedDataProperties  properties,
+                                             MetadataSourceOptions metadataSourceOptions) throws InvalidParameterException,
+                                                                                                 UserNotAuthorizedException,
+                                                                                                 PropertyServerException
+    {
+        stewardshipManagementHandler.addDerivedDataClassification(connectorUserId, elementGUID, properties, metadataSourceOptions);
+    }
+
+
+    /**
+     * Update the derived data classification for an element.
+     *
+     * @param elementGUID element to link it to - its type must inherit from Referenceable.
+     * @param updateOptions  options to control access to open metadata
+     * @param properties whether the content can be produced again, its recipe process, the state of the inputs and the cost hint
+     *
+     * @throws InvalidParameterException element not known, null userId or guid
+     * @throws PropertyServerException problem accessing property server
+     * @throws UserNotAuthorizedException security access problem
+     */
+    public void updateDerivedDataClassification(String              elementGUID,
+                                               DerivedDataProperties properties,
+                                               UpdateOptions       updateOptions) throws InvalidParameterException,
+                                                                                         UserNotAuthorizedException,
+                                                                                         PropertyServerException
+    {
+        stewardshipManagementHandler.updateDerivedDataClassification(connectorUserId, elementGUID, properties, updateOptions);
+    }
+
+
+    /**
+     * Remove the derived data classification from an element.
+     *
+     * @param elementGUID element where the classification needs to be removed.
+     * @param metadataSourceOptions  options to control access to open metadata
+     *
+     * @throws InvalidParameterException asset or element not known, null userId or guid
+     * @throws PropertyServerException problem accessing property server
+     * @throws UserNotAuthorizedException security access problem
+     */
+    public void clearDerivedDataClassification(String                elementGUID,
+                                              MetadataSourceOptions metadataSourceOptions) throws InvalidParameterException,
+                                                                                                  UserNotAuthorizedException,
+                                                                                                  PropertyServerException
+    {
+        stewardshipManagementHandler.clearDerivedDataClassification(connectorUserId, elementGUID, metadataSourceOptions);
+    }
+
+
+    /**
+     * Add the sealed classification for an element.
+     *
+     * @param elementGUID element to link it to - its type must inherit from Referenceable.
+     * @param metadataSourceOptions  options to control access to open metadata
+     * @param properties when the content was sealed, where its manifest is and what the last verification found
+     *
+     * @throws InvalidParameterException element not known, null userId or guid
+     * @throws PropertyServerException problem accessing property server
+     * @throws UserNotAuthorizedException security access problem
+     */
+    public void  addSealedClassification(String                elementGUID,
+                                             SealedProperties  properties,
+                                             MetadataSourceOptions metadataSourceOptions) throws InvalidParameterException,
+                                                                                                 UserNotAuthorizedException,
+                                                                                                 PropertyServerException
+    {
+        stewardshipManagementHandler.addSealedClassification(connectorUserId, elementGUID, properties, metadataSourceOptions);
+    }
+
+
+    /**
+     * Update the sealed classification for an element.
+     *
+     * @param elementGUID element to link it to - its type must inherit from Referenceable.
+     * @param updateOptions  options to control access to open metadata
+     * @param properties when the content was sealed, where its manifest is and what the last verification found
+     *
+     * @throws InvalidParameterException element not known, null userId or guid
+     * @throws PropertyServerException problem accessing property server
+     * @throws UserNotAuthorizedException security access problem
+     */
+    public void updateSealedClassification(String              elementGUID,
+                                               SealedProperties properties,
+                                               UpdateOptions       updateOptions) throws InvalidParameterException,
+                                                                                         UserNotAuthorizedException,
+                                                                                         PropertyServerException
+    {
+        stewardshipManagementHandler.updateSealedClassification(connectorUserId, elementGUID, properties, updateOptions);
+    }
+
+
+    /**
+     * Remove the sealed classification from an element.
+     *
+     * @param elementGUID element where the classification needs to be removed.
+     * @param metadataSourceOptions  options to control access to open metadata
+     *
+     * @throws InvalidParameterException asset or element not known, null userId or guid
+     * @throws PropertyServerException problem accessing property server
+     * @throws UserNotAuthorizedException security access problem
+     */
+    public void clearSealedClassification(String                elementGUID,
+                                              MetadataSourceOptions metadataSourceOptions) throws InvalidParameterException,
+                                                                                                  UserNotAuthorizedException,
+                                                                                                  PropertyServerException
+    {
+        stewardshipManagementHandler.clearSealedClassification(connectorUserId, elementGUID, metadataSourceOptions);
+    }
+
+
+    /**
+     * Add the content relevance classification for an element.
+     *
+     * @param elementGUID element to link it to - its type must inherit from Referenceable.
+     * @param metadataSourceOptions  options to control access to open metadata
+     * @param properties the relevance class, the basis for it and the confidence in it
+     *
+     * @throws InvalidParameterException element not known, null userId or guid
+     * @throws PropertyServerException problem accessing property server
+     * @throws UserNotAuthorizedException security access problem
+     */
+    public void  addContentRelevanceClassification(String                elementGUID,
+                                             ContentRelevanceProperties  properties,
+                                             MetadataSourceOptions metadataSourceOptions) throws InvalidParameterException,
+                                                                                                 UserNotAuthorizedException,
+                                                                                                 PropertyServerException
+    {
+        stewardshipManagementHandler.addContentRelevanceClassification(connectorUserId, elementGUID, properties, metadataSourceOptions);
+    }
+
+
+    /**
+     * Update the content relevance classification for an element.
+     *
+     * @param elementGUID element to link it to - its type must inherit from Referenceable.
+     * @param updateOptions  options to control access to open metadata
+     * @param properties the relevance class, the basis for it and the confidence in it
+     *
+     * @throws InvalidParameterException element not known, null userId or guid
+     * @throws PropertyServerException problem accessing property server
+     * @throws UserNotAuthorizedException security access problem
+     */
+    public void updateContentRelevanceClassification(String              elementGUID,
+                                               ContentRelevanceProperties properties,
+                                               UpdateOptions       updateOptions) throws InvalidParameterException,
+                                                                                         UserNotAuthorizedException,
+                                                                                         PropertyServerException
+    {
+        stewardshipManagementHandler.updateContentRelevanceClassification(connectorUserId, elementGUID, properties, updateOptions);
+    }
+
+
+    /**
+     * Remove the content relevance classification from an element.
+     *
+     * @param elementGUID element where the classification needs to be removed.
+     * @param metadataSourceOptions  options to control access to open metadata
+     *
+     * @throws InvalidParameterException asset or element not known, null userId or guid
+     * @throws PropertyServerException problem accessing property server
+     * @throws UserNotAuthorizedException security access problem
+     */
+    public void clearContentRelevanceClassification(String                elementGUID,
+                                              MetadataSourceOptions metadataSourceOptions) throws InvalidParameterException,
+                                                                                                  UserNotAuthorizedException,
+                                                                                                  PropertyServerException
+    {
+        stewardshipManagementHandler.clearContentRelevanceClassification(connectorUserId, elementGUID, metadataSourceOptions);
     }
 
 

@@ -3759,6 +3759,46 @@ public abstract class OMRSMetadataCollection implements AuditLoggingComponent
         }
     }
 
+
+    /**
+     * Return the changes that this metadata collection stored in a period of time, oldest first.  Each change is
+     * a version of an entity, relationship or classification.  The result includes the watermark to use as the
+     * fromTime of the next request, so that a caller can follow the changes without missing or repeating one.
+     * <br><br>
+     * The changes are taken from the versions of the instances that the repository keeps.  A soft-delete is a
+     * version and so it is returned.  A purge removes every version of an instance - it leaves nothing behind,
+     * and so the changes to a purged instance, and the purge itself, are not returned.
+     * <br><br>
+     * This is an optional function.  The default implementation reports that it is not supported.
+     *
+     * @param userId unique identifier for requesting user.
+     * @param fromTime the start of the period (inclusive) - typically the watermark from the previous request.
+     *                 Null means from the earliest change.
+     * @param toTime the end of the period (exclusive).  Null means now.
+     * @param maxChanges the number of changes wanted - 0 for all the changes in the period.  More are returned
+     *                   if more than this number of changes were made at the same time.
+     * @return the changes and the next watermark
+     * @throws InvalidParameterException the userId is null or the fromTime is after the toTime
+     * @throws RepositoryErrorException a problem communicating with the metadata repository where the metadata collection is stored.
+     * @throws FunctionNotSupportedException the repository does not keep the versions of its instances.
+     * @throws UserNotAuthorizedException the userId is not permitted to perform this operation.
+     */
+    public InstanceChangeList getInstanceChanges(String userId,
+                                                 Date   fromTime,
+                                                 Date   toTime,
+                                                 int    maxChanges) throws InvalidParameterException,
+                                                                           RepositoryErrorException,
+                                                                           FunctionNotSupportedException,
+                                                                           UserNotAuthorizedException
+    {
+        final String methodName = "getInstanceChanges";
+
+        reportUnsupportedOptionalFunction(methodName);
+
+        return null;
+    }
+
+
     /**
      * Return an exception to indicate that the method is unsupported but this is ok because it is optional.
      *

@@ -24,6 +24,7 @@ import org.odpi.openmetadata.repositoryservices.enterprise.repositoryconnector.c
 import org.odpi.openmetadata.repositoryservices.enterprise.repositoryconnector.executors.*;
 import org.odpi.openmetadata.repositoryservices.ffdc.OMRSAuditCode;
 import org.odpi.openmetadata.repositoryservices.ffdc.OMRSErrorCode;
+import org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.utilities.InstanceChangeWindow;
 import org.odpi.openmetadata.repositoryservices.ffdc.exception.*;
 
 import java.util.*;
@@ -5144,5 +5145,82 @@ class EnterpriseOMRSMetadataCollection extends OMRSMetadataCollectionBase
         throw new FunctionNotSupportedException(OMRSErrorCode.ENTERPRISE_NOT_SUPPORTED.getMessageDefinition(methodName),
                                                 this.getClass().getName(),
                                                 methodName);
+    }
+
+
+    /**
+     * Return the changes that this metadata collection stored in a period of time, oldest first.  Each change is
+     * a version of an entity, relationship or classification.  The result includes the watermark to use as the
+     * fromTime of the next request.  Purged instances are not returned.
+     *
+     * @param userId unique identifier for requesting user.
+     * @param fromTime the start of the period (inclusive).  Null means from the earliest change.
+     * @param toTime the end of the period (exclusive).  Null means now.
+     * @param maxChanges the number of changes wanted - 0 for all the changes in the period.
+     * @return the changes and the next watermark
+     * @throws InvalidParameterException the userId is null or the fromTime is after the toTime
+     * @throws RepositoryErrorException a problem communicating with the metadata repository where the metadata collection is stored.
+     * @throws FunctionNotSupportedException the repository does not keep the versions of its instances.
+     * @throws UserNotAuthorizedException the userId is not permitted to perform this operation.
+     */
+    @Override
+    public InstanceChangeList getInstanceChanges(String userId,
+                                                 Date   fromTime,
+                                                 Date   toTime,
+                                                 int    maxChanges) throws InvalidParameterException,
+                                                                           RepositoryErrorException,
+                                                                           FunctionNotSupportedException,
+                                                                           UserNotAuthorizedException
+    {
+        final String methodName              = "getInstanceChanges";
+        final String timeRangeParameterNames = "fromTime/toTime";
+
+        /*
+         * Validate parameters
+         */
+        super.basicRequestValidation(userId, methodName);
+        repositoryValidator.validateDateRange(repositoryName, timeRangeParameterNames, fromTime, toTime, methodName);
+
+        /*
+         * Each repository is asked for its changes in the same period.  The repositories that do not keep the
+         * versions of their instances, or are called remotely, do not support the request and are skipped.
+         * A repository may return fewer changes than are in the period, so the combined results end at the
+         * earliest of the watermarks returned.
+         */
+        Date endTime = (toTime != null) ? toTime : new Date();
+
+        List<OMRSRepositoryConnector> cohortConnectors = enterpriseParentConnector.getCohortConnectors(methodName);
+        List<InstanceChangeList>      pages            = new ArrayList<>();
+
+        for (OMRSRepositoryConnector cohortConnector : cohortConnectors)
+        {
+            if (cohortConnector != null)
+            {
+                try
+                {
+                    InstanceChangeList page = cohortConnector.getMetadataCollection().getInstanceChanges(userId, fromTime, endTime, maxChanges);
+
+                    if (page != null)
+                    {
+                        pages.add(page);
+                    }
+                }
+                catch (FunctionNotSupportedException notSupported)
+                {
+                    /*
+                     * Skip this repository.
+                     */
+                }
+            }
+        }
+
+        InstanceChangeList changes = InstanceChangeWindow.mergeChanges(fromTime, pages);
+
+        if (changes == null)
+        {
+            reportUnsupportedOptionalFunction(methodName);
+        }
+
+        return changes;
     }
 }

@@ -191,6 +191,25 @@ public enum OpenLineageIntegrationConnectorAuditCode implements AuditLogMessageS
                           "Correct the fileMatching configuration property in the connector's connection and restart the connector.",
                           "https://egeria-project.org/egeria-solutions/leveraging-open-lineage/overview/"),
 
+    /**
+     * OPEN-LINEAGE-INTEGRATION-CONNECTOR-0036 - The {0} integration connector is ignoring the value {1} of its parameterMaterialization configuration property because it is not one of {2}; it is using {3}
+     */
+    INVALID_PARAMETER_MATERIALIZATION("OPEN-LINEAGE-INTEGRATION-CONNECTOR-0036",
+                                      AuditLogRecordSeverityLevel.ERROR,
+                                      "The {0} integration connector is ignoring the value {1} of its parameterMaterialization configuration property because it is not one of {2}; it is using {3}",
+                                      "The connector records the parameter values of the runs it catalogues using its default materialization.",
+                                      "Correct the parameterMaterialization configuration property in the connector's connection and restart the connector.",
+                                      "https://egeria-project.org/egeria-solutions/leveraging-open-lineage/overview/"),
+
+    /**
+     * OPEN-LINEAGE-INTEGRATION-CONNECTOR-0037 - The {0} integration connector has classified element {1} as Superseded by {2} because run {3} lists dataset {4} in its run retry facet
+     */
+    DATA_SET_SUPERSEDED("OPEN-LINEAGE-INTEGRATION-CONNECTOR-0037",
+                        AuditLogRecordSeverityLevel.INFO,
+                        "The {0} integration connector has classified element {1} as Superseded by {2} because run {3} lists dataset {4} in its run retry facet",
+                        "The element that describes the dataset is kept, and is marked as superseded from the time that the run completed.",
+                        "No action is required.  This message records that results reported earlier have been replaced."),
+
     ;
 
 

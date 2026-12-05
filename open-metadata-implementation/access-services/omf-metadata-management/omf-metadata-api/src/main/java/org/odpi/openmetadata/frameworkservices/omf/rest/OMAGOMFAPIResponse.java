@@ -25,6 +25,8 @@ import static com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.PUBLIC_
                 @JsonSubTypes.Type(value = OpenMetadataElementsResponse.class, name = "OpenMetadataElementsResponse"),
                 @JsonSubTypes.Type(value = RelatedMetadataElementListResponse.class, name = "RelatedMetadataElementListResponse"),
                 @JsonSubTypes.Type(value = OpenMetadataRelationshipListResponse.class, name = "OpenMetadataRelationshipListResponse"),
+                @JsonSubTypes.Type(value = MetadataChangesResponse.class, name = "MetadataChangesResponse"),
+                @JsonSubTypes.Type(value = GovernanceContextBundlesResponse.class, name = "GovernanceContextBundlesResponse"),
         })
 public abstract class OMAGOMFAPIResponse extends FFDCResponseBase
 {

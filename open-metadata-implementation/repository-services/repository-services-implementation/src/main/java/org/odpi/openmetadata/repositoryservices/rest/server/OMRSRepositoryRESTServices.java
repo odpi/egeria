@@ -2068,6 +2068,64 @@ public class OMRSRepositoryRESTServices
 
 
     /**
+     * Return the changes that this metadata collection stored in a period of time, oldest first.  Each change is
+     * a version of an entity, relationship or classification.  The result includes the watermark to use as the
+     * fromTime of the next request, so that a caller can follow the changes without missing or repeating one.
+     * A soft-delete is a version and so it is returned.  A purge removes every version of an instance and so
+     * neither it, nor the changes to the purged instance, are returned.
+     *
+     * @param serverName unique identifier for requested server.
+     * @param userId unique identifier for requesting user.
+     * @param requestBody the period (fromTime inclusive - null for the earliest change; toTime exclusive - null
+     *                    for now) and the number of changes wanted in pageSize (0 for all the changes in the period).
+     * @return InstanceChangeListResponse:
+     * the changes and the next watermark or
+     * InvalidParameterException the userId is null or the fromTime is after the toTime or
+     * RepositoryErrorException a problem communicating with the metadata repository where
+     *                                    the metadata collection is stored or
+     * FunctionNotSupportedException the repository does not keep the versions of its instances or
+     * UserNotAuthorizedException the userId is not permitted to perform this operation.
+     */
+    public InstanceChangeListResponse getInstanceChanges(String              serverName,
+                                                         String              userId,
+                                                         HistoryRangeRequest requestBody)
+    {
+        final  String   methodName = "getInstanceChanges";
+
+        RESTCallToken token = restCallLogger.logRESTCall(serverName, userId, methodName, requestBody);
+
+        Date fromTime   = null;
+        Date toTime     = null;
+        int  maxChanges = 0;
+
+        InstanceChangeListResponse response = new InstanceChangeListResponse();
+
+        if (requestBody != null)
+        {
+            fromTime   = requestBody.getFromTime();
+            toTime     = requestBody.getToTime();
+            maxChanges = requestBody.getPageSize();
+        }
+
+        AuditLog auditLog = null;
+        try
+        {
+            auditLog = instanceHandler.getAuditLog(userId, serverName, methodName);
+            OMRSMetadataCollection metadataCollection = validateRepository(userId, serverName, methodName);
+
+            response.setInstanceChanges(metadataCollection.getInstanceChanges(userId, fromTime, toTime, maxChanges));
+        }
+        catch (Throwable error)
+        {
+            this.captureRuntimeExceptions(response, error, methodName, auditLog);
+        }
+
+        restCallLogger.logRESTCallReturn(token, response);
+        return response;
+    }
+
+
+    /**
      * Return a list of entities that match the supplied conditions.  The results can be returned over many pages.
      *
      * @param serverName unique identifier for requested server.

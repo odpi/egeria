@@ -21,6 +21,62 @@ public enum BasicFilesMonitoringConfigurationProperty
                             "Qualified name of the process to run each time a new file is detected and catalogued.",
                             "string",
                             "Coco:GovernanceActionProcess:ClinicalTrials:WeeklyMeasurements:Onboarding"),
+
+    /**
+     * The governance zones for a new file or folder that has no catalogued parent folder with zones of its own.
+     */
+    FALLBACK_ZONES ("fallbackZones",
+                    "Comma-separated list of the governance zones for a new file or folder that has no catalogued parent folder with zones of its own.  When the nearest catalogued parent folder has zones, the new element is given exactly those zones and this property is not used.",
+                    "array<string>",
+                    "quarantine,landing-area"),
+
+    /**
+     * Controls whether a compound asset is catalogued as a single data set.
+     */
+    COMPOUND_ASSET_FOLDING ("compoundAssetFolding",
+                            "Controls how compound assets are catalogued.  A compound asset is a single data set that is stored as many files, such as an OpenFOAM case or a Zarr store.  The default value is 'FOLD': each compound asset is catalogued as one DataFileCollection and the files inside it are not catalogued.  If it is set to 'NONE' then every file is catalogued individually.",
+                            "string",
+                            "NONE"),
+
+    /**
+     * Additional rules for recognizing compound assets.
+     */
+    COMPOUND_ASSET_RULES ("compoundAssetRules",
+                          "Additional rules for recognizing compound assets.  They are added to the rules stored in the open metadata reference data, and a rule with the same name as a stored rule replaces it.  There is one rule per line (or separated by '|'), written as the rule's name, a colon and then its conditions separated by semicolons.",
+                          "string",
+                          "mesh-case: ruleType=directorySignature; requiredDirectories=mesh,results; deployedImplementationType=Mesh Case"),
+
+    /**
+     * Controls whether the connector works out the content relevance of each file that it catalogues.
+     */
+    CONTENT_RELEVANCE_ASSIGNMENT ("contentRelevanceAssignment",
+                                  "Controls whether the connector works out the part that each file plays in the content that it belongs to (scratch, intermediate, backup and so on) and records it in a ContentRelevance classification on the file's catalog entry.  The default value is 'RULES': the content relevance rules in the open metadata reference data, plus any in the contentRelevanceRules configuration property, are tested against the file's name and the directories that it is in, and the first rule that matches decides the relevance class.  A file that no rule matches is not classified, and a ContentRelevance classification that is already on a catalog entry is never changed.  If it is set to 'NONE' then the connector does not add ContentRelevance classifications.",
+                                  "string",
+                                  "NONE"),
+
+    /**
+     * Additional rules for working out the content relevance of a file.
+     */
+    CONTENT_RELEVANCE_RULES ("contentRelevanceRules",
+                             "Additional rules for working out the content relevance of a file.  They are added to the rules stored in the open metadata reference data, and a rule with the same name as a stored rule replaces it.  The rules are used in the order of their names.  There is one rule per line (or separated by '|'), written as the rule's name, a colon and then its conditions separated by semicolons.  The conditions are relevanceClass, fileNames and directoryNames (comma-separated lists of names that may include * and ?) and confidence (1-100).",
+                             "string",
+                             "08-solver-scratch: relevanceClass=scratch; fileNames=*.dat; directoryNames=work; confidence=90"),
+
+    /**
+     * The OpenLineage namespace recorded with each catalogued file, folder and compound asset.
+     */
+    OPEN_LINEAGE_NAMESPACE ("openLineageNamespace",
+                            "The OpenLineage namespace that the files in this directory are reported in.  It is stored in the namespacePath property of each file, folder and compound asset that the connector catalogues, alongside the canonical path name in the resourceName property.  Together they are the OpenLineage identity of the element, so that lineage from any machine that reports this namespace and the canonical path name is attached to it.  The default value is 'file'.",
+                            "string",
+                            "file"),
+
+    /**
+     * Controls what happens to a catalog entry when its file, directory or compound asset can not be found.
+     */
+    MISSING_RESOURCE_CONFIRMATION ("missingResourceConfirmation",
+                                   "Controls what happens to the catalog entry for a file, directory or compound asset that can not be found.  The default value is 'SECOND_ABSENCE': the first time the resource is missing, the connector records a 'Missing Resource' request for action against the catalog entry and leaves it alone; the catalog entry is archived or deleted if the resource is still missing at the next refresh, and the request for action is removed if the resource is back.  One absence is not reliable evidence that a resource has gone, particularly on network storage.  If it is set to 'IMMEDIATE' then the catalog entry is archived or deleted the first time that the resource is missing.",
+                                   "string",
+                                   "IMMEDIATE"),
     ;
 
     public final String           name;

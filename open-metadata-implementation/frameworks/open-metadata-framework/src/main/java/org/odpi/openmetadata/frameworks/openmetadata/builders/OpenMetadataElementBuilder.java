@@ -1033,6 +1033,31 @@ public class OpenMetadataElementBuilder
                                     elementProperties = propertyHelper.addStringMapProperty(elementProperties,
                                                                                             OpenMetadataProperty.ACTION_PROPERTIES.name,
                                                                                             requestForActionProperties.getActionProperties());
+
+                                    if (properties instanceof PathViolationAnnotationProperties pathViolationAnnotationProperties)
+                                    {
+                                        elementProperties = propertyHelper.addStringProperty(elementProperties,
+                                                                                             OpenMetadataProperty.RULE_VIOLATED.name,
+                                                                                             pathViolationAnnotationProperties.getRuleViolated());
+
+                                        elementProperties = propertyHelper.addStringProperty(elementProperties,
+                                                                                             OpenMetadataProperty.OFFENDING_PATH.name,
+                                                                                             pathViolationAnnotationProperties.getOffendingPath());
+
+                                        elementProperties = propertyHelper.addStringProperty(elementProperties,
+                                                                                             OpenMetadataProperty.EXPECTED_PATTERN.name,
+                                                                                             pathViolationAnnotationProperties.getExpectedPattern());
+                                    }
+                                }
+                                else if (properties instanceof FingerprintAnnotationProperties fingerprintAnnotationProperties)
+                                {
+                                    elementProperties = propertyHelper.addStringProperty(elementProperties,
+                                                                                         OpenMetadataProperty.CHANGE_FINGERPRINT.name,
+                                                                                         fingerprintAnnotationProperties.getChangeFingerprint());
+
+                                    elementProperties = propertyHelper.addStringProperty(elementProperties,
+                                                                                         OpenMetadataProperty.CHANGE_FINGERPRINT_ALGORITHM.name,
+                                                                                         fingerprintAnnotationProperties.getChangeFingerprintAlgorithm());
                                 }
                                 else if (properties instanceof ResourceProfileAnnotationProperties resourceProfileAnnotationProperties)
                                 {
@@ -1182,6 +1207,20 @@ public class OpenMetadataElementBuilder
                                                                                        OpenMetadataProperty.RESOLVED_FINDING_COUNT.name,
                                                                                        securityPostureAnnotationProperties.getResolvedFindingCount());
                                 }
+                            }
+                            else if (properties instanceof DirectoryStructureAnnotationProperties directoryStructureAnnotationProperties)
+                            {
+                                elementProperties = propertyHelper.addStringProperty(elementProperties,
+                                                                                     OpenMetadataProperty.PROPOSED_TEMPLATE.name,
+                                                                                     directoryStructureAnnotationProperties.getProposedTemplate());
+
+                                elementProperties = propertyHelper.addIntProperty(elementProperties,
+                                                                                  OpenMetadataProperty.HOMOGENEITY.name,
+                                                                                  directoryStructureAnnotationProperties.getHomogeneity());
+
+                                elementProperties = propertyHelper.addIntProperty(elementProperties,
+                                                                                  OpenMetadataProperty.CONFORMANCE_SCORE.name,
+                                                                                  directoryStructureAnnotationProperties.getConformanceScore());
                             }
                             else if (properties instanceof SchemaAnalysisAnnotationProperties schemaAnalysisAnnotationProperties)
                             {
@@ -2138,6 +2177,12 @@ public class OpenMetadataElementBuilder
                                                                                                   OpenMetadataProperty.NAME_PATTERNS.name,
                                                                                                   namingStandardRuleProperties.getNamePatterns());
                                     }
+                                    else if (governanceRuleProperties instanceof LayoutStandardRuleProperties layoutStandardRuleProperties)
+                                    {
+                                        elementProperties = propertyHelper.addStringProperty(elementProperties,
+                                                                                             OpenMetadataProperty.ENFORCEMENT_MODE.name,
+                                                                                             layoutStandardRuleProperties.getEnforcementMode());
+                                    }
                                     else if (governanceRuleProperties instanceof DataQualityRuleProperties dataQualityRuleProperties)
                                     {
                                         elementProperties = propertyHelper.addStringProperty(elementProperties,
@@ -2367,7 +2412,29 @@ public class OpenMetadataElementBuilder
                                                                                        schemaAttributeProperties.getSortOrder().name());
                                 }
 
-                                if (properties instanceof APIParameterProperties apiParameterProperties)
+                                if (properties instanceof PathSegmentAttributeProperties pathSegmentAttributeProperties)
+                                {
+                                    elementProperties = propertyHelper.addStringProperty(elementProperties,
+                                                                                         OpenMetadataProperty.SEGMENT_TYPE.name,
+                                                                                         pathSegmentAttributeProperties.getSegmentType());
+
+                                    elementProperties = propertyHelper.addStringProperty(elementProperties,
+                                                                                         OpenMetadataProperty.NAME_PATTERN.name,
+                                                                                         pathSegmentAttributeProperties.getNamePattern());
+
+                                    elementProperties = propertyHelper.addBooleanProperty(elementProperties,
+                                                                                          OpenMetadataProperty.REQUIRED.name,
+                                                                                          pathSegmentAttributeProperties.getRequired());
+
+                                    elementProperties = propertyHelper.addBooleanProperty(elementProperties,
+                                                                                          OpenMetadataProperty.MULTIPLE.name,
+                                                                                          pathSegmentAttributeProperties.getMultiple());
+
+                                    elementProperties = propertyHelper.addStringProperty(elementProperties,
+                                                                                         OpenMetadataProperty.ARTIFACT_ROLE.name,
+                                                                                         pathSegmentAttributeProperties.getArtifactRole());
+                                }
+                                else if (properties instanceof APIParameterProperties apiParameterProperties)
                                 {
                                     elementProperties = propertyHelper.addStringProperty(elementProperties,
                                                                                          OpenMetadataProperty.PARAMETER_TYPE.name,

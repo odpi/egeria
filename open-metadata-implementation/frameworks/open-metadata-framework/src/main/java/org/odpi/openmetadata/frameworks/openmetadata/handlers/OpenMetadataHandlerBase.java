@@ -806,6 +806,17 @@ public class OpenMetadataHandlerBase
                 }
             }
 
+            /*
+             * A search that was asked to leave out content relevance classes reports how many elements it hid.
+             * These counts are passed on with the converted elements.
+             */
+            Map<String, Long> hiddenElementCounts = FilteredElementList.getHiddenElementCounts(openMetadataElements);
+
+            if (hiddenElementCounts != null)
+            {
+                return new FilteredElementList<>(openMetadataRootElements, hiddenElementCounts);
+            }
+
             return openMetadataRootElements;
         }
 

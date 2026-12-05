@@ -17,12 +17,18 @@ import org.odpi.openmetadata.commonservices.ffdc.rest.UpdateClassificationReques
 import org.odpi.openmetadata.frameworks.openmetadata.enums.DeploymentStatus;
 import org.odpi.openmetadata.frameworks.openmetadata.metadataelements.ElementClassification;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.ClassificationBeanProperties;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.ContentRelevanceProperties;
+import org.odpi.openmetadata.frameworks.openmetadata.enums.Regenerability;
+import org.odpi.openmetadata.frameworks.openmetadata.enums.SealStatus;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.DerivedDataProperties;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.SealedProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.IncompleteProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.InstanceMetadataProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.MemberPopularityProfileProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.MetamodelInstanceProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.PromiseProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.UsageActivityProperties;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.SupersededProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.assets.DataScopeProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.assets.referencedata.ReferenceDataProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.datadictionaries.ObjectIdentifierProperties;
@@ -47,6 +53,7 @@ import org.odpi.openmetadata.frameworks.openmetadata.search.LevelIdentifierQuery
 import org.odpi.openmetadata.frameworks.openmetadata.search.SecurityTagQueryProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.types.OpenMetadataType;
 
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
@@ -353,6 +360,198 @@ public class ClassificationExplorerClassificationsFVT
         assertNull(classification(elementGUID, OpenMetadataType.DATA_SCOPE_CLASSIFICATION.typeName));
         assertNull(classification(elementGUID, OpenMetadataType.USAGE_ACTIVITY_CLASSIFICATION.typeName));
         assertNull(classification(elementGUID, OpenMetadataType.MEMBER_POPULARITY_PROFILE_CLASSIFICATION.typeName));
+    }
+
+
+    /**
+     * Superseded: add, update (merge), found by the classification, remove.
+     */
+    @Test
+    @Order(9)
+    void superseded()
+    {
+        SupersededProperties superseded = new SupersededProperties();
+        superseded.setSupersededBy(otherGUID);
+        superseded.setReason("non-convergence");
+
+        classify(elementGUID, "/superseded", superseded);
+
+        SupersededProperties storedSuperseded = assertInstanceOf(SupersededProperties.class,
+                                                                 classificationProperties(OpenMetadataType.SUPERSEDED_CLASSIFICATION.typeName));
+        assertEquals(otherGUID, storedSuperseded.getSupersededBy());
+        assertEquals("non-convergence", storedSuperseded.getReason());
+
+        assertTrue(byClassification(OpenMetadataType.SUPERSEDED_CLASSIFICATION.typeName).contains(elementGUID));
+
+        SupersededProperties newSuperseded = new SupersededProperties();
+        newSuperseded.setReason("mesh refined");
+
+        update(elementGUID, "/superseded", newSuperseded);
+
+        storedSuperseded = assertInstanceOf(SupersededProperties.class,
+                                            classificationProperties(OpenMetadataType.SUPERSEDED_CLASSIFICATION.typeName));
+        assertEquals(otherGUID, storedSuperseded.getSupersededBy());
+        assertEquals("mesh refined", storedSuperseded.getReason());
+
+        declassify(elementGUID, "/superseded");
+
+        assertNull(classification(elementGUID, OpenMetadataType.SUPERSEDED_CLASSIFICATION.typeName));
+        assertFalse(byClassification(OpenMetadataType.SUPERSEDED_CLASSIFICATION.typeName).contains(elementGUID));
+    }
+
+
+    /**
+     * ContentRelevance: add, update (merge), found by the classification, remove.
+     */
+    @Test
+    @Order(9)
+    void contentRelevance()
+    {
+        ContentRelevanceProperties contentRelevance = new ContentRelevanceProperties();
+        contentRelevance.setRelevanceClass("scratch");
+        contentRelevance.setBasis("file name matches *.tmp");
+        contentRelevance.setConfidence(80);
+
+        classify(elementGUID, "/content-relevance", contentRelevance);
+
+        ContentRelevanceProperties storedContentRelevance = assertInstanceOf(ContentRelevanceProperties.class,
+                                                                             classificationProperties(OpenMetadataType.CONTENT_RELEVANCE_CLASSIFICATION.typeName));
+        assertEquals("scratch", storedContentRelevance.getRelevanceClass());
+        assertEquals("file name matches *.tmp", storedContentRelevance.getBasis());
+        assertEquals(80, storedContentRelevance.getConfidence());
+
+        assertTrue(byClassification(OpenMetadataType.CONTENT_RELEVANCE_CLASSIFICATION.typeName).contains(elementGUID));
+
+        ContentRelevanceProperties newContentRelevance = new ContentRelevanceProperties();
+        newContentRelevance.setRelevanceClass("intermediate");
+        newContentRelevance.setBasis("steward decision");
+
+        update(elementGUID, "/content-relevance", newContentRelevance);
+
+        storedContentRelevance = assertInstanceOf(ContentRelevanceProperties.class,
+                                                  classificationProperties(OpenMetadataType.CONTENT_RELEVANCE_CLASSIFICATION.typeName));
+        assertEquals("intermediate", storedContentRelevance.getRelevanceClass());
+        assertEquals("steward decision", storedContentRelevance.getBasis());
+        assertEquals(80, storedContentRelevance.getConfidence());
+
+        declassify(elementGUID, "/content-relevance");
+
+        assertNull(classification(elementGUID, OpenMetadataType.CONTENT_RELEVANCE_CLASSIFICATION.typeName));
+        assertFalse(byClassification(OpenMetadataType.CONTENT_RELEVANCE_CLASSIFICATION.typeName).contains(elementGUID));
+    }
+
+
+    /**
+     * Sealed: add, update (merge) with the result of a verification, found by the classification, remove.
+     */
+    @Test
+    @Order(9)
+    void sealed()
+    {
+        Date sealedTime = new Date(1796326812000L);
+
+        SealedProperties sealed = new SealedProperties();
+        sealed.setSealedTime(sealedTime);
+        sealed.setSealedBy("garygeeke");
+        sealed.setManifestReference("/mnt/governance/seals/results.seal.json");
+        sealed.setManifestFingerprint("9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08");
+        sealed.setFingerprintAlgorithm("SHA-256");
+        sealed.setSealStatus(SealStatus.INTACT);
+        sealed.setVerificationLevel("FULL");
+
+        classify(elementGUID, "/sealed", sealed);
+
+        SealedProperties storedSealed = assertInstanceOf(SealedProperties.class,
+                                                         classificationProperties(OpenMetadataType.SEALED_CLASSIFICATION.typeName));
+        assertEquals(sealedTime, storedSealed.getSealedTime());
+        assertEquals("garygeeke", storedSealed.getSealedBy());
+        assertEquals("/mnt/governance/seals/results.seal.json", storedSealed.getManifestReference());
+        assertEquals("SHA-256", storedSealed.getFingerprintAlgorithm());
+        assertEquals(SealStatus.INTACT, storedSealed.getSealStatus());
+        assertNull(storedSealed.getLastVerifiedTime());
+
+        assertTrue(byClassification(OpenMetadataType.SEALED_CLASSIFICATION.typeName).contains(elementGUID));
+
+        Date verifiedTime = new Date(1796413212000L);
+
+        SealedProperties verification = new SealedProperties();
+        verification.setSealStatus(SealStatus.MISSING_MEMBERS);
+        verification.setLastVerifiedTime(verifiedTime);
+        verification.setLastVerifiedBy("survey");
+        verification.setVerificationLevel("QUICK");
+
+        update(elementGUID, "/sealed", verification);
+
+        storedSealed = assertInstanceOf(SealedProperties.class,
+                                        classificationProperties(OpenMetadataType.SEALED_CLASSIFICATION.typeName));
+        assertEquals(SealStatus.MISSING_MEMBERS, storedSealed.getSealStatus());
+        assertEquals(verifiedTime, storedSealed.getLastVerifiedTime());
+        assertEquals("survey", storedSealed.getLastVerifiedBy());
+        assertEquals("QUICK", storedSealed.getVerificationLevel());
+        assertEquals(sealedTime, storedSealed.getSealedTime());
+        assertEquals("9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08", storedSealed.getManifestFingerprint());
+
+        declassify(elementGUID, "/sealed");
+
+        assertNull(classification(elementGUID, OpenMetadataType.SEALED_CLASSIFICATION.typeName));
+        assertFalse(byClassification(OpenMetadataType.SEALED_CLASSIFICATION.typeName).contains(elementGUID));
+    }
+
+
+    /**
+     * DerivedData: add, update (merge) with a later assessment, found by the classification, remove.
+     */
+    @Test
+    @Order(9)
+    void derivedData()
+    {
+        DerivedDataProperties derivedData = new DerivedDataProperties();
+        derivedData.setRegenerable(Regenerability.YES);
+        derivedData.setRecipeProcessGUID("3b1f3a56-1d0e-4f4c-9d3a-2b1c4d5e6f70");
+        derivedData.setInputCount(3);
+        derivedData.setInputsPresent(3);
+        derivedData.setInputsMissing(0);
+        derivedData.setInputsNotMeasured(0);
+        derivedData.setRegenerationCostHint(5400000L);
+        derivedData.setCostHintBasis("Elapsed time of the last successful run");
+        derivedData.setBasis("Lineage");
+
+        classify(elementGUID, "/derived-data", derivedData);
+
+        DerivedDataProperties storedDerivedData = assertInstanceOf(DerivedDataProperties.class,
+                                                                   classificationProperties(OpenMetadataType.DERIVED_DATA_CLASSIFICATION.typeName));
+        assertEquals(Regenerability.YES, storedDerivedData.getRegenerable());
+        assertEquals("3b1f3a56-1d0e-4f4c-9d3a-2b1c4d5e6f70", storedDerivedData.getRecipeProcessGUID());
+        assertEquals(3, storedDerivedData.getInputCount());
+        assertEquals(3, storedDerivedData.getInputsPresent());
+        assertEquals(0, storedDerivedData.getInputsMissing());
+        assertEquals(0, storedDerivedData.getInputsNotMeasured());
+        assertEquals(5400000L, storedDerivedData.getRegenerationCostHint());
+        assertEquals("Elapsed time of the last successful run", storedDerivedData.getCostHintBasis());
+        assertEquals("Lineage", storedDerivedData.getBasis());
+
+        assertTrue(byClassification(OpenMetadataType.DERIVED_DATA_CLASSIFICATION.typeName).contains(elementGUID));
+
+        DerivedDataProperties assessment = new DerivedDataProperties();
+        assessment.setRegenerable(Regenerability.NO);
+        assessment.setInputsPresent(2);
+        assessment.setInputsMissing(1);
+
+        update(elementGUID, "/derived-data", assessment);
+
+        storedDerivedData = assertInstanceOf(DerivedDataProperties.class,
+                                             classificationProperties(OpenMetadataType.DERIVED_DATA_CLASSIFICATION.typeName));
+        assertEquals(Regenerability.NO, storedDerivedData.getRegenerable());
+        assertEquals(2, storedDerivedData.getInputsPresent());
+        assertEquals(1, storedDerivedData.getInputsMissing());
+        assertEquals(3, storedDerivedData.getInputCount());
+        assertEquals("3b1f3a56-1d0e-4f4c-9d3a-2b1c4d5e6f70", storedDerivedData.getRecipeProcessGUID());
+        assertEquals(5400000L, storedDerivedData.getRegenerationCostHint());
+
+        declassify(elementGUID, "/derived-data");
+
+        assertNull(classification(elementGUID, OpenMetadataType.DERIVED_DATA_CLASSIFICATION.typeName));
+        assertFalse(byClassification(OpenMetadataType.DERIVED_DATA_CLASSIFICATION.typeName).contains(elementGUID));
     }
 
 

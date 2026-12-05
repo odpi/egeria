@@ -95,6 +95,16 @@ public enum FileDirectoryMetric implements SurveyMetric
      * The last time that a file was created in the surveyed directory (or any subdirectory).
      */
     LAST_FILE_MODIFIED_TIME ("lastFileModificationTime", "date", "Last file modification time", "The last time that a file was updated in the surveyed directory (or any subdirectory)."),
+
+    /**
+     * The modification time of the file in the surveyed directory (or any subdirectory) that has been left unchanged for the longest time.
+     */
+    OLDEST_FILE_MODIFIED_TIME ("oldestFileModificationTime", "date", "Oldest file modification time", "The modification time of the file in the surveyed directory (or any subdirectory) that has been left unchanged for the longest time."),
+
+    /**
+     * Whether the file modification times are measured values (measured) or could not be read from the file system (notEstablished).
+     */
+    DORMANCY_EVIDENCE ("dormancyEvidence", "string", "Dormancy evidence", "Whether the file modification times are measured values (measured) or could not be read from the file system (notEstablished).  When they are not established, no modification times are reported."),
     ;
 
 

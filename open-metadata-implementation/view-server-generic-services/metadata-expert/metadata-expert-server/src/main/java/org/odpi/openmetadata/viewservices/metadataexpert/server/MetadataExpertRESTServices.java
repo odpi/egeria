@@ -9,6 +9,7 @@ import org.odpi.openmetadata.commonservices.ffdc.RESTExceptionHandler;
 import org.odpi.openmetadata.commonservices.ffdc.rest.*;
 import org.odpi.openmetadata.frameworks.auditlog.AuditLog;
 import org.odpi.openmetadata.frameworks.openmetadata.client.OpenMetadataClient;
+import org.odpi.openmetadata.frameworks.openmetadata.governancecontext.GovernanceContextBundleBuilder;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.OpenMetadataEnumDef;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.OpenMetadataTypeDef;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.OpenMetadataTypeDefPatch;
@@ -20,6 +21,8 @@ import org.odpi.openmetadata.viewservices.metadataexpert.rest.MatchCriteriaListR
 import org.odpi.openmetadata.viewservices.metadataexpert.rest.PropertyComparisonOperatorListResponse;
 import org.slf4j.LoggerFactory;
 
+import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 
@@ -2874,6 +2877,132 @@ public class MetadataExpertRESTServices extends TokenController
         }
 
         restCallLogger.logRESTCallReturn(token, response);
+        return response;
+    }
+
+
+    /**
+     * Return the changes made to open metadata since a watermark, oldest first, with the watermark to pass on
+     * the next request.  A change that alters what was previously understood to be true - a restore, an
+     * element marked as superseded, or effectivity dates set in the past - is marked as a restatement.
+     * A change appears once it has settled, which is a few seconds after it was made.  Purged elements,
+     * relationships and classifications do not appear.
+     *
+     * @param serverName     name of server instance to route request to
+     * @param urlMarker  view service URL marker
+     * @param requestBody the watermark
+     *
+     * @return the changes and the next watermark or
+     *  InvalidParameterException one of the parameters is invalid
+     *  UserNotAuthorizedException the user is not able to access the changes
+     *  PropertyServerException a problem accessing the metadata store
+     */
+    public MetadataChangesResponse getMetadataChanges(String                     serverName,
+                                                      String                     urlMarker,
+                                                      MetadataChangesRequestBody requestBody)
+    {
+        final String methodName = "getMetadataChanges";
+
+        RESTCallToken token = restCallLogger.logRESTCall(serverName, methodName);
+
+        AuditLog auditLog = null;
+        MetadataChangesResponse response = new MetadataChangesResponse();
+
+        try
+        {
+            String userId = super.getUser(instanceHandler.getServiceName(), methodName);
+
+            restCallLogger.setUserId(token, userId);
+
+            auditLog = instanceHandler.getAuditLog(userId, serverName, methodName);
+
+            OpenMetadataClient handler = instanceHandler.getOpenMetadataHandler(userId, serverName, urlMarker, methodName);
+
+            if (requestBody != null)
+            {
+                response.setChangeList(handler.getMetadataChanges(userId, requestBody.getWatermark(), requestBody.getToTime(), requestBody.getMaxChanges()));
+            }
+            else
+            {
+                response.setChangeList(handler.getMetadataChanges(userId, null, null, 0));
+            }
+        }
+        catch (Throwable error)
+        {
+            restExceptionHandler.captureRuntimeExceptions(response, error, methodName, auditLog);
+        }
+
+        restCallLogger.logRESTCallReturn(token, response.toString());
+        return response;
+    }
+
+
+    /**
+     * Return the governance context of an element as it was at a point in time, in a canonical form with its
+     * fingerprint.  The same governance context always has the same fingerprint.
+     *
+     * @param serverName     name of server instance to route request to
+     * @param urlMarker  view service URL marker
+     * @param elementGUID unique identifier for the metadata element - null to use the list in the request body
+     * @param requestBody the times to read at and, optionally, a list of elements
+     *
+     * @return a bundle for each element or
+     *  InvalidParameterException an element is not known at the requested time
+     *  UserNotAuthorizedException the user is not able to access an element
+     *  PropertyServerException a problem accessing the metadata store
+     */
+    public GovernanceContextBundlesResponse getGovernanceContextBundles(String                             serverName,
+                                                                        String                             urlMarker,
+                                                                        String                             elementGUID,
+                                                                        GovernanceContextBundleRequestBody requestBody)
+    {
+        final String methodName = "getGovernanceContextBundles";
+
+        RESTCallToken token = restCallLogger.logRESTCall(serverName, methodName);
+
+        AuditLog auditLog = null;
+        GovernanceContextBundlesResponse response = new GovernanceContextBundlesResponse();
+
+        try
+        {
+            String userId = super.getUser(instanceHandler.getServiceName(), methodName);
+
+            restCallLogger.setUserId(token, userId);
+
+            auditLog = instanceHandler.getAuditLog(userId, serverName, methodName);
+
+            OpenMetadataClient handler = instanceHandler.getOpenMetadataHandler(userId, serverName, urlMarker, methodName);
+
+            GovernanceContextBundleBuilder bundleBuilder = new GovernanceContextBundleBuilder(handler);
+
+            List<String> elementGUIDs = new ArrayList<>();
+            Date         asOfTime      = null;
+            Date         effectiveTime = null;
+
+            if (elementGUID != null)
+            {
+                elementGUIDs.add(elementGUID);
+            }
+
+            if (requestBody != null)
+            {
+                asOfTime      = requestBody.getAsOfTime();
+                effectiveTime = requestBody.getEffectiveTime();
+
+                if ((elementGUID == null) && (requestBody.getElementGUIDs() != null))
+                {
+                    elementGUIDs.addAll(requestBody.getElementGUIDs());
+                }
+            }
+
+            response.setBundles(bundleBuilder.getGovernanceContextBundles(userId, elementGUIDs, asOfTime, effectiveTime));
+        }
+        catch (Throwable error)
+        {
+            restExceptionHandler.captureRuntimeExceptions(response, error, methodName, auditLog);
+        }
+
+        restCallLogger.logRESTCallReturn(token, response.toString());
         return response;
     }
 }

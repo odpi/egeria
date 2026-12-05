@@ -166,6 +166,33 @@ public class StewardInformerGovernanceActionConnectorTest
 
 
     /**
+     * The to do can be passed on under another action target name, so that the steps that follow do not treat
+     * it as the asset.
+     *
+     * @throws Exception not expected
+     */
+    @Test public void testToDoActionTargetName() throws Exception
+    {
+        when(governanceContext.getRequestParameters()).thenReturn(Map.of(TEMPLATE_GUID_PROPERTY, TEMPLATE_GUID,
+                                                                         StewardInformerRequestParameter.TO_DO_ACTION_TARGET_NAME.getName(), " stewardAction "));
+        when(governanceContext.getActionTargetElements()).thenReturn(List.of(this.actionTarget(ActionTarget.STEWARD.getName(), STEWARD_GUID)));
+
+        this.runService();
+
+        ArgumentCaptor<List<NewActionTarget>> newActionTargets = ArgumentCaptor.captor();
+
+        verify(governanceContext).recordCompletionStatus(eq(StewardInformerGuard.STEWARD_INFORMED.getCompletionStatus()),
+                                                         eq(List.of(StewardInformerGuard.STEWARD_INFORMED.getName())),
+                                                         isNull(),
+                                                         newActionTargets.capture(),
+                                                         nullable(AuditLogMessageDefinition.class));
+
+        assertEquals(newActionTargets.getValue().get(0).getActionTargetGUID(), TO_DO_GUID);
+        assertEquals(newActionTargets.getValue().get(0).getActionTargetName(), "stewardAction");
+    }
+
+
+    /**
      * The to do can not be created without a template.  A blank value counts as missing.
      *
      * @throws Exception not expected

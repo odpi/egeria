@@ -634,6 +634,11 @@ public class OpenMetadataWikiPages
     public static final String MODEL_0537_DISPLAY_SCHEMAS              = "https://egeria-project.org/types/5/0537-Display-Schemas/";
 
     /**
+     * <a href="https://egeria-project.org/types/5/0538-Directory-Schemas/">...</a>
+     */
+    public static final String MODEL_0538_DIRECTORY_SCHEMAS            = "https://egeria-project.org/types/5/0538-Directory-Schemas/";
+
+    /**
      * <a href="https://egeria-project.org/concepts/data-class/">...</a>
      */
     public static final String MODEL_0540_DATA_VALUE_SPECIFICATION = "https://egeria-project.org/types/5/0540-Data-Value-Specifications/";

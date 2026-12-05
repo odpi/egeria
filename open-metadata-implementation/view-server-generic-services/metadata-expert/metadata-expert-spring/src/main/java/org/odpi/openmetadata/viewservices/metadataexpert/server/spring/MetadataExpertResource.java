@@ -1619,4 +1619,91 @@ public class MetadataExpertResource
     {
         return restAPI.deleteEnumDef(serverName, urlMarker, enumDefGUID, enumDefName, requestBody);
     }
+
+
+    /**
+     * Return the changes made to open metadata since a watermark, oldest first, with the watermark to pass on
+     * the next request.
+     *
+     * @param serverName name of the server to route the request to
+     * @param urlMarker  view service URL marker
+     * @param requestBody the watermark
+     * @return the changes and the next watermark or
+     *  InvalidParameterException one of the parameters is null or invalid.
+     *  PropertyServerException a problem reading the changes from the repositories.
+     *  UserNotAuthorizedException the requesting user is not authorized to issue this request.
+     */
+    @PostMapping(path = "/metadata-changes/since-watermark")
+    @SecurityRequirement(name = "BearerAuthorization")
+
+    @Operation(summary="getMetadataChanges",
+            description="Return the changes made to open metadata since a watermark, oldest first, with the watermark to pass on the next request.  Each change is a new version of an element, relationship or classification.  A change that alters what was previously understood to be true - a restore, an element marked as superseded, or effectivity dates set in the past - is marked as a restatement.  A change appears a few seconds after it was made.  Purged elements, relationships and classifications do not appear.",
+            externalDocs=@ExternalDocumentation(description="Further Information",
+                    url="https://egeria-project.org/services/omvs/metadata-expert/overview/"))
+
+    public MetadataChangesResponse getMetadataChanges(@PathVariable String                     serverName,
+                                                      @PathVariable String                     urlMarker,
+                                                      @RequestBody(required = false)
+                                                      MetadataChangesRequestBody requestBody)
+    {
+        return restAPI.getMetadataChanges(serverName, urlMarker, requestBody);
+    }
+
+
+    /**
+     * Return the governance context of an element as it was at a point in time, in a canonical form with its
+     * fingerprint.
+     *
+     * @param serverName name of the server to route the request to
+     * @param urlMarker  view service URL marker
+     * @param elementGUID unique identifier of the element
+     * @param requestBody the times to read at
+     * @return the bundle or
+     *  InvalidParameterException the element is not known at the requested time.
+     *  PropertyServerException a problem reading from the repositories.
+     *  UserNotAuthorizedException the requesting user is not authorized to issue this request.
+     */
+    @PostMapping(path = "/metadata-elements/{elementGUID}/governance-context-bundle")
+    @SecurityRequirement(name = "BearerAuthorization")
+
+    @Operation(summary="getGovernanceContextBundle",
+            description="Return the governance context of an element as it was at a point in time: its zones and governance classifications, the glossary terms, data value specifications and valid values assigned to it and to its schema attributes, the governance definitions, licenses, certifications and agreements that cover it, and its external references.  The context is returned as canonical JSON with its SHA-256 fingerprint.  The same governance context always has the same fingerprint.",
+            externalDocs=@ExternalDocumentation(description="Further Information",
+                    url="https://egeria-project.org/services/omvs/metadata-expert/overview/"))
+
+    public GovernanceContextBundlesResponse getGovernanceContextBundle(@PathVariable String                             serverName,
+                                                                       @PathVariable String                             urlMarker,
+                                                                       @PathVariable String                             elementGUID,
+                                                                       @RequestBody(required = false)
+                                                                       GovernanceContextBundleRequestBody requestBody)
+    {
+        return restAPI.getGovernanceContextBundles(serverName, urlMarker, elementGUID, requestBody);
+    }
+
+
+    /**
+     * Return the governance context of each of a list of elements as they were at a point in time.
+     *
+     * @param serverName name of the server to route the request to
+     * @param urlMarker  view service URL marker
+     * @param requestBody the list of elements and the times to read at
+     * @return a bundle for each element or
+     *  InvalidParameterException one of the elements is not known at the requested time.
+     *  PropertyServerException a problem reading from the repositories.
+     *  UserNotAuthorizedException the requesting user is not authorized to issue this request.
+     */
+    @PostMapping(path = "/metadata-elements/governance-context-bundles")
+    @SecurityRequirement(name = "BearerAuthorization")
+
+    @Operation(summary="getGovernanceContextBundles",
+            description="Return the governance context bundle of each of the elements listed in the request body, all read at the same time.  The bundles are returned in the order of the elements' unique identifiers.",
+            externalDocs=@ExternalDocumentation(description="Further Information",
+                    url="https://egeria-project.org/services/omvs/metadata-expert/overview/"))
+
+    public GovernanceContextBundlesResponse getGovernanceContextBundles(@PathVariable String                             serverName,
+                                                                        @PathVariable String                             urlMarker,
+                                                                        @RequestBody  GovernanceContextBundleRequestBody requestBody)
+    {
+        return restAPI.getGovernanceContextBundles(serverName, urlMarker, null, requestBody);
+    }
 }

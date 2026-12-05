@@ -32,6 +32,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.testng.Assert.assertEquals;
 import static org.testng.Assert.assertFalse;
@@ -88,6 +89,20 @@ public class OpenMetadataHandlerBaseTest
                                               LOCAL_SERVICE,
                                               openMetadataClient,
                                               OpenMetadataType.COLLECTION.typeName);
+    }
+
+
+    /**
+     * A missing root element is returned unchanged without querying the metadata store.
+     *
+     * @throws Exception not expected
+     */
+    @Test
+    public void aNullRootElementNeedsNoPopulation() throws Exception
+    {
+        assertNull(handler.populateRootElement(USER_ID, null, new QueryOptions()),
+                   "a missing root element should remain null");
+        verifyNoInteractions(openMetadataClient);
     }
 
 

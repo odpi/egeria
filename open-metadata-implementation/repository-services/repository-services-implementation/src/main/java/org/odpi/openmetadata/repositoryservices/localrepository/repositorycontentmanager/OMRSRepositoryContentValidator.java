@@ -2067,6 +2067,7 @@ public class OMRSRepositoryContentValidator implements OMRSRepositoryValidator
                         case LIKE:
                         case NOT_LIKE:
                         case CASE_INSENSITIVE_LIKE:
+                        case CASE_INSENSITIVE_NOT_LIKE:
                         case STARTS_WITH:
                         case CASE_INSENSITIVE_STARTS_WITH:
                         case ENDS_WITH:
@@ -2111,6 +2112,12 @@ public class OMRSRepositoryContentValidator implements OMRSRepositoryValidator
                                                                     methodName,
                                                                     parameterName);
                             }
+                            break;
+                        case EQ:
+                        case NEQ:
+                        case IS_NULL:
+                        case NOT_NULL:
+                            // Any type of value may be compared for equality, and a value is ignored by the null tests
                             break;
                     }
                 }

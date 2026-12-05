@@ -149,6 +149,11 @@ The suite produces the results; this module decides what counts as a pass.
 * **Optional profiles are reported, not asserted.** A repository that does not implement an optional
   capability is still conformant, and failing the run for that would make the harness useless for
   measuring where the repository actually stands.
+* **The changes to instances can be followed.** This is the one optional profile that is asserted: *Follow
+  the changes to instances* must be `CONFORMANT_FULL_SUPPORT`. Both repositories this module runs against
+  keep the versions of their instances and the metadata change feed is read from them, so "no support"
+  here means `getInstanceChanges()` did not get through the OMRS REST API and client - which the suite
+  itself would accept without comment.
 
 Both servers send their audit log to the console and, through the SLF4J destination, to a single
 `build/cts-fvt-data/logs/audit.log`. That file is what makes a run diagnosable: a conformance run is mostly

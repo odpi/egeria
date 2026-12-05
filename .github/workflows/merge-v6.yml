@@ -37,7 +37,7 @@ jobs:
           cache-read-only: false
       # Just build but don't publish (yet)
       - name: build (no publish to maven central)
-        run: ./gradlew build
+        run: ./gradlew build codeCoverageReport
       # Now aggregate javadoc - main only
       - name: build aggregate javadoc
         if: ${{ github.ref == 'refs/heads/main'}}
@@ -106,7 +106,7 @@ jobs:
         with:
           name: Jacoco Coverage Report
           path: build/reports/jacoco/codeCoverageReport
-          if-no-files-found: ignore
+          if-no-files-found: error
       # Build and publish to Maven central for main branch only - this often fails which is why it is done last
       # main carries a -SNAPSHOT version, so build.gradle routes this to the Central Portal snapshot repo
       # (https://central.sonatype.com/repository/maven-snapshots/) rather than the release staging area

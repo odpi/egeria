@@ -1967,7 +1967,12 @@ public class QueryBuilder
             // java.sql.Timestamp keeps the millisecond component in the generated SQL literal.
             String asOfTimeLiteral = new java.sql.Timestamp(asOfTime.getTime()).toString();
 
-            return " (" + RepositoryColumn.VERSION_START_TIME.getColumnName() + " < '" + asOfTimeLiteral + "' and (" + RepositoryColumn.VERSION_END_TIME.getColumnName() + " is null or " + RepositoryColumn.VERSION_END_TIME.getColumnName() + " > '" + asOfTimeLiteral + "')) ";
+                        // A version is current from its version_start_time up to, and including, its version_end_time:
+            // the end time is set to one millisecond before the next version starts (see getVersionEndDate).
+            // Both comparisons therefore include the boundary.  When either excluded it, there was a
+            // millisecond at each change when no version of the instance was current, and an asOfTime read
+            // for that moment reported that the instance did not exist.
+            return " (" + RepositoryColumn.VERSION_START_TIME.getColumnName() + " <= '" + asOfTimeLiteral + "' and (" + RepositoryColumn.VERSION_END_TIME.getColumnName() + " is null or " + RepositoryColumn.VERSION_END_TIME.getColumnName() + " >= '" + asOfTimeLiteral + "')) ";
         }
     }
 

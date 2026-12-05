@@ -29,12 +29,12 @@ import static org.testng.Assert.assertTrue;
 public class FileSurveyProviderTest
 {
     /**
-     * The file survey measures the file after checking the asset.
+     * The file survey measures the file after checking the asset, then reports a seal that is not intact.
      */
     @Test public void testFileSurveyFinalAnalysisSteps()
     {
         validateFinalAnalysisSteps(new FileSurveyServiceProvider(),
-                                   List.of("Check Asset", "Measure Resource"));
+                                   List.of("Check Asset", "Measure Resource", "Produce Actions"));
     }
 
 

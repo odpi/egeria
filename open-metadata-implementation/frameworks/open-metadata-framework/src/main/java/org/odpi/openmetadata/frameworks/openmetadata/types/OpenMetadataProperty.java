@@ -2197,6 +2197,136 @@ public enum OpenMetadataProperty
     LINE_NUMBER("lineNumber", DataType.STRING, DataType.STRING.getDisplayName(), "Location of the call in the implementation.", "21", "942f07c9-54ba-44c4-8b9b-78753bc4fef2"),
 
     /**
+     * Unique identifier of the element that supersedes this element.
+     */
+    SUPERSEDED_BY("supersededBy", DataType.STRING, DataType.STRING.getDisplayName(), "Unique identifier (GUID) of the element that supersedes this element - for example, the replacement data, or the run of the process that restated it.", "f6c9b8c2-6d7b-4c59-9a43-0f0c2a5d3e11", "591c81a0-1cb7-456d-be86-ac853de8c752"),
+
+    /**
+     * The time when the content was sealed.
+     */
+    SEALED_TIME("sealedTime", DataType.DATE, DataType.DATE.getDisplayName(), "The time when the content was sealed.", null, "5f3c4838-a5ce-4e8a-af5f-657fee212e5e"),
+
+    /**
+     * The person, team or engine that sealed the content.
+     */
+    SEALED_BY("sealedBy", DataType.STRING, DataType.STRING.getDisplayName(), "The person, team or engine that sealed the content.", null, "d903581d-bd02-41d2-93be-11a3c12d3ee1"),
+
+    /**
+     * Where to find the manifest that lists the members of the sealed content, with the size and content hash of each one, as they were when the content was sealed.
+     */
+    MANIFEST_REFERENCE("manifestReference", DataType.STRING, DataType.STRING.getDisplayName(), "Where to find the manifest that lists the members of the sealed content, with the size and content hash of each one, as they were when the content was sealed.", "seals/5f0c5c2a-7d0e-4a65-8f4e-0f6f6f1b2a11.seal.json", "5c0e490a-6ea7-4f20-99c7-a115128c73dc"),
+
+    /**
+     * The hash of the manifest, so that a change to the manifest itself is detected.  The algorithm is in fingerprintAlgorithm.
+     */
+    MANIFEST_FINGERPRINT("manifestFingerprint", DataType.STRING, DataType.STRING.getDisplayName(), "The hash of the manifest, so that a change to the manifest itself is detected.  The algorithm is in fingerprintAlgorithm.", null, "c004e491-2cc1-4f33-8d19-454649af4391"),
+
+    /**
+     * The time when the content was last compared with what was recorded about it.
+     */
+    LAST_VERIFIED_TIME("lastVerifiedTime", DataType.DATE, DataType.DATE.getDisplayName(), "The time when the content was last compared with what was recorded about it.", null, "cc7cb258-00cc-4a24-8855-5f65224cce43"),
+
+    /**
+     * The person, team or engine that last compared the content with what was recorded about it.
+     */
+    LAST_VERIFIED_BY("lastVerifiedBy", DataType.STRING, DataType.STRING.getDisplayName(), "The person, team or engine that last compared the content with what was recorded about it.", null, "f6b18ea3-1fb3-49ff-9099-103ae0b7f08c"),
+
+    /**
+     * How thorough the last verification was: QUICK compares the names, sizes and modification times of the members; FULL also compares their content hashes.
+     */
+    VERIFICATION_LEVEL("verificationLevel", DataType.STRING, DataType.STRING.getDisplayName(), "How thorough the last verification was: QUICK compares the names, sizes and modification times of the members; FULL also compares their content hashes.", "QUICK", "6fb0f994-fe01-4bcf-9756-09f7cee7c3ee"),
+
+    /**
+     * What the last verification of the sealed content found.
+     */
+    SEAL_STATUS("sealStatus", DataType.STRING, SealStatus.getOpenTypeName(), "What the last verification of the sealed content found.", null, "ac92b3e7-da0c-48e9-9ee1-4139eade84fc"),
+
+    /**
+     * Whether the content can be produced again: the process that produces it is known and all of its inputs were found to be present.
+     */
+    REGENERABLE("regenerable", DataType.STRING, Regenerability.getOpenTypeName(), "Whether the content can be produced again: the process that produces it is known and all of its inputs were found to be present.", null, "767fe49c-e2e8-4bb5-995a-ba7ccf225729"),
+
+    /**
+     * The unique identifier of the process that produces the content - its recipe.
+     */
+    RECIPE_PROCESS_GUID("recipeProcessGUID", DataType.STRING, DataType.STRING.getDisplayName(), "The unique identifier of the process that produces the content - its recipe.", null, "4dbe3906-57eb-4e84-8e7f-ebac2d06d695"),
+
+    /**
+     * The number of inputs that the recipe process reads.
+     */
+    INPUT_COUNT("inputCount", DataType.INT, DataType.INT.getDisplayName(), "The number of inputs that the recipe process reads.", null, "461f6f34-a10d-4ee9-a461-fc0243cb9067"),
+
+    /**
+     * The number of inputs to the recipe process whose real-world resource was looked for and found.
+     */
+    INPUTS_PRESENT("inputsPresent", DataType.INT, DataType.INT.getDisplayName(), "The number of inputs to the recipe process whose real-world resource was looked for and found.", null, "85299cde-9e5c-4a7c-ad18-16e3bda935e3"),
+
+    /**
+     * The number of inputs to the recipe process whose real-world resource is confirmed to have gone.
+     */
+    INPUTS_MISSING("inputsMissing", DataType.INT, DataType.INT.getDisplayName(), "The number of inputs to the recipe process whose real-world resource is confirmed to have gone.", null, "cfbf1b36-8b70-4043-a8b6-02eafbdc4233"),
+
+    /**
+     * The number of inputs to the recipe process where it is not known whether the real-world resource is present.
+     */
+    INPUTS_NOT_MEASURED("inputsNotMeasured", DataType.INT, DataType.INT.getDisplayName(), "The number of inputs to the recipe process where it is not known whether the real-world resource is present.", null, "ab9b96fd-47a6-40f7-86b2-ec38991c00c8"),
+
+    /**
+     * An indication of the cost of producing the content again: the elapsed time, in milliseconds, of the last successful run of the recipe process.
+     */
+    REGENERATION_COST_HINT("regenerationCostHint", DataType.LONG, DataType.LONG.getDisplayName(), "An indication of the cost of producing the content again: the elapsed time, in milliseconds, of the last successful run of the recipe process.", "5400000", "441d8ff4-1015-4fcc-aa7d-9a5650145631"),
+
+    /**
+     * Where the cost hint came from.
+     */
+    COST_HINT_BASIS("costHintBasis", DataType.STRING, DataType.STRING.getDisplayName(), "Where the cost hint came from.", "Elapsed time of the last successful run", "df151476-fde4-4400-97a6-e6291d2b5e77"),
+
+    /**
+     * How the content of the two linked elements compares: identical, one a subset of the other, or diverged.
+     */
+    CONTENT_MATCH("contentMatch", DataType.STRING, ContentMatch.getOpenTypeName(), "How the content of the two linked elements compares: identical, one a subset of the other, or diverged.", null, "c7acdc22-e302-496b-83b1-89a2d3bf1a3d"),
+
+    /**
+     * The unique identifier of the linked element that is likely to be the original that the other was copied from.
+     */
+    LIKELY_SOURCE_GUID("likelySourceGUID", DataType.STRING, DataType.STRING.getDisplayName(), "The unique identifier of the linked element that is likely to be the original that the other was copied from.", null, "37d8a937-ccec-4b32-8f4d-0dba39d51a61"),
+
+    /**
+     * The number of members, such as the files in a folder, that are at the same place in both linked elements and have the same content.
+     */
+    MEMBERS_MATCHED("membersMatched", DataType.INT, DataType.INT.getDisplayName(), "The number of members, such as the files in a folder, that are at the same place in both linked elements and have the same content.", null, "f5352376-e32f-4851-99b3-2260d9e8e08e"),
+
+    /**
+     * The number of members that are at the same place in both linked elements and have different content.
+     */
+    MEMBERS_DIFFERING("membersDiffering", DataType.INT, DataType.INT.getDisplayName(), "The number of members that are at the same place in both linked elements and have different content.", null, "a1ba3c3d-21e2-44b6-a766-4f5e77c47eaa"),
+
+    /**
+     * The number of members that are only in the element at end 1 of the relationship.
+     */
+    MEMBERS_ONLY_AT_END1("membersOnlyAtEnd1", DataType.INT, DataType.INT.getDisplayName(), "The number of members that are only in the element at end 1 of the relationship.", null, "f437e7bf-9c59-4510-9866-75a1cefb08d2"),
+
+    /**
+     * The number of members that are only in the element at end 2 of the relationship.
+     */
+    MEMBERS_ONLY_AT_END2("membersOnlyAtEnd2", DataType.INT, DataType.INT.getDisplayName(), "The number of members that are only in the element at end 2 of the relationship.", null, "5cfc7be4-da44-4f42-a13c-8e32b70c017c"),
+
+    /**
+     * The part that an element plays in the content that it belongs to.
+     */
+    RELEVANCE_CLASS("relevanceClass", DataType.STRING, DataType.STRING.getDisplayName(), "The part that an element plays in the content that it belongs to - for example, whether it is a primary result, supporting material, an intermediate, scratch, or a backup.  The standard values are defined as valid metadata values.", "scratch", "6c1effbe-9638-4560-81b4-55d0f9d21f5e"),
+
+    /**
+     * The evidence, rule or decision that a judgement is based on.
+     */
+    BASIS("basis", DataType.STRING, DataType.STRING.getDisplayName(), "The evidence, rule or decision that a judgement about the element is based on.", "File name matches *.tmp", "7eb048d6-44c3-42f0-afdd-9223e5fd23a8"),
+
+    /**
+     * Reason why something happened, or is the way that it is.
+     */
+    REASON("reason", DataType.STRING, DataType.STRING.getDisplayName(), "Reason why something happened, or is the way that it is.", "Results restated in the correct units.", "8d347a7a-3032-4dc9-bb62-08ab3aa176b3"),
+
+    /**
      * Function that must be true to travel down this control flow.
      */
     GUARD("guard", DataType.STRING, DataType.STRING.getDisplayName(), "Function, or value that must be true to travel down this control flow.", "x>4", "ca2d3fd9-3c6a-4771-9e9c-7bb623f62ba2"),
@@ -4034,6 +4164,77 @@ public enum OpenMetadataProperty
      * A map from an absence state to the sentence to show in place of a value when there isn't one.
      */
     ABSENCE_SENTENCES("absenceSentences", DataType.MAP_STRING_STRING, DataType.MAP_STRING_STRING.getDisplayName(), "A map from an absence state (nothing_found, not_measured, not_permitted, not_applicable) to the sentence to show in place of a value when there isn't one, so \"measured and found nothing\" never looks like \"never measured\".", null, "009a4c3e-b954-4b54-adf4-b7b9af7909f7"),
+
+    /**
+     * Whether this segment of a path is a directory or a file.
+     */
+    SEGMENT_TYPE("segmentType", DataType.STRING, DataType.STRING.getDisplayName(), "Whether this segment of a path is a directory or a file.  Valid values are directory and file.", "directory", "71736fb5-7b32-4d91-9741-7d6e1e2134e0"),
+
+    /**
+     * Pattern that a name must match.
+     */
+    NAME_PATTERN("namePattern", DataType.STRING, DataType.STRING.getDisplayName(), "Pattern that a name must match.  Literal text matches itself; {name} matches a variable value and {name:regex} matches a variable value that also matches the regular expression.", "dp={n}_pressure={p}", "cbe73e06-f94b-44a2-98a1-5da8734d12db"),
+
+    /**
+     * Can more than one instance match this definition within the same parent?.
+     */
+    MULTIPLE("multiple", DataType.BOOLEAN, DataType.BOOLEAN.getDisplayName(), "Can more than one instance match this definition within the same parent?", "true", "9dce6808-a750-4ee6-9e20-1f68aeceff25", "false"),
+
+    /**
+     * The role that the file or directory matching this definition plays, for example input deck, solver log or results summary.
+     */
+    ARTIFACT_ROLE("artifactRole", DataType.STRING, DataType.STRING.getDisplayName(), "The role that the file or directory matching this definition plays, for example input deck, solver log or results summary.", "results summary", "bff33c13-a2e6-4846-8ed5-0f77341b98a7"),
+
+    /**
+     * How a breach of the rule is handled.
+     */
+    ENFORCEMENT_MODE("enforcementMode", DataType.STRING, DataType.STRING.getDisplayName(), "How a breach of the rule is handled.  Valid values are advisory (the breach is counted in the conformance score) and enforced (the breach is also raised as a request for action).", "enforced", "3456dc04-8754-4077-b699-1740e6edcd2b"),
+
+    /**
+     * The layout that the analysis proposes for the directory tree, written as one path pattern per line.
+     */
+    PROPOSED_TEMPLATE("proposedTemplate", DataType.STRING, DataType.STRING.getDisplayName(), "The layout that the analysis proposes for the directory tree, written as one path pattern per line.", "campaign={id}/dp={n}_pressure={p}/kpis.json", "d15b1ade-9eeb-40d6-a838-b26c46128a94"),
+
+    /**
+     * Percentage of the sibling directories that share the most common structure.
+     */
+    HOMOGENEITY("homogeneity", DataType.INT, DataType.INT.getDisplayName(), "Percentage of the sibling directories that share the most common structure.  0=no shared structure; 100=all the same.", "75", "4b40a00b-8dd3-43e0-927b-a45eb48fa490", "0"),
+
+    /**
+     * Percentage of the files and directories checked that conform to the layout standard.
+     */
+    CONFORMANCE_SCORE("conformanceScore", DataType.INT, DataType.INT.getDisplayName(), "Percentage of the files and directories checked that conform to the layout standard.  100=no violations.", "92", "3af5327d-7ba2-446b-ab1f-d4e36c29d137", "0"),
+
+    /**
+     * A value that changes when the names, sizes or modification times of the files beneath a directory change.
+     */
+    CHANGE_FINGERPRINT("changeFingerprint", DataType.STRING, DataType.STRING.getDisplayName(), "A value that changes when the names, sizes or modification times of the files beneath a directory change.  It is calculated from the file system's own records, not from the content of the files, so it is used to detect change and is not evidence that the content is unaltered.", "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08", "c3135cb0-fc2c-4942-b469-ad7f5d2ab139"),
+
+    /**
+     * The paths, within a data set that is stored as many files, of the files that a lineage relationship is
+     * about.  Each path is relative to the location of the data set.
+     */
+    INNER_PATHS("innerPaths", DataType.ARRAY_STRING, DataType.ARRAY_STRING.getDisplayName(), "The paths of the files, inside a data set that is stored as many files, that this lineage relationship is about.  Each path is relative to the location of the data set.  It is used when lineage is reported for a file inside a compound asset (such as a chunk of a Zarr store) and the relationship is attached to the data set as a whole.", "[\"c/0/0\", \"c/0/1\"]", "4229578f-bfa4-47b6-ac86-b765489ea4c5"),
+
+    /**
+     * The algorithm used to calculate the change fingerprint.
+     */
+    CHANGE_FINGERPRINT_ALGORITHM("changeFingerprintAlgorithm", DataType.STRING, DataType.STRING.getDisplayName(), "The algorithm used to calculate the change fingerprint.", "MerkleTree(name,size,lastModified)/SHA-256", "7173f38f-b40f-4559-b9aa-52d8400b4876"),
+
+    /**
+     * Qualified name of the rule that has been broken.
+     */
+    RULE_VIOLATED("ruleViolated", DataType.STRING, DataType.STRING.getDisplayName(), "Qualified name of the rule that has been broken.", null, "5a8fab8a-4c4f-438a-900c-4ffa6fff3d19"),
+
+    /**
+     * Path name of the file or directory that breaks the rule (or of the directory where a required file or directory is missing).
+     */
+    OFFENDING_PATH("offendingPath", DataType.STRING, DataType.STRING.getDisplayName(), "Path name of the file or directory that breaks the rule (or of the directory where a required file or directory is missing).", "/data/campaign=7/dp_006_pressure152", "4732cb01-a117-48b6-9ad7-f4a07691d11e"),
+
+    /**
+     * The pattern that was expected at the offending path.
+     */
+    EXPECTED_PATTERN("expectedPattern", DataType.STRING, DataType.STRING.getDisplayName(), "The pattern that was expected at the offending path.", "dp={n}_pressure={p}", "1fcc72a2-10fc-4b0d-82d7-1cb7ac34fdc0"),
 
     /**
      * Status of the results.

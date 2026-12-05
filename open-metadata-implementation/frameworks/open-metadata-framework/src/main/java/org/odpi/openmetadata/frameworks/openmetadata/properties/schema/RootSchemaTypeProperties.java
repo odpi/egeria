@@ -34,6 +34,7 @@ import static com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.PUBLIC_
         @JsonSubTypes.Type(value = RelationalDBSchemaTypeProperties.class, name = "RelationalDBSchemaTypeProperties"),
         @JsonSubTypes.Type(value = RelationalDBSchemaTypeListProperties.class, name = "RelationalDBSchemaTypeListProperties"),
         @JsonSubTypes.Type(value = EventTypeProperties.class, name = "EventTypeProperties"),
+        @JsonSubTypes.Type(value = DirectorySchemaTypeProperties.class, name = "DirectorySchemaTypeProperties"),
         @JsonSubTypes.Type(value = DocumentSchemaTypeProperties.class, name = "DocumentSchemaTypeProperties"),
         @JsonSubTypes.Type(value = ObjectSchemaTypeProperties.class, name = "ObjectSchemaTypeProperties"),
         @JsonSubTypes.Type(value = GraphSchemaTypeProperties.class, name = "GraphSchemaTypeProperties"),

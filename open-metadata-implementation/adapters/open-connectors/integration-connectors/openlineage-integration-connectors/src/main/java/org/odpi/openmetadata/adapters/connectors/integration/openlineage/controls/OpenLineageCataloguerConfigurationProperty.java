@@ -42,6 +42,18 @@ public enum OpenLineageCataloguerConfigurationProperty
                         false),
 
     /**
+     * Whether a file inside a compound asset is bound to the compound asset's data set.
+     */
+    BIND_TO_COMPOUND_ASSETS("bindToCompoundAssets",
+                            "Controls the lineage for a file that is not catalogued itself but is stored inside a compound asset (a data set stored as many files, " +
+                                    "such as a Zarr store, that is catalogued as a single DataFileCollection).  If true (the default), the lineage is attached to the " +
+                                    "DataFileCollection and the path of the file inside it is added to the innerPaths property of the lineage relationship.  " +
+                                    "If false, a new asset is catalogued for the file.",
+                            "boolean",
+                            "true",
+                            false),
+
+    /**
      * How datasets in the file namespace are matched to the catalogued files, folders and data sets.
      */
     FILE_MATCHING("fileMatching",
@@ -94,6 +106,51 @@ public enum OpenLineageCataloguerConfigurationProperty
                       "boolean",
                       "true",
                       false),
+
+    /**
+     * Create a request for action annotation when a run fails or is aborted.
+     */
+    ESCALATE_FAILURES("escalateFailures",
+                      "Create a RequestForActionAnnotation, in a SurveyReport created for the run, when a FAIL or ABORT event is received.  " +
+                              "The annotation records the error message and is linked to the job's process (and to the run, if runs are catalogued) " +
+                              "as the elements that need attention.  Runs of governance action processes are not escalated because " +
+                              "their failures are already recorded by the engine action.",
+                      "boolean",
+                      "true",
+                      false),
+
+    /**
+     * How the parameter values of a run are recorded as data values.
+     */
+    PARAMETER_MATERIALIZATION("parameterMaterialization",
+                              "How the parameter values of a run (from the executionParameters and egeria_parametricSweep run facets) are recorded as metadata elements when runs are catalogued.  " +
+                                      "The values are: perParameter (the default) - one LiteralDataValue for each distinct value of each parameter in a job namespace, " +
+                                      "linked to each run that used it with a ProcessingVariable relationship; " +
+                                      "composite - one LiteralDataValue for each run, holding all of its parameter values in dataValueMap; " +
+                                      "none - no data values are created.  The parameter values are always recorded in the additional properties of the run element.",
+                              "string",
+                              "perParameter",
+                              false),
+
+    /**
+     * Other facet names that carry the content of the egeria_runRetry run facet.
+     */
+    RUN_RETRY_FACET_NAMES("runRetryFacetNames",
+                          "A comma-separated list of the names of run facets that have the same fields as Egeria's egeria_runRetry facet " +
+                                  "(priorRunId, attempt, reason, supersededDatasets).  A facet with one of these names is used when a run has no egeria_runRetry facet.",
+                          "string",
+                          "acme_retry",
+                          false),
+
+    /**
+     * Other facet names that carry the content of the egeria_parametricSweep run facet.
+     */
+    PARAMETRIC_SWEEP_FACET_NAMES("parametricSweepFacetNames",
+                                 "A comma-separated list of the names of run facets that have the same fields as Egeria's egeria_parametricSweep facet " +
+                                         "(sweepName, sweepDescription, designPoint, parameters).  A facet with one of these names is used when a run has no egeria_parametricSweep facet.",
+                                 "string",
+                                 "acme_sweep",
+                                 false),
 
     ;
 

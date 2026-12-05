@@ -122,6 +122,36 @@ public abstract class SurveyActionServiceConnector extends ConnectorBase impleme
 
 
     /**
+     * Convert a JSON String, typically from the jsonProperties of an annotation, into a properties object.
+     *
+     * @param jsonProperties JSON String
+     * @param propertiesClass class of the properties object
+     * @return properties object, or null if there is no JSON String or it does not describe this type of object
+     * @param <T> class of the properties object
+     */
+    public <T> T getPropertiesFromJSON(String   jsonProperties,
+                                       Class<T> propertiesClass)
+    {
+        if ((jsonProperties == null) || (jsonProperties.isBlank()))
+        {
+            return null;
+        }
+
+        try
+        {
+            return objectMapper.readValue(jsonProperties, propertiesClass);
+        }
+        catch (JsonProcessingException parsingError)
+        {
+            /*
+             * The annotation was written by something else, or by a different release.
+             */
+            return null;
+        }
+    }
+
+
+    /**
      * Set up details of the asset to analyze and the results of any previous analysis.
      *
      * @param surveyContext information about the asset to analyze and the results of analysis of

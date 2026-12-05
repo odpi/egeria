@@ -9,7 +9,7 @@ The MendelAuditCode is used to define the message content for the Audit Log.
 |  |  |
 |---|---|
 | **Type of message** | Audit log messages |
-| **Number of messages** | 21 |
+| **Number of messages** | 23 |
 | **Message identifiers begin** | `MENDEL-DUPLICATE-MANAGER-` |
 | **Java class** | `org.odpi.openmetadata.adapters.connectors.mendel.ffdc.MendelAuditCode` |
 | **Module** | [open-metadata-implementation/adapters/open-connectors/nanny-connectors](../../../open-metadata-implementation/adapters/open-connectors/nanny-connectors) |
@@ -42,6 +42,8 @@ The MendelAuditCode is used to define the message content for the Audit Log.
 | [MENDEL-DUPLICATE-MANAGER-0019](#mendel-duplicate-manager-0019) | ACTION | The {0} integration connector has found {1} duplicate {2} in {3} groups of identical {4} instances; reportDuplicatesOnly is set so they have not been removed.  Examples: {5} |
 | [MENDEL-DUPLICATE-MANAGER-0020](#mendel-duplicate-manager-0020) | INFO | The {0} integration connector has deleted {1} duplicate {2} from {3} groups of identical {4} instances, keeping the oldest in each group |
 | [MENDEL-DUPLICATE-MANAGER-0021](#mendel-duplicate-manager-0021) | EXCEPTION | The {0} integration connector was unable to remove the duplicate {1} instances because of a {2} exception with message: {3} |
+| [MENDEL-DUPLICATE-MANAGER-0022](#mendel-duplicate-manager-0022) | INFO | The {0} integration connector has compared the content fingerprints of {1} folders and data sets: {2} pairs of copies were linked, the evidence on {3} links was updated and {4} links were withdrawn |
+| [MENDEL-DUPLICATE-MANAGER-0023](#mendel-duplicate-manager-0023) | EXCEPTION | The {0} integration connector was unable to compare the content fingerprints of the catalogued folders because of a {1} exception with message: {2} |
 
 ----
 
@@ -482,6 +484,48 @@ The duplicates of this type are left for the next refresh.  The other types are 
 **User action**
 
 Use the exception message to correct the cause - for example, a relationship type name in the configuration that is not known.
+
+
+----
+
+### MENDEL-DUPLICATE-MANAGER-0022
+
+> The {0} integration connector has compared the content fingerprints of {1} folders and data sets: {2} pairs of copies were linked, the evidence on {3} links was updated and {4} links were withdrawn
+
+|  |  |
+|---|---|
+| **Java constant** | `MendelAuditCode.FOLDER_COPIES_LINKED` |
+| **Severity** | INFO - The server is providing information about its normal operation. |
+| **Message inserts** | `{0}`, `{1}`, `{2}`, `{3}`, `{4}` |
+
+**System action**
+
+Each pair of copies is linked with a PeerDuplicateLink relationship that records whether their content is identical, a subset or diverged, which is likely to be the original, and the counts of the files compared.  The links are left at DISCOVERED: the connector does not validate them or consolidate the copies.
+
+**User action**
+
+Review the links to decide which copies are needed.
+
+
+----
+
+### MENDEL-DUPLICATE-MANAGER-0023
+
+> The {0} integration connector was unable to compare the content fingerprints of the catalogued folders because of a {1} exception with message: {2}
+
+|  |  |
+|---|---|
+| **Java constant** | `MendelAuditCode.FOLDER_COPY_DETECTION_FAILED` |
+| **Severity** | EXCEPTION - An unexpected exception occurred. Details of the exception and stack trace are included in the log record. |
+| **Message inserts** | `{0}`, `{1}`, `{2}` |
+
+**System action**
+
+The comparison is left for the next refresh.  The rest of the connector's work continues.
+
+**User action**
+
+Use the exception message to correct the cause.
 
 
 ----

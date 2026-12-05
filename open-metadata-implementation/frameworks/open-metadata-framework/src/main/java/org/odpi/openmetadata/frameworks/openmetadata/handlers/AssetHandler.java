@@ -3395,6 +3395,37 @@ public class AssetHandler extends OpenMetadataHandlerBase
 
 
     /**
+     * Returns the list of folder assets catalogued directly under the folder asset.
+     *
+     * @param userId                 userId of the user making the request
+     * @param folderGUID              unique identifier of the starting element
+     * @param queryOptions           multiple options to control the query
+     * @return a list of elements
+     * @throws InvalidParameterException  one of the parameters is null or invalid.
+     * @throws PropertyServerException    a problem retrieving information from the property server(s).
+     * @throws UserNotAuthorizedException the requesting user is not authorized to issue this request.
+     */
+    public List<OpenMetadataRootElement> getNestedFolders(String       userId,
+                                                          String       folderGUID,
+                                                          QueryOptions queryOptions) throws InvalidParameterException,
+                                                                                            PropertyServerException,
+                                                                                            UserNotAuthorizedException
+    {
+        final String methodName = "getNestedFolders";
+        final String guidPropertyName = "folderGUID";
+
+        return super.getRelatedRootElements(userId,
+                                            folderGUID,
+                                            guidPropertyName,
+                                            1,
+                                            OpenMetadataType.FOLDER_HIERARCHY_RELATIONSHIP.typeName,
+                                            OpenMetadataType.FILE_FOLDER.typeName,
+                                            queryOptions,
+                                            methodName);
+    }
+
+
+    /**
      * Returns the list of file assets catalogued under the folder asset.
      *
      * @param userId                 userId of the user making the request
@@ -3559,6 +3590,16 @@ public class AssetHandler extends OpenMetadataHandlerBase
                 }
             }
 
+            /*
+             * A search that was asked to leave out content relevance classes reports how many elements it hid.
+             */
+            Map<String, Long> hiddenElementCounts = FilteredElementList.getHiddenElementCounts(matches);
+
+            if (hiddenElementCounts != null)
+            {
+                return new FilteredElementList<>(assetSearchMatchesList, hiddenElementCounts);
+            }
+
             return assetSearchMatchesList;
         }
 
@@ -3607,6 +3648,12 @@ public class AssetHandler extends OpenMetadataHandlerBase
 
         queryOptions.setIncludeOnlyRelationships(getLineageRelationshipTypeNames(queryOptions.getIncludeOnlyRelationships()));
 
+        /*
+         * The elements that the walk leaves out because of their content relevance class are remembered, so
+         * that the graph can report how many were hidden.
+         */
+        Map<String, Set<String>> hiddenElements = new TreeMap<>();
+
         this.getAssetLineageGraphNodes(userId,
                                        assetGUID,
                                        allAnchors,
@@ -3616,7 +3663,8 @@ public class AssetHandler extends OpenMetadataHandlerBase
                                        limitToISCQualifiedName,
                                        queryOptions,
                                        linkedAssets,
-                                       lineageRelationships);
+                                       lineageRelationships,
+                                       hiddenElements);
 
         if (! linkedAssets.isEmpty())
         {
@@ -3628,6 +3676,7 @@ public class AssetHandler extends OpenMetadataHandlerBase
             }
 
             assetLineageGraph.setLineageRelationships(this.deDupLineageRelationships(lineageRelationships));
+            assetLineageGraph.setHiddenElementCounts(this.getHiddenLineageElementCounts(queryOptions, hiddenElements));
 
             AssetLineageGraphMermaidGraphBuilder graphBuilder = new AssetLineageGraphMermaidGraphBuilder(assetLineageGraph, highlightISCQualifiedName);
             assetLineageGraph.setFullLineageMermaidGraph(graphBuilder.getMermaidGraph());
@@ -3716,6 +3765,139 @@ public class AssetHandler extends OpenMetadataHandlerBase
 
         return (queryOptions.getSkipRelationships() == null) ||
                (! propertyHelper.isTypeOf(relationshipHeader, queryOptions.getSkipRelationships()));
+    }
+
+
+    /**
+     * Should the walk include this element?  The walk leaves out an element that has one of the classifications
+     * that the caller asked to skip, or that does not have all of the classifications that the caller asked
+     * for.  The starting asset is always included.
+     *
+     * @param relatedElement element at the far end of a lineage relationship
+     * @param queryOptions options from the caller, holding any classifications to skip or require
+     * @return true if the walk includes this element
+     */
+    boolean isRequestedLineageElement(MetadataElementSummary relatedElement,
+                                      QueryOptions           queryOptions)
+    {
+        if ((relatedElement == null) || (queryOptions == null))
+        {
+            return true;
+        }
+
+        if (queryOptions.getSkipClassifiedElements() != null)
+        {
+            for (String forbiddenClassificationName : queryOptions.getSkipClassifiedElements())
+            {
+                if (propertyHelper.isClassified(relatedElement.getElementHeader(), forbiddenClassificationName))
+                {
+                    return false;
+                }
+            }
+        }
+
+        if (queryOptions.getIncludeOnlyClassifiedElements() != null)
+        {
+            for (String requiredClassificationName : queryOptions.getIncludeOnlyClassifiedElements())
+            {
+                if ((requiredClassificationName != null) && (! propertyHelper.isClassified(relatedElement.getElementHeader(), requiredClassificationName)))
+                {
+                    return false;
+                }
+            }
+        }
+
+        return true;
+    }
+
+
+    /**
+     * Should the walk leave out this element because of its content relevance class?  The caller lists the
+     * relevance classes to leave out in skipContentRelevanceClasses.  An element that is left out is remembered,
+     * so that the graph can report how many elements were hidden for each relevance class.  The walk does not
+     * continue beyond a hidden element.  The starting asset is always included.
+     *
+     * @param relatedElement element at the far end of a lineage relationship
+     * @param queryOptions options from the caller, holding any relevance classes to leave out
+     * @param hiddenElements map of relevance class to the unique identifiers of the elements hidden so far
+     * @return true if the walk leaves this element out
+     */
+    boolean isHiddenLineageElement(MetadataElementSummary   relatedElement,
+                                   QueryOptions             queryOptions,
+                                   Map<String, Set<String>> hiddenElements)
+    {
+        if ((relatedElement == null) || (queryOptions == null) || (queryOptions.getSkipContentRelevanceClasses() == null))
+        {
+            return false;
+        }
+
+        ElementClassification classification = propertyHelper.getClassification(relatedElement.getElementHeader(),
+                                                                                OpenMetadataType.CONTENT_RELEVANCE_CLASSIFICATION.typeName);
+
+        if ((classification != null) && (classification.getClassificationProperties() instanceof ContentRelevanceProperties contentRelevanceProperties))
+        {
+            String relevanceClass = contentRelevanceProperties.getRelevanceClass();
+
+            if ((relevanceClass != null) && (queryOptions.getSkipContentRelevanceClasses().contains(relevanceClass)))
+            {
+                if (hiddenElements != null)
+                {
+                    Set<String> hiddenElementGUIDs = hiddenElements.get(relevanceClass);
+
+                    if (hiddenElementGUIDs == null)
+                    {
+                        hiddenElementGUIDs = new HashSet<>();
+                        hiddenElements.put(relevanceClass, hiddenElementGUIDs);
+                    }
+
+                    hiddenElementGUIDs.add(relatedElement.getElementHeader().getGUID());
+                }
+
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+
+    /**
+     * Return the number of elements that the lineage walk left out for each of the content relevance classes
+     * that the caller asked to leave out.  Each hidden element is counted once, however many lineage
+     * relationships lead to it.  The elements beyond a hidden element are not visited and so are not counted.
+     *
+     * @param queryOptions options from the caller, holding any relevance classes to leave out
+     * @param hiddenElements map of relevance class to the unique identifiers of the elements hidden
+     * @return map of relevance class to count, or null if the caller did not ask for anything to be left out
+     */
+    Map<String, Long> getHiddenLineageElementCounts(QueryOptions             queryOptions,
+                                                    Map<String, Set<String>> hiddenElements)
+    {
+        if ((queryOptions == null) || (queryOptions.getSkipContentRelevanceClasses() == null) || (queryOptions.getSkipContentRelevanceClasses().isEmpty()))
+        {
+            return null;
+        }
+
+        Map<String, Long> hiddenElementCounts = new TreeMap<>();
+
+        for (String relevanceClass : queryOptions.getSkipContentRelevanceClasses())
+        {
+            if (relevanceClass != null)
+            {
+                Set<String> hiddenElementGUIDs = hiddenElements.get(relevanceClass);
+
+                if (hiddenElementGUIDs == null)
+                {
+                    hiddenElementCounts.put(relevanceClass, 0L);
+                }
+                else
+                {
+                    hiddenElementCounts.put(relevanceClass, (long) hiddenElementGUIDs.size());
+                }
+            }
+        }
+
+        return hiddenElementCounts;
     }
 
 
@@ -3828,7 +4010,8 @@ public class AssetHandler extends OpenMetadataHandlerBase
                                    String                              limitToInformationSupplyChain,
                                    QueryOptions                        queryOptions,
                                    List<AssetLineageGraphNode>         linkedAssets,
-                                   List<AssetLineageGraphRelationship> lineageRelationships) throws InvalidParameterException,
+                                   List<AssetLineageGraphRelationship> lineageRelationships,
+                                   Map<String, Set<String>>            hiddenElements) throws InvalidParameterException,
                                                                                                     PropertyServerException,
                                                                                                     UserNotAuthorizedException
     {
@@ -3861,7 +4044,8 @@ public class AssetHandler extends OpenMetadataHandlerBase
                                                                         limitToInformationSupplyChain,
                                                                         queryOptions,
                                                                         upstreamAssets,
-                                                                        downstreamAssets);
+                                                                        downstreamAssets,
+                                                                        hiddenElements);
 
             if (asset == null)
             {
@@ -3992,7 +4176,8 @@ public class AssetHandler extends OpenMetadataHandlerBase
                                                    String                    limitToInformationSupplyChain,
                                                    QueryOptions              queryOptions,
                                                    Map<String, LineageLink>  upstreamAssets,
-                                                   Map<String, LineageLink>  downstreamAssets) throws InvalidParameterException,
+                                                   Map<String, LineageLink>  downstreamAssets,
+                                                   Map<String, Set<String>>  hiddenElements) throws InvalidParameterException,
                                                                                                       PropertyServerException,
                                                                                                       UserNotAuthorizedException
     {
@@ -4053,6 +4238,22 @@ public class AssetHandler extends OpenMetadataHandlerBase
                         if (! assetGUID.equals(relationship.getStartingElementGUID()))
                         {
                             internalRelationship.add(relationship);
+                        }
+                        else if (this.isHiddenLineageElement(relationship.getRelatedElement(), queryOptions, hiddenElements))
+                        {
+                            /*
+                             * The caller has asked for elements with this element's content relevance class to be
+                             * left out (scratch files for example).  The element has been counted as hidden.
+                             */
+                            continue;
+                        }
+                        else if (! isRequestedLineageElement(relationship.getRelatedElement(), queryOptions))
+                        {
+                            /*
+                             * The caller has asked for elements with this element's classifications to be left
+                             * out (superseded results for example), so the walk does not go to it, or beyond it.
+                             */
+                            continue;
                         }
                         else if (relationship.getRelatedElementAtEnd1())
                         {

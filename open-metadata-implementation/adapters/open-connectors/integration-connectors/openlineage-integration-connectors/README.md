@@ -182,7 +182,12 @@ This is its connection definition to use on the [administration commands that co
                         "captureStatistics" : "true",
                         "captureDataQuality" : "true",
                         "updateDataScope" : "true",
-                        "fileMatching" : "ignoreHost"
+                        "escalateFailures" : "true",
+                        "fileMatching" : "ignoreHost",
+                        "bindToCompoundAssets" : "true",
+                        "parameterMaterialization" : "perParameter",
+                        "runRetryFacetNames" : "",
+                        "parametricSweepFacetNames" : ""
                     }
                 }
 }
@@ -198,7 +203,12 @@ The configuration properties are all optional.  The boolean properties default t
 | `captureStatistics` | `ResourceProfileAnnotation`s from the inputStatistics, outputStatistics and dataQualityMetrics facets. |
 | `captureDataQuality` | `QualityAnnotation`s from the dataQualityAssertions and test facets. |
 | `updateDataScope` | The `DataScope` classification on the data assets read and written by each run. |
+| `escalateFailures` | A `RequestForActionAnnotation` for each `FAIL` or `ABORT` event, in a `SurveyReport` created for the run.  It records the error message and is linked to the job's process (and to the run, if runs are catalogued) as the elements that need attention.  Runs of governance action processes are not escalated. |
 | `fileMatching` | How a dataset in the `file` namespace is matched to the catalogued files, folders and data sets.  `ignoreHost` (the default) ignores the host in a `file://{host}` namespace and matches on the path name.  `fileSystem` does the same, and also maps the path name through the `localMountPoint` and `canonicalMountPoint` of each catalogued `FileSystem`, so a file is found whichever mount point its producer sees it through.  `hostName` treats the host as significant: a dataset in a `file://{host}` namespace only matches an element that records that namespace and name in its `namespacePath` and `resourceName`. |
+| `bindToCompoundAssets` | What happens to a dataset in the `file` namespace that is not catalogued itself but is a file inside a compound asset (a data set stored as many files, such as a Zarr store, catalogued as one `DataFileCollection` by the Data Files Monitor).  If `true` (the default), the lineage is attached to the `DataFileCollection` whose `resourceName` is the nearest directory above the file, and the path of the file inside it is added to the `innerPaths` property of the lineage relationship (up to 100 paths for each relationship).  The `DataFileCollection` is not changed.  If `false`, a new asset is catalogued for the file. |
+| `parameterMaterialization` | How the parameter values of a run (from the `executionParameters` and `egeria_parametricSweep` run facets) are recorded when runs are catalogued.  `perParameter` (the default) creates one `LiteralDataValue` for each distinct value of each parameter in a job namespace and links it to each run that used it with a `ProcessingVariable` relationship, so the runs that used a value are found from the value.  `composite` creates one `LiteralDataValue` for each run, holding all of its parameter values in `dataValueMap`.  `none` creates no data values.  The parameter values are always recorded in the run's `additionalProperties`. |
+| `runRetryFacetNames` | A comma-separated list of the names of a producer's own run facets that have the same fields as Egeria's `egeria_runRetry` facet.  One of these is used when a run has no `egeria_runRetry` facet. |
+| `parametricSweepFacetNames` | A comma-separated list of the names of a producer's own run facets that have the same fields as Egeria's `egeria_parametricSweep` facet.  One of these is used when a run has no `egeria_parametricSweep` facet. |
 
 Switch the last three off for high-frequency jobs and derive the equivalent metadata from a log store instead (see the design note).
 
@@ -295,6 +305,8 @@ PostgreSQL repository.
 | Configuration property | Description |
 |------------------------|-------------|
 | `daysToCleanUp` | The number of days that events, and their digest, are kept.  Each refresh deletes the events, assertions and tests recorded before this many days ago, and the runs whose last event was before then (with the datasets they read and wrote).  If it is not set, nothing is deleted; zero deletes everything stored before the refresh.  The Lovelace services can only look back this far, so it should be at least as long as their analysis window. |
+| `runRetryFacetNames` | A comma-separated list of the names of a producer's own run facets that have the same fields as Egeria's `egeria_runRetry` facet.  The run that a run retries, and the number of the attempt, are stored with the run so that the Lovelace run profiler can report on retries.  Use the same value as the Open Lineage Cataloguer. |
+| `parametricSweepFacetNames` | A comma-separated list of the names of a producer's own run facets that have the same fields as Egeria's `egeria_parametricSweep` facet.  The sweep and design point are stored with the run.  Use the same value as the Open Lineage Cataloguer. |
 
 !!! example "Connection configuration"
 ```json linenums="1"

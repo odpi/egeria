@@ -102,6 +102,12 @@ public class OMSecretsFilesMonitorForTarget extends DataFilesMonitorForTarget
               configurationProperties,
               integrationConnector,
               auditLog);
+
+        /*
+         * This monitor looks for a particular type of file, wherever it is.
+         */
+        super.foldCompoundAssets = false;
+        super.assignContentRelevance = false;
     }
 
 

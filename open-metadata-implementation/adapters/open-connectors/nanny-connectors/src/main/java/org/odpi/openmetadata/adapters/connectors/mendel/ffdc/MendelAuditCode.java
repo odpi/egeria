@@ -301,6 +301,26 @@ public enum MendelAuditCode implements AuditLogMessageSet
                              "Use the exception message to correct the cause - for example, a relationship type name in the configuration that is not known.",
                              "https://egeria-project.org/features/duplicate-management/overview/"),
 
+    /**
+     * MENDEL-DUPLICATE-MANAGER-0022 - The {0} integration connector has compared the content fingerprints of {1} folders and data sets: {2} pairs of copies were linked, the evidence on {3} links was updated and {4} links were withdrawn
+     */
+    FOLDER_COPIES_LINKED("MENDEL-DUPLICATE-MANAGER-0022",
+                         AuditLogRecordSeverityLevel.INFO,
+                         "The {0} integration connector has compared the content fingerprints of {1} folders and data sets: {2} pairs of copies were linked, the evidence on {3} links was updated and {4} links were withdrawn",
+                         "Each pair of copies is linked with a PeerDuplicateLink relationship that records whether their content is identical, a subset or diverged, which is likely to be the original, and the counts of the files compared.  The links are left at DISCOVERED: the connector does not validate them or consolidate the copies.",
+                         "Review the links to decide which copies are needed.",
+                         "https://egeria-project.org/features/duplicate-management/overview/"),
+
+    /**
+     * MENDEL-DUPLICATE-MANAGER-0023 - The {0} integration connector was unable to compare the content fingerprints of the catalogued folders because of a {1} exception with message: {2}
+     */
+    FOLDER_COPY_DETECTION_FAILED("MENDEL-DUPLICATE-MANAGER-0023",
+                                 AuditLogRecordSeverityLevel.EXCEPTION,
+                                 "The {0} integration connector was unable to compare the content fingerprints of the catalogued folders because of a {1} exception with message: {2}",
+                                 "The comparison is left for the next refresh.  The rest of the connector's work continues.",
+                                 "Use the exception message to correct the cause.",
+                                 "https://egeria-project.org/features/duplicate-management/overview/"),
+
     ;
 
     private final String                      logMessageId;

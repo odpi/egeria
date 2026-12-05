@@ -102,6 +102,80 @@ Content-Type: application/json
 
 
 ###
+# @name createDirectorySchemaType
+# Create a directory schema type.  It describes the expected layout of a directory.  It is linked to the
+# folder it describes with the Schema relationship (parentGUID is the folder, parentAtEnd1 is true), or to a
+# LayoutStandardRule with ImplementedBy when the layout is shared by many folders.
+#
+# Request body provides             properties for the schema type.
+#
+# Returns unique identifier of the newly created element
+#  InvalidParameterException  one of the parameters is invalid.
+#  PropertyServerException    a problem retrieving information from the property server(s).
+#  UserNotAuthorizedException the requesting user is not authorized to issue this request.
+#
+POST {{baseURL}}/servers/{{viewServer}}/api/open-metadata/schema-maker/schema-types
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "class" : "NewElementRequestBody",
+  "externalSourceGUID": "add guid here",
+  "externalSourceName": "add qualified name here",
+  "effectiveTime" : "{{$isoTimestamp}}",
+  "forLineage" : false,
+  "forDuplicateProcessing" : false,
+  "anchorGUID" : "add guid here",
+  "isOwnAnchor": false,
+  "parentGUID": "add guid here",
+  "parentRelationshipTypeName": "Schema",
+  "parentRelationshipProperties": {
+    "class": "RelationshipElementProperties",
+    "propertyValueMap" : {
+      "description" : {
+        "class": "PrimitiveTypePropertyValue",
+        "typeName": "string",
+        "primitiveValue" : "New description"
+      }
+    }
+  },
+  "parentAtEnd1": true,
+  "properties": {
+    "class" : "DirectorySchemaTypeProperties",
+    "typeName" : "DirectorySchemaType",
+    "qualifiedName": "add unique name here",
+    "displayName": "add short name here",
+    "description": "add description here",
+    "additionalProperties": {
+      "property1" : "propertyValue1",
+      "property2" : "propertyValue2"
+    },
+    "extendedProperties": {
+      "property1" : "propertyValue1",
+      "property2" : "propertyValue2"
+    },
+    "effectiveFrom": "{{$isoTimestamp}}",
+    "effectiveTo": "{{$isoTimestamp}}",
+    "legal" : "add value here",
+    "identifier" : "add value here",
+    "versionIdentifier" : "add value here",
+    "category" : "add value here",
+    "url" : "add value here",
+    "fingerprint" : "add value here",
+    "fingerprintAlgorithm" : "add value here",
+    "hash" : 0,
+    "hashAlgorithm" : "add value here",
+    "authors" : [ "add value here" ],
+    "contentStatus" : "DRAFT",
+    "userDefinedContentStatus" : "add value here",
+    "usage" : "add value here",
+    "encodingStandard" : "add value here",
+    "namespacePath" : "add value here"
+  }
+}
+
+
+###
 # @name createSchemaTypeFromTemplate
 # Create a new metadata element to represent a schema type using an existing metadata element as a template.
 # The template defines additional classifications and relationships that should be added to the new element.
@@ -409,6 +483,85 @@ Content-Type: application/json
     "isNullable" : false,
     "nativeClass" : "add value here",
     "aliases" : [ "add value here" ]
+  }
+}
+
+
+###
+# @name createPathSegmentAttribute
+# Create a path segment attribute.  It describes one file or directory in a directory layout.  A top-level
+# segment is linked to its DirectorySchemaType with AttributeForSchema; a segment inside a directory segment is
+# linked to it with NestedSchemaAttribute (parentAtEnd1 is true in both cases).  The position property of the
+# relationship orders the segments.
+# segmentType is "directory" or "file".  namePattern is literal text with optional {name} or {name:regex} variables.
+#
+# Request body provides             properties for the schema attribute.
+#
+# Returns unique identifier of the newly created element
+#  InvalidParameterException  one of the parameters is invalid.
+#  PropertyServerException    a problem retrieving information from the property server(s).
+#  UserNotAuthorizedException the requesting user is not authorized to issue this request.
+#
+POST {{baseURL}}/servers/{{viewServer}}/api/open-metadata/schema-maker/schema-attributes
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "class" : "NewElementRequestBody",
+  "externalSourceGUID": "add guid here",
+  "externalSourceName": "add qualified name here",
+  "effectiveTime" : "{{$isoTimestamp}}",
+  "forLineage" : false,
+  "forDuplicateProcessing" : false,
+  "anchorGUID" : "add guid here",
+  "isOwnAnchor": false,
+  "parentGUID": "add guid here",
+  "parentRelationshipTypeName": "AttributeForSchema",
+  "parentRelationshipProperties": {
+    "class": "RelationshipElementProperties",
+    "propertyValueMap" : {
+      "position" : {
+        "class": "PrimitiveTypePropertyValue",
+        "typeName": "int",
+        "primitiveValue" : 0
+      }
+    }
+  },
+  "parentAtEnd1": true,
+  "properties": {
+    "class" : "PathSegmentAttributeProperties",
+    "typeName" : "PathSegmentAttribute",
+    "qualifiedName": "add unique name here",
+    "displayName":"add name here",
+    "identifier": "add name here",
+    "description": "add description here",
+    "additionalProperties": {
+      "property1" : "propertyValue1",
+      "property2" : "propertyValue2"
+    },
+    "extendedProperties": {
+      "property1" : "propertyValue1",
+      "property2" : "propertyValue2"
+    },
+    "effectiveFrom": "{{$isoTimestamp}}",
+    "effectiveTo": "{{$isoTimestamp}}",
+    "legal" : "add value here",
+    "versionIdentifier" : "add value here",
+    "category" : "add value here",
+    "url" : "add value here",
+    "fingerprint" : "add value here",
+    "fingerprintAlgorithm" : "add value here",
+    "hash" : 0,
+    "hashAlgorithm" : "add value here",
+    "authors" : [ "add value here" ],
+    "contentStatus" : "DRAFT",
+    "userDefinedContentStatus" : "add value here",
+    "namespacePath" : "add value here",
+    "segmentType" : "directory",
+    "namePattern" : "dp={dp:\\d{3}}",
+    "required" : true,
+    "multiple" : true,
+    "artifactRole" : "add value here"
   }
 }
 

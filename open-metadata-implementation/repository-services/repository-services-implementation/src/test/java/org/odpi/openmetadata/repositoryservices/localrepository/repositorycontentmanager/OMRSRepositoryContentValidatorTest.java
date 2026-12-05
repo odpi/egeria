@@ -392,6 +392,44 @@ public class OMRSRepositoryContentValidatorTest
     }
 
 
+    /**
+     * Every string-matching operator needs a single primitive value.  CASE_INSENSITIVE_NOT_LIKE was missing from
+     * the check, so a list was accepted and only failed (or silently matched nothing) when the search ran.
+     *
+     * @throws InvalidParameterException unexpected
+     */
+    @Test
+    public void testStringOperatorsRequirePrimitive() throws InvalidParameterException
+    {
+        OMRSRepositoryContentValidator validator = createValidator();
+
+        for (PropertyComparisonOperator operator : List.of(PropertyComparisonOperator.LIKE,
+                                                           PropertyComparisonOperator.NOT_LIKE,
+                                                           PropertyComparisonOperator.CASE_INSENSITIVE_LIKE,
+                                                           PropertyComparisonOperator.CASE_INSENSITIVE_NOT_LIKE,
+                                                           PropertyComparisonOperator.STARTS_WITH,
+                                                           PropertyComparisonOperator.CASE_INSENSITIVE_STARTS_WITH,
+                                                           PropertyComparisonOperator.ENDS_WITH,
+                                                           PropertyComparisonOperator.CASE_INSENSITIVE_ENDS_WITH,
+                                                           PropertyComparisonOperator.CASE_INSENSITIVE_EQ))
+        {
+            SearchProperties  search    = new SearchProperties();
+            PropertyCondition condition = new PropertyCondition();
+
+            condition.setProperty("name");
+            condition.setOperator(operator);
+            condition.setValue(this.getStringArray("a", "b"));
+            search.setConditions(List.of(condition));
+            search.setMatchCriteria(MatchCriteria.ALL);
+
+            expectThrows(InvalidParameterException.class, () -> validator.validateSearchProperties("test", "search", search, "test"));
+
+            condition.setValue(this.getString("a"));
+            validator.validateSearchProperties("test", "search", search, "test");
+        }
+    }
+
+
     private SearchProperties getInSearch(MatchCriteria matchCriteria, String propertyName, String... values)
     {
         SearchProperties  search    = new SearchProperties();

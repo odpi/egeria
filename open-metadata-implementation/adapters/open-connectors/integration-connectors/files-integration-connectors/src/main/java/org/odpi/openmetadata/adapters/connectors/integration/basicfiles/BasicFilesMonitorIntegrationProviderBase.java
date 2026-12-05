@@ -63,6 +63,13 @@ class BasicFilesMonitorIntegrationProviderBase extends IntegrationConnectorProvi
               List.of(CATALOG_ALL_FILES_CONFIGURATION_PROPERTY,
                       TO_DO_TEMPLATE_CONFIGURATION_PROPERTY,
                       INCIDENT_REPORT_TEMPLATE_CONFIGURATION_PROPERTY,
-                      WAIT_FOR_DIRECTORY_CONFIGURATION_PROPERTY));
+                      WAIT_FOR_DIRECTORY_CONFIGURATION_PROPERTY,
+                      BasicFilesMonitoringConfigurationProperty.FALLBACK_ZONES.getName(),
+                      BasicFilesMonitoringConfigurationProperty.COMPOUND_ASSET_FOLDING.getName(),
+                      BasicFilesMonitoringConfigurationProperty.COMPOUND_ASSET_RULES.getName(),
+                      BasicFilesMonitoringConfigurationProperty.CONTENT_RELEVANCE_ASSIGNMENT.getName(),
+                      BasicFilesMonitoringConfigurationProperty.CONTENT_RELEVANCE_RULES.getName(),
+                      BasicFilesMonitoringConfigurationProperty.OPEN_LINEAGE_NAMESPACE.getName(),
+                      BasicFilesMonitoringConfigurationProperty.MISSING_RESOURCE_CONFIRMATION.getName()));
     }
 }

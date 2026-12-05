@@ -239,6 +239,186 @@ public enum BasicFilesIntegrationConnectorsAuditCode implements AuditLogMessageS
                       "The connector skips the unknown name continues processing.",
                       "Update the catalog target properties so it is identifying a correct metadata source.",
                       "https://egeria-project.org/concepts/integration-connector/"),
+
+    /**
+     * BASIC-FILES-INTEGRATION-CONNECTORS-0027 - The {0} integration connector is cataloguing {1} in governance zones {2}, which are the zones of its nearest catalogued parent folder {3} ({4})
+     */
+    ZONES_FROM_PARENT_FOLDER("BASIC-FILES-INTEGRATION-CONNECTORS-0027",
+                             AuditLogRecordSeverityLevel.INFO,
+                             "The {0} integration connector is cataloguing {1} in governance zones {2}, which are the zones of its nearest catalogued parent folder {3} ({4})",
+                             "The new element is created with exactly these zones, so it is visible to the same people as the parent folder from the moment it is catalogued.  The connector's fallbackZones configuration property is not used.",
+                             "No action is required.  If the new element needs different zones from its parent folder, change them once it is catalogued.",
+                             "https://egeria-project.org/concepts/integration-connector/"),
+
+    /**
+     * BASIC-FILES-INTEGRATION-CONNECTORS-0028 - The {0} integration connector is cataloguing {1} in governance zones {2} from its fallbackZones configuration property because it has no catalogued parent folder with zones
+     */
+    ZONES_FROM_FALLBACK("BASIC-FILES-INTEGRATION-CONNECTORS-0028",
+                       AuditLogRecordSeverityLevel.INFO,
+                       "The {0} integration connector is cataloguing {1} in governance zones {2} from its fallbackZones configuration property because it has no catalogued parent folder with zones",
+                       "The new element is created with the zones from the connector's configuration.",
+                       "No action is required if these are the right zones for the new element.  If it belongs with the contents of a particular folder, catalogue that folder, give it the zones that its contents need and then change the zones of this element.",
+                       "https://egeria-project.org/concepts/integration-connector/"),
+
+    /**
+     * BASIC-FILES-INTEGRATION-CONNECTORS-0029 - The {0} integration connector has linked {1} ({2}) to its parent folder {3} ({4}) with a {5} relationship
+     */
+    LINKED_TO_PARENT_FOLDER("BASIC-FILES-INTEGRATION-CONNECTORS-0029",
+                            AuditLogRecordSeverityLevel.INFO,
+                            "The {0} integration connector has linked {1} ({2}) to its parent folder {3} ({4}) with a {5} relationship",
+                            "The new element can be found by navigating from the folder that holds it.",
+                            "No action is required.  This message records the relationship that the connector created.",
+                            "https://egeria-project.org/concepts/integration-connector/"),
+
+    /**
+     * BASIC-FILES-INTEGRATION-CONNECTORS-0030 - The {0} integration connector created the FileFolder {1} ({2}) for a directory that holds files it is cataloguing
+     */
+    FOLDER_CREATED("BASIC-FILES-INTEGRATION-CONNECTORS-0030",
+                   AuditLogRecordSeverityLevel.INFO,
+                   "The {0} integration connector created the FileFolder {1} ({2}) for a directory that holds files it is cataloguing",
+                   "The connector catalogues each directory between the directory it is monitoring and a new file, so that the file can be linked to the folder that holds it.",
+                   "No action is required.  This message records why the FileFolder was created.",
+                   "https://egeria-project.org/concepts/integration-connector/"),
+
+    /**
+     * BASIC-FILES-INTEGRATION-CONNECTORS-0031 - The {0} integration connector has removed the FileFolder {1} ({2}) because the real-world directory no longer exists
+     */
+    FOLDER_REMOVED("BASIC-FILES-INTEGRATION-CONNECTORS-0031",
+                   AuditLogRecordSeverityLevel.INFO,
+                   "The {0} integration connector has removed the FileFolder {1} ({2}) because the real-world directory no longer exists",
+                   "The connector archived or deleted the FileFolder, depending on its delete method, as part of its monitoring of the file directory.",
+                   "No action is required.  This message records why the FileFolder was removed.",
+                   "https://egeria-project.org/concepts/integration-connector/"),
+
+    /**
+     * BASIC-FILES-INTEGRATION-CONNECTORS-0032 - The {0} integration connector has catalogued {1} as a single DataFileCollection ({2}) because it matches the compound asset rule {3}: {4}
+     */
+    COMPOUND_ASSET_CATALOGUED("BASIC-FILES-INTEGRATION-CONNECTORS-0032",
+                              AuditLogRecordSeverityLevel.INFO,
+                              "The {0} integration connector has catalogued {1} as a single DataFileCollection ({2}) because it matches the compound asset rule {3}: {4}",
+                              "The connector created one DataFileCollection for the compound asset.  The files inside it are counted in its additional properties and are not catalogued individually.",
+                              "No action is required.  If these files should be catalogued individually, change or remove the compound asset rule, or set the compoundAssetFolding configuration property to NONE.",
+                              "https://egeria-project.org/concepts/integration-connector/"),
+
+    /**
+     * BASIC-FILES-INTEGRATION-CONNECTORS-0033 - The {0} integration connector has updated the DataFileCollection {1} ({2}) because the files in the compound asset have changed
+     */
+    COMPOUND_ASSET_UPDATED("BASIC-FILES-INTEGRATION-CONNECTORS-0033",
+                           AuditLogRecordSeverityLevel.INFO,
+                           "The {0} integration connector has updated the DataFileCollection {1} ({2}) because the files in the compound asset have changed",
+                           "The connector updated the counts, total size and last modification time in the additional properties of the DataFileCollection.",
+                           "No action is required.  This message records that the content of the compound asset changed.",
+                           "https://egeria-project.org/concepts/integration-connector/"),
+
+    /**
+     * BASIC-FILES-INTEGRATION-CONNECTORS-0034 - The {0} integration connector has removed the DataFileCollection {1} ({2}) because the real-world compound asset no longer exists
+     */
+    COMPOUND_ASSET_REMOVED("BASIC-FILES-INTEGRATION-CONNECTORS-0034",
+                           AuditLogRecordSeverityLevel.INFO,
+                           "The {0} integration connector has removed the DataFileCollection {1} ({2}) because the real-world compound asset no longer exists",
+                           "The connector archived or deleted the DataFileCollection, depending on its delete method, as part of its monitoring of the file directory.",
+                           "No action is required.  This message records why the DataFileCollection was removed.",
+                           "https://egeria-project.org/concepts/integration-connector/"),
+
+    /**
+     * BASIC-FILES-INTEGRATION-CONNECTORS-0035 - The {0} integration connector is ignoring a compound asset rule from the open metadata reference data because it is not valid: {1}
+     */
+    INVALID_COMPOUND_ASSET_RULE("BASIC-FILES-INTEGRATION-CONNECTORS-0035",
+                                AuditLogRecordSeverityLevel.ERROR,
+                                "The {0} integration connector is ignoring a compound asset rule from the open metadata reference data because it is not valid: {1}",
+                                "The connector continues with the other rules.  The files in a directory that this rule was intended to recognize are catalogued individually.",
+                                "Correct the additional properties of the valid metadata value for the compoundAssetRule property that is named in the message.  The corrected rule is used at the next refresh.",
+                                "https://egeria-project.org/concepts/integration-connector/"),
+
+    /**
+     * BASIC-FILES-INTEGRATION-CONNECTORS-0036 - The {0} integration connector is unable to set up the compound asset rules for directory {1}; the {2} exception had message: {3}
+     */
+    COMPOUND_ASSET_RULES_NOT_SET_UP("BASIC-FILES-INTEGRATION-CONNECTORS-0036",
+                                    AuditLogRecordSeverityLevel.EXCEPTION,
+                                    "The {0} integration connector is unable to set up the compound asset rules for directory {1}; the {2} exception had message: {3}",
+                                    "The connector does not catalogue anything in this directory until the rules can be set up, so that the files of a compound asset are not catalogued individually by mistake.",
+                                    "Use the exception message to correct the compoundAssetRules configuration property, or the access to the open metadata reference data.  The connector tries again at the next refresh.",
+                                    "https://egeria-project.org/concepts/integration-connector/"),
+
+    /**
+     * BASIC-FILES-INTEGRATION-CONNECTORS-0037 - The {0} integration connector has set the OpenLineage identity of {1} ({2}) to namespace {3} and name {4}
+     */
+    OPEN_LINEAGE_IDENTITY_SET("BASIC-FILES-INTEGRATION-CONNECTORS-0037",
+                              AuditLogRecordSeverityLevel.INFO,
+                              "The {0} integration connector has set the OpenLineage identity of {1} ({2}) to namespace {3} and name {4}",
+                              "The element was catalogued with a different resourceName or namespacePath.  The connector has updated these two properties so that lineage reported for the canonical path name in this namespace is attached to the element, whichever machine reports it.",
+                              "No action is required.  If the namespace is not the one that your OpenLineage producers report, set the openLineageNamespace configuration property.",
+                              "https://egeria-project.org/concepts/integration-connector/"),
+
+    /**
+     * BASIC-FILES-INTEGRATION-CONNECTORS-0038 - The {0} integration connector can not find {1}, which is catalogued as {2} {3}; it has recorded a Missing Resource request for action and kept the catalog entry
+     */
+    MISSING_RESOURCE_RECORDED("BASIC-FILES-INTEGRATION-CONNECTORS-0038",
+                              AuditLogRecordSeverityLevel.ACTION,
+                              "The {0} integration connector can not find {1}, which is catalogued as {2} {3}; it has recorded a Missing Resource request for action and kept the catalog entry",
+                              "One absence is not reliable evidence that a resource has gone, particularly on network storage.  The catalog entry, and for a directory everything catalogued beneath it, is left as it is.  It is archived or deleted if the resource is still missing at the next refresh, and the request for action is removed if the resource is back.",
+                              "Find out whether the resource has been removed, moved or is temporarily unavailable.  To remove the catalog entry straight away, or to keep it whatever the connector finds, resolve the request for action.  Set the missingResourceConfirmation configuration property to IMMEDIATE if catalog entries are to be removed the first time that a resource is missing.",
+                              "https://egeria-project.org/concepts/integration-connector/"),
+
+    /**
+     * BASIC-FILES-INTEGRATION-CONNECTORS-0039 - The {0} integration connector has found {1} again; the Missing Resource request for action on {2} {3} has been removed
+     */
+    MISSING_RESOURCE_FOUND("BASIC-FILES-INTEGRATION-CONNECTORS-0039",
+                           AuditLogRecordSeverityLevel.INFO,
+                           "The {0} integration connector has found {1} again; the Missing Resource request for action on {2} {3} has been removed",
+                           "The resource could not be found at an earlier refresh and is there now.  The catalog entry was never changed.",
+                           "No action is required.  If this happens regularly, look at the availability of the storage that the resource is on.",
+                           "https://egeria-project.org/concepts/integration-connector/"),
+
+    /**
+     * BASIC-FILES-INTEGRATION-CONNECTORS-0040 - The {0} integration connector has removed the catalog entries beneath {1} {2} because directory {3} is confirmed as missing
+     */
+    MISSING_DIRECTORY_CONFIRMED("BASIC-FILES-INTEGRATION-CONNECTORS-0040",
+                                AuditLogRecordSeverityLevel.INFO,
+                                "The {0} integration connector has removed the catalog entries beneath {1} {2} because directory {3} is confirmed as missing",
+                                "The directory was missing at an earlier refresh, or a steward has confirmed that it has gone, and it is still missing.  The files, compound assets and directories catalogued beneath it are archived or deleted.",
+                                "No action is required.  This message is to record the reason why the catalog entries were removed.",
+                                "https://egeria-project.org/concepts/integration-connector/"),
+
+    /**
+     * BASIC-FILES-INTEGRATION-CONNECTORS-0041 - The {0} integration connector is ignoring a content relevance rule because it is not valid: {1}
+     */
+    INVALID_CONTENT_RELEVANCE_RULE("BASIC-FILES-INTEGRATION-CONNECTORS-0041",
+                                   AuditLogRecordSeverityLevel.ERROR,
+                                   "The {0} integration connector is ignoring a content relevance rule because it is not valid: {1}",
+                                   "The connector continues with the other rules.  The files that this rule was intended to recognize are not given a ContentRelevance classification by it.",
+                                   "Correct the additional properties of the valid metadata value for the contentRelevanceRule property that is named in the message, or the contentRelevanceRules configuration property.  The corrected rule is used at the next refresh.",
+                                   "https://egeria-project.org/concepts/integration-connector/"),
+
+    /**
+     * BASIC-FILES-INTEGRATION-CONNECTORS-0042 - The {0} integration connector is unable to set up the content relevance rules for directory {1}; the {2} exception had message: {3}
+     */
+    CONTENT_RELEVANCE_RULES_NOT_SET_UP("BASIC-FILES-INTEGRATION-CONNECTORS-0042",
+                                       AuditLogRecordSeverityLevel.EXCEPTION,
+                                       "The {0} integration connector is unable to set up the content relevance rules for directory {1}; the {2} exception had message: {3}",
+                                       "The connector catalogues the files in this directory without adding ContentRelevance classifications.  A file that is catalogued without one is classified at a later refresh, once the rules can be set up.",
+                                       "Use the exception message to correct the contentRelevanceRules configuration property, or the access to the open metadata reference data.  The connector tries again at the next refresh.",
+                                       "https://egeria-project.org/concepts/integration-connector/"),
+
+    /**
+     * BASIC-FILES-INTEGRATION-CONNECTORS-0043 - The {0} integration connector has classified {1} ({2}) with content relevance class {3}; the basis is: {4}
+     */
+    CONTENT_RELEVANCE_ASSIGNED("BASIC-FILES-INTEGRATION-CONNECTORS-0043",
+                               AuditLogRecordSeverityLevel.INFO,
+                               "The {0} integration connector has classified {1} ({2}) with content relevance class {3}; the basis is: {4}",
+                               "The connector has added a ContentRelevance classification to the catalog entry for the file.  Searches and lineage graphs can leave out the files with this relevance class.",
+                               "No action is required.  If the relevance class is wrong, update the classification on the catalog entry - the connector does not change a ContentRelevance classification that is already there - and correct the rule named in the basis.",
+                               "https://egeria-project.org/concepts/integration-connector/"),
+
+    /**
+     * BASIC-FILES-INTEGRATION-CONNECTORS-0044 - The {0} integration connector is unable to add the content relevance classification to {1} ({2}); the {3} exception had message: {4}
+     */
+    CONTENT_RELEVANCE_NOT_ASSIGNED("BASIC-FILES-INTEGRATION-CONNECTORS-0044",
+                                   AuditLogRecordSeverityLevel.EXCEPTION,
+                                   "The {0} integration connector is unable to add the content relevance classification to {1} ({2}); the {3} exception had message: {4}",
+                                   "The file is catalogued without a ContentRelevance classification.  The connector tries again at the next refresh.",
+                                   "Use the exception message to resolve the problem.",
+                                   "https://egeria-project.org/concepts/integration-connector/"),
     ;
 
     private final String                      logMessageId;

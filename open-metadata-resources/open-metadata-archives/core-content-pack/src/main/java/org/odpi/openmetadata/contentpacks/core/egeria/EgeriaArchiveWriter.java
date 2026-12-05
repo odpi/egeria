@@ -242,12 +242,6 @@ public class EgeriaArchiveWriter extends ContentPackBaseArchiveWriter
         super.createRequestTypes(ContentPackDefinition.EGERIA_CONTENT_PACK);
 
         /*
-         * Define the solution components for this solution.
-         */
-        this.addSolutionBlueprints(ContentPackDefinition.EGERIA_CONTENT_PACK, null);
-        this.addSolutionLinkingWires(ContentPackDefinition.EGERIA_CONTENT_PACK);
-
-        /*
          * Since there are no processes, the actors are added explicitly
          */
         for (RequestTypeDefinition requestType : RequestTypeDefinition.values())
@@ -260,6 +254,12 @@ public class EgeriaArchiveWriter extends ContentPackBaseArchiveWriter
                                                                     "A user wishing to understand their Egeria runtime may request this action.");
             }
         }
+
+        /*
+         * Define the solution components for this solution.
+         */
+        this.addSolutionBlueprints(ContentPackDefinition.EGERIA_CONTENT_PACK, null);
+        this.addSolutionLinkingWires(ContentPackDefinition.EGERIA_CONTENT_PACK);
 
         /*
          * Saving the GUIDs means that the guids in the archive are stable between runs of the archive writer.

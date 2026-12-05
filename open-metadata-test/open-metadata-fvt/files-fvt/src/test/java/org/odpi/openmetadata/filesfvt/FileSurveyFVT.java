@@ -2,9 +2,11 @@
 /* Copyright Contributors to the ODPi Egeria project. */
 package org.odpi.openmetadata.filesfvt;
 
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.odpi.openmetadata.adapters.connectors.surveyaction.controls.FormatExtractionRequestParameter;
 import org.odpi.openmetadata.contentpacks.core.DataAssetTemplateDefinition;
 import org.odpi.openmetadata.contentpacks.core.RequestTypeDefinition;
 import org.odpi.openmetadata.frameworks.opengovernance.controls.ActionTarget;
@@ -17,8 +19,10 @@ import org.odpi.openmetadata.frameworks.openmetadata.search.PropertyHelper;
 import org.odpi.openmetadata.frameworks.openmetadata.search.TemplateOptions;
 import org.odpi.openmetadata.frameworks.openmetadata.types.OpenMetadataProperty;
 import org.odpi.openmetadata.frameworks.openmetadata.types.OpenMetadataType;
+import org.odpi.openmetadata.frameworks.opensurvey.controls.SurveyFileAnnotationType;
 
 import java.io.File;
+import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -201,6 +205,148 @@ public class FileSurveyFVT
                 FilesFvtTestSupport.purgeElement(openMetadataStore, fileAssetGUID);
             }
         }
+    }
+
+
+    /**
+     * A file that is a manifest describes other data.  The file survey reads it and reports what it says: the
+     * format metadata and, because a data package declares the fields of its tables, the declared schema.
+     *
+     * @throws Exception the test failed
+     */
+    @Test
+    void aManifestFileIsDescribedFromItsContent() throws Exception
+    {
+        File folder = FilesFvtTestSupport.folderUnderTest("formatsurvey");
+        File file   = new File(folder, "datapackage.json");
+
+        Files.createDirectories(folder.toPath());
+        Files.writeString(file.toPath(), """
+                {
+                  "name": "tensile-tests", "title": "Tensile tests", "version": "1.2.0",
+                  "resources": [
+                    {"name": "specimens", "path": "specimens.csv",
+                     "schema": {"fields": [{"name": "specimen_id", "type": "string"},
+                                           {"name": "yield_strength", "type": "number"}]}}
+                  ]
+                }
+                """);
+
+        OpenMetadataStore openMetadataStore = ConnectorContextFactory.newContext(DeleteMethod.PURGE).getOpenMetadataStore();
+
+        String fileAssetGUID = null;
+
+        try
+        {
+            TemplateOptions templateOptions = new TemplateOptions();
+
+            templateOptions.setIsOwnAnchor(true);
+
+            fileAssetGUID = openMetadataStore.createMetadataElementFromTemplate(null,
+                                                                                templateOptions,
+                                                                                DataAssetTemplateDefinition.DATA_FILE_TEMPLATE.getTemplateGUID(),
+                                                                                null,
+                                                                                null,
+                                                                                FilesFvtTestSupport.fileTemplatePlaceholders(file),
+                                                                                null);
+
+            assertNotNull(fileAssetGUID, "Creating a file asset for the data package returned no GUID.");
+
+            String requestTypeName = FilesFvtTestSupport.governanceActionTypeQualifiedName(RequestTypeDefinition.SURVEY_DATA_FILE);
+
+            Map<String, OpenMetadataElement> annotations = surveyFile(openMetadataStore, fileAssetGUID, requestTypeName, new HashMap<>());
+
+            OpenMetadataElement formatMetadata = annotations.get(SurveyFileAnnotationType.FORMAT_METADATA.getName());
+
+            assertNotNull(formatMetadata, "The file survey did not describe the data package: " + annotations.keySet());
+
+            Map<String, String> resourceProperties = new PropertyHelper().getStringMapFromProperty(FilesFvtTestSupport.TEST_MARKER,
+                                                                                                    OpenMetadataProperty.RESOURCE_PROPERTIES.name,
+                                                                                                    formatMetadata.getElementProperties(),
+                                                                                                    "aManifestFileIsDescribedFromItsContent");
+
+            assertNotNull(resourceProperties);
+            assertEquals("Frictionless Data Package", resourceProperties.get("format"));
+            assertEquals("Tensile tests", resourceProperties.get("title"));
+            assertEquals("1.2.0", resourceProperties.get("version"));
+            assertEquals("datapackage.json", resourceProperties.get("sourceFile"));
+            assertEquals("1", resourceProperties.get("memberCount"));
+            assertEquals("2", resourceProperties.get("fieldCount"));
+
+            OpenMetadataElement declaredSchema = annotations.get(SurveyFileAnnotationType.DECLARED_SCHEMA.getName());
+
+            assertNotNull(declaredSchema, "The file survey did not report the fields that the data package declares: " + annotations.keySet());
+            assertEquals("Tensile tests", FilesFvtTestSupport.getStringProperty(declaredSchema, OpenMetadataProperty.SCHEMA_NAME.name));
+            assertEquals("Frictionless Data Package", FilesFvtTestSupport.getStringProperty(declaredSchema, OpenMetadataProperty.SCHEMA_TYPE.name));
+            assertTrue(FilesFvtTestSupport.getStringProperty(declaredSchema, OpenMetadataProperty.JSON_PROPERTIES.name).contains("yield_strength"));
+
+            /*
+             * With format extraction turned off, the file is measured but not opened.
+             */
+            Map<String, String> requestParameters = new HashMap<>();
+
+            requestParameters.put(FormatExtractionRequestParameter.FORMAT_EXTRACTION.getName(), FormatExtractionRequestParameter.NONE);
+
+            annotations = surveyFile(openMetadataStore, fileAssetGUID, requestTypeName, requestParameters);
+
+            assertFalse(annotations.isEmpty(), "The file survey reported no annotations.");
+            assertFalse(annotations.containsKey(SurveyFileAnnotationType.FORMAT_METADATA.getName()));
+            assertFalse(annotations.containsKey(SurveyFileAnnotationType.DECLARED_SCHEMA.getName()));
+        }
+        finally
+        {
+            if (fileAssetGUID != null)
+            {
+                FilesFvtTestSupport.purgeElement(openMetadataStore, fileAssetGUID);
+            }
+        }
+    }
+
+
+    /**
+     * Survey a file and return the annotations in the survey report, keyed by annotation type.
+     *
+     * @param openMetadataStore store to read through
+     * @param fileAssetGUID file to survey
+     * @param requestTypeName governance action type to run
+     * @param requestParameters request parameters for the survey
+     * @return annotations
+     * @throws Exception the survey failed
+     */
+    private Map<String, OpenMetadataElement> surveyFile(OpenMetadataStore   openMetadataStore,
+                                                        String              fileAssetGUID,
+                                                        String              requestTypeName,
+                                                        Map<String, String> requestParameters) throws Exception
+    {
+        String surveyActionGUID = new AutomatedCurationClient().initiateGovernanceActionType(requestTypeName,
+                                                                                              requestParameters,
+                                                                                              List.of(FilesFvtTestSupport.newActionTarget(ActionTarget.ANY_ASSET.getName(), fileAssetGUID)));
+
+        new EngineActionWaiter().waitForCompletion(surveyActionGUID, requestTypeName);
+
+        String surveyReportGUID = FilesFvtTestSupport.getRelatedGUID(openMetadataStore,
+                                                                      surveyActionGUID,
+                                                                      OpenMetadataType.REPORT_ORIGINATOR_RELATIONSHIP.typeName);
+
+        assertNotNull(surveyReportGUID, "The survey completed but no survey report is linked to its engine action.");
+
+        Map<String, OpenMetadataElement> annotations = new HashMap<>();
+
+        RelatedMetadataElementList page = openMetadataStore.getRelatedMetadataElements(surveyReportGUID,
+                                                                                       1,
+                                                                                       OpenMetadataType.REPORTED_ANNOTATION_RELATIONSHIP.typeName,
+                                                                                       0,
+                                                                                       FilesFvtTestSupport.MAX_PAGE_SIZE);
+
+        if ((page != null) && (page.getElementList() != null))
+        {
+            for (RelatedMetadataElement annotation : page.getElementList())
+            {
+                annotations.put(FilesFvtTestSupport.getStringProperty(annotation.getElement(), OpenMetadataProperty.ANNOTATION_TYPE.name), annotation.getElement());
+            }
+        }
+
+        return annotations;
     }
 
 

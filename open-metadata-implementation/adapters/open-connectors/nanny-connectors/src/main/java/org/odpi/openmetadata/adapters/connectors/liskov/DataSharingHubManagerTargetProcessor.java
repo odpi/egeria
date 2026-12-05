@@ -2931,8 +2931,13 @@ public class DataSharingHubManagerTargetProcessor extends CatalogTargetProcessor
 
         queryOptions.setGraphQueryDepth(0); // Only the engine actions' properties are used.
 
+        /*
+         * The actions are not filtered by status on retrieval, since that filter tests the status recorded on the
+         * ActionTarget relationship, which is not set while an engine action is waiting or running.  It is the
+         * status of the engine action itself that shows whether it is still live.
+         */
         List<OpenMetadataRootElement> engineActions = assetClient.getActionsForActionTarget(assetGUID,
-                                                                                            liveActivityStatuses,
+                                                                                            null,
                                                                                             queryOptions);
 
         while ((engineActions != null) && (! engineActions.isEmpty()))
@@ -2941,7 +2946,9 @@ public class DataSharingHubManagerTargetProcessor extends CatalogTargetProcessor
             {
                 if ((engineAction != null) &&
                         (engineAction.getProperties() instanceof EngineActionProperties engineActionProperties) &&
-                        (engineActionProperties.getGovernanceActionTypeGUID() != null))
+                        (engineActionProperties.getGovernanceActionTypeGUID() != null) &&
+                        (engineActionProperties.getActivityStatus() != null) &&
+                        (liveActivityStatuses.contains(engineActionProperties.getActivityStatus())))
                 {
                     runningActionTypeGUIDs.add(engineActionProperties.getGovernanceActionTypeGUID());
                 }
@@ -2950,7 +2957,7 @@ public class DataSharingHubManagerTargetProcessor extends CatalogTargetProcessor
             startFrom     = startFrom + assetClient.getMaxPagingSize();
             queryOptions.setStartFrom(startFrom);
             engineActions = assetClient.getActionsForActionTarget(assetGUID,
-                                                                  liveActivityStatuses,
+                                                                  null,
                                                                   queryOptions);
         }
 

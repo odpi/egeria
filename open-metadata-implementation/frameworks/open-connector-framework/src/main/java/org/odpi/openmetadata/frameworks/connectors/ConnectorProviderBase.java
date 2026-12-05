@@ -108,7 +108,7 @@ public abstract class ConnectorProviderBase extends ConnectorProvider implements
      */
     protected  void setConnectorComponentDescription(ComponentDescription   connectorComponentDescription)
     {
-        log.debug("Connector audit logging component description: " + connectorComponentDescription.toString());
+        log.debug("Connector audit logging component description: {}", connectorComponentDescription);
 
         this.connectorComponentDescription = connectorComponentDescription;
     }
