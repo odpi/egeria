@@ -14,6 +14,7 @@ import org.odpi.openmetadata.commonservices.ffdc.rest.DeleteElementRequestBody;
 import org.odpi.openmetadata.commonservices.ffdc.rest.DeleteRelationshipRequestBody;
 import org.odpi.openmetadata.commonservices.ffdc.rest.FilterRequestBody;
 import org.odpi.openmetadata.commonservices.ffdc.rest.GetRequestBody;
+import org.odpi.openmetadata.commonservices.ffdc.rest.NewAnnotationRequestBody;
 import org.odpi.openmetadata.commonservices.ffdc.rest.NewElementRequestBody;
 import org.odpi.openmetadata.commonservices.ffdc.rest.NewRelationshipRequestBody;
 import org.odpi.openmetadata.commonservices.ffdc.rest.ResultsRequestBody;
@@ -22,6 +23,7 @@ import org.odpi.openmetadata.commonservices.ffdc.rest.TemplateRequestBody;
 import org.odpi.openmetadata.commonservices.ffdc.rest.UpdateElementRequestBody;
 import org.odpi.openmetadata.frameworks.openmetadata.metadataelements.OpenMetadataRootElement;
 import org.odpi.openmetadata.frameworks.openmetadata.metadataelements.RelatedMetadataElementSummary;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.AnchorsProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.assets.DataSetProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.assets.reports.SurveyReportProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.surveyreports.AnnotationExtensionProperties;
@@ -52,9 +54,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * that surveys attach to survey reports.
  * <br>
  * The tests build a small survey result by hand.  Asset Maker creates the surveyed asset, a second asset that
- * the annotations point at, and two survey reports.  A resource profile log annotation is created under the
- * first report and a request-for-action annotation on its own; both are anchored to the surveyed asset as a
- * survey would anchor them.  Each relationship the service manages is then created, checked from both ends
+ * the annotations point at, and two survey reports that describe the surveyed asset (ReportSubject).  A resource
+ * profile log annotation is created under the first report and a request-for-action annotation on its own; both
+ * are anchored to the surveyed asset as a survey would anchor them.  Creating an annotation under a survey report
+ * follows the survey framework's rules, so reporting the same annotation again - under the second report - reuses
+ * it rather than creating a duplicate.  Each relationship the service manages is then created, checked from both ends
  * (and through the service's own queries where it has one) and removed again.  Finally the annotations are
  * deleted with the service, and the assets and reports with Asset Maker.
  */
@@ -98,8 +102,10 @@ public class DataDiscoveryFVT
 
     /**
      * createAnnotation with a ReportedAnnotation parent: the annotation is retrievable with its properties and
-     * shows the report it came from, and the report's new annotations include it.  A second annotation, a
-     * request for action, is created without a parent.
+     * shows the report it came from, and the report's new annotations include it.  As for a survey, it is
+     * anchored to the element the report describes and linked to it through AssociatedAnnotation, even though
+     * the request names no anchor.  The same annotation reported under the second report is reused, while one
+     * describing a different element is new.  A request for action annotation is created without a parent.
      */
     @Test
     @Order(2)
@@ -115,16 +121,7 @@ public class DataDiscoveryFVT
         profileProperties.setSummary("Profile of the surveyed data set");
         profileProperties.setConfidence(80);
 
-        NewElementRequestBody requestBody = new NewElementRequestBody();
-
-        requestBody.setAnchorGUID(subjectAssetGUID);
-        requestBody.setIsOwnAnchor(false);
-        requestBody.setParentGUID(firstReportGUID);
-        requestBody.setParentRelationshipTypeName(OpenMetadataType.REPORTED_ANNOTATION_RELATIONSHIP.typeName);
-        requestBody.setParentAtEnd1(true);
-        requestBody.setProperties(profileProperties);
-
-        profileAnnotationGUID = dataDiscovery.create("/annotations", requestBody);
+        profileAnnotationGUID = dataDiscovery.create("/annotations", reportedAnnotation(firstReportGUID, profileProperties, null));
         createdAnnotationGUIDs.add(profileAnnotationGUID);
 
         OpenMetadataRootElement profileAnnotation = retrieveAnnotation(profileAnnotationGUID);
@@ -142,6 +139,58 @@ public class DataDiscoveryFVT
 
         assertTrue(contains(dataDiscovery.elements("/survey-reports/" + firstReportGUID + "/new-annotations", new ResultsRequestBody()), profileAnnotationGUID),
                    "getNewAnnotations does not return the annotation created under the report");
+        assertTrue(contains(profileAnnotation.getAnnotationSubjects(), subjectAssetGUID),
+                   "the annotation is not linked to the element the survey report describes");
+
+        AnchorsProperties anchor = assertInstanceOf(AnchorsProperties.class, profileAnnotation.getElementHeader().getAnchor().getClassificationProperties());
+
+        assertEquals(subjectAssetGUID, anchor.getAnchorGUID(), "the annotation is not anchored to the element the survey report describes");
+
+        /*
+         * The same annotation from a later survey: only the properties that identify the survey differ.
+         */
+        ResourceProfileLogAnnotationProperties repeatedProperties = new ResourceProfileLogAnnotationProperties(profileProperties);
+
+        repeatedProperties.setQualifiedName(ViewServicesFvtTestSupport.qualifiedName("ResourceProfileLogAnnotation", "profile-repeated"));
+        repeatedProperties.setDisplayName("Profile log annotation from the second survey");
+        repeatedProperties.setDescription("Reported again by " + DataDiscoveryFVT.class.getSimpleName());
+
+        String repeatedAnnotationGUID = dataDiscovery.create("/annotations", reportedAnnotation(secondReportGUID, repeatedProperties, null));
+
+        if (! profileAnnotationGUID.equals(repeatedAnnotationGUID))
+        {
+            createdAnnotationGUIDs.add(repeatedAnnotationGUID);
+        }
+
+        assertEquals(profileAnnotationGUID, repeatedAnnotationGUID, "a matching annotation reported under a second survey report was not reused");
+
+        OpenMetadataRootElement reusedAnnotation = retrieveAnnotation(profileAnnotationGUID);
+
+        assertTrue(contains(reusedAnnotation.getFromSurveyReports(), firstReportGUID), "the reused annotation lost its first survey report");
+        assertTrue(contains(reusedAnnotation.getFromSurveyReports(), secondReportGUID), "the reused annotation is not linked to the second survey report");
+        assertEquals(profileProperties.getQualifiedName(),
+                     assertInstanceOf(ResourceProfileLogAnnotationProperties.class, reusedAnnotation.getProperties()).getQualifiedName(),
+                     "the reused annotation was renamed");
+
+        /*
+         * The same properties describing a different element are a different annotation.
+         */
+        ResourceProfileLogAnnotationProperties targetProperties = new ResourceProfileLogAnnotationProperties(profileProperties);
+
+        targetProperties.setQualifiedName(ViewServicesFvtTestSupport.qualifiedName("ResourceProfileLogAnnotation", "profile-target"));
+
+        String targetAnnotationGUID = dataDiscovery.create("/annotations", reportedAnnotation(firstReportGUID, targetProperties, targetAssetGUID));
+
+        createdAnnotationGUIDs.add(targetAnnotationGUID);
+
+        assertNotEquals(profileAnnotationGUID, targetAnnotationGUID, "an annotation describing a different element was matched");
+
+        OpenMetadataRootElement targetAnnotation = retrieveAnnotation(targetAnnotationGUID);
+
+        assertTrue(contains(targetAnnotation.getAnnotationSubjects(), targetAssetGUID),
+                   "the annotation is not linked to the element named in describedElementGUID");
+        assertFalse(contains(targetAnnotation.getAnnotationSubjects(), subjectAssetGUID),
+                    "the annotation is linked to the survey report's subject as well as the described element");
 
         RequestForActionProperties actionProperties = new RequestForActionProperties();
 
@@ -265,13 +314,15 @@ public class DataDiscoveryFVT
 
 
     /**
-     * linkAnnotationToDescribedElement makes the annotation one of the asset's associated annotations.
+     * linkAnnotationToDescribedElement makes the annotation one of the asset's associated annotations.  The
+     * profile annotation already describes the surveyed asset - creating it under the survey report linked it -
+     * so it is linked to the target asset here.
      */
     @Test
     @Order(6)
     void linkAndDetachDescribedElement()
     {
-        String path = "/elements/" + subjectAssetGUID + "/associated-annotations";
+        String path = "/elements/" + targetAssetGUID + "/associated-annotations";
 
         AssociatedAnnotationProperties properties = new AssociatedAnnotationProperties();
 
@@ -285,17 +336,19 @@ public class DataDiscoveryFVT
 
         assertTrue(contains(dataDiscovery.elements(path, new ResultsRequestBody()), profileAnnotationGUID),
                    "getAnnotationsForElement does not return the linked annotation");
-        assertTrue(contains(retrieveAnnotation(profileAnnotationGUID).getAnnotationSubjects(), subjectAssetGUID),
+        assertTrue(contains(retrieveAnnotation(profileAnnotationGUID).getAnnotationSubjects(), targetAssetGUID),
                    "the annotation does not show the element it describes");
-        assertTrue(contains(retrieveAsset(subjectAssetGUID).getAssociatedAnnotations(), profileAnnotationGUID),
+        assertTrue(contains(retrieveAsset(targetAssetGUID).getAssociatedAnnotations(), profileAnnotationGUID),
                    "the asset does not show the annotation that describes it");
 
         dataDiscovery.call(path + "/" + profileAnnotationGUID + "/detach", new DeleteRelationshipRequestBody());
 
         assertFalse(contains(dataDiscovery.elements(path, new ResultsRequestBody()), profileAnnotationGUID),
                     "getAnnotationsForElement still returns the detached annotation");
-        assertFalse(contains(retrieveAnnotation(profileAnnotationGUID).getAnnotationSubjects(), subjectAssetGUID),
+        assertFalse(contains(retrieveAnnotation(profileAnnotationGUID).getAnnotationSubjects(), targetAssetGUID),
                     "the annotation still shows the element it was detached from");
+        assertTrue(contains(retrieveAnnotation(profileAnnotationGUID).getAnnotationSubjects(), subjectAssetGUID),
+                   "detaching the target asset removed the link to the surveyed asset");
     }
 
 
@@ -522,7 +575,50 @@ public class DataDiscoveryFVT
         properties.setDisplayName("Survey report " + name);
         properties.setAnalysisStep(ANALYSIS_STEP);
 
-        return createAsset(properties);
+        /*
+         * The report describes the surveyed asset, but is its own anchor so the assets can be deleted in any
+         * order.  This is how a survey engine calling the API creates its reports, so the annotation's anchor
+         * has to be found through ReportSubject.
+         */
+        NewElementRequestBody requestBody = new NewElementRequestBody();
+
+        requestBody.setIsOwnAnchor(true);
+        requestBody.setParentGUID(subjectAssetGUID);
+        requestBody.setParentRelationshipTypeName(OpenMetadataType.REPORT_SUBJECT_RELATIONSHIP.typeName);
+        requestBody.setParentAtEnd1(true);
+        requestBody.setProperties(properties);
+
+        String reportGUID = assetMaker.create("/assets", requestBody);
+
+        createdAssetGUIDs.add(reportGUID);
+
+        return reportGUID;
+    }
+
+
+    /**
+     * Return the request body for an annotation reported under a survey report.  No anchor is given: it is
+     * the element the survey report describes.
+     *
+     * @param surveyReportGUID survey report
+     * @param properties properties of the annotation
+     * @param describedElementGUID element the annotation describes (null for the report's subject)
+     * @return request body
+     */
+    private static NewAnnotationRequestBody reportedAnnotation(String                                 surveyReportGUID,
+                                                               ResourceProfileLogAnnotationProperties properties,
+                                                               String                                 describedElementGUID)
+    {
+        NewAnnotationRequestBody requestBody = new NewAnnotationRequestBody();
+
+        requestBody.setIsOwnAnchor(false);
+        requestBody.setParentGUID(surveyReportGUID);
+        requestBody.setParentRelationshipTypeName(OpenMetadataType.REPORTED_ANNOTATION_RELATIONSHIP.typeName);
+        requestBody.setParentAtEnd1(true);
+        requestBody.setDescribedElementGUID(describedElementGUID);
+        requestBody.setProperties(properties);
+
+        return requestBody;
     }
 
 

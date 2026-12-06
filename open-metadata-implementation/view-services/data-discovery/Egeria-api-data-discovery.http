@@ -31,9 +31,18 @@ Content-Type: application/json
 # @name createAnnotation
 # Create an annotation.
 #
+# When the annotation is added to a survey report (parentGUID is the survey report and
+# parentRelationshipTypeName is ReportedAnnotation) the same rules apply as for a survey running in the
+# Open Survey Framework.  The annotations that already describe describedElementGUID (linked through
+# AssociatedAnnotation) are checked for one of the same type with the same properties - ignoring
+# qualifiedName, displayName, description, effective dates and extendedProperties.  A match is reused and
+# linked to this report, and its unique identifier returned, rather than a duplicate created.  A new
+# annotation is anchored to the element the survey report describes, and describedElementGUID defaults to
+# that element.  The anchorGUID is only used if the report describes no element.
+#
 # Request body provides             properties for the annotation.
 #
-# Returns unique identifier of the newly created element
+# Returns unique identifier of the new or reused annotation
 #  InvalidParameterException  one of the parameters is invalid.
 #  PropertyServerException    a problem retrieving information from the property server(s).
 #  UserNotAuthorizedException the requesting user is not authorized to issue this request.
@@ -43,7 +52,7 @@ Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
-  "class" : "NewElementRequestBody",
+  "class" : "NewAnnotationRequestBody",
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
   "effectiveTime" : "{{$isoTimestamp}}",
@@ -51,8 +60,9 @@ Content-Type: application/json
   "forDuplicateProcessing" : false,
   "anchorGUID" : "add guid here",
   "isOwnAnchor": false,
-  "parentGUID": "add guid here",
-  "parentRelationshipTypeName": "add type name here",
+  "parentGUID": "add survey report guid here",
+  "parentRelationshipTypeName": "ReportedAnnotation",
+  "describedElementGUID": "add guid of the element the annotation describes here",
   "parentRelationshipProperties": {
     "class": "RelationshipElementProperties",
     "propertyValueMap" : {
