@@ -43,12 +43,16 @@ public class DataDiscoveryResource
 
 
     /**
-     * Create an annotation.
+     * Create an annotation.  When the annotation is being added to a survey report (the parent relationship
+     * is ReportedAnnotation), the same rules apply as for a survey running in the Open Survey Framework: an
+     * existing annotation that matches it and describes the same element is reused - linked to this report -
+     * rather than a duplicate created, and a new annotation is anchored to the element the survey report
+     * describes.
      *
      * @param serverName                 name of called server.
-     * @param requestBody             properties for the annotation.
+     * @param requestBody             properties for the annotation, and the element it describes.
      *
-     * @return unique identifier of the newly created element
+     * @return unique identifier of the new or reused annotation
      *  InvalidParameterException  one of the parameters is invalid.
      *  PropertyServerException    a problem retrieving information from the property server(s).
      *  UserNotAuthorizedException the requesting user is not authorized to issue this request.
@@ -57,13 +61,13 @@ public class DataDiscoveryResource
     @SecurityRequirement(name = "BearerAuthorization")
 
     @Operation(summary="createAnnotation",
-            description="Create an annotation.",
+            description="Create an annotation.  When the annotation is added to a survey report (parent relationship ReportedAnnotation), an existing annotation that matches it and describes the same element (describedElementGUID, defaulting to the element the survey report describes) is reused and linked to the report rather than a duplicate created - the same rules as a survey running in the Open Survey Framework.",
             externalDocs=@ExternalDocumentation(description="Further Information",
                     url="https://egeria-project.org/concepts/"))
 
     public GUIDResponse createAnnotation(@PathVariable String                               serverName,
                                          @RequestBody (required = false)
-                                         NewElementRequestBody requestBody)
+                                         NewAnnotationRequestBody requestBody)
     {
         return restAPI.createAnnotation(serverName, requestBody);
     }

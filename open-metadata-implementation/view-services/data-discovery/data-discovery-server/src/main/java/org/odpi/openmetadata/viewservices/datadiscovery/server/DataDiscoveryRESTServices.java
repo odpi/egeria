@@ -37,18 +37,22 @@ public class DataDiscoveryRESTServices extends TokenController
 
 
     /**
-     * Create an annotation.
+     * Create an annotation.  When the annotation is being added to a survey report (the parent relationship
+     * is ReportedAnnotation), the same rules apply as for a survey running in the Open Survey Framework: an
+     * existing annotation that matches it and describes the same element is reused - linked to this report -
+     * rather than a duplicate created, and a new annotation is anchored to the element the survey report
+     * describes.  The unique identifier of the reused annotation is returned in that case.
      *
      * @param serverName                 name of called server.
-     * @param requestBody             properties for the annotation.
+     * @param requestBody             properties for the annotation, and the element it describes.
      *
-     * @return unique identifier of the newly created element
+     * @return unique identifier of the new or reused annotation
      *  InvalidParameterException  one of the parameters is invalid.
      *  PropertyServerException    a problem retrieving information from the property server(s).
      *  UserNotAuthorizedException the requesting user is not authorized to issue this request.
      */
-    public GUIDResponse createAnnotation(String                serverName,
-                                         NewElementRequestBody requestBody)
+    public GUIDResponse createAnnotation(String                   serverName,
+                                         NewAnnotationRequestBody requestBody)
     {
         final String methodName = "createAnnotation";
 
@@ -71,11 +75,14 @@ public class DataDiscoveryRESTServices extends TokenController
 
                 if (requestBody.getProperties() instanceof AnnotationProperties annotationProperties)
                 {
-                    response.setGUID(handler.createAnnotation(userId,
-                                                              requestBody,
-                                                              requestBody.getInitialClassifications(),
-                                                              annotationProperties,
-                                                              requestBody.getParentRelationshipProperties()));
+                    AnnotationHandler.AnnotationResult annotationResult = handler.createOrReuseAnnotation(userId,
+                                                                                                          requestBody,
+                                                                                                          requestBody.getInitialClassifications(),
+                                                                                                          annotationProperties,
+                                                                                                          requestBody.getParentRelationshipProperties(),
+                                                                                                          requestBody.getDescribedElementGUID());
+
+                    response.setGUID(annotationResult.annotationGUID());
                 }
                 else
                 {

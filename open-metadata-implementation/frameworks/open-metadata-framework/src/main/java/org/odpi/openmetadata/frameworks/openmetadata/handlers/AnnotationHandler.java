@@ -7,6 +7,7 @@ import org.odpi.openmetadata.frameworks.auditlog.AuditLog;
 import org.odpi.openmetadata.frameworks.openmetadata.builders.OpenMetadataClassificationBuilder;
 import org.odpi.openmetadata.frameworks.openmetadata.client.OpenMetadataClient;
 import org.odpi.openmetadata.frameworks.openmetadata.ffdc.InvalidParameterException;
+import org.odpi.openmetadata.frameworks.openmetadata.ffdc.OMFErrorCode;
 import org.odpi.openmetadata.frameworks.openmetadata.ffdc.PropertyServerException;
 import org.odpi.openmetadata.frameworks.openmetadata.ffdc.UserNotAuthorizedException;
 import org.odpi.openmetadata.frameworks.openmetadata.metadataelements.ElementType;
@@ -16,6 +17,8 @@ import org.odpi.openmetadata.frameworks.openmetadata.properties.AnchorsPropertie
 import org.odpi.openmetadata.frameworks.openmetadata.properties.ClassificationProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.EntityProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.OpenMetadataElement;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.RelatedMetadataElement;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.RelatedMetadataElementList;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.RelationshipProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.surveyreports.*;
 import org.odpi.openmetadata.frameworks.openmetadata.search.*;
@@ -152,6 +155,243 @@ public class AnnotationHandler extends OpenMetadataHandlerBase
 
 
     /**
+     * Create an annotation, applying the same rules as a survey running in the Open Survey Framework when the
+     * annotation is being added to a survey report.  This lets a survey engine running outside the platform -
+     * calling through the Data Discovery API - build up the same picture of a resource as the platform's own
+     * survey services, so the two complement each other rather than duplicating annotations.
+     * <br>
+     * The annotation is being added to a survey report when the parent is set and the parent relationship is
+     * ReportedAnnotation.  The parent is then the survey report and the request is passed to
+     * {@link #addAnnotationToReport(String, String, String, String, AnnotationProperties, MetadataSourceOptions, List, GetOptions)},
+     * so a matching annotation that already describes the element is reused rather than a duplicate created:
+     * <ul>
+     *     <li>The annotation is anchored to the survey report's anchor - the element the report describes - rather
+     *     than to the report, because one annotation can be reported by many reports.  A report that is its own
+     *     anchor is followed through ReportSubject to the element it describes.  The anchor in the options is
+     *     only used when the report describes no element.</li>
+     *     <li>The described element defaults to that anchor, as it does for a survey.</li>
+     *     <li>Initial classifications and parent relationship properties are used when the annotation is created.
+     *     A reused annotation keeps its classifications; the parent relationship properties are placed on the
+     *     ReportedAnnotation relationship that links it to the new report.</li>
+     * </ul>
+     * Any other annotation is created as requested, and linked to the described element if one is supplied.
+     *
+     * @param userId calling user
+     * @param newElementOptions details of the element to create
+     * @param initialClassifications map of classification names to classification properties to include in the entity creation request
+     * @param properties properties for the new annotation
+     * @param parentRelationshipProperties properties to include in parent relationship
+     * @param describedElementGUID unique identifier of the element the annotation describes (null for the
+     *                             survey report's anchor, or for no AssociatedAnnotation outside a survey report)
+     * @return unique identifier of the annotation - new or reused - and whether it was created
+     * @throws InvalidParameterException  one of the parameters is invalid
+     * @throws UserNotAuthorizedException the user is not authorized to issue this request
+     * @throws PropertyServerException    there is a problem with the metadata store
+     */
+    public AnnotationResult createOrReuseAnnotation(String                                userId,
+                                                    NewElementOptions                     newElementOptions,
+                                                    Map<String, ClassificationProperties> initialClassifications,
+                                                    AnnotationProperties                  properties,
+                                                    RelationshipProperties                parentRelationshipProperties,
+                                                    String                                describedElementGUID) throws InvalidParameterException,
+                                                                                                                       UserNotAuthorizedException,
+                                                                                                                       PropertyServerException
+    {
+        final String methodName = "createOrReuseAnnotation";
+        final String propertiesParameterName = "properties";
+
+        propertyHelper.validateUserId(userId, methodName);
+        propertyHelper.validateObject(properties, propertiesParameterName, methodName);
+
+        if ((newElementOptions != null) &&
+            (newElementOptions.getParentGUID() != null) &&
+            (OpenMetadataType.REPORTED_ANNOTATION_RELATIONSHIP.typeName.equals(newElementOptions.getParentRelationshipTypeName())))
+        {
+            String surveyReportGUID = newElementOptions.getParentGUID();
+            String anchorGUID       = this.getSurveyReportAnchorGUID(userId, surveyReportGUID, newElementOptions);
+
+            if (anchorGUID == null)
+            {
+                anchorGUID = newElementOptions.getAnchorGUID();
+            }
+
+            if (anchorGUID == null)
+            {
+                anchorGUID = surveyReportGUID;
+            }
+
+            String elementGUID = describedElementGUID;
+
+            if (elementGUID == null)
+            {
+                elementGUID = anchorGUID;
+            }
+
+            return this.addAnnotationToReport(userId,
+                                              anchorGUID,
+                                              surveyReportGUID,
+                                              elementGUID,
+                                              properties,
+                                              newElementOptions,
+                                              this.getAllAnnotationsForElement(userId, elementGUID, new QueryOptions(newElementOptions)),
+                                              null,
+                                              initialClassifications,
+                                              parentRelationshipProperties);
+        }
+
+        String annotationGUID = this.createAnnotation(userId, newElementOptions, initialClassifications, properties, parentRelationshipProperties);
+
+        if ((annotationGUID != null) && (describedElementGUID != null))
+        {
+            this.linkAnnotationToDescribedElement(userId,
+                                                  describedElementGUID,
+                                                  annotationGUID,
+                                                  new MakeAnchorOptions(newElementOptions),
+                                                  null);
+        }
+
+        return new AnnotationResult(annotationGUID, true);
+    }
+
+
+    /**
+     * Return the element a survey report describes, which is the anchor for the report's annotations.  This
+     * is the report's own anchor.  A report that is its own anchor (or has none) - one created through the
+     * API rather than by a survey - is followed through ReportSubject to the element it describes.
+     *
+     * @param userId calling user
+     * @param surveyReportGUID unique identifier of the survey report
+     * @param metadataSourceOptions effective time and lineage options for the requests
+     * @return unique identifier of the described element, or null if the report describes no element
+     * @throws InvalidParameterException  the survey report is not known, or is not a survey report
+     * @throws UserNotAuthorizedException the user is not authorized to issue this request
+     * @throws PropertyServerException    there is a problem with the metadata store
+     */
+    private String getSurveyReportAnchorGUID(String                userId,
+                                             String                surveyReportGUID,
+                                             MetadataSourceOptions metadataSourceOptions) throws InvalidParameterException,
+                                                                                                 UserNotAuthorizedException,
+                                                                                                 PropertyServerException
+    {
+        final String methodName = "getSurveyReportAnchorGUID";
+        final String guidParameterName = "parentGUID";
+
+        GetOptions getOptions = new GetOptions(metadataSourceOptions);
+
+        OpenMetadataElement surveyReport = openMetadataClient.getMetadataElementByGUID(userId, surveyReportGUID, getOptions);
+
+        if ((surveyReport == null) || (! propertyHelper.isTypeOf(surveyReport, OpenMetadataType.SURVEY_REPORT.typeName)))
+        {
+            throw new InvalidParameterException(OMFErrorCode.WRONG_TYPE_FOR_ELEMENT.getMessageDefinition(surveyReportGUID,
+                                                                                                         ((surveyReport == null) || (surveyReport.getType() == null)) ? "<unknown>" : surveyReport.getType().getTypeName(),
+                                                                                                         OpenMetadataType.SURVEY_REPORT.typeName),
+                                                this.getClass().getName(),
+                                                methodName,
+                                                guidParameterName);
+        }
+
+        String anchorGUID = propertyHelper.getStringPropertyFromClassification(surveyReport,
+                                                                               OpenMetadataType.ANCHORS_CLASSIFICATION.typeName,
+                                                                               OpenMetadataProperty.ANCHOR_GUID.name,
+                                                                               methodName);
+
+        if ((anchorGUID != null) && (! surveyReportGUID.equals(anchorGUID)))
+        {
+            return anchorGUID;
+        }
+
+        QueryOptions queryOptions = new QueryOptions(getOptions);
+
+        queryOptions.setStartFrom(0);
+        queryOptions.setPageSize(0);
+
+        RelatedMetadataElementList reportSubjects = openMetadataClient.getRelatedMetadataElements(userId,
+                                                                                                  surveyReportGUID,
+                                                                                                  2,
+                                                                                                  OpenMetadataType.REPORT_SUBJECT_RELATIONSHIP.typeName,
+                                                                                                  queryOptions);
+
+        if ((reportSubjects != null) && (reportSubjects.getElementList() != null))
+        {
+            for (RelatedMetadataElement reportSubject : reportSubjects.getElementList())
+            {
+                if ((reportSubject != null) && (reportSubject.getElement() != null))
+                {
+                    return reportSubject.getElement().getElementGUID();
+                }
+            }
+        }
+
+        return null;
+    }
+
+
+    /**
+     * Return every annotation that describes an element (AssociatedAnnotation), retrieving all the pages.
+     * These are the candidates for reuse when an annotation is added to a survey report: matching against
+     * only the first page would create a duplicate of any annotation beyond it.  The paging values in the
+     * supplied options are ignored.
+     *
+     * @param userId calling user
+     * @param elementGUID unique identifier of the described element
+     * @param queryOptions effective time, lineage and other options for the query
+     * @return modifiable list of annotations (empty if there are none)
+     * @throws InvalidParameterException  one of the parameters is invalid
+     * @throws UserNotAuthorizedException the user is not authorized to issue this request
+     * @throws PropertyServerException    there is a problem with the metadata store
+     */
+    public List<OpenMetadataRootElement> getAllAnnotationsForElement(String       userId,
+                                                                     String       elementGUID,
+                                                                     QueryOptions queryOptions) throws InvalidParameterException,
+                                                                                                       UserNotAuthorizedException,
+                                                                                                       PropertyServerException
+    {
+        List<OpenMetadataRootElement> annotations = new ArrayList<>();
+
+        int pageSize  = openMetadataClient.getMaxPagingSize();
+        int startFrom = 0;
+
+        List<OpenMetadataRootElement> page = this.getAnnotationsForElement(userId, elementGUID, this.getPageQueryOptions(queryOptions, startFrom, pageSize));
+
+        while (page != null)
+        {
+            annotations.addAll(page);
+
+            if ((pageSize <= 0) || (page.size() < pageSize))
+            {
+                break;
+            }
+
+            startFrom = startFrom + pageSize;
+            page      = this.getAnnotationsForElement(userId, elementGUID, this.getPageQueryOptions(queryOptions, startFrom, pageSize));
+        }
+
+        return annotations;
+    }
+
+
+    /**
+     * Return a copy of the supplied query options for one page of results.
+     *
+     * @param queryOptions options to copy (may be null)
+     * @param startFrom index of the first result
+     * @param pageSize maximum number of results
+     * @return query options
+     */
+    private QueryOptions getPageQueryOptions(QueryOptions queryOptions,
+                                             int          startFrom,
+                                             int          pageSize)
+    {
+        QueryOptions pageQueryOptions = new QueryOptions(queryOptions);
+
+        pageQueryOptions.setStartFrom(startFrom);
+        pageQueryOptions.setPageSize(pageSize);
+
+        return pageQueryOptions;
+    }
+
+
+    /**
      * Add an annotation to a survey report, reusing a matching annotation from an earlier survey if there is
      * one, so that repeated surveys of a resource that has not changed add no new annotations.
      * <br>
@@ -175,7 +415,8 @@ public class AnnotationHandler extends OpenMetadataHandlerBase
      * @param describedElementGUID unique identifier of the element the annotation describes (null for the anchor)
      * @param annotationProperties properties of the annotation
      * @param metadataSourceOptions external source, effective time and lineage options for the requests
-     * @param queryOptions options for retrieving the existing annotations
+     * @param queryOptions options for retrieving the existing annotations - every page is retrieved, so the
+     *                     paging values are ignored
      * @return unique identifier of the annotation - new or reused - and whether it was created
      * @throws InvalidParameterException  one of the parameters is invalid
      * @throws UserNotAuthorizedException the user is not authorized to issue this request
@@ -204,7 +445,7 @@ public class AnnotationHandler extends OpenMetadataHandlerBase
                                           elementGUID,
                                           annotationProperties,
                                           metadataSourceOptions,
-                                          this.getAnnotationsForElement(userId, elementGUID, queryOptions),
+                                          this.getAllAnnotationsForElement(userId, elementGUID, queryOptions),
                                           null);
     }
 
@@ -248,6 +489,53 @@ public class AnnotationHandler extends OpenMetadataHandlerBase
                                                                                                    UserNotAuthorizedException,
                                                                                                    PropertyServerException
     {
+        return this.addAnnotationToReport(userId,
+                                          anchorGUID,
+                                          surveyReportGUID,
+                                          describedElementGUID,
+                                          annotationProperties,
+                                          metadataSourceOptions,
+                                          existingAnnotations,
+                                          getOptions,
+                                          null,
+                                          null);
+    }
+
+
+    /**
+     * Add an annotation to a survey report, reusing a matching annotation from the supplied candidates, with
+     * the classifications to give a new annotation and the properties for its ReportedAnnotation relationship.
+     *
+     * @param userId calling user
+     * @param anchorGUID unique identifier of the element the survey report describes - the annotation's anchor
+     * @param surveyReportGUID unique identifier of the survey report
+     * @param describedElementGUID unique identifier of the element the annotation describes (not null)
+     * @param annotationProperties properties of the annotation
+     * @param metadataSourceOptions external source, effective time and lineage options for the requests
+     * @param existingAnnotations annotations already linked to the described element through AssociatedAnnotation
+     * @param getOptions options for retrieving the annotation once it is added, to keep existingAnnotations up to
+     *                   date; null leaves the list unchanged
+     * @param initialClassifications classifications for a new annotation (null for none)
+     * @param reportedAnnotationProperties properties for the ReportedAnnotation relationship to this survey
+     *                                     report (null for none)
+     * @return unique identifier of the annotation - new or reused - and whether it was created
+     * @throws InvalidParameterException  one of the parameters is invalid
+     * @throws UserNotAuthorizedException the user is not authorized to issue this request
+     * @throws PropertyServerException    there is a problem with the metadata store
+     */
+    private AnnotationResult addAnnotationToReport(String                                userId,
+                                                   String                                anchorGUID,
+                                                   String                                surveyReportGUID,
+                                                   String                                describedElementGUID,
+                                                   AnnotationProperties                  annotationProperties,
+                                                   MetadataSourceOptions                 metadataSourceOptions,
+                                                   List<OpenMetadataRootElement>         existingAnnotations,
+                                                   GetOptions                            getOptions,
+                                                   Map<String, ClassificationProperties> initialClassifications,
+                                                   RelationshipProperties                reportedAnnotationProperties) throws InvalidParameterException,
+                                                                                                                              UserNotAuthorizedException,
+                                                                                                                              PropertyServerException
+    {
         final String elementGUID = describedElementGUID;
 
         /*
@@ -283,7 +571,7 @@ public class AnnotationHandler extends OpenMetadataHandlerBase
             newElementOptions.setParentAtEnd1(true);
             newElementOptions.setParentRelationshipTypeName(OpenMetadataType.REPORTED_ANNOTATION_RELATIONSHIP.typeName);
 
-            String annotationGUID = this.createAnnotation(userId, newElementOptions, null, annotationProperties, null);
+            String annotationGUID = this.createAnnotation(userId, newElementOptions, initialClassifications, annotationProperties, reportedAnnotationProperties);
 
             if (annotationGUID != null)
             {
@@ -308,7 +596,8 @@ public class AnnotationHandler extends OpenMetadataHandlerBase
 
         if (! oldestAnnotationReportGUIDs.contains(surveyReportGUID))
         {
-            this.attachAnnotationToReport(userId, surveyReportGUID, oldestAnnotationGUID, new MakeAnchorOptions(metadataSourceOptions), null);
+            this.attachAnnotationToReport(userId, surveyReportGUID, oldestAnnotationGUID, new MakeAnchorOptions(metadataSourceOptions),
+                                          (reportedAnnotationProperties instanceof ReportedAnnotationProperties properties) ? properties : null);
             oldestAnnotationReportGUIDs.add(surveyReportGUID);
         }
 

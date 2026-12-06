@@ -684,29 +684,7 @@ public class AnnotationStore
 
         if (candidates == null)
         {
-            candidates = new ArrayList<>();
-
-            int pageSize  = openMetadataStore.getMaxPagingSize();
-            int startFrom = 0;
-
-            List<OpenMetadataRootElement> page = annotationHandler.getAnnotationsForElement(userId,
-                                                                                            describedElementGUID,
-                                                                                            this.getQueryOptions(startFrom, pageSize));
-
-            while (page != null)
-            {
-                candidates.addAll(page);
-
-                if ((pageSize <= 0) || (page.size() < pageSize))
-                {
-                    break;
-                }
-
-                startFrom = startFrom + pageSize;
-                page      = annotationHandler.getAnnotationsForElement(userId,
-                                                                       describedElementGUID,
-                                                                       this.getQueryOptions(startFrom, pageSize));
-            }
+            candidates = annotationHandler.getAllAnnotationsForElement(userId, describedElementGUID, this.getQueryOptions());
 
             reuseCandidates.put(describedElementGUID, candidates);
         }
