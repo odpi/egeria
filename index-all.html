@@ -21278,11 +21278,11 @@ loadScripts(document, 'script');</script>
 <div class="block">Create a three-step governance action process that creates a metadata element for a particular type of asset
  and then runs a survey against the asset's resource and creates a report.</div>
 </dd>
-<dt><a href="org/odpi/openmetadata/viewservices/datadiscovery/server/DataDiscoveryRESTServices.html#createAnnotation(java.lang.String,org.odpi.openmetadata.commonservices.ffdc.rest.NewElementRequestBody)" class="member-name-link">createAnnotation(String, NewElementRequestBody)</a> - Method in class org.odpi.openmetadata.viewservices.datadiscovery.server.<a href="org/odpi/openmetadata/viewservices/datadiscovery/server/DataDiscoveryRESTServices.html" title="class in org.odpi.openmetadata.viewservices.datadiscovery.server">DataDiscoveryRESTServices</a></dt>
+<dt><a href="org/odpi/openmetadata/viewservices/datadiscovery/server/DataDiscoveryRESTServices.html#createAnnotation(java.lang.String,org.odpi.openmetadata.commonservices.ffdc.rest.NewAnnotationRequestBody)" class="member-name-link">createAnnotation(String, NewAnnotationRequestBody)</a> - Method in class org.odpi.openmetadata.viewservices.datadiscovery.server.<a href="org/odpi/openmetadata/viewservices/datadiscovery/server/DataDiscoveryRESTServices.html" title="class in org.odpi.openmetadata.viewservices.datadiscovery.server">DataDiscoveryRESTServices</a></dt>
 <dd>
 <div class="block">Create an annotation.</div>
 </dd>
-<dt><a href="org/odpi/openmetadata/viewservices/datadiscovery/server/spring/DataDiscoveryResource.html#createAnnotation(java.lang.String,org.odpi.openmetadata.commonservices.ffdc.rest.NewElementRequestBody)" class="member-name-link">createAnnotation(String, NewElementRequestBody)</a> - Method in class org.odpi.openmetadata.viewservices.datadiscovery.server.spring.<a href="org/odpi/openmetadata/viewservices/datadiscovery/server/spring/DataDiscoveryResource.html" title="class in org.odpi.openmetadata.viewservices.datadiscovery.server.spring">DataDiscoveryResource</a></dt>
+<dt><a href="org/odpi/openmetadata/viewservices/datadiscovery/server/spring/DataDiscoveryResource.html#createAnnotation(java.lang.String,org.odpi.openmetadata.commonservices.ffdc.rest.NewAnnotationRequestBody)" class="member-name-link">createAnnotation(String, NewAnnotationRequestBody)</a> - Method in class org.odpi.openmetadata.viewservices.datadiscovery.server.spring.<a href="org/odpi/openmetadata/viewservices/datadiscovery/server/spring/DataDiscoveryResource.html" title="class in org.odpi.openmetadata.viewservices.datadiscovery.server.spring">DataDiscoveryResource</a></dt>
 <dd>
 <div class="block">Create an annotation.</div>
 </dd>
@@ -22687,6 +22687,11 @@ loadScripts(document, 'script');</script>
 <dt><a href="org/odpi/openmetadata/frameworks/openmetadata/connectorcontext/OperatingPlatformClient.html#createOperatingPlatformFromTemplate(org.odpi.openmetadata.frameworks.openmetadata.search.TemplateOptions,java.lang.String,org.odpi.openmetadata.frameworks.openmetadata.properties.EntityProperties,java.util.Map,java.util.Map,org.odpi.openmetadata.frameworks.openmetadata.properties.RelationshipProperties)" class="member-name-link">createOperatingPlatformFromTemplate(TemplateOptions, String, EntityProperties, Map&lt;String, ClassificationProperties&gt;, Map&lt;String, String&gt;, RelationshipProperties)</a> - Method in class org.odpi.openmetadata.frameworks.openmetadata.connectorcontext.<a href="org/odpi/openmetadata/frameworks/openmetadata/connectorcontext/OperatingPlatformClient.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.connectorcontext">OperatingPlatformClient</a></dt>
 <dd>
 <div class="block">Create a new metadata element to represent an operating platform using an existing element as a template.</div>
+</dd>
+<dt><a href="org/odpi/openmetadata/frameworks/openmetadata/handlers/AnnotationHandler.html#createOrReuseAnnotation(java.lang.String,org.odpi.openmetadata.frameworks.openmetadata.search.NewElementOptions,java.util.Map,org.odpi.openmetadata.frameworks.openmetadata.properties.surveyreports.AnnotationProperties,org.odpi.openmetadata.frameworks.openmetadata.properties.RelationshipProperties,java.lang.String)" class="member-name-link">createOrReuseAnnotation(String, NewElementOptions, Map&lt;String, ClassificationProperties&gt;, AnnotationProperties, RelationshipProperties, String)</a> - Method in class org.odpi.openmetadata.frameworks.openmetadata.handlers.<a href="org/odpi/openmetadata/frameworks/openmetadata/handlers/AnnotationHandler.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.handlers">AnnotationHandler</a></dt>
+<dd>
+<div class="block">Create an annotation, applying the same rules as a survey running in the Open Survey Framework when the
+ annotation is being added to a survey report.</div>
 </dd>
 <dt><a href="org/odpi/openmetadata/frameworks/openmetadata/handlers/ProductManagerHandler.html#createPeriodicSubscription(java.lang.String,java.lang.String,org.odpi.openmetadata.frameworks.openmetadata.search.MetadataSourceOptions,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,long)" class="member-name-link">createPeriodicSubscription(String, String, MetadataSourceOptions, String, String, String, String, String, String, long)</a> - Method in class org.odpi.openmetadata.frameworks.openmetadata.handlers.<a href="org/odpi/openmetadata/frameworks/openmetadata/handlers/ProductManagerHandler.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.handlers">ProductManagerHandler</a></dt>
 <dd>
@@ -38609,6 +38614,10 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Compare the values of the supplied object with those stored in the current object.</div>
 </dd>
+<dt><a href="org/odpi/openmetadata/commonservices/ffdc/rest/NewAnnotationRequestBody.html#equals(java.lang.Object)" class="member-name-link">equals(Object)</a> - Method in class org.odpi.openmetadata.commonservices.ffdc.rest.<a href="org/odpi/openmetadata/commonservices/ffdc/rest/NewAnnotationRequestBody.html" title="class in org.odpi.openmetadata.commonservices.ffdc.rest">NewAnnotationRequestBody</a></dt>
+<dd>
+<div class="block">Equals method that returns true if containing properties are the same.</div>
+</dd>
 <dt><a href="org/odpi/openmetadata/commonservices/ffdc/rest/NewAttachmentRequestBody.html#equals(java.lang.Object)" class="member-name-link">equals(Object)</a> - Method in class org.odpi.openmetadata.commonservices.ffdc.rest.<a href="org/odpi/openmetadata/commonservices/ffdc/rest/NewAttachmentRequestBody.html" title="class in org.odpi.openmetadata.commonservices.ffdc.rest">NewAttachmentRequestBody</a></dt>
 <dd>
 <div class="block">Equals method that returns true if containing properties are the same.</div>
@@ -49784,6 +49793,10 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Return whether all anchors should be added - or just those to known nodes? Default is false.</div>
 </dd>
+<dt><a href="org/odpi/openmetadata/frameworks/openmetadata/handlers/AnnotationHandler.html#getAllAnnotationsForElement(java.lang.String,java.lang.String,org.odpi.openmetadata.frameworks.openmetadata.search.QueryOptions)" class="member-name-link">getAllAnnotationsForElement(String, String, QueryOptions)</a> - Method in class org.odpi.openmetadata.frameworks.openmetadata.handlers.<a href="org/odpi/openmetadata/frameworks/openmetadata/handlers/AnnotationHandler.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.handlers">AnnotationHandler</a></dt>
+<dd>
+<div class="block">Return every annotation that describes an element (AssociatedAnnotation), retrieving all the pages.</div>
+</dd>
 <dt><a href="org/odpi/openmetadata/commonservices/generichandlers/OpenMetadataAPIGenericHandler.html#getAllAttachmentLinks(java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.util.List,java.util.Date,org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.SequencingOrder,java.lang.String,boolean,boolean,java.util.Date,java.lang.String)" class="member-name-link">getAllAttachmentLinks(String, String, String, String, List&lt;InstanceStatus&gt;, Date, SequencingOrder, String, boolean, boolean, Date, String)</a> - Method in class org.odpi.openmetadata.commonservices.generichandlers.<a href="org/odpi/openmetadata/commonservices/generichandlers/OpenMetadataAPIGenericHandler.html" title="class in org.odpi.openmetadata.commonservices.generichandlers">OpenMetadataAPIGenericHandler</a></dt>
 <dd>
 <div class="block">Return all relationships attached to a specific entity.</div>
@@ -60129,6 +60142,11 @@ loadScripts(document, 'script');</script>
 </dd>
 <dt><a href="org/odpi/openmetadata/frameworks/openmetadata/metadataelements/AttributedMetadataElement.html#getDescribedByDataValueSpecifications()" class="member-name-link">getDescribedByDataValueSpecifications()</a> - Method in class org.odpi.openmetadata.frameworks.openmetadata.metadataelements.<a href="org/odpi/openmetadata/frameworks/openmetadata/metadataelements/AttributedMetadataElement.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.metadataelements">AttributedMetadataElement</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="org/odpi/openmetadata/commonservices/ffdc/rest/NewAnnotationRequestBody.html#getDescribedElementGUID()" class="member-name-link">getDescribedElementGUID()</a> - Method in class org.odpi.openmetadata.commonservices.ffdc.rest.<a href="org/odpi/openmetadata/commonservices/ffdc/rest/NewAnnotationRequestBody.html" title="class in org.odpi.openmetadata.commonservices.ffdc.rest">NewAnnotationRequestBody</a></dt>
+<dd>
+<div class="block">Return the unique identifier of the element that the annotation describes (linked through
+ AssociatedAnnotation).</div>
+</dd>
 <dt><a href="org/odpi/openmetadata/frameworks/opensurvey/SurveyDatabaseElementResolver.html#getDescribedElementGUID(org.odpi.openmetadata.frameworks.opensurvey.DatabaseElementAnnotation)" class="member-name-link">getDescribedElementGUID(DatabaseElementAnnotation)</a> - Method in class org.odpi.openmetadata.frameworks.opensurvey.<a href="org/odpi/openmetadata/frameworks/opensurvey/SurveyDatabaseElementResolver.html" title="class in org.odpi.openmetadata.frameworks.opensurvey">SurveyDatabaseElementResolver</a></dt>
 <dd>
 <div class="block">Return the unique identifier of the catalogued element that the annotation describes, or the surveyed
@@ -103095,6 +103113,10 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Create a hash code for this element type.</div>
 </dd>
+<dt><a href="org/odpi/openmetadata/commonservices/ffdc/rest/NewAnnotationRequestBody.html#hashCode()" class="member-name-link">hashCode()</a> - Method in class org.odpi.openmetadata.commonservices.ffdc.rest.<a href="org/odpi/openmetadata/commonservices/ffdc/rest/NewAnnotationRequestBody.html" title="class in org.odpi.openmetadata.commonservices.ffdc.rest">NewAnnotationRequestBody</a></dt>
+<dd>
+<div class="block">Return hash code for this object</div>
+</dd>
 <dt><a href="org/odpi/openmetadata/commonservices/ffdc/rest/NewAttachmentRequestBody.html#hashCode()" class="member-name-link">hashCode()</a> - Method in class org.odpi.openmetadata.commonservices.ffdc.rest.<a href="org/odpi/openmetadata/commonservices/ffdc/rest/NewAttachmentRequestBody.html" title="class in org.odpi.openmetadata.commonservices.ffdc.rest">NewAttachmentRequestBody</a></dt>
 <dd>
 <div class="block">Return hash code for this object</div>
@@ -123153,6 +123175,18 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Copy/clone Constructor the resulting object will return true if tested with this.equals(template) as
  long as the template object is not null;</div>
+</dd>
+<dt><a href="org/odpi/openmetadata/commonservices/ffdc/rest/NewAnnotationRequestBody.html" class="type-name-link" title="class in org.odpi.openmetadata.commonservices.ffdc.rest">NewAnnotationRequestBody</a> - Class in <a href="org/odpi/openmetadata/commonservices/ffdc/rest/package-summary.html">org.odpi.openmetadata.commonservices.ffdc.rest</a></dt>
+<dd>
+<div class="block">NewAnnotationRequestBody provides a structure used when creating a new annotation.</div>
+</dd>
+<dt><a href="org/odpi/openmetadata/commonservices/ffdc/rest/NewAnnotationRequestBody.html#%3Cinit%3E()" class="member-name-link">NewAnnotationRequestBody()</a> - Constructor for class org.odpi.openmetadata.commonservices.ffdc.rest.<a href="org/odpi/openmetadata/commonservices/ffdc/rest/NewAnnotationRequestBody.html" title="class in org.odpi.openmetadata.commonservices.ffdc.rest">NewAnnotationRequestBody</a></dt>
+<dd>
+<div class="block">Default constructor</div>
+</dd>
+<dt><a href="org/odpi/openmetadata/commonservices/ffdc/rest/NewAnnotationRequestBody.html#%3Cinit%3E(org.odpi.openmetadata.commonservices.ffdc.rest.NewElementRequestBody)" class="member-name-link">NewAnnotationRequestBody(NewElementRequestBody)</a> - Constructor for class org.odpi.openmetadata.commonservices.ffdc.rest.<a href="org/odpi/openmetadata/commonservices/ffdc/rest/NewAnnotationRequestBody.html" title="class in org.odpi.openmetadata.commonservices.ffdc.rest">NewAnnotationRequestBody</a></dt>
+<dd>
+<div class="block">Copy/clone constructor</div>
 </dd>
 <dt><a href="org/odpi/openmetadata/commonservices/ffdc/rest/NewAttachmentRequestBody.html" class="type-name-link" title="class in org.odpi.openmetadata.commonservices.ffdc.rest">NewAttachmentRequestBody</a> - Class in <a href="org/odpi/openmetadata/commonservices/ffdc/rest/package-summary.html">org.odpi.openmetadata.commonservices.ffdc.rest</a></dt>
 <dd>
@@ -164374,6 +164408,11 @@ loadScripts(document, 'script');</script>
 </dd>
 <dt><a href="org/odpi/openmetadata/frameworks/openmetadata/metadataelements/AttributedMetadataElement.html#setDescribedByDataValueSpecifications(java.util.List)" class="member-name-link">setDescribedByDataValueSpecifications(List&lt;RelatedMetadataElementSummary&gt;)</a> - Method in class org.odpi.openmetadata.frameworks.openmetadata.metadataelements.<a href="org/odpi/openmetadata/frameworks/openmetadata/metadataelements/AttributedMetadataElement.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.metadataelements">AttributedMetadataElement</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="org/odpi/openmetadata/commonservices/ffdc/rest/NewAnnotationRequestBody.html#setDescribedElementGUID(java.lang.String)" class="member-name-link">setDescribedElementGUID(String)</a> - Method in class org.odpi.openmetadata.commonservices.ffdc.rest.<a href="org/odpi/openmetadata/commonservices/ffdc/rest/NewAnnotationRequestBody.html" title="class in org.odpi.openmetadata.commonservices.ffdc.rest">NewAnnotationRequestBody</a></dt>
+<dd>
+<div class="block">Set up the unique identifier of the element that the annotation describes (linked through
+ AssociatedAnnotation).</div>
+</dd>
 <dt><a href="org/odpi/openmetadata/frameworks/openmetadata/metadataelements/AttributedMetadataElement.html#setDescribes(java.util.List)" class="member-name-link">setDescribes(List&lt;RelatedMetadataElementSummary&gt;)</a> - Method in class org.odpi.openmetadata.frameworks.openmetadata.metadataelements.<a href="org/odpi/openmetadata/frameworks/openmetadata/metadataelements/AttributedMetadataElement.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.metadataelements">AttributedMetadataElement</a></dt>
 <dd>
 <div class="block">Set up describes this core element.</div>
@@ -190694,6 +190733,10 @@ loadScripts(document, 'script');</script>
 <dt><a href="org/odpi/openmetadata/commonservices/ffdc/rest/NameRequestBody.html#toString()" class="member-name-link">toString()</a> - Method in class org.odpi.openmetadata.commonservices.ffdc.rest.<a href="org/odpi/openmetadata/commonservices/ffdc/rest/NameRequestBody.html" title="class in org.odpi.openmetadata.commonservices.ffdc.rest">NameRequestBody</a></dt>
 <dd>
 <div class="block">Standard toString method.</div>
+</dd>
+<dt><a href="org/odpi/openmetadata/commonservices/ffdc/rest/NewAnnotationRequestBody.html#toString()" class="member-name-link">toString()</a> - Method in class org.odpi.openmetadata.commonservices.ffdc.rest.<a href="org/odpi/openmetadata/commonservices/ffdc/rest/NewAnnotationRequestBody.html" title="class in org.odpi.openmetadata.commonservices.ffdc.rest">NewAnnotationRequestBody</a></dt>
+<dd>
+<div class="block">JSON-style toString.</div>
 </dd>
 <dt><a href="org/odpi/openmetadata/commonservices/ffdc/rest/NewAttachmentRequestBody.html#toString()" class="member-name-link">toString()</a> - Method in class org.odpi.openmetadata.commonservices.ffdc.rest.<a href="org/odpi/openmetadata/commonservices/ffdc/rest/NewAttachmentRequestBody.html" title="class in org.odpi.openmetadata.commonservices.ffdc.rest">NewAttachmentRequestBody</a></dt>
 <dd>

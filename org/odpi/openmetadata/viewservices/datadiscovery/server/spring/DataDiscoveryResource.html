@@ -133,8 +133,8 @@ loadScripts(document, 'script');</script>
 <div class="block">Create a relationship that links a new annotation to its survey report.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../../../../commonservices/ffdc/rest/GUIDResponse.html" title="class in org.odpi.openmetadata.commonservices.ffdc.rest">GUIDResponse</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#createAnnotation(java.lang.String,org.odpi.openmetadata.commonservices.ffdc.rest.NewElementRequestBody)" class="member-name-link">createAnnotation</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;serverName,
- <a href="../../../../commonservices/ffdc/rest/NewElementRequestBody.html" title="class in org.odpi.openmetadata.commonservices.ffdc.rest">NewElementRequestBody</a>&nbsp;requestBody)</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#createAnnotation(java.lang.String,org.odpi.openmetadata.commonservices.ffdc.rest.NewAnnotationRequestBody)" class="member-name-link">createAnnotation</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;serverName,
+ <a href="../../../../commonservices/ffdc/rest/NewAnnotationRequestBody.html" title="class in org.odpi.openmetadata.commonservices.ffdc.rest">NewAnnotationRequestBody</a>&nbsp;requestBody)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Create an annotation.</div>
 </div>
@@ -338,20 +338,24 @@ loadScripts(document, 'script');</script>
 <h2>Method Details</h2>
 <ul class="member-list">
 <li>
-<section class="detail" id="createAnnotation(java.lang.String,org.odpi.openmetadata.commonservices.ffdc.rest.NewElementRequestBody)">
+<section class="detail" id="createAnnotation(java.lang.String,org.odpi.openmetadata.commonservices.ffdc.rest.NewAnnotationRequestBody)">
 <h3>createAnnotation</h3>
 <div class="member-signature"><span class="annotations">@PostMapping(path="/annotations")
 </span><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="../../../../commonservices/ffdc/rest/GUIDResponse.html" title="class in org.odpi.openmetadata.commonservices.ffdc.rest">GUIDResponse</a></span>&nbsp;<span class="element-name">createAnnotation</span><wbr><span class="parameters">(@PathVariable
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;serverName,
  @RequestBody(required=false)
- <a href="../../../../commonservices/ffdc/rest/NewElementRequestBody.html" title="class in org.odpi.openmetadata.commonservices.ffdc.rest">NewElementRequestBody</a>&nbsp;requestBody)</span></div>
-<div class="block">Create an annotation.</div>
+ <a href="../../../../commonservices/ffdc/rest/NewAnnotationRequestBody.html" title="class in org.odpi.openmetadata.commonservices.ffdc.rest">NewAnnotationRequestBody</a>&nbsp;requestBody)</span></div>
+<div class="block">Create an annotation.  When the annotation is being added to a survey report (the parent relationship
+ is ReportedAnnotation), the same rules apply as for a survey running in the Open Survey Framework: an
+ existing annotation that matches it and describes the same element is reused - linked to this report -
+ rather than a duplicate created, and a new annotation is anchored to the element the survey report
+ describes.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>serverName</code> - name of called server.</dd>
-<dd><code>requestBody</code> - properties for the annotation.</dd>
+<dd><code>requestBody</code> - properties for the annotation, and the element it describes.</dd>
 <dt>Returns:</dt>
-<dd>unique identifier of the newly created element
+<dd>unique identifier of the new or reused annotation
   InvalidParameterException  one of the parameters is invalid.
   PropertyServerException    a problem retrieving information from the property server(s).
   UserNotAuthorizedException the requesting user is not authorized to issue this request.</dd>
