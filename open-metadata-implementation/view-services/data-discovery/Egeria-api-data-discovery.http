@@ -34,9 +34,11 @@ Content-Type: application/json
 # When the annotation is added to a survey report (parentGUID is the survey report and
 # parentRelationshipTypeName is ReportedAnnotation) the same rules apply as for a survey running in the
 # Open Survey Framework.  The annotations that already describe describedElementGUID (linked through
-# AssociatedAnnotation) are checked for one of the same type with the same properties - ignoring
-# qualifiedName, displayName, description, effective dates and extendedProperties.  A match is reused and
-# linked to this report, and its unique identifier returned, rather than a duplicate created.  A new
+# AssociatedAnnotation) are checked for one of the same type with the same annotationType and
+# annotationSubject.  A match is updated with the supplied properties (merged, keeping its qualifiedName),
+# linked to this report, and its unique identifier returned, rather than a duplicate created.  If nothing
+# matches, an annotation of the same type and annotationType with no annotationSubject is adopted.
+# measurementTime defaults to now and measurementState to "measured".  A new
 # annotation is anchored to the element the survey report describes, and describedElementGUID defaults to
 # that element.  The anchorGUID is only used if the report describes no element.
 #
@@ -103,6 +105,10 @@ Content-Type: application/json
     "contentStatus" : "DRAFT",
     "userDefinedContentStatus" : "add value here",
     "annotationType" : "add value here",
+    "annotationSubject" : "add value here",
+    "measurementScope" : "add value here",
+    "measurementState" : "measured",
+    "measurementTime" : "{{$isoTimestamp}}",
     "summary" : "add value here",
     "sampleSize" : 0,
     "samplePercent" : 0,
@@ -223,6 +229,10 @@ Content-Type: application/json
     "contentStatus" : "DRAFT",
     "userDefinedContentStatus" : "add value here",
     "annotationType" : "add value here",
+    "annotationSubject" : "add value here",
+    "measurementScope" : "add value here",
+    "measurementState" : "measured",
+    "measurementTime" : "{{$isoTimestamp}}",
     "summary" : "add value here",
     "sampleSize" : 0,
     "samplePercent" : 0,
@@ -617,6 +627,10 @@ Content-Type: application/json
     "contentStatus": "DRAFT",
     "userDefinedContentStatus": "add value here",
     "annotationType": "add value here",
+    "annotationSubject": "add value here",
+    "measurementScope": "add value here",
+    "measurementState": "measured",
+    "measurementTime": "{{$isoTimestamp}}",
     "summary": "add value here",
     "sampleSize": 0,
     "samplePercent": 0,

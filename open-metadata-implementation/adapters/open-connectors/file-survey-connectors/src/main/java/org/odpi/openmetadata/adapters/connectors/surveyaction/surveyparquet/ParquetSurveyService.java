@@ -132,7 +132,7 @@ public class ParquetSurveyService extends SurveyActionServiceConnector
                 annotationStore.addAnnotation(measurementAnnotation, surveyContext.getAssetGUID());
             }
 
-            annotationStore.addAnnotation(this.getParquetMeasurementAnnotation(fileMetadata), surveyContext.getAssetGUID());
+            annotationStore.addAnnotation(this.getParquetMeasurementAnnotation(file.getName(), fileMetadata), surveyContext.getAssetGUID());
 
             /*
              * Stopping here records the measurements of the file without describing its columns.
@@ -175,6 +175,7 @@ public class ParquetSurveyService extends SurveyActionServiceConnector
             SchemaAnalysisAnnotationProperties schemaAnnotation = new SchemaAnalysisAnnotationProperties();
 
             super.setUpAnnotation(schemaAnnotation, SurveyParquetAnnotationType.SCHEMA_FROM_FOOTER);
+            schemaAnnotation.setAnnotationSubject(schemaName);
             schemaAnnotation.setSchemaName(schemaName);
             schemaAnnotation.setSchemaType(schemaType);
 
@@ -259,17 +260,21 @@ public class ParquetSurveyService extends SurveyActionServiceConnector
     /**
      * Build the annotation that describes the file as a whole.
      *
+     * @param fileName name of the file - the subject of the annotation
      * @param fileMetadata description of the file from its footer
      * @return annotation
      * @throws PropertyServerException unable to convert the measurements to JSON
      * @throws UserNotAuthorizedException the service was disconnected
      */
-    private AnnotationProperties getParquetMeasurementAnnotation(ParquetFileMetadata fileMetadata) throws PropertyServerException,
-                                                                                                            UserNotAuthorizedException
+    private AnnotationProperties getParquetMeasurementAnnotation(String              fileName,
+                                                                 ParquetFileMetadata fileMetadata) throws PropertyServerException,
+                                                                                                          UserNotAuthorizedException
     {
         ResourceMeasureAnnotationProperties annotation = new ResourceMeasureAnnotationProperties();
 
         super.setUpAnnotation(annotation, SurveyParquetAnnotationType.PARQUET_MEASUREMENTS);
+
+        annotation.setAnnotationSubject(fileName);
 
         List<String>           writerPropertyNames = new ArrayList<>(fileMetadata.getKeyValueMetadata().keySet());
         ParquetFileMeasurement measurement         = new ParquetFileMeasurement();

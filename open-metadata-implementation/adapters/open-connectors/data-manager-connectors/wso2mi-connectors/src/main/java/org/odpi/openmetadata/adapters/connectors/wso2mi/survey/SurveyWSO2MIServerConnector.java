@@ -11,6 +11,7 @@ import org.odpi.openmetadata.frameworks.connectors.ffdc.ConnectorCheckedExceptio
 import org.odpi.openmetadata.frameworks.openmetadata.ffdc.UserNotAuthorizedException;
 import org.odpi.openmetadata.frameworks.openmetadata.refdata.DeployedImplementationType;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.surveyreports.ResourceProfileAnnotationProperties;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.surveyreports.ResourceProfileLogAnnotationProperties;
 import org.odpi.openmetadata.frameworks.opensurvey.AnnotationStore;
 import org.odpi.openmetadata.frameworks.opensurvey.SurveyActionServiceConnector;
 import org.odpi.openmetadata.frameworks.opensurvey.controls.AnalysisStep;
@@ -69,7 +70,14 @@ public class SurveyWSO2MIServerConnector extends SurveyActionServiceConnector
 
             ResourceProfileAnnotationProperties resourceProfileAnnotation = new ResourceProfileAnnotationProperties();
 
+            /*
+             * The annotations describe the WSO2 Micro Integrator server itself, so its qualified name is their
+             * annotationSubject.
+             */
+            String serverName = surveyContext.getAssetStore().getQualifiedName();
+
             setUpAnnotation(resourceProfileAnnotation, WSO2MIAnnotationType.API_LIST);
+            resourceProfileAnnotation.setAnnotationSubject(serverName);
 
             resourceProfileAnnotation.setValueList(apiNames);
 
@@ -77,10 +85,14 @@ public class SurveyWSO2MIServerConnector extends SurveyActionServiceConnector
 
             annotationStore.setAnalysisStep(AnalysisStep.PRODUCE_INVENTORY.getName());
 
-            super.writeNameListInventory(WSO2MIAnnotationType.API_INVENTORY,
-                                         "apiList",
-                                         apiNames,
-                                         surveyContext.getAnnotationStore().getSurveyReportGUID());
+            ResourceProfileLogAnnotationProperties inventoryAnnotation = super.writeNameListInventory(WSO2MIAnnotationType.API_INVENTORY,
+                                                                                                      "apiList",
+                                                                                                      apiNames,
+                                                                                                      annotationStore.getSurveyReportGUID());
+
+            inventoryAnnotation.setAnnotationSubject(serverName);
+
+            annotationStore.addAnnotation(inventoryAnnotation, surveyContext.getAssetGUID());
         }
         catch (ConnectorCheckedException error)
         {

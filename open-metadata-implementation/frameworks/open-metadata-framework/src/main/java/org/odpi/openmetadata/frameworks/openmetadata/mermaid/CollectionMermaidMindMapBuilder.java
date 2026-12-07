@@ -126,19 +126,32 @@ public class CollectionMermaidMindMapBuilder
      * rather than the display name.  This change puts a space between the two slashes to allow the display.
      * In addition, some display names include messages that have double quotes in their content.  This removes them
      * to avoid confusing mermaid.
-     * There also seems to be a problem wit the new placeholder properties
+     * The markers around placeholder properties ("~{" and "}~") are replaced with asterisks.
+     * In a mind map, brackets in a node's text start a node shape: "(" and "[" swallow the rest of the text and "{"
+     * cannot be parsed at all.  A backslash escapes the markdown character after it, and a backtick
+     * breaks the node text.  These characters are replaced with the entity codes that mermaid displays as the
+     * original characters.  The placeholder markers are replaced first so their braces are not changed.
      *
      * @param displayName original display name
      * @return doctored display name
      */
-    private String removeTroublesomeCharacters(String displayName)
+    static String removeTroublesomeCharacters(String displayName)
     {
         if (displayName != null)
         {
             String quotesGone = displayName.replaceAll("\"", "'");
             String doubleSlashGone = quotesGone.replaceAll("//", "/ /");
             String placeholderStartGone = doubleSlashGone.replaceAll("~\\{", " *");
-            return placeholderStartGone.replaceAll("}~", "* ");
+            String placeholderEndGone = placeholderStartGone.replaceAll("}~", "* ");
+
+            return placeholderEndGone.replace("\\", "#92;")
+                                     .replace("`", "#96;")
+                                     .replace("(", "#40;")
+                                     .replace(")", "#41;")
+                                     .replace("[", "#91;")
+                                     .replace("]", "#93;")
+                                     .replace("{", "#123;")
+                                     .replace("}", "#125;");
         }
 
         return null;

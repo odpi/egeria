@@ -32,6 +32,7 @@ import org.odpi.openmetadata.frameworks.openmetadata.types.OpenMetadataType;
 import org.odpi.openmetadata.frameworks.opensurvey.controls.SurveyActionTarget;
 
 import java.io.File;
+import java.util.Date;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -83,8 +84,12 @@ public class UnityCatalogSurveyFVT
      * The annotation the most recent call to runSurvey read its metrics from, and the catalog metrics
      * annotation recorded by the first catalog survey.
      */
-    private static String lastAnnotationGUID           = null;
-    private static String firstCatalogMetricsAnnotation = null;
+    private static String              lastAnnotationGUID            = null;
+    private static OpenMetadataElement lastAnnotation                = null;
+    private static String              firstCatalogMetricsAnnotation = null;
+    private static Date                firstCatalogMeasurementTime   = null;
+
+    private static final PropertyHelper propertyHelper = new PropertyHelper();
 
 
     /**
@@ -145,9 +150,27 @@ public class UnityCatalogSurveyFVT
 
         List<String> annotationTypes = new ArrayList<>();
 
+        /*
+         * The server survey's annotations describe the server, so each has the server asset's qualified name as
+         * its annotationSubject - which keeps them apart from the catalog and schema surveys' annotations of the
+         * same annotation types, also attached to the server asset.
+         */
+        String serverQualifiedName = UnityCatalogFvtTestSupport.getStringProperty(openMetadataStore.getMetadataElementByGUID(serverGUID),
+                                                                                  OpenMetadataProperty.QUALIFIED_NAME.name);
+
         for (RelatedMetadataElement annotation : getAnnotations(openMetadataStore, surveyReportGUID))
         {
-            annotationTypes.add(UnityCatalogFvtTestSupport.getStringProperty(annotation.getElement(), OpenMetadataProperty.ANNOTATION_TYPE.name));
+            String annotationType = UnityCatalogFvtTestSupport.getStringProperty(annotation.getElement(), OpenMetadataProperty.ANNOTATION_TYPE.name);
+
+            annotationTypes.add(annotationType);
+
+            if (UnityCatalogAnnotationType.SERVER_METRICS.getName().equals(annotationType))
+            {
+                assertEquals(serverQualifiedName,
+                             UnityCatalogFvtTestSupport.getStringProperty(annotation.getElement(), OpenMetadataProperty.ANNOTATION_SUBJECT.name),
+                             "The server metrics annotation should have the server's qualified name as its annotationSubject.");
+                assertNotNull(getMeasurementTime(annotation.getElement()), "The server metrics annotation has no measurementTime.");
+            }
         }
 
         assertTrue(annotationTypes.contains(UnityCatalogAnnotationType.SERVER_METRICS.getName()),
@@ -185,7 +208,14 @@ public class UnityCatalogSurveyFVT
         assertEquals("1", metrics.get("schemaCount"), "The catalog survey miscounted the schemas in " + CATALOG + ": " + metrics);
         assertEquals("4", metrics.get("tableCount"), "The catalog survey miscounted the tables in " + CATALOG + ": " + metrics);
 
+        assertEquals(CATALOG,
+                     UnityCatalogFvtTestSupport.getStringProperty(lastAnnotation, OpenMetadataProperty.ANNOTATION_SUBJECT.name),
+                     "The catalog metrics annotation should have the catalog name as its annotationSubject.");
+
         firstCatalogMetricsAnnotation = lastAnnotationGUID;
+        firstCatalogMeasurementTime   = getMeasurementTime(lastAnnotation);
+
+        assertNotNull(firstCatalogMeasurementTime, "The catalog metrics annotation has no measurementTime.");
     }
 
 
@@ -193,6 +223,10 @@ public class UnityCatalogSurveyFVT
      * Survey the sample catalog again with its schema excluded, and check that the schema - and the tables
      * inside it - are no longer counted.  The exclusion is passed as a request parameter, which reaches the
      * survey service through its survey context rather than its connection.
+     * <br>
+     * The survey measures the same catalog, so its catalog metrics annotation has the same type, annotationType
+     * and annotationSubject as the first catalog survey's, and describes the same element: the first annotation is
+     * reused and its counts updated, even though the counts are different.  Measurement values are not compared.
      *
      * @throws Exception the survey failed or ignored the exclusion
      */
@@ -210,6 +244,11 @@ public class UnityCatalogSurveyFVT
 
         assertEquals("0", metrics.get("schemaCount"), "Schema " + SCHEMA + " was surveyed although excludeSchemaNames names it: " + metrics);
         assertEquals("0", metrics.get("tableCount"), "The tables in excluded schema " + SCHEMA + " were counted: " + metrics);
+
+        assertEquals(firstCatalogMetricsAnnotation,
+                     lastAnnotationGUID,
+                     "The survey of catalog " + CATALOG + " with a schema excluded created a new " + UnityCatalogAnnotationType.CATALOG_METRICS.getName()
+                             + " annotation instead of updating the one the first survey recorded for the same catalog.");
     }
 
 
@@ -231,13 +270,18 @@ public class UnityCatalogSurveyFVT
                                                 UnityCatalogAnnotationType.SCHEMA_METRICS);
 
         assertEquals("4", metrics.get("tableCount"), "The schema survey miscounted the tables in " + CATALOG + "." + SCHEMA + ": " + metrics);
+
+        assertEquals(CATALOG + "." + SCHEMA,
+                     UnityCatalogFvtTestSupport.getStringProperty(lastAnnotation, OpenMetadataProperty.ANNOTATION_SUBJECT.name),
+                     "The schema metrics annotation should have the two-part schema name as its annotationSubject.");
     }
 
 
     /**
-     * Survey the sample catalog again, exactly as the first catalog survey did.  Nothing in the catalog has
-     * changed, so the survey finds the same thing and must reuse the annotation the first survey recorded -
-     * linking it to the new survey report as well - rather than create a duplicate.
+     * Survey the sample catalog again, exactly as the first catalog survey did.  The survey records a catalog
+     * metrics annotation with the same type, annotationType and annotationSubject (the catalog name) for the same
+     * element, so it must reuse the annotation the earlier surveys recorded - linking it to the new survey report
+     * as well, restoring the counts and moving its measurementTime on - rather than create a duplicate.
      *
      * @throws Exception the survey failed or created a new annotation
      */
@@ -248,14 +292,27 @@ public class UnityCatalogSurveyFVT
     {
         assertNotNull(firstCatalogMetricsAnnotation, "The first catalog survey did not complete, so there is nothing to compare with.");
 
-        runSurvey(RequestTypeDefinition.SURVEY_UC_CATALOG,
-                  Map.of(UnityCatalogPlaceholderProperty.CATALOG_NAME.getName(), CATALOG),
-                  UnityCatalogAnnotationType.CATALOG_METRICS);
+        Map<String, String> metrics = runSurvey(RequestTypeDefinition.SURVEY_UC_CATALOG,
+                                                Map.of(UnityCatalogPlaceholderProperty.CATALOG_NAME.getName(), CATALOG),
+                                                UnityCatalogAnnotationType.CATALOG_METRICS);
 
         assertEquals(firstCatalogMetricsAnnotation,
                      lastAnnotationGUID,
                      "The repeated survey created a new " + UnityCatalogAnnotationType.CATALOG_METRICS.getName()
                              + " annotation instead of reusing the one the first survey recorded.");
+
+        assertEquals("1", metrics.get("schemaCount"), "The reused annotation was not updated with the repeated survey's counts: " + metrics);
+
+        assertEquals(CATALOG,
+                     UnityCatalogFvtTestSupport.getStringProperty(lastAnnotation, OpenMetadataProperty.ANNOTATION_SUBJECT.name),
+                     "The reused catalog metrics annotation lost its annotationSubject.");
+
+        Date measurementTime = getMeasurementTime(lastAnnotation);
+
+        assertNotNull(measurementTime, "The reused catalog metrics annotation has no measurementTime.");
+        assertTrue(measurementTime.after(firstCatalogMeasurementTime),
+                   "The reused catalog metrics annotation's measurementTime " + measurementTime + " was not moved on from the first survey's "
+                           + firstCatalogMeasurementTime + ".");
 
         RelatedMetadataElementList reports = ConnectorContextFactory.newContext().getOpenMetadataStore()
                                                                     .getRelatedMetadataElements(lastAnnotationGUID,
@@ -264,8 +321,8 @@ public class UnityCatalogSurveyFVT
                                                                                                 0,
                                                                                                 UnityCatalogFvtTestSupport.MAX_PAGE_SIZE);
 
-        assertTrue((reports != null) && (reports.getElementList() != null) && (reports.getElementList().size() >= 2),
-                   "The reused annotation should be reported by both catalog surveys' reports; it is reported by "
+        assertTrue((reports != null) && (reports.getElementList() != null) && (reports.getElementList().size() >= 3),
+                   "The reused annotation should be reported by all three catalog surveys' reports; it is reported by "
                            + (((reports == null) || (reports.getElementList() == null)) ? 0 : reports.getElementList().size()) + ".");
     }
 
@@ -273,9 +330,12 @@ public class UnityCatalogSurveyFVT
     /**
      * Migrate an annotation left over from before annotations were reused.  Such an annotation is a copy of
      * one a later survey would record, anchored to - and reported only by - the survey report that created it.
-     * One is built here from the catalog metrics annotation the earlier surveys reused, with a survey report of
-     * its own, and the catalog survey is run again.  The survey must keep the original (the oldest), link the
-     * leftover's report to it, and delete the leftover.
+     * One is built here from the catalog metrics annotation the earlier surveys reused - so it has the same type,
+     * annotationType and annotationSubject - with a survey report of its own, and the catalog survey is run again.
+     * The survey must keep the original (the oldest), link the leftover's report to it, and delete the leftover.
+     * <br>
+     * A second annotation is planted alongside it that differs only in its annotationSubject - as if it recorded the
+     * metrics of another catalog.  It records a different finding, so the survey must leave it alone.
      *
      * @throws Exception the migration did not happen
      */
@@ -287,7 +347,6 @@ public class UnityCatalogSurveyFVT
         assertNotNull(firstCatalogMetricsAnnotation, "The first catalog survey did not complete, so there is nothing to migrate.");
 
         OpenMetadataStore openMetadataStore = ConnectorContextFactory.newContext().getOpenMetadataStore();
-        PropertyHelper    propertyHelper    = new PropertyHelper();
 
         /*
          * An old-style survey report for the server, and a copy of the reused annotation anchored to it.
@@ -332,6 +391,34 @@ public class UnityCatalogSurveyFVT
                                                        null);
 
         /*
+         * The same annotation for a different subject - another catalog - which must not be merged.
+         */
+        ElementProperties otherSubjectProperties = propertyHelper.addStringProperty(original.getElementProperties(),
+                                                                                    OpenMetadataProperty.QUALIFIED_NAME.name,
+                                                                                    leftoverReportGUID + "::other-subject-annotation");
+        otherSubjectProperties = propertyHelper.addStringProperty(otherSubjectProperties,
+                                                                  OpenMetadataProperty.ANNOTATION_SUBJECT.name,
+                                                                  CATALOG + "-other");
+
+        String otherSubjectAnnotationGUID = openMetadataStore.createMetadataElementInStore(original.getType().getTypeName(),
+                                                                                           null,
+                                                                                           leftoverReportGUID,
+                                                                                           false,
+                                                                                           null,
+                                                                                           new NewElementProperties(otherSubjectProperties),
+                                                                                           leftoverReportGUID,
+                                                                                           OpenMetadataType.REPORTED_ANNOTATION_RELATIONSHIP.typeName,
+                                                                                           null,
+                                                                                           true);
+
+        openMetadataStore.createRelatedElementsInStore(OpenMetadataType.ASSOCIATED_ANNOTATION_RELATIONSHIP.typeName,
+                                                       serverGUID,
+                                                       otherSubjectAnnotationGUID,
+                                                       null,
+                                                       null,
+                                                       null);
+
+        /*
          * Survey again.  The original is the oldest match, so it is the one kept.
          */
         runSurvey(RequestTypeDefinition.SURVEY_UC_CATALOG,
@@ -342,6 +429,10 @@ public class UnityCatalogSurveyFVT
 
         assertTrue(isGone(openMetadataStore, leftoverAnnotationGUID),
                    "The leftover annotation " + leftoverAnnotationGUID + " was not deleted.");
+
+        assertFalse(isGone(openMetadataStore, otherSubjectAnnotationGUID),
+                    "The annotation " + otherSubjectAnnotationGUID + " with a different annotationSubject was merged into "
+                            + firstCatalogMetricsAnnotation + " although it records a different finding.");
 
         boolean leftoverReportLinked = false;
 
@@ -363,6 +454,31 @@ public class UnityCatalogSurveyFVT
         }
 
         assertTrue(leftoverReportLinked, "The leftover annotation's survey report was not linked to the annotation that replaced it.");
+
+        assertEquals(CATALOG,
+                     UnityCatalogFvtTestSupport.getStringProperty(openMetadataStore.getMetadataElementByGUID(firstCatalogMetricsAnnotation),
+                                                                  OpenMetadataProperty.ANNOTATION_SUBJECT.name),
+                     "The annotation kept by the migration does not have the catalog name as its annotationSubject.");
+    }
+
+
+    /**
+     * Return the time an annotation's measurement was last made.
+     *
+     * @param annotation annotation element
+     * @return measurementTime, or null if it has none
+     */
+    private Date getMeasurementTime(OpenMetadataElement annotation)
+    {
+        if (annotation == null)
+        {
+            return null;
+        }
+
+        return propertyHelper.getDateProperty(UnityCatalogSurveyFVT.class.getName(),
+                                              OpenMetadataProperty.MEASUREMENT_TIME.name,
+                                              annotation.getElementProperties(),
+                                              "getMeasurementTime");
     }
 
 
@@ -435,6 +551,7 @@ public class UnityCatalogSurveyFVT
             if (annotationType.getName().equals(type))
             {
                 lastAnnotationGUID = annotation.getElement().getElementGUID();
+                lastAnnotation     = annotation.getElement();
 
                 return getResourceProperties(annotation);
             }

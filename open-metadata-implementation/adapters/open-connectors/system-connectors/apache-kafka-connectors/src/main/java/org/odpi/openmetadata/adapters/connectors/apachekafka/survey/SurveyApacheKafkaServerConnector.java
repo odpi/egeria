@@ -13,7 +13,7 @@ import org.odpi.openmetadata.frameworks.openmetadata.properties.surveyreports.Re
 import org.odpi.openmetadata.frameworks.opensurvey.AnnotationStore;
 import org.odpi.openmetadata.frameworks.opensurvey.SurveyActionServiceConnector;
 import org.odpi.openmetadata.frameworks.opensurvey.controls.AnalysisStep;
-import org.odpi.openmetadata.frameworks.openmetadata.properties.surveyreports.AnnotationProperties;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.surveyreports.ResourceProfileLogAnnotationProperties;
 
 import java.util.ArrayList;
 import java.util.Map;
@@ -59,7 +59,13 @@ public class SurveyApacheKafkaServerConnector extends SurveyActionServiceConnect
             Set<String>                         topicNames                = kafkaConnector.getTopicList();
             ResourceProfileAnnotationProperties resourceProfileAnnotation = new ResourceProfileAnnotationProperties();
 
-            setUpAnnotation(resourceProfileAnnotation, KafkaAnnotationType.TOPIC_LIST);
+            /*
+             * The annotations describe the Kafka server itself, so its qualified name is their annotationSubject.
+             */
+            String serverName = surveyContext.getAssetStore().getQualifiedName();
+
+            super.setUpAnnotation(resourceProfileAnnotation, KafkaAnnotationType.TOPIC_LIST);
+            resourceProfileAnnotation.setAnnotationSubject(serverName);
 
             resourceProfileAnnotation.setValueList(new ArrayList<>(topicNames));
 
@@ -75,10 +81,14 @@ public class SurveyApacheKafkaServerConnector extends SurveyActionServiceConnect
 
             annotationStore.setAnalysisStep(AnalysisStep.PRODUCE_INVENTORY.getName());
 
-            super.writeNameListInventory(KafkaAnnotationType.TOPIC_INVENTORY,
-                                         "topicList",
-                                         new ArrayList<>(topicNames),
-                                         surveyContext.getAnnotationStore().getSurveyReportGUID());
+            ResourceProfileLogAnnotationProperties inventoryAnnotation = super.writeNameListInventory(KafkaAnnotationType.TOPIC_INVENTORY,
+                                                                                                      "topicList",
+                                                                                                      new ArrayList<>(topicNames),
+                                                                                                      annotationStore.getSurveyReportGUID());
+
+            inventoryAnnotation.setAnnotationSubject(serverName);
+
+            annotationStore.addAnnotation(inventoryAnnotation, surveyContext.getAssetGUID());
         }
         catch (ConnectorCheckedException error)
         {
@@ -94,23 +104,6 @@ public class SurveyApacheKafkaServerConnector extends SurveyActionServiceConnect
                                                 methodName);
         }
     }
-
-
-    /**
-     * Transfer common properties into the annotation.
-     *
-     * @param annotation output annotation
-     * @param kafkaAnnotationType annotation type definition
-     */
-    private void setUpAnnotation(AnnotationProperties annotation,
-                                 KafkaAnnotationType kafkaAnnotationType)
-    {
-        annotation.setAnnotationType(kafkaAnnotationType.getName());
-        annotation.setAnalysisStep(kafkaAnnotationType.getAnalysisStep());
-        annotation.setSummary(kafkaAnnotationType.getSummary());
-        annotation.setExplanation(kafkaAnnotationType.getExplanation());
-    }
-
 
 
     /**

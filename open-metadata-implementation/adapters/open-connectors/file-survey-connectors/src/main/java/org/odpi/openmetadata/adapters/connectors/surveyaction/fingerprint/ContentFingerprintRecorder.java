@@ -207,6 +207,11 @@ public class ContentFingerprintRecorder
 
             surveyService.setUpAnnotation(annotation, annotationType, surveyedElementGUID);
 
+            /*
+             * The annotation measures the surveyed directory, so its path name is the subject.
+             */
+            annotation.setAnnotationSubject(canonicalRootPathName);
+
             Map<String, String> resourceProperties = new HashMap<>();
 
             if (fingerprints.getFingerprint("") != null)

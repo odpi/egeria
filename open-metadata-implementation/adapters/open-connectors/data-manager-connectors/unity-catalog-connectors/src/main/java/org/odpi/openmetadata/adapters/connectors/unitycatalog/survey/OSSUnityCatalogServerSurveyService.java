@@ -54,6 +54,13 @@ public class OSSUnityCatalogServerSurveyService extends OSSUnityCatalogServerSur
                 return;
             }
 
+            /*
+             * The annotations describe the server itself.  Its qualified name is their annotationSubject, which
+             * keeps them apart from the catalog and schema surveys' annotations - also attached to the server's
+             * asset - that use the same annotation types.
+             */
+            String serverName = surveyContext.getAssetStore().getQualifiedName();
+
             AnnotationStore   annotationStore   = surveyContext.getAnnotationStore();
 
             /*
@@ -129,7 +136,7 @@ public class OSSUnityCatalogServerSurveyService extends OSSUnityCatalogServerSur
 
             ResourceMeasureAnnotationProperties resourceMeasureAnnotationProperties = new ResourceMeasureAnnotationProperties();
 
-            setUpAnnotation(resourceMeasureAnnotationProperties, UnityCatalogAnnotationType.SERVER_METRICS);
+            setUpAnnotationWithSubject(resourceMeasureAnnotationProperties, UnityCatalogAnnotationType.SERVER_METRICS, serverName);
 
             Map<String, String> resourceProperties = new HashMap<>();
 
@@ -168,35 +175,35 @@ public class OSSUnityCatalogServerSurveyService extends OSSUnityCatalogServerSur
 
             annotationStore.setAnalysisStep(AnalysisStep.PROFILING_ASSOCIATED_RESOURCES.getName());
 
-            ResourceProfileAnnotationProperties resourceProfileAnnotation = this.getNameListAnnotation(UnityCatalogAnnotationType.CATALOG_LIST, catalogList);
+            ResourceProfileAnnotationProperties resourceProfileAnnotation = this.getNameListAnnotation(UnityCatalogAnnotationType.CATALOG_LIST, serverName, catalogList);
 
             annotationStore.addAnnotation(resourceProfileAnnotation, null);
 
-            resourceProfileAnnotation = this.getNameListAnnotation(SurveyDatabaseAnnotationType.SCHEMA_LIST, schemaList);
+            resourceProfileAnnotation = this.getNameListAnnotation(SurveyDatabaseAnnotationType.SCHEMA_LIST, serverName, schemaList);
 
             annotationStore.addAnnotation(resourceProfileAnnotation, null);
 
-            resourceProfileAnnotation = this.getNameListAnnotation(SurveyResourceManagerAnnotationType.FUNCTION_LIST, schemaContents.functionList);
+            resourceProfileAnnotation = this.getNameListAnnotation(SurveyResourceManagerAnnotationType.FUNCTION_LIST, serverName, schemaContents.functionList);
 
             annotationStore.addAnnotation(resourceProfileAnnotation, null);
 
-            resourceProfileAnnotation = this.getNameListAnnotation(SurveyDatabaseAnnotationType.TABLE_LIST, schemaContents.tableList);
+            resourceProfileAnnotation = this.getNameListAnnotation(SurveyDatabaseAnnotationType.TABLE_LIST, serverName, schemaContents.tableList);
 
             annotationStore.addAnnotation(resourceProfileAnnotation, null);
 
-            resourceProfileAnnotation = this.getNameListAnnotation(SurveyDatabaseAnnotationType.COLUMN_LIST, schemaContents.columnList);
+            resourceProfileAnnotation = this.getNameListAnnotation(SurveyDatabaseAnnotationType.COLUMN_LIST, serverName, schemaContents.columnList);
 
             annotationStore.addAnnotation(resourceProfileAnnotation, null);
 
-            resourceProfileAnnotation = this.getNameListAnnotation(SurveyResourceManagerAnnotationType.VOLUME_LIST, schemaContents.volumeList);
+            resourceProfileAnnotation = this.getNameListAnnotation(SurveyResourceManagerAnnotationType.VOLUME_LIST, serverName, schemaContents.volumeList);
 
             annotationStore.addAnnotation(resourceProfileAnnotation, null);
 
-            resourceProfileAnnotation = this.getNameListAnnotation(SurveyResourceManagerAnnotationType.MODEL_LIST, schemaContents.modelList);
+            resourceProfileAnnotation = this.getNameListAnnotation(SurveyResourceManagerAnnotationType.MODEL_LIST, serverName, schemaContents.modelList);
 
             annotationStore.addAnnotation(resourceProfileAnnotation, null);
 
-            resourceProfileAnnotation = this.getNameListAnnotation(SurveyResourceManagerAnnotationType.MODEL_VERSION_LIST, schemaContents.modelVersionList);
+            resourceProfileAnnotation = this.getNameListAnnotation(SurveyResourceManagerAnnotationType.MODEL_VERSION_LIST, serverName, schemaContents.modelVersionList);
 
             annotationStore.addAnnotation(resourceProfileAnnotation, null);
 
@@ -211,6 +218,7 @@ public class OSSUnityCatalogServerSurveyService extends OSSUnityCatalogServerSur
             annotationStore.setAnalysisStep(AnalysisStep.PRODUCE_INVENTORY.getName());
 
             super.writeInventory("unityCatalog-Server-Resources",
+                                 serverName,
                                  catalogList,
                                  schemaList,
                                  schemaContents.functionList,

@@ -814,6 +814,26 @@ public enum OpenMetadataProperty
     ANNOTATION_TYPE("annotationType", DataType.STRING, DataType.STRING.getDisplayName(), "Name of the type of annotation.", null, "be802acc-3324-4c32-9b4a-69746a9b3018"),
 
     /**
+     * Identifying information for what was measured, or the value being proposed.
+     */
+    ANNOTATION_SUBJECT("annotationSubject", DataType.STRING, DataType.STRING.getDisplayName(), "Identifying information for what was measured, or the value being proposed.  It distinguishes annotations of the same annotation type that describe the same element.", "customer.address", "aa409d18-d2e8-4cd8-856f-24360c118c21"),
+
+    /**
+     * How much of the data was measured.
+     */
+    MEASUREMENT_SCOPE("measurementScope", DataType.STRING, DataType.STRING.getDisplayName(), "How much of the data was measured, for example, a 10% sample or a full survey.", "full survey", "d8c89aba-c696-4499-b063-e31b86c4b1ac"),
+
+    /**
+     * Whether the measurement was successfully made.
+     */
+    MEASUREMENT_STATE("measurementState", DataType.STRING, DataType.STRING.getDisplayName(), "Whether the measurement was made, and what it found: measured, nothing found, not measured, not applicable or failed.", "measured", "3beed2f4-520f-4edd-a99e-40549f5adf53"),
+
+    /**
+     * The time that the measurement was last made.
+     */
+    MEASUREMENT_TIME("measurementTime", DataType.DATE, DataType.DATE.getDisplayName(), "The time that the measurement was last made.", null, "3686dc59-1be7-4a29-a6e9-4a245e220664"),
+
+    /**
      * Short description for summary tables.
      */
     SUMMARY("summary", DataType.STRING, DataType.STRING.getDisplayName(), "Short description for summary tables.", null, "30719554-1a97-424f-ac05-f4e4e67bd278"),

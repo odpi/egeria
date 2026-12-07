@@ -45,9 +45,9 @@ public class DataDiscoveryResource
     /**
      * Create an annotation.  When the annotation is being added to a survey report (the parent relationship
      * is ReportedAnnotation), the same rules apply as for a survey running in the Open Survey Framework: an
-     * existing annotation that matches it and describes the same element is reused - linked to this report -
-     * rather than a duplicate created, and a new annotation is anchored to the element the survey report
-     * describes.
+     * existing annotation of the same type, with the same annotationType and annotationSubject, that describes
+     * the same element is updated with the supplied properties and linked to this report, rather than a
+     * duplicate created.  A new annotation is anchored to the element the survey report describes.
      *
      * @param serverName                 name of called server.
      * @param requestBody             properties for the annotation, and the element it describes.
@@ -61,7 +61,7 @@ public class DataDiscoveryResource
     @SecurityRequirement(name = "BearerAuthorization")
 
     @Operation(summary="createAnnotation",
-            description="Create an annotation.  When the annotation is added to a survey report (parent relationship ReportedAnnotation), an existing annotation that matches it and describes the same element (describedElementGUID, defaulting to the element the survey report describes) is reused and linked to the report rather than a duplicate created - the same rules as a survey running in the Open Survey Framework.",
+            description="Create an annotation.  When the annotation is added to a survey report (parent relationship ReportedAnnotation), an existing annotation of the same type, with the same annotationType and annotationSubject, that describes the same element (describedElementGUID, defaulting to the element the survey report describes) is updated with the supplied properties and linked to the report rather than a duplicate created - the same rules as a survey running in the Open Survey Framework.",
             externalDocs=@ExternalDocumentation(description="Further Information",
                     url="https://egeria-project.org/concepts/"))
 

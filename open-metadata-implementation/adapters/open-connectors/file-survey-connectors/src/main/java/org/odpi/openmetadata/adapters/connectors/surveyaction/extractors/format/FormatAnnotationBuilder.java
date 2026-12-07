@@ -115,6 +115,12 @@ public class FormatAnnotationBuilder
 
         surveyService.setUpAnnotation(formatAnnotation, formatMetadataType, subjectName);
 
+        /*
+         * The annotation describes the file that was read.  A survey of one file has no subject name, so the
+         * file's own name is used.
+         */
+        formatAnnotation.setAnnotationSubject((subjectName != null) ? subjectName : sourcePathName);
+
         formatAnnotation.setResourceProperties(getResourceProperties(metadata, extraResourceProperties));
 
         String json = surveyService.getJSONProperties(metadata);
@@ -149,7 +155,14 @@ public class FormatAnnotationBuilder
 
             surveyService.setUpAnnotation(schemaAnnotation, declaredSchemaType, subjectName);
 
-            schemaAnnotation.setSchemaName((metadata.title != null) ? metadata.title : sourcePathName);
+            String schemaName = (metadata.title != null) ? metadata.title : sourcePathName;
+
+            /*
+             * The subject of a schema analysis is the schema name.  Two files surveyed together can declare
+             * schemas with the same title, so the file they are declared in is part of the subject.
+             */
+            schemaAnnotation.setAnnotationSubject((subjectName != null) ? subjectName + "::" + schemaName : schemaName);
+            schemaAnnotation.setSchemaName(schemaName);
             schemaAnnotation.setSchemaType(metadata.formatName);
 
             DeclaredSchema declaredSchema = new DeclaredSchema();

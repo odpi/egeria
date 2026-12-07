@@ -21,6 +21,7 @@ import org.odpi.openmetadata.frameworks.openmetadata.properties.RelatedMetadataE
 import org.odpi.openmetadata.frameworks.openmetadata.properties.RelatedMetadataElementList;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.RelationshipProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.surveyreports.*;
+import org.odpi.openmetadata.frameworks.openmetadata.refdata.MeasurementState;
 import org.odpi.openmetadata.frameworks.openmetadata.search.*;
 import org.odpi.openmetadata.frameworks.openmetadata.types.OpenMetadataProperty;
 import org.odpi.openmetadata.frameworks.openmetadata.types.OpenMetadataType;
@@ -32,6 +33,7 @@ import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 
 /**
@@ -163,7 +165,8 @@ public class AnnotationHandler extends OpenMetadataHandlerBase
      * The annotation is being added to a survey report when the parent is set and the parent relationship is
      * ReportedAnnotation.  The parent is then the survey report and the request is passed to
      * {@link #addAnnotationToReport(String, String, String, String, AnnotationProperties, MetadataSourceOptions, List, GetOptions)},
-     * so a matching annotation that already describes the element is reused rather than a duplicate created:
+     * so a matching annotation that already describes the element is updated and reused rather than a
+     * duplicate created:
      * <ul>
      *     <li>The annotation is anchored to the survey report's anchor - the element the report describes - rather
      *     than to the report, because one annotation can be reported by many reports.  A report that is its own
@@ -171,8 +174,9 @@ public class AnnotationHandler extends OpenMetadataHandlerBase
      *     only used when the report describes no element.</li>
      *     <li>The described element defaults to that anchor, as it does for a survey.</li>
      *     <li>Initial classifications and parent relationship properties are used when the annotation is created.
-     *     A reused annotation keeps its classifications; the parent relationship properties are placed on the
-     *     ReportedAnnotation relationship that links it to the new report.</li>
+     *     A reused annotation keeps its classifications; the supplied properties are merged into it, and the
+     *     parent relationship properties are placed on the ReportedAnnotation relationship that links it to the
+     *     new report.</li>
      * </ul>
      * Any other annotation is created as requested, and linked to the described element if one is supplied.
      *
@@ -401,13 +405,23 @@ public class AnnotationHandler extends OpenMetadataHandlerBase
      * describes through AssociatedAnnotation.
      * <br>
      * The candidates for reuse are the annotations linked to the described element through
-     * AssociatedAnnotation.  One matches when it is of the same type and all its properties are equal, apart
-     * from those that identify the survey that created it - see
-     * {@link #annotationMatches(AnnotationProperties, OpenMetadataRootElement)}.  Of several matches the
-     * oldest is kept.  The others are left over from before annotations were reused: each was created for,
-     * and anchored to, a single survey report.  Their reports are linked to the oldest annotation instead and
-     * they are deleted - along with any relationships of their own - so this migration happens once for each
-     * annotation.
+     * AssociatedAnnotation.  One matches when it has the same open metadata type, annotationType and
+     * annotationSubject - see {@link #annotationMatches(AnnotationProperties, OpenMetadataRootElement, boolean)}.
+     * The supplied properties are merged into the matching annotation (its qualifiedName is kept, so it still
+     * records the survey that first made the finding), and it is linked to the survey report.
+     * <br>
+     * Of several matches the oldest is kept.  The others are duplicates, typically left over from before
+     * annotations were reused, when each was created for, and anchored to, a single survey report.  Their
+     * reports are linked to the oldest annotation instead and they are deleted - along with any relationships of
+     * their own - so this migration happens once for each annotation.
+     * <br>
+     * When nothing matches and the new annotation has an annotationSubject, an annotation of the same type and
+     * annotationType that has no annotationSubject is adopted instead (the oldest, if there are several).
+     * These were created before annotations recorded their subject; adopting one gives it the subject.
+     * <br>
+     * An annotation added to a survey report records when it was measured: a measurementTime that is not supplied
+     * is set to now, and a measurementState that is not supplied is set to measured.  These defaults are set in
+     * the supplied properties.
      *
      * @param userId calling user
      * @param anchorGUID unique identifier of the element the survey report describes - the annotation's anchor
@@ -538,27 +552,28 @@ public class AnnotationHandler extends OpenMetadataHandlerBase
     {
         final String elementGUID = describedElementGUID;
 
+        this.setMeasurementDefaults(annotationProperties);
+
         /*
-         * Find the existing annotations that match the new one, and the oldest of them.
+         * Find the existing annotations that record the same finding, and the oldest of them.
          */
-        List<OpenMetadataRootElement> matchingAnnotations = new ArrayList<>();
-        OpenMetadataRootElement       oldestAnnotation    = null;
+        List<OpenMetadataRootElement> matchingAnnotations = this.getMatchingAnnotations(annotationProperties, existingAnnotations, false);
 
-        if (existingAnnotations != null)
+        if ((matchingAnnotations.isEmpty()) && (annotationProperties != null) && (annotationProperties.getAnnotationSubject() != null))
         {
-            for (OpenMetadataRootElement existingAnnotation : existingAnnotations)
-            {
-                if ((existingAnnotation != null) && (this.annotationMatches(annotationProperties, existingAnnotation)))
-                {
-                    matchingAnnotations.add(existingAnnotation);
+            /*
+             * An annotation created before annotations recorded their subject is adopted - but only one of them,
+             * since the others may record the findings for other subjects.
+             */
+            OpenMetadataRootElement adoptedAnnotation = this.getOldestAnnotation(this.getMatchingAnnotations(annotationProperties, existingAnnotations, true));
 
-                    if ((oldestAnnotation == null) || (this.getCreateTime(existingAnnotation).before(this.getCreateTime(oldestAnnotation))))
-                    {
-                        oldestAnnotation = existingAnnotation;
-                    }
-                }
+            if (adoptedAnnotation != null)
+            {
+                matchingAnnotations.add(adoptedAnnotation);
             }
         }
+
+        OpenMetadataRootElement oldestAnnotation = this.getOldestAnnotation(matchingAnnotations);
 
         if (oldestAnnotation == null)
         {
@@ -585,6 +600,11 @@ public class AnnotationHandler extends OpenMetadataHandlerBase
         }
 
         String oldestAnnotationGUID = oldestAnnotation.getElementHeader().getGUID();
+
+        /*
+         * The new properties are merged into the oldest annotation.
+         */
+        this.mergeAnnotationProperties(userId, oldestAnnotationGUID, annotationProperties, metadataSourceOptions);
 
         /*
          * The oldest annotation is anchored to the report's subject and linked to this report.  An annotation
@@ -727,44 +747,156 @@ public class AnnotationHandler extends OpenMetadataHandlerBase
 
 
     /**
-     * Determine whether an existing annotation records the same thing as a new one.  It must be of the same
-     * type, and all of its properties must be equal apart from those that identify the survey that created
-     * it: the qualified name, display name and description, which record when and in which survey it was
-     * first discovered.  A resource profile log annotation's log file GUIDs are not compared either: each survey
-     * writes a new log file, and the GUIDs are carried by ResourceProfileData relationships rather than stored
-     * with the annotation, so an annotation read back never has them.  The effective dates and
-     * extended properties are not compared either, because an annotation read back from the repository carries
-     * them differently from one that has just been built.
+     * Set the measurement properties that record when an annotation was measured, if they are not supplied:
+     * the measurementTime defaults to now and the measurementState to measured.
+     *
+     * @param annotationProperties properties of the new annotation (updated)
+     */
+    private void setMeasurementDefaults(AnnotationProperties annotationProperties)
+    {
+        if (annotationProperties != null)
+        {
+            if (annotationProperties.getMeasurementTime() == null)
+            {
+                annotationProperties.setMeasurementTime(new Date());
+            }
+
+            if (annotationProperties.getMeasurementState() == null)
+            {
+                annotationProperties.setMeasurementState(MeasurementState.MEASURED.getName());
+            }
+        }
+    }
+
+
+    /**
+     * Return the existing annotations that record the same finding as a new one.
+     *
+     * @param annotationProperties properties of the new annotation
+     * @param existingAnnotations annotations already linked to the described element (may be null)
+     * @param adopt true to return the annotations with no annotationSubject that could be adopted, rather than
+     *              those that match exactly
+     * @return list of matching annotations (empty if none)
+     */
+    private List<OpenMetadataRootElement> getMatchingAnnotations(AnnotationProperties          annotationProperties,
+                                                                 List<OpenMetadataRootElement> existingAnnotations,
+                                                                 boolean                       adopt)
+    {
+        List<OpenMetadataRootElement> matchingAnnotations = new ArrayList<>();
+
+        if (existingAnnotations != null)
+        {
+            for (OpenMetadataRootElement existingAnnotation : existingAnnotations)
+            {
+                if ((existingAnnotation != null) && (this.annotationMatches(annotationProperties, existingAnnotation, adopt)))
+                {
+                    matchingAnnotations.add(existingAnnotation);
+                }
+            }
+        }
+
+        return matchingAnnotations;
+    }
+
+
+    /**
+     * Return the oldest of a list of annotations.
+     *
+     * @param annotations list of annotations
+     * @return oldest annotation, or null if the list is empty
+     */
+    private OpenMetadataRootElement getOldestAnnotation(List<OpenMetadataRootElement> annotations)
+    {
+        OpenMetadataRootElement oldestAnnotation = null;
+
+        for (OpenMetadataRootElement annotation : annotations)
+        {
+            if ((oldestAnnotation == null) || (this.getCreateTime(annotation).before(this.getCreateTime(oldestAnnotation))))
+            {
+                oldestAnnotation = annotation;
+            }
+        }
+
+        return oldestAnnotation;
+    }
+
+
+    /**
+     * Determine whether an existing annotation records the same finding as a new one.  It must have the same open
+     * metadata type, the same annotationType and the same annotationSubject.  (Both lists of candidates are
+     * annotations of the same described element.)  The other properties are not compared: they record the
+     * result of the measurement, which is merged into the existing annotation.
+     * <br>
+     * When adopting, the existing annotation must instead have no annotationSubject.  It was created before
+     * annotations recorded their subject.
      *
      * @param annotationProperties properties of the new annotation
      * @param existingAnnotation existing annotation
+     * @param adopt true to look for an annotation with no annotationSubject
      * @return true if they match
      */
     private boolean annotationMatches(AnnotationProperties    annotationProperties,
-                                      OpenMetadataRootElement existingAnnotation)
+                                      OpenMetadataRootElement existingAnnotation,
+                                      boolean                 adopt)
     {
         if ((annotationProperties != null) &&
             (existingAnnotation.getElementHeader() != null) &&
+            (existingAnnotation.getElementHeader().getType() != null) &&
             (existingAnnotation.getProperties() instanceof AnnotationProperties existingProperties) &&
-            (existingProperties.getClass() == annotationProperties.getClass()))
+            (Objects.equals(annotationProperties.getTypeName(), existingAnnotation.getElementHeader().getType().getTypeName())) &&
+            (Objects.equals(annotationProperties.getAnnotationType(), existingProperties.getAnnotationType())))
         {
-            existingProperties.setQualifiedName(annotationProperties.getQualifiedName());
-            existingProperties.setDisplayName(annotationProperties.getDisplayName());
-            existingProperties.setDescription(annotationProperties.getDescription());
-            existingProperties.setEffectiveFrom(annotationProperties.getEffectiveFrom());
-            existingProperties.setEffectiveTo(annotationProperties.getEffectiveTo());
-            existingProperties.setExtendedProperties(annotationProperties.getExtendedProperties());
-
-            if ((existingProperties instanceof ResourceProfileLogAnnotationProperties existingLogProperties) &&
-                    (annotationProperties instanceof ResourceProfileLogAnnotationProperties newLogProperties))
+            if (adopt)
             {
-                existingLogProperties.setResourceProfileLogGUIDs(newLogProperties.getResourceProfileLogGUIDs());
+                return existingProperties.getAnnotationSubject() == null;
             }
 
-            return annotationProperties.equals(existingProperties);
+            return Objects.equals(annotationProperties.getAnnotationSubject(), existingProperties.getAnnotationSubject());
         }
 
         return false;
+    }
+
+
+    /**
+     * Merge the properties of a new annotation into the existing annotation that records the same finding.  Only
+     * the supplied properties change.  The qualifiedName is kept, so the annotation still records the survey
+     * that first made the finding.
+     *
+     * @param userId calling user
+     * @param annotationGUID unique identifier of the existing annotation
+     * @param annotationProperties properties of the new annotation
+     * @param metadataSourceOptions external source, effective time and lineage options for the requests
+     * @throws InvalidParameterException  one of the parameters is invalid
+     * @throws UserNotAuthorizedException the user is not authorized to issue this request
+     * @throws PropertyServerException    there is a problem with the metadata store
+     */
+    private void mergeAnnotationProperties(String                userId,
+                                           String                annotationGUID,
+                                           AnnotationProperties  annotationProperties,
+                                           MetadataSourceOptions metadataSourceOptions) throws InvalidParameterException,
+                                                                                               UserNotAuthorizedException,
+                                                                                               PropertyServerException
+    {
+        if (annotationProperties != null)
+        {
+            UpdateOptions updateOptions = new UpdateOptions(metadataSourceOptions);
+
+            updateOptions.setMergeUpdate(true);
+
+            String qualifiedName = annotationProperties.getQualifiedName();
+
+            try
+            {
+                annotationProperties.setQualifiedName(null);
+
+                this.updateAnnotation(userId, annotationGUID, updateOptions, annotationProperties);
+            }
+            finally
+            {
+                annotationProperties.setQualifiedName(qualifiedName);
+            }
+        }
     }
 
 

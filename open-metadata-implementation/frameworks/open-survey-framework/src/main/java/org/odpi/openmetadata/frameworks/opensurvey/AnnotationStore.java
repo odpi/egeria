@@ -591,9 +591,10 @@ public class AnnotationStore
 
 
     /**
-     * Add an annotation to this survey report.  If an earlier survey run recorded the same annotation against
-     * the same element, that annotation is reused - linked to this report as well - rather than a duplicate
-     * being created, so repeated surveys of a resource that has not changed add no new annotations.
+     * Add an annotation to this survey report.  If an earlier survey run recorded the same finding about the
+     * same element - an annotation of the same type, with the same annotationType and annotationSubject - that
+     * annotation is updated with the new properties and reused - linked to this report as well - rather than a
+     * duplicate being created, so repeated surveys of a resource add no new annotations.
      * <br>
      * Annotations are anchored to the surveyed asset rather than to a survey report, because one annotation
      * can be reported by many survey reports.  Each report links the annotations it reported through

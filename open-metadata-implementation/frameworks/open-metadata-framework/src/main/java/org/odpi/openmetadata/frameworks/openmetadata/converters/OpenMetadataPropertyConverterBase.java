@@ -12225,6 +12225,94 @@ public class OpenMetadataPropertyConverterBase
 
 
     /**
+     * Extract and delete the annotationSubject property from the supplied element properties.
+     *
+     * @param elementProperties properties from annotation entities
+     * @return string property or null
+     */
+    protected String removeAnnotationSubject(ElementProperties elementProperties)
+    {
+        final String methodName = "removeAnnotationSubject";
+
+        if (elementProperties != null)
+        {
+            return propertyHelper.removeStringProperty(localServiceName,
+                                                       OpenMetadataProperty.ANNOTATION_SUBJECT.name,
+                                                       elementProperties,
+                                                       methodName);
+        }
+
+        return null;
+    }
+
+
+    /**
+     * Extract and delete the measurementScope property from the supplied element properties.
+     *
+     * @param elementProperties properties from annotation entities
+     * @return string property or null
+     */
+    protected String removeMeasurementScope(ElementProperties elementProperties)
+    {
+        final String methodName = "removeMeasurementScope";
+
+        if (elementProperties != null)
+        {
+            return propertyHelper.removeStringProperty(localServiceName,
+                                                       OpenMetadataProperty.MEASUREMENT_SCOPE.name,
+                                                       elementProperties,
+                                                       methodName);
+        }
+
+        return null;
+    }
+
+
+    /**
+     * Extract and delete the measurementState property from the supplied element properties.
+     *
+     * @param elementProperties properties from annotation entities
+     * @return string property or null
+     */
+    protected String removeMeasurementState(ElementProperties elementProperties)
+    {
+        final String methodName = "removeMeasurementState";
+
+        if (elementProperties != null)
+        {
+            return propertyHelper.removeStringProperty(localServiceName,
+                                                       OpenMetadataProperty.MEASUREMENT_STATE.name,
+                                                       elementProperties,
+                                                       methodName);
+        }
+
+        return null;
+    }
+
+
+    /**
+     * Extract and delete the measurementTime property from the supplied element properties.
+     *
+     * @param elementProperties properties from annotation entities
+     * @return date property or null
+     */
+    protected Date removeMeasurementTime(ElementProperties elementProperties)
+    {
+        final String methodName = "removeMeasurementTime";
+
+        if (elementProperties != null)
+        {
+            return propertyHelper.removeDateProperty(localServiceName,
+                                                     OpenMetadataProperty.MEASUREMENT_TIME.name,
+                                                     elementProperties,
+                                                     methodName);
+        }
+
+        return null;
+    }
+
+
+    /**
      * Extract the annotation type property from the supplied element properties.
      *
      * @param elementProperties properties from annotation entities
@@ -18914,6 +19002,10 @@ public class OpenMetadataPropertyConverterBase
                         }
 
                         ((AnnotationProperties)beanProperties).setAnnotationType(this.removeAnnotationType(elementProperties));
+                        ((AnnotationProperties)beanProperties).setAnnotationSubject(this.removeAnnotationSubject(elementProperties));
+                        ((AnnotationProperties)beanProperties).setMeasurementScope(this.removeMeasurementScope(elementProperties));
+                        ((AnnotationProperties)beanProperties).setMeasurementState(this.removeMeasurementState(elementProperties));
+                        ((AnnotationProperties)beanProperties).setMeasurementTime(this.removeMeasurementTime(elementProperties));
                         ((AnnotationProperties)beanProperties).setSummary(this.removeSummary(elementProperties));
                         ((AnnotationProperties)beanProperties).setSampleSize(this.removeSampleSize(elementProperties));
                         ((AnnotationProperties)beanProperties).setSamplePercent(this.removeSamplePercent(elementProperties));

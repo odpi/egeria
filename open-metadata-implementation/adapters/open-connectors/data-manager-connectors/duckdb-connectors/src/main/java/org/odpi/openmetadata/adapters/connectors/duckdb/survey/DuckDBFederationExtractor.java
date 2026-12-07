@@ -111,6 +111,7 @@ public class DuckDBFederationExtractor extends AuditLoggingBase
 
                     annotation.setQualifiedName("Annotation::" + SurveyDuckDBAnnotationType.ATTACHED_SOURCE.getName() + "::" + databaseName + "::" + UUID.randomUUID());
                     annotation.setAnnotationType(SurveyDuckDBAnnotationType.ATTACHED_SOURCE.getName());
+                    annotation.setAnnotationSubject(databaseName);
                     annotation.setSummary(SurveyDuckDBAnnotationType.ATTACHED_SOURCE.getSummary());
                     annotation.setExplanation(SurveyDuckDBAnnotationType.ATTACHED_SOURCE.getExplanation());
                     annotation.setAnalysisStep(SurveyDuckDBAnnotationType.ATTACHED_SOURCE.getAnalysisStep());
@@ -161,6 +162,14 @@ public class DuckDBFederationExtractor extends AuditLoggingBase
                 String viewName = resultSet.getString("view_name");
                 String sql      = getStringOrNull(resultSet, "sql");
 
+                /*
+                 * The same view name may appear in several schemas (or attached databases), so the qualified
+                 * view name is used to identify the view in the annotation's subject.
+                 */
+                String qualifiedViewName = getQualifiedViewName(getStringOrNull(resultSet, "database_name"),
+                                                                getStringOrNull(resultSet, "schema_name"),
+                                                                viewName);
+
                 if ((viewName != null) && (sql != null))
                 {
                     for (Pattern pattern : SCAN_FUNCTION_PATTERNS)
@@ -184,6 +193,12 @@ public class DuckDBFederationExtractor extends AuditLoggingBase
 
                             annotation.setQualifiedName("Annotation::" + SurveyDuckDBAnnotationType.EXTERNAL_FILE_SOURCE.getName() + "::" + viewName + "::" + UUID.randomUUID());
                             annotation.setAnnotationType(SurveyDuckDBAnnotationType.EXTERNAL_FILE_SOURCE.getName());
+
+                            /*
+                             * A view may scan several external sources, and each has its own annotation
+                             * attached to the surveyed database, so the location is part of the subject.
+                             */
+                            annotation.setAnnotationSubject(qualifiedViewName + "::" + location);
                             annotation.setSummary(SurveyDuckDBAnnotationType.EXTERNAL_FILE_SOURCE.getSummary());
                             annotation.setExplanation(SurveyDuckDBAnnotationType.EXTERNAL_FILE_SOURCE.getExplanation());
                             annotation.setAnalysisStep(SurveyDuckDBAnnotationType.EXTERNAL_FILE_SOURCE.getAnalysisStep());
@@ -210,6 +225,35 @@ public class DuckDBFederationExtractor extends AuditLoggingBase
                                                                                     primaryDatabaseName,
                                                                                     error.getMessage()));
         }
+    }
+
+
+    /**
+     * Build the qualified name of a view from the parts reported by duckdb_views().  Parts that are not
+     * available are left out.
+     *
+     * @param databaseName name of the database holding the view (may be null)
+     * @param schemaName   name of the schema holding the view (may be null)
+     * @param viewName     name of the view
+     * @return qualified view name
+     */
+    private String getQualifiedViewName(String databaseName,
+                                        String schemaName,
+                                        String viewName)
+    {
+        StringBuilder qualifiedViewName = new StringBuilder();
+
+        if (databaseName != null)
+        {
+            qualifiedViewName.append(databaseName).append(".");
+        }
+
+        if (schemaName != null)
+        {
+            qualifiedViewName.append(schemaName).append(".");
+        }
+
+        return qualifiedViewName.append(viewName).toString();
     }
 
 

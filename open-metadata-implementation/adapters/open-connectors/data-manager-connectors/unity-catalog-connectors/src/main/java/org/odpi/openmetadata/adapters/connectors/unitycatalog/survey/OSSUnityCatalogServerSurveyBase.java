@@ -21,6 +21,7 @@ import org.odpi.openmetadata.frameworks.connectors.ffdc.ConnectorCheckedExceptio
 import org.odpi.openmetadata.frameworks.openmetadata.ffdc.InvalidParameterException;
 import org.odpi.openmetadata.frameworks.openmetadata.ffdc.PropertyServerException;
 import org.odpi.openmetadata.frameworks.openmetadata.ffdc.UserNotAuthorizedException;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.surveyreports.AnnotationProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.surveyreports.ResourceProfileAnnotationProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.types.OpenMetadataProperty;
 import org.odpi.openmetadata.frameworks.opensurvey.SurveyActionServiceConnector;
@@ -50,14 +51,39 @@ public class OSSUnityCatalogServerSurveyBase extends SurveyActionServiceConnecto
 
 
     /**
+     * Set up the identity of an annotation and record the Unity Catalog element it describes as its annotationSubject.
+     * <br><br>
+     * The catalog and schema surveys run against the Unity Catalog server's asset - the catalog or schema is a
+     * request parameter - so every annotation they produce is attached to that one asset.  The annotationSubject is
+     * what keeps the findings for one catalog (or schema) apart from those for another: without it, surveying a
+     * second catalog would update the annotations of the first.  The qualified name is left as it was.
+     *
+     * @param annotation     annotation to fill out
+     * @param annotationType type of annotation
+     * @param subjectName    name of the element the annotation describes - the server, "catalog" or "catalog.schema"
+     * @throws UserNotAuthorizedException if there is a problem with the user's authorization
+     */
+    protected void setUpAnnotationWithSubject(AnnotationProperties annotation,
+                                              AnnotationType       annotationType,
+                                              String               subjectName) throws UserNotAuthorizedException
+    {
+        setUpAnnotation(annotation, annotationType);
+
+        annotation.setAnnotationSubject(subjectName);
+    }
+
+
+    /**
      * Fill out a name list annotation.
      *
      * @param annotationType type of annotation
+     * @param subjectName    name of the element the annotation describes - the server, "catalog" or "catalog.schema"
      * @param nameProperties list of names with properties
      * @return annotation
      * @throws UserNotAuthorizedException if there is a problem with the user's authorization
      */
     protected ResourceProfileAnnotationProperties getNameListAnnotation(AnnotationType                  annotationType,
+                                                                        String                          subjectName,
                                                                         Map<String, ResourceProperties> nameProperties) throws UserNotAuthorizedException
     {
         Map<String, String> nameList = new HashMap<>();
@@ -72,7 +98,7 @@ public class OSSUnityCatalogServerSurveyBase extends SurveyActionServiceConnecto
 
         ResourceProfileAnnotationProperties resourceProfileAnnotation = new ResourceProfileAnnotationProperties();
 
-        setUpAnnotation(resourceProfileAnnotation, annotationType);
+        setUpAnnotationWithSubject(resourceProfileAnnotation, annotationType, subjectName);
 
         List<String> propertyNames = new ArrayList<>();
 
@@ -380,6 +406,7 @@ public class OSSUnityCatalogServerSurveyBase extends SurveyActionServiceConnecto
      * Add an inventory annotation to the survey report.
      *
      * @param inventoryName name of the inventory
+     * @param subjectName name of the element the inventory describes - the server, "catalog" or "catalog.schema"
      * @param catalogList list of catalog names and descriptions
      * @param schemaList list of schema names and descriptions
      * @param functionList list of function names and descriptions
@@ -394,6 +421,7 @@ public class OSSUnityCatalogServerSurveyBase extends SurveyActionServiceConnecto
      * @throws ConnectorCheckedException survey has been asked to stop
      */
     protected void writeInventory(String                          inventoryName,
+                                  String                          subjectName,
                                   Map<String, ResourceProperties> catalogList,
                                   Map<String, ResourceProperties> schemaList,
                                   Map<String, ResourceProperties> functionList,
@@ -422,6 +450,8 @@ public class OSSUnityCatalogServerSurveyBase extends SurveyActionServiceConnecto
                                                                                              propertyNames,
                                                                                              propertyList,
                                                                                              surveyContext.getAnnotationStore().getSurveyReportGUID());
+
+        annotation.setAnnotationSubject(subjectName);
 
         surveyContext.getAnnotationStore().addAnnotation(annotation, null);
     }

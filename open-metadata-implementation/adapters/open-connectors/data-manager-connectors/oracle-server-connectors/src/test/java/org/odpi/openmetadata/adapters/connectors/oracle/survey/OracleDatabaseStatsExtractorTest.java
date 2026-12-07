@@ -164,6 +164,7 @@ public class OracleDatabaseStatsExtractorTest
         {
             assertEquals(annotation.annotationProperties().getAnnotationType(), SurveyDatabaseAnnotationType.DATABASE_MEASUREMENTS.getName());
             assertNotNull(annotation.databaseName());
+            assertEquals(annotation.annotationProperties().getAnnotationSubject(), annotation.databaseName());
             assertNull(annotation.schemaName());
         }
 

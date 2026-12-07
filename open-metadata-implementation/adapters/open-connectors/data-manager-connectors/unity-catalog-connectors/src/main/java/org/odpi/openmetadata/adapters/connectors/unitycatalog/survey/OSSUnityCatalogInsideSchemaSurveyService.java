@@ -58,6 +58,12 @@ public class OSSUnityCatalogInsideSchemaSurveyService extends OSSUnityCatalogSer
             String catalogName = this.getCatalogName();
             String schemaName  = this.getSchemaName();
 
+            /*
+             * Every annotation is attached to the server's asset, so the three-part schema name is what tells
+             * this schema's findings apart from another schema's - of this catalog or of another.
+             */
+            String subjectName = catalogName + "." + schemaName;
+
             AnnotationStore   annotationStore   = surveyContext.getAnnotationStore();
 
             /*
@@ -74,7 +80,7 @@ public class OSSUnityCatalogInsideSchemaSurveyService extends OSSUnityCatalogSer
 
             ResourceMeasureAnnotationProperties resourceMeasureAnnotationProperties = new ResourceMeasureAnnotationProperties();
 
-            setUpAnnotation(resourceMeasureAnnotationProperties, UnityCatalogAnnotationType.SCHEMA_METRICS);
+            setUpAnnotationWithSubject(resourceMeasureAnnotationProperties, UnityCatalogAnnotationType.SCHEMA_METRICS, subjectName);
 
             RelationalDataManagerMeasurement relationalDataManagerMeasurement = new RelationalDataManagerMeasurement();
 
@@ -118,27 +124,27 @@ public class OSSUnityCatalogInsideSchemaSurveyService extends OSSUnityCatalogSer
 
             annotationStore.setAnalysisStep(AnalysisStep.PROFILING_ASSOCIATED_RESOURCES.getName());
 
-            ResourceProfileAnnotationProperties resourceProfileAnnotation = this.getNameListAnnotation(SurveyResourceManagerAnnotationType.FUNCTION_LIST, schemaContents.functionList);
+            ResourceProfileAnnotationProperties resourceProfileAnnotation = this.getNameListAnnotation(SurveyResourceManagerAnnotationType.FUNCTION_LIST, subjectName, schemaContents.functionList);
 
             annotationStore.addAnnotation(resourceProfileAnnotation, null);
 
-            resourceProfileAnnotation = this.getNameListAnnotation(SurveyDatabaseAnnotationType.TABLE_LIST, schemaContents.tableList);
+            resourceProfileAnnotation = this.getNameListAnnotation(SurveyDatabaseAnnotationType.TABLE_LIST, subjectName, schemaContents.tableList);
 
             annotationStore.addAnnotation(resourceProfileAnnotation, null);
 
-            resourceProfileAnnotation = this.getNameListAnnotation(SurveyDatabaseAnnotationType.COLUMN_LIST, schemaContents.columnList);
+            resourceProfileAnnotation = this.getNameListAnnotation(SurveyDatabaseAnnotationType.COLUMN_LIST, subjectName, schemaContents.columnList);
 
             annotationStore.addAnnotation(resourceProfileAnnotation, null);
 
-            resourceProfileAnnotation = this.getNameListAnnotation(SurveyResourceManagerAnnotationType.VOLUME_LIST, schemaContents.volumeList);
+            resourceProfileAnnotation = this.getNameListAnnotation(SurveyResourceManagerAnnotationType.VOLUME_LIST, subjectName, schemaContents.volumeList);
 
             annotationStore.addAnnotation(resourceProfileAnnotation, null);
 
-            resourceProfileAnnotation = this.getNameListAnnotation(SurveyResourceManagerAnnotationType.MODEL_LIST, schemaContents.modelList);
+            resourceProfileAnnotation = this.getNameListAnnotation(SurveyResourceManagerAnnotationType.MODEL_LIST, subjectName, schemaContents.modelList);
 
             annotationStore.addAnnotation(resourceProfileAnnotation, null);
 
-            resourceProfileAnnotation = this.getNameListAnnotation(SurveyResourceManagerAnnotationType.MODEL_VERSION_LIST, schemaContents.modelVersionList);
+            resourceProfileAnnotation = this.getNameListAnnotation(SurveyResourceManagerAnnotationType.MODEL_VERSION_LIST, subjectName, schemaContents.modelVersionList);
 
             annotationStore.addAnnotation(resourceProfileAnnotation, null);
 
@@ -153,6 +159,7 @@ public class OSSUnityCatalogInsideSchemaSurveyService extends OSSUnityCatalogSer
             annotationStore.setAnalysisStep(AnalysisStep.PRODUCE_INVENTORY.getName());
 
             super.writeInventory("unityCatalog-Schema-" + catalogName + "." + schemaName + "-Resources",
+                                 subjectName,
                                  null,
                                  null,
                                  schemaContents.functionList,
