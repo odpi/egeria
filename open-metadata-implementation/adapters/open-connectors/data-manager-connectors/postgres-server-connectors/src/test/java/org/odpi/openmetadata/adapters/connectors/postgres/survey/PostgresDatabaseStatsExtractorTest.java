@@ -2,13 +2,27 @@
 /* Copyright Contributors to the ODPi Egeria project. */
 package org.odpi.openmetadata.adapters.connectors.postgres.survey;
 
+import org.odpi.openmetadata.frameworks.opensurvey.DatabaseElementAnnotation;
+import org.odpi.openmetadata.frameworks.opensurvey.SurveyActionServiceConnector;
+import org.odpi.openmetadata.frameworks.opensurvey.controls.SurveyDatabaseAnnotationType;
 import org.odpi.openmetadata.frameworks.opensurvey.measurements.RelationalDataManagerMeasurement;
 import org.testng.annotations.Test;
 
+import java.lang.reflect.Proxy;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 import static org.testng.Assert.assertEquals;
 import static org.testng.Assert.assertFalse;
+import static org.testng.Assert.assertNotNull;
 import static org.testng.Assert.assertTrue;
 
 
@@ -163,5 +177,176 @@ public class PostgresDatabaseStatsExtractorTest
         assertEquals(measurement.getMaterializedViewCount(), 1L);
         assertEquals(measurement.getColumnCount(), 5L);
         assertEquals(schema1.getSchemaMeasurement().getColumnCount(), 3L);
+    }
+
+
+    /**
+     * Each annotation carries the fully-qualified name of the database, schema, table or column that it
+     * measures as its subject.  An annotation is reused when a later survey adds one with the same type,
+     * annotation type and subject to the same element - and annotations for uncatalogued elements all
+     * fall back to the surveyed asset - so the subjects of annotations with the same annotation type must
+     * never collide, even when the same table name appears in two schemas.
+     *
+     * @throws Exception unexpected failure
+     */
+    @Test public void testAnnotationSubjectsAreQualifiedNames() throws Exception
+    {
+        SurveyActionServiceConnector surveyActionService = new SurveyActionServiceConnector()
+        {
+            @Override
+            public synchronized boolean isActive()
+            {
+                return true;
+            }
+        };
+
+        Connection connection = fakeConnection(Map.of("pg_namespace",  List.of(Map.of("nspname", "s1"),
+                                                                               Map.of("nspname", "s2")),
+                                                      "pg_stats.tablename", List.of(Map.of("tablename", "t1", "attname", "c1")),
+                                                      "pg_statio_user_tables.relname", List.of(Map.of("relname", "t1"))));
+
+        PostgresDatabaseStatsExtractor extractor = new PostgresDatabaseStatsExtractor(List.of("db"), surveyActionService);
+
+        extractor.getDatabaseStatistics(connection);
+        extractor.getSchemaStatistics("db", connection);
+
+        List<DatabaseElementAnnotation> annotations = extractor.getAnnotations("db");
+
+        assertNotNull(annotations);
+
+        Set<String> typesAndSubjects = new HashSet<>();
+
+        for (DatabaseElementAnnotation annotation : annotations)
+        {
+            String annotationType = annotation.annotationProperties().getAnnotationType();
+            String subject        = annotation.annotationProperties().getAnnotationSubject();
+
+            if (SurveyDatabaseAnnotationType.DATABASE_MEASUREMENTS.getName().equals(annotationType))
+            {
+                assertEquals(subject, "db");
+            }
+            else if (SurveyDatabaseAnnotationType.SCHEMA_MEASUREMENTS.getName().equals(annotationType))
+            {
+                assertEquals(subject, "db." + annotation.schemaName());
+            }
+            else if (SurveyDatabaseAnnotationType.TABLE_MEASUREMENTS.getName().equals(annotationType))
+            {
+                assertEquals(subject, "db." + annotation.schemaName() + "." + annotation.tableName());
+            }
+            else if (SurveyDatabaseAnnotationType.COLUMN_MEASUREMENTS.getName().equals(annotationType))
+            {
+                assertEquals(subject, "db." + annotation.schemaName() + "." + annotation.tableName() + "." + annotation.columnName());
+            }
+
+            assertTrue(typesAndSubjects.add(annotationType + "::" + subject), "Duplicate subject " + subject);
+        }
+
+        /*
+         * One database, two schemas, a table in each and a column in each table.
+         */
+        assertEquals(typesAndSubjects.size(), 7);
+    }
+
+
+    /**
+     * Return a JDBC connection where every query fails except those whose SQL contains one of the supplied
+     * fragments, which return the matching rows.
+     *
+     * @param rowsByQuery rows for queries matching these fragments
+     * @return fake connection
+     */
+    private static Connection fakeConnection(Map<String, List<Map<String, String>>> rowsByQuery)
+    {
+        return (Connection) Proxy.newProxyInstance(PostgresDatabaseStatsExtractorTest.class.getClassLoader(),
+                                                   new Class<?>[]{Connection.class},
+                                                   (proxy, method, args) ->
+        {
+            if ("prepareStatement".equals(method.getName()))
+            {
+                String sql = (String)args[0];
+
+                List<Map<String, String>> rows = null;
+
+                for (Map.Entry<String, List<Map<String, String>>> entry : rowsByQuery.entrySet())
+                {
+                    if (sql.contains(entry.getKey()))
+                    {
+                        rows = entry.getValue();
+                    }
+                }
+
+                return fakeStatement(rows);
+            }
+
+            return null;
+        });
+    }
+
+
+    /**
+     * Return a prepared statement that returns the supplied rows, or fails when executed if there are none.
+     *
+     * @param rows rows to return (null means fail)
+     * @return fake statement
+     */
+    private static PreparedStatement fakeStatement(List<Map<String, String>> rows)
+    {
+        return (PreparedStatement) Proxy.newProxyInstance(PostgresDatabaseStatsExtractorTest.class.getClassLoader(),
+                                                          new Class<?>[]{PreparedStatement.class},
+                                                          (proxy, method, args) ->
+        {
+            if ("executeQuery".equals(method.getName()))
+            {
+                if (rows == null)
+                {
+                    throw new SQLException("permission denied");
+                }
+
+                return fakeResultSet(rows.iterator());
+            }
+
+            return null;
+        });
+    }
+
+
+    /**
+     * Return a result set over the supplied rows.  Missing columns read as null, zero or false.
+     *
+     * @param rows rows to return
+     * @return fake result set
+     */
+    private static ResultSet fakeResultSet(Iterator<Map<String, String>> rows)
+    {
+        final List<Map<String, String>> currentRow = new ArrayList<>();
+
+        return (ResultSet) Proxy.newProxyInstance(PostgresDatabaseStatsExtractorTest.class.getClassLoader(),
+                                                  new Class<?>[]{ResultSet.class},
+                                                  (proxy, method, args) ->
+        {
+            switch (method.getName())
+            {
+                case "next":
+                    currentRow.clear();
+                    if (rows.hasNext())
+                    {
+                        currentRow.add(rows.next());
+                        return true;
+                    }
+                    return false;
+                case "getString":
+                    return currentRow.get(0).get((String)args[0]);
+                case "getInt":
+                    return 0;
+                case "getLong":
+                    return 0L;
+                case "getDouble":
+                    return 0.0;
+                case "getBoolean":
+                    return false;
+                default:
+                    return null;
+            }
+        });
     }
 }

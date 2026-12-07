@@ -1493,7 +1493,13 @@ public class MermaidGraphBuilderBase
      * rather than the display name.  This change puts a space between the two slashes to allow the display.
      * In addition, some display names include messages that have double quotes in their content.  This removes them
      * to avoid confusing mermaid.
-     * There also seems to be a problem with the new placeholder properties
+     * There also seems to be a problem with the new placeholder properties.
+     * <br><br>
+     * A backslash is replaced with the entity code #92; because node labels are markdown strings, where a
+     * backslash escapes the character that follows it.  A name such as C:\data\ then escapes the closing **
+     * of the bold text, and the label is shown wrongly.  A backtick ends a markdown string, so the label
+     * cannot be parsed at all, and it is replaced with #96;.  Mermaid shows both entity codes as the original
+     * characters, in node labels, line labels and subgraph titles alike.
      *
      * @param displayName original display name
      * @return doctored display name
@@ -1502,7 +1508,7 @@ public class MermaidGraphBuilderBase
     {
         if (displayName != null)
         {
-            String quotesGone = displayName.replaceAll("\"", "'");
+            String quotesGone = replaceMarkdownSpecialCharacters(displayName).replaceAll("\"", "'");
             String doubleSlashGone = quotesGone.replaceAll("//", "/ /");
             String placeholderStartGone = doubleSlashGone.replaceAll("~\\{", " *");
             String placeholderEndGone =  placeholderStartGone.replaceAll("}~", "* ");
@@ -1518,7 +1524,9 @@ public class MermaidGraphBuilderBase
      * rather than the display name.  This change puts a space between the two slashes to allow the display.
      * In addition, some display names include messages that have double quotes in their content.  This removes them
      * to avoid confusing mermaid.
-     * There also seems to be a problem with the new placeholder properties
+     * There also seems to be a problem with the new placeholder properties.
+     * Backslashes and backticks are left alone: a title in the front matter is shown as it is written, and
+     * mermaid does not turn entity codes into characters there.
      *
      * @param displayName original display name
      * @return doctored display name
@@ -1529,6 +1537,25 @@ public class MermaidGraphBuilderBase
         {
             String quotesGone = displayName.replaceAll("\"", "'");
             return quotesGone.replaceAll(": ", " - ");
+        }
+
+        return null;
+    }
+
+
+    /**
+     * Replace the characters that a mermaid markdown string treats specially with the entity codes that
+     * mermaid displays as those characters: a backslash (#92;), which escapes the next character, and a
+     * backtick (#96;), which ends the markdown string.
+     *
+     * @param text original text - may be null
+     * @return text with the characters replaced, or null
+     */
+    static String replaceMarkdownSpecialCharacters(String text)
+    {
+        if (text != null)
+        {
+            return text.replace("\\", "#92;").replace("`", "#96;");
         }
 
         return null;
@@ -1886,7 +1913,7 @@ public class MermaidGraphBuilderBase
         mermaidGraph.append("subgraph ");
         mermaidGraph.append(subgraphId);
         mermaidGraph.append(" [\"");
-        mermaidGraph.append(this.removeTroublesomeTitleCharacters(subgraphName));
+        mermaidGraph.append(replaceMarkdownSpecialCharacters(this.removeTroublesomeTitleCharacters(subgraphName)));
         mermaidGraph.append("\"]\n");
 
         nodeColours.put(subgraphId, visualStyle);

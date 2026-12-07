@@ -245,6 +245,7 @@ public class CSVSurveyService extends SurveyActionServiceConnector
             SchemaAnalysisAnnotationProperties schemaAnnotation = new SchemaAnalysisAnnotationProperties();
 
             super.setUpAnnotation(schemaAnnotation, SurveyFileAnnotationType.DERIVE_SCHEMA_FROM_DATA);
+            schemaAnnotation.setAnnotationSubject(schemaName);
             schemaAnnotation.setSchemaName(schemaName);
             schemaAnnotation.setSchemaType(schemaType);
 

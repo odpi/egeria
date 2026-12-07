@@ -559,6 +559,11 @@ public abstract class SurveyActionServiceConnector extends ConnectorBase impleme
      * subjectName is what the annotation is about - the column being profiled, say.  It belongs in the name
      * on its own merits: "InspectDataValues" repeated once per column says nothing about which column, where
      * "InspectDataValues::customer_id" does.
+     * <br><br>
+     * subjectName also becomes the annotationSubject.  With the annotationType and the element the annotation
+     * describes, it decides whether a later survey that makes the same finding updates this annotation rather
+     * than creating a new one.  A survey service that has a more specific subject for the annotation's type -
+     * the classification name of a classification annotation, say - sets annotationSubject after calling this.
      *
      * @param annotation annotation to fill out
      * @param annotationTypeName name of the type of annotation
@@ -580,6 +585,7 @@ public abstract class SurveyActionServiceConnector extends ConnectorBase impleme
         annotation.setDisplayName(typeName + name);
         annotation.setDescription("First discovered " + discoveryDate + " in survey report " + surveyContext.getAnnotationStore().getSurveyReportGUID());
         annotation.setAnnotationType(annotationTypeName);
+        annotation.setAnnotationSubject(subjectName);
     }
 
 

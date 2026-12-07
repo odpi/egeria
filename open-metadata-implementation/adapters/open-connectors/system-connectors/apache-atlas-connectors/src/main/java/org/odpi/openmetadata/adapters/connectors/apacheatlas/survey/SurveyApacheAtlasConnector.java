@@ -97,6 +97,7 @@ public class SurveyApacheAtlasConnector extends SurveyActionServiceConnector
 
                 ResourceMeasureAnnotationProperties measurementAnnotation = new ResourceMeasureAnnotationProperties();
                 super.setUpAnnotation(measurementAnnotation, AtlasAnnotationType.MEASUREMENTS);
+                measurementAnnotation.setAnnotationSubject(assetStore.getQualifiedName());
 
                 Map<String, String> metrics = new HashMap<>();
 
@@ -156,6 +157,7 @@ public class SurveyApacheAtlasConnector extends SurveyActionServiceConnector
             super.setUpAnnotation(schemaAnalysisAnnotationProperties, AtlasAnnotationType.TYPE_ANALYSIS);
             schemaAnalysisAnnotationProperties.setSchemaName("Apache Atlas Types: " + atlasVersion.getVersion());
             schemaAnalysisAnnotationProperties.setSchemaType(atlasVersion.getName());
+            schemaAnalysisAnnotationProperties.setAnnotationSubject(schemaAnalysisAnnotationProperties.getSchemaName());
 
             annotationStore.addAnnotation(schemaAnalysisAnnotationProperties, null);
 
@@ -313,6 +315,8 @@ public class SurveyApacheAtlasConnector extends SurveyActionServiceConnector
             /*
              * Once the counting is complete, build the data profile annotations to attach to the data fields.
              * Not all types will have instances, so this logic is driven by the metrics map that only includes types with instances.
+             * Each annotation's subject is the Atlas type name - the name of the data field it describes.  It also keeps
+             * the annotations for different types apart if a type has no data field and its annotations fall back to the asset.
              */
             for (String entityTypeName : entityTypeMetricsMap.keySet())
             {
@@ -328,7 +332,7 @@ public class SurveyApacheAtlasConnector extends SurveyActionServiceConnector
                  */
                 ResourceProfileAnnotationProperties resourceProfileAnnotation = new ResourceProfileAnnotationProperties();
 
-                super.setUpAnnotation(resourceProfileAnnotation, AtlasAnnotationType.ENTITY_ATTACHED_CLASSIFICATIONS);
+                super.setUpAnnotation(resourceProfileAnnotation, AtlasAnnotationType.ENTITY_ATTACHED_CLASSIFICATIONS, entityTypeName);
 
                 resourceProfileAnnotation.setValueCount(entityTypeMetrics.classificationCount);
                 resourceProfileAnnotation.setAdditionalProperties(additionalProperties);
@@ -340,7 +344,7 @@ public class SurveyApacheAtlasConnector extends SurveyActionServiceConnector
                  */
                 resourceProfileAnnotation = new ResourceProfileAnnotationProperties();
 
-                super.setUpAnnotation(resourceProfileAnnotation, AtlasAnnotationType.ENTITY_ATTACHED_TO_END1);
+                super.setUpAnnotation(resourceProfileAnnotation, AtlasAnnotationType.ENTITY_ATTACHED_TO_END1, entityTypeName);
                 resourceProfileAnnotation.setValueCount(entityTypeMetrics.relationshipEnd1Count);
                 resourceProfileAnnotation.setAdditionalProperties(additionalProperties);
 
@@ -351,7 +355,7 @@ public class SurveyApacheAtlasConnector extends SurveyActionServiceConnector
                  */
                 resourceProfileAnnotation = new ResourceProfileAnnotationProperties();
 
-                super.setUpAnnotation(resourceProfileAnnotation, AtlasAnnotationType.ENTITY_ATTACHED_TO_END2);
+                super.setUpAnnotation(resourceProfileAnnotation, AtlasAnnotationType.ENTITY_ATTACHED_TO_END2, entityTypeName);
                 resourceProfileAnnotation.setValueCount(entityTypeMetrics.relationshipEnd2Count);
                 resourceProfileAnnotation.setAdditionalProperties(additionalProperties);
 
@@ -362,7 +366,7 @@ public class SurveyApacheAtlasConnector extends SurveyActionServiceConnector
                  */
                 resourceProfileAnnotation = new ResourceProfileAnnotationProperties();
 
-                super.setUpAnnotation(resourceProfileAnnotation, AtlasAnnotationType.ENTITY_ATTACHED_LABELS);
+                super.setUpAnnotation(resourceProfileAnnotation, AtlasAnnotationType.ENTITY_ATTACHED_LABELS, entityTypeName);
                 resourceProfileAnnotation.setValueCount(entityTypeMetrics.labelCount);
                 resourceProfileAnnotation.setAdditionalProperties(additionalProperties);
 
@@ -373,7 +377,7 @@ public class SurveyApacheAtlasConnector extends SurveyActionServiceConnector
                  */
                 resourceProfileAnnotation = new ResourceProfileAnnotationProperties();
 
-                super.setUpAnnotation(resourceProfileAnnotation, AtlasAnnotationType.ENTITY_ATTACHED_BIZ_METADATA);
+                super.setUpAnnotation(resourceProfileAnnotation, AtlasAnnotationType.ENTITY_ATTACHED_BIZ_METADATA, entityTypeName);
                 resourceProfileAnnotation.setValueCount(entityTypeMetrics.businessMetadataCount);
                 resourceProfileAnnotation.setAdditionalProperties(additionalProperties);
 
@@ -389,7 +393,7 @@ public class SurveyApacheAtlasConnector extends SurveyActionServiceConnector
 
                 ResourceProfileAnnotationProperties resourceProfileAnnotation = new ResourceProfileAnnotationProperties();
 
-                super.setUpAnnotation(resourceProfileAnnotation, AtlasAnnotationType.CLASSIFICATION_ATTACHED_ENTITIES);
+                super.setUpAnnotation(resourceProfileAnnotation, AtlasAnnotationType.CLASSIFICATION_ATTACHED_ENTITIES, classificationName);
                 resourceProfileAnnotation.setValueCount(classificationTypeMetrics.entityCount);
 
                 Map<String, String> additionalProperties = new HashMap<>();
@@ -409,7 +413,7 @@ public class SurveyApacheAtlasConnector extends SurveyActionServiceConnector
 
                 ResourceProfileAnnotationProperties resourceProfileAnnotation = new ResourceProfileAnnotationProperties();
 
-                super.setUpAnnotation(resourceProfileAnnotation, AtlasAnnotationType.BIZ_METADATA_ATTACHED_ENTITIES);
+                super.setUpAnnotation(resourceProfileAnnotation, AtlasAnnotationType.BIZ_METADATA_ATTACHED_ENTITIES, businessMetadataName);
                 resourceProfileAnnotation.setValueCount(businessMetadataMetrics.entityCount);
 
                 Map<String, String> additionalProperties = new HashMap<>();
@@ -437,7 +441,7 @@ public class SurveyApacheAtlasConnector extends SurveyActionServiceConnector
                  */
                 ResourceProfileAnnotationProperties resourceProfileAnnotation = new ResourceProfileAnnotationProperties();
 
-                super.setUpAnnotation(resourceProfileAnnotation, AtlasAnnotationType.END1_ENTITY_TYPES);
+                super.setUpAnnotation(resourceProfileAnnotation, AtlasAnnotationType.END1_ENTITY_TYPES, relationshipTypeName);
                 resourceProfileAnnotation.setValueCount(relationshipTypeMetrics.entityAtEnd1Count);
                 resourceProfileAnnotation.setAdditionalProperties(additionalProperties);
 
@@ -448,7 +452,7 @@ public class SurveyApacheAtlasConnector extends SurveyActionServiceConnector
                  */
                 resourceProfileAnnotation = new ResourceProfileAnnotationProperties();
 
-                super.setUpAnnotation(resourceProfileAnnotation, AtlasAnnotationType.END2_ENTITY_TYPES);
+                super.setUpAnnotation(resourceProfileAnnotation, AtlasAnnotationType.END2_ENTITY_TYPES, relationshipTypeName);
                 resourceProfileAnnotation.setValueCount(relationshipTypeMetrics.entityAtEnd2Count);
                 resourceProfileAnnotation.setAdditionalProperties(additionalProperties);
 
@@ -459,7 +463,7 @@ public class SurveyApacheAtlasConnector extends SurveyActionServiceConnector
                  */
                 resourceProfileAnnotation = new ResourceProfileAnnotationProperties();
 
-                super.setUpAnnotation(resourceProfileAnnotation, AtlasAnnotationType.PAIRED_ENTITY_TYPES);
+                super.setUpAnnotation(resourceProfileAnnotation, AtlasAnnotationType.PAIRED_ENTITY_TYPES, relationshipTypeName);
                 resourceProfileAnnotation.setValueCount(relationshipTypeMetrics.entityPairCount);
                 resourceProfileAnnotation.setAdditionalProperties(additionalProperties);
 

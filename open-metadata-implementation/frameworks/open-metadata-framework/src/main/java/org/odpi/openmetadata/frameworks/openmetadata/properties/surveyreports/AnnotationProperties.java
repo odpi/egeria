@@ -6,6 +6,7 @@ import com.fasterxml.jackson.annotation.*;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.AuthoredReferenceableProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.types.OpenMetadataType;
 
+import java.util.Date;
 import java.util.Objects;
 
 import static com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE;
@@ -33,6 +34,10 @@ import static com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.PUBLIC_
 public class AnnotationProperties extends AuthoredReferenceableProperties
 {
     private String annotationType      = null;
+    private String annotationSubject   = null;
+    private String measurementScope    = null;
+    private String measurementState    = null;
+    private Date   measurementTime     = null;
     private String summary             = null;
     private Long   sampleSize          = null;
     private Integer samplePercent       = null;
@@ -69,6 +74,10 @@ public class AnnotationProperties extends AuthoredReferenceableProperties
         if (template != null)
         {
             this.annotationType      = template.getAnnotationType();
+            this.annotationSubject   = template.getAnnotationSubject();
+            this.measurementScope    = template.getMeasurementScope();
+            this.measurementState    = template.getMeasurementState();
+            this.measurementTime     = template.getMeasurementTime();
             this.summary             = template.getSummary();
             this.sampleSize          = template.getSampleSize();
             this.samplePercent       = template.getSamplePercent();
@@ -104,6 +113,100 @@ public class AnnotationProperties extends AuthoredReferenceableProperties
     public void setAnnotationType(String annotationType)
     {
         this.annotationType = annotationType;
+    }
+
+
+    /**
+     * Return the identifying information for what was measured, or the value being proposed.  With the
+     * annotation type and the element that the annotation describes, it identifies the finding, so a later
+     * survey that makes the same finding updates this annotation rather than creating a new one.
+     *
+     * @return string
+     */
+    public String getAnnotationSubject()
+    {
+        return annotationSubject;
+    }
+
+
+    /**
+     * Set up the identifying information for what was measured, or the value being proposed.  With the
+     * annotation type and the element that the annotation describes, it identifies the finding, so a later
+     * survey that makes the same finding updates this annotation rather than creating a new one.
+     *
+     * @param annotationSubject string
+     */
+    public void setAnnotationSubject(String annotationSubject)
+    {
+        this.annotationSubject = annotationSubject;
+    }
+
+
+    /**
+     * Return how much of the data was measured, for example, a 10% sample or a full survey.
+     *
+     * @return string
+     */
+    public String getMeasurementScope()
+    {
+        return measurementScope;
+    }
+
+
+    /**
+     * Set up how much of the data was measured, for example, a 10% sample or a full survey.
+     *
+     * @param measurementScope string
+     */
+    public void setMeasurementScope(String measurementScope)
+    {
+        this.measurementScope = measurementScope;
+    }
+
+
+    /**
+     * Return whether the measurement was made.  The standard values are defined in MeasurementState:
+     * measured, nothing found, not measured, not applicable and failed.
+     *
+     * @return string
+     */
+    public String getMeasurementState()
+    {
+        return measurementState;
+    }
+
+
+    /**
+     * Set up whether the measurement was made.  The standard values are defined in MeasurementState:
+     * measured, nothing found, not measured, not applicable and failed.
+     *
+     * @param measurementState string
+     */
+    public void setMeasurementState(String measurementState)
+    {
+        this.measurementState = measurementState;
+    }
+
+
+    /**
+     * Return the time that the measurement was last made.
+     *
+     * @return date
+     */
+    public Date getMeasurementTime()
+    {
+        return measurementTime;
+    }
+
+
+    /**
+     * Set up the time that the measurement was last made.
+     *
+     * @param measurementTime date
+     */
+    public void setMeasurementTime(Date measurementTime)
+    {
+        this.measurementTime = measurementTime;
     }
 
 
@@ -380,6 +483,10 @@ public class AnnotationProperties extends AuthoredReferenceableProperties
     {
         return "AnnotationProperties{" +
                 "annotationType='" + annotationType + '\'' +
+                ", annotationSubject='" + annotationSubject + '\'' +
+                ", measurementScope='" + measurementScope + '\'' +
+                ", measurementState='" + measurementState + '\'' +
+                ", measurementTime=" + measurementTime +
                 ", summary='" + summary + '\'' +
                 ", sampleSize=" + sampleSize +
                 ", samplePercent=" + samplePercent +
@@ -414,6 +521,10 @@ public class AnnotationProperties extends AuthoredReferenceableProperties
                 Objects.equals(absoluteUncertainty, that.absoluteUncertainty) &&
                 Objects.equals(relativeUncertainty, that.relativeUncertainty) &&
                 Objects.equals(annotationType, that.annotationType) &&
+                Objects.equals(annotationSubject, that.annotationSubject) &&
+                Objects.equals(measurementScope, that.measurementScope) &&
+                Objects.equals(measurementState, that.measurementState) &&
+                Objects.equals(measurementTime, that.measurementTime) &&
                 Objects.equals(summary, that.summary) &&
                 Objects.equals(samplingMethod, that.samplingMethod) &&
                 Objects.equals(units, that.units) &&
@@ -432,6 +543,6 @@ public class AnnotationProperties extends AuthoredReferenceableProperties
     @Override
     public int hashCode()
     {
-        return Objects.hash(super.hashCode(), annotationType, summary, sampleSize, samplePercent, samplingMethod, confidence, units, absoluteUncertainty, relativeUncertainty, expression, explanation, analysisStep, jsonProperties);
+        return Objects.hash(super.hashCode(), annotationType, annotationSubject, measurementScope, measurementState, measurementTime, summary, sampleSize, samplePercent, samplingMethod, confidence, units, absoluteUncertainty, relativeUncertainty, expression, explanation, analysisStep, jsonProperties);
     }
 }

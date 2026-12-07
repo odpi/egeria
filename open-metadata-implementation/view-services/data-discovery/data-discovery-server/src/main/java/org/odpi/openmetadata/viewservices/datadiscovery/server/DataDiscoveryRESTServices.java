@@ -39,9 +39,10 @@ public class DataDiscoveryRESTServices extends TokenController
     /**
      * Create an annotation.  When the annotation is being added to a survey report (the parent relationship
      * is ReportedAnnotation), the same rules apply as for a survey running in the Open Survey Framework: an
-     * existing annotation that matches it and describes the same element is reused - linked to this report -
-     * rather than a duplicate created, and a new annotation is anchored to the element the survey report
-     * describes.  The unique identifier of the reused annotation is returned in that case.
+     * existing annotation of the same type, with the same annotationType and annotationSubject, that describes
+     * the same element is updated with the supplied properties and linked to this report, rather than a
+     * duplicate created.  A new annotation is anchored to the element the survey report describes.  The unique
+     * identifier of the existing annotation is returned when it is reused.
      *
      * @param serverName                 name of called server.
      * @param requestBody             properties for the annotation, and the element it describes.

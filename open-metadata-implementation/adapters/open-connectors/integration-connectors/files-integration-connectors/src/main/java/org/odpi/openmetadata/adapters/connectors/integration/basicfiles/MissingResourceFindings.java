@@ -247,6 +247,7 @@ class MissingResourceFindings
         annotationProperties.setTypeName(OpenMetadataType.REQUEST_FOR_ACTION_ANNOTATION.typeName);
         annotationProperties.setQualifiedName(reportProperties.getQualifiedName() + "::" + ANNOTATION_TYPE);
         annotationProperties.setAnnotationType(ANNOTATION_TYPE);
+        annotationProperties.setAnnotationSubject(((pathName != null) && (! pathName.isBlank())) ? pathName : elementGUID);
         annotationProperties.setAnalysisStep(ANALYSIS_STEP);
         annotationProperties.setSummary("The resource " + pathName + " could not be found.");
         annotationProperties.setExplanation("The " + connectorName + " integration connector looked for the resource at " + now + " and it was not there.  " +

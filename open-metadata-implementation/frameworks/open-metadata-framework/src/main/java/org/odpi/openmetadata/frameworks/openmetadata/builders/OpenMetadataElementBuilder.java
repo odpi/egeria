@@ -894,6 +894,22 @@ public class OpenMetadataElementBuilder
                                                                                  annotationProperties.getAnnotationType());
 
                             elementProperties = propertyHelper.addStringProperty(elementProperties,
+                                                                                 OpenMetadataProperty.ANNOTATION_SUBJECT.name,
+                                                                                 annotationProperties.getAnnotationSubject());
+
+                            elementProperties = propertyHelper.addStringProperty(elementProperties,
+                                                                                 OpenMetadataProperty.MEASUREMENT_SCOPE.name,
+                                                                                 annotationProperties.getMeasurementScope());
+
+                            elementProperties = propertyHelper.addStringProperty(elementProperties,
+                                                                                 OpenMetadataProperty.MEASUREMENT_STATE.name,
+                                                                                 annotationProperties.getMeasurementState());
+
+                            elementProperties = propertyHelper.addDateProperty(elementProperties,
+                                                                               OpenMetadataProperty.MEASUREMENT_TIME.name,
+                                                                               annotationProperties.getMeasurementTime());
+
+                            elementProperties = propertyHelper.addStringProperty(elementProperties,
                                                                                  OpenMetadataProperty.SUMMARY.name,
                                                                                  annotationProperties.getSummary());
 

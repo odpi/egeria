@@ -17,6 +17,7 @@ import org.odpi.openmetadata.frameworks.openmetadata.properties.assets.DataStore
 import org.odpi.openmetadata.frameworks.openmetadata.properties.surveyreports.AnnotationProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.surveyreports.RequestForActionProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.surveyreports.ResourceMeasureAnnotationProperties;
+import org.odpi.openmetadata.frameworks.openmetadata.refdata.MeasurementState;
 import org.odpi.openmetadata.frameworks.openmetadata.search.PropertyHelper;
 import org.odpi.openmetadata.frameworks.openmetadata.search.QueryOptions;
 import org.odpi.openmetadata.frameworks.openmetadata.types.OpenMetadataType;
@@ -766,6 +767,24 @@ public class SealProcessor
 
 
     /**
+     * Return the subject of the annotations that describe the sealed content: its path name, or its unique
+     * identifier if it has no path name.
+     *
+     * @param sealTarget the sealed content
+     * @return subject
+     */
+    private static String getSubject(SealTarget sealTarget)
+    {
+        if ((sealTarget.pathName() != null) && (! sealTarget.pathName().isBlank()))
+        {
+            return sealTarget.pathName();
+        }
+
+        return sealTarget.elementGUID();
+    }
+
+
+    /**
      * Add the annotation that records a verification.
      *
      * @param sealTarget the sealed content
@@ -780,6 +799,17 @@ public class SealProcessor
         ResourceMeasureAnnotationProperties annotation = new ResourceMeasureAnnotationProperties();
 
         surveyService.setUpAnnotation(annotation, verificationAnnotationType, sealTarget.elementGUID());
+
+        /*
+         * The annotation describes the sealed element, which is named by its path name.  A seal that could
+         * not be compared with its manifest is a measurement that failed.
+         */
+        annotation.setAnnotationSubject(getSubject(sealTarget));
+
+        if (verification.getStatus() == SealStatus.NOT_VERIFIED)
+        {
+            annotation.setMeasurementState(MeasurementState.FAILED.getName());
+        }
 
         annotation.setResourceProperties(this.getVerificationProperties(sealTarget, sealedProperties, verification));
 
@@ -802,6 +832,11 @@ public class SealProcessor
         RequestForActionProperties annotation = new RequestForActionProperties();
 
         surveyService.setUpAnnotation(annotation, brokenSealAnnotationType, sealTarget.elementGUID());
+
+        /*
+         * The sealed element is the element to act on.
+         */
+        annotation.setAnnotationSubject(getSubject(sealTarget));
 
         Map<String, String> actionProperties = this.getVerificationProperties(sealTarget, sealedProperties, verification);
 

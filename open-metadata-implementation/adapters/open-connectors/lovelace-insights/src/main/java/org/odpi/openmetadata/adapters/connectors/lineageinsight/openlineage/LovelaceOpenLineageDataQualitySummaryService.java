@@ -346,6 +346,7 @@ public class LovelaceOpenLineageDataQualitySummaryService extends LovelaceOpenLi
         properties.setAnnotationType(ANNOTATION_TYPE);
         properties.setAnalysisStep("SUMMARISE");
         properties.setQualityDimension(dimension);
+        properties.setAnnotationSubject(dimension);
         properties.setQualityScore(score);
         properties.setSummary(dimension + ": " + passed + " passed, " + failed + " failed" + ((skipped > 0) ? ", " + skipped + " skipped" : "") + " (" + score + "%)");
 
@@ -369,8 +370,9 @@ public class LovelaceOpenLineageDataQualitySummaryService extends LovelaceOpenLi
         properties.setSampleSize((long) (passed + failed + skipped));
 
         /*
-         * The annotation is anchored to the element the report describes - the report's own anchor - and is
-         * reused if an earlier summary recorded exactly the same thing for the element.
+         * The annotation is anchored to the element the report describes - the report's own anchor.  Its subject is
+         * the quality dimension, so the annotation an earlier summary recorded for the same dimension of the element
+         * is reused (and updated with this summary's results) rather than a new one created.
          */
         annotationClient.addAnnotationToReport(elementGUID, reportGUID, elementGUID, properties);
     }

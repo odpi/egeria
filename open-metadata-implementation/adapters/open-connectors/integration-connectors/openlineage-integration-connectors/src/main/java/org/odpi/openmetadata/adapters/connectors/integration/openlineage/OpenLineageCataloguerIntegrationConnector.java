@@ -5630,12 +5630,12 @@ public class OpenLineageCataloguerIntegrationConnector extends IntegrationConnec
                     {
                         if (input.getFacets() != null)
                         {
-                            addMetricsAnnotation(annotationRequests, asset, "OpenLineage Dataset Metrics", input.getFacets().getDataQualityMetrics(), null, event);
+                            addMetricsAnnotation(annotationRequests, asset, "OpenLineage Dataset Metrics", "input", input.getFacets().getDataQualityMetrics(), null, event);
                         }
 
                         if (input.getInputFacets() != null)
                         {
-                            addMetricsAnnotation(annotationRequests, asset, "OpenLineage Input Metrics", input.getInputFacets().getDataQualityMetrics(), input.getInputFacets().getInputStatistics(), event);
+                            addMetricsAnnotation(annotationRequests, asset, "OpenLineage Input Metrics", null, input.getInputFacets().getDataQualityMetrics(), input.getInputFacets().getInputStatistics(), event);
                         }
                     }
 
@@ -5669,7 +5669,7 @@ public class OpenLineageCataloguerIntegrationConnector extends IntegrationConnec
                     {
                         if (output.getFacets() != null)
                         {
-                            addMetricsAnnotation(annotationRequests, asset, "OpenLineage Dataset Metrics", output.getFacets().getDataQualityMetrics(), null, event);
+                            addMetricsAnnotation(annotationRequests, asset, "OpenLineage Dataset Metrics", "output", output.getFacets().getDataQualityMetrics(), null, event);
                         }
 
                         if ((output.getOutputFacets() != null) && (output.getOutputFacets().getOutputStatistics() != null))
@@ -5686,6 +5686,7 @@ public class OpenLineageCataloguerIntegrationConnector extends IntegrationConnec
                             properties.setProfileCounts(profileCounts);
                             properties.setProfilePropertyNames(new ArrayList<>(profileCounts.keySet()));
                             properties.setSummary("Data written to " + output.getName() + " by run " + getRunId(event));
+                            properties.setAnnotationSubject(asset.qualifiedName());
 
                             annotationRequests.add(new AnnotationRequest(asset, properties));
                         }
@@ -5898,6 +5899,11 @@ public class OpenLineageCataloguerIntegrationConnector extends IntegrationConnec
 
         properties.setTypeName(OpenMetadataType.REQUEST_FOR_ACTION_ANNOTATION.typeName);
         properties.setAnnotationType(aborted ? ABORTED_RUN_ANNOTATION_TYPE : FAILED_RUN_ANNOTATION_TYPE);
+
+        /*
+         * The job is the element to act on.
+         */
+        properties.setAnnotationSubject((event.getJob() == null) ? runId : event.getJob().getNamespace() + QUALIFIED_NAME_SEPARATOR + jobName);
         properties.setAnalysisStep(event.getEventType());
         properties.setExplanation("Reported by " + event.getProducer() + " in an OpenLineage " + event.getEventType() + " event at " + event.getEventTime());
         properties.setActionSourceName((event.getJob() == null) ? null : event.getJob().getNamespace() + QUALIFIED_NAME_SEPARATOR + jobName);
@@ -5981,6 +5987,7 @@ public class OpenLineageCataloguerIntegrationConnector extends IntegrationConnec
      * @param annotationRequests list to add to
      * @param asset catalogued asset
      * @param annotationType type of annotation
+     * @param direction "input" or "output" if the annotation type is used for both inputs and outputs, otherwise null
      * @param metrics data quality metrics (may be null)
      * @param inputStatistics input statistics (may be null)
      * @param event run event
@@ -5988,6 +5995,7 @@ public class OpenLineageCataloguerIntegrationConnector extends IntegrationConnec
     private void addMetricsAnnotation(List<AnnotationRequest>                     annotationRequests,
                                       CataloguedElement                           asset,
                                       String                                      annotationType,
+                                      String                                      direction,
                                       OpenLineageDataQualityMetricsDataSetFacet   metrics,
                                       OpenLineageInputStatisticsInputDataSetFacet inputStatistics,
                                       OpenLineageRunEvent                         event)
@@ -6075,6 +6083,13 @@ public class OpenLineageCataloguerIntegrationConnector extends IntegrationConnec
 
         properties.setSummary(annotationType + " for " + asset.qualifiedName() + " from run " + getRunId(event));
 
+        /*
+         * The subject is the dataset that the metrics describe.  The dataset metrics of a dataset that is both
+         * an input and an output of the run are reported twice in one event, so the direction is added to tell
+         * them apart.
+         */
+        properties.setAnnotationSubject((direction == null) ? asset.qualifiedName() : asset.qualifiedName() + QUALIFIED_NAME_SEPARATOR + direction);
+
         annotationRequests.add(new AnnotationRequest(asset, properties));
     }
 
@@ -6086,6 +6101,7 @@ public class OpenLineageCataloguerIntegrationConnector extends IntegrationConnec
      * @param annotationRequests list to add to
      * @param asset catalogued asset
      * @param annotationType type of annotation
+     * @param direction "input" or "output" if the annotation type is used for both inputs and outputs, otherwise null
      * @param inputMetrics data quality metrics from the input facets (may be null)
      * @param inputStatistics input statistics (may be null)
      * @param event run event
@@ -6093,6 +6109,7 @@ public class OpenLineageCataloguerIntegrationConnector extends IntegrationConnec
     private void addMetricsAnnotation(List<AnnotationRequest>                        annotationRequests,
                                       CataloguedElement                              asset,
                                       String                                         annotationType,
+                                      String                                         direction,
                                       OpenLineageDataQualityMetricsInputDataSetFacet inputMetrics,
                                       OpenLineageInputStatisticsInputDataSetFacet    inputStatistics,
                                       OpenLineageRunEvent                            event)
@@ -6110,7 +6127,7 @@ public class OpenLineageCataloguerIntegrationConnector extends IntegrationConnec
             metrics.setColumnMetrics(inputMetrics.getColumnMetrics());
         }
 
-        addMetricsAnnotation(annotationRequests, asset, annotationType, metrics, inputStatistics, event);
+        addMetricsAnnotation(annotationRequests, asset, annotationType, direction, metrics, inputStatistics, event);
     }
 
 
@@ -6152,6 +6169,12 @@ public class OpenLineageCataloguerIntegrationConnector extends IntegrationConnec
         properties.setAnalysisStep(event.getEventType());
         properties.setQualityDimension(assertion.getAssertion());
         properties.setQualityScore(assertion.isSuccess() ? 100 : 0);
+
+        /*
+         * The subject is the quality dimension.  A dataset often has the same assertion on several columns,
+         * and may have more than one named assertion of the same kind, so these are added to tell them apart.
+         */
+        properties.setAnnotationSubject(getQualitySubject(assertion.getAssertion(), assertion.getColumn(), assertion.getName()));
 
         StringBuilder summary = new StringBuilder();
 
@@ -6198,6 +6221,12 @@ public class OpenLineageCataloguerIntegrationConnector extends IntegrationConnec
         properties.setAnalysisStep(event.getEventType());
         properties.setQualityDimension((test.getType() != null) ? test.getType() : test.getName());
 
+        /*
+         * The subject is the quality dimension.  A run can execute several tests of the same type, so the name
+         * of the test is added to tell them apart.
+         */
+        properties.setAnnotationSubject(getQualitySubject(properties.getQualityDimension(), null, test.getName()));
+
         if ("pass".equalsIgnoreCase(test.getStatus()))
         {
             properties.setQualityScore(100);
@@ -6214,6 +6243,43 @@ public class OpenLineageCataloguerIntegrationConnector extends IntegrationConnec
         properties.setJsonProperties(getJSON(test.getParams()));
 
         return properties;
+    }
+
+
+    /**
+     * Build the subject of a quality annotation: its quality dimension, followed by the column and the name of
+     * the check if they are known (the name is left out if it is the same as the quality dimension).
+     *
+     * @param qualityDimension quality dimension
+     * @param column column checked (may be null)
+     * @param checkName name of the check (may be null)
+     * @return subject, or null if nothing is known
+     */
+    static String getQualitySubject(String qualityDimension,
+                                    String column,
+                                    String checkName)
+    {
+        List<String> parts = new ArrayList<>();
+
+        if (qualityDimension != null)
+        {
+            parts.add(qualityDimension);
+        }
+        if (column != null)
+        {
+            parts.add(column);
+        }
+        if ((checkName != null) && (! checkName.equals(qualityDimension)))
+        {
+            parts.add(checkName);
+        }
+
+        if (parts.isEmpty())
+        {
+            return null;
+        }
+
+        return String.join(QUALIFIED_NAME_SEPARATOR, parts);
     }
 
 

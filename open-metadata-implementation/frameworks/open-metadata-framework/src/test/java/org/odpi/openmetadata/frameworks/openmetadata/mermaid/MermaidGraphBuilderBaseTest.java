@@ -261,6 +261,25 @@ public class MermaidGraphBuilderBaseTest
 
 
     /**
+     * A backslash escapes the next character in a mermaid markdown string, so "C:\dir\" in bold loses its
+     * closing backslash and the bold text is shown wrongly.  A backtick ends the markdown string, so the label
+     * cannot be parsed.  Both become entity codes that mermaid shows as the original characters.
+     */
+    @Test
+    public void backslashesAndBackticksAreReplacedWithEntityCodes()
+    {
+        MermaidGraphBuilderBase graphBuilder = new MermaidGraphBuilderBase();
+
+        assertEquals(graphBuilder.removeTroublesomeCharacters("C:\\dir\\"), "C:#92;dir#92;");
+        assertEquals(graphBuilder.removeTroublesomeCharacters("a`b`"), "a#96;b#96;");
+        assertEquals(graphBuilder.removeTroublesomeTitleCharacters("C:\\dir: `x`"), "C:\\dir - `x`",
+                     "a front matter title shows entity codes as they are written, so they must not be used there");
+        assertEquals(graphBuilder.removeTroublesomeCharacters("Sales (EMEA) [x]"), "Sales (EMEA) [x]",
+                     "brackets are safe inside a markdown string and should be left alone");
+    }
+
+
+    /**
      * A type name with no type still produces a readable box rather than the word "null".
      */
     @Test

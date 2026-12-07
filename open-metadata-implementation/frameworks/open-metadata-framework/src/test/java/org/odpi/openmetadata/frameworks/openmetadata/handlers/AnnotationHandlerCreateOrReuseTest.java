@@ -7,6 +7,7 @@ import org.odpi.openmetadata.frameworks.openmetadata.ffdc.InvalidParameterExcept
 import org.odpi.openmetadata.frameworks.openmetadata.metadataelements.ElementClassification;
 import org.odpi.openmetadata.frameworks.openmetadata.metadataelements.ElementHeader;
 import org.odpi.openmetadata.frameworks.openmetadata.metadataelements.ElementType;
+import org.odpi.openmetadata.frameworks.openmetadata.metadataelements.ElementType;
 import org.odpi.openmetadata.frameworks.openmetadata.metadataelements.ElementVersions;
 import org.odpi.openmetadata.frameworks.openmetadata.metadataelements.MetadataElementSummary;
 import org.odpi.openmetadata.frameworks.openmetadata.metadataelements.OpenMetadataRootElement;
@@ -90,6 +91,7 @@ public class AnnotationHandlerCreateOrReuseTest
         doNothing().when(handler).linkAnnotationToDescribedElement(anyString(), anyString(), anyString(), any(), any());
         doNothing().when(handler).deleteAnnotation(anyString(), anyString(), any());
         doNothing().when(handler).attachAnnotationToReport(anyString(), anyString(), anyString(), any(), any());
+        doReturn(true).when(handler).updateAnnotation(anyString(), anyString(), any(), any());
         doReturn(null).when(handler).getAnnotationByGUID(anyString(), anyString(), any());
         doReturn(null).when(handler).getAnnotationsForElement(anyString(), anyString(), any());
     }
@@ -490,7 +492,8 @@ public class AnnotationHandlerCreateOrReuseTest
 
         properties.setQualifiedName("Annotation::" + tableName + "::" + Math.random());
         properties.setAnnotationType("Table Measurements");
-        properties.setResourceProperties(Map.of("tableName", tableName));
+        properties.setAnnotationSubject(tableName);
+        properties.setResourceProperties(Map.of("tableName", tableName, "rowCount", Double.toString(Math.random())));
 
         return properties;
     }
@@ -510,6 +513,10 @@ public class AnnotationHandlerCreateOrReuseTest
     {
         ElementHeader elementHeader = new ElementHeader();
         elementHeader.setGUID(guid);
+
+        ElementType elementType = new ElementType();
+        elementType.setTypeName(OpenMetadataType.RESOURCE_MEASURE_ANNOTATION.typeName);
+        elementHeader.setType(elementType);
 
         ElementVersions versions = new ElementVersions();
         versions.setCreateTime(new Date(1000L));

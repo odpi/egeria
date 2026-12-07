@@ -248,6 +248,8 @@ public class DB2LUWDatabaseStatsExtractorTest
                 assertEquals(properties.get(RelationalTableMetric.TABLE_QNAME.getDisplayName()),
                              annotation.databaseName() + "." + annotation.schemaName() + "." + annotation.tableName());
                 assertNull(annotation.columnName());
+                assertEquals(annotation.annotationProperties().getAnnotationSubject(),
+                             properties.get(RelationalTableMetric.TABLE_QNAME.getDisplayName()));
 
                 resourceProperties.put(properties.get(RelationalTableMetric.TABLE_QNAME.getDisplayName()), properties);
             }
@@ -310,6 +312,7 @@ public class DB2LUWDatabaseStatsExtractorTest
         {
             assertEquals(annotation.annotationProperties().getAnnotationType(), SurveyDatabaseAnnotationType.DATABASE_MEASUREMENTS.getName());
             assertNotNull(annotation.databaseName());
+            assertEquals(annotation.annotationProperties().getAnnotationSubject(), annotation.databaseName());
             assertNull(annotation.schemaName());
         }
 

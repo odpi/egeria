@@ -171,6 +171,7 @@ public class OpenMetadataTypesArchive
         add0520ProcessSchemas();
         add0538DirectorySchemas();
         add0565DesignModelBoundaries();
+        update0610Annotations();
         update0615SchemaExtraction();
         update0620ResourceProfiling();
         update0690RequestForAction();
@@ -1372,6 +1373,48 @@ public class OpenMetadataTypesArchive
     {
         return archiveHelper.getDefaultEntityDef(OpenMetadataType.SOLUTION_BOUNDARY,
                                                  this.archiveBuilder.getEntityDef(OpenMetadataType.DESIGN_MODEL_BOUNDARY.typeName));
+    }
+
+
+    /*
+     * -------------------------------------------------------------------------------------------------------
+     */
+
+    /**
+     * An annotation records what it describes, and when, how and how completely the measurement was made.
+     */
+    private void update0610Annotations()
+    {
+        this.archiveBuilder.addTypeDefPatch(updateAnnotationEntity());
+    }
+
+
+    /**
+     * Annotation gains the annotationSubject attribute, which identifies what was measured or the value being
+     * proposed.  With the annotationType and the element the annotation describes, it determines whether a
+     * new annotation records the same finding as an existing one, which is then updated rather than duplicated.
+     * The measurementScope, measurementState and measurementTime attributes record how much of the data was
+     * measured, whether the measurement was made and when it was last made.
+     *
+     * @return patch
+     */
+    private TypeDefPatch updateAnnotationEntity()
+    {
+        TypeDefPatch typeDefPatch = archiveBuilder.getPatchForType(OpenMetadataType.ANNOTATION.typeName);
+
+        typeDefPatch.setUpdatedBy(originatorName);
+        typeDefPatch.setUpdateTime(creationDate);
+
+        List<TypeDefAttribute> properties = new ArrayList<>();
+
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.ANNOTATION_SUBJECT));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.MEASUREMENT_SCOPE));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.MEASUREMENT_STATE));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.MEASUREMENT_TIME));
+
+        typeDefPatch.setPropertyDefinitions(properties);
+
+        return typeDefPatch;
     }
 
 

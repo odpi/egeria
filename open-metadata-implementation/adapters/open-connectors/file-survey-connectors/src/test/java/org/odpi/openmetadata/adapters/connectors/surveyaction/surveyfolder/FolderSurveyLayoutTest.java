@@ -7,6 +7,7 @@ import org.odpi.openmetadata.adapters.connectors.surveyaction.controls.FolderReq
 import org.odpi.openmetadata.adapters.connectors.surveyaction.surveyfolder.layout.DirectoryLayout;
 import org.odpi.openmetadata.adapters.connectors.surveyaction.surveyfolder.layout.DirectoryLayoutTest;
 import org.odpi.openmetadata.adapters.connectors.surveyaction.surveyfolder.layout.PathSegment;
+import org.odpi.openmetadata.adapters.connectors.surveyaction.surveyfolder.layout.PathViolationType;
 import org.odpi.openmetadata.frameworks.auditlog.AuditLog;
 import org.odpi.openmetadata.frameworks.connectors.properties.beans.Connection;
 import org.odpi.openmetadata.frameworks.openmetadata.connectorcontext.AssetClient;
@@ -139,6 +140,7 @@ public class FolderSurveyLayoutTest
         DirectoryStructureAnnotationProperties structure = getStructureAnnotation(annotations);
 
         assertEquals(structure.getAnnotationType(), SurveyFolderAnnotationType.DIRECTORY_LAYOUT_CONFORMANCE.getName());
+        assertEquals(structure.getAnnotationSubject(), SCHEMA_NAME);
         assertEquals(structure.getConformanceScore(), Integer.valueOf(84));
         assertNull(structure.getProposedTemplate());
         assertNull(structure.getHomogeneity());
@@ -153,14 +155,35 @@ public class FolderSurveyLayoutTest
         String                                  root       = rootFolder.toFile().getCanonicalPath();
         Set<String>                             found      = new HashSet<>();
         Set<String>                             names      = new HashSet<>();
+        Set<String>                             subjects   = new HashSet<>();
 
         for (PathViolationAnnotationProperties violation : violations)
         {
             found.add(violation.getActionRequested() + " | " + violation.getOffendingPath().substring(root.length()) + " | " + violation.getExpectedPattern());
             names.add(violation.getQualifiedName());
+            subjects.add(violation.getAnnotationType() + " | " + violation.getAnnotationSubject());
+
+            /*
+             * Each kind of violation has its own annotation type, and the subject is the offending path - with
+             * the expected pattern for a missing file or directory, since several can be missing from one directory.
+             */
+            if (violation.getActionRequested().equals(PathViolationType.MISSING_REQUIRED.getDisplayName()))
+            {
+                assertEquals(violation.getAnnotationType(), SurveyFolderAnnotationType.MISSING_REQUIRED_PATH.getName());
+                assertEquals(violation.getAnnotationSubject(), violation.getOffendingPath() + "::" + violation.getExpectedPattern());
+            }
+            else if (violation.getActionRequested().equals(PathViolationType.UNEXPECTED_FILE.getDisplayName()))
+            {
+                assertEquals(violation.getAnnotationType(), SurveyFolderAnnotationType.UNEXPECTED_FILE.getName());
+                assertEquals(violation.getAnnotationSubject(), violation.getOffendingPath());
+            }
+            else
+            {
+                assertEquals(violation.getAnnotationType(), SurveyFolderAnnotationType.UNEXPECTED_DIRECTORY.getName());
+                assertEquals(violation.getAnnotationSubject(), violation.getOffendingPath());
+            }
 
             assertEquals(violation.getRuleViolated(), RULE_NAME);
-            assertEquals(violation.getAnnotationType(), SurveyFolderAnnotationType.PATH_VIOLATION.getName());
             assertEquals(violation.getAnalysisStep(), AnalysisStep.PRODUCE_ACTIONS.getName());
             assertEquals(violation.getActionProperties().get("layoutStandard"), SCHEMA_NAME);
             assertFalse(violation.getSummary().isBlank());
@@ -168,6 +191,7 @@ public class FolderSurveyLayoutTest
 
         assertEquals(violations.size(), 4, found.toString());
         assertEquals(names.size(), 4, "Qualified names are not distinct: " + names);
+        assertEquals(subjects.size(), 4, "Annotation types and subjects are not distinct: " + subjects);
         assertTrue(found.contains("Required file or directory is missing | /campaign=7/dp=004_pressure=153 | kpis.json"), found.toString());
         assertTrue(found.contains("Unexpected or badly named directory | /campaign=7/dp_006_pressure152 | dp={n}_pressure={p}/"), found.toString());
         assertTrue(found.contains("Unexpected or badly named directory | /campaign=7/copy_of_dp003 | dp={n}_pressure={p}/"), found.toString());

@@ -433,6 +433,26 @@ public class CorePackArchiveWriter extends ContentPackBaseArchiveWriter
 
 
         /*
+         * Add the valid metadata values used in the measurementState property of an annotation.
+         */
+        for (MeasurementState measurementState : MeasurementState.values())
+        {
+            this.addValidMetadataValue(measurementState.getGUID(),
+                                       measurementState.getName(),
+                                       measurementState.getDescription(),
+                                       OpenMetadataProperty.MEASUREMENT_STATE.name,
+                                       DataType.STRING.getDisplayName(),
+                                       null,
+                                       null,
+                                       measurementState.getName(),
+                                       0,
+                                       false,
+                                       true,
+                                       null);
+        }
+
+
+        /*
          * Add the vocabularies of the Bitol data contract and data product standards.
          */
         addBitolValidValues();

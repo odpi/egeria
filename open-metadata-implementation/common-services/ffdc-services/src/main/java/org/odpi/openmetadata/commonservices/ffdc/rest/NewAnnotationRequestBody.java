@@ -15,7 +15,8 @@ import static com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.PUBLIC_
  * NewAnnotationRequestBody provides a structure used when creating a new annotation.  As well as the usual
  * properties of a new element, it names the element that the annotation describes.  When the annotation is
  * being added to a survey report (the parent relationship is ReportedAnnotation), the annotations that already
- * describe this element are checked for one that matches, which is reused rather than a duplicate created.
+ * describe this element are checked for one of the same type with the same annotationType and annotationSubject,
+ * which is updated and reused rather than a duplicate created.
  * If it is null, the annotation describes the element that the survey report describes.
  */
 @JsonAutoDetect(getterVisibility=PUBLIC_ONLY, setterVisibility=PUBLIC_ONLY, fieldVisibility=NONE)

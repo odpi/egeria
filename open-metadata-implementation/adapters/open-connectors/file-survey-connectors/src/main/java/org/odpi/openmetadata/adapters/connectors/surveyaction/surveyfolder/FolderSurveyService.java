@@ -9,6 +9,7 @@ import org.odpi.openmetadata.adapters.connectors.surveyaction.surveyfolder.layou
 import org.odpi.openmetadata.adapters.connectors.surveyaction.surveyfolder.layout.LayoutInference;
 import org.odpi.openmetadata.adapters.connectors.surveyaction.surveyfolder.layout.LayoutValidation;
 import org.odpi.openmetadata.adapters.connectors.surveyaction.surveyfolder.layout.PathViolation;
+import org.odpi.openmetadata.adapters.connectors.surveyaction.surveyfolder.layout.PathViolationType;
 import org.odpi.openmetadata.adapters.connectors.surveyaction.surveyfolder.layout.ProposedLayout;
 import org.odpi.openmetadata.frameworks.openmetadata.connectorcontext.OpenMetadataStore;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.assets.DataStoreProperties;
@@ -796,6 +797,12 @@ public class FolderSurveyService extends SurveyActionServiceConnector
                         SurveyFolderAnnotationType.CHANGE_FINGERPRINT,
                         relativePath.isEmpty() ? null : relativePath);
 
+        /*
+         * Every change fingerprint is attached to the surveyed folder, so the subject names the directory that
+         * the fingerprint is for (its relative path, or the path name of the surveyed folder) as well as the
+         * algorithm.
+         */
+        fingerprintProperties.setAnnotationSubject((relativePath.isEmpty() ? canonicalRootPathName : relativePath) + "::" + DirectoryFingerprinter.ALGORITHM);
         fingerprintProperties.setChangeFingerprint(changeFingerprint);
         fingerprintProperties.setChangeFingerprintAlgorithm(DirectoryFingerprinter.ALGORITHM);
 
@@ -974,6 +981,8 @@ public class FolderSurveyService extends SurveyActionServiceConnector
 
         setUpAnnotation(structureAnnotation, SurveyFolderAnnotationType.DIRECTORY_LAYOUT_CONFORMANCE);
 
+        structureAnnotation.setAnnotationSubject(layoutStandard.schemaTypeQualifiedName());
+
         structureAnnotation.setConformanceScore(validation.getConformanceScore());
         structureAnnotation.setConfidence(100);
         structureAnnotation.setExpression(layoutStandard.layout().toTemplate());
@@ -1024,17 +1033,21 @@ public class FolderSurveyService extends SurveyActionServiceConnector
         {
             PathViolation                     violation     = violations.get(i);
             PathViolationAnnotationProperties pathViolation = new PathViolationAnnotationProperties();
+            String                            offendingPath = violation.offendingPath().isEmpty() ? folderPathName : folderPathName + "/" + violation.offendingPath();
 
             /*
-             * Two files can be missing from the same directory, so the expected pattern is part of the subject.
+             * The subject is the canonical path name of the offending file or directory, so the same violation
+             * found by the next survey updates this annotation.  The offending path of a missing file or directory
+             * is the directory where it is missing.  Two files can be missing from the same directory, so the
+             * expected pattern is part of the subject of that kind of violation.
              */
             setUpAnnotation(pathViolation,
-                            SurveyFolderAnnotationType.PATH_VIOLATION,
-                            violation.violationType().name() + "::" + violation.offendingPath() + "::" + violation.expectedPattern());
+                            getPathViolationAnnotationType(violation.violationType()),
+                            (violation.violationType() == PathViolationType.MISSING_REQUIRED) ? offendingPath + "::" + violation.expectedPattern() : offendingPath);
 
             pathViolation.setSummary(violation.getDescription());
             pathViolation.setRuleViolated(layoutStandard.ruleQualifiedName());
-            pathViolation.setOffendingPath(violation.offendingPath().isEmpty() ? folderPathName : folderPathName + "/" + violation.offendingPath());
+            pathViolation.setOffendingPath(offendingPath);
             pathViolation.setExpectedPattern(violation.expectedPattern());
             pathViolation.setActionSourceName(surveyActionServiceName);
             pathViolation.setActionRequested(violation.violationType().getDisplayName());
@@ -1057,6 +1070,24 @@ public class FolderSurveyService extends SurveyActionServiceConnector
 
             layoutAnalysis.actionAnnotations.add(annotation);
         }
+    }
+
+
+    /**
+     * Return the annotation type that describes a kind of path violation.
+     *
+     * @param violationType the kind of path violation
+     * @return annotation type
+     */
+    static SurveyFolderAnnotationType getPathViolationAnnotationType(PathViolationType violationType)
+    {
+        return switch (violationType)
+        {
+            case MISSING_REQUIRED     -> SurveyFolderAnnotationType.MISSING_REQUIRED_PATH;
+            case UNEXPECTED_FILE      -> SurveyFolderAnnotationType.UNEXPECTED_FILE;
+            case UNEXPECTED_DIRECTORY -> SurveyFolderAnnotationType.UNEXPECTED_DIRECTORY;
+            case TOO_MANY             -> SurveyFolderAnnotationType.TOO_MANY_PATH_MATCHES;
+        };
     }
 
 
@@ -1864,6 +1895,13 @@ public class FolderSurveyService extends SurveyActionServiceConnector
 
             setUpAnnotation(resourceMeasureAnnotationProperties, SurveyFolderAnnotationType.MEASUREMENTS, subjectName);
 
+            /*
+             * The measurements of the surveyed folder and of each nested folder are all attached to the surveyed
+             * folder, so the subject is the path of the folder measured: relative to the surveyed folder for a
+             * nested folder, or the path name of the surveyed folder itself.
+             */
+            resourceMeasureAnnotationProperties.setAnnotationSubject((subjectName == null) ? pathName : subjectName);
+
             Map<String, String> fileCountProperties = new HashMap<>();
             fileCountProperties.put(FileDirectoryMetric.FILE_COUNT.getDisplayName(), Long.toString(fileCount));
             fileCountProperties.put(FileDirectoryMetric.TOTAL_FILE_SIZE.getDisplayName(), Double.toString(totalSize));
@@ -2013,25 +2051,32 @@ public class FolderSurveyService extends SurveyActionServiceConnector
             List<Annotation> newAnnotations = new ArrayList<>();
             ResourceProfileAnnotationProperties dataProfile = new ResourceProfileAnnotationProperties();
 
+            /*
+             * The profiles describe the surveyed folder, so its path name is their subject.
+             */
             setUpAnnotation(dataProfile, SurveyFolderAnnotationType.PROFILE_FILE_EXTENSIONS);
+            dataProfile.setAnnotationSubject(pathName);
             dataProfile.setValueCount(fileExtensionCounts);
             newAnnotations.add(new Annotation(dataProfile));
 
             dataProfile = new ResourceProfileAnnotationProperties();
 
             setUpAnnotation(dataProfile, SurveyFolderAnnotationType.PROFILE_FILE_TYPES);
+            dataProfile.setAnnotationSubject(pathName);
             dataProfile.setValueCount(fileTypeCounts);
             newAnnotations.add(new Annotation(dataProfile));
 
             dataProfile = new ResourceProfileAnnotationProperties();
 
             setUpAnnotation(dataProfile, SurveyFolderAnnotationType.PROFILE_ASSET_TYPES);
+            dataProfile.setAnnotationSubject(pathName);
             dataProfile.setValueCount(assetTypeCounts);
             newAnnotations.add(new Annotation(dataProfile));
 
             dataProfile = new ResourceProfileAnnotationProperties();
 
             setUpAnnotation(dataProfile, SurveyFolderAnnotationType.PROFILE_DEP_IMPL_TYPES);
+            dataProfile.setAnnotationSubject(pathName);
             dataProfile.setValueCount(deployedImplementationTypeCounts);
             newAnnotations.add(new Annotation(dataProfile));
 
@@ -2086,6 +2131,12 @@ public class FolderSurveyService extends SurveyActionServiceConnector
 
                 setUpAnnotation(requestForActionAnnotation, SurveyFolderAnnotationType.MISSING_REF_DATA);
 
+                /*
+                 * The files to act on are beneath the surveyed folder.  The CSV file that lists them is new for
+                 * each survey report, so it is not the subject: that would stop the annotation being reused.
+                 */
+                requestForActionAnnotation.setAnnotationSubject(pathName);
+
                 Annotation annotation = new Annotation(requestForActionAnnotation);
                 annotation.actionTargetGUID = setUpMissingRefDateExternalLogFile(surveyReportGUID, missingReferenceData);
                 newAnnotations.add(annotation);
@@ -2096,6 +2147,7 @@ public class FolderSurveyService extends SurveyActionServiceConnector
                 RequestForActionProperties requestForActionAnnotation = new RequestForActionProperties();
 
                 setUpAnnotation(requestForActionAnnotation, SurveyFolderAnnotationType.INACCESSIBLE_FILES);
+                requestForActionAnnotation.setAnnotationSubject(pathName);
                 Annotation annotation = new Annotation(requestForActionAnnotation);
                 annotation.actionTargetGUID = setUpInaccessibleFilesExternalLogFile(surveyReportGUID, inaccessibleFiles);
                 newAnnotations.add(annotation);
@@ -2129,6 +2181,11 @@ public class FolderSurveyService extends SurveyActionServiceConnector
                                                                                             "fileNameCounts",
                                                                                             fileNameCounts,
                                                                                             surveyReportGUID);
+
+            /*
+             * The inventory describes the surveyed folder.
+             */
+            dataProfileLog.setAnnotationSubject(pathName);
             newAnnotations.add(new Annotation(dataProfileLog));
 
             return newAnnotations;

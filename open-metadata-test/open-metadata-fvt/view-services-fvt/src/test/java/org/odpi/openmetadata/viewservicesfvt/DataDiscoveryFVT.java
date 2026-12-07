@@ -35,6 +35,7 @@ import org.odpi.openmetadata.frameworks.openmetadata.properties.surveyreports.Re
 import org.odpi.openmetadata.frameworks.openmetadata.properties.surveyreports.RequestForActionTargetProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.surveyreports.ResourceProfileDataProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.surveyreports.ResourceProfileLogAnnotationProperties;
+import org.odpi.openmetadata.frameworks.openmetadata.refdata.MeasurementState;
 import org.odpi.openmetadata.frameworks.openmetadata.types.OpenMetadataType;
 
 import java.util.ArrayList;
@@ -104,8 +105,10 @@ public class DataDiscoveryFVT
      * createAnnotation with a ReportedAnnotation parent: the annotation is retrievable with its properties and
      * shows the report it came from, and the report's new annotations include it.  As for a survey, it is
      * anchored to the element the report describes and linked to it through AssociatedAnnotation, even though
-     * the request names no anchor.  The same annotation reported under the second report is reused, while one
-     * describing a different element is new.  A request for action annotation is created without a parent.
+     * the request names no anchor.  The same finding - same type, annotationType and annotationSubject - reported
+     * under the second report reuses the annotation and updates it with the new measurements, keeping its
+     * qualifiedName.  A different annotationSubject, or a different described element, gives a new annotation.
+     * A request for action annotation is created without a parent.
      */
     @Test
     @Order(2)
@@ -117,6 +120,8 @@ public class DataDiscoveryFVT
         profileProperties.setDisplayName("Profile log annotation");
         profileProperties.setDescription("Created by " + DataDiscoveryFVT.class.getSimpleName());
         profileProperties.setAnnotationType(ANNOTATION_TYPE);
+        profileProperties.setAnnotationSubject("customer");
+        profileProperties.setMeasurementScope("10% sample");
         profileProperties.setAnalysisStep(ANALYSIS_STEP);
         profileProperties.setSummary("Profile of the surveyed data set");
         profileProperties.setConfidence(80);
@@ -134,6 +139,10 @@ public class DataDiscoveryFVT
         assertEquals(ANNOTATION_TYPE, retrievedProperties.getAnnotationType());
         assertEquals(ANALYSIS_STEP, retrievedProperties.getAnalysisStep());
         assertEquals(80, retrievedProperties.getConfidence());
+        assertEquals("customer", retrievedProperties.getAnnotationSubject());
+        assertEquals("10% sample", retrievedProperties.getMeasurementScope());
+        assertEquals(MeasurementState.MEASURED.getName(), retrievedProperties.getMeasurementState(), "the measurementState did not default to measured");
+        assertNotNull(retrievedProperties.getMeasurementTime(), "the measurementTime did not default to the time of the request");
         assertTrue(contains(profileAnnotation.getFromSurveyReports(), firstReportGUID),
                    "the annotation does not show the survey report it was created under");
 
@@ -147,13 +156,18 @@ public class DataDiscoveryFVT
         assertEquals(subjectAssetGUID, anchor.getAnchorGUID(), "the annotation is not anchored to the element the survey report describes");
 
         /*
-         * The same annotation from a later survey: only the properties that identify the survey differ.
+         * The same finding from a later survey, with new measurements.
          */
         ResourceProfileLogAnnotationProperties repeatedProperties = new ResourceProfileLogAnnotationProperties(profileProperties);
 
         repeatedProperties.setQualifiedName(ViewServicesFvtTestSupport.qualifiedName("ResourceProfileLogAnnotation", "profile-repeated"));
         repeatedProperties.setDisplayName("Profile log annotation from the second survey");
         repeatedProperties.setDescription("Reported again by " + DataDiscoveryFVT.class.getSimpleName());
+        repeatedProperties.setSummary("Second profile of the surveyed data set");
+        repeatedProperties.setConfidence(95);
+        repeatedProperties.setMeasurementScope(null);
+        repeatedProperties.setMeasurementTime(null);
+        repeatedProperties.setMeasurementState(null);
 
         String repeatedAnnotationGUID = dataDiscovery.create("/annotations", reportedAnnotation(secondReportGUID, repeatedProperties, null));
 
@@ -168,12 +182,31 @@ public class DataDiscoveryFVT
 
         assertTrue(contains(reusedAnnotation.getFromSurveyReports(), firstReportGUID), "the reused annotation lost its first survey report");
         assertTrue(contains(reusedAnnotation.getFromSurveyReports(), secondReportGUID), "the reused annotation is not linked to the second survey report");
-        assertEquals(profileProperties.getQualifiedName(),
-                     assertInstanceOf(ResourceProfileLogAnnotationProperties.class, reusedAnnotation.getProperties()).getQualifiedName(),
-                     "the reused annotation was renamed");
+        ResourceProfileLogAnnotationProperties reusedProperties = assertInstanceOf(ResourceProfileLogAnnotationProperties.class, reusedAnnotation.getProperties());
+
+        assertEquals(profileProperties.getQualifiedName(), reusedProperties.getQualifiedName(), "the reused annotation was renamed");
+        assertEquals("Second profile of the surveyed data set", reusedProperties.getSummary(), "the reused annotation was not updated with the new summary");
+        assertEquals(95, reusedProperties.getConfidence(), "the reused annotation was not updated with the new confidence");
+        assertEquals("10% sample", reusedProperties.getMeasurementScope(), "a property that was not supplied was not kept");
+        assertTrue(reusedProperties.getMeasurementTime().after(retrievedProperties.getMeasurementTime()),
+                   "the measurementTime of the reused annotation was not moved on");
 
         /*
-         * The same properties describing a different element are a different annotation.
+         * The same annotationType with a different annotationSubject is a different finding.
+         */
+        ResourceProfileLogAnnotationProperties otherSubjectProperties = new ResourceProfileLogAnnotationProperties(profileProperties);
+
+        otherSubjectProperties.setQualifiedName(ViewServicesFvtTestSupport.qualifiedName("ResourceProfileLogAnnotation", "profile-orders"));
+        otherSubjectProperties.setAnnotationSubject("orders");
+
+        String otherSubjectAnnotationGUID = dataDiscovery.create("/annotations", reportedAnnotation(secondReportGUID, otherSubjectProperties, null));
+
+        createdAnnotationGUIDs.add(otherSubjectAnnotationGUID);
+
+        assertNotEquals(profileAnnotationGUID, otherSubjectAnnotationGUID, "an annotation with a different annotationSubject was matched");
+
+        /*
+         * The same finding about a different element is a different annotation.
          */
         ResourceProfileLogAnnotationProperties targetProperties = new ResourceProfileLogAnnotationProperties(profileProperties);
 
