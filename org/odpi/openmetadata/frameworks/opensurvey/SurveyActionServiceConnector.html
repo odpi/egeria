@@ -768,7 +768,12 @@ implements <a href="SurveyActionService.html" title="interface in org.odpi.openm
  <br><br>
  subjectName is what the annotation is about - the column being profiled, say.  It belongs in the name
  on its own merits: "InspectDataValues" repeated once per column says nothing about which column, where
- "InspectDataValues::customer_id" does.</div>
+ "InspectDataValues::customer_id" does.
+ <br><br>
+ subjectName also becomes the annotationSubject.  With the annotationType and the element the annotation
+ describes, it decides whether a later survey that makes the same finding updates this annotation rather
+ than creating a new one.  A survey service that has a more specific subject for the annotation's type -
+ the classification name of a classification annotation, say - sets annotationSubject after calling this.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>annotation</code> - annotation to fill out</dd>

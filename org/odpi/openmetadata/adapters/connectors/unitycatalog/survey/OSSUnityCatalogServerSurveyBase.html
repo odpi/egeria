@@ -182,7 +182,8 @@ loadScripts(document, 'script');</script>
 <div class="block">Return the name of the catalog to survey; or throw an exception if there is no catalog name.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected <a href="../../../../frameworks/openmetadata/properties/surveyreports/ResourceProfileAnnotationProperties.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.properties.surveyreports">ResourceProfileAnnotationProperties</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getNameListAnnotation(org.odpi.openmetadata.frameworks.opensurvey.controls.AnnotationType,java.util.Map)" class="member-name-link">getNameListAnnotation</a><wbr>(<a href="../../../../frameworks/opensurvey/controls/AnnotationType.html" title="interface in org.odpi.openmetadata.frameworks.opensurvey.controls">AnnotationType</a>&nbsp;annotationType,
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getNameListAnnotation(org.odpi.openmetadata.frameworks.opensurvey.controls.AnnotationType,java.lang.String,java.util.Map)" class="member-name-link">getNameListAnnotation</a><wbr>(<a href="../../../../frameworks/opensurvey/controls/AnnotationType.html" title="interface in org.odpi.openmetadata.frameworks.opensurvey.controls">AnnotationType</a>&nbsp;annotationType,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;subjectName,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>,<wbr><a href="OSSUnityCatalogServerSurveyBase.ResourceProperties.html" title="class in org.odpi.openmetadata.adapters.connectors.unitycatalog.survey">OSSUnityCatalogServerSurveyBase.ResourceProperties</a>&gt;&nbsp;nameProperties)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Fill out a name list annotation.</div>
@@ -205,15 +206,23 @@ loadScripts(document, 'script');</script>
 <div class="block">Record that a call to Unity Catalog failed.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#surveySchemaContents(org.odpi.openmetadata.adapters.connectors.unitycatalog.resource.OSSUnityCatalogResourceConnector,java.lang.String,java.lang.String,org.odpi.openmetadata.adapters.connectors.unitycatalog.survey.OSSUnityCatalogServerSurveyBase.SchemaContents)" class="member-name-link">surveySchemaContents</a><wbr>(<a href="../resource/OSSUnityCatalogResourceConnector.html" title="class in org.odpi.openmetadata.adapters.connectors.unitycatalog.resource">OSSUnityCatalogResourceConnector</a>&nbsp;ucConnector,
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#setUpAnnotationWithSubject(org.odpi.openmetadata.frameworks.openmetadata.properties.surveyreports.AnnotationProperties,org.odpi.openmetadata.frameworks.opensurvey.controls.AnnotationType,java.lang.String)" class="member-name-link">setUpAnnotationWithSubject</a><wbr>(<a href="../../../../frameworks/openmetadata/properties/surveyreports/AnnotationProperties.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.properties.surveyreports">AnnotationProperties</a>&nbsp;annotation,
+ <a href="../../../../frameworks/opensurvey/controls/AnnotationType.html" title="interface in org.odpi.openmetadata.frameworks.opensurvey.controls">AnnotationType</a>&nbsp;annotationType,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;subjectName)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Set up the identity of an annotation and record the Unity Catalog element it describes as its annotationSubject.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#surveySchemaContents(org.odpi.openmetadata.adapters.connectors.unitycatalog.resource.OSSUnityCatalogResourceConnector,java.lang.String,java.lang.String,org.odpi.openmetadata.adapters.connectors.unitycatalog.survey.OSSUnityCatalogServerSurveyBase.SchemaContents)" class="member-name-link">surveySchemaContents</a><wbr>(<a href="../resource/OSSUnityCatalogResourceConnector.html" title="class in org.odpi.openmetadata.adapters.connectors.unitycatalog.resource">OSSUnityCatalogResourceConnector</a>&nbsp;ucConnector,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;catalogName,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;schemaName,
  <a href="OSSUnityCatalogServerSurveyBase.SchemaContents.html" title="class in org.odpi.openmetadata.adapters.connectors.unitycatalog.survey">OSSUnityCatalogServerSurveyBase.SchemaContents</a>&nbsp;schemaContents)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Gather the volumes, tables (with their columns), registered models (with their versions) and functions in a schema.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#writeInventory(java.lang.String,java.util.Map,java.util.Map,java.util.Map,java.util.Map,java.util.Map,java.util.Map,java.util.Map)" class="member-name-link">writeInventory</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;inventoryName,
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#writeInventory(java.lang.String,java.lang.String,java.util.Map,java.util.Map,java.util.Map,java.util.Map,java.util.Map,java.util.Map,java.util.Map)" class="member-name-link">writeInventory</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;inventoryName,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;subjectName,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>,<wbr><a href="OSSUnityCatalogServerSurveyBase.ResourceProperties.html" title="class in org.odpi.openmetadata.adapters.connectors.unitycatalog.survey">OSSUnityCatalogServerSurveyBase.ResourceProperties</a>&gt;&nbsp;catalogList,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>,<wbr><a href="OSSUnityCatalogServerSurveyBase.ResourceProperties.html" title="class in org.odpi.openmetadata.adapters.connectors.unitycatalog.survey">OSSUnityCatalogServerSurveyBase.ResourceProperties</a>&gt;&nbsp;schemaList,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>,<wbr><a href="OSSUnityCatalogServerSurveyBase.ResourceProperties.html" title="class in org.odpi.openmetadata.adapters.connectors.unitycatalog.survey">OSSUnityCatalogServerSurveyBase.ResourceProperties</a>&gt;&nbsp;functionList,
@@ -221,7 +230,7 @@ loadScripts(document, 'script');</script>
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>,<wbr><a href="OSSUnityCatalogServerSurveyBase.ResourceProperties.html" title="class in org.odpi.openmetadata.adapters.connectors.unitycatalog.survey">OSSUnityCatalogServerSurveyBase.ResourceProperties</a>&gt;&nbsp;volumeList,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>,<wbr><a href="OSSUnityCatalogServerSurveyBase.ResourceProperties.html" title="class in org.odpi.openmetadata.adapters.connectors.unitycatalog.survey">OSSUnityCatalogServerSurveyBase.ResourceProperties</a>&gt;&nbsp;modelList,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>,<wbr><a href="OSSUnityCatalogServerSurveyBase.ResourceProperties.html" title="class in org.odpi.openmetadata.adapters.connectors.unitycatalog.survey">OSSUnityCatalogServerSurveyBase.ResourceProperties</a>&gt;&nbsp;modelVersionList)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Add an inventory annotation to the survey report.</div>
 </div>
 </div>
@@ -265,15 +274,40 @@ loadScripts(document, 'script');</script>
 <h2>Method Details</h2>
 <ul class="member-list">
 <li>
-<section class="detail" id="getNameListAnnotation(org.odpi.openmetadata.frameworks.opensurvey.controls.AnnotationType,java.util.Map)">
+<section class="detail" id="setUpAnnotationWithSubject(org.odpi.openmetadata.frameworks.openmetadata.properties.surveyreports.AnnotationProperties,org.odpi.openmetadata.frameworks.opensurvey.controls.AnnotationType,java.lang.String)">
+<h3>setUpAnnotationWithSubject</h3>
+<div class="member-signature"><span class="modifiers">protected</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">setUpAnnotationWithSubject</span><wbr><span class="parameters">(<a href="../../../../frameworks/openmetadata/properties/surveyreports/AnnotationProperties.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.properties.surveyreports">AnnotationProperties</a>&nbsp;annotation,
+ <a href="../../../../frameworks/opensurvey/controls/AnnotationType.html" title="interface in org.odpi.openmetadata.frameworks.opensurvey.controls">AnnotationType</a>&nbsp;annotationType,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;subjectName)</span>
+                                   throws <span class="exceptions"><a href="../../../../frameworks/openmetadata/ffdc/UserNotAuthorizedException.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.ffdc">UserNotAuthorizedException</a></span></div>
+<div class="block">Set up the identity of an annotation and record the Unity Catalog element it describes as its annotationSubject.
+ <br><br>
+ The catalog and schema surveys run against the Unity Catalog server's asset - the catalog or schema is a
+ request parameter - so every annotation they produce is attached to that one asset.  The annotationSubject is
+ what keeps the findings for one catalog (or schema) apart from those for another: without it, surveying a
+ second catalog would update the annotations of the first.  The qualified name is left as it was.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>annotation</code> - annotation to fill out</dd>
+<dd><code>annotationType</code> - type of annotation</dd>
+<dd><code>subjectName</code> - name of the element the annotation describes - the server, "catalog" or "catalog.schema"</dd>
+<dt>Throws:</dt>
+<dd><code><a href="../../../../frameworks/openmetadata/ffdc/UserNotAuthorizedException.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.ffdc">UserNotAuthorizedException</a></code> - if there is a problem with the user's authorization</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="getNameListAnnotation(org.odpi.openmetadata.frameworks.opensurvey.controls.AnnotationType,java.lang.String,java.util.Map)">
 <h3>getNameListAnnotation</h3>
 <div class="member-signature"><span class="modifiers">protected</span>&nbsp;<span class="return-type"><a href="../../../../frameworks/openmetadata/properties/surveyreports/ResourceProfileAnnotationProperties.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.properties.surveyreports">ResourceProfileAnnotationProperties</a></span>&nbsp;<span class="element-name">getNameListAnnotation</span><wbr><span class="parameters">(<a href="../../../../frameworks/opensurvey/controls/AnnotationType.html" title="interface in org.odpi.openmetadata.frameworks.opensurvey.controls">AnnotationType</a>&nbsp;annotationType,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;subjectName,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>,<wbr><a href="OSSUnityCatalogServerSurveyBase.ResourceProperties.html" title="class in org.odpi.openmetadata.adapters.connectors.unitycatalog.survey">OSSUnityCatalogServerSurveyBase.ResourceProperties</a>&gt;&nbsp;nameProperties)</span>
                                                              throws <span class="exceptions"><a href="../../../../frameworks/openmetadata/ffdc/UserNotAuthorizedException.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.ffdc">UserNotAuthorizedException</a></span></div>
 <div class="block">Fill out a name list annotation.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>annotationType</code> - type of annotation</dd>
+<dd><code>subjectName</code> - name of the element the annotation describes - the server, "catalog" or "catalog.schema"</dd>
 <dd><code>nameProperties</code> - list of names with properties</dd>
 <dt>Returns:</dt>
 <dd>annotation</dd>
@@ -362,9 +396,10 @@ loadScripts(document, 'script');</script>
 </section>
 </li>
 <li>
-<section class="detail" id="writeInventory(java.lang.String,java.util.Map,java.util.Map,java.util.Map,java.util.Map,java.util.Map,java.util.Map,java.util.Map)">
+<section class="detail" id="writeInventory(java.lang.String,java.lang.String,java.util.Map,java.util.Map,java.util.Map,java.util.Map,java.util.Map,java.util.Map,java.util.Map)">
 <h3>writeInventory</h3>
 <div class="member-signature"><span class="modifiers">protected</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">writeInventory</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;inventoryName,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;subjectName,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>,<wbr><a href="OSSUnityCatalogServerSurveyBase.ResourceProperties.html" title="class in org.odpi.openmetadata.adapters.connectors.unitycatalog.survey">OSSUnityCatalogServerSurveyBase.ResourceProperties</a>&gt;&nbsp;catalogList,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>,<wbr><a href="OSSUnityCatalogServerSurveyBase.ResourceProperties.html" title="class in org.odpi.openmetadata.adapters.connectors.unitycatalog.survey">OSSUnityCatalogServerSurveyBase.ResourceProperties</a>&gt;&nbsp;schemaList,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>,<wbr><a href="OSSUnityCatalogServerSurveyBase.ResourceProperties.html" title="class in org.odpi.openmetadata.adapters.connectors.unitycatalog.survey">OSSUnityCatalogServerSurveyBase.ResourceProperties</a>&gt;&nbsp;functionList,
@@ -381,6 +416,7 @@ loadScripts(document, 'script');</script>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>inventoryName</code> - name of the inventory</dd>
+<dd><code>subjectName</code> - name of the element the inventory describes - the server, "catalog" or "catalog.schema"</dd>
 <dd><code>catalogList</code> - list of catalog names and descriptions</dd>
 <dd><code>schemaList</code> - list of schema names and descriptions</dd>
 <dd><code>functionList</code> - list of function names and descriptions</dd>

@@ -348,9 +348,10 @@ loadScripts(document, 'script');</script>
  <a href="../../../commonservices/ffdc/rest/NewAnnotationRequestBody.html" title="class in org.odpi.openmetadata.commonservices.ffdc.rest">NewAnnotationRequestBody</a>&nbsp;requestBody)</span></div>
 <div class="block">Create an annotation.  When the annotation is being added to a survey report (the parent relationship
  is ReportedAnnotation), the same rules apply as for a survey running in the Open Survey Framework: an
- existing annotation that matches it and describes the same element is reused - linked to this report -
- rather than a duplicate created, and a new annotation is anchored to the element the survey report
- describes.  The unique identifier of the reused annotation is returned in that case.</div>
+ existing annotation of the same type, with the same annotationType and annotationSubject, that describes
+ the same element is updated with the supplied properties and linked to this report, rather than a
+ duplicate created.  A new annotation is anchored to the element the survey report describes.  The unique
+ identifier of the existing annotation is returned when it is reused.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>serverName</code> - name of called server.</dd>
