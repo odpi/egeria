@@ -73,6 +73,8 @@ public class RepositoryGovernanceEngineHandler extends GovernanceEngineHandler
      * @param requestParameters name-value properties to control the governance action service
      * @param requestSourceElements metadata elements associated with the request to the governance action service
      * @param actionTargetElements metadata elements that need to be worked on by the governance action service
+     * @param defaultZoneMembership governance zones for the elements created by the governance service - not used because
+     *                              repository governance services work directly with the repositories
      *
      * @throws InvalidParameterException one of the parameters is null or invalid.
      * @throws UserNotAuthorizedException the user is not authorized to issue this request.
@@ -85,7 +87,8 @@ public class RepositoryGovernanceEngineHandler extends GovernanceEngineHandler
                                      Date                       requestedStartDate,
                                      Map<String, String>        requestParameters,
                                      List<RequestSourceElement> requestSourceElements,
-                                     List<ActionTargetElement>  actionTargetElements) throws InvalidParameterException,
+                                     List<ActionTargetElement>  actionTargetElements,
+                                     List<String>               defaultZoneMembership) throws InvalidParameterException,
                                                                                              UserNotAuthorizedException,
                                                                                              PropertyServerException
     {

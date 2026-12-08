@@ -55,6 +55,7 @@ public class EngineActionElement extends ReferenceableProperties
     private String                               completionMessage        = null;
     private List<RelatedEngineActionElement>     previousActions          = null;
     private List<RelatedEngineActionElement>     followOnActions          = null;
+    private List<String>                         defaultZoneMembership    = null;
 
 
     /**
@@ -114,6 +115,8 @@ public class EngineActionElement extends ReferenceableProperties
 
             previousActions = template.getPreviousActions();
             followOnActions = template.getFollowOnActions();
+
+            defaultZoneMembership = template.getDefaultZoneMembership();
         }
     }
 
@@ -690,6 +693,30 @@ public class EngineActionElement extends ReferenceableProperties
     }
 
 
+    /**
+     * Return the governance zones that the governance service places the elements that it creates in.
+     * Anchored elements are placed in these zones too, so they can be hidden even when their anchor is visible.
+     *
+     * @return list of zone names
+     */
+    public List<String> getDefaultZoneMembership()
+    {
+        return defaultZoneMembership;
+    }
+
+
+    /**
+     * Set up the governance zones that the governance service places the elements that it creates in.
+     * Anchored elements are placed in these zones too, so they can be hidden even when their anchor is visible.
+     *
+     * @param defaultZoneMembership list of zone names
+     */
+    public void setDefaultZoneMembership(List<String> defaultZoneMembership)
+    {
+        this.defaultZoneMembership = defaultZoneMembership;
+    }
+
+
 
     /**
      * JSON-style toString
@@ -726,6 +753,7 @@ public class EngineActionElement extends ReferenceableProperties
                 ", completionMessage='" + completionMessage + '\'' +
                 ", previousActions=" + previousActions +
                 ", followOnActions=" + followOnActions +
+                ", defaultZoneMembership=" + defaultZoneMembership +
                 "} " + super.toString();
     }
 
@@ -767,7 +795,8 @@ public class EngineActionElement extends ReferenceableProperties
                 Objects.equals(completionGuards, that.completionGuards) &&
                 Objects.equals(completionMessage, that.completionMessage) &&
                 Objects.equals(previousActions, that.previousActions) &&
-                Objects.equals(followOnActions, that.followOnActions);
+                Objects.equals(followOnActions, that.followOnActions) &&
+                Objects.equals(defaultZoneMembership, that.defaultZoneMembership);
     }
 
 
@@ -784,6 +813,7 @@ public class EngineActionElement extends ReferenceableProperties
                             governanceActionTypeGUID, governanceActionTypeName, processName, processStepGUID,
                             processStepName, requesterUserId, requestType, requestParameters, requestSourceElements,
                             actionTargetElements, actionStatus, requestedTime, startTime, processingEngineUserId,
-                            completionTime, completionGuards, completionMessage, previousActions, followOnActions);
+                            completionTime, completionGuards, completionMessage, previousActions, followOnActions,
+                            defaultZoneMembership);
     }
 }

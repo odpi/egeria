@@ -13,6 +13,7 @@ import org.odpi.openmetadata.frameworks.openmetadata.types.OpenMetadataType;
 import org.odpi.openmetadata.metadatasecurity.server.OpenMetadataServerSecurityVerifier;
 import org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.instances.ArrayPropertyValue;
 import org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.instances.Classification;
+import org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.instances.EntitySummary;
 import org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.instances.EntityDetail;
 import org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.instances.InstanceProperties;
 import org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.instances.InstancePropertyValue;
@@ -93,6 +94,156 @@ public class AnchorsZoneMembershipTest
 
         assertEquals(repository.anchorsZones.get(PLAIN), List.of("anchor-zone"));
         assertFalse(repository.anchorsZones.containsKey(ANCHOR), "The anchor was changed");
+    }
+
+
+    /**
+     * An element created with an anchor that is itself anchored inherits the zones that govern that anchor.  The
+     * anchor has no ZoneMembership classification of its own, so its zones are the ones in its Anchors
+     * classification.  Only the ZoneMembership classification used to be read, so a database schema anchored to
+     * a database that was anchored to its zoned server lost the server's zones.
+     */
+    @Test
+    public void testEffectiveZonesOfAnAnchoredAnchor()
+    {
+        FakeRepository repository = new FakeRepository();
+
+        repository.addEntity(ANCHOR, ANCHOR, List.of("data-lake"), List.of("data-lake"));
+        repository.addEntity(PLAIN, ANCHOR, List.of("data-lake"), null);
+        repository.addEntity(ZONED, ANCHOR, List.of("own"), List.of("own"));
+        repository.addEntity("no-zones", ANCHOR, null, null);
+
+        assertEquals(repository.handler.getEffectiveZoneMembership(repository.entities.get(ANCHOR), "test"), List.of("data-lake"));
+        assertEquals(repository.handler.getEffectiveZoneMembership(repository.entities.get(PLAIN), "test"), List.of("data-lake"));
+        assertEquals(repository.handler.getEffectiveZoneMembership(repository.entities.get(ZONED), "test"), List.of("own"));
+        assertNull(repository.handler.getEffectiveZoneMembership(repository.entities.get("no-zones"), "test"));
+
+        repository.addEntity("anchor-losing-zones", "anchor-losing-zones", List.of("stale"), null);
+        assertNull(repository.handler.getEffectiveZoneMembership(repository.entities.get("anchor-losing-zones"), "test"),
+                   "An anchor's stale Anchors zones were used");
+    }
+
+
+    /**
+     * A member regaining its anchor's zones, where the anchor is itself anchored, takes the zones that govern
+     * that anchor.
+     */
+    @Test
+    public void testMemberOfAnAnchoredAnchorTakesItsInheritedZones()
+    {
+        FakeRepository repository = new FakeRepository();
+
+        repository.addEntity(ANCHOR, ANCHOR, List.of("data-lake"), List.of("data-lake"));
+        repository.addEntity("database", ANCHOR, List.of("data-lake"), null);
+        repository.addEntity("schema", "database", List.of("its-old-zone"), null);
+
+        repository.handler.synchronizeAnchorsZoneMembership("schema", "guid", "Referenceable", false, false, null, "test");
+
+        assertEquals(repository.anchorsZones.get("schema"), List.of("data-lake"));
+    }
+
+
+    /**
+     * A change to an anchor's zones reaches every level of nested anchoring.  The database is anchored to the
+     * server, and its schema and column are anchored to the database, so they are corrected once the database's
+     * zones have changed.  A member with zones of its own keeps them, and its members are not looked into.
+     */
+    @Test
+    public void testZoneChangeCascadesThroughNestedAnchors()
+    {
+        FakeRepository repository = new FakeRepository();
+
+        repository.addEntity("server", "server", List.of("old"), List.of("new"));
+        repository.addEntity("database", "server", List.of("old"), null);
+        repository.addEntity("schema", "database", List.of("old"), null);
+        repository.addEntity("column", "database", List.of("old"), null);
+        repository.addEntity("zoned-database", "server", List.of("own"), List.of("own"));
+        repository.addEntity("zoned-schema", "zoned-database", List.of("own"), null);
+
+        OpenMetadataAPIAnchorHandler.AnchorsZoneCorrections corrections = repository.handler.synchronizeAnchorsZoneMembership("server", "guid", "Referenceable", false, false, null, "test");
+
+        assertEquals(corrections.getCorrected(), 4L);
+        assertEquals(corrections.getFailed(), 0L);
+        assertEquals(repository.anchorsZones.get("server"), List.of("new"));
+        assertEquals(repository.anchorsZones.get("database"), List.of("new"));
+        assertEquals(repository.anchorsZones.get("schema"), List.of("new"), "The change did not reach the second level");
+        assertEquals(repository.anchorsZones.get("column"), List.of("new"), "The change did not reach the second level");
+        assertFalse(repository.anchorsZones.containsKey("zoned-database"), "A member with its own zones was changed");
+        assertFalse(repository.anchorsZones.containsKey("zoned-schema"), "A member of a member with its own zones was changed");
+        assertFalse(repository.memberSearches.containsKey("zoned-database"), "The members of a member with its own zones were searched");
+    }
+
+
+    /**
+     * A member whose zones are already right is not searched for members of its own: the walk costs one search
+     * for each element that changes, not one for each element.
+     */
+    @Test
+    public void testUnchangedMembersAreNotSearched()
+    {
+        FakeRepository repository = new FakeRepository();
+
+        repository.addEntity("server", "server", List.of("old"), List.of("new"));
+        repository.addEntity("database", "server", List.of("new"), null);
+        repository.addEntity("schema", "database", List.of("new"), null);
+
+        OpenMetadataAPIAnchorHandler.AnchorsZoneCorrections corrections = repository.handler.synchronizeAnchorsZoneMembership("server", "guid", "Referenceable", false, false, null, "test");
+
+        assertEquals(corrections.getCorrected(), 1L);
+        assertEquals(repository.memberSearches.get("server"), Integer.valueOf(1));
+        assertFalse(repository.memberSearches.containsKey("database"), "An unchanged member was searched");
+    }
+
+
+    /**
+     * An anchored element that gains zones of its own passes them to its members; when it loses them again, it
+     * and its members are governed by its anchor's zones once more.
+     */
+    @Test
+    public void testAnchoredElementZoneChangeReachesItsMembers()
+    {
+        FakeRepository repository = new FakeRepository();
+
+        repository.addEntity("server", "server", List.of("data-lake"), List.of("data-lake"));
+        repository.addEntity("database", "server", List.of("data-lake"), List.of("restricted"));
+        repository.addEntity("schema", "database", List.of("data-lake"), null);
+
+        repository.handler.synchronizeAnchorsZoneMembership("database", "guid", "Referenceable", false, false, null, "test");
+
+        assertEquals(repository.anchorsZones.get("database"), List.of("restricted"));
+        assertEquals(repository.anchorsZones.get("schema"), List.of("restricted"));
+        assertFalse(repository.anchorsZones.containsKey("server"), "The anchor was changed");
+
+        repository.addEntity("database", "server", List.of("restricted"), null);
+        repository.addEntity("schema", "database", List.of("restricted"), null);
+        repository.anchorsZones.clear();
+
+        repository.handler.synchronizeAnchorsZoneMembership("database", "guid", "Referenceable", false, false, null, "test");
+
+        assertEquals(repository.anchorsZones.get("database"), List.of("data-lake"));
+        assertEquals(repository.anchorsZones.get("schema"), List.of("data-lake"));
+    }
+
+
+    /**
+     * Anchors that point at each other do not send the walk round in a loop.
+     */
+    @Test
+    public void testCascadeStopsOnAnchorLoop()
+    {
+        FakeRepository repository = new FakeRepository();
+
+        repository.addEntity("a", "b", List.of("old"), List.of("new"));
+        repository.addEntity("b", "a", List.of("old"), null);
+
+        OpenMetadataAPIAnchorHandler.AnchorsZoneCorrections corrections = repository.handler.synchronizeAnchorsZoneMembership("a", "guid", "Referenceable", false, false, null, "test");
+
+        assertEquals(corrections.getCorrected(), 2L);
+        assertEquals(corrections.getFailed(), 0L);
+        assertEquals(repository.anchorsZones.get("a"), List.of("new"));
+        assertEquals(repository.anchorsZones.get("b"), List.of("new"));
+        assertEquals(repository.memberSearches.get("a"), Integer.valueOf(1));
+        assertEquals(repository.memberSearches.get("b"), Integer.valueOf(1));
     }
 
 
@@ -317,6 +468,7 @@ public class AnchorsZoneMembershipTest
         final Map<String, EntityDetail>  entities       = new LinkedHashMap<>();
         final Map<String, List<String>>  anchorsZones   = new HashMap<>();
         final Map<String, Integer>       retrievals     = new HashMap<>();
+        final Map<String, Integer>       memberSearches = new HashMap<>();
         final Set<String>                refusedUpdates = new HashSet<>();
 
         final OpenMetadataAPIGenericHandler<Object> handler;
@@ -426,9 +578,32 @@ public class AnchorsZoneMembershipTest
 
                 case "findEntities":
                     /*
-                     * getAnchoredEntities: every entity is anchored to the one anchor, and all fit on the first page.
+                     * getAnchoredEntities searches for one anchorGUID, and gets the entities anchored to it; the
+                     * repository sweep searches for any Anchors classification, and gets every entity.  All fit on
+                     * the first page.
                      */
-                    return new ArrayList<>(entities.values());
+                    String anchorGUID = getSearchedAnchorGUID((SearchClassifications)args[5]);
+
+                    if (anchorGUID == null)
+                    {
+                        return new ArrayList<>(entities.values());
+                    }
+
+                    memberSearches.merge(anchorGUID, 1, Integer::sum);
+
+                    List<EntityDetail> members = new ArrayList<>();
+
+                    for (EntityDetail entity : entities.values())
+                    {
+                        Classification anchors = AnchorsZoneMembership.getClassification(entity, OpenMetadataType.ANCHORS_CLASSIFICATION.typeName);
+                        PrimitivePropertyValue value = (PrimitivePropertyValue)anchors.getProperties().getPropertyValue(OpenMetadataProperty.ANCHOR_GUID.name);
+
+                        if ((value != null) && (anchorGUID.equals(value.getPrimitiveValue())))
+                        {
+                            members.add(entity);
+                        }
+                    }
+                    return members;
 
                 case "reclassifyEntity":
                     String             guid       = (String)args[3];
@@ -449,6 +624,34 @@ public class AnchorsZoneMembershipTest
             }
 
             return Mockito.RETURNS_DEFAULTS.answer(invocation);
+        }
+
+
+        /**
+         * Return the anchorGUID a search for the members of an anchor is looking for, or null for any other search.
+         */
+        static String getSearchedAnchorGUID(SearchClassifications searchClassifications)
+        {
+            if ((searchClassifications != null) && (searchClassifications.getConditions() != null))
+            {
+                for (ClassificationCondition condition : searchClassifications.getConditions())
+                {
+                    if ((condition.getMatchProperties() != null) && (condition.getMatchProperties().getConditions() != null))
+                    {
+                        for (PropertyCondition propertyCondition : condition.getMatchProperties().getConditions())
+                        {
+                            if ((OpenMetadataProperty.ANCHOR_GUID.name.equals(propertyCondition.getProperty())) &&
+                                    (propertyCondition.getOperator() == PropertyComparisonOperator.EQ) &&
+                                    (propertyCondition.getValue() instanceof PrimitivePropertyValue value))
+                            {
+                                return value.getPrimitiveValue().toString();
+                            }
+                        }
+                    }
+                }
+            }
+
+            return null;
         }
 
 
@@ -495,6 +698,9 @@ public class AnchorsZoneMembershipTest
 
                 case "getStringArrayProperty":
                     return answerGetStringArray((InstanceProperties)args[2]);
+
+                case "getClassificationFromEntity":
+                    return AnchorsZoneMembership.getClassification((EntitySummary)args[1], (String)args[2]);
 
                 case "addStringArrayPropertyToInstance":
                     InstanceProperties properties = (args[1] == null) ? new InstanceProperties() : (InstanceProperties)args[1];

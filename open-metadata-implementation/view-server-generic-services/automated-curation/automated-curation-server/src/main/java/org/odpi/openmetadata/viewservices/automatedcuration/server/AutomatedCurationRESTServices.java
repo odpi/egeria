@@ -945,7 +945,8 @@ public class AutomatedCurationRESTServices extends TokenController
                                                                       requestBody.getRequestParameters(),
                                                                       requestBody.getOriginatorServiceName(),
                                                                       requestBody.getOriginatorEngineName(),
-                                                                      requestBody.getISCQualifiedName()));
+                                                                      requestBody.getISCQualifiedName(),
+                                                                      requestBody.getDefaultZoneMembership()));
             }
             else
             {
@@ -1006,7 +1007,8 @@ public class AutomatedCurationRESTServices extends TokenController
                                                                          requestBody.getRequestParameters(),
                                                                          requestBody.getOriginatorServiceName(),
                                                                          requestBody.getOriginatorEngineName(),
-                                                                         requestBody.getISCQualifiedName()));
+                                                                         requestBody.getISCQualifiedName(),
+                                                                         requestBody.getDefaultZoneMembership()));
             }
             else
             {

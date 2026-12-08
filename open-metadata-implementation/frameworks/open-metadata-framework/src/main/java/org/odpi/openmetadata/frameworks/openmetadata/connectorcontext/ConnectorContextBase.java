@@ -53,6 +53,7 @@ public class ConnectorContextBase
     protected final String                  egeriaRelease  = "6.4-SNAPSHOT";
 
     protected final OpenMetadataClient      openMetadataClient;
+    private   final DefaultZoneOpenMetadataClient defaultZoneClient;
     protected final AssetHandler            assetHandler;
     protected final ContextEventHandler     contextEventHandler;
 
@@ -181,9 +182,14 @@ public class ConnectorContextBase
 
         this.generateIntegrationReport = generateIntegrationReport;
 
-        this.openMetadataClient        = openMetadataClient;
-        this.assetHandler              = new AssetHandler(localServerName, auditLog,localServiceName, openMetadataClient);
-        this.contextEventHandler       = new ContextEventHandler(localServerName, auditLog,localServiceName, openMetadataClient);
+        /*
+         * Every request from the connector goes through this client so that the elements it creates are
+         * placed in the connector's default zones.
+         */
+        this.defaultZoneClient         = DefaultZoneOpenMetadataClient.getDefaultZoneOpenMetadataClient(openMetadataClient);
+        this.openMetadataClient        = defaultZoneClient;
+        this.assetHandler              = new AssetHandler(localServerName, auditLog,localServiceName, this.openMetadataClient);
+        this.contextEventHandler       = new ContextEventHandler(localServerName, auditLog,localServiceName, this.openMetadataClient);
 
         this.openMetadataStore = new OpenMetadataStore(this,
                                                        localServerName,
@@ -192,7 +198,7 @@ public class ConnectorContextBase
                                                        connectorGUID,
                                                        externalSourceGUID,
                                                        externalSourceName,
-                                                       openMetadataClient,
+                                                       this.openMetadataClient,
                                                        auditLog,
                                                        maxPageSize);
 
@@ -203,7 +209,7 @@ public class ConnectorContextBase
                                                                    connectorGUID,
                                                                    externalSourceGUID,
                                                                    externalSourceName,
-                                                                   openMetadataClient,
+                                                                   this.openMetadataClient,
                                                                    auditLog,
                                                                    maxPageSize);
 
@@ -214,7 +220,7 @@ public class ConnectorContextBase
                                                          connectorGUID,
                                                          externalSourceGUID,
                                                          externalSourceName,
-                                                         openMetadataClient,
+                                                         this.openMetadataClient,
                                                          auditLog,
                                                          maxPageSize);
 
@@ -225,7 +231,7 @@ public class ConnectorContextBase
                                                    connectorGUID,
                                                    externalSourceGUID,
                                                    externalSourceName,
-                                                   openMetadataClient,
+                                                   this.openMetadataClient,
                                                    auditLog,
                                                    maxPageSize);
 
@@ -236,7 +242,7 @@ public class ConnectorContextBase
                                                      connectorGUID,
                                                      externalSourceGUID,
                                                      externalSourceName,
-                                                     openMetadataClient,
+                                                     this.openMetadataClient,
                                                      auditLog,
                                                      maxPageSize);
 
@@ -247,7 +253,7 @@ public class ConnectorContextBase
                                            connectorGUID,
                                            externalSourceGUID,
                                            externalSourceName,
-                                           openMetadataClient,
+                                           this.openMetadataClient,
                                            auditLog,
                                            maxPageSize);
 
@@ -258,7 +264,7 @@ public class ConnectorContextBase
                                                                              connectorGUID,
                                                                              externalSourceGUID,
                                                                              externalSourceName,
-                                                                             openMetadataClient,
+                                                                             this.openMetadataClient,
                                                                              auditLog,
                                                                              maxPageSize);
 
@@ -269,7 +275,7 @@ public class ConnectorContextBase
                                                      connectorGUID,
                                                      externalSourceGUID,
                                                      externalSourceName,
-                                                     openMetadataClient,
+                                                     this.openMetadataClient,
                                                      auditLog,
                                                      maxPageSize);
 
@@ -280,7 +286,7 @@ public class ConnectorContextBase
                                                connectorGUID,
                                                externalSourceGUID,
                                                externalSourceName,
-                                               openMetadataClient,
+                                               this.openMetadataClient,
                                                auditLog,
                                                maxPageSize);
 
@@ -291,7 +297,7 @@ public class ConnectorContextBase
                                                    connectorGUID,
                                                    externalSourceGUID,
                                                    externalSourceName,
-                                                   openMetadataClient,
+                                                   this.openMetadataClient,
                                                    auditLog,
                                                    maxPageSize);
 
@@ -302,7 +308,7 @@ public class ConnectorContextBase
                                                                        connectorGUID,
                                                                        externalSourceGUID,
                                                                        externalSourceName,
-                                                                       openMetadataClient,
+                                                                       this.openMetadataClient,
                                                                        auditLog,
                                                                        maxPageSize);
 
@@ -313,7 +319,7 @@ public class ConnectorContextBase
                                                      connectorGUID,
                                                      externalSourceGUID,
                                                      externalSourceName,
-                                                     openMetadataClient,
+                                                     this.openMetadataClient,
                                                      auditLog,
                                                      maxPageSize);
 
@@ -324,7 +330,7 @@ public class ConnectorContextBase
                                                            connectorGUID,
                                                            externalSourceGUID,
                                                            externalSourceName,
-                                                           openMetadataClient,
+                                                           this.openMetadataClient,
                                                            auditLog,
                                                            maxPageSize);
 
@@ -335,7 +341,7 @@ public class ConnectorContextBase
                                                              connectorGUID,
                                                              externalSourceGUID,
                                                              externalSourceName,
-                                                             openMetadataClient,
+                                                             this.openMetadataClient,
                                                              auditLog,
                                                              maxPageSize);
 
@@ -346,7 +352,7 @@ public class ConnectorContextBase
                                                          connectorGUID,
                                                          externalSourceGUID,
                                                          externalSourceName,
-                                                         openMetadataClient,
+                                                         this.openMetadataClient,
                                                          auditLog,
                                                          maxPageSize);
 
@@ -357,7 +363,7 @@ public class ConnectorContextBase
                                                                      connectorGUID,
                                                                      externalSourceGUID,
                                                                      externalSourceName,
-                                                                     openMetadataClient,
+                                                                     this.openMetadataClient,
                                                                      auditLog,
                                                                      maxPageSize);
 
@@ -368,7 +374,7 @@ public class ConnectorContextBase
                                                                              connectorGUID,
                                                                              externalSourceGUID,
                                                                              externalSourceName,
-                                                                             openMetadataClient,
+                                                                             this.openMetadataClient,
                                                                              auditLog,
                                                                              maxPageSize);
 
@@ -379,7 +385,7 @@ public class ConnectorContextBase
                                                    connectorGUID,
                                                    externalSourceGUID,
                                                    externalSourceName,
-                                                   openMetadataClient,
+                                                   this.openMetadataClient,
                                                    auditLog,
                                                    maxPageSize);
 
@@ -390,7 +396,7 @@ public class ConnectorContextBase
                                                            connectorGUID,
                                                            externalSourceGUID,
                                                            externalSourceName,
-                                                           openMetadataClient,
+                                                           this.openMetadataClient,
                                                            auditLog,
                                                            maxPageSize);
 
@@ -401,7 +407,7 @@ public class ConnectorContextBase
                                                    connectorGUID,
                                                    externalSourceGUID,
                                                    externalSourceName,
-                                                   openMetadataClient,
+                                                   this.openMetadataClient,
                                                    auditLog,
                                                    maxPageSize);
 
@@ -412,7 +418,7 @@ public class ConnectorContextBase
                                                  connectorGUID,
                                                  externalSourceGUID,
                                                  externalSourceName,
-                                                 openMetadataClient,
+                                                 this.openMetadataClient,
                                                  auditLog,
                                                  maxPageSize);
 
@@ -423,7 +429,7 @@ public class ConnectorContextBase
                                                            connectorGUID,
                                                            externalSourceGUID,
                                                            externalSourceName,
-                                                           openMetadataClient,
+                                                           this.openMetadataClient,
                                                            auditLog,
                                                            maxPageSize);
 
@@ -434,7 +440,7 @@ public class ConnectorContextBase
                                                  connectorGUID,
                                                  externalSourceGUID,
                                                  externalSourceName,
-                                                 openMetadataClient,
+                                                 this.openMetadataClient,
                                                  auditLog,
                                                  maxPageSize);
 
@@ -445,7 +451,7 @@ public class ConnectorContextBase
                                                      connectorGUID,
                                                      externalSourceGUID,
                                                      externalSourceName,
-                                                     openMetadataClient,
+                                                     this.openMetadataClient,
                                                      auditLog,
                                                      maxPageSize);
 
@@ -456,7 +462,7 @@ public class ConnectorContextBase
                                                                    connectorGUID,
                                                                    externalSourceGUID,
                                                                    externalSourceName,
-                                                                   openMetadataClient,
+                                                                   this.openMetadataClient,
                                                                    auditLog,
                                                                    maxPageSize);
 
@@ -467,7 +473,7 @@ public class ConnectorContextBase
                                                          connectorGUID,
                                                          externalSourceGUID,
                                                          externalSourceName,
-                                                         openMetadataClient,
+                                                         this.openMetadataClient,
                                                          auditLog,
                                                          maxPageSize);
 
@@ -478,7 +484,7 @@ public class ConnectorContextBase
                                                                          connectorGUID,
                                                                          externalSourceGUID,
                                                                          externalSourceName,
-                                                                         openMetadataClient,
+                                                                         this.openMetadataClient,
                                                                          auditLog,
                                                                          maxPageSize);
 
@@ -489,7 +495,7 @@ public class ConnectorContextBase
                                                        connectorGUID,
                                                        externalSourceGUID,
                                                        externalSourceName,
-                                                       openMetadataClient,
+                                                       this.openMetadataClient,
                                                        auditLog,
                                                        maxPageSize);
 
@@ -500,7 +506,7 @@ public class ConnectorContextBase
                                                                              connectorGUID,
                                                                              externalSourceGUID,
                                                                              externalSourceName,
-                                                                             openMetadataClient,
+                                                                             this.openMetadataClient,
                                                                              auditLog,
                                                                              maxPageSize);
 
@@ -511,7 +517,7 @@ public class ConnectorContextBase
                                          connectorGUID,
                                          externalSourceGUID,
                                          externalSourceName,
-                                         openMetadataClient,
+                                         this.openMetadataClient,
                                          auditLog,
                                          maxPageSize);
 
@@ -522,7 +528,7 @@ public class ConnectorContextBase
                                                connectorGUID,
                                                externalSourceGUID,
                                                externalSourceName,
-                                               openMetadataClient,
+                                               this.openMetadataClient,
                                                auditLog,
                                                maxPageSize);
 
@@ -533,7 +539,7 @@ public class ConnectorContextBase
                                                  connectorGUID,
                                                  externalSourceGUID,
                                                  externalSourceName,
-                                                 openMetadataClient,
+                                                 this.openMetadataClient,
                                                  auditLog,
                                                  maxPageSize);
 
@@ -544,7 +550,7 @@ public class ConnectorContextBase
                                                                                  connectorGUID,
                                                                                  externalSourceGUID,
                                                                                  externalSourceName,
-                                                                                 openMetadataClient,
+                                                                                 this.openMetadataClient,
                                                                                  auditLog,
                                                                                  maxPageSize);
 
@@ -555,7 +561,7 @@ public class ConnectorContextBase
                                                            connectorGUID,
                                                            externalSourceGUID,
                                                            externalSourceName,
-                                                           openMetadataClient,
+                                                           this.openMetadataClient,
                                                            auditLog,
                                                            maxPageSize);
 
@@ -566,7 +572,7 @@ public class ConnectorContextBase
                                                connectorGUID,
                                                externalSourceGUID,
                                                externalSourceName,
-                                               openMetadataClient,
+                                               this.openMetadataClient,
                                                auditLog,
                                                maxPageSize);
 
@@ -577,7 +583,7 @@ public class ConnectorContextBase
                                                                    connectorGUID,
                                                                    externalSourceGUID,
                                                                    externalSourceName,
-                                                                   openMetadataClient,
+                                                                   this.openMetadataClient,
                                                                    auditLog,
                                                                    maxPageSize);
 
@@ -588,7 +594,7 @@ public class ConnectorContextBase
                                                connectorGUID,
                                                externalSourceGUID,
                                                externalSourceName,
-                                               openMetadataClient,
+                                               this.openMetadataClient,
                                                auditLog,
                                                maxPageSize);
 
@@ -599,7 +605,7 @@ public class ConnectorContextBase
                                                connectorGUID,
                                                externalSourceGUID,
                                                externalSourceName,
-                                               openMetadataClient,
+                                               this.openMetadataClient,
                                                auditLog,
                                                maxPageSize);
 
@@ -610,7 +616,7 @@ public class ConnectorContextBase
                                                        connectorGUID,
                                                        externalSourceGUID,
                                                        externalSourceName,
-                                                       openMetadataClient,
+                                                       this.openMetadataClient,
                                                        auditLog,
                                                        maxPageSize);
 
@@ -621,7 +627,7 @@ public class ConnectorContextBase
                                                            connectorGUID,
                                                            externalSourceGUID,
                                                            externalSourceName,
-                                                           openMetadataClient,
+                                                           this.openMetadataClient,
                                                            auditLog,
                                                            maxPageSize);
 
@@ -632,7 +638,7 @@ public class ConnectorContextBase
                                              connectorGUID,
                                              externalSourceGUID,
                                              externalSourceName,
-                                             openMetadataClient,
+                                             this.openMetadataClient,
                                              auditLog,
                                              maxPageSize);
 
@@ -643,7 +649,7 @@ public class ConnectorContextBase
                                                      connectorGUID,
                                                      externalSourceGUID,
                                                      externalSourceName,
-                                                     openMetadataClient,
+                                                     this.openMetadataClient,
                                                      auditLog,
                                                      maxPageSize);
 
@@ -654,7 +660,7 @@ public class ConnectorContextBase
                                                                connectorGUID,
                                                                externalSourceGUID,
                                                                externalSourceName,
-                                                               openMetadataClient,
+                                                               this.openMetadataClient,
                                                                auditLog,
                                                                maxPageSize);
 
@@ -665,7 +671,7 @@ public class ConnectorContextBase
                                                            connectorGUID,
                                                            externalSourceGUID,
                                                            externalSourceName,
-                                                           openMetadataClient,
+                                                           this.openMetadataClient,
                                                            auditLog,
                                                            maxPageSize);
 
@@ -676,7 +682,7 @@ public class ConnectorContextBase
                                            connectorGUID,
                                            externalSourceGUID,
                                            externalSourceName,
-                                           openMetadataClient,
+                                           this.openMetadataClient,
                                            auditLog,
                                            maxPageSize);
 
@@ -687,7 +693,7 @@ public class ConnectorContextBase
                                                                      connectorGUID,
                                                                      externalSourceGUID,
                                                                      externalSourceName,
-                                                                     openMetadataClient,
+                                                                     this.openMetadataClient,
                                                                      auditLog,
                                                                      maxPageSize);
 
@@ -698,7 +704,7 @@ public class ConnectorContextBase
                                                                    connectorGUID,
                                                                    externalSourceGUID,
                                                                    externalSourceName,
-                                                                   openMetadataClient,
+                                                                   this.openMetadataClient,
                                                                    auditLog,
                                                                    maxPageSize);
 
@@ -709,7 +715,7 @@ public class ConnectorContextBase
                                                          connectorGUID,
                                                          externalSourceGUID,
                                                          externalSourceName,
-                                                         openMetadataClient,
+                                                         this.openMetadataClient,
                                                          auditLog,
                                                          maxPageSize);
 
@@ -720,7 +726,7 @@ public class ConnectorContextBase
                                                              connectorGUID,
                                                              externalSourceGUID,
                                                              externalSourceName,
-                                                             openMetadataClient,
+                                                             this.openMetadataClient,
                                                              auditLog,
                                                              maxPageSize);
 
@@ -731,7 +737,7 @@ public class ConnectorContextBase
                                                                            connectorGUID,
                                                                            externalSourceGUID,
                                                                            externalSourceName,
-                                                                           openMetadataClient,
+                                                                           this.openMetadataClient,
                                                                            auditLog,
                                                                            maxPageSize);
 
@@ -742,7 +748,7 @@ public class ConnectorContextBase
                                                            connectorGUID,
                                                            externalSourceGUID,
                                                            externalSourceName,
-                                                           openMetadataClient,
+                                                           this.openMetadataClient,
                                                            auditLog,
                                                            maxPageSize);
 
@@ -753,7 +759,7 @@ public class ConnectorContextBase
                                                  connectorGUID,
                                                  externalSourceGUID,
                                                  externalSourceName,
-                                                 openMetadataClient,
+                                                 this.openMetadataClient,
                                                  auditLog,
                                                  maxPageSize);
 
@@ -764,7 +770,7 @@ public class ConnectorContextBase
                                                          connectorGUID,
                                                          externalSourceGUID,
                                                          externalSourceName,
-                                                         openMetadataClient,
+                                                         this.openMetadataClient,
                                                          auditLog,
                                                          maxPageSize);
 
@@ -775,7 +781,7 @@ public class ConnectorContextBase
                                                                          connectorGUID,
                                                                          externalSourceGUID,
                                                                          externalSourceName,
-                                                                         openMetadataClient,
+                                                                         this.openMetadataClient,
                                                                          auditLog,
                                                                          maxPageSize);
 
@@ -788,7 +794,7 @@ public class ConnectorContextBase
                                                                        connectorGUID,
                                                                        externalSourceGUID,
                                                                        externalSourceName,
-                                                                       openMetadataClient,
+                                                                       this.openMetadataClient,
                                                                        auditLog,
                                                                        maxPageSize);
 
@@ -804,7 +810,7 @@ public class ConnectorContextBase
                                                                                    new ConnectorActivityReportClient(localServerName,
                                                                                                                      auditLog,
                                                                                                                      localServiceName,
-                                                                                                                     openMetadataClient));
+                                                                                                                     this.openMetadataClient));
         }
         else
         {
@@ -1710,6 +1716,40 @@ public class ConnectorContextBase
     public String getConnectorName()
     {
         return connectorName;
+    }
+
+
+    /**
+     * Return the governance zones that the elements created by the connector are placed in.  They come from the
+     * engine action that started a governance service, or the catalog target that an integration connector is
+     * working on.  Anchored elements are placed in these zones too, so they can be hidden even when their anchor is visible.
+     *
+     * @return list of zone names, or null for none
+     */
+    public List<String> getDefaultZoneMembership()
+    {
+        if (defaultZoneClient != null)
+        {
+            return defaultZoneClient.getDefaultZoneMembership();
+        }
+
+        return null;
+    }
+
+
+    /**
+     * Set up the governance zones that the elements created by the connector are placed in.  Anchored elements are
+     * placed in these zones too, so they can be hidden even when their anchor is visible.  Zones that the connector sets
+     * in the ZoneMembership classification of a create request are kept, and these zones are added to them.
+     *
+     * @param defaultZoneMembership list of zone names, or null for none
+     */
+    public void setDefaultZoneMembership(List<String> defaultZoneMembership)
+    {
+        if (defaultZoneClient != null)
+        {
+            defaultZoneClient.setDefaultZoneMembership(defaultZoneMembership);
+        }
     }
 
 

@@ -42,6 +42,7 @@ public interface ActionControlInterface
      * @param requestSourceName source of the request
      * @param originatorServiceName unique name of the requesting governance service (if initiated by a governance engine).
      * @param originatorEngineName optional unique name of the requesting governance engine (if initiated by a governance engine).
+     * @param defaultZoneMembership governance zones for the elements created by the governance service(s)
      *
      * @return unique identifier of the governance action
      * @throws InvalidParameterException null qualified name
@@ -65,13 +66,107 @@ public interface ActionControlInterface
                                 String                iscQualifiedName,
                                 String                requestSourceName,
                                 String                originatorServiceName,
-                                String                originatorEngineName) throws InvalidParameterException,
+                                String                originatorEngineName,
+                                List<String>          defaultZoneMembership) throws InvalidParameterException,
                                                                                    UserNotAuthorizedException,
                                                                                    PropertyServerException;
 
 
     /**
+     * Create an engine action in the metadata store which will trigger the governance service
+     * associated with the supplied request type.  The engine action remains to act as a record
+     * of the actions taken for auditing.
+     *
+     * The governance services use no default zones for the elements that they create.
+     *
+     * @param userId caller's userId
+     * @param qualifiedName unique identifier to give this governance action
+     * @param domainIdentifier governance domain associated with this action (0=ALL)
+     * @param displayName display name for this action
+     * @param description description for this action
+     * @param actionSourceGUIDs  request source elements for the resulting engine action
+     * @param actionCauseGUIDs  request cause elements for the resulting engine action
+     * @param actionTargets list of action target names to GUIDs for the resulting engine action
+     * @param receivedGuards list of guards to initiate the governance action
+     * @param startTime future start time or null for "as soon as possible"
+     * @param governanceEngineName name of the governance engine that should execute the request
+     * @param requestType request type to identify the governance action service to run
+     * @param requestParameters properties to pass to the governance action service
+     * @param processName name of the process that this action is a part of
+     * @param iscQualifiedName unique name of an information supply chain
+     * @param requestSourceName source of the request
+     * @param originatorServiceName unique name of the requesting governance service (if initiated by a governance engine).
+     * @param originatorEngineName optional unique name of the requesting governance engine (if initiated by a governance engine).
+     *
+     * @return unique identifier of the governance action
+     * @throws InvalidParameterException null qualified name
+     * @throws UserNotAuthorizedException this governance action service is not authorized to create a governance action
+     * @throws PropertyServerException a problem with the metadata store
+     */
+    default String initiateEngineAction(String                userId,
+                                        String                qualifiedName,
+                                        int                   domainIdentifier,
+                                        String                displayName,
+                                        String                description,
+                                        List<String>          actionSourceGUIDs,
+                                        List<String>          actionCauseGUIDs,
+                                        List<NewActionTarget> actionTargets,
+                                        List<String>          receivedGuards,
+                                        Date                  startTime,
+                                        String                governanceEngineName,
+                                        String                requestType,
+                                        Map<String, String>   requestParameters,
+                                        String                processName,
+                                        String                iscQualifiedName,
+                                        String                requestSourceName,
+                                        String                originatorServiceName,
+                                        String                originatorEngineName) throws InvalidParameterException,
+                                                                                           UserNotAuthorizedException,
+                                                                                           PropertyServerException
+    {
+        return initiateEngineAction(userId, qualifiedName, domainIdentifier, displayName, description, actionSourceGUIDs, actionCauseGUIDs, actionTargets, receivedGuards, startTime, governanceEngineName, requestType, requestParameters, processName, iscQualifiedName, requestSourceName, originatorServiceName, originatorEngineName, null);
+    }
+
+
+    /**
      * Using the named governance action type as a template, initiate an engine action.
+     *
+     * @param userId caller's userId
+     * @param governanceActionTypeQualifiedName unique name of the governance action type to use
+     * @param actionSourceGUIDs  request source elements for the resulting engine action
+     * @param actionCauseGUIDs  request cause elements for the resulting engine action
+     * @param actionTargets list of action target names to GUIDs for the resulting engine action
+     * @param startTime future start time or null for "as soon as possible".
+     * @param requestParameters request properties to be passed to the engine action
+     * @param originatorServiceName unique name of the requesting governance service (if initiated by a governance engine).
+     * @param originatorEngineName optional unique name of the governance engine (if initiated by a governance engine).
+     * @param iscQualifiedName unique name of an information supply chain
+     * @param defaultZoneMembership governance zones for the elements created by the governance service(s)
+     *
+     * @return unique identifier of the engine action
+     * @throws InvalidParameterException null or unrecognized qualified name of the type
+     * @throws UserNotAuthorizedException the caller is not authorized to create an engine action
+     * @throws PropertyServerException a problem with the metadata store
+     */
+    String initiateGovernanceActionType(String                userId,
+                                        String                governanceActionTypeQualifiedName,
+                                        List<String>          actionSourceGUIDs,
+                                        List<String>          actionCauseGUIDs,
+                                        List<NewActionTarget> actionTargets,
+                                        Date                  startTime,
+                                        Map<String, String>   requestParameters,
+                                        String                originatorServiceName,
+                                        String                originatorEngineName,
+                                        String                iscQualifiedName,
+                                        List<String>          defaultZoneMembership) throws InvalidParameterException,
+                                                                                       UserNotAuthorizedException,
+                                                                                       PropertyServerException;
+
+
+    /**
+     * Using the named governance action type as a template, initiate an engine action.
+     *
+     * The governance services use no default zones for the elements that they create.
      *
      * @param userId caller's userId
      * @param governanceActionTypeQualifiedName unique name of the governance action type to use
@@ -89,22 +184,62 @@ public interface ActionControlInterface
      * @throws UserNotAuthorizedException the caller is not authorized to create an engine action
      * @throws PropertyServerException a problem with the metadata store
      */
-    String initiateGovernanceActionType(String                userId,
-                                        String                governanceActionTypeQualifiedName,
-                                        List<String>          actionSourceGUIDs,
-                                        List<String>          actionCauseGUIDs,
-                                        List<NewActionTarget> actionTargets,
-                                        Date                  startTime,
-                                        Map<String, String>   requestParameters,
-                                        String                originatorServiceName,
-                                        String                originatorEngineName,
-                                        String                iscQualifiedName) throws InvalidParameterException,
-                                                                                       UserNotAuthorizedException,
-                                                                                       PropertyServerException;
+    default String initiateGovernanceActionType(String                userId,
+                                                String                governanceActionTypeQualifiedName,
+                                                List<String>          actionSourceGUIDs,
+                                                List<String>          actionCauseGUIDs,
+                                                List<NewActionTarget> actionTargets,
+                                                Date                  startTime,
+                                                Map<String, String>   requestParameters,
+                                                String                originatorServiceName,
+                                                String                originatorEngineName,
+                                                String                iscQualifiedName) throws InvalidParameterException,
+                                                                                               UserNotAuthorizedException,
+                                                                                               PropertyServerException
+    {
+        return initiateGovernanceActionType(userId, governanceActionTypeQualifiedName, actionSourceGUIDs, actionCauseGUIDs, actionTargets, startTime, requestParameters, originatorServiceName, originatorEngineName, iscQualifiedName, null);
+    }
 
 
     /**
      * Using the named governance action process as a template, initiate a chain of governance actions.
+     *
+     * @param userId caller's userId
+     * @param processQualifiedName unique name of the governance action process to use
+     * @param actionSourceGUIDs  request source elements for the resulting engine action
+     * @param actionCauseGUIDs  request cause elements for the resulting engine action
+     * @param actionTargets list of action target names to GUIDs for the resulting engine action
+     * @param startTime future start time or null for "as soon as possible"
+     * @param requestParameters request properties to be passed to the first governance action
+     * @param originatorServiceName unique name of the requesting governance service (if initiated by a governance engine).
+     * @param originatorEngineName optional unique name of the governance engine (if initiated by a governance engine).
+     * @param iscQualifiedName unique name of an information supply chain
+     * @param defaultZoneMembership governance zones for the elements created by the governance service(s)
+     *
+     * @return unique identifier of the first governance action of the process
+     * @throws InvalidParameterException null or unrecognized qualified name of the process
+     * @throws UserNotAuthorizedException this governance action service is not authorized to create a governance action process
+     * @throws PropertyServerException a problem with the metadata store
+     */
+    String initiateGovernanceActionProcess(String                userId,
+                                           String                processQualifiedName,
+                                           List<String>          actionSourceGUIDs,
+                                           List<String>          actionCauseGUIDs,
+                                           List<NewActionTarget> actionTargets,
+                                           Date                  startTime,
+                                           Map<String, String>   requestParameters,
+                                           String                originatorServiceName,
+                                           String                originatorEngineName,
+                                           String                iscQualifiedName,
+                                           List<String>          defaultZoneMembership) throws InvalidParameterException,
+                                                                                          UserNotAuthorizedException,
+                                                                                          PropertyServerException;
+
+
+    /**
+     * Using the named governance action process as a template, initiate a chain of governance actions.
+     *
+     * The governance services use no default zones for the elements that they create.
      *
      * @param userId caller's userId
      * @param processQualifiedName unique name of the governance action process to use
@@ -122,18 +257,21 @@ public interface ActionControlInterface
      * @throws UserNotAuthorizedException this governance action service is not authorized to create a governance action process
      * @throws PropertyServerException a problem with the metadata store
      */
-    String initiateGovernanceActionProcess(String                userId,
-                                           String                processQualifiedName,
-                                           List<String>          actionSourceGUIDs,
-                                           List<String>          actionCauseGUIDs,
-                                           List<NewActionTarget> actionTargets,
-                                           Date                  startTime,
-                                           Map<String, String>   requestParameters,
-                                           String                originatorServiceName,
-                                           String                originatorEngineName,
-                                           String                iscQualifiedName) throws InvalidParameterException,
-                                                                                          UserNotAuthorizedException,
-                                                                                          PropertyServerException;
+    default String initiateGovernanceActionProcess(String                userId,
+                                                   String                processQualifiedName,
+                                                   List<String>          actionSourceGUIDs,
+                                                   List<String>          actionCauseGUIDs,
+                                                   List<NewActionTarget> actionTargets,
+                                                   Date                  startTime,
+                                                   Map<String, String>   requestParameters,
+                                                   String                originatorServiceName,
+                                                   String                originatorEngineName,
+                                                   String                iscQualifiedName) throws InvalidParameterException,
+                                                                                                  UserNotAuthorizedException,
+                                                                                                  PropertyServerException
+    {
+        return initiateGovernanceActionProcess(userId, processQualifiedName, actionSourceGUIDs, actionCauseGUIDs, actionTargets, startTime, requestParameters, originatorServiceName, originatorEngineName, iscQualifiedName, null);
+    }
 
     /**
      * Request the status of an executing engine action request.

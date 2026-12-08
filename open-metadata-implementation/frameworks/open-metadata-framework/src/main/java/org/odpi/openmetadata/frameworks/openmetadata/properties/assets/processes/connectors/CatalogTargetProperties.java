@@ -11,6 +11,7 @@ import org.odpi.openmetadata.frameworks.openmetadata.properties.RelationshipBean
 import org.odpi.openmetadata.frameworks.openmetadata.types.OpenMetadataType;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
@@ -33,6 +34,7 @@ public class CatalogTargetProperties extends RelationshipBeanProperties
     private Map<String, String>      templates                       = null;
     private PermittedSynchronization permittedSynchronization        = null;
     private DeleteMethod             deleteMethod                    = null;
+    private List<String>             defaultZoneMembership           = null;
 
 
     /**
@@ -64,6 +66,7 @@ public class CatalogTargetProperties extends RelationshipBeanProperties
             templates                       = template.getTemplates();
             permittedSynchronization        = template.getPermittedSynchronization();
             deleteMethod                    = template.getDeleteMethod();
+            defaultZoneMembership           = template.getDefaultZoneMembership();
         }
     }
 
@@ -252,6 +255,30 @@ public class CatalogTargetProperties extends RelationshipBeanProperties
 
 
     /**
+     * Return the governance zones that the connector places the elements that it creates in.  Anchored elements are
+     * placed in these zones too, so they can be hidden even when their anchor is visible.
+     *
+     * @return list of zone names
+     */
+    public List<String> getDefaultZoneMembership()
+    {
+        return defaultZoneMembership;
+    }
+
+
+    /**
+     * Set up the governance zones that the connector places the elements that it creates in.  Anchored elements are
+     * placed in these zones too, so they can be hidden even when their anchor is visible.
+     *
+     * @param defaultZoneMembership list of zone names
+     */
+    public void setDefaultZoneMembership(List<String> defaultZoneMembership)
+    {
+        this.defaultZoneMembership = defaultZoneMembership;
+    }
+
+
+    /**
      * Standard toString method.
      *
      * @return print out of variables in a JSON-style
@@ -268,6 +295,7 @@ public class CatalogTargetProperties extends RelationshipBeanProperties
                 ", templates=" + templates +
                 ", permittedSynchronization=" + permittedSynchronization +
                 ", deleteMethod=" + deleteMethod +
+                ", defaultZoneMembership=" + defaultZoneMembership +
                 "} " + super.toString();
     }
 
@@ -292,7 +320,7 @@ public class CatalogTargetProperties extends RelationshipBeanProperties
                 Objects.equals(configurationProperties, that.configurationProperties) &&
                 Objects.equals(templates, that.templates) &&
                 permittedSynchronization == that.permittedSynchronization &&
-                deleteMethod == that.deleteMethod;
+                deleteMethod == that.deleteMethod && Objects.equals(defaultZoneMembership, that.defaultZoneMembership);
     }
 
 
@@ -305,6 +333,6 @@ public class CatalogTargetProperties extends RelationshipBeanProperties
     @Override
     public int hashCode()
     {
-        return Objects.hash(super.hashCode(), catalogTargetName, metadataCollectionQualifiedName, metadataSourceQualifiedName, connectionName, configurationProperties, templates, permittedSynchronization, deleteMethod);
+        return Objects.hash(super.hashCode(), catalogTargetName, metadataCollectionQualifiedName, metadataSourceQualifiedName, connectionName, configurationProperties, templates, permittedSynchronization, deleteMethod, defaultZoneMembership);
     }
 }

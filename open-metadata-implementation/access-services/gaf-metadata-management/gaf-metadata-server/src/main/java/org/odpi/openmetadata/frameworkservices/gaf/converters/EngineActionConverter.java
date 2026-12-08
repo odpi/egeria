@@ -109,6 +109,7 @@ public class EngineActionConverter<B> extends OpenGovernanceConverterBase<B>
                     bean.setCompletionTime(this.removeCompletionDate(instanceProperties));
                     bean.setCompletionGuards(this.removeCompletionGuards(instanceProperties));
                     bean.setCompletionMessage(this.removeCompletionMessage(instanceProperties));
+                    bean.setDefaultZoneMembership(this.removeDefaultZoneMembership(instanceProperties));
                     bean.setAdditionalProperties(this.removeAdditionalProperties(instanceProperties));
 
                     if (relationships != null)

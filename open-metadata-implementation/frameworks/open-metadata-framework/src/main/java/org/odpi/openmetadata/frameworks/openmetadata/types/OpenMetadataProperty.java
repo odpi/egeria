@@ -294,6 +294,11 @@ public enum OpenMetadataProperty
     ZONE_MEMBERSHIP("zoneMembership", DataType.ARRAY_STRING, DataType.ARRAY_STRING.getDisplayName(), "The list of governance zones that this element belongs to.", null, "2af69520-6991-4097-aa94-543127b73066"),
 
     /**
+     * The list of governance zones that the elements created by a connector are placed in.  Anchored elements are placed in these zones too, so they can be hidden even when their anchor is visible.
+     */
+    DEFAULT_ZONE_MEMBERSHIP("defaultZoneMembership", DataType.ARRAY_STRING, DataType.ARRAY_STRING.getDisplayName(), "The list of governance zones that the elements created by a connector are placed in.  Anchored elements are placed in these zones too, so they can be hidden even when their anchor is visible.", null, "dfb0c645-0e18-48ed-b0be-b7dcd9f407fb"),
+
+    /**
      * The statistics describing the types of anchor elements that are members of the zone.
      */
     TYPE_MEMBERSHIP("typeMembership", DataType.MAP_STRING_LONG, DataType.MAP_STRING_LONG.getDisplayName(), "The statistics describing the types of anchor elements that are members of the zone.  This count is derived from the setting of the ZoneMembership classification.", null, "725bdba1-1b0a-4c9f-ae01-3eb69248f273"),

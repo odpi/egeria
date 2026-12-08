@@ -9,6 +9,7 @@ import org.odpi.openmetadata.frameworks.auditlog.AuditLog;
 import org.odpi.openmetadata.frameworks.opengovernance.properties.ActionTargetElement;
 import org.odpi.openmetadata.frameworks.opengovernance.properties.RequestSourceElement;
 import org.odpi.openmetadata.frameworks.openmetadata.client.OpenMetadataClient;
+import org.odpi.openmetadata.frameworks.openmetadata.connectorcontext.DefaultZoneOpenMetadataClient;
 import org.odpi.openmetadata.frameworks.openmetadata.events.OpenMetadataOutTopicEvent;
 import org.odpi.openmetadata.frameworks.openmetadata.ffdc.InvalidParameterException;
 import org.odpi.openmetadata.frameworks.openmetadata.ffdc.PropertyServerException;
@@ -105,6 +106,7 @@ public class WatchdogActionEngineHandler extends GovernanceEngineHandler impleme
      * @param requestParameters name-value properties to control the governance service
      * @param requestSourceElements metadata elements associated with the request to the governance service
      * @param actionTargetElements metadata elements that need to be worked on by the governance service
+     * @param defaultZoneMembership governance zones for the elements created by the governance service
      *
      * @throws InvalidParameterException one of the parameters is null or invalid.
      * @throws UserNotAuthorizedException the user is not authorized to issue this request.
@@ -117,7 +119,8 @@ public class WatchdogActionEngineHandler extends GovernanceEngineHandler impleme
                                      Date                       requestedStartDate,
                                      Map<String, String>        requestParameters,
                                      List<RequestSourceElement> requestSourceElements,
-                                     List<ActionTargetElement>  actionTargetElements) throws InvalidParameterException,
+                                     List<ActionTargetElement>  actionTargetElements,
+                                     List<String>               defaultZoneMembership) throws InvalidParameterException,
                                                                                              UserNotAuthorizedException,
                                                                                              PropertyServerException
     {
@@ -134,6 +137,7 @@ public class WatchdogActionEngineHandler extends GovernanceEngineHandler impleme
                                                                                                              engineActionGUID,
                                                                                                              requesterUserId,
                                                                                                              requestedStartDate,
+                                                                                                             defaultZoneMembership,
                                                                                                              governanceServiceCache);
 
             super.startServiceExecutionThread(engineActionGUID,
@@ -158,6 +162,7 @@ public class WatchdogActionEngineHandler extends GovernanceEngineHandler impleme
      * @param engineActionGUID unique identifier of the associated engine action entity
      * @param requesterUserId original user requesting this governance service
      * @param requestedStartDate date/time that the governance service should start executing
+     * @param defaultZoneMembership governance zones for the elements created by the watchdog action service
      * @param governanceServiceCache factory for watchdog action services
      *
      * @return unique identifier for this request.
@@ -171,6 +176,7 @@ public class WatchdogActionEngineHandler extends GovernanceEngineHandler impleme
                                                                          String                    engineActionGUID,
                                                                          String                    requesterUserId,
                                                                          Date                      requestedStartDate,
+                                                                         List<String>              defaultZoneMembership,
                                                                          GovernanceServiceCache    governanceServiceCache) throws InvalidParameterException,
                                                                                                                                   UserNotAuthorizedException,
                                                                                                                                   PropertyServerException
@@ -184,7 +190,7 @@ public class WatchdogActionEngineHandler extends GovernanceEngineHandler impleme
                                                               engineUserId,
                                                               governanceServiceCache.getGovernanceServiceGUID(),
                                                               governanceServiceCache.getGenerateIntegrationReport(),
-                                                              openMetadataClient,
+                                                              new DefaultZoneOpenMetadataClient(openMetadataClient, defaultZoneMembership),
                                                               engineActionClient,
                                                               engineActionClient,
                                                               governanceContextClient,

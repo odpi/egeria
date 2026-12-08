@@ -40,6 +40,7 @@ public class InitiateEngineActionRequestBody extends GAFAPIRequest
     private String                requestSourceName     = null;
     private String                originatorServiceName = null;
     private String                originatorEngineName  = null;
+    private List<String>          defaultZoneMembership = null;
 
     /**
      * Default constructor
@@ -77,6 +78,7 @@ public class InitiateEngineActionRequestBody extends GAFAPIRequest
             originatorServiceName = template.getOriginatorServiceName();
             originatorEngineName  = template.getOriginatorEngineName();
             iscQualifiedName      = template.getISCQualifiedName();
+            defaultZoneMembership = template.getDefaultZoneMembership();
         }
     }
 
@@ -454,6 +456,30 @@ public class InitiateEngineActionRequestBody extends GAFAPIRequest
 
 
     /**
+     * Return the governance zones that the governance service(s) place the elements that they create in.
+     * Anchored elements are placed in these zones too, so they can be hidden even when their anchor is visible.
+     *
+     * @return list of zone names
+     */
+    public List<String> getDefaultZoneMembership()
+    {
+        return defaultZoneMembership;
+    }
+
+
+    /**
+     * Set up the governance zones that the governance service(s) place the elements that they create in.
+     * Anchored elements are placed in these zones too, so they can be hidden even when their anchor is visible.
+     *
+     * @param defaultZoneMembership list of zone names
+     */
+    public void setDefaultZoneMembership(List<String> defaultZoneMembership)
+    {
+        this.defaultZoneMembership = defaultZoneMembership;
+    }
+
+
+    /**
      * JSON-style toString.
      *
      * @return list of properties and their values.
@@ -478,6 +504,7 @@ public class InitiateEngineActionRequestBody extends GAFAPIRequest
                 ", originatorServiceName='" + originatorServiceName + '\'' +
                 ", originatorEngineName='" + originatorEngineName + '\'' +
                 ", iscQualifiedName='" + iscQualifiedName + '\'' +
+                ", defaultZoneMembership=" + defaultZoneMembership +
                 "} " + super.toString();
     }
 
@@ -509,7 +536,8 @@ public class InitiateEngineActionRequestBody extends GAFAPIRequest
                 Objects.equals(requestSourceName, that.requestSourceName) &&
                 Objects.equals(originatorServiceName, that.originatorServiceName) &&
                 Objects.equals(originatorEngineName, that.originatorEngineName) &&
-                Objects.equals(iscQualifiedName, that.iscQualifiedName);
+                Objects.equals(iscQualifiedName, that.iscQualifiedName) &&
+                Objects.equals(defaultZoneMembership, that.defaultZoneMembership);
     }
 
     /**
@@ -523,6 +551,6 @@ public class InitiateEngineActionRequestBody extends GAFAPIRequest
         return Objects.hash(super.hashCode(), qualifiedName, domainIdentifier, displayName, description,
                             actionSourceGUIDs, actionCauseGUIDs, actionTargets, receivedGuards, startDate,
                             requestType, requestParameters, processName, requestSourceName, originatorServiceName,
-                            originatorEngineName, iscQualifiedName);
+                            originatorEngineName, iscQualifiedName, defaultZoneMembership);
     }
 }

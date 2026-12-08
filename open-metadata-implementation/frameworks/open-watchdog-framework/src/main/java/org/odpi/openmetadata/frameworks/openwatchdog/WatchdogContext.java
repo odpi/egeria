@@ -129,7 +129,7 @@ public class WatchdogContext extends ConnectorContextBase
               maxPageSize,
               deleteMethod);
 
-        this.notificationHandler        = new NotificationHandler(localServerName, auditLog, localServiceName, openMetadataClient, openGovernanceClient);
+        this.notificationHandler        = new NotificationHandler(localServerName, auditLog, localServiceName, this.openMetadataClient, openGovernanceClient);
         this.openGovernanceClient       = openGovernanceClient;
         this.governanceCompletionClient = governanceCompletionClient;
         this.watchdogEventClient        = watchdogEventClient;
@@ -330,7 +330,8 @@ public class WatchdogContext extends ConnectorContextBase
                                                                     requestParameters,
                                                                     watchdogActionServiceName,
                                                                     null,
-                                                                    iscQualifiedName);
+                                                                    iscQualifiedName,
+                                                                    this.getDefaultZoneMembership());
     }
 
 

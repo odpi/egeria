@@ -10,15 +10,19 @@ import org.odpi.openmetadata.frameworks.openmetadata.metadataelements.ElementTyp
 import org.odpi.openmetadata.frameworks.openmetadata.metadataelements.MetadataElementSummary;
 import org.odpi.openmetadata.frameworks.openmetadata.metadataelements.RelatedMetadataElementSummary;
 import org.odpi.openmetadata.frameworks.openmetadata.metadataelements.RelatedMetadataHierarchySummary;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.AttachedClassification;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.OpenMetadataElement;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.RelatedMetadataElement;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.RelatedMetadataElementList;
+import org.odpi.openmetadata.frameworks.openmetadata.search.ElementProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.search.MatchCriteria;
 import org.odpi.openmetadata.frameworks.openmetadata.search.PropertyComparisonOperator;
 import org.odpi.openmetadata.frameworks.openmetadata.search.PropertyCondition;
+import org.odpi.openmetadata.frameworks.openmetadata.search.PropertyHelper;
 import org.odpi.openmetadata.frameworks.openmetadata.search.QueryOptions;
 import org.odpi.openmetadata.frameworks.openmetadata.search.SearchOptions;
 import org.odpi.openmetadata.frameworks.openmetadata.search.SearchProperties;
+import org.odpi.openmetadata.frameworks.openmetadata.types.OpenMetadataProperty;
 import org.odpi.openmetadata.frameworks.openmetadata.types.OpenMetadataType;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
@@ -40,6 +44,7 @@ import static org.testng.Assert.assertNotNull;
 import static org.testng.Assert.assertNull;
 import static org.testng.Assert.assertSame;
 import static org.testng.Assert.assertThrows;
+import static org.testng.Assert.assertTrue;
 
 /**
  * OpenMetadataHandlerBaseTest covers the request building that all the open metadata handlers share.
@@ -531,5 +536,80 @@ public class OpenMetadataHandlerBaseTest
         relatedMetadataElementList.setElementList(List.of(relatedMetadataElements));
 
         return relatedMetadataElementList;
+    }
+
+
+    /**
+     * Return an element with an Anchors classification and, optionally, a ZoneMembership classification.
+     *
+     * @param anchorGUID anchor named in the Anchors classification
+     * @param anchorsZones zones in the Anchors classification, or null
+     * @param ownZones zones in the ZoneMembership classification, or null for no classification
+     * @return element
+     */
+    private OpenMetadataElement zonedElement(String anchorGUID, List<String> anchorsZones, List<String> ownZones)
+    {
+        PropertyHelper               helper          = new PropertyHelper();
+        List<AttachedClassification> classifications = new java.util.ArrayList<>();
+        AttachedClassification       anchors         = new AttachedClassification();
+        ElementProperties            anchorsProps    = helper.addStringProperty(null, OpenMetadataProperty.ANCHOR_GUID.name, anchorGUID);
+
+        if (anchorsZones != null)
+        {
+            anchorsProps = helper.addStringArrayProperty(anchorsProps, OpenMetadataProperty.ZONE_MEMBERSHIP.name, anchorsZones);
+        }
+
+        anchors.setClassificationName(OpenMetadataType.ANCHORS_CLASSIFICATION.typeName);
+        anchors.setClassificationProperties(anchorsProps);
+        classifications.add(anchors);
+
+        if (ownZones != null)
+        {
+            AttachedClassification zoneMembership = new AttachedClassification();
+
+            zoneMembership.setClassificationName(OpenMetadataType.ZONE_MEMBERSHIP_CLASSIFICATION.typeName);
+            zoneMembership.setClassificationProperties(helper.addStringArrayProperty(null, OpenMetadataProperty.ZONE_MEMBERSHIP.name, ownZones));
+            classifications.add(zoneMembership);
+        }
+
+        OpenMetadataElement element = new OpenMetadataElement();
+
+        element.setElementGUID("element-guid");
+        element.setClassifications(classifications);
+
+        return element;
+    }
+
+
+    /**
+     * The governanceZoneFilter returns only the elements that are explicitly in all the requested zones.  An
+     * element with no zones is not returned (it used to be returned for any filter if it was an anchor).
+     */
+    @Test
+    public void theZoneFilterNeedsExplicitMembershipOfEveryZone()
+    {
+        List<String> filter = List.of("digital-products", "security");
+
+        assertTrue(handler.isInGovernanceZones(zonedElement("element-guid", List.of("digital-products", "security", "x"), List.of("digital-products", "security", "x")), filter));
+        assertFalse(handler.isInGovernanceZones(zonedElement("element-guid", List.of("digital-products"), List.of("digital-products")), filter));
+        assertFalse(handler.isInGovernanceZones(zonedElement("element-guid", null, null), filter), "An element with no zones passed the filter");
+        assertFalse(handler.isInGovernanceZones(new OpenMetadataElement(), filter), "An element with no classifications passed the filter");
+        assertTrue(handler.isInGovernanceZones(zonedElement("element-guid", null, null), null));
+        assertTrue(handler.isInGovernanceZones(zonedElement("element-guid", null, null), List.of()));
+    }
+
+
+    /**
+     * An anchored element is filtered on the zones it inherits, which the server records in its Anchors
+     * classification - so an element under an anchor that is itself anchored is found too, and the anchor is
+     * not read.  An anchored element with zones of its own is filtered on those.
+     */
+    @Test
+    public void anAnchoredElementIsFilteredOnItsEffectiveZones()
+    {
+        assertTrue(handler.isInGovernanceZones(zonedElement("database-guid", List.of("data-lake"), null), List.of("data-lake")));
+        assertFalse(handler.isInGovernanceZones(zonedElement("asset-guid", List.of("research"), List.of("research")), List.of("data-lake")));
+        assertTrue(handler.isInGovernanceZones(zonedElement("asset-guid", List.of("research"), List.of("research")), List.of("research")));
+        verifyNoInteractions(openMetadataClient);
     }
 }

@@ -1854,6 +1854,7 @@ Content-Type: application/json
     "connectionName": "add value here",
     "permittedSynchronization": "BOTH_DIRECTIONS",
     "deleteMethod": "ARCHIVE",
+    "defaultZoneMembership": ["zone-name"],
     "typeName": "CatalogTarget",
     "extendedProperties": {}
   }
@@ -1903,6 +1904,7 @@ Content-Type: application/json
     "connectionName": "add value here",
     "permittedSynchronization": "BOTH_DIRECTIONS",
     "deleteMethod": "ARCHIVE",
+    "defaultZoneMembership": ["zone-name"],
     "typeName": "CatalogTarget",
     "extendedProperties": {},
     "effectiveFrom": "{{$isoTimestamp}}",

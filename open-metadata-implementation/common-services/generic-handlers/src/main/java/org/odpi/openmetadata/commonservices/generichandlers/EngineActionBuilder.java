@@ -41,6 +41,7 @@ public class EngineActionBuilder extends ReferenceableBuilder
     private String              processingEngineUserId          = null;
     private Date                completionDate                  = null;
     private List<String>        completionGuards                = null;
+    private List<String>        defaultZoneMembership           = null;
 
     /**
      * Create constructor
@@ -129,6 +130,17 @@ public class EngineActionBuilder extends ReferenceableBuilder
         this.processingEngineUserId = processingEngineUserId;
         this.completionDate = completionDate;
         this.completionGuards = completionGuards;
+    }
+
+
+    /**
+     * Set up the governance zones that the governance service places the elements that it creates in.
+     *
+     * @param defaultZoneMembership list of zone names
+     */
+    void setDefaultZoneMembership(List<String> defaultZoneMembership)
+    {
+        this.defaultZoneMembership = defaultZoneMembership;
     }
 
 
@@ -315,6 +327,12 @@ public class EngineActionBuilder extends ReferenceableBuilder
                                                                        properties,
                                                                        OpenMetadataProperty.RECEIVED_GUARDS.name,
                                                                        receivedGuards,
+                                                                       methodName);
+
+        properties = repositoryHelper.addStringArrayPropertyToInstance(serviceName,
+                                                                       properties,
+                                                                       OpenMetadataProperty.DEFAULT_ZONE_MEMBERSHIP.name,
+                                                                       defaultZoneMembership,
                                                                        methodName);
 
         try

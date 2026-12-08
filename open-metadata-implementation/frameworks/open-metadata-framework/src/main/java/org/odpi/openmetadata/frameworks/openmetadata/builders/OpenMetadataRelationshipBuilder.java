@@ -934,6 +934,10 @@ public class OpenMetadataRelationshipBuilder
                                                                        DeleteMethod.getOpenTypeName(),
                                                                        catalogTargetProperties.getDeleteMethod().name());
                 }
+
+                elementProperties = propertyHelper.addStringArrayProperty(elementProperties,
+                                                                          OpenMetadataProperty.DEFAULT_ZONE_MEMBERSHIP.name,
+                                                                          catalogTargetProperties.getDefaultZoneMembership());
             }
             else if (properties instanceof CitedDocumentLinkProperties citedDocumentLinkProperties)
             {

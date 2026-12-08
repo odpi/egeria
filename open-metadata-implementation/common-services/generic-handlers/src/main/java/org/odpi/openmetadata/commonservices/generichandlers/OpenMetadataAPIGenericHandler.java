@@ -2104,6 +2104,15 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
 
                     }
 
+                    if ((anchorZones == null) || (anchorZones.isEmpty()))
+                    {
+                        /*
+                         * An anchor that is itself anchored to another element has no ZoneMembership classification
+                         * of its own.  Its effective zones are in its Anchors classification, copied from its own anchor.
+                         */
+                        anchorZones = this.getEffectiveZoneMembership(anchorEntity, methodName);
+                    }
+
                     /*
                      * With no scope of its own, the new element takes its anchor's scope.
                      */
@@ -2141,7 +2150,8 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
                                                                 OpenMetadataType.OPEN_METADATA_ROOT.typeName,
                                                                 serviceName,
                                                                 serverName,
-                                                                methodName);                }
+                                                                methodName);
+                }
             }
         }
         else

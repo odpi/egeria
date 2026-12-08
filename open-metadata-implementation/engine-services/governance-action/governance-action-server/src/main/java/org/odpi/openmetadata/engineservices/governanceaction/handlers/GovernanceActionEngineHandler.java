@@ -7,6 +7,7 @@ import org.odpi.openmetadata.adminservices.configuration.registration.EngineServ
 import org.odpi.openmetadata.frameworks.connectors.client.ConnectedAssetClient;
 import org.odpi.openmetadata.frameworks.opengovernance.client.WatchdogEventInterface;
 import org.odpi.openmetadata.frameworks.openmetadata.client.OpenMetadataClient;
+import org.odpi.openmetadata.frameworks.openmetadata.connectorcontext.DefaultZoneOpenMetadataClient;
 import org.odpi.openmetadata.frameworks.openmetadata.events.OpenMetadataOutTopicEvent;
 import org.odpi.openmetadata.frameworks.openmetadata.ffdc.InvalidParameterException;
 import org.odpi.openmetadata.frameworks.openmetadata.ffdc.PropertyServerException;
@@ -107,6 +108,7 @@ public class GovernanceActionEngineHandler extends GovernanceEngineHandler imple
      * @param requestParameters name-value properties to control the governance action service
      * @param requestSourceElements metadata elements associated with the request to the governance action service
      * @param actionTargetElements metadata elements that need to be worked on by the governance action service
+     * @param defaultZoneMembership governance zones for the elements created by the governance service
      *
      * @throws InvalidParameterException one of the parameters is null or invalid.
      * @throws UserNotAuthorizedException access permissions problem
@@ -119,7 +121,8 @@ public class GovernanceActionEngineHandler extends GovernanceEngineHandler imple
                                      Date                       requestedStartDate,
                                      Map<String, String>        requestParameters,
                                      List<RequestSourceElement> requestSourceElements,
-                                     List<ActionTargetElement>  actionTargetElements) throws InvalidParameterException,
+                                     List<ActionTargetElement>  actionTargetElements,
+                                     List<String>               defaultZoneMembership) throws InvalidParameterException,
                                                                                              UserNotAuthorizedException,
                                                                                              PropertyServerException
     {
@@ -151,7 +154,7 @@ public class GovernanceActionEngineHandler extends GovernanceEngineHandler imple
                                                                                                                governanceServiceCache.getGovernanceServiceGUID(),
                                                                                                                governanceServiceCache.getGovernanceServiceName(),
                                                                                                                governanceServiceCache.getNextGovernanceService(),
-                                                                                                               openMetadataClient,
+                                                                                                               new DefaultZoneOpenMetadataClient(openMetadataClient, defaultZoneMembership),
                                                                                                                connectedAssetClient,
                                                                                                                governanceContextClient,
                                                                                                                configurationClient,

@@ -1390,6 +1390,7 @@ public class OpenGovernanceRESTServices
                                                                      requestBody.getISCQualifiedName(),
                                                                      null,
                                                                      null,
+                                                                     requestBody.getDefaultZoneMembership(),
                                                                      methodName);
 
                 if (engineActionGUID != null)
@@ -1470,6 +1471,7 @@ public class OpenGovernanceRESTServices
                                                                       requestBody.getOriginatorServiceName(),
                                                                       requestBody.getOriginatorEngineName(),
                                                                       requestBody.getISCQualifiedName(),
+                                                                      requestBody.getDefaultZoneMembership(),
                                                                       methodName));
             }
             else
@@ -1528,6 +1530,7 @@ public class OpenGovernanceRESTServices
                                                                          requestBody.getOriginatorServiceName(),
                                                                          requestBody.getOriginatorEngineName(),
                                                                          requestBody.getISCQualifiedName(),
+                                                                         requestBody.getDefaultZoneMembership(),
                                                                          methodName));
             }
             else

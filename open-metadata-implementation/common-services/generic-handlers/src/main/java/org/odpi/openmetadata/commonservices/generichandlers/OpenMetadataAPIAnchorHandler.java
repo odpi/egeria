@@ -24,11 +24,15 @@ import org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollec
 import org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.repositoryconnector.OMRSRepositoryHelper;
 import org.odpi.openmetadata.repositoryservices.ffdc.exception.ClassificationErrorException;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.Deque;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * OpenMetadataAPIRootHandler provides the common properties for the generic handlers.
@@ -283,6 +287,32 @@ public class OpenMetadataAPIAnchorHandler<B> extends OpenMetadataAPIRootHandler<
         }
 
         return null;
+    }
+
+
+    /**
+     * Return the zones that govern an entity, which are the zones that an element anchored to it inherits.  An
+     * entity that is its own anchor is governed by its own ZoneMembership classification.  An entity that is
+     * anchored to another element is governed by its own ZoneMembership classification if it has one, and
+     * otherwise by the zones in its Anchors classification, which it copies from its anchor.  The Anchors
+     * classification of an entity that is its own anchor is not used, since it is brought up to date after its
+     * ZoneMembership classification changes.
+     *
+     * @param entity entity containing the classifications
+     * @param methodName calling method
+     * @return zones or null
+     */
+    List<String> getEffectiveZoneMembership(EntitySummary entity,
+                                            String        methodName)
+    {
+        AnchorIdentifiers anchors = this.getAnchorsFromAnchorsClassification(entity, methodName);
+
+        if ((anchors != null) && (entity != null) && (anchors.anchorGUID != null) && (! anchors.anchorGUID.equals(entity.getGUID())))
+        {
+            return anchors.zoneMembership;
+        }
+
+        return this.getZoneMembershipFromClassification(entity, methodName);
     }
 
 
@@ -1907,8 +1937,9 @@ public class OpenMetadataAPIAnchorHandler<B> extends OpenMetadataAPIRootHandler<
      * Bring the zoneMembership property of the Anchors classifications up to date after the ZoneMembership
      * classification of an entity has been added, changed or removed.  The property holds the zones that govern
      * each element (see AnchorsZoneMembership): the element's own zones if it has a ZoneMembership classification,
-     * otherwise its anchor's zones.  So the entity's own Anchors classification is updated, and when the entity
-     * is an anchor, so are the Anchors classifications of its members that have no zones of their own.
+     * otherwise its anchor's zones.  So the entity's own Anchors classification is updated, and so are the Anchors
+     * classifications of its members that have no zones of their own, through every level of nested anchoring
+     * (see cascadeAnchorsZones).
      * <br><br>
      * The Anchors classification is maintained by the server, so the updates are made with the server's userId.
      * A failure is logged and counted rather than failing the caller's request, which has already completed.
@@ -1975,12 +2006,12 @@ public class OpenMetadataAPIAnchorHandler<B> extends OpenMetadataAPIRootHandler<
             }
         }
 
-        boolean isAnchor = anchorGUID.equals(entity.getGUID());
+        boolean      isAnchor       = anchorGUID.equals(entity.getGUID());
+        boolean      zonesChanged   = false;
+        List<String> effectiveZones = ownZones;
 
         if (anchors != null)
         {
-            List<String> effectiveZones = ownZones;
-
             if ((! isAnchor) && (! hasOwnZones))
             {
                 /*
@@ -1997,10 +2028,7 @@ public class OpenMetadataAPIAnchorHandler<B> extends OpenMetadataAPIRootHandler<
                                                                                   effectiveTime,
                                                                                   methodName);
 
-                    effectiveZones = AnchorsZoneMembership.getZones(AnchorsZoneMembership.getClassification(anchorEntity,
-                                                                                                            OpenMetadataType.ZONE_MEMBERSHIP_CLASSIFICATION.typeName),
-                                                                    repositoryHelper,
-                                                                    serviceName);
+                    effectiveZones = this.getEffectiveZoneMembership(anchorEntity, methodName);
                 }
                 catch (Exception error)
                 {
@@ -2010,39 +2038,88 @@ public class OpenMetadataAPIAnchorHandler<B> extends OpenMetadataAPIRootHandler<
                 }
             }
 
-            this.setAnchorsZones(entity, anchors, effectiveZones, corrections, forLineage, forDuplicateProcessing, effectiveTime, methodName);
+            zonesChanged = this.setAnchorsZones(entity, anchors, effectiveZones, corrections, forLineage, forDuplicateProcessing, effectiveTime, methodName);
         }
 
-        if (isAnchor)
+        if ((isAnchor) || (zonesChanged))
         {
             /*
-             * The members of this anchor that have no zones of their own take the anchor's zones.
+             * The members of this entity that have no zones of their own take its zones.  An anchor is always
+             * checked; an anchored entity only has members to correct if its own zones changed.
              */
-            final int pageSize  = invalidParameterHandler.getMaxPagingSize();
-            int       startFrom = 0;
+            this.cascadeAnchorsZones(entity, effectiveZones, corrections, forLineage, forDuplicateProcessing, effectiveTime, methodName);
+        }
+
+        return corrections;
+    }
+
+
+    /**
+     * Pass a change to an entity's zones down to the entities anchored to it.  Each member with no zones of its
+     * own takes the supplied zones.  A member whose zones change may itself be an anchor - for example, a
+     * database anchored to its server is the anchor of its schemas, tables and columns - so its own members are
+     * then checked in turn, and so on down the levels of anchoring.  A member whose zones did not change, or that
+     * has zones of its own, is not looked into, since its members' zones depend only on its zones.
+     * <br><br>
+     * This costs one search for each member whose zones change.  Failures are logged and counted, and the walk
+     * carries on with the rest of the members.
+     *
+     * @param entity the entity whose zones changed
+     * @param zones the zones that now govern the entity
+     * @param corrections counts to add the outcome to
+     * @param forLineage the request is to support lineage retrieval
+     * @param forDuplicateProcessing the request is for duplicate processing and so must not deduplicate
+     * @param effectiveTime the time that the retrieved elements must be effective for
+     * @param methodName calling method
+     */
+    private void cascadeAnchorsZones(EntityDetail           entity,
+                                     List<String>           zones,
+                                     AnchorsZoneCorrections corrections,
+                                     boolean                forLineage,
+                                     boolean                forDuplicateProcessing,
+                                     Date                   effectiveTime,
+                                     String                 methodName)
+    {
+        final int pageSize = invalidParameterHandler.getMaxPagingSize();
+
+        Deque<EntityDetail> pendingAnchors = new ArrayDeque<>();
+        Set<String>         visited        = new HashSet<>();
+
+        pendingAnchors.add(entity);
+        visited.add(entity.getGUID());
+
+        while (! pendingAnchors.isEmpty())
+        {
+            EntityDetail anchorEntity = pendingAnchors.remove();
+            int          startFrom    = 0;
 
             try
             {
-                List<EntityDetail> members = this.getAnchoredEntities(localServerUserId, entity.getGUID(), startFrom, pageSize, methodName);
+                List<EntityDetail> members = this.getAnchoredEntities(localServerUserId, anchorEntity.getGUID(), startFrom, pageSize, methodName);
 
                 while (members != null)
                 {
                     for (EntityDetail member : members)
                     {
-                        if ((member != null) && (! entity.getGUID().equals(member.getGUID())))
+                        if ((member != null) && (member.getType() != null) && (! visited.contains(member.getGUID())))
                         {
                             Classification memberZoneMembership = AnchorsZoneMembership.getClassification(member, OpenMetadataType.ZONE_MEMBERSHIP_CLASSIFICATION.typeName);
 
                             if ((memberZoneMembership == null) || (memberZoneMembership.getProperties() == null))
                             {
-                                this.setAnchorsZones(member,
-                                                     AnchorsZoneMembership.getClassification(member, OpenMetadataType.ANCHORS_CLASSIFICATION.typeName),
-                                                     ownZones,
-                                                     corrections,
-                                                     forLineage,
-                                                     forDuplicateProcessing,
-                                                     effectiveTime,
-                                                     methodName);
+                                visited.add(member.getGUID());
+
+                                if (this.setAnchorsZones(member,
+                                                         AnchorsZoneMembership.getClassification(member, OpenMetadataType.ANCHORS_CLASSIFICATION.typeName),
+                                                         zones,
+                                                         corrections,
+                                                         forLineage,
+                                                         forDuplicateProcessing,
+                                                         effectiveTime,
+                                                         methodName))
+                                {
+                                    pendingAnchors.add(member);
+                                }
                             }
                         }
                     }
@@ -2053,20 +2130,20 @@ public class OpenMetadataAPIAnchorHandler<B> extends OpenMetadataAPIRootHandler<
                     }
 
                     startFrom += pageSize;
-                    members = this.getAnchoredEntities(localServerUserId, entity.getGUID(), startFrom, pageSize, methodName);
+                    members = this.getAnchoredEntities(localServerUserId, anchorEntity.getGUID(), startFrom, pageSize, methodName);
                 }
             }
             catch (Exception error)
             {
                 /*
-                 * The members that were not reached are unknown, so the failure is counted once.
+                 * The members that were not reached are unknown, so the failure is counted once for this anchor.
                  */
-                this.logAnchorsZoneFailure(entity.getGUID(), entity.getType().getTypeDefName(), error, methodName);
+                String typeName = (anchorEntity.getType() == null) ? null : anchorEntity.getType().getTypeDefName();
+
+                this.logAnchorsZoneFailure(anchorEntity.getGUID(), typeName, error, methodName);
                 corrections.failed++;
             }
         }
-
-        return corrections;
     }
 
 
@@ -2279,7 +2356,8 @@ public class OpenMetadataAPIAnchorHandler<B> extends OpenMetadataAPIRootHandler<
 
 
     /**
-     * Return the zones of an anchor: those of its own ZoneMembership classification.
+     * Return the zones of an anchor: those of its own ZoneMembership classification, or, for an anchor that is
+     * itself anchored to another element, those it inherits (see getEffectiveZoneMembership).
      *
      * @param anchorGUID unique identifier of the anchor
      * @param knownEntity an entity already retrieved, used if it is the anchor (may be null)
@@ -2320,9 +2398,7 @@ public class OpenMetadataAPIAnchorHandler<B> extends OpenMetadataAPIRootHandler<
                                                              methodName);
         }
 
-        return AnchorsZoneMembership.getZones(AnchorsZoneMembership.getClassification(anchorEntity, OpenMetadataType.ZONE_MEMBERSHIP_CLASSIFICATION.typeName),
-                                              repositoryHelper,
-                                              serviceName);
+        return this.getEffectiveZoneMembership(anchorEntity, methodName);
     }
 
 
@@ -2373,8 +2449,9 @@ public class OpenMetadataAPIAnchorHandler<B> extends OpenMetadataAPIRootHandler<
      * @param forDuplicateProcessing the request is for duplicate processing and so must not deduplicate
      * @param effectiveTime the time that the retrieved elements must be effective for
      * @param methodName calling method
+     * @return true if the classification was updated
      */
-    private void setAnchorsZones(EntityDetail           entity,
+    private boolean setAnchorsZones(EntityDetail           entity,
                                  Classification         anchors,
                                  List<String>           zones,
                                  AnchorsZoneCorrections corrections,
@@ -2387,7 +2464,7 @@ public class OpenMetadataAPIAnchorHandler<B> extends OpenMetadataAPIRootHandler<
 
         if (anchors == null)
         {
-            return;
+            return false;
         }
 
         /*
@@ -2397,7 +2474,7 @@ public class OpenMetadataAPIAnchorHandler<B> extends OpenMetadataAPIRootHandler<
         if ((AnchorsZoneMembership.sameZones(zones, AnchorsZoneMembership.getZones(anchors, repositoryHelper, serviceName))) &&
                 (! AnchorsZoneMembership.holdsEmptyZoneList(anchors)))
         {
-            return;
+            return false;
         }
 
         /*
@@ -2433,12 +2510,16 @@ public class OpenMetadataAPIAnchorHandler<B> extends OpenMetadataAPIRootHandler<
                                                methodName);
 
             corrections.corrected++;
+
+            return true;
         }
         catch (Exception error)
         {
             this.logAnchorsZoneFailure(entity.getGUID(), entity.getType().getTypeDefName(), error, methodName);
 
             corrections.failed++;
+
+            return false;
         }
     }
 

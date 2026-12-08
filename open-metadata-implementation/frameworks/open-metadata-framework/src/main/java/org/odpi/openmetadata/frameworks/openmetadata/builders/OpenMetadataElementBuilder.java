@@ -537,6 +537,9 @@ public class OpenMetadataElementBuilder
                                     elementProperties = propertyHelper.addStringProperty(elementProperties,
                                                                                          OpenMetadataProperty.COMPLETION_MESSAGE.name,
                                                                                          engineActionProperties.getCompletionMessage());
+                                    elementProperties = propertyHelper.addStringArrayProperty(elementProperties,
+                                                                                              OpenMetadataProperty.DEFAULT_ZONE_MEMBERSHIP.name,
+                                                                                              engineActionProperties.getDefaultZoneMembership());
                                 }
                                 else if (properties instanceof ReviewProperties reviewProperties)
                                 {

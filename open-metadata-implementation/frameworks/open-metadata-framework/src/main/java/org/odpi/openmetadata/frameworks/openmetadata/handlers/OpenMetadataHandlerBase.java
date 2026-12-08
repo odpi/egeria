@@ -1164,7 +1164,7 @@ public class OpenMetadataHandlerBase
         QueryOptions queryOptions = new QueryOptions(suppliedQueryOptions);
 
         if (filterBySubtypes(openMetadataElement, queryOptions) &&
-                filterByClassifications(userId, openMetadataElement, queryOptions))
+                filterByClassifications(openMetadataElement, queryOptions))
         {
             try
             {
@@ -1381,12 +1381,9 @@ public class OpenMetadataHandlerBase
      * @param queryOptions requested options
      * @return boolean; true if the element is to be returned
      */
-    private boolean filterByClassifications(String              userId,
-                                            OpenMetadataElement retrievedElement,
+    private boolean filterByClassifications(OpenMetadataElement retrievedElement,
                                             QueryOptions        queryOptions)
     {
-        final String methodName = "filterByClassifications";
-
         if ((queryOptions != null) && (retrievedElement != null))
         {
             if (queryOptions.getSkipClassifiedElements() != null)
@@ -1430,78 +1427,9 @@ public class OpenMetadataHandlerBase
             /*
              * The final check is on the zone membership.
              */
-            if (queryOptions.getGovernanceZoneFilter() != null)
+            if (! this.isInGovernanceZones(retrievedElement, queryOptions.getGovernanceZoneFilter()))
             {
-                /*
-                 * Need to check that the zone membership is set
-                 */
-                AttachedClassification classification = propertyHelper.getClassification(retrievedElement, OpenMetadataType.ZONE_MEMBERSHIP_CLASSIFICATION.typeName);
-
-                if (classification != null)
-                {
-                    return this.checkElementZoneMembership(classification, queryOptions.getGovernanceZoneFilter());
-                }
-                else
-                {
-                    /*
-                     * The zone membership classification is not set.  Is this element
-                     * an anchor - in which case it is in all zones.
-                     */
-                    AttachedClassification anchorClassification = propertyHelper.getClassification(retrievedElement, OpenMetadataType.ANCHORS_CLASSIFICATION.typeName);
-
-                    if (anchorClassification == null)
-                    {
-                        /*
-                         * This element is unanchored.
-                         */
-                        return true;
-                    }
-                    else
-                    {
-                        String anchorGUID = propertyHelper.getStringProperty(localServiceName,
-                                                                             OpenMetadataProperty.ANCHOR_GUID.name,
-                                                                             anchorClassification.getClassificationProperties(),
-                                                                             methodName);
-
-                        if ((anchorGUID == null) || anchorGUID.equals(retrievedElement.getElementGUID()))
-                        {
-                            /*
-                             * This element is an anchor.
-                             */
-                            return true;
-                        }
-                        else
-                        {
-                            /*
-                             * Need to retrieve the anchor entity to get the zone classification.
-                             */
-                            try
-                            {
-                                OpenMetadataElement anchorElement = openMetadataClient.getMetadataElementByGUID(userId, anchorGUID, null);
-
-                                AttachedClassification anchorZoneClassification = propertyHelper.getClassification(anchorElement, OpenMetadataType.ZONE_MEMBERSHIP_CLASSIFICATION.typeName);
-
-                                return this.checkElementZoneMembership(anchorZoneClassification, queryOptions.getGovernanceZoneFilter());
-                            }
-                            catch (Exception error)
-                            {
-                                /*
-                                 * Unable to retrieve the anchor - so just log the message and skip the element.
-                                 */
-                                if (auditLog != null)
-                                {
-                                    auditLog.logException(methodName,
-                                                          OMFAuditCode.UNEXPECTED_EXCEPTION.getMessageDefinition(localServiceName,
-                                                                                                                 error.getClass().getName(),
-                                                                                                                 methodName,
-                                                                                                                 error.getMessage()),
-                                                          error);
-                                }
-                                return false;
-                            }
-                        }
-                    }
-                }
+                return false;
             }
         }
 
@@ -1510,46 +1438,53 @@ public class OpenMetadataHandlerBase
 
 
     /**
-     * Filter element based on zone membership.  The element has to be explicitly in all the requested zones.
+     * Filter an element on its zone membership: it has to be explicitly in all the requested zones.  Its zones
+     * are those of its own ZoneMembership classification, or, if it has none, those the server records in its
+     * Anchors classification - the zones it inherits from its anchor, through any number of levels of
+     * anchoring.  An element with no zones is not in any of the requested zones.
      *
-     * @param classification Anchors or ZoneMembership classification.
-     * @param requiredZones supplied zones to scan for
+     * @param element element to test
+     * @param requiredZones zones the element must be in; null or empty means no filter
      * @return flag to indicate if it passes the test
      */
-    private boolean checkElementZoneMembership(AttachedClassification classification,
-                                               List<String>           requiredZones)
+    boolean isInGovernanceZones(OpenMetadataElement element,
+                                List<String>        requiredZones)
     {
-        final String methodName = "checkElementZoneMembership";
+        final String methodName = "isInGovernanceZones";
 
-        if ((requiredZones != null) && (! requiredZones.isEmpty()))
+        if ((requiredZones == null) || (requiredZones.isEmpty()))
         {
-            if (classification != null)
-            {
-                List<String> elementZones = propertyHelper.getStringArrayProperty(localServiceName,
-                                                                                  OpenMetadataProperty.ZONE_MEMBERSHIP.name,
-                                                                                  classification.getClassificationProperties(),
-                                                                                  methodName);
+            return true;
+        }
 
-                if (elementZones == null)
-                {
-                    return false;
-                }
+        AttachedClassification zoneClassification = propertyHelper.getClassification(element, OpenMetadataType.ZONE_MEMBERSHIP_CLASSIFICATION.typeName);
 
-                for (String requiredZone : requiredZones)
-                {
-                    if (requiredZone != null)
-                    {
-                        if (!elementZones.contains(requiredZone))
-                        {
-                            return false;
-                        }
-                    }
-                }
+        if ((zoneClassification == null) || (zoneClassification.getClassificationProperties() == null))
+        {
+            zoneClassification = propertyHelper.getClassification(element, OpenMetadataType.ANCHORS_CLASSIFICATION.typeName);
+        }
 
-                return true;
-            }
-
+        if (zoneClassification == null)
+        {
             return false;
+        }
+
+        List<String> elementZones = propertyHelper.getStringArrayProperty(localServiceName,
+                                                                          OpenMetadataProperty.ZONE_MEMBERSHIP.name,
+                                                                          zoneClassification.getClassificationProperties(),
+                                                                          methodName);
+
+        if (elementZones == null)
+        {
+            return false;
+        }
+
+        for (String requiredZone : requiredZones)
+        {
+            if ((requiredZone != null) && (! elementZones.contains(requiredZone)))
+            {
+                return false;
+            }
         }
 
         return true;
@@ -1571,7 +1506,7 @@ public class OpenMetadataHandlerBase
                                                          QueryOptions           queryOptions,
                                                          String                 methodName) throws PropertyServerException
     {
-        if (filterByClassifications(userId, relatedMetadataElement.getElement(), queryOptions))
+        if (filterByClassifications(relatedMetadataElement.getElement(), queryOptions))
         {
             try
             {

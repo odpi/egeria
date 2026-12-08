@@ -112,7 +112,7 @@ public  class StewardshipAction extends ConnectorContextClientBase
                                                                                           UserNotAuthorizedException,
                                                                                           PropertyServerException
     {
-        return actionControlInterface.initiateEngineAction(connectorUserId, qualifiedName, domainIdentifier, displayName, description, actionSourceGUIDs, actionCauseGUIDs, actionTargets, receivedGuards, startTime, governanceEngineName, requestType, requestParameters, processName, iscQualifiedName, requestSourceName, originatorServiceName, originatorEngineName);
+        return actionControlInterface.initiateEngineAction(connectorUserId, qualifiedName, domainIdentifier, displayName, description, actionSourceGUIDs, actionCauseGUIDs, actionTargets, receivedGuards, startTime, governanceEngineName, requestType, requestParameters, processName, iscQualifiedName, requestSourceName, originatorServiceName, originatorEngineName, parentContext.getDefaultZoneMembership());
     }
 
 
@@ -146,7 +146,7 @@ public  class StewardshipAction extends ConnectorContextClientBase
                                                                                               UserNotAuthorizedException,
                                                                                               PropertyServerException
     {
-        return actionControlInterface.initiateGovernanceActionType(connectorUserId, governanceActionTypeQualifiedName, actionSourceGUIDs, actionCauseGUIDs, actionTargets, startTime, requestParameters, originatorServiceName, originatorEngineName, iscQualifiedName);
+        return actionControlInterface.initiateGovernanceActionType(connectorUserId, governanceActionTypeQualifiedName, actionSourceGUIDs, actionCauseGUIDs, actionTargets, startTime, requestParameters, originatorServiceName, originatorEngineName, iscQualifiedName, parentContext.getDefaultZoneMembership());
     }
 
 
@@ -180,7 +180,7 @@ public  class StewardshipAction extends ConnectorContextClientBase
                                                                                                  UserNotAuthorizedException,
                                                                                                  PropertyServerException
     {
-        return actionControlInterface.initiateGovernanceActionProcess(connectorUserId, processQualifiedName, actionSourceGUIDs, actionCauseGUIDs, actionTargets, startTime, requestParameters, originatorServiceName, originatorEngineName, iscQualifiedName);
+        return actionControlInterface.initiateGovernanceActionProcess(connectorUserId, processQualifiedName, actionSourceGUIDs, actionCauseGUIDs, actionTargets, startTime, requestParameters, originatorServiceName, originatorEngineName, iscQualifiedName, parentContext.getDefaultZoneMembership());
     }
 
 
