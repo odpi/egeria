@@ -167,6 +167,8 @@ public class OpenMetadataTypesArchive
         update0265AnalyticsAssets();
         update0280SoftwareDevelopmentAssets();
         update0438NamingStandards();
+        update0463EngineActions();
+        update0464DynamicIntegrationGroups();
         update0465DuplicateProcessing();
         add0520ProcessSchemas();
         add0538DirectorySchemas();
@@ -885,6 +887,78 @@ public class OpenMetadataTypesArchive
         entityDef.setPropertiesDefinition(properties);
 
         return entityDef;
+    }
+
+
+    /*
+     * -------------------------------------------------------------------------------------------------------
+     */
+
+    /**
+     * An engine action records the governance zones that the elements created by its governance service are
+     * placed in.  The zones are passed on to the engine actions that follow it in a governance action process.
+     */
+    private void update0463EngineActions()
+    {
+        this.archiveBuilder.addTypeDefPatch(updateEngineActionEntity());
+    }
+
+
+    /**
+     * EngineAction gains defaultZoneMembership.
+     *
+     * @return patch
+     */
+    private TypeDefPatch updateEngineActionEntity()
+    {
+        TypeDefPatch typeDefPatch = archiveBuilder.getPatchForType(OpenMetadataType.ENGINE_ACTION.typeName);
+
+        typeDefPatch.setUpdatedBy(originatorName);
+        typeDefPatch.setUpdateTime(creationDate);
+
+        List<TypeDefAttribute> properties = new ArrayList<>();
+
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.DEFAULT_ZONE_MEMBERSHIP));
+
+        typeDefPatch.setPropertyDefinitions(properties);
+
+        return typeDefPatch;
+    }
+
+
+    /*
+     * -------------------------------------------------------------------------------------------------------
+     */
+
+    /**
+     * A catalog target records the governance zones that the elements an integration connector creates for
+     * the target are placed in.
+     */
+    private void update0464DynamicIntegrationGroups()
+    {
+        this.archiveBuilder.addTypeDefPatch(updateCatalogTargetRelationship());
+    }
+
+
+    /**
+     * CatalogTarget gains defaultZoneMembership.
+     *
+     * @return patch
+     */
+    private TypeDefPatch updateCatalogTargetRelationship()
+    {
+        TypeDefPatch typeDefPatch = archiveBuilder.getPatchForType(OpenMetadataType.CATALOG_TARGET_RELATIONSHIP.typeName);
+
+        typeDefPatch.setUpdatedBy(originatorName);
+        typeDefPatch.setUpdateTime(creationDate);
+
+        List<TypeDefAttribute> properties = new ArrayList<>();
+
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.DEFAULT_ZONE_MEMBERSHIP));
+
+        typeDefPatch.setPropertyDefinitions(properties);
+
+        return typeDefPatch;
     }
 
 

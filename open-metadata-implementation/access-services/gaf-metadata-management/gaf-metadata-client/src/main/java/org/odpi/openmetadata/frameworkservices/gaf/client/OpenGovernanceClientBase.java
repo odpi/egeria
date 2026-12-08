@@ -91,6 +91,7 @@ public class OpenGovernanceClientBase extends OpenGovernanceClient implements Go
      * @param requestSourceName source of the request
      * @param originatorServiceName unique name of the requesting governance service (if initiated by a governance engine).
      * @param originatorEngineName optional unique name of the requesting governance engine (if initiated by a governance engine).
+     * @param defaultZoneMembership governance zones for the elements created by the governance service(s)
      *
      * @return unique identifier of the engine action
      * @throws InvalidParameterException null qualified name
@@ -115,7 +116,8 @@ public class OpenGovernanceClientBase extends OpenGovernanceClient implements Go
                                        String                iscQualifiedName,
                                        String                requestSourceName,
                                        String                originatorServiceName,
-                                       String                originatorEngineName) throws InvalidParameterException,
+                                       String                originatorEngineName,
+                                       List<String>          defaultZoneMembership) throws InvalidParameterException,
                                                                                           UserNotAuthorizedException,
                                                                                           PropertyServerException
     {
@@ -146,6 +148,7 @@ public class OpenGovernanceClientBase extends OpenGovernanceClient implements Go
         requestBody.setRequestSourceName(requestSourceName);
         requestBody.setOriginatorServiceName(originatorServiceName);
         requestBody.setOriginatorEngineName(originatorEngineName);
+        requestBody.setDefaultZoneMembership(defaultZoneMembership);
 
         GUIDResponse restResult = restClient.callGUIDPostRESTCall(methodName,
                                                                   urlTemplate,
@@ -171,6 +174,7 @@ public class OpenGovernanceClientBase extends OpenGovernanceClient implements Go
      * @param originatorServiceName unique name of the requesting governance service (if initiated by a governance engine).
      * @param originatorEngineName optional unique name of the governance engine (if initiated by a governance engine).
      * @param iscQualifiedName unique name of an information supply chain
+     * @param defaultZoneMembership governance zones for the elements created by the governance service(s)
      *
      * @return unique identifier of the engine action
      * @throws InvalidParameterException null or unrecognized qualified name of the type
@@ -187,7 +191,8 @@ public class OpenGovernanceClientBase extends OpenGovernanceClient implements Go
                                                Map<String, String>   requestParameters,
                                                String                originatorServiceName,
                                                String                originatorEngineName,
-                                               String                iscQualifiedName) throws InvalidParameterException,
+                                               String                iscQualifiedName,
+                                               List<String>          defaultZoneMembership) throws InvalidParameterException,
                                                                                               UserNotAuthorizedException,
                                                                                               PropertyServerException
     {
@@ -209,6 +214,7 @@ public class OpenGovernanceClientBase extends OpenGovernanceClient implements Go
         requestBody.setOriginatorServiceName(originatorServiceName);
         requestBody.setOriginatorEngineName(originatorEngineName);
         requestBody.setISCQualifiedName(iscQualifiedName);
+        requestBody.setDefaultZoneMembership(defaultZoneMembership);
 
         GUIDResponse restResult = restClient.callGUIDPostRESTCall(methodName,
                                                                   urlTemplate,
@@ -233,6 +239,7 @@ public class OpenGovernanceClientBase extends OpenGovernanceClient implements Go
      * @param originatorServiceName unique name of the requesting governance service (if initiated by a governance engine).
      * @param originatorEngineName optional unique name of the governance engine (if initiated by a governance engine).
      * @param iscQualifiedName unique name of an information supply chain
+     * @param defaultZoneMembership governance zones for the elements created by the governance service(s)
      *
      * @return unique identifier of the governance action process instance
      * @throws InvalidParameterException null or unrecognized qualified name of the process
@@ -249,7 +256,8 @@ public class OpenGovernanceClientBase extends OpenGovernanceClient implements Go
                                                   Map<String, String>   requestParameters,
                                                   String                originatorServiceName,
                                                   String                originatorEngineName,
-                                                  String                iscQualifiedName) throws InvalidParameterException,
+                                                  String                iscQualifiedName,
+                                                  List<String>          defaultZoneMembership) throws InvalidParameterException,
                                                                                                  UserNotAuthorizedException,
                                                                                                  PropertyServerException
     {
@@ -271,6 +279,7 @@ public class OpenGovernanceClientBase extends OpenGovernanceClient implements Go
         requestBody.setOriginatorServiceName(originatorServiceName);
         requestBody.setOriginatorEngineName(originatorEngineName);
         requestBody.setISCQualifiedName(iscQualifiedName);
+        requestBody.setDefaultZoneMembership(defaultZoneMembership);
 
         GUIDResponse restResult = restClient.callGUIDPostRESTCall(methodName,
                                                                   urlTemplate,

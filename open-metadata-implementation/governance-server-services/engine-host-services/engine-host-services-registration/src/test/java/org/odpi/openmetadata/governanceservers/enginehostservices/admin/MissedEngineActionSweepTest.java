@@ -65,7 +65,8 @@ public class MissedEngineActionSweepTest
                                              Date                       requestedStartDate,
                                              Map<String, String>        requestParameters,
                                              List<RequestSourceElement> requestSourceElements,
-                                             List<ActionTargetElement>  actionTargetElements)
+                                             List<ActionTargetElement>  actionTargetElements,
+                                             List<String>               defaultZoneMembership)
             {
             }
         };

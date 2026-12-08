@@ -760,7 +760,8 @@ Content-Type: application/json
     "processName": "",
     "requestSourceName": "",
     "originatorServiceName": "",
-    "originatorEngineName": ""
+    "originatorEngineName": "",
+    "defaultZoneMembership": ["zone-name"]
 }
 
 
@@ -779,7 +780,8 @@ Content-Type: application/json
           "class" : "NewActionTarget",
           "actionTargetName": "target name goes here",
           "actionTargetGUID": "target guid goes here"
-      } ]
+      } ],
+    "defaultZoneMembership": ["zone-name"]
 }
 
 ###
@@ -884,7 +886,8 @@ Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
-  "processQualifiedName": "Egeria::DailyGovernanceActionProcess"
+  "processQualifiedName": "Egeria::DailyGovernanceActionProcess",
+  "defaultZoneMembership": ["zone-name"]
 }
 
 ###

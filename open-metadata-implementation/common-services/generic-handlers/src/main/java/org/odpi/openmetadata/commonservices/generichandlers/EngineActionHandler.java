@@ -157,6 +157,7 @@ public class EngineActionHandler<B> extends OpenMetadataAPIGenericHandler<B>
      * @param originatorServiceName unique identifier of the originator - typically an ActorProfile or Process such as a GovernanceService.
      * @param originatorEngineName optional unique name of the governance engine (if initiated by a governance engine).
      * @param iscQualifiedName optional unique name of the information supply chain.
+     * @param defaultZoneMembership governance zones for the elements created by the governance service(s)
      * @param methodName calling method
      *
      * @return unique identifier of the first engine action
@@ -174,6 +175,7 @@ public class EngineActionHandler<B> extends OpenMetadataAPIGenericHandler<B>
                                                String                originatorServiceName,
                                                String                originatorEngineName,
                                                String                iscQualifiedName,
+                                               List<String>          defaultZoneMembership,
                                                String                methodName) throws InvalidParameterException,
                                                                                         UserNotAuthorizedException,
                                                                                         PropertyServerException
@@ -217,6 +219,7 @@ public class EngineActionHandler<B> extends OpenMetadataAPIGenericHandler<B>
                                                originatorServiceName,
                                                originatorEngineName,
                                                iscQualifiedName,
+                                               defaultZoneMembership,
                                                methodName);
         }
         else
@@ -400,6 +403,7 @@ public class EngineActionHandler<B> extends OpenMetadataAPIGenericHandler<B>
      * @param originatorServiceName unique identifier of the originator - typically an ActorProfile or Process such as a GovernanceService.
      * @param originatorEngineName optional unique name of the governance engine (if initiated by a governance engine)
      * @param iscQualifiedName unique identifier of the information supply chain
+     * @param defaultZoneMembership governance zones for the elements created by the governance service(s)
      * @param methodName calling method
      * @return unique identifier of the prepared engine action
      * @throws InvalidParameterException null qualified name
@@ -417,6 +421,7 @@ public class EngineActionHandler<B> extends OpenMetadataAPIGenericHandler<B>
                                                String                originatorServiceName,
                                                String                originatorEngineName,
                                                String                iscQualifiedName,
+                                               List<String>          defaultZoneMembership,
                                                String                methodName) throws InvalidParameterException,
                                                                                         UserNotAuthorizedException,
                                                                                         PropertyServerException
@@ -585,6 +590,7 @@ public class EngineActionHandler<B> extends OpenMetadataAPIGenericHandler<B>
                                                      iscQualifiedName,
                                                      null,
                                                      null,
+                                                     defaultZoneMembership,
                                                      methodName);
 
 
@@ -625,6 +631,7 @@ public class EngineActionHandler<B> extends OpenMetadataAPIGenericHandler<B>
      * @param originatorServiceName unique identifier of the originator - typically an ActorProfile or Process such as a GovernanceService.
      * @param originatorEngineName optional unique name of the governance engine (if initiated by a governance engine).
      * @param iscQualifiedName unique name of the integration service that initiated the governance action
+     * @param defaultZoneMembership governance zones for the elements created by the governance service(s)
      * @param methodName calling method
      *
      * @return unique identifier of the governance action process instance
@@ -642,6 +649,7 @@ public class EngineActionHandler<B> extends OpenMetadataAPIGenericHandler<B>
                                                   String                originatorServiceName,
                                                   String                originatorEngineName,
                                                   String                iscQualifiedName,
+                                                  List<String>          defaultZoneMembership,
                                                   String                methodName) throws InvalidParameterException,
                                                                                            UserNotAuthorizedException,
                                                                                            PropertyServerException
@@ -866,6 +874,7 @@ public class EngineActionHandler<B> extends OpenMetadataAPIGenericHandler<B>
                                                                              processQualifiedName,
                                                                              originatorServiceName,
                                                                              originatorEngineName,
+                                                                             defaultZoneMembership,
                                                                              methodName);
 
                 if (engineActionGUID != null)
@@ -928,6 +937,7 @@ public class EngineActionHandler<B> extends OpenMetadataAPIGenericHandler<B>
      * @param requestSourceName name of calling source
      * @param originatorServiceName unique identifier of the originator - typically an ActorProfile or Process such as a GovernanceService.
      * @param originatorEngineName optional unique name of the governance engine (if initiated by a governance engine)
+     * @param defaultZoneMembership governance zones for the elements created by the governance service(s)
      * @param methodName calling method
      * @return unique identifier of the prepared governance action
      * @throws InvalidParameterException null qualified name
@@ -952,6 +962,7 @@ public class EngineActionHandler<B> extends OpenMetadataAPIGenericHandler<B>
                                                       String                requestSourceName,
                                                       String                originatorServiceName,
                                                       String                originatorEngineName,
+                                                      List<String>          defaultZoneMembership,
                                                       String                methodName) throws InvalidParameterException,
                                                                                                UserNotAuthorizedException,
                                                                                                PropertyServerException
@@ -1205,6 +1216,7 @@ public class EngineActionHandler<B> extends OpenMetadataAPIGenericHandler<B>
                                                                 requestSourceName,
                                                                 originatorServiceName,
                                                                 originatorEngineName,
+                                                                defaultZoneMembership,
                                                                 methodName);
 
 
@@ -1503,6 +1515,7 @@ public class EngineActionHandler<B> extends OpenMetadataAPIGenericHandler<B>
      *                                 a governance action process (or null if this is standalone governance action)
      * @param processName name of the process
      * @param iscQualifiedName qualified name of the information supply chain
+     * @param defaultZoneMembership governance zones for the elements created by the governance service(s)
      * @param methodName calling method
      *
      * @return unique identifier of the engine action
@@ -1532,6 +1545,7 @@ public class EngineActionHandler<B> extends OpenMetadataAPIGenericHandler<B>
                                      String                iscQualifiedName,
                                      String                processStepGUID,
                                      String                processStepName,
+                                     List<String>          defaultZoneMembership,
                                      String                methodName) throws InvalidParameterException,
                                                                               UserNotAuthorizedException,
                                                                               PropertyServerException
@@ -1603,6 +1617,8 @@ public class EngineActionHandler<B> extends OpenMetadataAPIGenericHandler<B>
                                                               repositoryHelper,
                                                               serviceName,
                                                               serverName);
+
+        builder.setDefaultZoneMembership(defaultZoneMembership);
 
         String engineActionGUID = this.createBeanInRepository(userId,
                                                               null,
@@ -1738,6 +1754,7 @@ public class EngineActionHandler<B> extends OpenMetadataAPIGenericHandler<B>
      * @param requestSourceName where did the request come from
      * @param originatorServiceName unique identifier of the originator - typically an ActorProfile or Process such as a GovernanceService.
      * @param originatorEngineName optional unique name of the governance engine (if initiated by a governance engine)
+     * @param defaultZoneMembership governance zones for the elements created by the governance service(s)
      * @param methodName calling method
      *
      * @return unique identifier of the governance action
@@ -1769,6 +1786,7 @@ public class EngineActionHandler<B> extends OpenMetadataAPIGenericHandler<B>
                                                               String                requestSourceName,
                                                               String                originatorServiceName,
                                                               String                originatorEngineName,
+                                                              List<String>          defaultZoneMembership,
                                                               String                methodName) throws InvalidParameterException,
                                                                                                     UserNotAuthorizedException,
                                                                                                     PropertyServerException
@@ -1869,6 +1887,7 @@ public class EngineActionHandler<B> extends OpenMetadataAPIGenericHandler<B>
                                   iscQualifiedName,
                                   governanceActionProcessStepGUID,
                                   governanceActionProcessStepName,
+                                  defaultZoneMembership,
                                   methodName);
     }
 
@@ -3164,6 +3183,15 @@ public class EngineActionHandler<B> extends OpenMetadataAPIGenericHandler<B>
                                                                                     properties,
                                                                                     methodName);
 
+                        /*
+                         * The zones for the elements created by the governance services are passed on to the
+                         * engine actions that follow this one in the process.
+                         */
+                        List<String> defaultZoneMembership = repositoryHelper.getStringArrayProperty(serviceName,
+                                                                                                    OpenMetadataProperty.DEFAULT_ZONE_MEMBERSHIP.name,
+                                                                                                    properties,
+                                                                                                    methodName);
+
                         String iscQualifiedName = repositoryHelper.getStringProperty(serviceName,
                                                                                     OpenMetadataProperty.ISC_QUALIFIED_NAME.name,
                                                                                     properties,
@@ -3231,6 +3259,7 @@ public class EngineActionHandler<B> extends OpenMetadataAPIGenericHandler<B>
                                                                                    newActionTargets,
                                                                                    onwardRequestParameters.isEmpty() ? null : onwardRequestParameters,
                                                                                    effectiveTime,
+                                                                                   defaultZoneMembership,
                                                                                    methodName);
 
                         /*
@@ -3394,6 +3423,7 @@ public class EngineActionHandler<B> extends OpenMetadataAPIGenericHandler<B>
      * @param newActionTargets unique identifiers of the elements for future governance actions to work on
      * @param callerRequestParameters set of request parameters gathered so far in the process
      * @param effectiveTime             the time that the retrieved elements must be effective for (null for any time, new Date() for now)
+     * @param defaultZoneMembership governance zones for the elements created by the governance service(s)
      * @param methodName calling method
      * @return the number of engine actions that are now waiting to run as a result of this completion
      *
@@ -3412,6 +3442,7 @@ public class EngineActionHandler<B> extends OpenMetadataAPIGenericHandler<B>
                                           List<NewActionTarget> newActionTargets,
                                           Map<String, String>   callerRequestParameters,
                                           Date                  effectiveTime,
+                                          List<String>          defaultZoneMembership,
                                           String                methodName) throws InvalidParameterException,
                                                                                    UserNotAuthorizedException,
                                                                                    PropertyServerException
@@ -3505,6 +3536,7 @@ public class EngineActionHandler<B> extends OpenMetadataAPIGenericHandler<B>
                                                                                                   null,
                                                                                                   null,
                                                                                                   null,
+                                                                                                  defaultZoneMembership,
                                                                                                   methodName);
 
                             /*

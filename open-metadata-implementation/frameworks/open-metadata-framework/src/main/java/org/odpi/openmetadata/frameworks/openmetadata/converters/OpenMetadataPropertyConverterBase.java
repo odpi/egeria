@@ -10916,6 +10916,28 @@ public class OpenMetadataPropertyConverterBase
 
 
     /**
+     * Extract and delete the defaultZoneMembership property from the supplied element properties.
+     *
+     * @param elementProperties properties from element
+     * @return list of zone names
+     */
+    protected List<String> removeDefaultZoneMembership(ElementProperties elementProperties)
+    {
+        final String methodName = "removeDefaultZoneMembership";
+
+        if (elementProperties != null)
+        {
+            return propertyHelper.removeStringArrayProperty(localServiceName,
+                                                            OpenMetadataProperty.DEFAULT_ZONE_MEMBERSHIP.name,
+                                                            elementProperties,
+                                                            methodName);
+        }
+
+        return null;
+    }
+
+
+    /**
      * Extract and delete the mandatoryGuards property from the supplied element properties.
      *
      * @param elementProperties properties from element
@@ -17180,6 +17202,7 @@ public class OpenMetadataPropertyConverterBase
                 ((CatalogTargetProperties)relationshipBeanProperties).setTemplates(this.removeTemplates(elementProperties));
                 ((CatalogTargetProperties)relationshipBeanProperties).setPermittedSynchronization(this.removePermittedSynchronization(elementProperties));
                 ((CatalogTargetProperties)relationshipBeanProperties).setDeleteMethod(this.removeDeleteMethod(elementProperties));
+                ((CatalogTargetProperties)relationshipBeanProperties).setDefaultZoneMembership(this.removeDefaultZoneMembership(elementProperties));
             }
             else if (propertyHelper.isTypeOf(relationshipHeader, OpenMetadataType.CATALOG_TEMPLATE_RELATIONSHIP.typeName))
             {
@@ -20649,6 +20672,7 @@ public class OpenMetadataPropertyConverterBase
 
                                 ((EngineActionProperties) beanProperties).setDomainIdentifier(this.removeDomainIdentifier(elementProperties));
                                 ((EngineActionProperties) beanProperties).setMandatoryGuards(this.removeMandatoryGuards(elementProperties));
+                                ((EngineActionProperties) beanProperties).setDefaultZoneMembership(this.removeDefaultZoneMembership(elementProperties));
                                 ((EngineActionProperties) beanProperties).setReceivedGuards(this.removeReceivedGuards(elementProperties));
                                 ((EngineActionProperties) beanProperties).setExecutorEngineGUID(this.removeExecutorEngineGUID(elementProperties));
                                 ((EngineActionProperties) beanProperties).setExecutorEngineName(this.removeExecutorEngineName(elementProperties));

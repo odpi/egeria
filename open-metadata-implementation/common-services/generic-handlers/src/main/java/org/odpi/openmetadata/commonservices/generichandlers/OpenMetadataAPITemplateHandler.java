@@ -1089,7 +1089,7 @@ public class OpenMetadataAPITemplateHandler<B> extends OpenMetadataAPIGenericHan
                                            newAnchorEntity.getType().getTypeDefName(),
                                            this.getDomainName(newAnchorEntity),
                                            this.getAnchorScopeGUIDFromAnchorsClassification(newAnchorEntity, methodName),
-                                           this.getZoneMembershipFromClassification(newAnchorEntity, methodName),
+                                           this.getEffectiveZoneMembership(newAnchorEntity, methodName),
                                            methodName);
             }
         }

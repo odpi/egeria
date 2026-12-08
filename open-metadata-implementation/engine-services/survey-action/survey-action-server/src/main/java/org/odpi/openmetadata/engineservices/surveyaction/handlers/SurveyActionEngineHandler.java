@@ -13,6 +13,7 @@ import org.odpi.openmetadata.frameworks.openmetadata.ffdc.InvalidParameterExcept
 import org.odpi.openmetadata.frameworks.openmetadata.ffdc.PropertyServerException;
 import org.odpi.openmetadata.frameworks.openmetadata.ffdc.UserNotAuthorizedException;
 import org.odpi.openmetadata.frameworks.openmetadata.client.OpenMetadataClient;
+import org.odpi.openmetadata.frameworks.openmetadata.connectorcontext.DefaultZoneOpenMetadataClient;
 import org.odpi.openmetadata.frameworks.opengovernance.controls.ActionTarget;
 import org.odpi.openmetadata.frameworks.opengovernance.properties.ActionTargetElement;
 import org.odpi.openmetadata.frameworks.opengovernance.properties.RequestSourceElement;
@@ -42,7 +43,6 @@ public class SurveyActionEngineHandler extends GovernanceEngineHandler
 {
     private final ConnectedAssetClient connectedAssetClient;    /* Initialized in constructor */
     private final OpenMetadataClient   openMetadataClient;      /* Initialized in constructor */
-    private final AnnotationHandler    annotationHandler;      /* Initialized in constructor */
 
     private final PropertyHelper       propertyHelper   = new PropertyHelper();
 
@@ -80,10 +80,6 @@ public class SurveyActionEngineHandler extends GovernanceEngineHandler
 
         this.connectedAssetClient = connectedAssetClient;
         this.openMetadataClient   = openMetadataClient;
-        this.annotationHandler    = new AnnotationHandler(localServerName,
-                                                          auditLog,
-                                                          EngineServiceDescription.SURVEY_ACTION_OMES.getEngineServiceFullName(),
-                                                          openMetadataClient);
     }
 
 
@@ -97,6 +93,7 @@ public class SurveyActionEngineHandler extends GovernanceEngineHandler
      * @param requestParameters name-value properties to control the governance service
      * @param requestSourceElements metadata elements associated with the request to the governance service
      * @param actionTargetElements metadata elements that need to be worked on by the governance service
+     * @param defaultZoneMembership governance zones for the elements created by the governance service
      *
      * @throws InvalidParameterException one of the parameters is null or invalid.
      * @throws UserNotAuthorizedException the user is not authorized to issue this request.
@@ -109,7 +106,8 @@ public class SurveyActionEngineHandler extends GovernanceEngineHandler
                                      Date                       requestedStartDate,
                                      Map<String, String>        requestParameters,
                                      List<RequestSourceElement> requestSourceElements,
-                                     List<ActionTargetElement>  actionTargetElements) throws InvalidParameterException,
+                                     List<ActionTargetElement>  actionTargetElements,
+                                     List<String>               defaultZoneMembership) throws InvalidParameterException,
                                                                                              UserNotAuthorizedException,
                                                                                              PropertyServerException
     {
@@ -137,6 +135,7 @@ public class SurveyActionEngineHandler extends GovernanceEngineHandler
                                                                                                                engineActionGUID,
                                                                                                                requesterUserId,
                                                                                                                requestedStartDate,
+                                                                                                               defaultZoneMembership,
                                                                                                                governanceServiceCache);
 
                     super.startServiceExecutionThread(engineActionGUID,
@@ -270,6 +269,7 @@ public class SurveyActionEngineHandler extends GovernanceEngineHandler
      * @param engineActionGUID unique identifier of the associated engine action entity
      * @param requesterUserId original user requesting this governance service
      * @param requestedStartDate date/time that the governance service should start executing
+     * @param defaultZoneMembership governance zones for the elements created by the survey action service
      * @param governanceServiceCache factory for survey action services
      *
      * @return unique identifier for this request.
@@ -285,6 +285,7 @@ public class SurveyActionEngineHandler extends GovernanceEngineHandler
                                                                      String                    engineActionGUID,
                                                                      String                    requesterUserId,
                                                                      Date                      requestedStartDate,
+                                                                     List<String>              defaultZoneMembership,
                                                                      GovernanceServiceCache    governanceServiceCache) throws InvalidParameterException,
                                                                                                                               UserNotAuthorizedException,
                                                                                                                               PropertyServerException
@@ -299,10 +300,19 @@ public class SurveyActionEngineHandler extends GovernanceEngineHandler
                                              " by the " + governanceServiceCache.getGovernanceServiceName() + " survey action service running on survey action engine " +
                                              governanceEngineProperties.getDisplayName() + " (" + governanceEngineName + ").";
 
+        /*
+         * Every element that the survey creates is created through this client so that it is placed in the
+         * engine action's default zones.
+         */
+        DefaultZoneOpenMetadataClient defaultZoneClient = new DefaultZoneOpenMetadataClient(openMetadataClient, defaultZoneMembership);
+
         AnnotationStore annotationStore = new AnnotationStore(engineUserId,
                                                               assetGUID,
-                                                              openMetadataClient,
-                                                              annotationHandler,
+                                                              defaultZoneClient,
+                                                              new AnnotationHandler(serverName,
+                                                                                    auditLog,
+                                                                                    EngineServiceDescription.SURVEY_ACTION_OMES.getEngineServiceFullName(),
+                                                                                    defaultZoneClient),
                                                               null,
                                                               null,
                                                               reportQualifiedName,
@@ -318,7 +328,7 @@ public class SurveyActionEngineHandler extends GovernanceEngineHandler
                                                            new AssetHandler(serverName,
                                                                             auditLog,
                                                                             engineServiceName,
-                                                                            openMetadataClient),
+                                                                            defaultZoneClient),
                                                            auditLog);
 
 
@@ -331,7 +341,7 @@ public class SurveyActionEngineHandler extends GovernanceEngineHandler
                                                         engineUserId,
                                                         governanceServiceCache.getGovernanceServiceGUID(),
                                                         governanceServiceCache.getGenerateIntegrationReport(),
-                                                        openMetadataClient,
+                                                        defaultZoneClient,
                                                         auditLog,
                                                         maxPageSize,
                                                         governanceServiceCache.getDeleteMethod(),

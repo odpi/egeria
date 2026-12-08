@@ -108,16 +108,6 @@ public enum OMFAuditCode implements AuditLogMessageSet
                           "https://egeria-project.org/frameworks/omf/overview/"),
 
     /**
-     * OPEN-METADATA-0013 -The {0} connector received an unexpected exception {1} during method {2}; the error message was: {3}
-     */
-    UNEXPECTED_EXCEPTION("OPEN-METADATA-0013",
-                         AuditLogRecordSeverityLevel.EXCEPTION,
-                         "The {0} connector received an unexpected exception {1} during method {2}; the error message was: {3}",
-                         "The connector records the error anf tries to continue; subsequent errors may occur as a result of this initial failure",
-                         "Use the details from the error message to determine the cause of the error and retry the request once it is resolved.",
-                         "https://egeria-project.org/frameworks/omf/overview/"),
-
-    /**
      * OPEN-METADATA-0015 - The valid metadata value {0} for property {1} is not found
      */
     VALID_METADATA_MISSING("OPEN-METADATA-0015",

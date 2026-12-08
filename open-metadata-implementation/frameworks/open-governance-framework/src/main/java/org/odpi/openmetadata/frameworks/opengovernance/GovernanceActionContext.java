@@ -148,7 +148,7 @@ public class GovernanceActionContext extends ConnectorContextBase implements Gov
                                                                        connectorGUID,
                                                                        externalSourceGUID,
                                                                        externalSourceName,
-                                                                       openMetadataClient,
+                                                                       this.openMetadataClient,
                                                                        openGovernanceClient,
                                                                        auditLog,
                                                                        maxPageSize);
@@ -1228,7 +1228,8 @@ public class GovernanceActionContext extends ConnectorContextBase implements Gov
                                                         null,
                                                         null,
                                                         engineActionGUID,
-                                                        governanceEngineName);
+                                                        governanceEngineName,
+                                                        this.getDefaultZoneMembership());
     }
 
 
@@ -1291,7 +1292,8 @@ public class GovernanceActionContext extends ConnectorContextBase implements Gov
                                                         iscQualifiedName,
                                                         null,
                                                         engineActionGUID,
-                                                        governanceEngineName);
+                                                        governanceEngineName,
+                                                        this.getDefaultZoneMembership());
     }
 
     /**
@@ -1334,7 +1336,8 @@ public class GovernanceActionContext extends ConnectorContextBase implements Gov
                                                                 requestParameters,
                                                                 originatorServiceName,
                                                                 originatorEngineName,
-                                                                iscQualifiedName);
+                                                                iscQualifiedName,
+                                                                this.getDefaultZoneMembership());
     }
 
 
@@ -1375,7 +1378,8 @@ public class GovernanceActionContext extends ConnectorContextBase implements Gov
                                                                    requestParameters,
                                                                    null,
                                                                    null,
-                                                                   iscQualifiedName);
+                                                                   iscQualifiedName,
+                                                                   this.getDefaultZoneMembership());
     }
 
 

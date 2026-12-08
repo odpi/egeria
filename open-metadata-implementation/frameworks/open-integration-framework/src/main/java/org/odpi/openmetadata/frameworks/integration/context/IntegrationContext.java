@@ -24,6 +24,7 @@ import org.odpi.openmetadata.frameworks.opengovernance.properties.CatalogTarget;
 import org.odpi.openmetadata.frameworks.openmetadata.client.OpenMetadataClient;
 import org.odpi.openmetadata.frameworks.openmetadata.connectorcontext.AssetClient;
 import org.odpi.openmetadata.frameworks.openmetadata.connectorcontext.ConnectorContextBase;
+import org.odpi.openmetadata.frameworks.openmetadata.connectorcontext.DefaultZoneOpenMetadataClient;
 import org.odpi.openmetadata.frameworks.openmetadata.enums.DeleteMethod;
 import org.odpi.openmetadata.frameworks.openmetadata.search.ElementOriginCategory;
 import org.odpi.openmetadata.frameworks.openmetadata.enums.PermittedSynchronization;
@@ -168,7 +169,7 @@ public class IntegrationContext extends ConnectorContextBase
                                                                        connectorGUID,
                                                                        externalSourceGUID,
                                                                        externalSourceName,
-                                                                       openMetadataClient,
+                                                                       this.openMetadataClient,
                                                                        openGovernanceClient,
                                                                        auditLog,
                                                                        maxPageSize);
@@ -176,7 +177,8 @@ public class IntegrationContext extends ConnectorContextBase
 
 
     /**
-     * Return a new context for a configured catalog target.
+     * Return a new context for a configured catalog target.  The elements that the connector creates through
+     * this context are placed in the catalog target's default zones (if any).
      *
      * @param requestedCatalogTarget details of the catalog target configuration
      * @return new context with the correct external source
@@ -208,7 +210,8 @@ public class IntegrationContext extends ConnectorContextBase
                                         connectorGUID,
                                         generateIntegrationReport,
                                         requestedCatalogTarget.getPermittedSynchronization(),
-                                        openMetadataClient,
+                                        new DefaultZoneOpenMetadataClient(openMetadataClient,
+                                                                          requestedCatalogTarget.getDefaultZoneMembership()),
                                         openMetadataEventClient,
                                         connectedAssetClient,
                                         openLineageListenerManager,

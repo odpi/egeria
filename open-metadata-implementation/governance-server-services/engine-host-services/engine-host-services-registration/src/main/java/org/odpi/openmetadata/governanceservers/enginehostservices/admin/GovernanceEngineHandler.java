@@ -760,7 +760,8 @@ public abstract class GovernanceEngineHandler
                                          latestEngineActionElement.getRequestedStartTime(),
                                          latestEngineActionElement.getRequestParameters(),
                                          latestEngineActionElement.getRequestSourceElements(),
-                                         latestEngineActionElement.getActionTargetElements());
+                                         latestEngineActionElement.getActionTargetElements(),
+                                         latestEngineActionElement.getDefaultZoneMembership());
                 }
                 else if ((latestEngineActionElement.getActionStatus() == ActivityStatus.CANCELLED) &&
                         (engineUserId.equals(latestEngineActionElement.getProcessingEngineUserId())))
@@ -804,6 +805,7 @@ public abstract class GovernanceEngineHandler
      * @param requestParameters name-value properties to control the governance service
      * @param requestSourceElements metadata elements associated with the request to the governance service
      * @param actionTargetElements metadata elements that need to be worked on by the governance service
+     * @param defaultZoneMembership governance zones for the elements created by the governance service
      *
      * @throws InvalidParameterException one of the parameters is null or invalid.
      * @throws UserNotAuthorizedException the user is not authorized to issue this request.
@@ -815,7 +817,8 @@ public abstract class GovernanceEngineHandler
                                               Date                       requestedStartDate,
                                               Map<String, String>        requestParameters,
                                               List<RequestSourceElement> requestSourceElements,
-                                              List<ActionTargetElement>  actionTargetElements) throws InvalidParameterException,
+                                              List<ActionTargetElement>  actionTargetElements,
+                                              List<String>               defaultZoneMembership) throws InvalidParameterException,
                                                                                                       UserNotAuthorizedException,
                                                                                                       PropertyServerException;
 
@@ -838,7 +841,8 @@ public abstract class GovernanceEngineHandler
                                  engineActionElement.getRequestedStartTime(),
                                  engineActionElement.getRequestParameters(),
                                  engineActionElement.getRequestSourceElements(),
-                                 engineActionElement.getActionTargetElements());
+                                 engineActionElement.getActionTargetElements(),
+                                 engineActionElement.getDefaultZoneMembership());
         }
         catch (Exception error)
         {

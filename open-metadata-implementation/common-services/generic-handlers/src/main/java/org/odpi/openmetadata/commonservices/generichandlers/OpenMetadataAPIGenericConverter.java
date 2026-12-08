@@ -2385,6 +2385,28 @@ public abstract class OpenMetadataAPIGenericConverter<B>
 
 
     /**
+     * Extract and delete the defaultZoneMembership property from the supplied instance properties.
+     *
+     * @param instanceProperties properties from entity
+     * @return list of zone names
+     */
+    protected List<String> removeDefaultZoneMembership(InstanceProperties instanceProperties)
+    {
+        final String methodName = "removeDefaultZoneMembership";
+
+        if (instanceProperties != null)
+        {
+            return repositoryHelper.removeStringArrayProperty(serviceName,
+                                                              OpenMetadataProperty.DEFAULT_ZONE_MEMBERSHIP.name,
+                                                              instanceProperties,
+                                                              methodName);
+        }
+
+        return null;
+    }
+
+
+    /**
      * Extract and delete the mandatoryGuards property from the supplied instance properties.
      *
      * @param instanceProperties properties from entity
