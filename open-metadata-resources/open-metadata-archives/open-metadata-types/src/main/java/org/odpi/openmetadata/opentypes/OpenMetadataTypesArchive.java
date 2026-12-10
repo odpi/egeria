@@ -170,6 +170,7 @@ public class OpenMetadataTypesArchive
         update0463EngineActions();
         update0464DynamicIntegrationGroups();
         update0465DuplicateProcessing();
+        update0507ExternalSchemaType();
         add0520ProcessSchemas();
         add0538DirectorySchemas();
         add0565DesignModelBoundaries();
@@ -1035,6 +1036,42 @@ public class OpenMetadataTypesArchive
         properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.MEMBERS_DIFFERING));
         properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.MEMBERS_ONLY_AT_END1));
         properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.MEMBERS_ONLY_AT_END2));
+
+        typeDefPatch.setPropertyDefinitions(properties);
+
+        return typeDefPatch;
+    }
+
+
+    /*
+     * -------------------------------------------------------------------------------------------------------
+     */
+
+    /**
+     * LinkedExternalSchemaType gains the compositionRelationshipType attribute so that it can record how the
+     * schema element is composed with the reusable schema type: extends or includes.
+     */
+    private void update0507ExternalSchemaType()
+    {
+        this.archiveBuilder.addTypeDefPatch(updateLinkedExternalSchemaTypeRelationship());
+    }
+
+
+    /**
+     * Add compositionRelationshipType to LinkedExternalSchemaType.
+     *
+     * @return patch
+     */
+    private TypeDefPatch updateLinkedExternalSchemaTypeRelationship()
+    {
+        TypeDefPatch typeDefPatch = archiveBuilder.getPatchForType(OpenMetadataType.LINKED_EXTERNAL_SCHEMA_TYPE_RELATIONSHIP.typeName);
+
+        typeDefPatch.setUpdatedBy(originatorName);
+        typeDefPatch.setUpdateTime(creationDate);
+
+        List<TypeDefAttribute> properties = new ArrayList<>();
+
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.COMPOSITION_RELATIONSHIP_TYPE));
 
         typeDefPatch.setPropertyDefinitions(properties);
 

@@ -257,6 +257,19 @@ public class CorePackArchiveWriter extends ContentPackBaseArchiveWriter
                                        apiParameterType.getDisplayName());
         }
 
+        /*
+         * Add the valid metadata values used in the compositionRelationshipType property of the LinkedExternalSchemaType relationship.
+         */
+        for (CompositionRelationshipType compositionRelationshipType : CompositionRelationshipType.values())
+        {
+            this.addValidMetadataValue(compositionRelationshipType.getDisplayName(),
+                                       compositionRelationshipType.getDescription(),
+                                       OpenMetadataProperty.COMPOSITION_RELATIONSHIP_TYPE.name,
+                                       OpenMetadataType.LINKED_EXTERNAL_SCHEMA_TYPE_RELATIONSHIP.typeName,
+                                       null,
+                                       compositionRelationshipType.getDisplayName());
+        }
+
         for (ConfidenceLevel confidenceLevel : ConfidenceLevel.values())
         {
             this.addValidMetadataValue(confidenceLevel.getDisplayName(),
