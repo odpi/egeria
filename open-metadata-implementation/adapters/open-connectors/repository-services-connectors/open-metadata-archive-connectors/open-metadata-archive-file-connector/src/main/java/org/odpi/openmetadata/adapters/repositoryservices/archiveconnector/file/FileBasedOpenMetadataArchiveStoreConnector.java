@@ -21,11 +21,20 @@ import org.odpi.openmetadata.repositoryservices.ffdc.exception.RepositoryErrorEx
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.io.BufferedInputStream;
 import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.nio.file.Files;
+import java.util.zip.GZIPInputStream;
+import java.util.zip.GZIPOutputStream;
 
 /**
- * FileBasedOpenMetadataArchiveStoreConnector provides a connector that can read an Open Metadata Archive file coded in JSON.
+ * FileBasedOpenMetadataArchiveStoreConnector provides a connector that can read and write an Open Metadata Archive
+ * file coded in JSON.  The archive is written gzip-compressed, which keeps the content packs far below the file size
+ * limits of source repositories such as GitHub.  When reading, it checks the first bytes of the file for the gzip
+ * signature, so archives written as plain JSON (by older releases, or by hand or by scripts) are still read.
  */
 public class FileBasedOpenMetadataArchiveStoreConnector extends OpenMetadataArchiveStoreConnector
 {
@@ -115,9 +124,10 @@ public class FileBasedOpenMetadataArchiveStoreConnector extends OpenMetadataArch
             logRecord(actionDescription,
                       FileBasedOpenMetadataArchiveStoreConnectorAuditCode.OPENING_FILE.getMessageDefinition(archiveStoreName));
 
-            String configStoreFileContents = FileUtils.readFileToString(archiveStoreFile, "UTF-8");
-
-            newOpenMetadataArchive = OBJECT_READER.readValue(configStoreFileContents, OpenMetadataArchive.class);
+            try (InputStream archiveStream = openArchiveFile(archiveStoreFile))
+            {
+                newOpenMetadataArchive = OBJECT_READER.readValue(archiveStream, OpenMetadataArchive.class);
+            }
         }
         catch (IOException ioException)
         {
@@ -164,20 +174,61 @@ public class FileBasedOpenMetadataArchiveStoreConnector extends OpenMetadataArch
             }
             else
             {
-                String archiveStoreFileContents = getArchiveFileContents(archiveContents);
-
-                FileUtils.writeStringToFile(archiveStoreFile, archiveStoreFileContents, (String)null,false);
+                /*
+                 * GZIPOutputStream writes a zero modification time into the gzip header, so the same contents
+                 * always produce the same file.
+                 */
+                try (OutputStream archiveStream = new GZIPOutputStream(FileUtils.openOutputStream(archiveStoreFile)))
+                {
+                    OBJECT_WRITER.writeValue(archiveStream, archiveContents);
+                }
             }
         }
         catch (IOException   ioException)
         {
-            log.debug("Unusable Server config Store :(", ioException);
+            log.error("Unable to write open metadata archive " + archiveStoreName, ioException);
         }
     }
 
 
     /**
-     * Return the contents of an archive as they are written to its file.
+     * Open an archive file for reading.  A gzip-compressed archive is decompressed as it is read; any other file
+     * is returned as it is, so archives stored as plain JSON can still be read.
+     *
+     * @param archiveFile archive file
+     * @return stream of the archive's JSON
+     * @throws IOException the file could not be opened
+     */
+    public static InputStream openArchiveFile(File archiveFile) throws IOException
+    {
+        InputStream archiveStream = new BufferedInputStream(Files.newInputStream(archiveFile.toPath()));
+
+        try
+        {
+            archiveStream.mark(2);
+
+            int firstByte  = archiveStream.read();
+            int secondByte = archiveStream.read();
+
+            archiveStream.reset();
+
+            if ((firstByte == (GZIPInputStream.GZIP_MAGIC & 0xff)) && (secondByte == (GZIPInputStream.GZIP_MAGIC >> 8)))
+            {
+                return new GZIPInputStream(archiveStream);
+            }
+
+            return archiveStream;
+        }
+        catch (IOException ioException)
+        {
+            archiveStream.close();
+            throw ioException;
+        }
+    }
+
+
+    /**
+     * Return the JSON contents of an archive as they are written to its file, before compression.
      *
      * @param archiveContents archive
      * @return JSON

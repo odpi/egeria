@@ -12,6 +12,9 @@ or [while the server is running](https://egeria-project.org/guides/operations/ad
 This directory holds the archives that are built by the Egeria build and shipped in the *omag-server-platform*
 assembly, where they are found in the `platform/content-packs` directory.
 
+The archives are gzip-compressed JSON.  To read one, decompress it to standard output, for example
+`gunzip -c CoreContentPack.omarchive | jq .`  Archives stored as plain JSON can still be loaded.
+
 ## Technology content packs
 
 These archives contain the metadata descriptions of the connectors supplied by Egeria, along with the associated
