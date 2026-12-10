@@ -18,13 +18,16 @@ import static com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.PUBLIC_
  * describe this element are checked for one of the same type with the same annotationType and annotationSubject,
  * which is updated and reused rather than a duplicate created.
  * If it is null, the annotation describes the element that the survey report describes.
+ * The mergeUpdate flag says whether the properties of a reused annotation are merged with the supplied properties
+ * (true - the default) or replaced by them (false).  A reused annotation keeps its qualifiedName either way.
  */
 @JsonAutoDetect(getterVisibility=PUBLIC_ONLY, setterVisibility=PUBLIC_ONLY, fieldVisibility=NONE)
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonIgnoreProperties(ignoreUnknown=true)
 public class NewAnnotationRequestBody extends NewElementRequestBody
 {
-    private String describedElementGUID = null;
+    private String  describedElementGUID = null;
+    private boolean mergeUpdate          = true;
 
 
     /**
@@ -47,6 +50,7 @@ public class NewAnnotationRequestBody extends NewElementRequestBody
         if (template instanceof NewAnnotationRequestBody newAnnotationRequestBody)
         {
             this.describedElementGUID = newAnnotationRequestBody.getDescribedElementGUID();
+            this.mergeUpdate          = newAnnotationRequestBody.getMergeUpdate();
         }
     }
 
@@ -76,6 +80,30 @@ public class NewAnnotationRequestBody extends NewElementRequestBody
 
 
     /**
+     * Return whether the properties of a reused annotation are merged with the supplied properties (true) or
+     * replaced by them (false).
+     *
+     * @return boolean
+     */
+    public boolean getMergeUpdate()
+    {
+        return mergeUpdate;
+    }
+
+
+    /**
+     * Set up whether the properties of a reused annotation are merged with the supplied properties (true) or
+     * replaced by them (false).
+     *
+     * @param mergeUpdate boolean
+     */
+    public void setMergeUpdate(boolean mergeUpdate)
+    {
+        this.mergeUpdate = mergeUpdate;
+    }
+
+
+    /**
      * JSON-style toString.
      *
      * @return list of properties and their values.
@@ -85,6 +113,7 @@ public class NewAnnotationRequestBody extends NewElementRequestBody
     {
         return "NewAnnotationRequestBody{" +
                 "describedElementGUID='" + describedElementGUID + '\'' +
+                ", mergeUpdate=" + mergeUpdate +
                 "} " + super.toString();
     }
 
@@ -110,7 +139,8 @@ public class NewAnnotationRequestBody extends NewElementRequestBody
         {
             return false;
         }
-        return Objects.equals(describedElementGUID, that.describedElementGUID);
+        return mergeUpdate == that.mergeUpdate &&
+                Objects.equals(describedElementGUID, that.describedElementGUID);
     }
 
 
@@ -122,6 +152,6 @@ public class NewAnnotationRequestBody extends NewElementRequestBody
     @Override
     public int hashCode()
     {
-        return Objects.hash(super.hashCode(), describedElementGUID);
+        return Objects.hash(super.hashCode(), describedElementGUID, mergeUpdate);
     }
 }

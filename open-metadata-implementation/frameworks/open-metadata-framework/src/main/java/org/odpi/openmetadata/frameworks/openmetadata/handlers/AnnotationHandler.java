@@ -20,6 +20,7 @@ import org.odpi.openmetadata.frameworks.openmetadata.properties.OpenMetadataElem
 import org.odpi.openmetadata.frameworks.openmetadata.properties.RelatedMetadataElement;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.RelatedMetadataElementList;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.RelationshipProperties;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.ReferenceableProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.surveyreports.*;
 import org.odpi.openmetadata.frameworks.openmetadata.refdata.MeasurementState;
 import org.odpi.openmetadata.frameworks.openmetadata.search.*;
@@ -174,9 +175,10 @@ public class AnnotationHandler extends OpenMetadataHandlerBase
      *     only used when the report describes no element.</li>
      *     <li>The described element defaults to that anchor, as it does for a survey.</li>
      *     <li>Initial classifications and parent relationship properties are used when the annotation is created.
-     *     A reused annotation keeps its classifications; the supplied properties are merged into it, and the
-     *     parent relationship properties are placed on the ReportedAnnotation relationship that links it to the
-     *     new report.</li>
+     *     A reused annotation keeps its classifications, and the parent relationship properties are placed on the
+     *     ReportedAnnotation relationship that links it to the new report.</li>
+     *     <li>A reused annotation is updated with the supplied properties.  If mergeUpdate is true, they are merged
+     *     into its existing properties; otherwise they replace them.  Either way, it keeps its qualifiedName.</li>
      * </ul>
      * Any other annotation is created as requested, and linked to the described element if one is supplied.
      *
@@ -187,6 +189,8 @@ public class AnnotationHandler extends OpenMetadataHandlerBase
      * @param parentRelationshipProperties properties to include in parent relationship
      * @param describedElementGUID unique identifier of the element the annotation describes (null for the
      *                             survey report's anchor, or for no AssociatedAnnotation outside a survey report)
+     * @param mergeUpdate when a matching annotation is reused, should the supplied properties be merged into its
+     *                    existing properties (true) or replace them (false)
      * @return unique identifier of the annotation - new or reused - and whether it was created
      * @throws InvalidParameterException  one of the parameters is invalid
      * @throws UserNotAuthorizedException the user is not authorized to issue this request
@@ -197,9 +201,10 @@ public class AnnotationHandler extends OpenMetadataHandlerBase
                                                     Map<String, ClassificationProperties> initialClassifications,
                                                     AnnotationProperties                  properties,
                                                     RelationshipProperties                parentRelationshipProperties,
-                                                    String                                describedElementGUID) throws InvalidParameterException,
-                                                                                                                       UserNotAuthorizedException,
-                                                                                                                       PropertyServerException
+                                                    String                                describedElementGUID,
+                                                    boolean                               mergeUpdate) throws InvalidParameterException,
+                                                                                                              UserNotAuthorizedException,
+                                                                                                              PropertyServerException
     {
         final String methodName = "createOrReuseAnnotation";
         final String propertiesParameterName = "properties";
@@ -240,7 +245,8 @@ public class AnnotationHandler extends OpenMetadataHandlerBase
                                               this.getAllAnnotationsForElement(userId, elementGUID, new QueryOptions(newElementOptions)),
                                               null,
                                               initialClassifications,
-                                              parentRelationshipProperties);
+                                              parentRelationshipProperties,
+                                              mergeUpdate);
         }
 
         String annotationGUID = this.createAnnotation(userId, newElementOptions, initialClassifications, properties, parentRelationshipProperties);
@@ -512,7 +518,8 @@ public class AnnotationHandler extends OpenMetadataHandlerBase
                                           existingAnnotations,
                                           getOptions,
                                           null,
-                                          null);
+                                          null,
+                                          true);
     }
 
 
@@ -532,6 +539,8 @@ public class AnnotationHandler extends OpenMetadataHandlerBase
      * @param initialClassifications classifications for a new annotation (null for none)
      * @param reportedAnnotationProperties properties for the ReportedAnnotation relationship to this survey
      *                                     report (null for none)
+     * @param mergeUpdate should the properties of a reused annotation be merged with the supplied properties
+     *                    (true) or replaced by them (false)
      * @return unique identifier of the annotation - new or reused - and whether it was created
      * @throws InvalidParameterException  one of the parameters is invalid
      * @throws UserNotAuthorizedException the user is not authorized to issue this request
@@ -546,9 +555,10 @@ public class AnnotationHandler extends OpenMetadataHandlerBase
                                                    List<OpenMetadataRootElement>         existingAnnotations,
                                                    GetOptions                            getOptions,
                                                    Map<String, ClassificationProperties> initialClassifications,
-                                                   RelationshipProperties                reportedAnnotationProperties) throws InvalidParameterException,
-                                                                                                                              UserNotAuthorizedException,
-                                                                                                                              PropertyServerException
+                                                   RelationshipProperties                reportedAnnotationProperties,
+                                                   boolean                               mergeUpdate) throws InvalidParameterException,
+                                                                                                             UserNotAuthorizedException,
+                                                                                                             PropertyServerException
     {
         final String elementGUID = describedElementGUID;
 
@@ -602,9 +612,9 @@ public class AnnotationHandler extends OpenMetadataHandlerBase
         String oldestAnnotationGUID = oldestAnnotation.getElementHeader().getGUID();
 
         /*
-         * The new properties are merged into the oldest annotation.
+         * The oldest annotation is updated with the new properties.
          */
-        this.mergeAnnotationProperties(userId, oldestAnnotationGUID, annotationProperties, metadataSourceOptions);
+        this.updateMatchingAnnotation(userId, oldestAnnotation, annotationProperties, mergeUpdate, metadataSourceOptions);
 
         /*
          * The oldest annotation is anchored to the report's subject and linked to this report.  An annotation
@@ -859,38 +869,53 @@ public class AnnotationHandler extends OpenMetadataHandlerBase
 
 
     /**
-     * Merge the properties of a new annotation into the existing annotation that records the same finding.  Only
-     * the supplied properties change.  The qualifiedName is kept, so the annotation still records the survey
-     * that first made the finding.
+     * Update the existing annotation that records the same finding with the properties of a new annotation.  With
+     * a merge update, only the supplied properties change; otherwise the supplied properties replace the existing
+     * ones.  Either way, the qualifiedName is kept, so the annotation still records the survey that first made
+     * the finding.
      *
      * @param userId calling user
-     * @param annotationGUID unique identifier of the existing annotation
+     * @param existingAnnotation the existing annotation
      * @param annotationProperties properties of the new annotation
+     * @param mergeUpdate should the supplied properties be merged into the existing ones (true) or replace them
+     *                    (false)
      * @param metadataSourceOptions external source, effective time and lineage options for the requests
      * @throws InvalidParameterException  one of the parameters is invalid
      * @throws UserNotAuthorizedException the user is not authorized to issue this request
      * @throws PropertyServerException    there is a problem with the metadata store
      */
-    private void mergeAnnotationProperties(String                userId,
-                                           String                annotationGUID,
-                                           AnnotationProperties  annotationProperties,
-                                           MetadataSourceOptions metadataSourceOptions) throws InvalidParameterException,
-                                                                                               UserNotAuthorizedException,
-                                                                                               PropertyServerException
+    private void updateMatchingAnnotation(String                  userId,
+                                          OpenMetadataRootElement existingAnnotation,
+                                          AnnotationProperties    annotationProperties,
+                                          boolean                 mergeUpdate,
+                                          MetadataSourceOptions   metadataSourceOptions) throws InvalidParameterException,
+                                                                                                UserNotAuthorizedException,
+                                                                                                PropertyServerException
     {
         if (annotationProperties != null)
         {
             UpdateOptions updateOptions = new UpdateOptions(metadataSourceOptions);
 
-            updateOptions.setMergeUpdate(true);
+            updateOptions.setMergeUpdate(mergeUpdate);
 
             String qualifiedName = annotationProperties.getQualifiedName();
 
             try
             {
-                annotationProperties.setQualifiedName(null);
+                /*
+                 * A merge update leaves out the qualifiedName so the existing one is unchanged.  A replacement
+                 * would clear it, so the existing qualifiedName is supplied instead.
+                 */
+                String existingQualifiedName = null;
 
-                this.updateAnnotation(userId, annotationGUID, updateOptions, annotationProperties);
+                if ((! mergeUpdate) && (existingAnnotation.getProperties() instanceof ReferenceableProperties existingProperties))
+                {
+                    existingQualifiedName = existingProperties.getQualifiedName();
+                }
+
+                annotationProperties.setQualifiedName(existingQualifiedName);
+
+                this.updateAnnotation(userId, existingAnnotation.getElementHeader().getGUID(), updateOptions, annotationProperties);
             }
             finally
             {

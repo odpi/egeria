@@ -22,6 +22,8 @@ import org.odpi.openmetadata.frameworks.openmetadata.properties.governance.Confi
 import org.odpi.openmetadata.frameworks.openmetadata.properties.surveyreports.ReportedAnnotationProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.surveyreports.ResourceMeasureAnnotationProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.search.NewElementOptions;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.surveyreports.AnnotationProperties;
+import org.odpi.openmetadata.frameworks.openmetadata.search.UpdateOptions;
 import org.odpi.openmetadata.frameworks.openmetadata.search.PropertyHelper;
 import org.odpi.openmetadata.frameworks.openmetadata.search.QueryOptions;
 import org.odpi.openmetadata.frameworks.openmetadata.types.OpenMetadataProperty;
@@ -31,6 +33,7 @@ import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
@@ -40,6 +43,7 @@ import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.isNull;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
@@ -113,7 +117,7 @@ public class AnnotationHandlerCreateOrReuseTest
 
         options.setAnchorGUID(REPORT_1);
 
-        AnnotationHandler.AnnotationResult result = handler.createOrReuseAnnotation(USER_ID, options, null, this.getProperties("orders"), null, null);
+        AnnotationHandler.AnnotationResult result = handler.createOrReuseAnnotation(USER_ID, options, null, this.getProperties("orders"), null, null, true);
 
         assertTrue(result.created());
         assertEquals(result.annotationGUID(), "new-annotation");
@@ -144,7 +148,7 @@ public class AnnotationHandlerCreateOrReuseTest
         this.reportSubject(REPORT_1, ASSET_GUID);
         doReturn("new-annotation").when(handler).createAnnotation(anyString(), any(), any(), any(), any());
 
-        handler.createOrReuseAnnotation(USER_ID, this.reportedAnnotationOptions(REPORT_1), null, this.getProperties("orders"), null, null);
+        handler.createOrReuseAnnotation(USER_ID, this.reportedAnnotationOptions(REPORT_1), null, this.getProperties("orders"), null, null, true);
 
         ArgumentCaptor<NewElementOptions> createOptions = ArgumentCaptor.forClass(NewElementOptions.class);
 
@@ -168,7 +172,7 @@ public class AnnotationHandlerCreateOrReuseTest
 
         options.setAnchorGUID(ASSET_GUID);
 
-        handler.createOrReuseAnnotation(USER_ID, options, null, this.getProperties("orders"), null, null);
+        handler.createOrReuseAnnotation(USER_ID, options, null, this.getProperties("orders"), null, null, true);
 
         ArgumentCaptor<NewElementOptions> createOptions = ArgumentCaptor.forClass(NewElementOptions.class);
 
@@ -197,12 +201,79 @@ public class AnnotationHandlerCreateOrReuseTest
                                                                                     null,
                                                                                     this.getProperties("orders"),
                                                                                     reportedAnnotationProperties,
-                                                                                    null);
+                                                                                    null, true);
 
         assertFalse(result.created());
         assertEquals(result.annotationGUID(), "orders-annotation");
         verify(handler, never()).createAnnotation(anyString(), any(), any(), any(), any());
         verify(handler, times(1)).attachAnnotationToReport(anyString(), eq(REPORT_2), eq("orders-annotation"), any(), eq(reportedAnnotationProperties));
+    }
+
+
+    /**
+     * With mergeUpdate true, the supplied properties are merged into the reused annotation, and its qualifiedName
+     * is left out of the update so it is unchanged.
+     *
+     * @throws Exception not expected
+     */
+    @Test public void testMergeUpdateIsPassedToTheUpdate() throws Exception
+    {
+        this.surveyReport(REPORT_2, ASSET_GUID);
+        this.candidates(ASSET_GUID, this.getAnnotation("orders-annotation", REPORT_1, "orders"));
+
+        ArgumentCaptor<UpdateOptions> updateOptions             = ArgumentCaptor.forClass(UpdateOptions.class);
+        List<String>                  qualifiedNamesSentToStore = new ArrayList<>();
+
+        doAnswer(invocation ->
+                 {
+                     qualifiedNamesSentToStore.add(((AnnotationProperties)invocation.getArgument(3)).getQualifiedName());
+                     return true;
+                 }).when(handler).updateAnnotation(anyString(), eq("orders-annotation"), updateOptions.capture(), any());
+
+        ResourceMeasureAnnotationProperties properties    = this.getProperties("orders");
+        String                              qualifiedName = properties.getQualifiedName();
+
+        handler.createOrReuseAnnotation(USER_ID, this.reportedAnnotationOptions(REPORT_2), null, properties, null, null, true);
+
+        assertTrue(updateOptions.getValue().getMergeUpdate());
+        assertEquals(qualifiedNamesSentToStore, Collections.singletonList(null));
+        assertEquals(properties.getQualifiedName(), qualifiedName, "the caller's properties should be left as they were");
+    }
+
+
+    /**
+     * With mergeUpdate false, the supplied properties replace those of the reused annotation.  A replacement would
+     * clear the qualifiedName, so the existing annotation's qualifiedName is sent instead of the supplied one.
+     *
+     * @throws Exception not expected
+     */
+    @Test public void testReplaceUpdateKeepsExistingQualifiedName() throws Exception
+    {
+        OpenMetadataRootElement existingAnnotation = this.getAnnotation("orders-annotation", REPORT_1, "orders");
+        String                  existingQualifiedName = ((ResourceMeasureAnnotationProperties)existingAnnotation.getProperties()).getQualifiedName();
+
+        this.surveyReport(REPORT_2, ASSET_GUID);
+        this.candidates(ASSET_GUID, existingAnnotation);
+
+        ArgumentCaptor<UpdateOptions> updateOptions             = ArgumentCaptor.forClass(UpdateOptions.class);
+        List<String>                  qualifiedNamesSentToStore = new ArrayList<>();
+
+        doAnswer(invocation ->
+                 {
+                     qualifiedNamesSentToStore.add(((AnnotationProperties)invocation.getArgument(3)).getQualifiedName());
+                     return true;
+                 }).when(handler).updateAnnotation(anyString(), eq("orders-annotation"), updateOptions.capture(), any());
+
+        ResourceMeasureAnnotationProperties properties    = this.getProperties("orders");
+        String                              qualifiedName = properties.getQualifiedName();
+
+        AnnotationHandler.AnnotationResult result = handler.createOrReuseAnnotation(USER_ID, this.reportedAnnotationOptions(REPORT_2), null, properties, null, null, false);
+
+        assertFalse(result.created());
+        assertEquals(result.annotationGUID(), "orders-annotation");
+        assertFalse(updateOptions.getValue().getMergeUpdate());
+        assertEquals(qualifiedNamesSentToStore, List.of(existingQualifiedName));
+        assertEquals(properties.getQualifiedName(), qualifiedName, "the caller's properties should be left as they were");
     }
 
 
@@ -222,7 +293,7 @@ public class AnnotationHandlerCreateOrReuseTest
                                                                                     null,
                                                                                     this.getProperties("orders"),
                                                                                     null,
-                                                                                    COLUMN_GUID);
+                                                                                    COLUMN_GUID, true);
 
         assertFalse(result.created());
         assertEquals(result.annotationGUID(), "column-annotation");
@@ -246,7 +317,7 @@ public class AnnotationHandlerCreateOrReuseTest
                                                                                     null,
                                                                                     this.getProperties("orders"),
                                                                                     null,
-                                                                                    COLUMN_GUID);
+                                                                                    COLUMN_GUID, true);
 
         assertTrue(result.created());
 
@@ -279,7 +350,7 @@ public class AnnotationHandlerCreateOrReuseTest
                                         classifications,
                                         this.getProperties("orders"),
                                         reportedAnnotationProperties,
-                                        null);
+                                        null, true);
 
         verify(handler).createAnnotation(anyString(), any(), eq(classifications), any(), eq(reportedAnnotationProperties));
     }
@@ -300,7 +371,7 @@ public class AnnotationHandlerCreateOrReuseTest
         options.setAnchorGUID(ASSET_GUID);
         options.setIsOwnAnchor(false);
 
-        AnnotationHandler.AnnotationResult result = handler.createOrReuseAnnotation(USER_ID, options, null, this.getProperties("orders"), null, null);
+        AnnotationHandler.AnnotationResult result = handler.createOrReuseAnnotation(USER_ID, options, null, this.getProperties("orders"), null, null, true);
 
         assertTrue(result.created());
 
@@ -312,7 +383,7 @@ public class AnnotationHandlerCreateOrReuseTest
         verify(handler, never()).linkAnnotationToDescribedElement(anyString(), anyString(), anyString(), any(), any());
         verify(openMetadataClient, never()).getMetadataElementByGUID(anyString(), anyString(), any());
 
-        handler.createOrReuseAnnotation(USER_ID, options, null, this.getProperties("orders"), null, COLUMN_GUID);
+        handler.createOrReuseAnnotation(USER_ID, options, null, this.getProperties("orders"), null, COLUMN_GUID, true);
 
         verify(handler).linkAnnotationToDescribedElement(anyString(), eq(COLUMN_GUID), eq("new-annotation"), any(), any());
     }
@@ -333,7 +404,7 @@ public class AnnotationHandlerCreateOrReuseTest
         when(openMetadataClient.getMetadataElementByGUID(anyString(), eq(ASSET_GUID), any())).thenReturn(dataSet);
 
         expectThrows(InvalidParameterException.class,
-                     () -> handler.createOrReuseAnnotation(USER_ID, this.reportedAnnotationOptions(ASSET_GUID), null, this.getProperties("orders"), null, null));
+                     () -> handler.createOrReuseAnnotation(USER_ID, this.reportedAnnotationOptions(ASSET_GUID), null, this.getProperties("orders"), null, null, true));
 
         verify(handler, never()).createAnnotation(anyString(), any(), any(), any(), any());
     }

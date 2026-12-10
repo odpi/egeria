@@ -41,7 +41,8 @@ public class DataDiscoveryRESTServices extends TokenController
      * is ReportedAnnotation), the same rules apply as for a survey running in the Open Survey Framework: an
      * existing annotation of the same type, with the same annotationType and annotationSubject, that describes
      * the same element is updated with the supplied properties and linked to this report, rather than a
-     * duplicate created.  A new annotation is anchored to the element the survey report describes.  The unique
+     * duplicate created.  The mergeUpdate flag in the request body says whether the supplied properties are merged
+     * into the existing annotation's properties (the default) or replace them.  A new annotation is anchored to the element the survey report describes.  The unique
      * identifier of the existing annotation is returned when it is reused.
      *
      * @param serverName                 name of called server.
@@ -81,7 +82,8 @@ public class DataDiscoveryRESTServices extends TokenController
                                                                                                           requestBody.getInitialClassifications(),
                                                                                                           annotationProperties,
                                                                                                           requestBody.getParentRelationshipProperties(),
-                                                                                                          requestBody.getDescribedElementGUID());
+                                                                                                          requestBody.getDescribedElementGUID(),
+                                                                                                          requestBody.getMergeUpdate());
 
                     response.setGUID(annotationResult.annotationGUID());
                 }

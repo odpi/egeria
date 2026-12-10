@@ -48,6 +48,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -107,7 +108,9 @@ public class DataDiscoveryFVT
      * anchored to the element the report describes and linked to it through AssociatedAnnotation, even though
      * the request names no anchor.  The same finding - same type, annotationType and annotationSubject - reported
      * under the second report reuses the annotation and updates it with the new measurements, keeping its
-     * qualifiedName.  A different annotationSubject, or a different described element, gives a new annotation.
+     * qualifiedName.  With mergeUpdate false, a third report of the finding replaces the annotation's properties
+     * rather than merging into them, and the qualifiedName is still kept.  A different annotationSubject, or a
+     * different described element, gives a new annotation.
      * A request for action annotation is created without a parent.
      */
     @Test
@@ -190,6 +193,38 @@ public class DataDiscoveryFVT
         assertEquals("10% sample", reusedProperties.getMeasurementScope(), "a property that was not supplied was not kept");
         assertTrue(reusedProperties.getMeasurementTime().after(retrievedProperties.getMeasurementTime()),
                    "the measurementTime of the reused annotation was not moved on");
+
+        /*
+         * The same finding again, replacing the properties rather than merging into them.
+         */
+        ResourceProfileLogAnnotationProperties replacementProperties = new ResourceProfileLogAnnotationProperties();
+
+        replacementProperties.setQualifiedName(ViewServicesFvtTestSupport.qualifiedName("ResourceProfileLogAnnotation", "profile-replaced"));
+        replacementProperties.setAnnotationType(ANNOTATION_TYPE);
+        replacementProperties.setAnnotationSubject("customer");
+        replacementProperties.setAnalysisStep(ANALYSIS_STEP);
+        replacementProperties.setSummary("Replacement profile of the surveyed data set");
+
+        NewAnnotationRequestBody replacementRequest = reportedAnnotation(secondReportGUID, replacementProperties, null);
+
+        replacementRequest.setMergeUpdate(false);
+
+        String replacedAnnotationGUID = dataDiscovery.create("/annotations", replacementRequest);
+
+        if (! profileAnnotationGUID.equals(replacedAnnotationGUID))
+        {
+            createdAnnotationGUIDs.add(replacedAnnotationGUID);
+        }
+
+        assertEquals(profileAnnotationGUID, replacedAnnotationGUID, "a matching annotation was not reused when mergeUpdate is false");
+
+        ResourceProfileLogAnnotationProperties replacedProperties = assertInstanceOf(ResourceProfileLogAnnotationProperties.class,
+                                                                                     retrieveAnnotation(profileAnnotationGUID).getProperties());
+
+        assertEquals(profileProperties.getQualifiedName(), replacedProperties.getQualifiedName(), "the replaced annotation was renamed");
+        assertEquals("Replacement profile of the surveyed data set", replacedProperties.getSummary(), "the annotation was not updated with the replacement summary");
+        assertNull(replacedProperties.getMeasurementScope(), "a property that was not supplied was kept, so the properties were merged rather than replaced");
+        assertEquals(MeasurementState.MEASURED.getName(), replacedProperties.getMeasurementState(), "the measurementState did not default to measured");
 
         /*
          * The same annotationType with a different annotationSubject is a different finding.
