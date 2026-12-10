@@ -54,6 +54,7 @@ import org.odpi.openmetadata.frameworks.openmetadata.properties.schema.apis.APIR
 import org.odpi.openmetadata.frameworks.openmetadata.properties.schema.apis.APIResponseProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.schema.apis.APISchemaTypeProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.refdata.APIParameterType;
+import org.odpi.openmetadata.frameworks.openmetadata.refdata.CompositionRelationshipType;
 import org.odpi.openmetadata.frameworks.openmetadata.search.GetOptions;
 import org.odpi.openmetadata.frameworks.openmetadata.search.MakeAnchorOptions;
 import org.odpi.openmetadata.frameworks.openmetadata.search.NewElementOptions;
@@ -1635,10 +1636,14 @@ public class OpenAPIMonitorIntegrationConnector extends IntegrationConnectorBase
                                                   ? this.getBeanSchemaTypeGUID(beanNames.get(0), apiGUID, openAPISpecification)
                                                   : this.getChoiceSchemaTypeGUID(beanNames, apiGUID, openAPISpecification);
 
+            LinkedExternalSchemaTypeProperties linkProperties = new LinkedExternalSchemaTypeProperties();
+
+            linkProperties.setCompositionRelationshipType(CompositionRelationshipType.INCLUDES.getDisplayName());
+
             schemaAttributeClient.linkExternalSchemaType(newGUID,
                                                          linkedSchemaTypeGUID,
                                                          schemaAttributeClient.getMakeAnchorOptions(false),
-                                                         new LinkedExternalSchemaTypeProperties());
+                                                         linkProperties);
         }
         else if (resolvedSchema != null)
         {
@@ -1775,10 +1780,14 @@ public class OpenAPIMonitorIntegrationConnector extends IntegrationConnectorBase
             {
                 SchemaAttributeClient schemaAttributeClient = myContext.getSchemaAttributeClient();
 
+                LinkedExternalSchemaTypeProperties linkProperties = new LinkedExternalSchemaTypeProperties();
+
+                linkProperties.setCompositionRelationshipType(CompositionRelationshipType.EXTENDS.getDisplayName());
+
                 schemaAttributeClient.linkExternalSchemaType(beanSchemaTypeGUID,
                                                              superclassSchemaTypeGUID,
                                                              schemaAttributeClient.getMakeAnchorOptions(false),
-                                                             new LinkedExternalSchemaTypeProperties());
+                                                             linkProperties);
             }
         }
 

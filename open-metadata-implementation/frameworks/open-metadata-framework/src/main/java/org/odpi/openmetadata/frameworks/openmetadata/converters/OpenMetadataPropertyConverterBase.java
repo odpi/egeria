@@ -7323,6 +7323,28 @@ public class OpenMetadataPropertyConverterBase
 
 
     /**
+     * Extract and delete the compositionRelationshipType property from the supplied element properties.
+     *
+     * @param elementProperties properties from element
+     * @return string text or null
+     */
+    protected String removeCompositionRelationshipType(ElementProperties  elementProperties)
+    {
+        final String methodName = "removeCompositionRelationshipType";
+
+        if (elementProperties != null)
+        {
+            return propertyHelper.removeStringProperty(localServiceName,
+                                                       OpenMetadataProperty.COMPOSITION_RELATIONSHIP_TYPE.name,
+                                                       elementProperties,
+                                                       methodName);
+        }
+
+        return null;
+    }
+
+
+    /**
      * Extract and delete the property from the supplied element properties.
      *
      * @param elementProperties properties from element
@@ -17791,6 +17813,8 @@ public class OpenMetadataPropertyConverterBase
             else if (propertyHelper.isTypeOf(relationshipHeader, OpenMetadataType.LINKED_EXTERNAL_SCHEMA_TYPE_RELATIONSHIP.typeName))
             {
                 relationshipBeanProperties = new LinkedExternalSchemaTypeProperties();
+
+                ((LinkedExternalSchemaTypeProperties)relationshipBeanProperties).setCompositionRelationshipType(this.removeCompositionRelationshipType(elementProperties));
             }
             else if (propertyHelper.isTypeOf(relationshipHeader, OpenMetadataType.LINKED_FILE_RELATIONSHIP.typeName))
             {

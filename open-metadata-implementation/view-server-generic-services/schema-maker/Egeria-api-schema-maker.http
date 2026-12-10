@@ -990,6 +990,7 @@ Content-Type: application/json
   "class" : "NewRelationshipRequestBody",
   "properties": {
     "class": "LinkedExternalSchemaTypeProperties",
+    "compositionRelationshipType": "extends",
     "effectiveFrom": "{{$isoTimestamp}}",
     "effectiveTo": "{{$isoTimestamp}}",
     "typeName": "LinkedExternalSchemaType",

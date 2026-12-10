@@ -349,6 +349,11 @@ public enum OpenMetadataProperty
     FORMULA_TYPE("formulaType", DataType.STRING, DataType.STRING.getDisplayName(), "Format of the expression provided in the formula attribute.", "SQL", "dd9b24cb-0359-4915-8b6b-9eae251adc1c"),
 
     /**
+     * Describes how the schema element is composed with the linked external schema type: extends (the schema element inherits the attributes of the external schema type) or includes (the external schema type describes the structure of the schema element).
+     */
+    COMPOSITION_RELATIONSHIP_TYPE("compositionRelationshipType", DataType.STRING, DataType.STRING.getDisplayName(), "Describes how the schema element is composed with the linked external schema type: extends (the schema element inherits the attributes of the external schema type) or includes (the external schema type describes the structure of the schema element).", "extends", "b2ed81e9-047e-46fa-95c6-0180b5a93325"),
+
+    /**
      * Time that the ending action should start.  This is the request time plus any requested wait time.
      */
     REQUESTED_START_TIME("requestedStartTime", DataType.DATE, DataType.DATE.getDisplayName(), "Time that the ending action should start.  This is the request time plus any requested wait time.", null, "7bf281bf-e91c-41f5-883c-af0025d0ad66"),

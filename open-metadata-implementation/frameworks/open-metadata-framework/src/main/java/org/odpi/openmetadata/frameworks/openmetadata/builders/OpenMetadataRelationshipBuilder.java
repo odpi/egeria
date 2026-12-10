@@ -33,6 +33,7 @@ import org.odpi.openmetadata.frameworks.openmetadata.properties.contextevents.Re
 import org.odpi.openmetadata.frameworks.openmetadata.properties.datadictionaries.DataValueAssignmentProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.datadictionaries.LinkedDataFieldProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.designmodels.ConceptBeadAttributeLinkProperties;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.schema.LinkedExternalSchemaTypeProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.designmodels.ConceptBeadRelationshipEndProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.digitalbusiness.AgreementActorProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.digitalbusiness.AgreementItemProperties;
@@ -1288,6 +1289,12 @@ public class OpenMetadataRelationshipBuilder
                 elementProperties = propertyHelper.addStringMapProperty(elementProperties,
                                                                         OpenMetadataProperty.ADDITIONAL_PROPERTIES.name,
                                                                         linkedDataFieldProperties.getAdditionalProperties());
+            }
+            else if (properties instanceof LinkedExternalSchemaTypeProperties linkedExternalSchemaTypeProperties)
+            {
+                elementProperties = propertyHelper.addStringProperty(elementProperties,
+                                                                     OpenMetadataProperty.COMPOSITION_RELATIONSHIP_TYPE.name,
+                                                                     linkedExternalSchemaTypeProperties.getCompositionRelationshipType());
             }
             else if (properties instanceof MediaReferenceProperties mediaReferenceProperties)
             {
