@@ -61,7 +61,7 @@ public class DataDiscoveryResource
     @SecurityRequirement(name = "BearerAuthorization")
 
     @Operation(summary="createAnnotation",
-            description="Create an annotation.  When the annotation is added to a survey report (parent relationship ReportedAnnotation), an existing annotation of the same type, with the same annotationType and annotationSubject, that describes the same element (describedElementGUID, defaulting to the element the survey report describes) is updated with the supplied properties and linked to the report rather than a duplicate created - the same rules as a survey running in the Open Survey Framework.",
+            description="Create an annotation.  When the annotation is added to a survey report (parent relationship ReportedAnnotation), an existing annotation of the same type, with the same annotationType and annotationSubject, that describes the same element (describedElementGUID, defaulting to the element the survey report describes) is updated with the supplied properties and linked to the report rather than a duplicate created - the same rules as a survey running in the Open Survey Framework.  The supplied properties are merged into the existing ones when mergeUpdate is true (the default) and replace them when it is false; the qualifiedName is kept either way.",
             externalDocs=@ExternalDocumentation(description="Further Information",
                     url="https://egeria-project.org/concepts/"))
 
