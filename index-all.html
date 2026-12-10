@@ -22741,7 +22741,7 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Create a new metadata element to represent an operating platform using an existing element as a template.</div>
 </dd>
-<dt><a href="org/odpi/openmetadata/frameworks/openmetadata/handlers/AnnotationHandler.html#createOrReuseAnnotation(java.lang.String,org.odpi.openmetadata.frameworks.openmetadata.search.NewElementOptions,java.util.Map,org.odpi.openmetadata.frameworks.openmetadata.properties.surveyreports.AnnotationProperties,org.odpi.openmetadata.frameworks.openmetadata.properties.RelationshipProperties,java.lang.String)" class="member-name-link">createOrReuseAnnotation(String, NewElementOptions, Map&lt;String, ClassificationProperties&gt;, AnnotationProperties, RelationshipProperties, String)</a> - Method in class org.odpi.openmetadata.frameworks.openmetadata.handlers.<a href="org/odpi/openmetadata/frameworks/openmetadata/handlers/AnnotationHandler.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.handlers">AnnotationHandler</a></dt>
+<dt><a href="org/odpi/openmetadata/frameworks/openmetadata/handlers/AnnotationHandler.html#createOrReuseAnnotation(java.lang.String,org.odpi.openmetadata.frameworks.openmetadata.search.NewElementOptions,java.util.Map,org.odpi.openmetadata.frameworks.openmetadata.properties.surveyreports.AnnotationProperties,org.odpi.openmetadata.frameworks.openmetadata.properties.RelationshipProperties,java.lang.String,boolean)" class="member-name-link">createOrReuseAnnotation(String, NewElementOptions, Map&lt;String, ClassificationProperties&gt;, AnnotationProperties, RelationshipProperties, String, boolean)</a> - Method in class org.odpi.openmetadata.frameworks.openmetadata.handlers.<a href="org/odpi/openmetadata/frameworks/openmetadata/handlers/AnnotationHandler.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.handlers">AnnotationHandler</a></dt>
 <dd>
 <div class="block">Create an annotation, applying the same rules as a survey running in the Open Survey Framework when the
  annotation is being added to a survey report.</div>
@@ -74074,6 +74074,11 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Return whether the classifications from the template are merged with the target element's classifications
  (true), or replace them (false).</div>
+</dd>
+<dt><a href="org/odpi/openmetadata/commonservices/ffdc/rest/NewAnnotationRequestBody.html#getMergeUpdate()" class="member-name-link">getMergeUpdate()</a> - Method in class org.odpi.openmetadata.commonservices.ffdc.rest.<a href="org/odpi/openmetadata/commonservices/ffdc/rest/NewAnnotationRequestBody.html" title="class in org.odpi.openmetadata.commonservices.ffdc.rest">NewAnnotationRequestBody</a></dt>
+<dd>
+<div class="block">Return whether the properties of a reused annotation are merged with the supplied properties (true) or
+ replaced by them (false).</div>
 </dd>
 <dt><a href="org/odpi/openmetadata/frameworks/openmetadata/search/UpdateOptions.html#getMergeUpdate()" class="member-name-link">getMergeUpdate()</a> - Method in class org.odpi.openmetadata.frameworks.openmetadata.search.<a href="org/odpi/openmetadata/frameworks/openmetadata/search/UpdateOptions.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.search">UpdateOptions</a></dt>
 <dd>
@@ -171139,6 +171144,11 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Set up whether the classifications from the template are merged with the target element's classifications
  (true), or replace them (false).</div>
+</dd>
+<dt><a href="org/odpi/openmetadata/commonservices/ffdc/rest/NewAnnotationRequestBody.html#setMergeUpdate(boolean)" class="member-name-link">setMergeUpdate(boolean)</a> - Method in class org.odpi.openmetadata.commonservices.ffdc.rest.<a href="org/odpi/openmetadata/commonservices/ffdc/rest/NewAnnotationRequestBody.html" title="class in org.odpi.openmetadata.commonservices.ffdc.rest">NewAnnotationRequestBody</a></dt>
+<dd>
+<div class="block">Set up whether the properties of a reused annotation are merged with the supplied properties (true) or
+ replaced by them (false).</div>
 </dd>
 <dt><a href="org/odpi/openmetadata/frameworks/openmetadata/search/UpdateOptions.html#setMergeUpdate(boolean)" class="member-name-link">setMergeUpdate(boolean)</a> - Method in class org.odpi.openmetadata.frameworks.openmetadata.search.<a href="org/odpi/openmetadata/frameworks/openmetadata/search/UpdateOptions.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.search">UpdateOptions</a></dt>
 <dd>
