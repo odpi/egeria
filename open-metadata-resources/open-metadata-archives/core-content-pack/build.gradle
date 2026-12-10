@@ -78,6 +78,7 @@ dependencies {
     implementation 'com.fasterxml.jackson.core:jackson-databind'
 
     testImplementation 'org.testng:testng'
+    testImplementation project(':open-metadata-implementation:adapters:open-connectors:repository-services-connectors:open-metadata-archive-connectors:open-metadata-archive-file-connector')
     // TypeReference, used to read the GUID maps, is in jackson-core rather than jackson-databind.
     testImplementation 'com.fasterxml.jackson.core:jackson-core'
 }

@@ -4,6 +4,7 @@ package org.odpi.openmetadata.contentpacks.core;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.odpi.openmetadata.adapters.repositoryservices.archiveconnector.file.FileBasedOpenMetadataArchiveStoreConnector;
 import org.odpi.openmetadata.repositoryservices.connectors.stores.archivestore.properties.OpenMetadataArchive;
 import org.odpi.openmetadata.repositoryservices.connectors.stores.archivestore.properties.OpenMetadataArchiveInstanceStore;
 import org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.instances.EntityDetail;
@@ -15,6 +16,7 @@ import org.testng.annotations.Test;
 
 import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -329,9 +331,9 @@ public class ContentPackIntegrityTest
      */
     private OpenMetadataArchive readArchive(Path archive)
     {
-        try
+        try (InputStream archiveStream = FileBasedOpenMetadataArchiveStoreConnector.openArchiveFile(archive.toFile()))
         {
-            return objectMapper.readValue(archive.toFile(), OpenMetadataArchive.class);
+            return objectMapper.readValue(archiveStream, OpenMetadataArchive.class);
         }
         catch (IOException error)
         {

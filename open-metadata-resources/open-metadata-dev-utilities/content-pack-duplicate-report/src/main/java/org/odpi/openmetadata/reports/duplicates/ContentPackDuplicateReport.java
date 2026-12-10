@@ -5,12 +5,17 @@ package org.odpi.openmetadata.reports.duplicates;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import java.io.BufferedInputStream;
 import java.io.File;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.zip.GZIPInputStream;
 
 /**
  * ContentPackDuplicateReport compares two versions of an open metadata archive and reports the elements they
@@ -158,6 +163,34 @@ public class ContentPackDuplicateReport
 
 
     /**
+     * Open an archive file for reading.  Archives are written gzip-compressed from release 6.4; earlier releases
+     * wrote them as plain JSON.  The first two bytes say which, so archives from any release can be compared.
+     *
+     * @param archiveFile archive to open
+     * @return stream of the archive's JSON
+     * @throws IOException the file could not be opened
+     */
+    private InputStream openArchiveFile(File archiveFile) throws IOException
+    {
+        InputStream archiveStream = new BufferedInputStream(Files.newInputStream(archiveFile.toPath()));
+
+        archiveStream.mark(2);
+
+        int firstByte  = archiveStream.read();
+        int secondByte = archiveStream.read();
+
+        archiveStream.reset();
+
+        if ((firstByte == (GZIPInputStream.GZIP_MAGIC & 0xff)) && (secondByte == (GZIPInputStream.GZIP_MAGIC >> 8)))
+        {
+            return new GZIPInputStream(archiveStream);
+        }
+
+        return archiveStream;
+    }
+
+
+    /**
      * Read an archive and return every entity in it that has a qualified name, keyed by type name and
      * qualified name together - two elements are only the same thing if both agree.
      *
@@ -174,7 +207,12 @@ public class ContentPackDuplicateReport
             throw new IllegalArgumentException(archiveFile.getAbsolutePath() + " is not a file");
         }
 
-        JsonNode archive       = new ObjectMapper().readTree(archiveFile);
+        JsonNode archive;
+
+        try (InputStream archiveStream = openArchiveFile(archiveFile))
+        {
+            archive = new ObjectMapper().readTree(archiveStream);
+        }
         JsonNode instanceStore = archive.get("archiveInstanceStore");
 
         if ((instanceStore == null) || (instanceStore.get("entities") == null))

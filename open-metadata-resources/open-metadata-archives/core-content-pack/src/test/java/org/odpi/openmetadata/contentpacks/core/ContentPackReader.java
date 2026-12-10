@@ -3,6 +3,7 @@
 package org.odpi.openmetadata.contentpacks.core;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.odpi.openmetadata.adapters.repositoryservices.archiveconnector.file.FileBasedOpenMetadataArchiveStoreConnector;
 import org.odpi.openmetadata.repositoryservices.connectors.stores.archivestore.properties.OpenMetadataArchive;
 import org.odpi.openmetadata.repositoryservices.connectors.stores.archivestore.properties.OpenMetadataArchiveInstanceStore;
 import org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.instances.EntityDetail;
@@ -10,6 +11,7 @@ import org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollec
 import org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.instances.InstancePropertyValue;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -22,7 +24,8 @@ import java.util.Set;
  * <br><br>
  * The packs are read back into {@link OpenMetadataArchive} - the platform's own bean - rather than parsed as
  * loose JSON, so a pack the platform could not load fails these checks rather than being quietly
- * misinterpreted by a second reader that understands the format slightly differently.
+ * misinterpreted by a second reader that understands the format slightly differently.  For the same reason the
+ * file is opened by the archive file connector, which decompresses the gzip-compressed packs.
  */
 class ContentPackReader
 {
@@ -84,9 +87,9 @@ class ContentPackReader
             throw new AssertionError("Content pack " + archive + " not found - has it been renamed or moved?");
         }
 
-        try
+        try (InputStream archiveStream = FileBasedOpenMetadataArchiveStoreConnector.openArchiveFile(archive.toFile()))
         {
-            return OBJECT_MAPPER.readValue(archive.toFile(), OpenMetadataArchive.class);
+            return OBJECT_MAPPER.readValue(archiveStream, OpenMetadataArchive.class);
         }
         catch (IOException error)
         {
