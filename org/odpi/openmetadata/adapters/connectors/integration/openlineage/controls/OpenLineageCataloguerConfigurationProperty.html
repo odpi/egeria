@@ -102,7 +102,9 @@ loadScripts(document, 'script');</script>
  control the amount of metadata that the Open Lineage Cataloguer integration connector creates as it receives
  OpenLineage events.  Each property is a boolean that switches a class of metadata on or off.  The lineage
  (processes, data assets and the data flows between them) and the run metrics on the processes are always catalogued.
- The catalog templates used for new processes and data assets are described in <a href="OpenLineageCataloguerTemplateType.html" title="enum class in org.odpi.openmetadata.adapters.connectors.integration.openlineage.controls"><code>OpenLineageCataloguerTemplateType</code></a>.</div>
+ The catalog templates used for new processes and data assets are described in <a href="OpenLineageCataloguerTemplateType.html" title="enum class in org.odpi.openmetadata.adapters.connectors.integration.openlineage.controls"><code>OpenLineageCataloguerTemplateType</code></a>.
+ The connector also recognizes the standard fileSystemName property: the logical name of the file system for the
+ files in an OpenLineage file namespace, which is part of their qualified names (as it is for the files connectors).</div>
 </section>
 <section class="summary">
 <ul class="summary-list">

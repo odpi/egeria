@@ -21843,10 +21843,6 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Create a new metadata element to represent a dataField using an existing element as a template.</div>
 </dd>
-<dt><a href="org/odpi/openmetadata/contentpacks/core/base/ContentPackBaseArchiveWriter.html#createDataFileCatalogTemplate(org.odpi.openmetadata.frameworks.openmetadata.refdata.DeployedImplementationType,java.lang.String,java.lang.String,java.util.Map,java.util.List)" class="member-name-link">createDataFileCatalogTemplate(DeployedImplementationType, String, String, Map&lt;String, Object&gt;, List&lt;PlaceholderPropertyType&gt;)</a> - Method in class org.odpi.openmetadata.contentpacks.core.base.<a href="org/odpi/openmetadata/contentpacks/core/base/ContentPackBaseArchiveWriter.html" title="class in org.odpi.openmetadata.contentpacks.core.base">ContentPackBaseArchiveWriter</a></dt>
-<dd>
-<div class="block">Create a template for a data file and link it to the associated open metadata type.</div>
-</dd>
 <dt><a href="org/odpi/openmetadata/contentpacks/core/base/ContentPackBaseArchiveWriter.html#createDataSetCatalogTemplate(java.lang.String,org.odpi.openmetadata.frameworks.openmetadata.definitions.DeployedImplementationTypeDefinition,java.lang.String,java.lang.String,java.lang.String)" class="member-name-link">createDataSetCatalogTemplate(String, DeployedImplementationTypeDefinition, String, String, String)</a> - Method in class org.odpi.openmetadata.contentpacks.core.base.<a href="org/odpi/openmetadata/contentpacks/core/base/ContentPackBaseArchiveWriter.html" title="class in org.odpi.openmetadata.contentpacks.core.base">ContentPackBaseArchiveWriter</a></dt>
 <dd>
 <div class="block">Create a template for a dataset and link it to the associated open metadata type.</div>
@@ -73023,6 +73019,14 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Return the file on this machine for a path name from the catalog.</div>
 </dd>
+<dt><a href="org/odpi/openmetadata/frameworks/openmetadata/controls/PlaceholderProperty.html#getLocalFileResourcePlaceholderPropertyTypes()" class="member-name-link">getLocalFileResourcePlaceholderPropertyTypes()</a> - Static method in enum class org.odpi.openmetadata.frameworks.openmetadata.controls.<a href="org/odpi/openmetadata/frameworks/openmetadata/controls/PlaceholderProperty.html" title="enum class in org.odpi.openmetadata.frameworks.openmetadata.controls">PlaceholderProperty</a></dt>
+<dd>
+<div class="block">Retrieve the placeholder properties for a file on a local or mounted file system.</div>
+</dd>
+<dt><a href="org/odpi/openmetadata/frameworks/openmetadata/controls/PlaceholderProperty.html#getLocalFolderResourcePlaceholderPropertyTypes()" class="member-name-link">getLocalFolderResourcePlaceholderPropertyTypes()</a> - Static method in enum class org.odpi.openmetadata.frameworks.openmetadata.controls.<a href="org/odpi/openmetadata/frameworks/openmetadata/controls/PlaceholderProperty.html" title="enum class in org.odpi.openmetadata.frameworks.openmetadata.controls">PlaceholderProperty</a></dt>
+<dd>
+<div class="block">Retrieve the placeholder properties for a folder on a local or mounted file system.</div>
+</dd>
 <dt><a href="org/odpi/openmetadata/frameworks/openmetadata/mermaid/AssetGraphMermaidGraphBuilder.html#getLocalLineageGraph()" class="member-name-link">getLocalLineageGraph()</a> - Method in class org.odpi.openmetadata.frameworks.openmetadata.mermaid.<a href="org/odpi/openmetadata/frameworks/openmetadata/mermaid/AssetGraphMermaidGraphBuilder.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.mermaid">AssetGraphMermaidGraphBuilder</a></dt>
 <dd>
 <div class="block">Return the graph of the local lineage relationships.</div>
@@ -117616,11 +117620,13 @@ loadScripts(document, 'script');</script>
 </dd>
 <dt><a href="org/odpi/openmetadata/adapters/connectors/controls/FileStoreTemplateType.html#LOCAL_FILE_TEMPLATE" class="member-name-link">LOCAL_FILE_TEMPLATE</a> - Enum constant in enum class org.odpi.openmetadata.adapters.connectors.controls.<a href="org/odpi/openmetadata/adapters/connectors/controls/FileStoreTemplateType.html" title="enum class in org.odpi.openmetadata.adapters.connectors.controls">FileStoreTemplateType</a></dt>
 <dd>
-<div class="block">Create an asset with the Data File technology type.</div>
+<div class="block">Create just an asset with the Data File technology type for a file on a local or mounted file system, as
+ reported in an OpenLineage file namespace.</div>
 </dd>
 <dt><a href="org/odpi/openmetadata/adapters/connectors/controls/FileStoreTemplateType.html#LOCAL_FOLDER_TEMPLATE" class="member-name-link">LOCAL_FOLDER_TEMPLATE</a> - Enum constant in enum class org.odpi.openmetadata.adapters.connectors.controls.<a href="org/odpi/openmetadata/adapters/connectors/controls/FileStoreTemplateType.html" title="enum class in org.odpi.openmetadata.adapters.connectors.controls">FileStoreTemplateType</a></dt>
 <dd>
-<div class="block">Create an asset with the Data Folder technology type.</div>
+<div class="block">Create just an asset with the Data Folder technology type for a directory on a local or mounted file system,
+ as reported in an OpenLineage file namespace.</div>
 </dd>
 <dt><a href="org/odpi/openmetadata/repositoryservices/ffdc/OMRSAuditCode.html#LOCAL_INSTANCE_WITH_CONFLICTING_TYPES" class="member-name-link">LOCAL_INSTANCE_WITH_CONFLICTING_TYPES</a> - Enum constant in enum class org.odpi.openmetadata.repositoryservices.ffdc.<a href="org/odpi/openmetadata/repositoryservices/ffdc/OMRSAuditCode.html" title="enum class in org.odpi.openmetadata.repositoryservices.ffdc">OMRSAuditCode</a></dt>
 <dd>
