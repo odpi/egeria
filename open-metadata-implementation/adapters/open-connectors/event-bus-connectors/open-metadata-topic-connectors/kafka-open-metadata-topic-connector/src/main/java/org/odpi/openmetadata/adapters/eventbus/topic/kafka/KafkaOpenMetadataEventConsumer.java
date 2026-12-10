@@ -15,6 +15,7 @@ import org.apache.kafka.common.TopicPartition;
 import org.apache.kafka.common.errors.WakeupException;
 import org.odpi.openmetadata.frameworks.auditlog.AuditLog;
 import org.odpi.openmetadata.frameworks.auditlog.AuditLoggingBase;
+import org.odpi.openmetadata.repositoryservices.connectors.openmetadatatopic.IncomingEventState;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -235,6 +236,14 @@ public class KafkaOpenMetadataEventConsumer extends AuditLoggingBase implements 
                     else
                     {
                         log.debug("Ignoring message with key: {} and value: {}",recordKey, recordValue);
+
+                        /*
+                         * An event this server sent itself needs no processing, so it is queued as already processed.
+                         * Without it, the committed offset only moved past this server's own events when an event
+                         * from another server followed them, and a restart read them all again.
+                         */
+                        event.setState(IncomingEventState.DISTRIBUTED_TO_ALL_TOPIC_LISTENERS);
+                        addUnprocessedEvent(consumerRecord.partition(), consumerRecord.topic(), event);
                         countIgnoredMessages++;
                         log.debug("Metrics: ignoredMessages: {}", countIgnoredMessages);
                     }
@@ -410,7 +419,7 @@ public class KafkaOpenMetadataEventConsumer extends AuditLoggingBase implements 
         for(Map.Entry<TopicPartition, BlockingDeque<KafkaIncomingEvent>> entry : unprocessedEventQueues.entrySet()) {
             Queue<KafkaIncomingEvent> queue = entry.getValue();
            
-            KafkaIncomingEvent mostRecentProcessedEvent = removeFullyProcessedEventsFromBeginningOfQueue(queue);
+            KafkaIncomingEvent mostRecentProcessedEvent = removeFullyProcessedEventsFromBeginningOfQueue(entry.getKey(), queue);
             if (mostRecentProcessedEvent != null) {
                 OffsetAndMetadata omd = new OffsetAndMetadata(mostRecentProcessedEvent.getOffset() + 1);
                 commitData.put(entry.getKey(), omd);
@@ -447,14 +456,16 @@ public class KafkaOpenMetadataEventConsumer extends AuditLoggingBase implements 
      * Iteratively removes fully processed event from the beginning of the queue until
      * either the queue is empty or the first entry in the queue has not been fully processed
      * 
+     * @param partition partition that the queued events were read from
      * @param queue incoming events
      * @return the most recent fully processed event that was removed from the queue
      */
-    private KafkaIncomingEvent removeFullyProcessedEventsFromBeginningOfQueue(Queue<KafkaIncomingEvent> queue) {
+    private KafkaIncomingEvent removeFullyProcessedEventsFromBeginningOfQueue(TopicPartition            partition,
+                                                                              Queue<KafkaIncomingEvent> queue) {
         KafkaIncomingEvent lastRemoved = null;
         //Keep fully processed messages from the beginning of the queue until we 
         //encounter a message that is not fully processed or empty the queue
-        while(isFirstEventFullyProcessed(queue)) {
+        while(isFirstEventFullyProcessed(partition, queue)) {
             //The message at the beginning of the queue has been fully processed.  Remove
             //it from the queue and repeat the check.
             lastRemoved = queue.remove();
@@ -471,8 +482,18 @@ public class KafkaOpenMetadataEventConsumer extends AuditLoggingBase implements 
         return lastRemoved;
     }
 
-    private boolean isFirstEventFullyProcessed(Queue<KafkaIncomingEvent> queue) {
-        
+    /**
+     * Return whether the event at the head of the queue can be committed: either every listener has finished
+     * processing it, or it has exceeded the processing timeout.
+     *
+     * @param partition partition that the queued events were read from
+     * @param queue incoming events
+     * @return whether the first event can be committed
+     */
+    private boolean isFirstEventFullyProcessed(TopicPartition            partition,
+                                               Queue<KafkaIncomingEvent> queue) {
+        final String actionDescription = "isFirstEventFullyProcessed";
+
         KafkaIncomingEvent firstEvent = queue.peek();
         if (firstEvent == null) {
             //queue is empty
@@ -482,7 +503,17 @@ public class KafkaOpenMetadataEventConsumer extends AuditLoggingBase implements 
         //check whether the message processing timeout has elapsed (if there is one)
         if (messageProcessingTimeoutMs >= 0 && firstEvent.hasTimeElapsedSinceCreation(messageProcessingTimeoutMs)) {
             //max processing timeout has elapsed, treat the event as being fully processed
-            log.warn("Processing of message at offset {} timed out.", firstEvent.getOffset());
+            if (! firstEvent.isFullyProcessed())
+            {
+                log.warn("Processing of message at offset {} timed out.", firstEvent.getOffset());
+
+                logRecord(actionDescription,
+                          KafkaOpenMetadataTopicConnectorAuditCode.EVENT_PROCESSING_TIMED_OUT.getMessageDefinition(partition.topic(),
+                                                                                                                   Long.toString(firstEvent.getOffset()),
+                                                                                                                   Integer.toString(partition.partition()),
+                                                                                                                   Long.toString(TimeUnit.MINUTES.convert(messageProcessingTimeoutMs, TimeUnit.MILLISECONDS)),
+                                                                                                                   consumerGroupId));
+            }
             return true;
         }
         
@@ -590,104 +621,198 @@ public class KafkaOpenMetadataEventConsumer extends AuditLoggingBase implements 
         public HandleRebalance() {
         }
 
+        /**
+         * Settle where this consumer starts reading the partitions it has just been given.
+         * <br><br>
+         * Only the first assignment needs any work.  After that, a partition handed back by a rebalance carries on
+         * from the offset this consumer group committed for it, which is what Apache Kafka does by default.
+         * <br><br>
+         * On the first assignment, each partition is in one of two states:
+         * <ul>
+         *     <li>The consumer group has committed an offset for it.  This server has read this topic before under
+         *     this group, so it carries on from that offset - picking up every event published while it was down,
+         *     however long that was.  This used to be overridden: the consumer was moved to the first event
+         *     published since this connector started (or to the end of the log), so every event published between
+         *     a crash and the restart was skipped.</li>
+         *     <li>The consumer group has nothing committed for it.  The group is new, so there is no earlier
+         *     position to carry on from, and reading starts from the moment this connector started.  That position
+         *     is committed straight away, so that if the server stops before it has processed an event, the next
+         *     start still carries on from here rather than finding the group with nothing committed again.</li>
+         * </ul>
+         *
+         * @param partitions partitions now assigned to this consumer
+         */
         @Override
-        public void onPartitionsAssigned(Collection<TopicPartition> partitions) {
+        public void onPartitionsAssigned(Collection<TopicPartition> partitions)
+        {
+            if ((! initialPartitionAssignment) || (partitions == null) || (partitions.isEmpty()))
+            {
+                log.debug("PartitionsAssigned Event - no action needed");
+                return;
+            }
 
-            // Check if we need to rewind to handle initial startup case -- but only on first assignment
-            try {
-                if (initialPartitionAssignment) {
-                    log.debug("Received initial PartitionsAssigned event");
+            log.debug("Received initial PartitionsAssigned event for {} partitions", partitions.size());
+            initialPartitionAssignment = false;
 
-                    long partitionCount = partitions.size();
+            Map<TopicPartition, OffsetAndMetadata> committedOffsets;
 
-                    if (partitionCount != 1) {
-                        log.warn("Received PartitionsAssigned event with {} partitions. This is not supported.",partitionCount);
-                    } else {
-                        // there is only one partition, so we can just grab the first one - and we'll try this once only
-                        initialPartitionAssignment = false;
-                        long maxOffsetWanted; // same as 'beginning'
+            try
+            {
+                committedOffsets = consumer.committed(new HashSet<>(partitions));
+            }
+            catch (Exception error)
+            {
+                /*
+                 * Without knowing whether the group has a saved position, the position is left alone.  Apache Kafka
+                 * then uses the committed offset if there is one, and auto.offset.reset if there is not - which is
+                 * the right answer for a group that has run before, and loses nothing it has not already lost.
+                 */
+                log.warn("Unable to retrieve the committed offsets for consumer group {}; continuing from the group's saved position. Exception: {}",
+                         consumerGroupId, error.getMessage());
+                return;
+            }
 
-                        TopicPartition partition = partitions.iterator().next();
-                        int partitionID=partition.partition();
-                        String partitionTopic = partition.topic();
+            for (TopicPartition partition : partitions)
+            {
+                try
+                {
+                    OffsetAndMetadata committedOffset = (committedOffsets == null) ? null : committedOffsets.get(partition);
 
-                        /*
-                         * The end of the partition is read BEFORE asking for the first message published since this
-                         * connector started.  If nothing has been published since then, the consumer starts from this
-                         * end offset.  It used to call seekToEnd() after the query instead, and the end was only fixed
-                         * when position() was called - so a message written between the query and that call was
-                         * neither found by the query nor read from the end it moved past, and was lost for good.  A
-                         * test that published straight after attaching a listener lost its event that way now and then.
-                         */
-                        long endOffsetBeforeQuery = consumer.endOffsets(Collections.singleton(partition)).get(partition);
-
-                        // query offset by timestamp (when we started connector) - NULL if there are no messages later than this offset
-                        long reqStartTime=KafkaOpenMetadataEventConsumer.this.startTime;
-                        log.info("Querying for offset by timestamp: {}",reqStartTime);
-                        OffsetAndTimestamp otByStartTime = consumer.offsetsForTimes(Collections.singletonMap(partition,
-                                reqStartTime)).get(partition);
-
-                        // If null, then we don't have any earlier messages - ie there is no offset found
-                        if (otByStartTime != null) {
-                            // where we want to scoll to - the messages sent since we thought we started
-                            maxOffsetWanted = otByStartTime.offset();
-                            log.info("Earliest offset found for {} is {}",reqStartTime,otByStartTime.timestamp());
-
-                            // get the current offset
-                            long currentOffset = consumer.position(partition);
-
-                            // if the current offset is later than the start time we want, rewind to the start time
-                            if (currentOffset > maxOffsetWanted) {
-
-                                /*
-                                 * Reported at warn: reaching here means this consumer was assigned its
-                                 * partition after events it should have seen had already been published, and
-                                 * is being wound back over them.  It is recoverable, and it is also the
-                                 * signal that this server starts slowly enough to be at risk of losing an
-                                 * event that arrives in the same window but cannot be recovered.
-                                 */
-                                log.warn("Seeking to {} for partition {} and topic {} as current offset {} is too late", maxOffsetWanted, partitionID,
-                                        partitionTopic, currentOffset);
-                                consumer.seek(partition, maxOffsetWanted);
-                            } else
-                                log.info("Not Seeking to {} for partition {} and topic {} as current offset {} is older", maxOffsetWanted, partitionID,
-                                        partitionTopic, currentOffset);
-                        }
-                        else
-                        {
-                            /*
-                             * Nothing had been published at or after the time this connector started, so
-                             * there is nothing to rewind to - but the position still has to be settled here.
-                             * Until something sets it, the consumer has no position at all, and
-                             * auto.offset.reset resolves it at the first fetch instead: with the default of
-                             * "latest" that is wherever the end of the log has moved to by then, so anything
-                             * published in between is stepped over rather than read.  On a cohort's
-                             * registration topic that is a member's registration, and a registration is sent
-                             * once - the member is simply never heard from, and the server waits for it for
-                             * ever.  Pinning the end closes the window - and it must be the end as it was before
-                             * the query above, or a message written in between is stepped over just the same.
-                             */
-                            consumer.seek(partition, endOffsetBeforeQuery);
-
-                            log.info("No missed events found for partition {} and topic {} - starting at end offset {}",
-                                    partitionID, partitionTopic, endOffsetBeforeQuery);
-                        }
+                    if (committedOffset != null)
+                    {
+                        resumeFromCommittedOffset(partition, committedOffset.offset());
+                    }
+                    else
+                    {
+                        startNewConsumerGroup(partition);
                     }
                 }
-                else
-                    log.debug("PartitionsAssigned Event - no action needed");
-            } catch (Exception e) {
-                // We leave the offset as-is if anything goes wrong. Eventually other messages will cause the effective state to be updated
-                /*
-                 * Reported at warn: the position could not be corrected and the failure is being swallowed,
-                 * so the consumer carries on from wherever auto.offset.reset leaves it.  With the default of
-                 * "latest" that silently skips anything already published - on a cohort's registration topic,
-                 * a member's registration, which is sent once and never repeated.  At info this looked
-                 * identical to a healthy start.
-                 */
-                log.warn("Error correcting seek position, continuing with defaults. Exception: {}", e.getMessage());
+                catch (Exception error)
+                {
+                    /*
+                     * Reported at warn: the position could not be settled and the failure is being swallowed, so
+                     * the consumer carries on from wherever Apache Kafka leaves it - the committed offset if there is
+                     * one, otherwise auto.offset.reset.  With the default of "latest" that silently skips anything
+                     * already published - on a cohort's registration topic, a member's registration, which is sent
+                     * once and never repeated.
+                     */
+                    log.warn("Error setting the start position for partition {} of topic {}, continuing with defaults. Exception: {}",
+                             partition.partition(), partition.topic(), error.getMessage());
+                }
             }
         }
+
+
+        /**
+         * The consumer group has read this partition before: carry on from the offset it committed.  The seek is
+         * explicit, so the position does not depend on auto.offset.reset.  The one exception is a committed offset
+         * that the broker's retention policy has already removed from the log - then the oldest event still held is
+         * the nearest that can be reached.
+         *
+         * @param partition partition to position
+         * @param committedOffset offset committed by this consumer group - the next event to read
+         */
+        private void resumeFromCommittedOffset(TopicPartition partition,
+                                               long           committedOffset)
+        {
+            long beginningOffset = consumer.beginningOffsets(Collections.singleton(partition)).get(partition);
+
+            if (committedOffset < beginningOffset)
+            {
+                /*
+                 * Reported at warn: events published while this server was down have been deleted by the broker
+                 * before it could read them.
+                 */
+                log.warn("Consumer group {} committed offset {} for partition {} of topic {}, but the oldest event still in the log is at offset {}; " +
+                                 "the events in between have been removed by the broker's retention policy",
+                         consumerGroupId, committedOffset, partition.partition(), partition.topic(), beginningOffset);
+
+                consumer.seek(partition, beginningOffset);
+            }
+            else
+            {
+                log.info("Consumer group {} resuming partition {} of topic {} from its committed offset {}",
+                         consumerGroupId, partition.partition(), partition.topic(), committedOffset);
+
+                consumer.seek(partition, committedOffset);
+            }
+        }
+
+
+        /**
+         * The consumer group has never committed an offset for this partition, so it is new: start from the first
+         * event published since this connector started, or from the end of the log if there is none, and commit that
+         * position so the group has a saved position from now on.
+         *
+         * @param partition partition to position
+         */
+        private void startNewConsumerGroup(TopicPartition partition)
+        {
+            /*
+             * The end of the partition is read BEFORE asking for the first message published since this
+             * connector started.  If nothing has been published since then, the consumer starts from this
+             * end offset.  It used to call seekToEnd() after the query instead, and the end was only fixed
+             * when position() was called - so a message written between the query and that call was
+             * neither found by the query nor read from the end it moved past, and was lost for good.  A
+             * test that published straight after attaching a listener lost its event that way now and then.
+             */
+            long endOffsetBeforeQuery = consumer.endOffsets(Collections.singleton(partition)).get(partition);
+
+            long reqStartTime = KafkaOpenMetadataEventConsumer.this.startTime;
+            log.info("Consumer group {} has no committed offset for partition {} of topic {}; querying for offset by timestamp: {}",
+                     consumerGroupId, partition.partition(), partition.topic(), reqStartTime);
+
+            OffsetAndTimestamp otByStartTime = consumer.offsetsForTimes(Collections.singletonMap(partition, reqStartTime)).get(partition);
+
+            long startOffset;
+
+            if (otByStartTime != null)
+            {
+                /*
+                 * Reported at warn: reaching here means this consumer was assigned its partition after events it
+                 * should have seen had already been published, and is being wound back over them.  It is
+                 * recoverable, and it is also the signal that this server starts slowly enough to be at risk of
+                 * losing an event that arrives in the same window but cannot be recovered.
+                 */
+                startOffset = otByStartTime.offset();
+                log.warn("Seeking to {} for partition {} and topic {} - the first event published since this connector started",
+                         startOffset, partition.partition(), partition.topic());
+            }
+            else
+            {
+                /*
+                 * Nothing had been published at or after the time this connector started, so there is nothing to
+                 * rewind to - but the position still has to be settled here.  Until something sets it, the consumer
+                 * has no position at all, and auto.offset.reset resolves it at the first fetch instead: with the
+                 * default of "latest" that is wherever the end of the log has moved to by then, so anything
+                 * published in between is stepped over rather than read.  On a cohort's registration topic that is
+                 * a member's registration, and a registration is sent once - the member is simply never heard from,
+                 * and the server waits for it for ever.  Pinning the end closes the window - and it must be the end
+                 * as it was before the query above, or a message written in between is stepped over just the same.
+                 */
+                startOffset = endOffsetBeforeQuery;
+                log.info("No missed events found for partition {} and topic {} - starting at end offset {}",
+                         partition.partition(), partition.topic(), startOffset);
+            }
+
+            consumer.seek(partition, startOffset);
+
+            /*
+             * Without this commit, a new group has nothing saved until it processes its first event.  If the server
+             * stopped before then, the next start would find nothing committed, treat the group as new again, and
+             * skip every event published while it was down.
+             */
+            try
+            {
+                consumer.commitSync(Collections.singletonMap(partition, new OffsetAndMetadata(startOffset)));
+            }
+            catch (Exception error)
+            {
+                log.warn("Unable to commit start offset {} for partition {} of topic {} in new consumer group {}. Exception: {}",
+                         startOffset, partition.partition(), partition.topic(), consumerGroupId, error.getMessage());
+            }
+        }
+
 
         @Override
         public void onPartitionsLost(Collection<TopicPartition> partitions)
