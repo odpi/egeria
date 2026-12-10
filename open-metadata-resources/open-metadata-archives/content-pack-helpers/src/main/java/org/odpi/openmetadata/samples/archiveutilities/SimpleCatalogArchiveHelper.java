@@ -4092,7 +4092,7 @@ public class SimpleCatalogArchiveHelper
      * @param qualifiedName unique name for the asset
      * @param displayName display name for the asset
      * @param resourceName full technical name for the asset
-     * @param pathName qualifying path information
+     * @param namespacePath qualifying namespace that the resource name is unique within
      * @param category category of data asset
      * @param deployedImplementationType type of technology
      * @param versionIdentifier version for the asset
@@ -4108,7 +4108,7 @@ public class SimpleCatalogArchiveHelper
                                String               qualifiedName,
                                String               displayName,
                                String               resourceName,
-                               String               pathName,
+                               String               namespacePath,
                                String               category,
                                String               deployedImplementationType,
                                String               versionIdentifier,
@@ -4141,7 +4141,7 @@ public class SimpleCatalogArchiveHelper
         InstanceProperties properties = archiveHelper.addStringPropertyToInstance(archiveRootName, null, OpenMetadataProperty.QUALIFIED_NAME.name, qualifiedName, methodName);
         properties = archiveHelper.addStringPropertyToInstance(archiveRootName, properties, OpenMetadataProperty.DISPLAY_NAME.name, displayName, methodName);
         properties = archiveHelper.addStringPropertyToInstance(archiveRootName, properties, OpenMetadataProperty.RESOURCE_NAME.name, resourceName, methodName);
-        properties = archiveHelper.addStringPropertyToInstance(archiveRootName, properties, OpenMetadataProperty.NAMESPACE_PATH.name, pathName, methodName);
+        properties = archiveHelper.addStringPropertyToInstance(archiveRootName, properties, OpenMetadataProperty.NAMESPACE_PATH.name, namespacePath, methodName);
         properties = archiveHelper.addStringPropertyToInstance(archiveRootName, properties, OpenMetadataProperty.CATEGORY.name, category, methodName);
         properties = archiveHelper.addStringPropertyToInstance(archiveRootName, properties, OpenMetadataProperty.DEPLOYED_IMPLEMENTATION_TYPE.name, deployedImplementationType, methodName);
         properties = archiveHelper.addStringPropertyToInstance(archiveRootName, properties, OpenMetadataProperty.VERSION_IDENTIFIER.name, versionIdentifier, methodName);
@@ -4172,7 +4172,7 @@ public class SimpleCatalogArchiveHelper
      * @param qualifiedName unique name for the asset
      * @param displayName display name for the asset
      * @param resourceName full technical name for the asset
-     * @param pathName qualifying path information
+     * @param namespacePath qualifying namespace that the resource name is unique within
      * @param category category of data asset
      * @param deployedImplementationType type of technology
      * @param versionIdentifier version for the asset
@@ -4189,7 +4189,7 @@ public class SimpleCatalogArchiveHelper
                                          String               qualifiedName,
                                          String               displayName,
                                          String               resourceName,
-                                         String               pathName,
+                                         String               namespacePath,
                                          String               category,
                                          String               deployedImplementationType,
                                          String               versionIdentifier,
@@ -4238,7 +4238,7 @@ public class SimpleCatalogArchiveHelper
         InstanceProperties properties = archiveHelper.addStringPropertyToInstance(archiveRootName, null, OpenMetadataProperty.QUALIFIED_NAME.name, qualifiedName, methodName);
         properties = archiveHelper.addStringPropertyToInstance(archiveRootName, properties, OpenMetadataProperty.DISPLAY_NAME.name, displayName, methodName);
         properties = archiveHelper.addStringPropertyToInstance(archiveRootName, properties, OpenMetadataProperty.RESOURCE_NAME.name, resourceName, methodName);
-        properties = archiveHelper.addStringPropertyToInstance(archiveRootName, properties, OpenMetadataProperty.NAMESPACE_PATH.name, pathName, methodName);
+        properties = archiveHelper.addStringPropertyToInstance(archiveRootName, properties, OpenMetadataProperty.NAMESPACE_PATH.name, namespacePath, methodName);
         properties = archiveHelper.addStringPropertyToInstance(archiveRootName, properties, OpenMetadataProperty.CATEGORY.name, category, methodName);
         properties = archiveHelper.addStringPropertyToInstance(archiveRootName, properties, OpenMetadataProperty.DEPLOYED_IMPLEMENTATION_TYPE.name, deployedImplementationType, methodName);
         properties = archiveHelper.addStringPropertyToInstance(archiveRootName, properties, OpenMetadataProperty.VERSION_IDENTIFIER.name, versionIdentifier, methodName);
@@ -4269,7 +4269,7 @@ public class SimpleCatalogArchiveHelper
      * @param qualifiedName unique name for the asset
      * @param displayName display name for the asset
      * @param resourceName full technical name for the asset
-     * @param pathName qualifying path information
+     * @param namespacePath qualifying namespace that the resource name is unique within
      * @param category category of data asset
      * @param deployedImplementationType type of technology
      * @param versionIdentifier version for the asset
@@ -4286,7 +4286,7 @@ public class SimpleCatalogArchiveHelper
                                   String               qualifiedName,
                                   String               displayName,
                                   String               resourceName,
-                                  String               pathName,
+                                  String               namespacePath,
                                   String               category,
                                   String               deployedImplementationType,
                                   String               versionIdentifier,
@@ -4321,7 +4321,7 @@ public class SimpleCatalogArchiveHelper
         InstanceProperties properties = archiveHelper.addStringPropertyToInstance(archiveRootName, null, OpenMetadataProperty.QUALIFIED_NAME.name, qualifiedName, methodName);
         properties = archiveHelper.addStringPropertyToInstance(archiveRootName, properties, OpenMetadataProperty.DISPLAY_NAME.name, displayName, methodName);
         properties = archiveHelper.addStringPropertyToInstance(archiveRootName, properties, OpenMetadataProperty.RESOURCE_NAME.name, resourceName, methodName);
-        properties = archiveHelper.addStringPropertyToInstance(archiveRootName, properties, OpenMetadataProperty.NAMESPACE_PATH.name, pathName, methodName);
+        properties = archiveHelper.addStringPropertyToInstance(archiveRootName, properties, OpenMetadataProperty.NAMESPACE_PATH.name, namespacePath, methodName);
         properties = archiveHelper.addStringPropertyToInstance(archiveRootName, properties, OpenMetadataProperty.CATEGORY.name, category, methodName);
         properties = archiveHelper.addStringPropertyToInstance(archiveRootName, properties, OpenMetadataProperty.DEPLOYED_IMPLEMENTATION_TYPE.name, deployedImplementationType, methodName);
         properties = archiveHelper.addStringPropertyToInstance(archiveRootName, properties, OpenMetadataProperty.VERSION_IDENTIFIER.name, versionIdentifier, methodName);

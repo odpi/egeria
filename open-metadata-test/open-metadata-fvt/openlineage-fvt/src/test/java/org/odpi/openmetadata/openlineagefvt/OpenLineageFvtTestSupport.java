@@ -7,6 +7,7 @@ import org.odpi.openmetadata.frameworks.integration.openlineage.OpenLineageRunEv
 import org.odpi.openmetadata.frameworks.openmetadata.connectorcontext.AssetClient;
 import org.odpi.openmetadata.frameworks.openmetadata.connectorcontext.ConnectorContextBase;
 import org.odpi.openmetadata.frameworks.openmetadata.connectorcontext.OpenMetadataStore;
+import org.odpi.openmetadata.frameworks.openmetadata.controls.FileSystemConfigurationProperty;
 import org.odpi.openmetadata.frameworks.openmetadata.enums.DeleteMethod;
 import org.odpi.openmetadata.frameworks.openmetadata.search.ElementStatus;
 import org.odpi.openmetadata.frameworks.openmetadata.metadataelements.OpenMetadataRootElement;
@@ -85,7 +86,9 @@ class OpenLineageFvtTestSupport
 
 
     /**
-     * Build the qualified name the cataloguer uses for a dataset's asset.
+     * Build the qualified name the cataloguer uses for a dataset's asset.  A file or folder in a file namespace
+     * (file or file://{host}) is named as the files connectors name it, using the cataloguer's file system name
+     * (the default, since the FVT does not configure one).
      *
      * @param typeName open metadata type the cataloguer chooses for the dataset
      * @param namespace dataset namespace
@@ -96,6 +99,11 @@ class OpenLineageFvtTestSupport
                                      String namespace,
                                      String name)
     {
+        if ((namespace != null) && (namespace.equals("file") || namespace.startsWith("file://")))
+        {
+            return typeName + "::" + FileSystemConfigurationProperty.FILE_SYSTEM_NAME.getExample() + ":" + name;
+        }
+
         return typeName + "::" + namespace + "::" + name;
     }
 

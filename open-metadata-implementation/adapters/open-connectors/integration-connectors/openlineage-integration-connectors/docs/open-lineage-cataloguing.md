@@ -170,7 +170,8 @@ every element that describes a dataset:
 The matches are divided into two lists:
 
 * **Physical elements.**  The first is used for the dataset: elements catalogued by technology connectors come
-  before elements created from OpenLineage events (named `{typeName}::{namespace}::{name}`), and within each group
+  before elements created from OpenLineage events (named `{typeName}::{namespace}::{name}`, or
+  `{typeName}::{fileSystemName}:{name}` for the `file` namespace), and within each group
   the oldest comes first.  Each other physical element is linked to it with a `PeerDuplicateLink` in DISCOVERED
   status, if they are not already linked.  A new asset is only created when there is no physical element.
 * **Abstractions** - `TabularDataSet` and `TabularDataSetCollection` assets that are not ones this connector
@@ -220,6 +221,12 @@ retrieved to find its open metadata type and technology type, which the new elem
 name, names and facet properties, and the placeholder values (plus the host, port, server and topic placeholders
 for a template that is not from the content packs).
 
+A file or folder created for a dataset in the `file` namespace (with or without a host) is named
+`{typeName}::{fileSystemName}:{name}` - the qualified name that the files integration connectors and the Files
+content pack templates give the same file - with `fileSystemName` from the configuration property of that name
+(default `egeria-deployment`).  A file is created with the open metadata type for its format (for example `CSVFile`)
+rather than the template's `DataFile`, by naming the subtype in the template options.
+
 | Dataset namespace scheme | Template (technology type) | Open metadata type |
 |--------------------------|----------------------------|--------------------|
 | `postgres`, `mssql`, `oracle`, `db2` | PostgreSQL / Microsoft SQL Server / Oracle / Db2 Table | `DataSet` |
@@ -227,7 +234,7 @@ for a template that is not from the content packs).
 | `unitycatalog` | Unity Catalog Table | `VirtualRelationalTable` |
 | `cassandra`, `azurecosmos`, `milvus` | Apache Cassandra Table / Azure Cosmos DB Collection / Milvus Collection | `DataSet` |
 | `s3`, `gs`, `wasbs`, `abfss`, `hdfs`, `dbfs` | Amazon S3 / Google Cloud Storage / Azure Blob Storage Object, Azure Data Lake Storage / Apache Hadoop HDFS / Databricks File System File - or the matching Folder / Directory when the name ends with `/` | `DataFile` / `DataFolder` |
-| `file` | Data File (technology type from the file's format, e.g. CSV Data File) / Data Folder | `DataFile` / `DataFolder` |
+| `file` | Data File resource (technology type from the file's format, e.g. CSV Data File) / Data Folder resource | `DataFile` subtype for the format (e.g. `CSVFile`) / `DataFolder` |
 | `box`, `filenet`, `mssharepoint` | Box File / IBM FileNet Document / Microsoft SharePoint Document | `Document` |
 | `kafka` | Apache Kafka Topic (the Kafka topic template, which also creates the topic's connection with its bootstrap servers) | `Topic` |
 | `pubsub` | Google Cloud Pub/Sub Topic, or Subscription for `subscription:` names | `Topic` / `DataFeed` |

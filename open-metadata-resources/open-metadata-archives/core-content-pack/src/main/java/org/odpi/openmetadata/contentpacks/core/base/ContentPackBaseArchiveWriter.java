@@ -282,103 +282,6 @@ public abstract class  ContentPackBaseArchiveWriter extends EgeriaBaseArchiveWri
 
 
     /**
-     * Create a template for a data file and link it to the associated open metadata type.
-     * The template consists of a DataFile asset plus an optional connection, linked
-     * to the supplied connector type and an endpoint,
-     *
-     * @param connectorTypeGUID          connector type to link to the connection
-     * @param deployedImplementationType deployed implementation type to link the template to
-     * @param encodingLanguage           language used to encode the contents of the file
-     * @param configurationProperties    configuration properties
-     * @param placeholderPropertyTypes   placeholders used in template
-     */
-    protected void createDataFileCatalogTemplate(DeployedImplementationType    deployedImplementationType,
-                                                 String                        connectorTypeGUID,
-                                                 String                        encodingLanguage,
-                                                 Map<String, Object>           configurationProperties,
-                                                 List<PlaceholderPropertyType> placeholderPropertyTypes)
-    {
-        final String methodName = "createDataFileCatalogTemplate";
-
-        String               qualifiedName      = deployedImplementationType.getDeployedImplementationType()  + "::" + PlaceholderProperty.FILE_SYSTEM_NAME.getPlaceholder() + "::" + PlaceholderProperty.FILE_PATH_NAME.getPlaceholder();
-        Map<String, Object>  extendedProperties = new HashMap<>();
-        List<Classification> classifications    = new ArrayList<>();
-
-        extendedProperties.put(OpenMetadataProperty.FILE_TYPE.name, PlaceholderProperty.FILE_TYPE.getPlaceholder());
-        extendedProperties.put(OpenMetadataProperty.FILE_EXTENSION.name, PlaceholderProperty.FILE_EXTENSION.getPlaceholder());
-        extendedProperties.put(OpenMetadataProperty.FILE_NAME.name, PlaceholderProperty.FILE_NAME.getPlaceholder());
-
-        classifications.add(archiveHelper.getTemplateClassification(deployedImplementationType.getDeployedImplementationType() + " template",
-                                                                    "Create a data asset of type " + deployedImplementationType.getAssociatedTypeName() + " with an associated Connection.",
-                                                                    "V6.4-SNAPSHOT",
-                                                                    null, methodName));
-
-        classifications.add(archiveHelper.getDataAssetEncodingClassification(PlaceholderProperty.FILE_ENCODING.getPlaceholder(),
-                                                                             encodingLanguage,
-                                                                             null,
-                                                                             null));
-
-        String assetGUID = archiveHelper.addDataAsset(deployedImplementationType.getAssociatedTypeName(),
-                                                      qualifiedName,
-                                                      PlaceholderProperty.FILE_NAME.getPlaceholder(),
-                                                      PlaceholderProperty.FILE_PATH_NAME.getPlaceholder(),
-                                                      PlaceholderProperty.FILE_PATH_NAME.getPlaceholder(),
-                                                      null,
-                                                      deployedImplementationType.getDeployedImplementationType(),
-                                                      PlaceholderProperty.VERSION_IDENTIFIER.getPlaceholder(),
-                                                      PlaceholderProperty.DESCRIPTION.getPlaceholder(),
-                                                      ContentStatus.ACTIVE,
-                                                      null,
-                                                      extendedProperties,
-                                                      classifications);
-
-        if (connectorTypeGUID != null)
-        {
-            String endpointGUID = archiveHelper.addEndpoint(assetGUID,
-                                                            deployedImplementationType.getAssociatedTypeName(),
-                                                            OpenMetadataType.ASSET.typeName,
-                                                            null,
-                                                            qualifiedName + ":Endpoint",
-                                                            PlaceholderProperty.FILE_PATH_NAME.getPlaceholder() + " endpoint",
-                                                            null,
-                                                            PlaceholderProperty.FILE_PATH_NAME.getPlaceholder(),
-                                                            null,
-                                                            null);
-
-            String connectionGUID = archiveHelper.addConnection(qualifiedName + ":Connection",
-                                                                PlaceholderProperty.FILE_PATH_NAME.getPlaceholder() + " connection",
-                                                                null,
-                                                                null,
-                                                                null,
-                                                                null,
-                                                                null,
-                                                                configurationProperties,
-                                                                null,
-                                                                connectorTypeGUID,
-                                                                endpointGUID,
-                                                                assetGUID,
-                                                                deployedImplementationType.getAssociatedTypeName(),
-                                                                OpenMetadataType.ASSET.typeName,
-                                                                null);
-
-            archiveHelper.addConnectionForAsset(assetGUID, connectionGUID);
-        }
-
-        String deployedImplementationTypeGUID = archiveHelper.getGUID(deployedImplementationType.getQualifiedName());
-
-        archiveHelper.addCatalogTemplateRelationship(deployedImplementationTypeGUID, assetGUID);
-
-        archiveHelper.addPlaceholderProperties(assetGUID,
-                                               deployedImplementationType.getAssociatedTypeName(),
-                                               assetGUID,
-                                               deployedImplementationType.getAssociatedTypeName(),
-                                               OpenMetadataType.ASSET.typeName,
-                                               null,
-                                               placeholderPropertyTypes);
-    }
-
-
-    /**
      * Loop through the server template definitions creating the specified templates.
      *
      * @param contentPackDefinition which content pack are these templates for?
@@ -517,8 +420,9 @@ public abstract class  ContentPackBaseArchiveWriter extends EgeriaBaseArchiveWri
 
     /**
      * Create a catalog template that creates just an asset for a resource identified by its resource name within
-     * a namespace.  The asset is named {technology type}::{namespacePath}::{resourceName}; files and folders also
-     * have their path name.
+     * a namespace.  The asset is named {technology type}::{namespacePath}::{resourceName}, except for files and
+     * folders on a named file system, which are named as the files connectors name them:
+     * {type name}::{fileSystemName}:{path name}.  Files and folders also have their path name.
      *
      * @param templateDefinition template to create
      */
@@ -528,8 +432,24 @@ public abstract class  ContentPackBaseArchiveWriter extends EgeriaBaseArchiveWri
 
         DeployedImplementationTypeDefinition deployedImplementationType = templateDefinition.getDeployedImplementationType();
 
+        List<PlaceholderPropertyType> placeholders = templateDefinition.getPlaceholders();
+
         String qualifiedName = deployedImplementationType.getDeployedImplementationType() + "::" +
                 PlaceholderProperty.NAMESPACE_PATH.getPlaceholder() + "::" + PlaceholderProperty.RESOURCE_NAME.getPlaceholder();
+
+        /*
+         * Files and folders on a named file system are named as the files connectors name them,
+         * {typeName}::{fileSystemName}:{canonical path name}, so that the same file gets the same name whichever
+         * connector catalogues it.  The resource name of a local file or folder is its canonical path name.  It is
+         * used here rather than the path name placeholder so that this template's own qualified name differs from
+         * that of the Files content pack's template, which uses the path name placeholder: the archive writer
+         * identifies elements by qualified name.
+         */
+        if (placeholders.contains(PlaceholderProperty.FILE_SYSTEM_NAME.getPlaceholderType()))
+        {
+            qualifiedName = deployedImplementationType.getAssociatedTypeName() + "::" +
+                    PlaceholderProperty.FILE_SYSTEM_NAME.getPlaceholder() + ":" + PlaceholderProperty.RESOURCE_NAME.getPlaceholder();
+        }
 
         List<Classification> classifications = new ArrayList<>();
 

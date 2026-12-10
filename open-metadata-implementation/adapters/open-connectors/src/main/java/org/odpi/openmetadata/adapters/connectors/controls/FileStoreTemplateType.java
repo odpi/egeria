@@ -167,27 +167,33 @@ public enum FileStoreTemplateType implements TemplateDefinition
                                               null),
 
     /**
-     * Create an asset with the Data File technology type.
+     * Create just an asset with the Data File technology type for a file on a local or mounted file system, as
+     * reported in an OpenLineage file namespace.  It is named like the files catalogued by the files connectors.
      */
-    LOCAL_FILE_TEMPLATE(DeployedImplementationType.DATA_FILE.getDeployedImplementationType(),
-                        "Create a " + DeployedImplementationType.DATA_FILE.getAssociatedTypeName() + " asset with technology type " + DeployedImplementationType.DATA_FILE.getDeployedImplementationType() + ".",
+    LOCAL_FILE_TEMPLATE(DeployedImplementationType.DATA_FILE.getDeployedImplementationType() + " resource",
+                        "Create just a " + DeployedImplementationType.DATA_FILE.getAssociatedTypeName() + " asset with technology type " + DeployedImplementationType.DATA_FILE.getDeployedImplementationType() +
+                                " for a file identified by its path name (for example from an OpenLineage file namespace).  It has no connection: use the " +
+                                DeployedImplementationType.DATA_FILE.getDeployedImplementationType() + " template from the Files content pack to create an asset that can be opened through a connector.",
                         DeployedImplementationType.DATA_FILE.getAssociatedTypeName(),
                         false,
                         "ff2a4de1-d8e0-40ab-a5e2-212f06c6a6dd",
                         DeployedImplementationType.DATA_FILE,
-                        PlaceholderProperty.getFileResourcePlaceholderPropertyTypes(),
+                        PlaceholderProperty.getLocalFileResourcePlaceholderPropertyTypes(),
                         null),
 
     /**
-     * Create an asset with the Data Folder technology type.
+     * Create just an asset with the Data Folder technology type for a directory on a local or mounted file system,
+     * as reported in an OpenLineage file namespace.  It is named like the folders catalogued by the files connectors.
      */
-    LOCAL_FOLDER_TEMPLATE(DeployedImplementationType.DATA_FOLDER.getDeployedImplementationType(),
-                          "Create a " + DeployedImplementationType.DATA_FOLDER.getAssociatedTypeName() + " asset with technology type " + DeployedImplementationType.DATA_FOLDER.getDeployedImplementationType() + ".",
+    LOCAL_FOLDER_TEMPLATE(DeployedImplementationType.DATA_FOLDER.getDeployedImplementationType() + " resource",
+                          "Create just a " + DeployedImplementationType.DATA_FOLDER.getAssociatedTypeName() + " asset with technology type " + DeployedImplementationType.DATA_FOLDER.getDeployedImplementationType() +
+                                  " for a directory identified by its path name (for example from an OpenLineage file namespace).  It has no connection: use the " +
+                                  DeployedImplementationType.DATA_FOLDER.getDeployedImplementationType() + " template from the Files content pack to create an asset that can be opened through a connector.",
                           DeployedImplementationType.DATA_FOLDER.getAssociatedTypeName(),
                           false,
                           "589934b4-3902-4ed0-9ae1-f40880eb0096",
                           DeployedImplementationType.DATA_FOLDER,
-                          PlaceholderProperty.getFolderResourcePlaceholderPropertyTypes(),
+                          PlaceholderProperty.getLocalFolderResourcePlaceholderPropertyTypes(),
                           null)
 
     ;

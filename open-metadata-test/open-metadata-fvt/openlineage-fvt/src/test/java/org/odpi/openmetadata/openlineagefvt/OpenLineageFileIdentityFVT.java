@@ -76,9 +76,9 @@ public class OpenLineageFileIdentityFVT
         OpenLineageFvtTestSupport.waitFor("the file to flow into the job that named it in a namespace with a host",
                                           () -> OpenLineageFvtTestSupport.areLinked(fileGUID, secondProcess.getElementHeader().getGUID(), OpenMetadataType.DATA_FLOW_RELATIONSHIP.typeName));
 
-        assertNull(OpenLineageFvtTestSupport.getAsset(OpenLineageFvtTestSupport.assetQualifiedName(OpenMetadataType.DATA_FILE.typeName, OpenLineageEventFactory.FILE_NAMESPACE, KPI_FILE)),
+        assertNull(OpenLineageFvtTestSupport.getAsset(OpenLineageFvtTestSupport.assetQualifiedName(OpenMetadataType.CSV_FILE.typeName, OpenLineageEventFactory.FILE_NAMESPACE, KPI_FILE)),
                    "No second asset should be catalogued for a file that is already catalogued");
-        assertNull(OpenLineageFvtTestSupport.getAsset(OpenLineageFvtTestSupport.assetQualifiedName(OpenMetadataType.DATA_FILE.typeName, HOST_NAMESPACE, KPI_FILE)),
+        assertNull(OpenLineageFvtTestSupport.getAsset(OpenLineageFvtTestSupport.assetQualifiedName(OpenMetadataType.CSV_FILE.typeName, HOST_NAMESPACE, KPI_FILE)),
                    "No second asset should be catalogued for a file reported from another host");
 
         /*
