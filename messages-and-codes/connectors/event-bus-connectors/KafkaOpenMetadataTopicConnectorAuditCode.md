@@ -9,7 +9,7 @@ The KafkaOpenMetadataTopicConnectorAuditCode is used to define the message conte
 |  |  |
 |---|---|
 | **Type of message** | Audit log messages |
-| **Number of messages** | 24 |
+| **Number of messages** | 25 |
 | **Message identifiers begin** | `OCF-KAFKA-TOPIC-CONNECTOR-` |
 | **Java class** | `org.odpi.openmetadata.adapters.eventbus.topic.kafka.KafkaOpenMetadataTopicConnectorAuditCode` |
 | **Module** | [open-metadata-implementation/adapters/open-connectors/event-bus-connectors/open-metadata-topic-connectors/kafka-open-metadata-topic-connector](../../../open-metadata-implementation/adapters/open-connectors/event-bus-connectors/open-metadata-topic-connectors/kafka-open-metadata-topic-connector) |
@@ -45,6 +45,7 @@ The KafkaOpenMetadataTopicConnectorAuditCode is used to define the message conte
 | [OCF-KAFKA-TOPIC-CONNECTOR-0022](#ocf-kafka-topic-connector-0022) | ERROR | The Apache Kafka consumer for topic {0} has been waiting {1} seconds for Apache Kafka to assign it a partition; it is in consumer group {2} and is not receiving any events |
 | [OCF-KAFKA-TOPIC-CONNECTOR-0023](#ocf-kafka-topic-connector-0023) | INFO | The Apache Kafka consumer for topic {0} in consumer group {1} has now been assigned a partition and is receiving events again |
 | [OCF-KAFKA-TOPIC-CONNECTOR-0024](#ocf-kafka-topic-connector-0024) | INFO | The Apache Kafka consumer for topic {0} has not been given a consumer group, so it is using the temporary consumer group {1} |
+| [OCF-KAFKA-TOPIC-CONNECTOR-0025](#ocf-kafka-topic-connector-0025) | ERROR | The listeners for topic {0} have not finished processing the event at offset {1} of partition {2} after {3} minutes, so consumer group {4} is committing past it |
 
 ----
 
@@ -548,6 +549,27 @@ The connection for this topic has neither the local.server.id configuration prop
 **User action**
 
 If this reader needs every event, or the topic is read by a server that is restarted, add the local.server.id configuration property to the connection, set to a name that identifies this reader and is the same each time it starts.  A temporary consumer group that is no longer in use can be deleted from Apache Kafka.
+
+
+----
+
+### OCF-KAFKA-TOPIC-CONNECTOR-0025
+
+> The listeners for topic {0} have not finished processing the event at offset {1} of partition {2} after {3} minutes, so consumer group {4} is committing past it
+
+|  |  |
+|---|---|
+| **Java constant** | `KafkaOpenMetadataTopicConnectorAuditCode.EVENT_PROCESSING_TIMED_OUT` |
+| **Severity** | ERROR - An error occurred. This may restrict some of the server's operations. |
+| **Message inserts** | `{0}`, `{1}`, `{2}`, `{3}`, `{4}` |
+
+**System action**
+
+The connector commits an event's offset only once every listener has finished processing it, and no later offset can be committed until then.  This event has exceeded the processing timeout, so it is treated as processed and the committed offset moves past it.  If this server restarts, it does not receive this event again, even if a listener never completed it.  A listener that is still working on the event is not interrupted.
+
+**User action**
+
+Look in this server's audit log and console for errors from the listeners of this topic around the time the event was received, and check whether a listener's thread is blocked - for example, waiting on a slow or unavailable repository or remote server.  If the listeners are healthy but slow, the timeout is set by the consumer\_message\_processing\_timeout\_mins property in the connection's egeria\_kafka\_consumer properties.
 
 
 ----

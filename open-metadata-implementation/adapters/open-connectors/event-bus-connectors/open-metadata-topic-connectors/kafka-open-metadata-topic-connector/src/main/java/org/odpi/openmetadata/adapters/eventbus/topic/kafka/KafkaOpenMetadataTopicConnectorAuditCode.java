@@ -206,6 +206,18 @@ public enum KafkaOpenMetadataTopicConnectorAuditCode implements AuditLogMessageS
                              "If this reader needs every event, or the topic is read by a server that is restarted, add the local.server.id configuration property to the connection, " +
                                      "set to a name that identifies this reader and is the same each time it starts.  A temporary consumer group that is no longer in use can be deleted from Apache Kafka.",
                              "https://egeria-project.org/concepts/open-metadata-topic-connector/"),
+
+    EVENT_PROCESSING_TIMED_OUT("OCF-KAFKA-TOPIC-CONNECTOR-0025",
+                               AuditLogRecordSeverityLevel.ERROR,
+                               "The listeners for topic {0} have not finished processing the event at offset {1} of partition {2} after {3} minutes, so consumer group {4} is committing past it",
+                               "The connector commits an event's offset only once every listener has finished processing it, and no later offset can be committed until then.  " +
+                                       "This event has exceeded the processing timeout, so it is treated as processed and the committed offset moves past it.  " +
+                                       "If this server restarts, it does not receive this event again, even if a listener never completed it.  " +
+                                       "A listener that is still working on the event is not interrupted.",
+                               "Look in this server's audit log and console for errors from the listeners of this topic around the time the event was received, " +
+                                       "and check whether a listener's thread is blocked - for example, waiting on a slow or unavailable repository or remote server.  " +
+                                       "If the listeners are healthy but slow, the timeout is set by the consumer_message_processing_timeout_mins property in the connection's egeria_kafka_consumer properties.",
+                               "https://egeria-project.org/concepts/open-metadata-topic-connector/"),
     ;
 
     private final String                      logMessageId;

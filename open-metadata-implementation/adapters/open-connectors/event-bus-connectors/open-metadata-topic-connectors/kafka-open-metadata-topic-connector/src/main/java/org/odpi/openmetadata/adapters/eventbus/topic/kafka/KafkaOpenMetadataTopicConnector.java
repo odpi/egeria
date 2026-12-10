@@ -153,8 +153,14 @@ public class KafkaOpenMetadataTopicConnector extends OpenMetadataTopicConnector
 
 
         consumerProperties.put("bootstrap.servers", "localhost:9092");
-        consumerProperties.put(ENABLE_AUTO_COMMIT_PROPERTY, "true");
-        consumerProperties.put("auto.commit.interval.ms", "1000");
+
+        /*
+         * Offsets are committed by the consumer only once every listener has processed the event (see
+         * KafkaOpenMetadataEventConsumer.checkForFullyProcessedMessages).  With Apache Kafka's auto-commit, the
+         * offset of each fetched record was committed at the next poll, whether or not the listeners had finished
+         * with it, so the events still waiting in the connector's queue when a server crashed were never read again.
+         */
+        consumerProperties.put(ENABLE_AUTO_COMMIT_PROPERTY, "false");
         consumerProperties.put("session.timeout.ms", "30000");
         consumerProperties.put("max.partition.fetch.bytes",	10485760);
         consumerProperties.put("key.deserializer", "org.apache.kafka.common.serialization.StringDeserializer");

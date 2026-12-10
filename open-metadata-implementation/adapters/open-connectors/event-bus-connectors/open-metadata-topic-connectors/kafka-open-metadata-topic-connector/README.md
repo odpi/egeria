@@ -91,14 +91,15 @@ These are default property settings passed to Apache Kafka for the producer and 
 | Property Name | Property Value |
 |----------------|-----------------|
 | bootstrap.servers | localhost:9092 |
-| enable.auto.commit | true |
-| auto.commit.interval.ms | 1000 |
+| enable.auto.commit | false |
 | session.timeout.ms | 30000 |
 | max.partition.fetch.bytes | 10485760 |
 | key.deserializer | org.apache.kafka.common.serialization.StringDeserializer |
 | value.deserializer| org.apache.kafka.common.serialization.StringDeserializer |
 | bring.up.retries | 10 |
 | bring.up.minSleepTime | 5000 |
+
+`enable.auto.commit` is `false` so that the connector commits an event's offset only once every listener has processed it.  After a crash, the server then carries on from the first event it had not finished processing.  Setting it to `true` lets Apache Kafka commit each event's offset at the next poll, before it is processed, so the events waiting to be processed when a server crashes are lost.
 
 ### Controlling the direction of events
 
