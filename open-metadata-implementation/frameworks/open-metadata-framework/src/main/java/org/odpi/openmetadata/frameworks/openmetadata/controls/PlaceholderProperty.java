@@ -632,6 +632,40 @@ public enum PlaceholderProperty
 
 
     /**
+     * Retrieve the placeholder properties for a file on a local or mounted file system.  As well as its resource
+     * name within a namespace, the file has the logical name of its file system, so that it is named in the same
+     * way as the files catalogued by the files connectors: {typeName}::{fileSystemName}:{filePathName}.
+     *
+     * @return list of placeholder property types
+     */
+    public static List<PlaceholderPropertyType> getLocalFileResourcePlaceholderPropertyTypes()
+    {
+        List<PlaceholderPropertyType> placeholderPropertyTypes = getFileResourcePlaceholderPropertyTypes();
+
+        placeholderPropertyTypes.add(FILE_SYSTEM_NAME.getPlaceholderType());
+
+        return placeholderPropertyTypes;
+    }
+
+
+    /**
+     * Retrieve the placeholder properties for a folder on a local or mounted file system.  As well as its resource
+     * name within a namespace, the folder has the logical name of its file system, so that it is named in the same
+     * way as the folders catalogued by the files connectors: {typeName}::{fileSystemName}:{directoryPathName}.
+     *
+     * @return list of placeholder property types
+     */
+    public static List<PlaceholderPropertyType> getLocalFolderResourcePlaceholderPropertyTypes()
+    {
+        List<PlaceholderPropertyType> placeholderPropertyTypes = getFolderResourcePlaceholderPropertyTypes();
+
+        placeholderPropertyTypes.add(FILE_SYSTEM_NAME.getPlaceholderType());
+
+        return placeholderPropertyTypes;
+    }
+
+
+    /**
      * Retrieve all the defined placeholder properties for data files
      *
      * @return list of placeholder property types

@@ -30,7 +30,7 @@ public enum FilesTemplateType implements TemplateDefinition
                              null),
 
     DATA_FOLDER_TEMPLATE(DeployedImplementationType.DATA_FOLDER.getDeployedImplementationType(),
-                         "Create a " + DeployedImplementationType.DATA_FOLDER.getAssociatedTypeName() + " asset.",
+                         "Create a " + DeployedImplementationType.DATA_FOLDER.getAssociatedTypeName() + " asset, with a connection, for a directory on a named file system.",
                          DeployedImplementationType.DATA_FOLDER.getAssociatedTypeName(),
                          false,
                          "372a0379-7060-4c9d-8d84-bc709b31794c",
@@ -39,7 +39,7 @@ public enum FilesTemplateType implements TemplateDefinition
                          null),
 
     DATA_FILE_TEMPLATE(DeployedImplementationType.DATA_FILE.getDeployedImplementationType(),
-                       "Create a " + DeployedImplementationType.DATA_FILE.getAssociatedTypeName() + " asset.",
+                       "Create a " + DeployedImplementationType.DATA_FILE.getAssociatedTypeName() + " asset, with a connection, for a file on a named file system.",
                        DeployedImplementationType.DATA_FILE.getAssociatedTypeName(),
                        false,
                        "66d8dda9-00cf-4e59-938c-4b0583596b1e",

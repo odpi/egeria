@@ -173,7 +173,8 @@ public class AutomatedCurationFVT
     void createElementFromTemplate()
     {
         String namespacePath = ViewServicesFvtTestSupport.runSearchString() + "::automated-curation";
-        String resourceName  = "templated-file.csv";
+        String resourceName  = "/data/templated-file.csv";
+        String fileSystem    = ViewServicesFvtTestSupport.runSearchString() + "-automated-curation";
 
         Map<String, String> placeholders = new HashMap<>();
 
@@ -181,7 +182,8 @@ public class AutomatedCurationFVT
         placeholders.put("resourceName", resourceName);
         placeholders.put("displayName", "Templated file");
         placeholders.put("description", "Created from a template by " + AutomatedCurationFVT.class.getSimpleName());
-        placeholders.put("filePathName", "/data/" + resourceName);
+        placeholders.put("filePathName", resourceName);
+        placeholders.put("fileSystemName", fileSystem);
         placeholders.put("versionIdentifier", "V1.0");
 
         TemplateRequestBody requestBody = new TemplateRequestBody();
@@ -198,7 +200,7 @@ public class AutomatedCurationFVT
 
         DataFileProperties properties = assertInstanceOf(DataFileProperties.class, file.getProperties());
 
-        assertEquals("Data File::" + namespacePath + "::" + resourceName, properties.getQualifiedName());
+        assertEquals("DataFile::" + fileSystem + ":" + resourceName, properties.getQualifiedName());
         assertEquals("Templated file", properties.getDisplayName());
         assertEquals(DATA_FILE_TECHNOLOGY_TYPE, properties.getDeployedImplementationType());
 

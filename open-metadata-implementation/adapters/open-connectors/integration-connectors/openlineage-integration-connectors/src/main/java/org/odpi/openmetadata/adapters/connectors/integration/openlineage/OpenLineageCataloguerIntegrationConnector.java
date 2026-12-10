@@ -3,6 +3,7 @@
 package org.odpi.openmetadata.adapters.connectors.integration.openlineage;
 
 import org.odpi.openmetadata.adapters.connectors.controls.*;
+import org.odpi.openmetadata.frameworks.openmetadata.controls.FileSystemConfigurationProperty;
 import org.odpi.openmetadata.frameworks.openmetadata.controls.PlaceholderProperty;
 import org.odpi.openmetadata.frameworks.openmetadata.controls.TemplateDefinition;
 import org.odpi.openmetadata.frameworks.openmetadata.search.TemplateOptions;
@@ -179,6 +180,7 @@ public class OpenLineageCataloguerIntegrationConnector extends IntegrationConnec
      */
     static final int MAX_PARAMETER_VALUE_IN_NAME = 200;
     private static final String QUALIFIED_NAME_SEPARATOR         = "::";
+    private static final String FILE_SCHEME                      = "file";
     private static final String UNKNOWN_NAMESPACE                = "default";
 
     /*
@@ -223,6 +225,12 @@ public class OpenLineageCataloguerIntegrationConnector extends IntegrationConnec
     private boolean catalogRuns          = false;
     private boolean catalogRunLineage    = false;
     private OpenLineageFileMatching fileMatching = OpenLineageFileMatching.getDefault();
+
+    /*
+     * Logical name of the file system for the files in an OpenLineage file namespace.  It is part of the
+     * qualified name of the files and folders, which are named as the files connectors name them.
+     */
+    private String fileSystemName = FileSystemConfigurationProperty.FILE_SYSTEM_NAME.getExample();
     private boolean                 bindToCompoundAssets = true;
 
     /*
@@ -444,6 +452,7 @@ public class OpenLineageCataloguerIntegrationConnector extends IntegrationConnec
             escalateFailures     = getBooleanConfigurationProperty(OpenLineageCataloguerConfigurationProperty.ESCALATE_FAILURES.getName(), configurationProperties, true);
 
             fileMatching         = getFileMatching(configurationProperties);
+            fileSystemName       = getStringConfigurationProperty(FileSystemConfigurationProperty.FILE_SYSTEM_NAME.getName(), configurationProperties, fileSystemName);
             bindToCompoundAssets = getBooleanConfigurationProperty(OpenLineageCataloguerConfigurationProperty.BIND_TO_COMPOUND_ASSETS.getName(), configurationProperties, true);
 
             parameterMaterialization  = getParameterMaterialization(configurationProperties);
@@ -3154,7 +3163,19 @@ public class OpenLineageCataloguerIntegrationConnector extends IntegrationConnec
          */
         if ((template != null) && ((template.definition() == null) || (isTemplateLoaded(assetClient, template.definition()))))
         {
-            return assetClient.createAssetFromTemplate(options,
+            TemplateOptions templateOptions = options;
+
+            /*
+             * An element created from a template is the template's type unless a subtype is requested - for
+             * example a .csv file created from the Data File resource template is a CSVFile.
+             */
+            if ((properties.getTypeName() != null) && (! properties.getTypeName().equals(template.typeName())))
+            {
+                templateOptions = new TemplateOptions(options);
+                templateOptions.setMetadataElementSubtypeName(properties.getTypeName());
+            }
+
+            return assetClient.createAssetFromTemplate(templateOptions,
                                                        template.templateGUID(),
                                                        properties,
                                                        null,
@@ -3498,6 +3519,24 @@ public class OpenLineageCataloguerIntegrationConnector extends IntegrationConnec
     {
         String              typeName           = (template == null) ? OpenMetadataType.DATA_STORE.typeName : template.typeName();
         String              propertiesTypeName = (template == null) ? OpenMetadataType.DATA_STORE.typeName : template.propertiesTypeName();
+
+        /*
+         * A local file's format says more than the generic data file technology type - and, as the files
+         * connectors do, it chooses the asset's type (for example CSVFile), which is part of its qualified name.
+         */
+        DeployedImplementationType fileTechnologyType = null;
+
+        if ((template != null) && (template.definition() == FileStoreTemplateType.LOCAL_FILE_TEMPLATE))
+        {
+            String fileFormat = ((facets != null) && (facets.getStorage() != null)) ? facets.getStorage().getFileFormat() : null;
+
+            fileTechnologyType = getFileDeployedImplementationType(fileFormat, name);
+
+            if (OpenMetadataType.DATA_FILE.typeName.equals(typeName))
+            {
+                typeName = fileTechnologyType.getAssociatedTypeName();
+            }
+        }
         DataAssetProperties properties;
 
         if (OpenMetadataType.DATA_FOLDER.typeName.equals(propertiesTypeName))
@@ -3555,14 +3594,9 @@ public class OpenLineageCataloguerIntegrationConnector extends IntegrationConnec
         {
             properties.setDeployedImplementationType(template.deployedImplementationType());
 
-            /*
-             * A local file's format says more than the generic data file technology type.
-             */
-            if (template.definition() == FileStoreTemplateType.LOCAL_FILE_TEMPLATE)
+            if (fileTechnologyType != null)
             {
-                String fileFormat = ((facets != null) && (facets.getStorage() != null)) ? facets.getStorage().getFileFormat() : null;
-
-                properties.setDeployedImplementationType(getFileDeployedImplementationType(fileFormat, name));
+                properties.setDeployedImplementationType(fileTechnologyType.getDeployedImplementationType());
             }
         }
 
@@ -3597,6 +3631,7 @@ public class OpenLineageCataloguerIntegrationConnector extends IntegrationConnec
         placeholderProperties.put(PlaceholderProperty.VERSION_IDENTIFIER.getName(), null);
         placeholderProperties.put(PlaceholderProperty.FILE_PATH_NAME.getName(), name);
         placeholderProperties.put(PlaceholderProperty.DIRECTORY_PATH_NAME.getName(), name);
+        placeholderProperties.put(PlaceholderProperty.FILE_SYSTEM_NAME.getName(), fileSystemName);
 
         /*
          * The Apache Kafka topic template describes where the topic is.  A template supplied by a catalog target
@@ -3630,8 +3665,8 @@ public class OpenLineageCataloguerIntegrationConnector extends IntegrationConnec
      * @param name dataset name (path)
      * @return deployed implementation type
      */
-    private String getFileDeployedImplementationType(String fileFormat,
-                                                     String name)
+    private DeployedImplementationType getFileDeployedImplementationType(String fileFormat,
+                                                                         String name)
     {
         String format = fileFormat;
 
@@ -3644,17 +3679,17 @@ public class OpenLineageCataloguerIntegrationConnector extends IntegrationConnec
         {
             switch (format.toLowerCase())
             {
-                case "csv" -> { return DeployedImplementationType.CSV_FILE.getDeployedImplementationType(); }
-                case "json" -> { return DeployedImplementationType.JSON_FILE.getDeployedImplementationType(); }
-                case "avro" -> { return DeployedImplementationType.AVRO_FILE.getDeployedImplementationType(); }
-                case "parquet" -> { return DeployedImplementationType.PARQUET_FILE.getDeployedImplementationType(); }
-                case "xml" -> { return DeployedImplementationType.XML_FILE.getDeployedImplementationType(); }
-                case "yaml", "yml" -> { return DeployedImplementationType.YAML_FILE.getDeployedImplementationType(); }
-                default -> { return DeployedImplementationType.DATA_FILE.getDeployedImplementationType(); }
+                case "csv" -> { return DeployedImplementationType.CSV_FILE; }
+                case "json" -> { return DeployedImplementationType.JSON_FILE; }
+                case "avro" -> { return DeployedImplementationType.AVRO_FILE; }
+                case "parquet" -> { return DeployedImplementationType.PARQUET_FILE; }
+                case "xml" -> { return DeployedImplementationType.XML_FILE; }
+                case "yaml", "yml" -> { return DeployedImplementationType.YAML_FILE; }
+                default -> { return DeployedImplementationType.DATA_FILE; }
             }
         }
 
-        return DeployedImplementationType.DATA_FILE.getDeployedImplementationType();
+        return DeployedImplementationType.DATA_FILE;
     }
 
 
@@ -6688,6 +6723,9 @@ public class OpenLineageCataloguerIntegrationConnector extends IntegrationConnec
 
     /**
      * Build the qualified name for a dataset's asset using the standard convention {typeName}::{namespace}::{resourceName}.
+     * A dataset in a file namespace (file or file://{host}) is a file or folder on the configured file system, and is
+     * named as the files connectors name it: {typeName}::{fileSystemName}:{pathName}.  So the same file has the same
+     * name whichever host reports it, and whichever connector catalogues it.
      *
      * @param typeName open metadata type name of the asset
      * @param namespace dataset namespace
@@ -6698,6 +6736,13 @@ public class OpenLineageCataloguerIntegrationConnector extends IntegrationConnec
                                            String namespace,
                                            String name)
     {
+        OpenLineageNamespace location = OpenLineageNamespace.fromNamespace(namespace);
+
+        if ((location != null) && (FILE_SCHEME.equals(location.scheme())))
+        {
+            return typeName + QUALIFIED_NAME_SEPARATOR + fileSystemName + ":" + name;
+        }
+
         return typeName + QUALIFIED_NAME_SEPARATOR + ((namespace == null) ? UNKNOWN_NAMESPACE : namespace) + QUALIFIED_NAME_SEPARATOR + name;
     }
 

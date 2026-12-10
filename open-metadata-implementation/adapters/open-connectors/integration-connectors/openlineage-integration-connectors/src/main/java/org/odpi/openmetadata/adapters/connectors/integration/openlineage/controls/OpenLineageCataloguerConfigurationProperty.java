@@ -2,6 +2,7 @@
 /* Copyright Contributors to the ODPi Egeria project. */
 package org.odpi.openmetadata.adapters.connectors.integration.openlineage.controls;
 
+import org.odpi.openmetadata.frameworks.openmetadata.controls.FileSystemConfigurationProperty;
 import org.odpi.openmetadata.frameworks.openmetadata.specificationproperties.ConfigurationPropertyType;
 
 import java.util.ArrayList;
@@ -13,6 +14,8 @@ import java.util.List;
  * OpenLineage events.  Each property is a boolean that switches a class of metadata on or off.  The lineage
  * (processes, data assets and the data flows between them) and the run metrics on the processes are always catalogued.
  * The catalog templates used for new processes and data assets are described in {@link OpenLineageCataloguerTemplateType}.
+ * The connector also recognizes the standard fileSystemName property: the logical name of the file system for the
+ * files in an OpenLineage file namespace, which is part of their qualified names (as it is for the files connectors).
  */
 public enum OpenLineageCataloguerConfigurationProperty
 {
@@ -253,6 +256,11 @@ public enum OpenLineageCataloguerConfigurationProperty
             configurationPropertyTypes.add(configurationProperty.getConfigurationPropertyType());
         }
 
+        /*
+         * The logical name of the file system for the files in an OpenLineage file namespace.
+         */
+        configurationPropertyTypes.add(FileSystemConfigurationProperty.FILE_SYSTEM_NAME.getConfigurationPropertyType());
+
         return configurationPropertyTypes;
     }
 
@@ -270,6 +278,8 @@ public enum OpenLineageCataloguerConfigurationProperty
         {
             recognizedConfigurationProperties.add(configurationProperty.getName());
         }
+
+        recognizedConfigurationProperties.add(FileSystemConfigurationProperty.FILE_SYSTEM_NAME.getName());
 
         return recognizedConfigurationProperties;
     }

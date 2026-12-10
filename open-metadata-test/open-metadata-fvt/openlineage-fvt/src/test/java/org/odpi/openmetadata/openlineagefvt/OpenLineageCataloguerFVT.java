@@ -49,7 +49,7 @@ public class OpenLineageCataloguerFVT
     private static final String ORDERS_QN         = OpenLineageFvtTestSupport.assetQualifiedName(OpenMetadataType.DATA_SET.typeName, OpenLineageEventFactory.TABLE_NAMESPACE, OpenLineageEventFactory.ORDERS_TABLE);
     private static final String COUNTS_QN         = OpenLineageFvtTestSupport.assetQualifiedName(OpenMetadataType.DATA_SET.typeName, OpenLineageEventFactory.TABLE_NAMESPACE, OpenLineageEventFactory.COUNTS_TABLE);
     private static final String RENAMED_COUNTS_QN = OpenLineageFvtTestSupport.assetQualifiedName(OpenMetadataType.DATA_SET.typeName, OpenLineageEventFactory.TABLE_NAMESPACE, OpenLineageEventFactory.RENAMED_COUNTS_TABLE);
-    private static final String LANDING_FILE_QN   = OpenLineageFvtTestSupport.assetQualifiedName(OpenMetadataType.DATA_FILE.typeName, OpenLineageEventFactory.FILE_NAMESPACE, OpenLineageEventFactory.LANDING_FILE);
+    private static final String LANDING_FILE_QN   = OpenLineageFvtTestSupport.assetQualifiedName(OpenMetadataType.CSV_FILE.typeName, OpenLineageEventFactory.FILE_NAMESPACE, OpenLineageEventFactory.LANDING_FILE);
 
     private static final UUID FIRST_RUN  = UUID.randomUUID();
     private static final UUID SECOND_RUN = UUID.randomUUID();
@@ -117,7 +117,7 @@ public class OpenLineageCataloguerFVT
         assertEquals(OpenMetadataType.DATA_SET.typeName, orders.getElementHeader().getType().getTypeName(), "A postgres:// dataset should be a DataSet");
         assertEquals(PostgresDeployedImplementationType.POSTGRESQL_TABLE.getDeployedImplementationType(), ((AssetProperties) orders.getProperties()).getDeployedImplementationType(),
                      "A postgres:// dataset should be created from the PostgreSQL Table template");
-        assertEquals(OpenMetadataType.DATA_FILE.typeName, landing.getElementHeader().getType().getTypeName(), "A file dataset should be a DataFile");
+        assertEquals(OpenMetadataType.CSV_FILE.typeName, landing.getElementHeader().getType().getTypeName(), "A .csv file dataset should be a CSVFile, as the files connectors catalogue it");
         assertEquals(OpenLineageEventFactory.ORDERS_DESCRIPTION, ((AssetProperties) orders.getProperties()).getDescription(), "The documentation facet should become the asset description");
         assertEquals(OpenLineageEventFactory.ORDERS_TABLE, ((AssetProperties) orders.getProperties()).getResourceName(), "The dataset name should be the asset's resourceName");
         assertEquals(OpenLineageEventFactory.TABLE_NAMESPACE, ((AssetProperties) orders.getProperties()).getNamespacePath(), "The dataset namespace should be the asset's namespacePath");

@@ -457,8 +457,14 @@ public class UnityCatalogPackArchiveWriter extends ContentPackBaseArchiveWriter
         String connectorTypeGUID = new DataFolderProvider().getConnectorType().getGUID();
 
         Map<String, String>  facetProperties      = new HashMap<>();
+        Map<String, Object>  extendedProperties   = new HashMap<>();
         List<Classification> classifications      = new ArrayList<>();
 
+        /*
+         * The volume's directory is its path name.  Like the schema and table templates, the volume is named
+         * within its parent's namespace (catalog.schema).
+         */
+        extendedProperties.put(OpenMetadataProperty.PATH_NAME.name, PlaceholderProperty.DIRECTORY_PATH_NAME.getPlaceholder());
 
         facetProperties.put(UnityCatalogPlaceholderProperty.VOLUME_TYPE.getName(), UnityCatalogPlaceholderProperty.VOLUME_TYPE.getPlaceholder());
         facetProperties.put(UnityCatalogPlaceholderProperty.STORAGE_LOCATION.getName(), UnityCatalogPlaceholderProperty.STORAGE_LOCATION.getPlaceholder());
@@ -474,14 +480,15 @@ public class UnityCatalogPackArchiveWriter extends ContentPackBaseArchiveWriter
                                                       qualifiedName,
                                                       UnityCatalogPlaceholderProperty.VOLUME_NAME.getPlaceholder(),
                                                       fullName,
-                                                      PlaceholderProperty.DIRECTORY_PATH_NAME.getPlaceholder(),
+                                                      UnityCatalogPlaceholderProperty.CATALOG_NAME.getPlaceholder() + "."
+                                                              + UnityCatalogPlaceholderProperty.SCHEMA_NAME.getPlaceholder(),
                                                       null,
                                                       deployedImplementationType.getDeployedImplementationType(),
                                                       PlaceholderProperty.VERSION_IDENTIFIER.getPlaceholder(),
                                                       PlaceholderProperty.DESCRIPTION.getPlaceholder(),
                                                       ContentStatus.ACTIVE,
                                                       additionalProperties,
-                                                      null,
+                                                      extendedProperties,
                                                       classifications);
         assert(guid.equals(assetGUID));
 
