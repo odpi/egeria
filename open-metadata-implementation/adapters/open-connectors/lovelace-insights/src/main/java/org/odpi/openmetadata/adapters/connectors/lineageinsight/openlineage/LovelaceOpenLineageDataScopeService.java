@@ -250,13 +250,29 @@ public class LovelaceOpenLineageDataScopeService extends LovelaceOpenLineageAnal
 
             dataScope.setAdditionalProperties(additionalProperties);
 
-            if (classified)
+            /*
+             * A failure to update one asset is logged and the asset skipped, so that it does not stop the
+             * data scope of the datasets that follow it from being refined.
+             */
+            try
             {
-                classificationClient.updateDataScopeClassification(asset.getElementHeader().getGUID(), dataScope, classificationClient.getUpdateOptions(false));
+                if (classified)
+                {
+                    classificationClient.updateDataScopeClassification(asset.getElementHeader().getGUID(), dataScope, classificationClient.getUpdateOptions(false));
+                }
+                else
+                {
+                    classificationClient.addDataScopeClassification(asset.getElementHeader().getGUID(), dataScope, classificationClient.getMetadataSourceOptions());
+                }
             }
-            else
+            catch (InvalidParameterException | PropertyServerException | UserNotAuthorizedException error)
             {
-                classificationClient.addDataScopeClassification(asset.getElementHeader().getGUID(), dataScope, classificationClient.getMetadataSourceOptions());
+                logRecord(methodName, LovelaceInsightAuditCode.OPEN_LINEAGE_DATA_SCOPE_NOT_UPDATED.getMessageDefinition(governanceServiceName,
+                                                                                                                       datasetHistory.dataset.display(),
+                                                                                                                       asset.getElementHeader().getGUID(),
+                                                                                                                       error.getClass().getName(),
+                                                                                                                       error.getMessage()));
+                continue;
             }
 
             logRecord(methodName, LovelaceInsightAuditCode.OPEN_LINEAGE_DATA_SCOPE_UPDATED.getMessageDefinition(governanceServiceName,

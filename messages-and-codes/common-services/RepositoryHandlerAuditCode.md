@@ -9,7 +9,7 @@ The RepositoryHandlerAuditCode is used to define the message content for the OMR
 |  |  |
 |---|---|
 | **Type of message** | Audit log messages |
-| **Number of messages** | 10 |
+| **Number of messages** | 11 |
 | **Message identifiers begin** | `OMAG-REPOSITORY-HANDLER-` |
 | **Java class** | `org.odpi.openmetadata.commonservices.repositoryhandler.RepositoryHandlerAuditCode` |
 | **Module** | [open-metadata-implementation/common-services/repository-handler](../../open-metadata-implementation/common-services/repository-handler) |
@@ -31,6 +31,7 @@ The RepositoryHandlerAuditCode is used to define the message content for the OMR
 | [OMAG-REPOSITORY-HANDLER-0013](#omag-repository-handler-0013) | INFO | The Open Metadata Service is retrying the {0} classification of entity {1} due to a race condition.  The original {2} exception returned from the classification request had an error message of {3} |
 | [OMAG-REPOSITORY-HANDLER-0014](#omag-repository-handler-0014) | INFO | Successfully deduplicated relationships {0} down to {1} |
 | [OMAG-REPOSITORY-HANDLER-0015](#omag-repository-handler-0015) | INFO | Conflicting values were found for classification(s) {0} while combining the peer duplicate entities {1} into entity {2} during method {3} |
+| [OMAG-REPOSITORY-HANDLER-0016](#omag-repository-handler-0016) | INFO | The {0} classification seen on entity {1} is stored on its duplicate(s) {2}, so the {3} request from method {4} has been applied to them |
 
 ----
 
@@ -240,6 +241,27 @@ The deduplication process combines the classifications attached to each of the p
 **User action**
 
 Review the classifications attached to the peer duplicate entities listed in the message.  If the differences are not intentional, correct the classifications on the peer entities so that they agree, or create a consolidated entity that holds the agreed values.
+
+
+----
+
+### OMAG-REPOSITORY-HANDLER-0016
+
+> The {0} classification seen on entity {1} is stored on its duplicate(s) {2}, so the {3} request from method {4} has been applied to them
+
+|  |  |
+|---|---|
+| **Java constant** | `RepositoryHandlerAuditCode.DUPLICATE_CLASSIFICATION_REDIRECTED` |
+| **Severity** | INFO - The server is providing information about its normal operation. |
+| **Message inserts** | `{0}`, `{1}`, `{2}`, `{3}`, `{4}` |
+
+**System action**
+
+Entity {1} is a known duplicate.  Its view combines the classifications of its peer duplicates (or is the consolidated entity), and the {0} classification in that view is not stored on entity {1} itself.  The request has been applied to the entity or entities that store the classification so that the change is visible through the combined view.
+
+**User action**
+
+No specific action is required.  If each duplicate should hold its own copy of this classification, issue the request with forDuplicateProcessing set to true.
 
 
 ----
