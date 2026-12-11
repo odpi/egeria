@@ -1275,7 +1275,8 @@ loadScripts(document, 'script');</script>
  returned if the request is for lineage. (3) If the entity is a known duplicate (ie it has the KnownDuplicate classification attached)
  and this request is not for duplicate processing then retrieve and combine the duplicate entities.
  When the duplicate entities are combined, the latest version of each classification is used.  If the peers disagree on the
- values of a classification, the conflict is reported on the audit log.</div>
+ values of a classification, the conflict is reported on the audit log.  The combined entity keeps the identity (header) of
+ the requested entity, and takes its properties from the most recently updated peer.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>userId</code> - calling user</dd>

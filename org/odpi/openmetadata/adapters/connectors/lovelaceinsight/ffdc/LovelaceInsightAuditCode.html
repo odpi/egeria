@@ -153,28 +153,32 @@ implements <a href="../../../../frameworks/auditlog/messagesets/AuditLogMessageS
 <div class="col-last odd-row-color">
 <div class="block">LOVELACE-INSIGHTS-0045 - The {0} governance action service has summarised the data quality of {1} {2} (element {3}) across {4} dimensions with an overall pass rate of {5}%</div>
 </div>
-<div class="col-first even-row-color"><code><a href="#OPEN_LINEAGE_DATA_SCOPE_UPDATED" class="member-name-link">OPEN_LINEAGE_DATA_SCOPE_UPDATED</a></code></div>
+<div class="col-first even-row-color"><code><a href="#OPEN_LINEAGE_DATA_SCOPE_NOT_UPDATED" class="member-name-link">OPEN_LINEAGE_DATA_SCOPE_NOT_UPDATED</a></code></div>
 <div class="col-last even-row-color">
+<div class="block">LOVELACE-INSIGHTS-0049 - The {0} governance action service is unable to update the data scope of dataset {1} (asset {2}) because of exception {3} with message {4}</div>
+</div>
+<div class="col-first odd-row-color"><code><a href="#OPEN_LINEAGE_DATA_SCOPE_UPDATED" class="member-name-link">OPEN_LINEAGE_DATA_SCOPE_UPDATED</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">LOVELACE-INSIGHTS-0044 - The {0} governance action service has updated the data scope of dataset {1} (asset {2}); the write pattern is {3} and the data collection window is {4} to {5}</div>
 </div>
-<div class="col-first odd-row-color"><code><a href="#OPEN_LINEAGE_ELEMENT_NOT_FOUND" class="member-name-link">OPEN_LINEAGE_ELEMENT_NOT_FOUND</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code><a href="#OPEN_LINEAGE_ELEMENT_NOT_FOUND" class="member-name-link">OPEN_LINEAGE_ELEMENT_NOT_FOUND</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">LOVELACE-INSIGHTS-0042 - The {0} governance action service found {3} elements of type {1} for OpenLineage element {2} so it is skipped</div>
 </div>
-<div class="col-first even-row-color"><code><a href="#OPEN_LINEAGE_EVENTS_READ" class="member-name-link">OPEN_LINEAGE_EVENTS_READ</a></code></div>
-<div class="col-last even-row-color">
+<div class="col-first odd-row-color"><code><a href="#OPEN_LINEAGE_EVENTS_READ" class="member-name-link">OPEN_LINEAGE_EVENTS_READ</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">LOVELACE-INSIGHTS-0040 - The {0} governance action service read {1} OpenLineage events covering {2} jobs and {3} datasets; {4} stored events could not be read</div>
 </div>
-<div class="col-first odd-row-color"><code><a href="#OPEN_LINEAGE_NO_LOG_STORE" class="member-name-link">OPEN_LINEAGE_NO_LOG_STORE</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code><a href="#OPEN_LINEAGE_NO_LOG_STORE" class="member-name-link">OPEN_LINEAGE_NO_LOG_STORE</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">LOVELACE-INSIGHTS-0046 - The {0} governance action service cannot find an OpenLineage log store to analyse (directory: {1})</div>
 </div>
-<div class="col-first even-row-color"><code><a href="#OPEN_LINEAGE_PROCESS_PROFILED" class="member-name-link">OPEN_LINEAGE_PROCESS_PROFILED</a></code></div>
-<div class="col-last even-row-color">
+<div class="col-first odd-row-color"><code><a href="#OPEN_LINEAGE_PROCESS_PROFILED" class="member-name-link">OPEN_LINEAGE_PROCESS_PROFILED</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">LOVELACE-INSIGHTS-0043 - The {0} governance action service has profiled {3} runs of job {1} into process {2}; the inferred schedule is {4}</div>
 </div>
-<div class="col-first odd-row-color"><code><a href="#SERVICE_COMPLETED_SUCCESSFULLY" class="member-name-link">SERVICE_COMPLETED_SUCCESSFULLY</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code><a href="#SERVICE_COMPLETED_SUCCESSFULLY" class="member-name-link">SERVICE_COMPLETED_SUCCESSFULLY</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">LOVELACE-INSIGHTS-0038 - The {0} governance action service {0} completed successfully</div>
 </div>
 </div>
@@ -319,6 +323,13 @@ the order they are declared.</div>
 <h3>MEMBER_POPULARITY_PROFILE_NOT_STORED</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="LovelaceInsightAuditCode.html" title="enum class in org.odpi.openmetadata.adapters.connectors.lovelaceinsight.ffdc">LovelaceInsightAuditCode</a></span>&nbsp;<span class="element-name">MEMBER_POPULARITY_PROFILE_NOT_STORED</span></div>
 <div class="block">LOVELACE-INSIGHTS-0048 - The {0} governance action service is unable to store the MemberPopularityProfile of {1} {2} because of exception {3} with message {4}</div>
+</section>
+</li>
+<li>
+<section class="detail" id="OPEN_LINEAGE_DATA_SCOPE_NOT_UPDATED">
+<h3>OPEN_LINEAGE_DATA_SCOPE_NOT_UPDATED</h3>
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="LovelaceInsightAuditCode.html" title="enum class in org.odpi.openmetadata.adapters.connectors.lovelaceinsight.ffdc">LovelaceInsightAuditCode</a></span>&nbsp;<span class="element-name">OPEN_LINEAGE_DATA_SCOPE_NOT_UPDATED</span></div>
+<div class="block">LOVELACE-INSIGHTS-0049 - The {0} governance action service is unable to update the data scope of dataset {1} (asset {2}) because of exception {3} with message {4}</div>
 </section>
 </li>
 </ul>
