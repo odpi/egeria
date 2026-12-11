@@ -24,9 +24,9 @@ The view services are as follows:
 
   The Data Designer OMVS is a REST API designed to support user interfaces (UIs) for building schemas for new data assets.
 
-* **[Data Discovery](data-discovery)** - define and search for new data resources.
+* **[Data Discovery](data-discovery)** - record and explore the results of analysing digital resources.
 
-  The Data Discovery OMVS is a REST API designed to support user interfaces (UIs) for locating the data needed for a project.
+  The Data Discovery OMVS is a REST API designed to support user interfaces (UIs) and analysis engines that maintain the annotations in survey reports describing digital resources and their data.
 
 * **[Data Engineer](data-engineer)** - define and search for new data pipelines and reference data.
 
@@ -54,7 +54,7 @@ The view services are as follows:
 
 * **[Location Arena](location-arena)** - locate, retrieve and update information relating to locations.
 
-  The Location Arena OMVS is for user interfaces supporting a personalized experience.  A registered user is able to maintain information about locations.
+  The Location Arena OMVS is for user interfaces that maintain information about locations and link them to the elements situated there.
 
 * **[My Profile](my-profile)** - locate, retrieve and update information relating to the calling user's profile.
 

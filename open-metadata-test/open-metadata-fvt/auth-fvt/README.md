@@ -9,9 +9,8 @@ results, changing a password, and managing user accounts.
 ## Why it exists
 
 `user-authn` ships in every platform and is the first thing a user meets, yet before this suite it had
-**no automated coverage of any kind** - not a single unit test, and no functional test either. Every other
-FVT suite, and the BVT, deliberately exclude it and install a permit-all filter chain so they can run
-hermetically. That is the right call for those suites, but it left the logon and token path untested.
+**no automated coverage of any kind** - not a single unit test, and no functional test either. The other
+FVT suites (apart from server-fvt and security-fvt), and the BVT, deliberately exclude it and install a permit-all filter chain so they can run hermetically. That is the right call for those suites, but it left the logon and token path untested.
 
 It also happens to be the part of the platform built on the pieces of Spring Security that move most
 between releases - `SecurityFilterChain`, `authorizeHttpRequests`, `AuthenticationManager`,
@@ -31,7 +30,7 @@ is opt-in and does not run as part of a normal build.
 
 [OMAGPlatformExtension](src/test/java/org/odpi/openmetadata/authfvt/OMAGPlatformExtension.java) starts one
 platform in-process for the whole run, on a randomly allocated port. Three things make it different from
-every other suite's platform:
+most other suites' platforms:
 
 * `user-authn` is **not** excluded - it is the component under test.
 * Spring Security's auto-configuration is **not** switched off, so requests go through the real filter chain.

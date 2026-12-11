@@ -7,6 +7,7 @@ The Product Manager OMVS server-side support is organized in the following top l
 
 * admin -  ProductManagerAdmin controls this OMVS's lifecycle. It is initialised here receiving the view service configuration. It is shutdown here.
 * ffdc - defines the exceptions and audit log messages.
+* rest - defines the payloads used on the REST API.
 * server - implementation of the view service
 
 ----

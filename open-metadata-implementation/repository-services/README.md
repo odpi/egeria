@@ -88,7 +88,7 @@ event structures for the repository services.
 common utilities used to build and
 process [Open Metadata Archives](../../open-metadata-resources/open-metadata-archives).
 
-* **[repository-services-client](repository-services-client)** contains the Java interfaces and
+* **[repository-services-client](repository-services-client)** contains the Java clients
 for calling remote repository services.
 
 * **[repository-services-implementation](repository-services-implementation)** contains the

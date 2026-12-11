@@ -16,3 +16,5 @@ use metadata to describe and control access to data.
 * [PostgreSQL Server Connectors](postgres-server-connectors) provides connectors to catalog and survey a
   PostgreSQL server and its databases.
 * [Unity Catalog (UC)](unity-catalog-connectors) provides specialist connectors for working with Unity Catalog.
+* [WSO2 Micro Integrator Connectors](wso2mi-connectors) provides connectors to catalog and survey the APIs
+  deployed in a WSO2 Micro Integrator server (an early scaffold - see its SCAFFOLD_NOTES.md).

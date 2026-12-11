@@ -11,7 +11,7 @@ The Kafka Open Metadata Topic Connector implements an [Open Metadata Topic Conne
 
 ![Kafka Open Metadata Topic Connector](docs/kafka-open-metadata-topic-connector.png)
 
-Egeria uses this connector as its default event notification technology (known as the [Event Bus](https://egeria-project.org/concepts/event-bus)).  You may also use it in your [integration connectors](https://egeria-project.org/concepts/integration-connector) is they need to send or receive events from a third party technology.
+Egeria uses this connector as its default event notification technology (known as the [Event Bus](https://egeria-project.org/concepts/event-bus)).  You may also use it in your [integration connectors](https://egeria-project.org/concepts/integration-connector) if they need to send or receive events from a third party technology.
 
 ## Configuration
 
@@ -48,11 +48,11 @@ The connection example shows how to configure the connection for this connector.
     }
 }
 ```
-Add the name of the topic in {{topicName}}; a unique consumer identifier in {{consumerId}} and the endpoint for Apache Kafka (for example localhost:9092) in {{kafkaEndpoint}}.
+Add the name of the topic in {{KafkaTopicName}}; a unique consumer identifier in {{consumerId}} and the endpoint for Apache Kafka (for example localhost:9092) in {{kafkaEndpoint}}.
 
-### Configuring Egeria"
+### Configuring Egeria
 
-Egeria makes extensive use of events, and this connector is its default connector for sending and receiving events.  In order to simplify the configuration of Egeria's [OMAG Servers](https://egeria-project.org/concepts/omag-server), it is possible to set up the default configuration properties for this connector in the [Event Bus Configuration](https://egeria-project.org/guides/admin/servers/by-section/event-bus-config-section). This configuration is used when configuring the topics for the server's [cohorts](https://egeria-project.org/concepts/cohoer-member) and [Open Metadata Access Services (OMAS)](https://egeria-project.org/services/omas)
+Egeria makes extensive use of events, and this connector is its default connector for sending and receiving events.  In order to simplify the configuration of Egeria's [OMAG Servers](https://egeria-project.org/concepts/omag-server), it is possible to set up the default configuration properties for this connector in the [Event Bus Configuration](https://egeria-project.org/guides/admin/servers/by-section/event-bus-config-section). This configuration is used when configuring the topics for the server's [cohorts](https://egeria-project.org/concepts/cohort-member) and [Open Metadata Access Services (OMAS)](https://egeria-project.org/services/omas)
 
 
 ## Implementation Notes
@@ -74,11 +74,12 @@ These are default property settings passed to Apache Kafka for the producer and 
 |---------------|----------------|
 | bootstrap.servers | localhost:9092 |
 | acks              | all |
-| retries | 1 |
-| batch.size | 16384 |
-| linger.ms | 0 |
+| batch.size | 131072 |
+| linger.ms | 10 |
+| compression.type | lz4 |
 | buffer.memory | 33554432 |
-| max.request.size | 10485760 |
+| delivery.timeout.ms | 600000 |
+| egeria.max.buffered.events | 100000 |
 | key.serializer | org.apache.kafka.common.serialization.StringSerializer |
 | value.serializer | org.apache.kafka.common.serialization.StringSerializer |
 | bring.up.retries | 10 |
@@ -159,17 +160,17 @@ An example of a use of this configuration can be found in the virtual data conne
 #### Handling Kafka Cluster Bring Up Issues
 
 In some environments users have encountered issues when the Kafka Cluster hasn't become fully available, when attempting a connection to the Kafka Cluster.
-The Egeria KafkaTopicConnector provides a mechanism that verifies that the Kafka Cluster is actually running brokers before attempting to connect.
+The Egeria KafkaOpenMetadataTopicConnector provides a mechanism that verifies that the Kafka Cluster is actually running brokers before attempting to connect.
 This mechanism is controlled by two properties.
 
 * bring.up.retries
 * bring.up.minSleepTime
 
 bring.up.retries 
-defaults to 10 and specifies the number of times the Egeria KafkaTopicConnector will retry verification before reporting a failure.
+defaults to 10 and specifies the number of times the Egeria KafkaOpenMetadataTopicConnector will retry verification before reporting a failure.
  
 bring.up.minSleepTime is set to 5000ms by default and is the minimum amount of time to wait before attempting a verification retry. 
-If a Kafka verification attempt takes longer than this value the KafkaTopicConnector does not pause before retrying the verification.
+If a Kafka verification attempt takes longer than this value the KafkaOpenMetadataTopicConnector does not pause before retrying the verification.
 
 #### Topic Creation
 
@@ -190,10 +191,11 @@ For each cohort being used (such as `cocoCohort`):
 These need to be done FOR EACH SERVER configured to run one or more OMASs.
 (For example for Coco Pharmaceuticals this might include `cocoMDS1`, `cocoMDS2`, `cocoMDS3` etc.)
 
-FOR EACH OMAS configured (eg Asset Consumer OMAS, Data Platform OMAS, Governance Engine OMAS etc.)
+FOR EACH OMAS configured that has an out topic (currently the Open Governance Framework Services OMAS from gaf-metadata-management and the Open Metadata Store Services OMAS from omf-metadata-management)
 
- * BASE_TOPIC_NAME.omag.server.SERVER_NAME.omas.OMAS_NAME.InTopic
- * BASE_TOPIC_NAME.omag.server.SERVER_NAME.omas.OMAS_NAME.OutTopic
+ * BASE_TOPIC_NAME.omag.server.SERVER_NAME.omas.OMAS_NAME.outTopic
+
+where OMAS_NAME is the service's URL marker with the hyphens removed (for example `opengovernanceservice` and `openmetadatastore`).
 
 
 One way to configure is to initially run against a kafka service which allows auto topic creation, then make note of the kafka

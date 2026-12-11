@@ -7,7 +7,7 @@ This module provides common java functions to clients and the specialized servic
 run in the OMAG Server.
 
 * **[First-Failure Data Capture (FFDC) Services](ffdc-services)** - supports common exceptions
-and error handling.  It can but used by clients and server-side services.
+and error handling.  It can be used by clients and server-side services.
 
 * **[Multi-Tenant Services](multi-tenant)** - supports the management of
 [Open Metadata and Governance (OMAG) Server](https://egeria-project.org/concepts/omag-server) instances
@@ -25,7 +25,7 @@ to the repository services (through the repository handler).
 * **[Repository Handler](repository-handler)** - supports access to multiple related metadata instances from the
 [Open Metadata Repository Services (OMRS)](../repository-services).  It manages the provenance checking and
 translates [repository services (OMRS)](../repository-services) exceptions into 
-[Open Connector Framework (OCF)](../frameworks/open-connector-framework) exceptions that are
+[Open Metadata Framework (OMF)](../frameworks/open-metadata-framework) exceptions that are
 used extensively across the [access services (OMASs)](../access-services).
 
 ----

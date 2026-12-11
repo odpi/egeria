@@ -20,7 +20,7 @@ Specifically:
 - If a file is modified, the `lastModified` property of the corresponding `DataFile` asset is updated.
 - When a file is deleted, its corresponding `DataFile` asset is either:
     - Archived: this means the asset is no longer returned on standard metadata searches, but it is still visible in [lineage graphs](https://egeria-project.org/concepts/lineage). This is the default behavior.
-    - Deleted: this means that all metadata associated with the data file is removed. Only use this option if lineage is not important for these file.
+    - Deleted: this means that all metadata associated with the data file is removed. Only use this option if lineage is not important for these files.
 - A [`FileFolder`](https://egeria-project.org/types/2/0220-files-and-folders) metadata asset for the monitored folder is created when the first file is catalogued, if it does not already exist.
 - A `FileFolder` asset is created for each directory beneath the monitored folder that holds a file, and for the directories between them.  It is archived or deleted when the directory is removed.
 
@@ -84,7 +84,7 @@ exactly like a deleted directory, and removing the catalog entries for everythin
 governance metadata.  So the connector removes a catalog entry only when two successive refreshes find its file missing:
 
 - The first refresh that finds a catalogued file, directory or compound asset missing keeps the catalog entry and
-  reports the absence.  The report is a `RequestForActionAnnotation` with the annotation type *Missing Resource*,
+  reports the absence.  The report is a `RequestForAction` with the annotation type *Missing Resource*,
   in a survey report attached to the catalog entry.  A `RequestForActionTarget` relationship links the
   annotation to the catalog entry.  Its `actionProperties` hold the `pathName` and the `firstMissingTime`.
 - If the next refresh also finds it missing, the catalog entry is archived or deleted as described above.
@@ -195,7 +195,7 @@ This connector runs in the [integration daemon](https://egeria-project.org/conce
 ## Open Metadata Archive (OMARCHIVE) Files Monitor Integration Connector
 
 The **OMArchiveFilesMonitorIntegrationConnector** monitors the changes to omarchive files in a file directory (folder)
-and updates the open metadata repository/repositories to reflect the changes these files.
+and updates the open metadata repository/repositories to reflect the changes to these files.
 The connector extends the DataFilesMonitorIntegrationConnector to extract information from the archive's header to
 augment the information used to catalog the file.
 
@@ -204,8 +204,8 @@ augment the information used to catalog the file.
 
 ## Secrets Store Files Monitor Integration Connector
 
-The **SecretsStoreFilesMonitorIntegrationConnector** monitors the changes to secrets store files in a file directory (folder)
-and updates the open metadata repository/repositories to reflect the changes these files.
+The **OMSecretsFilesMonitorIntegrationConnector** monitors the changes to secrets store files in a file directory (folder)
+and updates the open metadata repository/repositories to reflect the changes to these files.
 The connector extends the DataFilesMonitorIntegrationConnector to extract information from the secrets store to
 augment the information used to catalog the file.  This includes the embedded secrets collections, user accounts,
 security lists, and security access controls.
@@ -213,7 +213,6 @@ security lists, and security access controls.
 ## Deployment and configuration
 
 The jar files for the basic files integration connectors are included in the main Egeria assembly.
-They are 
 
 
 ----

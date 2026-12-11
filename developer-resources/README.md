@@ -20,6 +20,12 @@ It supplements the general [Community Guide](https://egeria-project.org/guides/c
 
 * [Acclaim Badges](https://egeria-project.org/guides/contributor/badges/overview/)
 
+The following resources are found in this directory:
+
+* [Dependency Management](Dependency-Management.md) - guidance on managing the third-party libraries used by Egeria.
+* [Why the DCO?](why-the-dco.md) - explains why contributions need a Developer Certificate of Origin sign-off.
+* [License Example Files](License-Example-Files) - examples of the licence headers to use in Egeria's files.
+
 The [Egeria Dojo](https://egeria-project.org/education/egeria-dojo/) provides education
 on how to make a contribution to Egeria. 
 

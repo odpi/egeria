@@ -24,7 +24,7 @@ The Babbage Analytical Engine is an integration connector that orchestrates [Lov
 
 In tribute to [Ada Lovelace](https://en.wikipedia.org/wiki/Ada_Lovelace)
 
-These are the services that are orchestrated by the Babbage Analytical Engine.  Each on performs a specific task.  They are implemented as [Governance Services](https://egeria-project.org/concepts/governance-service/) and store their analysis as classification on the appropriate open metadata element.
+These are the services that are orchestrated by the Babbage Analytical Engine.  Each one performs a specific task.  They are implemented as [Governance Services](https://egeria-project.org/concepts/governance-service/) and store their analysis as classification on the appropriate open metadata element.
 
 The Lovelace services live in the [lovelace-insights](../lovelace-insights) module.  The current services are:
 
@@ -151,6 +151,14 @@ In tribute to [Emile Baudot](https://en.wikipedia.org/wiki/%C3%89mile_Baudot)
 The Baudot Subscription Manager is a dynamic integration connector that manages the subscriptions to the Jacquard digital products in the digital product catalog.  Each product's notification types are handed to it by Jacquard as catalog targets.  On every refresh - on the interval configured for it in the integration daemon, or when a refresh is requested through the daemon's REST API - it sends the welcome, one-time and periodic notifications that each notification type's subscribers are due; changes to a notification type's monitored resources are notified as the change events arrive.
 
 A notification type with no monitored resources is periodic: its subscribers are notified each time its `minimumNotificationInterval` (in minutes) has passed.  So an ongoing update subscription type is only handed to Baudot once it has a monitored resource.  A product family's ongoing update subscription types monitor the product assets of its members, and Jacquard registers them as each member with a product asset is catalogued.  A family whose members have no product asset is not registered, and a product added to a family is picked up the next time Jacquard starts.
+
+## Subscription Governance Action Services
+
+The `subscriptions` package provides two governance action services that work with the digital products' subscriptions:
+
+* **CreateSubscriptionGovernanceActionConnector** - creates a digital subscription to a product (or to a product family,
+  which is subscribed to as one product), along with the pipeline that delivers its data and the process that cancels it.
+* **CancelSubscriptionGovernanceActionConnector** - cancels an active subscription.
 
 ## Wedgwood Data Provisioner
 

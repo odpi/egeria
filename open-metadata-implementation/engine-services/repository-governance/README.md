@@ -5,11 +5,11 @@
 
 # Repository Governance Open Metadata Engine Service (OMES)
 
-The Repository Governance Open Metadata Engine services provide support for repository governance engines that run, for examples archive services that dynamically maintain open metadata archives.
+The Repository Governance Open Metadata Engine services provide support for repository governance engines that run, for example archive services that dynamically maintain open metadata archives.
 
-The Repository Governance OMES is capable of hosting one or more repository governance engines and supports a
-REST API to request that a repository governance engine runs a repository governance service, along with the
-ability to query the status of repository governance requests in progress.
+The Repository Governance OMES is capable of hosting one or more repository governance engines.  Requests to run a
+repository governance service arrive as engine actions that the engine host receives from the Metadata Access Server.
+The Repository Governance OMES's own REST API supports the validation of repository governance service connectors.
 
 Detailed design documentation is found on the [egeria website](https://egeria-project.org/services/omes/repository-governance/overview).
 

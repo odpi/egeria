@@ -12,11 +12,11 @@ A survey action engine hosts [automated metadata discovery](https://egeria-proje
 
 The Survey Action OMES is capable of hosting one or more
 [survey action engines](https://egeria-project.org/concepts/survey-action-engine/)
-and supports a REST API to request that a survey action engine runs a
-[survey action service](https://egeria-project.org/concepts/survey-action-service/)
-to analyse an [asset](https://egeria-project.org/concepts/asset/) and to access the results.
-The results of each of these
-calls is a [survey report](https://egeria-project.org/survey-report/).
+that run [survey action services](https://egeria-project.org/concepts/survey-action-service/)
+to analyse an [asset](https://egeria-project.org/concepts/asset/).  Requests to run a survey action service arrive
+as engine actions that the engine host receives from the Metadata Access Server, and the results of each
+survey are stored as a [survey report](https://egeria-project.org/concepts/survey-report/).
+The Survey Action OMES's own REST API supports the validation of survey action service connectors.
 
 The survey action engine services call REST APIs
 running in a Metadata Access Server to retrieve information about assets and to

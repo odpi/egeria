@@ -6,9 +6,9 @@
 # Open Connector Framework (OCF)
 
 The OCF, as the name suggests, is an open framework for supporting connectors.
-Connector provide client-side access to remote digital [Assets](https://egeria-project.org/concepts/asset)
+Connectors provide client-side access to remote digital [Assets](https://egeria-project.org/concepts/asset)
 such as data sets, APIs and software components.
-OCF Connectors also provide access to metadata about the asset and they may call
+OCF Connectors may call
 the [Open Governance Framework (OGF)](https://egeria-project.org/frameworks/ogf/overview) to log audit messages and execute
 appropriate governance actions related to the use of these assets
 in real-time.
@@ -22,10 +22,6 @@ The application need only supply the identifier of the connection and provided t
  
   * There is no need to hard code user ids and passwords in the application code - nor manage key stores for this sensitive information since the metadata repository handles this.
   * If the location of the data changes, then the named connection configuration is changed in the metadata repository and the application will be connected to the new location the next time they request a connector.
-
-* The OCF connector provides two sets of APIs.  The first set provides access to the Asset contents and the second set provides access to the properties of the asset stored in the open metadata repositories.
-This provides applications and tools with a simple mechanism to make use of metadata as they process about the Asset.
-It is particularly useful for data science tools where these properties can help guide the end user in the use of the Asset.
 
 * OCF connectors are not limited to representing Assets as they are physically implemented.
 An OCF connector can represent a simplified logical (virtual) data resource that is designed for the needs of a specific application or tool.
@@ -53,10 +49,10 @@ has to take in order to use the OCF connectors.
 As a result, a separate framework called the open governance framework (OGF) manages governance enforcement.
 The role of the OCF is to bridge from the Asset access requests to the OGF where necessary.
 
-* Access to the all properties known about an Asset should be available to the consumers of the Asset.
-Therefore the OCF provides a standard interface for accessing these properties.
-Different providers of these properties can plug into the OCF.
-Egeria provides an implementation of this interface to supply Asset properties stored in open metadata repositories
+* The connection for an Asset should be retrievable from the open metadata repositories so that the consumers of
+the Asset can request a connector by naming the connection or the asset.
+Therefore the OCF provides a standard client interface (`ConnectedAssetClient`) for retrieving connections and creating connectors.
+Egeria provides an implementation of this interface to retrieve connections stored in open metadata repositories
 in the [OCF Metadata Management modules](../../access-services/ocf-metadata-management) service.
 
 ## Terminology
@@ -75,9 +71,6 @@ See [docs](docs/concepts/connector-broker.md) for more information.
 * **Connector Provider** - this is a factory for a specific type of connector.
 It is used by the Connector Broker. See [docs](docs/concepts/connector-provider.md) for more information.
 
-* **Connected Asset Properties** - this is the properties of the Asset that the connector is accessing.
-It is hosted by a metadata server.  See [docs](docs/concepts/connected-asset-properties.md) for more information.
-
 ## Implementation scenarios
 
 For further information on implementing can be found in the
@@ -95,27 +88,30 @@ Open metadata repositories are able to store information needed to use OCF conne
 ## Java Implementation
 
 The OCF provides the interface schema and base class implementation for these components.
-The Java implementation is located in packages `org.odpi.openmetadata.ocf.*`:
+The Java implementation is located in packages `org.odpi.openmetadata.frameworks.connectors.*`:
 
 * **org.odpi.openmetadata.frameworks.connectors** - Java interface and base classes for Connector and Connector Provider
 plus the implementation of the Connector Broker.
 
 * **org.odpi.openmetadata.frameworks.connectors.ffdc** - Implementation of the OCF's error codes and exceptions.
 
-* **org.odpi.openmetadata.frameworks.connectors.properties.beans** - Implementation of the properties for connections and connected assets.
-These are simple POJO objects.
+* **org.odpi.openmetadata.frameworks.connectors.properties.beans** - Implementation of the properties for connections,
+connector types and endpoints.  These are simple POJO objects.
 
-* **org.odpi.openmetadata.frameworks.connectors.properties** - Implementation of the properties for connections and connected assets.
-These are read only facades around the beans.
+* **org.odpi.openmetadata.frameworks.connectors.properties.users** - Beans describing user accounts, secrets
+collections and security access controls retrieved through secrets store connectors.
+
+* **org.odpi.openmetadata.frameworks.connectors.client** - The `ConnectedAssetClient` base class for clients that
+retrieve connections from a metadata repository and create connectors from them.
+
+* **org.odpi.openmetadata.frameworks.connectors.tabulardatasets** - Interfaces for connectors that present their
+resource as tabular data.
 
 ## Related Modules
 
 The [OCF Metadata Management](https://egeria-project.org/services/ocf-metadata-management) supports the retrieval
-of connection and connected asset properties from the open metadata
+of connections from the open metadata
 repository/repositories.
-
-The [Asset Consumer OMAS](https://egeria-project.org/services/omas/asset-consumer/overivew) embeds the OCF to provide
-client-side support for connectors.
 
 The [Open Metadata Repository Services (OMRS)](https://egeria-project.org/services/omrs)
 makes extensive use of OCF connectors for accessing open metadata repository servers and other resources.

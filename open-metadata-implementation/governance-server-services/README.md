@@ -8,15 +8,15 @@ Egeria's [governance servers](https://egeria-project.org/concepts/governance-ser
 They add services that either help to integrate third party technology, or
 make use of open metadata to create new services.
 
+The table below shows the different types of governance servers and the metadata management services they use.
+
+| Governance Server        | Description                                                              | Supported by subsystem                                        | Uses metadata management services |
+|:-------------------------|:-------------------------------------------------------------------------|:--------------------------------------------------------------|:----------------------------------|
+| Integration Daemon       | Manages the capture of metadata through configured integration services. | [Integration Daemon Services](integration-daemon-services) | [GAF Metadata Management](../access-services/gaf-metadata-management) provides support for retrieving integration group and integration connector definitions. |
+| Engine Host              | Manages governance engines.                                              | [Engine Host Services](engine-host-services)               | [GAF Metadata Management](../access-services/gaf-metadata-management) provides support for retrieving governance engine definitions. The [engine services](../engine-services) each support a type of governance engine. |
+
+
 More information about Governance Servers in general can be found in the [Administration Guide](https://egeria-project.org/guides/admin/servers).
-However, each of the services below provide the principle service
-for a particular type of governance server.
-
-* **[integration-daemon-services](integration-daemon-services)** - metadata exchange with third party tools.
-
-* **[engine-host-services](engine-host-services)** - running governance engines.
-
-See the [docs](docs) for guidance on designing and implementing a new governance server.
 
 
 ----

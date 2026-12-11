@@ -4,10 +4,10 @@
 # Watchdog Action Engine Services Client
 
 The watchdog action engine services client module contains the client
-implementation of the calls to the watchdog action engine
-that request that a particular
+implementation of the calls to the Watchdog Action OMES running in an engine host.
+It supports the validation of a
 [watchdog action service](https://egeria-project.org/concepts/watchdog-action-service)
-is run against a notification type.
+connector provider.
 
 
 ----

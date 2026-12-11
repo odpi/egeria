@@ -5,7 +5,7 @@
 
 The External Links OMVS server-side support is organized in the following top level packages 
 
-* admin -  ExternalReferencesAdmin controls this OMVS's lifecycle. It is initialised here receiving the view service configuration. It is shutdown here.
+* admin -  ExternalLinksAdmin controls this OMVS's lifecycle. It is initialised here receiving the view service configuration. It is shutdown here.
 * ffdc - defines the exceptions and audit log messages.
 * server - implementation of the view service
 

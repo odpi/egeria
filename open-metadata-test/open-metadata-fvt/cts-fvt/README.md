@@ -297,7 +297,7 @@ the repository is answerable for.
   inside the docker network, and a client connecting on the internal listener is handed back an address it
   cannot resolve.
 
-Both, along with the platform's port (9450) and how long the harness waits for the workbench, are set in
+Both, along with how long the harness waits for the workbench, are set in
 `src/test/resources/application.properties`.
 
 ## Timing and scope
@@ -334,16 +334,18 @@ That coverage is the point, and it is what decides how much of the model a run n
 So the default is aimed at the native repositories this repository ships. Reach for the full model when
 certifying a repository that maps to a foreign schema.
 
-Only entity types are named. The relationship and classification types follow from them:
+The relationship and classification types are named separately, in `cts.fvt.workbench.relationship.types`
+(`License,AnnotationMatch,LabeledRelationship,MoreInformation`) and `cts.fvt.workbench.classification.types`
+(`Anchors,ZoneMembershipProfile`). Left empty, they follow from the entity types:
 
 * the named types are matched, and so is every **supertype** of each of them;
 * a **relationship** type is tested when **both** of its ends are in that matched set;
 * a **classification** type is tested when **any** of its valid entity types is in it.
 
-Through that rule this list brings in the `License` and `AnnotationMatch` relationships and the `Anchors` and
-`ZoneMembershipProfile` classifications. It is worth keeping in mind when changing the list: because the
-supertypes come too, naming a type low in the hierarchy pulls `Referenceable` into the matched set, and with
-it every relationship whose two ends are both `Referenceable`.
+That derived set is much larger than it looks: because the supertypes come too, naming a type low in the
+hierarchy pulls `Referenceable` into the matched set, and with it every relationship whose two ends are both
+`Referenceable`. Naming the relationship and classification types is what keeps a scoped run short. A type
+named there still needs its entity types in the run.
 
 Widen it, or empty it, for a fuller answer — any `cts.fvt.*` setting can be overridden for a single run from
 the command line:
@@ -374,17 +376,15 @@ does hit the limit, the failure distinguishes the two cases, because they have n
 ## Cleaning up
 
 The cohort registry stores live in `data/servers/<server>/cohorts/`, **outside `build`** — a clean build does
-not remove them, and that is deliberate: they are how a server rejoins the cohort it already belongs to. They
-only need clearing if a server's metadata collection id changes.
+not remove them. The harness removes both servers' registry stores at the start of every run, so that the
+servers join the cohort afresh and exchange their type definitions, which some workbench test cases exist to
+observe.
 
 The technology under test stores metadata in the PostgreSQL schema `repository_ctsFvtTutMetadataStore`,
-which persists between runs. The conformance suite creates and deletes its own instances, but a run that is
-interrupted part-way can leave some behind. To start from clean:
+which persists between runs. The workbench expects to start from an empty repository, so the harness drops
+that schema at the start of every PostgreSQL run.
 
-```bash
-docker exec egeria-shared-postgres psql -h 127.0.0.1 -p 5442 -U postgres -d egeria \
-  -c 'DROP SCHEMA IF EXISTS "repository_ctsfvttutmetadatastore" CASCADE;'
-```
+Set `cts.fvt.repository.clear.down=false` to keep both the registry stores and the schema for inspection.
 
 The cohort's Kafka topics are named under `egeria.omag.cts-fvt`, so they cannot be confused with, or
 consumed by, anything else using the same broker.

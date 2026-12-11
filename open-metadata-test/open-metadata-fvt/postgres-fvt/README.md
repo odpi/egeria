@@ -103,11 +103,13 @@ exactly like a broken survey.
 
 ## The database under test
 
-The suite creates its own database (`postgres_fvt` by default) on the PostgreSQL server under test, with one
-schema and one table in it, and drops and recreates it at the start of every run.
+The suite creates its own schema (`postgres_fvt_schema` by default), with one table in it, in a database on the
+PostgreSQL server under test (`egeria` by default, set by `postgres.fvt.database.name`), and drops and recreates
+the schema at the start of every run. A database that does not exist is created, which needs the `CREATEDB`
+privilege.
 
 This is deliberate rather than incidental. Cataloguing whatever happens to be on a shared development server
-gives nothing specific to assert — "the cataloguer created an asset for `postgres_fvt`" is a real assertion
+gives nothing specific to assert — "the cataloguer created an asset for `egeria`" is a real assertion
 where "the cataloguer created some assets" is not. It also lets the cataloguer and the survey be scoped with
 `includeDatabaseList`, so that a run does not walk every database on a server it shares with other work.
 
@@ -122,24 +124,19 @@ Everything is cleared at the **start** of a run rather than the end. Clearing up
 behind whenever a run is killed or crashes — which is exactly when it is most likely to be in a state the next
 run should not inherit.
 
-* In the repository, every element the suite causes to be created carries `postgres-fvt` somewhere in its
-  qualified name. The suite does not set most of those names — the catalog templates do, from the server names
-  the suite chooses — which is why the clean-up searches for the marker anywhere in the name rather than at the
-  start: a server asset is `PostgreSQL Server::postgres-fvt-catalog`, and a database catalogued beneath it is
-  `PostgreSQL Relational Database::postgres-fvt-catalog::postgres_fvt`.
-* On the PostgreSQL server, the suite's own database is dropped and recreated.
+* In the repository, the metadata access store's schema (`repository_postgresFvtMetadataStore`) is dropped
+  and recreated empty before the server starts. A sweep for the elements this suite named cannot do the job:
+  a survey's annotations are named after the tables they measured and are reachable only through their
+  survey report. (Every element the suite causes to be created does carry `postgres-fvt` somewhere in its
+  qualified name: a server asset is `PostgreSQL Server::postgres-fvt-catalog`, and a database catalogued
+  beneath it is `PostgreSQL Relational Database::postgres-fvt-catalog::egeria`.)
+* On the PostgreSQL server, the suite's own schema is dropped and recreated.
 
 Set `postgres.fvt.clear.down=false` to keep both for inspection after a run. The tests will then be reading a
 repository that holds an earlier run's elements as well as this one's, and may report that as a failure.
 
-The metadata repository schema itself (`repository_postgresFvtMetadataStore`) is **not** dropped, because
-reloading the Core content pack into an empty schema is the slowest thing this suite does — see below. To
-start completely fresh:
-
-```bash
-docker exec egeria-shared-postgres psql -h 127.0.0.1 -p 5442 -U postgres -d egeria \
-  -c 'DROP SCHEMA IF EXISTS "repository_postgresfvtmetadatastore" CASCADE;'
-```
+Emptying the metadata repository schema means the Core content pack is reloaded into an empty schema on every
+run, which is the slowest thing this suite does — see below.
 
 ## Running without an event bus
 
@@ -163,9 +160,9 @@ than resolved to one of them:
 
 ## Timing
 
-**The first run is slow, and almost all of it is one step.** Loading `CoreContentPack.omarchive` — 5763
-instances — into an empty PostgreSQL repository takes upwards of half an hour. Later runs reuse the schema and
-are much quicker. If a first run looks hung, the audit log will show it working steadily through
+**A run is slow, and almost all of it is one step.** Loading `CoreContentPack.omarchive` — 5763
+instances — into an empty PostgreSQL repository takes upwards of half an hour, and because the repository is
+emptied at the start of every run (unless `postgres.fvt.clear.down=false`), every run does it. If a run looks hung, the audit log will show it working steadily through
 `OMRS-AUDIT-0050`/`0053` for the Core content pack.
 
 The tests themselves are governed by their own timeouts, all set in
@@ -217,7 +214,7 @@ anywhere the audit log would point at.
   the docker network, and a client connecting on the internal listener is handed back an address it cannot
   resolve.
 
-Both, along with the platform's port (9451) and every timeout, are set in
+Both, along with every timeout, are set in
 [`src/test/resources/application.properties`](src/test/resources/application.properties).
 
 ## Notes on the connectors under test

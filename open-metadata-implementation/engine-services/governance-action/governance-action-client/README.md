@@ -4,13 +4,10 @@
 # Governance Action Engine Services Client
 
 The governance action engine services client module contains the client
-implementation of the calls to the governance action engine
-that request that a particular
+implementation of the calls to the Governance Action OMES running in an engine host.
+It supports the validation of a
 [governance action service](https://egeria-project.org/concepts/governance-action-service)
-is run.
-
-It also supports the ability to query the status of such a governance action request and
-retrieve statistics about the governance actions in progress.
+connector provider.
 
 ----
 * Return to [module overview](..)

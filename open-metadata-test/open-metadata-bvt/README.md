@@ -42,6 +42,10 @@ create/get/update/find/delete lifecycle for a metadata type:
 * [CollectionClientBVT](src/test/java/org/odpi/openmetadata/bvt/CollectionClientBVT.java) - `CollectionClient`.
 * [ProjectClientBVT](src/test/java/org/odpi/openmetadata/bvt/ProjectClientBVT.java) - `ProjectClient`.
 * [AssetClientBVT](src/test/java/org/odpi/openmetadata/bvt/AssetClientBVT.java) - `AssetClient`.
+* [ConceptModelElementClientBVT](src/test/java/org/odpi/openmetadata/bvt/ConceptModelElementClientBVT.java) - `ConceptModelElementClient`.
+* [NetworkClientBVT](src/test/java/org/odpi/openmetadata/bvt/NetworkClientBVT.java) - `NetworkClient`.
+* [OperatingPlatformClientBVT](src/test/java/org/odpi/openmetadata/bvt/OperatingPlatformClientBVT.java) - `OperatingPlatformClient`.
+* [StorageVolumeClientBVT](src/test/java/org/odpi/openmetadata/bvt/StorageVolumeClientBVT.java) - `StorageVolumeClient`.
 
 The tests are self-contained: each one creates its own uniquely-named metadata element and deletes it
 again at the end.

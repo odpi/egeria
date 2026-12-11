@@ -15,13 +15,16 @@ Figure 1 shows the structure of the open metadata conformance suite.
 The actual tests are run by an **open metadata conformance workbench** within the open metadata conformance suite server.
 Each workbench focuses on testing a specific type of technology.
 Today there are 2 workbenches:
-* **[Platform Workbench](platform-workbench)** - which tests the REST API of an
+* **[Platform Workbench](https://egeria-project.org/guides/cts/#platform-workbench)** - which tests the REST API of an
 [Open Metadata and Governance (OMAG) Server Platform](https://egeria-project.org/concepts/omag-server-platform)
 
-* **[Repository Workbench](repository-workbench)** - which tests both the repository services 
+* **[Repository Workbench](https://egeria-project.org/guides/cts/#repository-workbench)** - which tests both the repository services 
 [REST API](../../open-metadata-implementation/repository-services/docs/component-descriptions/omrs-rest-services.md)
 and [event exchange](../../open-metadata-implementation/repository-services/docs/event-descriptions)
 of an [open metadata repository](../../open-metadata-implementation/repository-services/docs/open-metadata-repository.md).
+
+The profiles, requirements and test cases for each workbench are described in the
+[Conformance Test Suite guide](https://egeria-project.org/guides/cts/).
 
 Future workbenches will cover other APIs and event types as well as
 demonstrate the ability to handle various workloads and also
@@ -81,13 +84,13 @@ NOTE: The resulting reports can be large. Ensure the jvm running the CTS server 
 The Open Metadata Conformance Suite also has a 
 client called `OpenMetadataConformanceTestReport` that will retrieve
 the conformance report and all details. It will store a summarized report in `openmetadata_cts_summary.json`,
-and the full details of each profile and test case in `profile-details` and `test-cases`
+and the full details of each profile and test case in `profile-details` and `test-case-details`
 sub-directories, respectively.
 The client also outputs a summary of the test run.
 The example below is for an unsuccessful run (where one of the Entity search tests has failed):
 
 ```
-$ OpenMetadataConformanceTestReport cSuiteServer https://localhost:9444
+$ OpenMetadataConformanceTestReport cts https://localhost:7443
 =======================================
  Open Metadata Conformance Test Report
 =======================================
@@ -125,7 +128,7 @@ Process finished with exit code 1
 This output is an example of a successful run:
 
 ```
-$ OpenMetadataConformanceTestReport cSuiteServer https://localhost:9444
+$ OpenMetadataConformanceTestReport cts https://localhost:7443
 =======================================
  Open Metadata Conformance Test Report
 =======================================

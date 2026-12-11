@@ -38,7 +38,7 @@ erDiagram
 
 ## Debugging
 
-Logging levels can be set up in the `application.properties` file.  To log each SQL command issues, add the following:
+Logging levels can be set up in the `application.properties` file.  To log each SQL command issued, add the following:
 
 ```
 logging.level.org.odpi.openmetadata.adapters.connectors.resource.jdbc=DEBUG

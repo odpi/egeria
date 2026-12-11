@@ -8,6 +8,8 @@
 These connectors are [Governance Action Services](https://egeria-project.org/concepts/governance-action-service/) that create and publish reports on different types of elements.
 These reports can then be triggered from [governance action processes](https://egeria-project.org/concepts/governance-action-process/).
 
+* **SurveyReportService** - extracts the requested survey report and turns it into a Markdown document.
+
 
 ----
 Return to [open-connectors](..) module.

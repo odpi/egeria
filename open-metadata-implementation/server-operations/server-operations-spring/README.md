@@ -6,8 +6,9 @@
 The server operations with Spring module uses Spring to implement a REST API wrapper for the
 [server-operations-server](../server-operations-server) module.
 
-`OMAGServerResource` provides the REST API for controlling the start-up, management and shutdown of services
-in the OMAG Server.
+`OMAGServerResource` provides the REST API for querying a running OMAG Server's status, active configuration
+and active services, and for loading open metadata archives into it.  (The REST API for starting and stopping
+servers is provided by the [platform services](../../platform-services).)
 
 ----
 Return to [Server Operations](..).

@@ -31,7 +31,7 @@ The next list of security groups are explicitly modelled in the YAML file:
 * researchTeam - Members of the research team.
 * clinicalTrialsTeam - Cross-organizational team supporting clinical trials.
 * hrTeam - Members of the Human Resources (HR) team.
-* marketingTeam - Members of the Human Resources (HR) team.
+* marketingTeam - Members of the marketing team.
 * financeTeam - Members of the finance team.
 * securityTeam - Members of the security team.
 * salesTeam - Members of the sales team.
@@ -97,7 +97,7 @@ These are the security roles defined in the YAML file:
 * dataManagementProcess - Automated processes that work with data management data at Coco Pharmaceuticals.
 * dataOnboarder - People who are responsible for onboarding third-party data into the Coco Pharmaceuticals ecosystem.
 * dataOnboarderProcess - Automated processes that onboard third party data at Coco Pharmaceuticals.
-* metadataArchitect - People who are responsible for customize the open metadata types and instances.
+* metadataArchitect - People who are responsible for customizing the open metadata types and instances.
 * manufacturingLeader - People who are responsible for managing one of the manufacturing teams.
 * manufacturingStaff - People who are working in one of the manufacturing teams at Coco Pharmaceuticals.
 * manufacturingProcess - Automated processes that work with manufacturing data at Coco Pharmaceuticals.

@@ -8,7 +8,7 @@ integrate a specific technology into the open metadata ecosystem.
 
 The initial focus of the conformance suite is on the
 behavior of an open metadata repository. 
-Future test suites will cover other APIs and event types as well
+Future test suites will cover other APIs and event types as well as
 demonstrate the ability to handle various workloads and also
 a performance benchmark test.
 

@@ -19,7 +19,7 @@ Key features of the API include:
 * **Cohort Management**: Managing open metadata repository cohorts and their members, including connecting, disconnecting, and unregistering servers.
 * **Archive Management**: Loading open metadata archives into running repositories.
 * **Engine and Integration Management**: Refreshing configuration for governance engines and integration daemons, and managing integration connectors (configuration properties, endpoints, and connections).
-* **Open Lineage Support**: Publishing open lineage events to the integration service.
+* **Open Lineage Support**: Publishing open lineage events to an integration daemon for its integration connectors.
 
 Sample REST API requests can be found in the
 [Egeria-api-runtime-manager.http](Egeria-api-runtime-manager.http) file.

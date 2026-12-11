@@ -28,9 +28,11 @@ The Apache Kafka broker should be listening at `localhost:9092`.
   |---|---|---|
   | `CoreContentPack` | `EgeriaContentPack` | `OrganizationInsightContentPack` |
   | `FilesContentPack` | `APIsContentPack` | `OpenLineageContentPack` |
+  | `OpenLineageFileStoreContentPack` | `BitolContentPack` | `DCATContentPack` |
   | `PostgresContentPack` | `MSSQLContentPack` | `OracleContentPack` |
   | `DB2LUWContentPack` | `DuckDBContentPack` | `UnityCatalogContentPack` |
-  | `OpenMetadataDigitalProductsContentPack` | `CocoComboArchive` | `SimpleCatalog` |
+  | `ApacheKafkaContentPack` | `OpenMetadataDigitalProductsContentPack` | `CocoTypesArchive` |
+  | `CocoComboArchive` | `SimpleCatalog` | |
 
 * **integration-daemon** is an [Integration Daemon](https://egeria-project.org/concepts/integration-daemon/) that
   runs [Integration Connectors](https://egeria-project.org/concepts/integration-connectors/).
@@ -41,7 +43,7 @@ The Apache Kafka broker should be listening at `localhost:9092`.
   under the `platform` directory. It is also looking for additional configuration added to active-metadata-store
   under the **Egeria:IntegrationGroup:Default**
   [integration group](https://egeria-project.org/concepts/integration-group/), along with the technology-specific
-  integration groups for Apache Atlas, Apache Kafka, databases, DB2 for LUW, DuckDB, files, Microsoft SQL Server,
+  integration groups for Apache Atlas, Apache Kafka, Bitol, databases, DCAT, DB2 for LUW, DuckDB, files, Microsoft SQL Server,
   open APIs, open lineage, Oracle, PostgreSQL and Unity Catalog.
 
 * **engine-host** is an [Engine Host](https://egeria-project.org/concepts/engine-host/) that is running the [governance engines](https://egeria-project.org/concepts/governance-engine/)

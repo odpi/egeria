@@ -9,7 +9,7 @@
 * **[Connectors](connectors/README.md)** - Provides the plug points for connector implementations.
 * **[Events](../event-descriptions/README.md)** - Event formats that flow over the cohort.
 * **[Exceptions](../exception-descriptions/README.md)** - Specific OMRS Exceptions used on the Java APIs.
-* **[REST Properties](../../repository-services-spring)** - Property beans used on OMRS's REST API.
+* **[REST Properties](../../repository-services-apis)** - Property beans used on OMRS's REST API.
 
 ## Repository Services Implementation
 
@@ -42,19 +42,19 @@ cohorts that this server is registered with and distributes them to the Open Met
   access to the list of open metadata repositories registered with the OMRS Enterprise Connector Manager.
   * Enterprise OMRS Metadata Collection - Manages calls to the list of open metadata repositories
   registered with the OMRS Enterprise Connector Manager on behalf of the Enterprise OMRS Repository Connector.
-  * Enterprise OMRS Connector Properties - Provides the connected asset properties for the Enterprise OMRS Repository Connector.
+  * Enterprise OMRS Connection - Provides a valid connection for the Enterprise OMRS Repository Connector.
 
 ### Local Repository Services
 
 * **[Local OMRS Repository Connector](local-repository-connector.md)** - Implements the OMRS Repository Connector interface that supports access to the local metadata repository.
   * Local OMRS Connector Provider - The OCF Connector Provider factory for the Local OMRS Repository Connector.
   * Local OMRS Metadata Collection - Manages metadata requests for the local repository.
-* **[Local OMRS Repository Content Manager](typedef-manager.md)** - Provides an in-memory cache of open metadata type definitions
+* **[Local OMRS Repository Content Manager](repository-content-manager.md)** - Provides an in-memory cache of open metadata type definitions
 (TypeDefs) that are used for validating of TypeDefs from other open metadata repositories and creation of new open metadata instances (entities and relationships).
 * **[Local OMRS Instance Event Processor](local-repository-instance-event-processor.md)** - Processes inbound Instance Events on behalf of the local repository.
 These events may come from one of the connected open metadata repository cohorts or the OMRS Archive Manager.
 * **[Local Repository TypeDef Event Processor](local-repository-typedef-event-processor.md)** - Processes inbound TypeDef Events on behalf of the local repository.
-* **[OMRS REST Repository Services](omrs-rest-services.md)** - Implements the server-side of the In-memory OMRS Repository Connector.
+* **[OMRS REST Repository Services](omrs-rest-services.md)** - Implements the server-side of the OMRS REST Repository Connector.
 * **[OMRS REST Repository Connector](rest-repository-connector.md)** - Implements the OMRS Repository Connector
 interface that supports metadata access to a remote open metadata repository service via the OMRS Repository REST API.
   * OMRS REST Connector Provider - The OCF Connector Provider factory for the OMRS REST Repository Connector.

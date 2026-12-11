@@ -39,7 +39,7 @@ public class TestOpenMetadataOrigin extends OpenMetadataPlatformTestCase
     @Override
     protected void run() throws Exception
     {
-        final String urlTemplate = "/open-metadata/platform-services/users/" + workPad.getLocalServerUserId() +  "/server-platform/origin";
+        final String urlTemplate = "/open-metadata/platform-services/server-platform/origin";
 
         RestTemplate restTemplate = new RestTemplate();
 

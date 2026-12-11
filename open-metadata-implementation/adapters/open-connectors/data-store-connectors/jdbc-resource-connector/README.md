@@ -38,7 +38,7 @@ The connector is initialized using the connection information attached to the [R
 
 * `jdbcDriverManagerClassName` - requests the named class to be loaded and registered as a driver.  This property only needs to be defined if the connector is experiencing exceptions related to a missing DriverManager class for the database URL.
 * `jdbcConnectionTimeout` - the maximum time in seconds the driver will wait while opening a new network connection to the database.  The default value is 0, which means use the system default timeout, if any; otherwise it means no timeout.  This is not the same as `jdbcConnectionWaitTimeout` below.
-* `jdbcDatabaseName` - provides a name to use in messages about the database.  If it is not set then the connection URL string is used.
+* `databaseName` - provides a name to use in messages about the database.  If it is not set then the connection URL string is used.
 * `additionalConnectionProperties` - properties passed straight through to the JDBC driver on every connection.  For example, Oracle's driver needs `remarksReporting=true` to return table and column REMARKS through `DatabaseMetaData`; without it they are silently omitted.
 
 ### Sizing and managing the pool
@@ -110,7 +110,7 @@ Below is an example connection for a PostgreSQL database:
     "configurationProperties": {
       "jdbcDriverManagerClassName": "org.postgresql.Driver",
       "jdbcConnectionTimeout": "10",
-      "jdbcDatabaseName": "MyDatabase",
+      "databaseName": "MyDatabase",
       "jdbcMaximumPoolSize": "5"
     }
 }

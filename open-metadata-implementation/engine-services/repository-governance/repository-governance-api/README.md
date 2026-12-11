@@ -3,10 +3,12 @@
 
 # Repository Governance Engine Services API
 
-The repository governance engine services API provides the property structures and
-REST structures used to drive 
+The repository governance engine services API provides the interface and the error and audit log message definitions
+used to drive 
 [repository governance engines](https://egeria-project.org/concepts/repository-governance-engine) running inside an
 [engine host server](https://egeria-project.org/concepts/engine-host).
+It also provides the base classes for repository governance service connectors
+(`RepositoryGovernanceServiceConnector`, `RepositoryGovernanceProvider` and `RepositoryGovernanceContext`).
 
 
 

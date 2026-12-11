@@ -29,12 +29,12 @@ The packages are as follows:
 
 * **[access-services](access-services)** - the access services provide REST APIs to support the interfaces
   defined in the frameworks.  The access services run in either the metadata access
-point server or metadata server on the OMAG Server Platform.  They call the repository services
+point or metadata access store server on the OMAG Server Platform.  They call the repository services
 and the common services.
 
 * **[adapters](adapters)** - the adapters provide the pre-written pluggable components that fit into the frameworks
 (see below).  These components allow calls to third party technology to be made from the Egeria
-OMAS Server Platform.  Some of these components are to support the operation of Egeria and others are to enable
+OMAG Server Platform.  Some of these components are to support the operation of Egeria and others are to enable
 Egeria to connect to third party technology to exchange metadata or govern its assets.
 
 * **[admin-services](admin-services)** - the admin services provides the APIs for configuring
@@ -48,7 +48,7 @@ client-side and other server-side.
 governance engines that can be hosted in the engine host governance server on the OMAG Server Platform.
 
 * **[frameworks](frameworks)** - the frameworks define the interfaces for pluggable components such
-as connectors, discovery services and governance actions.  These
+as connectors, survey action services, watchdog action services and governance action services.  These
 components provide much of the customization offered by the open metadata and governance
 implementation.
 

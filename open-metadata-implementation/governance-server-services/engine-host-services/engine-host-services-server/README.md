@@ -4,7 +4,7 @@
 # Engine Host Services - server side
 
 The **engine-host-services-server** module contains the server-side
-implementation of the engine services that hosts one or more
+implementation of the engine host services that host one or more
 [governance engines](https://egeria-project.org/concepts/governance-engine/).
 
 It is shown in figure 1:

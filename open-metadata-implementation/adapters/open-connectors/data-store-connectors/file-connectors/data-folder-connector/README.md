@@ -6,7 +6,7 @@
 # Data Folder connector
 
 
-The Data Folder resource connector provides support to read and write the files in a folder (directory) using the Java File object.  The files are assumed to holder the records of a single data source represented by the folder.
+The Data Folder resource connector provides support to read and write the files in a folder (directory) using the Java File object.  The files are assumed to hold the records of a single data source represented by the folder.
 
 ![DataFolderConnector](docs/data-folder-resource-connector.png)
 

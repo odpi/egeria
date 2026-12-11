@@ -150,6 +150,14 @@ the management half of `OpenMetadataUserSecurity`, through the platform.
 * an existing control is returned with each of its operation lists; the investigator is refused
 * the user list is filtered by status and type; an account is returned without its secrets
 
+[AnchorsZoneResyncFVT](src/test/java/org/odpi/openmetadata/securityfvt/AnchorsZoneResyncFVT.java) -
+the governance zone search filter and the resynchronization of the Anchors classification's zones that
+keeps it correct, using an archive of elements whose Anchors zones are out of date.
+
+* stale Anchors zones hide readable elements from searches
+* resynchronizing an anchor corrects it and its members, and a second pass finds nothing to correct
+* a caller can only resynchronize an element it can read
+
 Not covered: `OpenMetadataRepositorySecurity` (the shipped connector permits every repository operation,
 so there is no decision to test), `OpenMetadataEventsSecurity` (needs a cohort), `selectConnection` (needs
 an asset with several connections), and the anchor-based methods (every element here is its own anchor).

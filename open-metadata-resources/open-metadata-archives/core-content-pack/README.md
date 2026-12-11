@@ -10,7 +10,9 @@ This module implements a utility to build the technology-specific [open metadata
 * `APIsContentPack.omarchive`
 * `ApacheAtlasContentPack.omarchive`
 * `ApacheKafkaContentPack.omarchive`
+* `BitolContentPack.omarchive`
 * `DB2LUWContentPack.omarchive`
+* `DCATContentPack.omarchive`
 * `DuckDBContentPack.omarchive`
 * `FilesContentPack.omarchive`
 * `MSSQLContentPack.omarchive`

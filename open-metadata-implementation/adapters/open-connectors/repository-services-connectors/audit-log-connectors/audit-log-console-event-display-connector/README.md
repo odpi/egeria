@@ -9,7 +9,7 @@ the content of events flowing between the different servers in the open metadata
 
 By default event contents are not displayed on the console because they may contain sensitive
 content.  However, the event content is stored in the *additionalInformation*
-field of the log record.  This connector detects log record that describe events and
+field of the log record.  This connector detects log records that describe events and
 outputs the event content as part of displaying the message.
 
 

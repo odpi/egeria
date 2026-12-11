@@ -164,7 +164,7 @@ types in the Files Content Pack set this).
   `verificationLevel`.
 - A `ResourceMeasureAnnotation` (annotation type *Seal Verification*) is added for each seal, associated with
   the sealed element.
-- If the status is not `INTACT`, a `RequestForActionAnnotation` (annotation type *Broken Seal*) is added in the
+- If the status is not `INTACT`, a `RequestForAction` (annotation type *Broken Seal*) is added in the
   *Produce Actions* step, with a `RequestForActionTarget` relationship named `sealedElement` to the sealed
   element.  Its `actionProperties` include `severity=high` and `findingType=integrity`; its `jsonProperties`
   name up to 100 members of each kind.

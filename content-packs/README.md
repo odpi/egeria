@@ -98,6 +98,9 @@ function to survey the contents of Db2 databases and catalog their schemas.
 database.  It provides a template for DuckDB databases, along with the function to survey the contents of a DuckDB
 database - including its attached and federated data sources - and catalog its schemas.
 
+* **SecurityContentPack** - standard security control catalogs - the NIST Cybersecurity Framework (CSF) 2.0 and
+NIST SP 800-53 Rev. 5 - for use in statements of applicability, threat models and security programs.
+
 ## Open metadata types
 
 * **[OpenMetadataTypes](https://egeria-project.org/content-packs/types-content-pack/overview)** - an archive of all

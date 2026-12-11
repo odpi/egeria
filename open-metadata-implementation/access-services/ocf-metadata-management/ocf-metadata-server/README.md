@@ -3,8 +3,8 @@
 
 # OCF Metadata Management - Server-side
 
-OCF Metadata management server-side provides the REST server-side support for paging through
-metadata elements retrieved from an open metadata repository that are described in the
+OCF Metadata management server-side provides the REST server-side support (`OCFRESTServices`) for retrieving
+connections from an open metadata repository (by GUID, by name or for an asset) that are described in the
 [Open Connector Framework (OCF)](../../../frameworks/open-connector-framework) beans.
 
 

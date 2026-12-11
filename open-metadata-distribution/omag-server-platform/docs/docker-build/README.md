@@ -5,11 +5,11 @@
 
 The contents of this directory were initially created by the gradle build script
 from the [egeria.git](https://github.com/odpi/egeria) repository.
-It has two parts to it:
+It has three parts to it:
 
 * All the files and built images for egeria are under the `assembly` directory. 
   Each directory contains a `README.md` that describes its contents and how to use it.
-* A `Docker` build file used to create a docker image.
+* A `Dockerfile` build file used to create a docker image.
 * A directory called `dist` that contains the start up script run when a docker image built
   from this directory is run.
 
@@ -20,7 +20,7 @@ Change to the `assembly/platform` directory and follow the instructions in its `
 
 ## Creating a docker image
 
-The `Docker` file provides the context for creating a docker image based on the files in the `assembly` directory. 
+The `Dockerfile` provides the context for creating a docker image based on the files in the `assembly` directory. 
 
 First add or remove the files from under the `platform` directory to suit your needs.
 Then run `docker build -t egeria-platform:{tagName} -f Dockerfile .` in this
@@ -32,7 +32,7 @@ found under the images managed by that daemon.  For example, if you are using
 [Docker Desktop](https://www.docker.com/products/docker-desktop/),
 the docker image is located in the **Images** tab.
 
-To run the resulting image from the command line, use `docker run -p 7443:7443 -p 9092:9092 odpi/egeria-platform:{tagName}`, again replacing `{tagName}` with your chosen tag.
+To run the resulting image from the command line, use `docker run -p 7443:7443 egeria-platform:{tagName}`, again replacing `{tagName}` with your chosen tag.
 
 
 
