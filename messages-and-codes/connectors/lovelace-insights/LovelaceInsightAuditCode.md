@@ -9,7 +9,7 @@ The LovelaceInsightAuditCode is used to define the message content for the Audit
 |  |  |
 |---|---|
 | **Type of message** | Audit log messages |
-| **Number of messages** | 12 |
+| **Number of messages** | 13 |
 | **Message identifiers begin** | `LOVELACE-INSIGHTS-` |
 | **Java class** | `org.odpi.openmetadata.adapters.connectors.lovelaceinsight.ffdc.LovelaceInsightAuditCode` |
 | **Module** | [open-metadata-implementation/adapters/open-connectors/lovelace-insights](../../../open-metadata-implementation/adapters/open-connectors/lovelace-insights) |
@@ -32,6 +32,7 @@ The LovelaceInsightAuditCode is used to define the message content for the Audit
 | [LOVELACE-INSIGHTS-0046](#lovelace-insights-0046) | ERROR | The {0} governance action service cannot find an OpenLineage log store to analyse (directory: {1}) |
 | [LOVELACE-INSIGHTS-0047](#lovelace-insights-0047) | INFO | The {0} governance action service has profiled the member popularity of {1} collections, creating or updating the MemberPopularityProfile of {2} of them; {3} could not be stored |
 | [LOVELACE-INSIGHTS-0048](#lovelace-insights-0048) | ERROR | The {0} governance action service is unable to store the MemberPopularityProfile of {1} {2} because of exception {3} with message {4} |
+| [LOVELACE-INSIGHTS-0049](#lovelace-insights-0049) | ERROR | The {0} governance action service is unable to update the data scope of dataset {1} (asset {2}) because of exception {3} with message {4} |
 
 ----
 
@@ -295,6 +296,28 @@ The collection is skipped and the service moves on to the next one.  Its members
 **User action**
 
 If the exception is a UserNotAuthorizedException, grant the governance engine's user permission to classify elements in the collection's governance zones.  Otherwise, use the exception to determine why the metadata access server could not be updated.
+
+
+----
+
+### LOVELACE-INSIGHTS-0049
+
+> The {0} governance action service is unable to update the data scope of dataset {1} (asset {2}) because of exception {3} with message {4}
+
+|  |  |
+|---|---|
+| **Java constant** | `LovelaceInsightAuditCode.OPEN_LINEAGE_DATA_SCOPE_NOT_UPDATED` |
+| **Severity** | ERROR - An error occurred. This may restrict some of the server's operations. |
+| **Message inserts** | `{0}`, `{1}`, `{2}`, `{3}`, `{4}` |
+| **Further reading** | <https://egeria-project.org/egeria-solutions/leveraging-open-lineage/overview/> |
+
+**System action**
+
+The asset is skipped and the service moves on to the next dataset.  The asset's DataScope classification is unchanged.
+
+**User action**
+
+If the exception is a UserNotAuthorizedException, grant the governance engine's user permission to classify the asset.  Otherwise, use the exception to determine why the metadata access server could not be updated.  The asset is retried on the next run.
 
 
 ----

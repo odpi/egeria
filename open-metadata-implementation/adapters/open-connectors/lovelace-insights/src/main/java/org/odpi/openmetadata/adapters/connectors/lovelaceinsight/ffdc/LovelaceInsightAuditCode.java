@@ -143,6 +143,16 @@ public enum LovelaceInsightAuditCode implements AuditLogMessageSet
                                          "If the exception is a UserNotAuthorizedException, grant the governance engine's user permission to classify elements in the collection's governance zones.  Otherwise, use the exception to determine why the metadata access server could not be updated.",
                                          "https://egeria-project.org/types/7/0795-Usage-Activity/"),
 
+    /**
+     * LOVELACE-INSIGHTS-0049 - The {0} governance action service is unable to update the data scope of dataset {1} (asset {2}) because of exception {3} with message {4}
+     */
+    OPEN_LINEAGE_DATA_SCOPE_NOT_UPDATED("LOVELACE-INSIGHTS-0049",
+                                        AuditLogRecordSeverityLevel.ERROR,
+                                        "The {0} governance action service is unable to update the data scope of dataset {1} (asset {2}) because of exception {3} with message {4}",
+                                        "The asset is skipped and the service moves on to the next dataset.  The asset's DataScope classification is unchanged.",
+                                        "If the exception is a UserNotAuthorizedException, grant the governance engine's user permission to classify the asset.  Otherwise, use the exception to determine why the metadata access server could not be updated.  The asset is retried on the next run.",
+                                        "https://egeria-project.org/egeria-solutions/leveraging-open-lineage/overview/"),
+
     ;
 
     private final String                     logMessageId;

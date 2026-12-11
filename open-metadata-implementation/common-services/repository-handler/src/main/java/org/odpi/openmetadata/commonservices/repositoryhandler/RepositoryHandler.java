@@ -10,6 +10,7 @@ import org.odpi.openmetadata.frameworks.openmetadata.ffdc.InvalidParameterExcept
 import org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.OMRSMetadataCollection;
 import org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.HistorySequencingOrder;
 import org.odpi.openmetadata.frameworks.openmetadata.types.OpenMetadataProperty;
+import org.odpi.openmetadata.frameworks.openmetadata.types.OpenMetadataType;
 import org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.MatchCriteria;
 import org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.instances.PrimitivePropertyValue;
 import org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.typedefs.PrimitiveDefCategory;
@@ -285,7 +286,8 @@ public class RepositoryHandler
      * returned if the request is for lineage. (3) If the entity is a known duplicate (ie it has the KnownDuplicate classification attached)
      * and this request is not for duplicate processing then retrieve and combine the duplicate entities.
      * When the duplicate entities are combined, the latest version of each classification is used.  If the peers disagree on the
-     * values of a classification, the conflict is reported on the audit log.
+     * values of a classification, the conflict is reported on the audit log.  The combined entity keeps the identity (header) of
+     * the requested entity, and takes its properties from the most recently updated peer.
      *
      * @param userId calling user
      * @param entity retrieved entity
@@ -352,9 +354,13 @@ public class RepositoryHandler
             log.debug("Deduping");
 
             /*
-             * Consolidating the classification across the peer entities.
+             * Consolidating the classification across the peer entities.  The combined entity keeps the header of the
+             * requested entity: the caller asked for this entity by its unique identifier, and any update it makes from
+             * this view is addressed to that identifier.  Only the properties are taken from the latest peer.
              */
             resultingEntity = new EntityDetail(resultingEntity);
+
+            EntityDetail latestPeer = resultingEntity;
 
             Map<String, Classification> classificationMap = new HashMap<>();
 
@@ -392,9 +398,9 @@ public class RepositoryHandler
                     peerGUIDs.add(peerEntity.getGUID());
 
                     /*
-                     * Use the latest entity
+                     * Use the properties of the latest entity
                      */
-                    resultingEntity = getLatest(resultingEntity, peerEntity);
+                    latestPeer = getLatest(latestPeer, peerEntity);
 
                     if (peerEntity.getClassifications() != null)
                     {
@@ -431,6 +437,7 @@ public class RepositoryHandler
                 }
             }
 
+            resultingEntity.setProperties(latestPeer.getProperties());
             resultingEntity.setClassifications(new ArrayList<>(classificationMap.values()));
 
             if (! conflictingClassifications.isEmpty())
@@ -517,7 +524,8 @@ public class RepositoryHandler
     /**
      * Use the dates in the entities and return the one that was last updated most recently.
      * If the dates are equal, then compare GUIDs in order to always retrieve the same entity (no matter
-     * which of the entities is the current and which is the new one).
+     * which of the entities is the current and which is the new one).  Only the properties of the returned
+     * entity are used in the combined view; its header stays that of the requested entity.
      *
      * @param currentEntity current entity
      * @param newEntity next peer entity
@@ -2346,8 +2354,79 @@ public class RepositoryHandler
                 entityDetail = this.getEntityByGUID(userId, entityGUID, entityGUIDParameterName, entityTypeName, forLineage, forDuplicateProcessing, effectiveTime, methodName);
             }
 
-            // create a proxy representation to allow classification of entities incoming from other metadata collections
-            EntityProxy entityProxy = repositoryHelper.getNewEntityProxy(userId, entityDetail);
+            /*
+             * If the entity is a known duplicate, the classification may already be visible through the combined view of
+             * the duplicates while being stored on one of its peers.  Classifying this entity as well would create a second
+             * copy that diverges from the first, so the existing copy is updated instead.
+             */
+            ClassificationHolders classificationHolders = this.getClassificationHolders(userId,
+                                                                                        entityDetail,
+                                                                                        entityGUID,
+                                                                                        entityGUIDParameterName,
+                                                                                        entityTypeName,
+                                                                                        classificationTypeName,
+                                                                                        false,
+                                                                                        forLineage,
+                                                                                        forDuplicateProcessing,
+                                                                                        effectiveTime,
+                                                                                        methodName);
+
+            if ((classificationHolders != null) &&
+                (! classificationHolders.storedEntityHoldsClassification()) &&
+                (! classificationHolders.duplicates().isEmpty()))
+            {
+                EntityDetail holder = this.getLatestClassificationHolder(classificationHolders.duplicates(), classificationTypeName);
+
+                this.logClassificationRedirect(classificationTypeName,
+                                               entityGUID,
+                                               List.of(holder),
+                                               localMethodName,
+                                               methodName);
+
+                Classification updatedClassification = metadataCollection.updateEntityClassification(userId,
+                                                                                                     repositoryHelper.getNewEntityProxy(userId, holder),
+                                                                                                     classificationTypeName,
+                                                                                                     properties);
+
+                if (updatedClassification == null)
+                {
+                    errorHandler.handleNoEntityForClassification(holder.getGUID(),
+                                                                 classificationTypeGUID,
+                                                                 classificationTypeName,
+                                                                 properties,
+                                                                 methodName);
+                }
+                else
+                {
+                    List<Classification> classifications = new ArrayList<>();
+
+                    if (entityDetail.getClassifications() != null)
+                    {
+                        for (Classification classification : entityDetail.getClassifications())
+                        {
+                            if ((classification != null) && (! classificationTypeName.equals(classification.getName())))
+                            {
+                                classifications.add(classification);
+                            }
+                        }
+                    }
+
+                    classifications.add(updatedClassification);
+                    entityDetail.setClassifications(classifications);
+
+                    return entityDetail;
+                }
+
+                return null;
+            }
+
+            /*
+             * Create a proxy representation to allow classification of entities incoming from other metadata collections.
+             * When the stored entity has been retrieved, it is used rather than the combined view of its duplicates,
+             * whose header may come from a peer.
+             */
+            EntityProxy entityProxy = repositoryHelper.getNewEntityProxy(userId,
+                                                                         (classificationHolders == null) ? entityDetail : classificationHolders.storedEntity());
 
             Classification newClassification = metadataCollection.classifyEntity(userId,
                                                                                  entityProxy,
@@ -2590,7 +2669,43 @@ public class RepositoryHandler
                                                                  effectiveTime,
                                                                  methodName);
 
-                EntityProxy entityProxy = repositoryHelper.getNewEntityProxy(userId, entityDetail);
+                /*
+                 * The classification may be visible through the combined view of a known duplicate while being stored
+                 * on one of its peers (or its consolidated entity).  The update is made where the classification is stored.
+                 */
+                EntityDetail targetEntity = entityDetail;
+
+                ClassificationHolders classificationHolders = this.getClassificationHolders(userId,
+                                                                                            entityDetail,
+                                                                                            entityGUID,
+                                                                                            entityGUIDParameterName,
+                                                                                            entityTypeName,
+                                                                                            classificationTypeName,
+                                                                                            false,
+                                                                                            forLineage,
+                                                                                            forDuplicateProcessing,
+                                                                                            effectiveTime,
+                                                                                            methodName);
+
+                if (classificationHolders != null)
+                {
+                    if ((classificationHolders.storedEntityHoldsClassification()) || (classificationHolders.duplicates().isEmpty()))
+                    {
+                        targetEntity = classificationHolders.storedEntity();
+                    }
+                    else
+                    {
+                        targetEntity = this.getLatestClassificationHolder(classificationHolders.duplicates(), classificationTypeName);
+
+                        this.logClassificationRedirect(classificationTypeName,
+                                                       entityGUID,
+                                                       List.of(targetEntity),
+                                                       localMethodName,
+                                                       methodName);
+                    }
+                }
+
+                EntityProxy entityProxy = repositoryHelper.getNewEntityProxy(userId, targetEntity);
 
                 Classification newClassification = metadataCollection.updateEntityClassification(userId,
                                                                                                  entityProxy,
@@ -2599,7 +2714,7 @@ public class RepositoryHandler
 
                 if (newClassification == null)
                 {
-                    errorHandler.handleNoEntityForClassification(entityGUID,
+                    errorHandler.handleNoEntityForClassification(targetEntity.getGUID(),
                                                                  classificationTypeGUID,
                                                                  classificationTypeName,
                                                                  newProperties,
@@ -2738,18 +2853,63 @@ public class RepositoryHandler
                                                         methodName);
                 }
 
-                // create a proxy representation to allow declassification of entities incoming from other metadata collections
-                EntityProxy entityProxy = repositoryHelper.getNewEntityProxy(userId, entityDetail);
+                /*
+                 * The classification may be visible through the combined view of a known duplicate while being stored
+                 * on one or more of its peers (or its consolidated entity).  It is removed from every entity that stores
+                 * it, otherwise it would still be visible through the combined view.
+                 */
+                List<EntityDetail> targetEntities = List.of(entityDetail);
 
-                Classification removedClassification = metadataCollection.declassifyEntity(userId, entityProxy, classificationTypeName);
+                ClassificationHolders classificationHolders = this.getClassificationHolders(userId,
+                                                                                            entityDetail,
+                                                                                            entityGUID,
+                                                                                            entityGUIDParameterName,
+                                                                                            entityTypeName,
+                                                                                            classificationTypeName,
+                                                                                            true,
+                                                                                            forLineage,
+                                                                                            forDuplicateProcessing,
+                                                                                            effectiveTime,
+                                                                                            methodName);
 
-                if (removedClassification == null)
+                if (classificationHolders != null)
                 {
-                    errorHandler.handleNoEntityForClassification(entityGUID,
-                                                                 classificationTypeGUID,
-                                                                 classificationTypeName,
-                                                                 null,
-                                                                 methodName);
+                    List<EntityDetail> holders = new ArrayList<>();
+
+                    if ((classificationHolders.storedEntityHoldsClassification()) || (classificationHolders.duplicates().isEmpty()))
+                    {
+                        holders.add(classificationHolders.storedEntity());
+                    }
+
+                    if (! classificationHolders.duplicates().isEmpty())
+                    {
+                        holders.addAll(classificationHolders.duplicates());
+
+                        this.logClassificationRedirect(classificationTypeName,
+                                                       entityGUID,
+                                                       classificationHolders.duplicates(),
+                                                       localMethodName,
+                                                       methodName);
+                    }
+
+                    targetEntities = holders;
+                }
+
+                for (EntityDetail targetEntity : targetEntities)
+                {
+                    // create a proxy representation to allow declassification of entities incoming from other metadata collections
+                    EntityProxy entityProxy = repositoryHelper.getNewEntityProxy(userId, targetEntity);
+
+                    Classification removedClassification = metadataCollection.declassifyEntity(userId, entityProxy, classificationTypeName);
+
+                    if (removedClassification == null)
+                    {
+                        errorHandler.handleNoEntityForClassification(targetEntity.getGUID(),
+                                                                     classificationTypeGUID,
+                                                                     classificationTypeName,
+                                                                     null,
+                                                                     methodName);
+                    }
                 }
             }
             catch (UserNotAuthorizedException error)
@@ -2764,6 +2924,225 @@ public class RepositoryHandler
             {
                 errorHandler.handleRepositoryError(error, methodName, localMethodName);
             }
+        }
+    }
+
+
+    /**
+     * The entities that store a classification that is visible through the combined view of a known duplicate.
+     *
+     * @param storedEntity the requested entity as it is stored in the repository, without its duplicates' classifications
+     * @param storedEntityHoldsClassification does the stored entity hold the classification itself?
+     * @param duplicates the peer duplicates (or consolidated entity) that hold the classification - may be empty
+     */
+    record ClassificationHolders(EntityDetail       storedEntity,
+                                 boolean            storedEntityHoldsClassification,
+                                 List<EntityDetail> duplicates) {}
+
+
+    /**
+     * When an entity is a known duplicate, and the request is not part of duplicate processing, the classifications that the
+     * caller sees are combined from its peer duplicates (or come from its consolidated entity).  A classification visible through
+     * that combined view may therefore be stored on a different entity from the one requested, and an update made to the requested
+     * entity fails because the repository finds no such classification there.  This method locates the entities that store the
+     * classification so that classify, reclassify and declassify requests can be applied where the classification lives.
+     * <br>
+     * The duplicates are located with the same iterator that builds the combined view, so they are the entities whose
+     * classifications the caller has seen.
+     *
+     * @param userId calling user
+     * @param retrievedEntity entity as retrieved for the request - this is the combined view if the entity is a known duplicate
+     * @param entityGUID unique identifier of the requested entity
+     * @param entityGUIDParameterName parameter supplying entityGUID
+     * @param entityTypeName type of entity
+     * @param classificationTypeName name of the classification's type
+     * @param includeAllHolders return the duplicates holding the classification even when the stored entity holds it too
+     * @param forLineage the request is to support lineage retrieval this means entities with the Memento classification can be returned
+     * @param forDuplicateProcessing the request is for duplicate processing and so must not deduplicate
+     * @param effectiveTime the time that the retrieved elements must be effective for (null for any time, new Date() for now)
+     * @param methodName calling method
+     * @return null if the request is maintained on the retrieved entity as before (it is not a known duplicate, or the request is
+     *         part of duplicate processing); otherwise the stored entity and the duplicates that hold the classification
+     * @throws InvalidParameterException the entity is not known
+     * @throws UserNotAuthorizedException security access problem
+     * @throws PropertyServerException problem accessing the repositories
+     */
+    ClassificationHolders getClassificationHolders(String       userId,
+                                                   EntityDetail retrievedEntity,
+                                                   String       entityGUID,
+                                                   String       entityGUIDParameterName,
+                                                   String       entityTypeName,
+                                                   String       classificationTypeName,
+                                                   boolean      includeAllHolders,
+                                                   boolean      forLineage,
+                                                   boolean      forDuplicateProcessing,
+                                                   Date         effectiveTime,
+                                                   String       methodName) throws InvalidParameterException,
+                                                                                   UserNotAuthorizedException,
+                                                                                   PropertyServerException
+    {
+        if ((forDuplicateProcessing) || (retrievedEntity == null) || (entityGUID == null))
+        {
+            return null;
+        }
+
+        /*
+         * An entity that is not a known duplicate is retrieved as it is stored, so there is nothing more to do.
+         * The combined view of a known duplicate carries the KnownDuplicate classification of the requested entity,
+         * and the view of a consolidated duplicate has a different unique identifier.
+         */
+        if ((entityGUID.equals(retrievedEntity.getGUID())) &&
+            (! this.holdsClassification(retrievedEntity, OpenMetadataType.KNOWN_DUPLICATE_CLASSIFICATION.typeName)))
+        {
+            return null;
+        }
+
+        EntityDetail storedEntity = this.validateEntityGUID(userId, entityGUID, entityGUIDParameterName, entityTypeName, null, methodName);
+
+        if (storedEntity == null)
+        {
+            return null;
+        }
+
+        boolean            storedEntityHoldsClassification = this.holdsClassification(storedEntity, classificationTypeName);
+        List<EntityDetail> duplicates                      = new ArrayList<>();
+
+        if (((includeAllHolders) || (! storedEntityHoldsClassification)) &&
+            (this.holdsClassification(storedEntity, OpenMetadataType.KNOWN_DUPLICATE_CLASSIFICATION.typeName)))
+        {
+            DuplicateEntityIterator duplicateEntityIterator = new DuplicateEntityIterator(this,
+                                                                                          errorHandler,
+                                                                                          invalidParameterHandler,
+                                                                                          userId,
+                                                                                          storedEntity,
+                                                                                          entityTypeName,
+                                                                                          null,
+                                                                                          null,
+                                                                                          SequencingOrder.CREATION_DATE_RECENT,
+                                                                                          null,
+                                                                                          forLineage,
+                                                                                          false,
+                                                                                          effectiveTime,
+                                                                                          methodName);
+
+            while (duplicateEntityIterator.morePeersToReceive())
+            {
+                EntityDetail duplicate = duplicateEntityIterator.getNextPeer();
+
+                if ((duplicate != null) &&
+                    (! entityGUID.equals(duplicate.getGUID())) &&
+                    (this.holdsClassification(duplicate, classificationTypeName)))
+                {
+                    duplicates.add(duplicate);
+                }
+            }
+        }
+
+        return new ClassificationHolders(storedEntity, storedEntityHoldsClassification, duplicates);
+    }
+
+
+    /**
+     * Return whether the entity, as stored, holds the named classification.
+     *
+     * @param entity entity to test
+     * @param classificationTypeName name of the classification's type
+     * @return boolean
+     */
+    private boolean holdsClassification(EntityDetail entity,
+                                        String       classificationTypeName)
+    {
+        return this.getStoredClassification(entity, classificationTypeName) != null;
+    }
+
+
+    /**
+     * Select the entity holding the most recently updated version of the classification.  This is the version that the combined
+     * view of the duplicates shows, and so the one that the caller has seen.  Ties go to the first entity, as they do when the
+     * view is built.
+     *
+     * @param holders entities holding the classification
+     * @param classificationTypeName name of the classification's type
+     * @return the selected entity
+     */
+    private EntityDetail getLatestClassificationHolder(List<EntityDetail> holders,
+                                                       String             classificationTypeName)
+    {
+        EntityDetail   latestHolder         = null;
+        Classification latestClassification = null;
+
+        for (EntityDetail holder : holders)
+        {
+            Classification classification = this.getStoredClassification(holder, classificationTypeName);
+
+            if ((latestHolder == null) ||
+                ((classification != null) && (latestClassification != null) && (errorHandler.validateIsLatestUpdate(latestClassification, classification))))
+            {
+                latestHolder         = holder;
+                latestClassification = classification;
+            }
+        }
+
+        return latestHolder;
+    }
+
+
+    /**
+     * Return the named classification as stored in the entity.
+     *
+     * @param entity entity holding the classification
+     * @param classificationTypeName name of the classification's type
+     * @return classification or null
+     */
+    private Classification getStoredClassification(EntityDetail entity,
+                                                   String       classificationTypeName)
+    {
+        if ((entity != null) && (entity.getClassifications() != null))
+        {
+            for (Classification classification : entity.getClassifications())
+            {
+                if ((classification != null) && (classificationTypeName.equals(classification.getName())))
+                {
+                    return classification;
+                }
+            }
+        }
+
+        return null;
+    }
+
+
+    /**
+     * Record that a classification request has been applied to the duplicates that store the classification rather than
+     * to the requested entity.
+     *
+     * @param classificationTypeName name of the classification's type
+     * @param entityGUID unique identifier of the requested entity
+     * @param holders entities the request was applied to
+     * @param requestName name of the request (classify, reclassify, declassify)
+     * @param methodName calling method
+     */
+    private void logClassificationRedirect(String             classificationTypeName,
+                                           String             entityGUID,
+                                           List<EntityDetail> holders,
+                                           String             requestName,
+                                           String             methodName)
+    {
+        if (auditLog != null)
+        {
+            List<String> holderGUIDs = new ArrayList<>();
+
+            for (EntityDetail holder : holders)
+            {
+                holderGUIDs.add(holder.getGUID());
+            }
+
+            auditLog.logMessage(methodName,
+                                RepositoryHandlerAuditCode.DUPLICATE_CLASSIFICATION_REDIRECTED.getMessageDefinition(classificationTypeName,
+                                                                                                                    entityGUID,
+                                                                                                                    holderGUIDs.toString(),
+                                                                                                                    requestName,
+                                                                                                                    methodName));
         }
     }
 

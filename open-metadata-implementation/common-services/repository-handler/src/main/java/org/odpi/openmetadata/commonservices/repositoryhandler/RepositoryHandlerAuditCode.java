@@ -136,6 +136,21 @@ public enum RepositoryHandlerAuditCode implements AuditLogMessageSet
                                                  "consolidated entity that holds the agreed values.",
                                          "https://egeria-project.org/services/repository-handler/"),
 
+    /**
+     * OMAG-REPOSITORY-HANDLER-0016 - The {0} classification seen on entity {1} is stored on its duplicate(s) {2}, so the {3} request
+     * from method {4} has been applied to them
+     */
+    DUPLICATE_CLASSIFICATION_REDIRECTED("OMAG-REPOSITORY-HANDLER-0016",
+                                        AuditLogRecordSeverityLevel.INFO,
+                                        "The {0} classification seen on entity {1} is stored on its duplicate(s) {2}, so the {3} request from method {4} has been applied to them",
+                                        "Entity {1} is a known duplicate.  Its view combines the classifications of its peer duplicates (or is the " +
+                                                "consolidated entity), and the {0} classification in that view is not stored on entity {1} itself.  " +
+                                                "The request has been applied to the entity or entities that store the classification so that the " +
+                                                "change is visible through the combined view.",
+                                        "No specific action is required.  If each duplicate should hold its own copy of this classification, " +
+                                                "issue the request with forDuplicateProcessing set to true.",
+                                        "https://egeria-project.org/services/repository-handler/"),
+
     ;
 
     private final String                     logMessageId;
