@@ -289,7 +289,6 @@ org.odpi.openmetadata.contentpacks.core.organizationinsight
 org.odpi.openmetadata.contentpacks.core.postgres
 org.odpi.openmetadata.contentpacks.core.security
 org.odpi.openmetadata.contentpacks.core.unitycatalog
-org.odpi.openmetadata.engineservices.assetanalysis.server.spring
 org.odpi.openmetadata.engineservices.governanceaction.admin
 org.odpi.openmetadata.engineservices.governanceaction.api
 org.odpi.openmetadata.engineservices.governanceaction.client
@@ -485,6 +484,7 @@ org.odpi.openmetadata.governanceservers.enginehostservices.properties
 org.odpi.openmetadata.governanceservers.enginehostservices.registration
 org.odpi.openmetadata.governanceservers.enginehostservices.rest
 org.odpi.openmetadata.governanceservers.enginehostservices.server
+org.odpi.openmetadata.governanceservers.enginehostservices.server.spring
 org.odpi.openmetadata.governanceservers.enginehostservices.threads
 org.odpi.openmetadata.governanceservers.integrationdaemonservices.client
 org.odpi.openmetadata.governanceservers.integrationdaemonservices.ffdc

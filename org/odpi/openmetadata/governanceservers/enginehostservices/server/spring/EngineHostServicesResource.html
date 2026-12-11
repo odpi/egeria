@@ -5,7 +5,7 @@
 <title>EngineHostServicesResource (egeria 6.4-SNAPSHOT API)</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-<meta name="description" content="declaration: package: org.odpi.openmetadata.engineservices.assetanalysis.server.spring, class: EngineHostServicesResource">
+<meta name="description" content="declaration: package: org.odpi.openmetadata.governanceservers.enginehostservices.server.spring, class: EngineHostServicesResource">
 <meta name="generator" content="javadoc/ClassWriterImpl">
 <link rel="stylesheet" type="text/css" href="../../../../../../../stylesheet.css" title="Style">
 <link rel="stylesheet" type="text/css" href="../../../../../../../script-dir/jquery-ui.min.css" title="Style">
@@ -82,11 +82,11 @@ loadScripts(document, 'script');</script>
 <main role="main">
 <!-- ======== START OF CLASS DATA ======== -->
 <div class="header">
-<div class="sub-title"><span class="package-label-in-type">Package</span>&nbsp;<a href="package-summary.html">org.odpi.openmetadata.engineservices.assetanalysis.server.spring</a></div>
+<div class="sub-title"><span class="package-label-in-type">Package</span>&nbsp;<a href="package-summary.html">org.odpi.openmetadata.governanceservers.enginehostservices.server.spring</a></div>
 <h1 title="Class EngineHostServicesResource" class="title">Class EngineHostServicesResource</h1>
 </div>
 <div class="inheritance" title="Inheritance Tree"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">java.lang.Object</a>
-<div class="inheritance">org.odpi.openmetadata.engineservices.assetanalysis.server.spring.EngineHostServicesResource</div>
+<div class="inheritance">org.odpi.openmetadata.governanceservers.enginehostservices.server.spring.EngineHostServicesResource</div>
 </div>
 <section class="class-description" id="class-description">
 <hr>
@@ -123,13 +123,13 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-first">Modifier and Type</div>
 <div class="table-header col-second">Method</div>
 <div class="table-header col-last">Description</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../../../../governanceservers/enginehostservices/rest/GovernanceEngineSummariesResponse.html" title="class in org.odpi.openmetadata.governanceservers.enginehostservices.rest">GovernanceEngineSummariesResponse</a></code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../../rest/GovernanceEngineSummariesResponse.html" title="class in org.odpi.openmetadata.governanceservers.enginehostservices.rest">GovernanceEngineSummariesResponse</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getGovernanceEngineSummaries(java.lang.String,java.lang.String)" class="member-name-link">getGovernanceEngineSummaries</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;serverName,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;delegatingUserId)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Return a summary of each of the governance engines running in the Engine Host.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../../../../governanceservers/enginehostservices/rest/GovernanceEngineSummaryResponse.html" title="class in org.odpi.openmetadata.governanceservers.enginehostservices.rest">GovernanceEngineSummaryResponse</a></code></div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../../rest/GovernanceEngineSummaryResponse.html" title="class in org.odpi.openmetadata.governanceservers.enginehostservices.rest">GovernanceEngineSummaryResponse</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getGovernanceEngineSummary(java.lang.String,java.lang.String,java.lang.String)" class="member-name-link">getGovernanceEngineSummary</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;serverName,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;governanceEngineName,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;delegatingUserId)</code></div>
@@ -184,7 +184,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="getGovernanceEngineSummary(java.lang.String,java.lang.String,java.lang.String)">
 <h3>getGovernanceEngineSummary</h3>
 <div class="member-signature"><span class="annotations">@GetMapping(path="/governance-engines/{governanceEngineName}/summary")
-</span><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="../../../../governanceservers/enginehostservices/rest/GovernanceEngineSummaryResponse.html" title="class in org.odpi.openmetadata.governanceservers.enginehostservices.rest">GovernanceEngineSummaryResponse</a></span>&nbsp;<span class="element-name">getGovernanceEngineSummary</span><wbr><span class="parameters">(@PathVariable
+</span><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="../../rest/GovernanceEngineSummaryResponse.html" title="class in org.odpi.openmetadata.governanceservers.enginehostservices.rest">GovernanceEngineSummaryResponse</a></span>&nbsp;<span class="element-name">getGovernanceEngineSummary</span><wbr><span class="parameters">(@PathVariable
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;serverName,
  @PathVariable
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;governanceEngineName,
@@ -207,7 +207,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="getGovernanceEngineSummaries(java.lang.String,java.lang.String)">
 <h3>getGovernanceEngineSummaries</h3>
 <div class="member-signature"><span class="annotations">@GetMapping(path="/governance-engines/summary")
-</span><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="../../../../governanceservers/enginehostservices/rest/GovernanceEngineSummariesResponse.html" title="class in org.odpi.openmetadata.governanceservers.enginehostservices.rest">GovernanceEngineSummariesResponse</a></span>&nbsp;<span class="element-name">getGovernanceEngineSummaries</span><wbr><span class="parameters">(@PathVariable
+</span><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="../../rest/GovernanceEngineSummariesResponse.html" title="class in org.odpi.openmetadata.governanceservers.enginehostservices.rest">GovernanceEngineSummariesResponse</a></span>&nbsp;<span class="element-name">getGovernanceEngineSummaries</span><wbr><span class="parameters">(@PathVariable
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;serverName,
  @RequestParam(required=false)
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;delegatingUserId)</span></div>
