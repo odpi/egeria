@@ -38,7 +38,7 @@ loadScripts(document, 'script');</script>
 <li>
 <p>Summary:</p>
 <ul>
-<li>Nested</li>
+<li><a href="#nested-class-summary">Nested</a></li>
 <li>Field</li>
 <li><a href="#constructor-summary">Constr</a></li>
 <li><a href="#method-summary">Method</a></li>
@@ -58,7 +58,7 @@ loadScripts(document, 'script');</script>
 <div id="navbar-sub-list">
 <ul class="sub-nav-list">
 <li>Summary:&nbsp;</li>
-<li>Nested&nbsp;|&nbsp;</li>
+<li><a href="#nested-class-summary">Nested</a>&nbsp;|&nbsp;</li>
 <li>Field&nbsp;|&nbsp;</li>
 <li><a href="#constructor-summary">Constr</a>&nbsp;|&nbsp;</li>
 <li><a href="#method-summary">Method</a></li>
@@ -92,18 +92,40 @@ loadScripts(document, 'script');</script>
 <hr>
 <div class="type-signature"><span class="modifiers">public class </span><span class="element-name type-name-label">LayoutStandardReader</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
-<div class="block">LayoutStandardReader retrieves the layout standard for a directory from open metadata.
+<div class="block">LayoutStandardReader retrieves the layout standards for a directory from open metadata.
  <ul>
-     <li>The LayoutStandardRule is linked to the directory's FileFolder with GovernedBy.</li>
-     <li>The DirectorySchemaType is linked to the FileFolder with Schema.  If the folder has none, the
-     DirectorySchemaType that the rule is ImplementedBy is used, so that one layout can be shared by many
-     directories.</li>
+     <li>Each LayoutStandardRule is linked to the directory's FileFolder with GovernedBy.  A directory may be
+     governed by several rules, and each one is a separate layout standard.</li>
+     <li>The layout of a rule is the DirectorySchemaType that the rule is ImplementedBy, so that one layout can
+     be shared by many directories.  If the rule has none, the DirectorySchemaType linked to the FileFolder with
+     Schema is used.</li>
+     <li>A DirectorySchemaType linked to the FileFolder with Schema that is not the layout of any rule is a
+     layout standard of its own, and it is advisory.</li>
      <li>The PathSegmentAttributes are linked to the DirectorySchemaType with AttributeForSchema, and to
      each other with NestedSchemaAttribute.</li>
+     <li>The FileFolders for the directories nested in a directory are linked to its FileFolder with
+     FolderHierarchy.  Each may have layout standards of its own.</li>
  </ul></div>
 </section>
 <section class="summary">
 <ul class="summary-list">
+<!-- ======== NESTED CLASS SUMMARY ======== -->
+<li>
+<section class="nested-class-summary" id="nested-class-summary">
+<h2>Nested Class Summary</h2>
+<div class="caption"><span>Nested Classes</span></div>
+<div class="summary-table three-column-summary">
+<div class="table-header col-first">Modifier and Type</div>
+<div class="table-header col-second">Class</div>
+<div class="table-header col-last">Description</div>
+<div class="col-first even-row-color"><code>static final record&nbsp;</code></div>
+<div class="col-second even-row-color"><code><a href="LayoutStandardReader.NestedFolder.html" class="type-name-link" title="class in org.odpi.openmetadata.adapters.connectors.surveyaction.surveyfolder">LayoutStandardReader.NestedFolder</a></code></div>
+<div class="col-last even-row-color">
+<div class="block">A catalogued directory nested in another directory.</div>
+</div>
+</div>
+</section>
+</li>
 <!-- ======== CONSTRUCTOR SUMMARY ======== -->
 <li>
 <section class="constructor-summary" id="constructor-summary">
@@ -131,10 +153,15 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-first">Modifier and Type</div>
 <div class="table-header col-second">Method</div>
 <div class="table-header col-last">Description</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="LayoutStandard.html" title="class in org.odpi.openmetadata.adapters.connectors.surveyaction.surveyfolder">LayoutStandard</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getLayoutStandard(java.lang.String)" class="member-name-link">getLayoutStandard</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;folderGUID)</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;<a href="LayoutStandard.html" title="class in org.odpi.openmetadata.adapters.connectors.surveyaction.surveyfolder">LayoutStandard</a>&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getLayoutStandards(java.lang.String)" class="member-name-link">getLayoutStandards</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;folderGUID)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Retrieve the layout standard for a directory.</div>
+<div class="block">Retrieve the layout standards for a directory.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;<a href="LayoutStandardReader.NestedFolder.html" title="class in org.odpi.openmetadata.adapters.connectors.surveyaction.surveyfolder">LayoutStandardReader.NestedFolder</a>&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getNestedFolders(java.lang.String)" class="member-name-link">getNestedFolders</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;folderGUID)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Retrieve the catalogued directories that are nested directly in a directory.</div>
 </div>
 </div>
 </div>
@@ -175,23 +202,48 @@ loadScripts(document, 'script');</script>
 <h2>Method Details</h2>
 <ul class="member-list">
 <li>
-<section class="detail" id="getLayoutStandard(java.lang.String)">
-<h3>getLayoutStandard</h3>
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="LayoutStandard.html" title="class in org.odpi.openmetadata.adapters.connectors.surveyaction.surveyfolder">LayoutStandard</a></span>&nbsp;<span class="element-name">getLayoutStandard</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;folderGUID)</span>
-                                 throws <span class="exceptions"><a href="../../../../frameworks/openmetadata/ffdc/InvalidParameterException.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.ffdc">InvalidParameterException</a>,
+<section class="detail" id="getLayoutStandards(java.lang.String)">
+<h3>getLayoutStandards</h3>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="LayoutStandard.html" title="class in org.odpi.openmetadata.adapters.connectors.surveyaction.surveyfolder">LayoutStandard</a>&gt;</span>&nbsp;<span class="element-name">getLayoutStandards</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;folderGUID)</span>
+                                        throws <span class="exceptions"><a href="../../../../frameworks/openmetadata/ffdc/InvalidParameterException.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.ffdc">InvalidParameterException</a>,
 <a href="../../../../frameworks/openmetadata/ffdc/PropertyServerException.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.ffdc">PropertyServerException</a>,
 <a href="../../../../frameworks/openmetadata/ffdc/UserNotAuthorizedException.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.ffdc">UserNotAuthorizedException</a></span></div>
-<div class="block">Retrieve the layout standard for a directory.</div>
+<div class="block">Retrieve the layout standards for a directory.  There is one for each LayoutStandardRule that governs the
+ directory and has a layout, in order of the rule's qualified name.  If the directory has a layout of its own
+ that none of the rules use, it comes first, as an advisory layout standard with no rule.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>folderGUID</code> - unique identifier of the FileFolder for the directory</dd>
 <dt>Returns:</dt>
-<dd>layout standard, or null if the directory has no layout</dd>
+<dd>list of layout standards (empty if the directory has no layout)</dd>
 <dt>Throws:</dt>
 <dd><code><a href="../../../../frameworks/openmetadata/ffdc/InvalidParameterException.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.ffdc">InvalidParameterException</a></code> - one of the parameters is invalid</dd>
 <dd><code><a href="../../../../frameworks/openmetadata/ffdc/PropertyServerException.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.ffdc">PropertyServerException</a></code> - problem connecting to the open metadata repositories</dd>
 <dd><code><a href="../../../../frameworks/openmetadata/ffdc/UserNotAuthorizedException.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.ffdc">UserNotAuthorizedException</a></code> - insufficient access</dd>
 <dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class or interface in java.lang" class="external-link">IllegalArgumentException</a></code> - one of the path segments has a name pattern that is not valid</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="getNestedFolders(java.lang.String)">
+<h3>getNestedFolders</h3>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="LayoutStandardReader.NestedFolder.html" title="class in org.odpi.openmetadata.adapters.connectors.surveyaction.surveyfolder">LayoutStandardReader.NestedFolder</a>&gt;</span>&nbsp;<span class="element-name">getNestedFolders</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;folderGUID)</span>
+                                                         throws <span class="exceptions"><a href="../../../../frameworks/openmetadata/ffdc/InvalidParameterException.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.ffdc">InvalidParameterException</a>,
+<a href="../../../../frameworks/openmetadata/ffdc/PropertyServerException.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.ffdc">PropertyServerException</a>,
+<a href="../../../../frameworks/openmetadata/ffdc/UserNotAuthorizedException.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.ffdc">UserNotAuthorizedException</a></span></div>
+<div class="block">Retrieve the catalogued directories that are nested directly in a directory.  A FileFolder is linked to the
+ FileFolder of its parent directory with FolderHierarchy.  Its name is the last segment of its pathName (or
+ its resourceName if it has no pathName); one with neither is left out because it cannot be matched to a
+ directory.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>folderGUID</code> - unique identifier of the FileFolder for the parent directory</dd>
+<dt>Returns:</dt>
+<dd>list of nested directories (empty if there are none)</dd>
+<dt>Throws:</dt>
+<dd><code><a href="../../../../frameworks/openmetadata/ffdc/InvalidParameterException.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.ffdc">InvalidParameterException</a></code> - one of the parameters is invalid</dd>
+<dd><code><a href="../../../../frameworks/openmetadata/ffdc/PropertyServerException.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.ffdc">PropertyServerException</a></code> - problem connecting to the open metadata repositories</dd>
+<dd><code><a href="../../../../frameworks/openmetadata/ffdc/UserNotAuthorizedException.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.ffdc">UserNotAuthorizedException</a></code> - insufficient access</dd>
 </dl>
 </section>
 </li>

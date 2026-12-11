@@ -113,8 +113,11 @@ loadScripts(document, 'script');</script>
  The service also analyses the layout of the files and directories beneath the folder.  This is controlled by the
  layoutAnalysis request parameter.
  <ul>
-     <li>The default value is 'VALIDATE' which checks the folder against its layout standard (a DirectorySchemaType
-     attached to the folder, or shared through a LayoutStandardRule), if it has one.</li>
+     <li>The default value is 'VALIDATE' which checks the folder against each of its layout standards (a
+     DirectorySchemaType attached to the folder, or shared through a LayoutStandardRule).  A folder governed by
+     several LayoutStandardRules is checked against every one of them.  So is each catalogued directory nested
+     beneath the folder (linked through FolderHierarchy) that has layout standards of its own - the results
+     for a nested directory are associated with its FileFolder.</li>
      <li>If it is set to 'VALIDATE_OR_PROPOSE' then a folder with no layout standard has a layout proposed for it.</li>
      <li>If it is set to 'NONE' the layout is not analysed.</li>
  </ul>
