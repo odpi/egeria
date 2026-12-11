@@ -444,7 +444,7 @@ final class FilesFvtTestSupport
                                                         "datafolder", "filetypes", "watchdog", "liskov", "hubfiles", "hubmounts",
                                                         "hubfilesystem", "zones", "layout", "layoutproposal", "layoutadoption",
                                                         "compoundsurvey", "compoundcatalog", "missing", "relevance", "seal",
-                                                        "sealbeneath", "regenerability", "foldercopy");
+                                                        "sealbeneath", "regenerability", "foldercopy", "layoutnested");
 
     /**
      * Name of the folder nested inside each folder under test.

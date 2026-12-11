@@ -339,7 +339,7 @@ public class ContentFingerprintRecorder
      * @param pathName path name
      * @return the last segment of the path name, or null if there is none
      */
-    static String getLastSegment(String pathName)
+    public static String getLastSegment(String pathName)
     {
         if (pathName == null)
         {

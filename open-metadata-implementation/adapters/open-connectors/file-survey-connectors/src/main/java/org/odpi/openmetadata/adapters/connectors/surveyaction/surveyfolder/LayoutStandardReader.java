@@ -3,6 +3,7 @@
 
 package org.odpi.openmetadata.adapters.connectors.surveyaction.surveyfolder;
 
+import org.odpi.openmetadata.adapters.connectors.surveyaction.fingerprint.ContentFingerprintRecorder;
 import org.odpi.openmetadata.adapters.connectors.surveyaction.surveyfolder.layout.DirectoryLayout;
 import org.odpi.openmetadata.adapters.connectors.surveyaction.surveyfolder.layout.PathSegment;
 import org.odpi.openmetadata.frameworks.openmetadata.connectorcontext.OpenMetadataStore;
@@ -23,14 +24,19 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * LayoutStandardReader retrieves the layout standard for a directory from open metadata.
+ * LayoutStandardReader retrieves the layout standards for a directory from open metadata.
  * <ul>
- *     <li>The LayoutStandardRule is linked to the directory's FileFolder with GovernedBy.</li>
- *     <li>The DirectorySchemaType is linked to the FileFolder with Schema.  If the folder has none, the
- *     DirectorySchemaType that the rule is ImplementedBy is used, so that one layout can be shared by many
- *     directories.</li>
+ *     <li>Each LayoutStandardRule is linked to the directory's FileFolder with GovernedBy.  A directory may be
+ *     governed by several rules, and each one is a separate layout standard.</li>
+ *     <li>The layout of a rule is the DirectorySchemaType that the rule is ImplementedBy, so that one layout can
+ *     be shared by many directories.  If the rule has none, the DirectorySchemaType linked to the FileFolder with
+ *     Schema is used.</li>
+ *     <li>A DirectorySchemaType linked to the FileFolder with Schema that is not the layout of any rule is a
+ *     layout standard of its own, and it is advisory.</li>
  *     <li>The PathSegmentAttributes are linked to the DirectorySchemaType with AttributeForSchema, and to
  *     each other with NestedSchemaAttribute.</li>
+ *     <li>The FileFolders for the directories nested in a directory are linked to its FileFolder with
+ *     FolderHierarchy.  Each may have layout standards of its own.</li>
  * </ul>
  */
 public class LayoutStandardReader
@@ -55,49 +61,191 @@ public class LayoutStandardReader
 
 
     /**
-     * Retrieve the layout standard for a directory.
+     * Retrieve the layout standards for a directory.  There is one for each LayoutStandardRule that governs the
+     * directory and has a layout, in order of the rule's qualified name.  If the directory has a layout of its own
+     * that none of the rules use, it comes first, as an advisory layout standard with no rule.
      *
      * @param folderGUID unique identifier of the FileFolder for the directory
-     * @return layout standard, or null if the directory has no layout
+     * @return list of layout standards (empty if the directory has no layout)
      * @throws InvalidParameterException one of the parameters is invalid
      * @throws PropertyServerException problem connecting to the open metadata repositories
      * @throws UserNotAuthorizedException insufficient access
      * @throws IllegalArgumentException one of the path segments has a name pattern that is not valid
      */
-    public LayoutStandard getLayoutStandard(String folderGUID) throws InvalidParameterException,
-                                                                      PropertyServerException,
-                                                                      UserNotAuthorizedException
+    public List<LayoutStandard> getLayoutStandards(String folderGUID) throws InvalidParameterException,
+                                                                             PropertyServerException,
+                                                                             UserNotAuthorizedException
+    {
+        final String methodName = "getLayoutStandards";
+
+        /*
+         * The folder is at end 1 of Schema.
+         */
+        OpenMetadataElement folderSchemaType = this.getFirstRelatedElement(folderGUID,
+                                                                           1,
+                                                                           OpenMetadataType.SCHEMA_RELATIONSHIP.typeName,
+                                                                           OpenMetadataType.DIRECTORY_SCHEMA_TYPE.typeName);
+
+        /*
+         * The folder is at end 1 of GovernedBy and each rule is at end 2.  The same rule may be linked more
+         * than once.
+         */
+        List<LayoutStandard> ruleStandards    = new ArrayList<>();
+        Set<String>          ruleGUIDs        = new HashSet<>();
+        boolean              folderLayoutUsed = false;
+
+        for (RelatedMetadataElement relatedRule : this.getRelatedElements(folderGUID,
+                                                                          1,
+                                                                          OpenMetadataType.GOVERNED_BY_RELATIONSHIP.typeName,
+                                                                          OpenMetadataType.LAYOUT_STANDARD_RULE.typeName))
+        {
+            OpenMetadataElement rule = relatedRule.getElement();
+
+            if (! ruleGUIDs.add(rule.getElementGUID()))
+            {
+                continue;
+            }
+
+            /*
+             * The rule is at end 1 of ImplementedBy.
+             */
+            OpenMetadataElement schemaType = this.getFirstRelatedElement(rule.getElementGUID(),
+                                                                         1,
+                                                                         OpenMetadataType.IMPLEMENTED_BY_RELATIONSHIP.typeName,
+                                                                         OpenMetadataType.DIRECTORY_SCHEMA_TYPE.typeName);
+
+            if (schemaType == null)
+            {
+                schemaType = folderSchemaType;
+            }
+
+            if (schemaType == null)
+            {
+                /*
+                 * A rule with no layout has nothing to check the directory against.
+                 */
+                continue;
+            }
+
+            if ((folderSchemaType != null) && (folderSchemaType.getElementGUID().equals(schemaType.getElementGUID())))
+            {
+                folderLayoutUsed = true;
+            }
+
+            ruleStandards.add(this.getLayoutStandard(schemaType,
+                                                     rule.getElementGUID(),
+                                                     propertyHelper.getStringProperty(serviceName,
+                                                                                      OpenMetadataProperty.QUALIFIED_NAME.name,
+                                                                                      rule.getElementProperties(),
+                                                                                      methodName),
+                                                     propertyHelper.getStringProperty(serviceName,
+                                                                                      OpenMetadataProperty.ENFORCEMENT_MODE.name,
+                                                                                      rule.getElementProperties(),
+                                                                                      methodName)));
+        }
+
+        ruleStandards.sort(Comparator.comparing(LayoutStandard::ruleQualifiedName, Comparator.nullsLast(Comparator.naturalOrder()))
+                                     .thenComparing(LayoutStandard::ruleGUID));
+
+        List<LayoutStandard> layoutStandards = new ArrayList<>();
+
+        if ((folderSchemaType != null) && (! folderLayoutUsed))
+        {
+            layoutStandards.add(this.getLayoutStandard(folderSchemaType, null, null, null));
+        }
+
+        layoutStandards.addAll(ruleStandards);
+
+        return layoutStandards;
+    }
+
+
+    /**
+     * Retrieve the catalogued directories that are nested directly in a directory.  A FileFolder is linked to the
+     * FileFolder of its parent directory with FolderHierarchy.  Its name is the last segment of its pathName (or
+     * its resourceName if it has no pathName); one with neither is left out because it cannot be matched to a
+     * directory.
+     *
+     * @param folderGUID unique identifier of the FileFolder for the parent directory
+     * @return list of nested directories (empty if there are none)
+     * @throws InvalidParameterException one of the parameters is invalid
+     * @throws PropertyServerException problem connecting to the open metadata repositories
+     * @throws UserNotAuthorizedException insufficient access
+     */
+    public List<NestedFolder> getNestedFolders(String folderGUID) throws InvalidParameterException,
+                                                                         PropertyServerException,
+                                                                         UserNotAuthorizedException
+    {
+        final String methodName = "getNestedFolders";
+
+        List<NestedFolder> nestedFolders = new ArrayList<>();
+
+        /*
+         * The parent folder is at end 1 of FolderHierarchy.
+         */
+        for (RelatedMetadataElement relatedFolder : this.getRelatedElements(folderGUID,
+                                                                            1,
+                                                                            OpenMetadataType.FOLDER_HIERARCHY_RELATIONSHIP.typeName,
+                                                                            OpenMetadataType.FILE_FOLDER.typeName))
+        {
+            OpenMetadataElement folder   = relatedFolder.getElement();
+            String              pathName = propertyHelper.getStringProperty(serviceName,
+                                                                            OpenMetadataProperty.PATH_NAME.name,
+                                                                            folder.getElementProperties(),
+                                                                            methodName);
+
+            if (pathName == null)
+            {
+                pathName = propertyHelper.getStringProperty(serviceName,
+                                                            OpenMetadataProperty.RESOURCE_NAME.name,
+                                                            folder.getElementProperties(),
+                                                            methodName);
+            }
+
+            String name = ContentFingerprintRecorder.getLastSegment(pathName);
+
+            if (name != null)
+            {
+                nestedFolders.add(new NestedFolder(folder.getElementGUID(), name));
+            }
+        }
+
+        return nestedFolders;
+    }
+
+
+    /**
+     * A catalogued directory nested in another directory.
+     *
+     * @param folderGUID unique identifier of its FileFolder
+     * @param name name of the directory within its parent
+     */
+    public record NestedFolder(String folderGUID, String name)
+    {
+    }
+
+
+    /**
+     * Build the layout standard for a DirectorySchemaType.
+     *
+     * @param schemaType the DirectorySchemaType
+     * @param ruleGUID unique identifier of the LayoutStandardRule (null if there is none)
+     * @param ruleQualifiedName qualified name of the LayoutStandardRule (null if there is none)
+     * @param enforcementMode enforcement mode of the LayoutStandardRule (null if there is no rule, or it is not set)
+     * @return layout standard
+     * @throws InvalidParameterException one of the parameters is invalid
+     * @throws PropertyServerException problem connecting to the open metadata repositories
+     * @throws UserNotAuthorizedException insufficient access
+     * @throws IllegalArgumentException one of the path segments has a name pattern that is not valid
+     */
+    private LayoutStandard getLayoutStandard(OpenMetadataElement schemaType,
+                                             String              ruleGUID,
+                                             String              ruleQualifiedName,
+                                             String              enforcementMode) throws InvalidParameterException,
+                                                                                         PropertyServerException,
+                                                                                         UserNotAuthorizedException
     {
         final String methodName = "getLayoutStandard";
-
-        /*
-         * The folder is at end 1 of GovernedBy and the rule is at end 2.
-         */
-        OpenMetadataElement rule = this.getFirstRelatedElement(folderGUID,
-                                                               1,
-                                                               OpenMetadataType.GOVERNED_BY_RELATIONSHIP.typeName,
-                                                               OpenMetadataType.LAYOUT_STANDARD_RULE.typeName);
-
-        /*
-         * The folder is at end 1 of Schema.  The rule is at end 1 of ImplementedBy.
-         */
-        OpenMetadataElement schemaType = this.getFirstRelatedElement(folderGUID,
-                                                                     1,
-                                                                     OpenMetadataType.SCHEMA_RELATIONSHIP.typeName,
-                                                                     OpenMetadataType.DIRECTORY_SCHEMA_TYPE.typeName);
-
-        if ((schemaType == null) && (rule != null))
-        {
-            schemaType = this.getFirstRelatedElement(rule.getElementGUID(),
-                                                     1,
-                                                     OpenMetadataType.IMPLEMENTED_BY_RELATIONSHIP.typeName,
-                                                     OpenMetadataType.DIRECTORY_SCHEMA_TYPE.typeName);
-        }
-
-        if (schemaType == null)
-        {
-            return null;
-        }
 
         DirectoryLayout layout  = new DirectoryLayout();
         Set<String>     visited = new HashSet<>();
@@ -106,23 +254,6 @@ public class LayoutStandardReader
                          OpenMetadataType.ATTRIBUTE_FOR_SCHEMA_RELATIONSHIP.typeName,
                          layout.getSegments(),
                          visited);
-
-        String ruleGUID          = null;
-        String ruleQualifiedName = null;
-        String enforcementMode   = null;
-
-        if (rule != null)
-        {
-            ruleGUID          = rule.getElementGUID();
-            ruleQualifiedName = propertyHelper.getStringProperty(serviceName,
-                                                                 OpenMetadataProperty.QUALIFIED_NAME.name,
-                                                                 rule.getElementProperties(),
-                                                                 methodName);
-            enforcementMode   = propertyHelper.getStringProperty(serviceName,
-                                                                 OpenMetadataProperty.ENFORCEMENT_MODE.name,
-                                                                 rule.getElementProperties(),
-                                                                 methodName);
-        }
 
         return new LayoutStandard(layout,
                                   schemaType.getElementGUID(),
