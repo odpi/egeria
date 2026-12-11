@@ -5,24 +5,25 @@
 # Big glossaries
 
 This utility creates 26 glossaries of 3,000 unique terms each, one glossary per archive file.  Each archive is
-written to the repository's `content-packs` directory and is named for the glossary it holds:
+written to the working directory (the root of the repository when started through the Gradle `run` task) and is
+named for the glossary it holds:
 
 * `BigGlossaryA.omarchive`
-  * BigGlossaryA
-     * TermA00001
+  * Glossary `A`
+     * `Glossary::A::Term000001`
      *  :
-     * TermA03000
+     * `Glossary::A::Term003000`
 * `BigGlossaryB.omarchive`
-  * BigGlossaryB
-     * TermB00001
+  * Glossary `B`
+     * `Glossary::B::Term000001`
      *  :
-     * TermB03000
+     * `Glossary::B::Term003000`
 *    :
 * `BigGlossaryZ.omarchive`
-  * BigGlossaryZ
-     * TermZ00001
+  * Glossary `Z`
+     * `Glossary::Z::Term000001`
      *  :
-     * TermZ03000
+     * `Glossary::Z::Term003000`
 
 They are used for testing a deployment environment to make sure it has enough resources to manage a large repository.
 

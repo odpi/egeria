@@ -4,8 +4,8 @@
 # Repository Governance Engine Services Client
 
 The repository governance engine services client module contains the client
-implementation of the calls to the repository governance engine
-that request that a particular repository governance service (such as an archive service) is run.
+implementation of the calls to the Repository Governance OMES running in an engine host.
+It supports the validation of a repository governance service (such as an archive service) connector provider.
 
 
 ----

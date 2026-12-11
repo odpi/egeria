@@ -20,16 +20,16 @@ value from data, whilst ensuring it is properly governed.
 
 ## Building and running Egeria
 
-This git repository contains the core Egeria code and resources.  This includes the build for Egeria's runtimes.
-The project is built using `gradle`.  Clone or download the contents of this repository.
-You will also need the [Java 17 SDK installed](https://adoptium.net/).
+This git repository contains the core Egeria [code and resources](Content-Organization.md).  This includes the build for Egeria's runtimes.
+The project is built using `gradle`.  [Clone or download](https://egeria-project.org/education/tutorials/git-and-git-hub-tutorial/overview/) the contents of this repository.
+You will also need the [Java 21 SDK installed](https://adoptium.net/).
 Then run the following gradle command from the top-level directory to build the code and run the tests.
 
 ```bash
 ./gradlew clean build
 ```
 
-Once you see the "Build Successful" message, go to the `open-metadata-distributions/omag-server-platform/build` directory.
+Once you see the "Build Successful" message, go to the `open-metadata-distribution/omag-server-platform/build` directory.
 
 ```bash
 cd ./open-metadata-distribution/omag-server-platform/build
@@ -85,6 +85,31 @@ All participants are bound to the Egeria's [Code of Conduct](CODE_OF_CONDUCT.md)
 ## Acknowledgements
 
 The Egeria project is proudly a part of the [Linux Foundation AI and Data Foundation (LF AI & Data)](https://lfaidata.foundation/) foundation.  This foundation is focused on the development of open source software that supports the proper assembly, management, governance and delivery of context to advanced systems, particularly those using AI.
+
+### Thank you to the open source projects we build on
+
+Egeria is built on the work of many other open source communities.  We would like to thank the
+contributors to the following projects in particular, whose software is at the heart of Egeria's
+runtimes, connectors and build:
+
+* [OpenJDK](https://openjdk.org/) and [Eclipse Adoptium](https://adoptium.net/) - the Java platform that Egeria runs on.
+* [Gradle](https://gradle.org/) - the build tool for Egeria.
+* [Spring](https://spring.io/) - Spring Boot, Spring Framework and Spring Security provide the foundation of the OMAG Server Platform.
+* [Apache Tomcat](https://tomcat.apache.org/) - the embedded web server that receives Egeria's REST API requests.
+* [Jackson](https://github.com/FasterXML/jackson) - JSON serialization for Egeria's REST APIs and events.
+* [SLF4J](https://www.slf4j.org/) and [Logback](https://logback.qos.ch/) - logging.
+* [Apache Kafka](https://kafka.apache.org/) - the event bus behind Egeria's open metadata topics and cohorts.
+* [Apache Commons](https://commons.apache.org/) - utility libraries used throughout the code.
+* [Swagger](https://swagger.io/) and [springdoc-openapi](https://springdoc.org/) - documentation of Egeria's REST APIs.
+* [Nimbus JOSE + JWT](https://connect2id.com/products/nimbus-jose-jwt) - token-based security.
+* [PostgreSQL](https://www.postgresql.org/) - the database behind Egeria's PostgreSQL repository and connectors.
+* [DuckDB](https://duckdb.org/) - the embedded analytical database used by Egeria's DuckDB connectors.
+* [OpenLineage](https://openlineage.io/) - the open standard for lineage events that Egeria captures and distributes.
+* [Bitol](https://bitol.io/) - the Open Data Contract Standard (ODCS) and Open Data Product Standard (ODPS) that Egeria's Bitol connectors exchange.
+* [Mermaid](https://mermaid.js.org/) - the diagramming language Egeria uses to render graphs of open metadata.
+* [TestNG](https://testng.org/) and [JUnit](https://junit.org/) - testing.
+
+Thank you for all of your hard work and for sharing it with the world.
 
 ----
 License: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/),

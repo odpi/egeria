@@ -11,7 +11,7 @@ called a **Content Pack**.
 The *simple catalog archive helper* provides methods for building assets, 
 their schema and connections.
 
-The *governance engine pack helper* provides the helper class for
+The *governance archive helper* provides the helper class for
 building governance elements such as those used to define a governance program, 
 a governance engine definition and a governance action process.  
 

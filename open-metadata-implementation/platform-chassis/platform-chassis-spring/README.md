@@ -6,7 +6,7 @@
 The [Platform Chassis](..)
 provides the base server framework to host the Open Metadata
 and Governance (OMAG) Servers in the
-[OMAG Server Platform](https://egeria-project.org/concepts/omag-server).  
+[OMAG Server Platform](https://egeria-project.org/concepts/omag-server-platform).  
 
 The **platform-chassis-spring** module is an implementation of the
 platform chassis written using [Spring Boot](https://egeria-project.org/guides/contributor/runtime/#spring).
@@ -14,8 +14,8 @@ Its **main()** method is located in a Java class called **OMAGServerPlatform**.
 
 When the OMAGServerPlatform is first started, all of its REST APIs
 are visible and callable by an external client.
-However, only the [Administration Services](../../admin-services) 
-and [Platform Services](../../platform-services) are operational at this point.
+However, only the [Administration Services](../../admin-services),
+[Server Operations](../../server-operations) and [Platform Services](../../platform-services) are operational at this point.
 The other Open Metadata and Governance (OMAG) services will each give an error response if called.
 
 The [OMAG Subsystems](https://egeria-project.org/concepts/omag-subsystem)
@@ -81,7 +81,7 @@ startup.user=garygeeke
 By default, this user id is set to the user id `system`.
 
 When the platform shuts down, if any of the servers that were in the startup list are still running,
-they will be shut down before the server completes.
+they will be shut down before the platform completes.
 
 If `startup.server.list` is null then no servers are automatically started or stopped.
 ```

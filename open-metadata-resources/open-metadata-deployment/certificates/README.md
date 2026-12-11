@@ -10,7 +10,7 @@ The `gensamplecerts.sh` script is used for generating self-signed certificates f
 Once the certificates are created, the script copies them into the right locations to be picked up by the build.
 
 - The root directory for egeria gets the `truststore.p12` and the `keystore.p12` for the OMAG Server Platform.  This is copied into the distributions when the assembly is created.
-- The same truststore and the specialized keystore for the Egeria UI Platform are copied into `egeria/open-metadata-implementation/user-interfaces/ui-chassis/ui-chassis-spring/src/main/resources` which results in them being included in the jar file for this application.
+- The root directory also gets `EgeriaClient.p12`, the keystore for the sample client certificate.
 
 ## Set up to run
 

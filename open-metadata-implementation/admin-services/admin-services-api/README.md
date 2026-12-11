@@ -7,6 +7,10 @@ The admin services API module provides the property structures and
 REST structures used to configure the open metadata
 and governance services.
 
+* The **configuration** package defines the configuration document (`OMAGServerConfig`) and the configuration
+  properties it contains (**configuration.properties**), along with the registration information
+  (**configuration.registration**) that describes the services that can be configured and the types of
+  server (`ServerTypeClassification`) that can run them.
 * The **classifier** package classifies an OMAG server's configuration document to determine the type of
   server it defines.
 * The **properties** and **rest** packages provide the Java beans used, respectively, exclusively on the API

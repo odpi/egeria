@@ -33,8 +33,8 @@ the same broker. Exercising the clients with the event infrastructure switched o
 that behaves correctly against a silent server but trips over event publication is exactly the kind of fault
 this suite exists to surface.
 
-The repository uses its own schema, `repository_clientFvtMetadataStore`, and the platform listens on port
-9448 - one above type-fvt - so all three suites can run side by side.
+The repository uses its own schema, `repository_clientFvtMetadataStore`, and the platform's port is allocated
+at run time by `OMAGPlatformExtension`, so the suites can run side by side.
 
 ## What it covers
 
@@ -85,7 +85,7 @@ assertion written by hand.
 
 ## What it covers today
 
-**54 test cases, all passing, covering every one of the 51 clients the connector context hands out.**
+**55 test cases, all passing, covering every one of the 51 clients the connector context hands out.**
 
 | Class | Cases | What it does |
 |---|---|---|
@@ -94,6 +94,7 @@ assertion written by hand.
 | [`ReadAndReferenceClientFVT`](src/test/java/org/odpi/openmetadata/clientfvt/ReadAndReferenceClientFVT.java) | 7 | the generic store and types client, the classification explorer, lineage, information supply chains, specification properties and valid metadata values |
 | [`AttachmentClientFVT`](src/test/java/org/odpi/openmetadata/clientfvt/AttachmentClientFVT.java) | 3 | contribution records, translations and the template classification |
 | [`ClientCoverageFVT`](src/test/java/org/odpi/openmetadata/clientfvt/ClientCoverageFVT.java) | 3 | the catalog and the connector context agree, in both directions |
+| [`ProductManagerClientFVT`](src/test/java/org/odpi/openmetadata/clientfvt/ProductManagerClientFVT.java) | 1 | `createDigitalProduct` on the create-only `ProductManagerClient`, with every optional attachment left null |
 
 One case per client and element type, named after it, so a failure names the client that broke.
 `NetworkClient` appears twice because it creates two element types.

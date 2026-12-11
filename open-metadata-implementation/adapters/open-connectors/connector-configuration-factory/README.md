@@ -11,7 +11,7 @@ objects for the repository services connectors that are directly supported by Eg
 
 This includes:
 
-* A connection for the [open metadata server configuration file](../configuration-store-connectors/README.md) called omag.server._serverName_.config".
+* A connection for the [open metadata server configuration file](../configuration-store-connectors/README.md) called omag.server._serverName_.config.
 * A connection for the [default audit log](../repository-services-connectors/audit-log-connectors/README.md) called _serverName_.auditlog.
 * A connection for the [open metadata types archive file](../repository-services-connectors/open-metadata-archive-connectors/README.md) called OpenMetadataTypes.json
 * A connection for the [default registry store](../repository-services-connectors/cohort-registry-store-connectors/README.md) called _serverName_.cohortName.registrystore.

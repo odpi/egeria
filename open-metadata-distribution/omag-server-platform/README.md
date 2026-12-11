@@ -18,7 +18,9 @@ When the platform is started, six servers are automatically initialized (the lis
     * *Egeria:IntegrationGroup:Default*
     * *Egeria:IntegrationGroup:ApacheAtlas*
     * *Egeria:IntegrationGroup:ApacheKafka*
+    * *Egeria:IntegrationGroup:Bitol*
     * *Egeria:IntegrationGroup:Database*
+    * *Egeria:IntegrationGroup:DCAT*
     * *Egeria:IntegrationGroup:DB2LUW*
     * *Egeria:IntegrationGroup:DuckDB*
     * *Egeria:IntegrationGroup:Files*

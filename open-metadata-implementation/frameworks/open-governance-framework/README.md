@@ -33,7 +33,7 @@ There are five types of Governance Action Services.  Each type of service suppor
   [asset](https://egeria-project.org/concepts/asset) and kick off an asset onboarding governance action process.
     
 * **Verification Governance Service** - performs a series of tests around a specific metadata instance and depending on what it
-  finds, it publishes [guards](https://egeria-project.org/concepts/guard.md) to report on any errors it finds.
+  finds, it publishes [guards](https://egeria-project.org/concepts/guard) to report on any errors it finds.
 
 * **Triage Governance Service** - evaluates a reported situation and makes a choice
   on the right action to proceed.  This may involve a human decision maker.
@@ -50,7 +50,7 @@ Collectively they are called the **Governance Services** and they
 can be linked together into [governance action processes](https://egeria-project.org/concepts/governance-action-process).
 
 Some governance action services invoke functions in external engines that are working with data and related assets.
-The GAF offers embeddable functions and APIs to simplify the implementation of governance action services,
+The OGF offers embeddable functions and APIs to simplify the implementation of governance action services,
 and their integration into the broader digital landscape, 
 whilst being resilient and with good performance.
 
@@ -58,9 +58,10 @@ whilst being resilient and with good performance.
 
 Governance action services are open connectors
 (see [Open Connector Framework (OCF)](../open-connector-framework))
-that support the interfaces defined by the GAF.
+that support the interfaces defined by the OGF.
 They may produce [audit log records](../audit-log-framework) and exceptions
 and they may make changes to metadata through the
+clients supplied in their governance context, which call the
 Open Metadata Access Services (OMASs).
 
 A governance action service is passed a context as it is started.
@@ -86,7 +87,7 @@ A collection of related governance action services are grouped into
 [Governance Action Engines](docs/governance-action-engine.md) for deployment.
 The governance action engine maps [governance action request
 types](docs/governance-action-request-type.md) to the 
-governance action service that should be invoked along with 
+governance action service that should be invoked.
 
 ![Figure 2](docs/governance-action-engine-definitions.png)
 > **Figure 2:** Structure of a governance engine definition
@@ -100,7 +101,7 @@ and are stored in the open metadata repositories.
 Governance action engines are hosted by the 
 [Governance Action Open Metadata Engine Service (OMES)](../../engine-services/governance-action).
 
-The engine services run in dedicated OMAG Server called the **Engine Host**.
+The engine services run in a dedicated OMAG Server called the **Engine Host**.
 Instructions for configuring the engine services in the Engine Host
 are found in the [Administration Guide](https://egeria-project.org/guides/admin/server).
 

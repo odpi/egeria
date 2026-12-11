@@ -48,9 +48,8 @@ failed rather than just "something in the model is broken".
 
 ### Pointing it at your own PostgreSQL server
 
-All environment-specific configuration - the platform's own port (9447, one above query-fvt's 9446 so the
-two can run side by side) and which PostgreSQL server, database and secrets file the repository uses -
-lives in [`src/test/resources/application.properties`](src/test/resources/application.properties), in its
+All environment-specific configuration - which PostgreSQL server, database and secrets file the repository
+uses - lives in [`src/test/resources/application.properties`](src/test/resources/application.properties), in its
 `platform.placeholder.variables`. The default targets the `egeria-shared-postgres` container used
 elsewhere in this project on `localhost:5442`, database `egeria`, using the `PostgreSQLRepository`
 collection in
@@ -74,7 +73,7 @@ this suite works with it creates itself, so the instance content in the other co
 substantial load time without adding type coverage. (query-fvt, whose tests query pre-existing content,
 does load the full set.)
 
-### The four test classes
+### The five test classes
 
 On the model as it stands that is **629 test cases** - 337 entity types, 200 relationships, 86
 classifications and 6 whole-model checks - and a full run takes about two minutes against a local
@@ -86,6 +85,7 @@ PostgreSQL server.
 | [`EntityTypeFVT`](src/test/java/org/odpi/openmetadata/typefvt/EntityTypeFVT.java) | entity type | an instance can be created with every declared attribute, read back intact, updated, and purged |
 | [`ClassificationTypeFVT`](src/test/java/org/odpi/openmetadata/typefvt/ClassificationTypeFVT.java) | classification | it can be attached to one of its own declared valid entities, read back intact, and detached |
 | [`RelationshipTypeFVT`](src/test/java/org/odpi/openmetadata/typefvt/RelationshipTypeFVT.java) | relationship | both ends can be created and linked, and the relationship's properties survive the round trip |
+| [`DynamicTypeFVT`](src/test/java/org/odpi/openmetadata/typefvt/DynamicTypeFVT.java) | (two dynamic-type checks) | types and enums can be added, patched and deleted through the open metadata store over REST |
 
 `TypeDefinitionFVT`'s checks are the ones that catch a model which compiles and loads but is quietly
 wrong:
@@ -163,7 +163,7 @@ but each one silently breaks a test that does not expect it.
   options as well as the read options, or the element becomes impossible to clean up through the same path
   that classified it.
 
-Two types are excluded from instance testing, each with its reason recorded in `TypeCatalog`:
+One type is excluded from instance testing, with its reason recorded in `TypeCatalog`:
 `Anchors` (the platform sets it itself from the anchor options on a create call, and its properties are
 GUIDs of other elements that the platform resolves), and nothing else at present. Four types - `Like`,
 `Rating`, `SearchKeyword` and `TranslationDetail` - descend straight from `OpenMetadataRoot` and have no

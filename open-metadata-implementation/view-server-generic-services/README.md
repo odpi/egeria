@@ -3,7 +3,7 @@
 
 # View Server Generic Services
 
-This module contains the services that are available in all view servers.  They allow the view server URL marker of an active view service to be passed.  There is a default view service name fore each of these services.
+This module contains the services that are available in all view servers.  They allow the view server URL marker of an active view service to be passed.  There is a default view service name for each of these services.
 
 * **[Actor Manager](actor-manager)** - manage the definitions of actors and their related properties.
 
@@ -61,11 +61,11 @@ This module contains the services that are available in all view servers.  They 
 
 * **[Time Keeper](time-keeper)** - locate and maintain context events.
 
-  The Time Keeper OMVS is a REST API designed to support user interfaces (UIs) that support the management of context events that used to mark significant events that affect the performance of organizations.
+  The Time Keeper OMVS is a REST API designed to support user interfaces (UIs) that support the management of context events that are used to mark significant events that affect the performance of organizations.
 
 * **[Valid Metadata](valid-metadata)** - manage valid values for metadata.
 
-  The Valid Metadata OMVS is a REST API designed to support user interfaces (UIs) that query and/or maintain list of valid values for open metadata attributes.
+  The Valid Metadata OMVS is a REST API designed to support user interfaces (UIs) that query and/or maintain lists of valid values for open metadata attributes.
 
 ----
 License: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/),

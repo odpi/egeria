@@ -10,7 +10,7 @@ The adapters provide components that either:
 
 The **[open-connectors](open-connectors)** are connectors that support the 
 Open Connector Framework (OCF) - see the [open-connector-framework](../frameworks/open-connector-framework) module.
-This is the principle (preferred) mechanism for supporting pluggable
+This is the principal (preferred) mechanism for supporting pluggable
 components in the open metadata implementation.  The OCF has additional uses
 in providing reusable/pluggable components for external technology - particularly
 related to data access.

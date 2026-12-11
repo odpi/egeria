@@ -48,13 +48,13 @@ following:
 <dependencies>
     <dependency>
         <groupId>org.odpi.egeria</groupId>
-        <artifactId>open-metadata-adapter-package</artifactId>
+        <artifactId>repository-services-apis</artifactId>
         <version>${open-metadata.version}</version>
     </dependency>
 </dependencies>
 ```
 
-Naturally change the version to whichever version of Egeria you'd like to build against; the `open-metadata-adapter-package`
+Naturally change the version to whichever version of Egeria you'd like to build against; the `repository-services-apis`
 dependency ensures you'll have the necessary portion of Egeria to build your connector against (ie. the base classes that
 you'll need to extend in the steps below).
 
@@ -84,7 +84,7 @@ Within this `adapter` module, in a package like `...repositoryconnector`, implem
 	1. implement the `verifyTypeDef()` method, which can check the types you have implemented (above) conform to the open metadata TypeDef received
 	    (ie. that all properties are available, of the same data type, etc), and that if none have yet been listed as implemented that `false` is
 	    returned (this will cause `addTypeDef()` above to automatically be called),
-	1. then implement be the `getEntityDetail()` method that retrieves an entity by its GUID.
+	1. then implement the `getEntityDetail()` method that retrieves an entity by its GUID.
 
 Once these minimal starting points are implemented, you should be able to configure the
 [OMAG Server Platform](../../../../../platform-chassis/platform-chassis-spring)
@@ -117,12 +117,12 @@ other metadata functionality for searching, updating and deleting as well as ret
 
 ### Add an event mapper
 
-Once you have the basic `OMRSMetadataCollection` working, you can then implement an event mapper.`
+Once you have the basic `OMRSMetadataCollection` working, you can then implement an event mapper.
 
 Within the same `adapter` Maven module, perhaps under a new sub-package like `...eventmapper`, implement the following:
 
-- an `OMRSRepositoryEventMapperProvider` specific to your connector, which extends `OMRSRepositoryConnectorProviderBase`.
-    This really only involves defining the your event mapper class and setting this in the constructor.
+- an `OMRSRepositoryEventMapperProvider` specific to your connector, which extends `OMRSRepositoryEventMapperProviderBase`.
+    This really only involves defining your event mapper class and setting this in the constructor.
 - an `OMRSRepositoryEventMapper` specific to your connector, which extends `OMRSRepositoryEventMapperBase`. Start
     by overriding the `initialize()` method of the base class, to define how you will initialize your event mapper.
     For example, this could be connecting to an existing event bus for your repository, or some other mechanism
@@ -176,7 +176,7 @@ in your connector `.jar` -- and instead allows your minimal `.jar` to be loaded 
 Platform and configured through the REST calls covered above.
 
 (Of course, if you intend to embed or otherwise implement your own server, the packaging mechanism will likely
-by different.)
+be different.)
 
 For a more detailed example of this minimal packaging to make use of the proxy, refer to the
 [IBM InfoSphere Information Governance Catalog Repository Connector's distribution module](https://github.com/odpi/egeria-connector-ibm-information-server/tree/main/distribution).

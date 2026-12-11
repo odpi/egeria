@@ -19,7 +19,6 @@ exceptions and the audit log.
 * **[Open Connector Framework (OCF)](open-connector-framework)** provides the interfaces and base implementations for components
 (called [connectors](https://egeria-project.org/concepts/connector/)) that access real-world
 [digital resources](https://egeria-project.org/concepts/resource).
-OCF connectors also provide detailed metadata about the resources they access.
 
 * **[open-integration-framework](open-integration-framework)** - provides the interfaces and services for
 [integration connectors](https://egeria-project.org/concepts/integration-connector/).

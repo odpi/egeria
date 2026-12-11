@@ -3,7 +3,7 @@
 
 # OMAG Server Platform
 
-The omag-server-platform.jar file holds the main runtime for Egeria,  To start the platform, enter:
+The omag-server-platform.jar file holds the main runtime for Egeria.  To start the platform, enter:
 
 ```bash
 java -Dloader.path=lib,extra -jar omag-server-platform*.jar
@@ -21,7 +21,7 @@ You will see the platform logo plus other messages describing its startup config
 
  :: Powered by Spring Boot (v3.1.1) ::
 
-'date time'  INFO 46460 --- [           main] o.o.o.s.springboot.OMAGServerPlatform    : Starting OMAGServerPlatform using Java 17.0.6 with PID 46460 ('jar file name' started by 'user' in 'directory')
+'date time'  INFO 46460 --- [           main] o.o.o.s.springboot.OMAGServerPlatform    : Starting OMAGServerPlatform using Java 21.0.5 with PID 46460 ('jar file name' started by 'user' in 'directory')
 'date time'  INFO 46460 --- [           main] o.o.o.s.springboot.OMAGServerPlatform    : No active profile set, falling back to 1 default profile: "default"
 'date time'  INFO 46460 --- [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port(s): 7443 (https)
 'date time'  INFO 46460 --- [           main] o.o.o.s.springboot.OMAGServerPlatform    : Working directory is: 'directory name'

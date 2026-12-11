@@ -30,8 +30,8 @@ automated coverage at all. That combination hides two kinds of defect:
   administration API is driven by hand, so "what did I get wrong?" is most of what it is for.
 
 The suite found defects of both kinds, plus several the design did not anticipate — including one that a
-REST-level test could not have caught at all. The client-side defects are fixed; the server-side behaviour
-they exposed is not. Both lists are under [What it has found](#what-it-has-found).
+REST-level test could not have caught at all. The client-side defects are fixed, and so is the server-side
+behaviour they exposed. Both lists are under [What it has found](#what-it-has-found).
 
 ## Running it
 
@@ -54,7 +54,7 @@ delete it in a `finally` block.
 
 ### It runs with authentication switched on
 
-This is the one setup decision worth arguing with. Every sibling suite except auth-fvt excludes `user-authn`
+This is the one setup decision worth arguing with. Every sibling suite except auth-fvt and security-fvt excludes `user-authn`
 and installs a permit-all filter chain, which is simpler and cannot fail for reasons unrelated to what is
 being tested. This suite does not, for two reasons:
 
@@ -86,7 +86,7 @@ questions of a server that is working. Two of the findings below only appear in 
 
 ## What it has found
 
-**All 81 tests pass.** Every defect the suite found has been fixed — the client-side ones first, then the
+**All 92 tests pass.** Every defect the suite found has been fixed — the client-side ones first, then the
 server-side behaviour behind them, each confirmed against the owner's account of how the component is meant to
 work before anything was changed. What each test is really asking, and what it caught, is in the javadoc
 against it.

@@ -21,7 +21,7 @@ to act on it or ignore it.
 
 ## OMRS Event Formats
 
-Figure 1 shows the structure of version 1 on an OMRS Event.
+Figure 1 shows the structure of version 1 of an OMRS Event.
 
 ![Figure 1: OMRS Event Format (version 1)](omrs-event-format.png)
 > Figure 1: OMRS Event Format (version 1)
@@ -57,7 +57,7 @@ Other members may pick up the error and act on it as well.
 
 ----
 * Return to [repository services design](..)
-* Return to [open repository repository cohort](../open-metadata-repository-cohort.md)
+* Return to [open metadata repository cohort](../open-metadata-repository-cohort.md)
 
 ----
 License: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/),

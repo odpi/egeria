@@ -24,10 +24,10 @@ for authorization decisions.
 
 ## How it works
 
-The principle purpose of the [metadata-security-server](metadata-security-server)
+The principal purpose of the [metadata-security-server](metadata-security-server)
 module is to act as a fixed set of security services that other components can call
 for authorization decisions.
-If the appropriate security connectors is not installed, permission is granted.
+If the appropriate security connector is not installed, permission is granted.
 If the security connector is present, the decision is delegated to the connector.
 
 ----

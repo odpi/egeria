@@ -39,6 +39,11 @@ The Schema Survey Service extracts information about the tables, functions, volu
 
 ![Connector Operation](docs/schema-survey-service.svg)
 
+## OSS Unity Catalog Inside Volume Survey Service
+
+The Volume Survey Service surveys the files in a Unity Catalog volume.  It uses the
+[Folder Survey Service](../../file-survey-connectors) to survey the directory that holds the volume's files.
+
 # OSS Unity Catalog (UC) Server Synchronizing Connector
 
 The *Unity Catalog OSS Synchronization Connector* is an [integration connector](https://egeria-project.org/concepts/integration-connector) that exchanges metadata between the open-source version of Unity Catalog and the Open Metadata Ecosystem.
@@ -63,6 +68,11 @@ Unity Catalog identifies a version by the full name of its registered model and 
 When metadata flows to Unity Catalog, a model version created in open metadata needs the `ucModelVersionSource` additional property, since Unity Catalog will not create a version without knowing where its files come from.  Unity Catalog allocates the version number, and the connector copies it back to the asset.  The new version stays in `PENDING_REGISTRATION` status until its files are loaded and it is finalized in Unity Catalog.
 
 See [https://unitycatalog.io/docs/how-to/manage-models/](https://unitycatalog.io/docs/how-to/manage-models/) for more information.
+
+## Provision Unity Catalog Governance Action Service
+
+The *ProvisionUnityCatalogGovernanceActionConnector* is a governance action service that creates a server and attaches
+it to an appropriate integration connector (passed as an action target).
 
 ----
 Return to [data-manager-connectors](..)

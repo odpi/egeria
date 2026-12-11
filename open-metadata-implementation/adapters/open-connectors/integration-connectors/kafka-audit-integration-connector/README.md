@@ -26,7 +26,7 @@ This is its connection definition to use on the [administration commands that co
                     "connectorType" : 
                     {
                         "class" : "ConnectorType",
-                        "connectorProviderClassName" : "org.odpi.openmetadata.devprojects.connectors.integration.kafka.KafkaTopicsAuditIntegrationProvider"
+                        "connectorProviderClassName" : "org.odpi.openmetadata.adapters.connectors.integration.kafkaaudit.DistributeAuditEventsFromKafkaProvider"
                     },
                     "endpoint" :
                     {
@@ -37,7 +37,7 @@ This is its connection definition to use on the [administration commands that co
 }
 ```
 
-    - Replace `{{serverURL]}` with the network address of Kafka's bootstrap server (for example, `localhost:9092`).
+    - Replace `{{serverURL}}` with the network address of Kafka's bootstrap server (for example, `localhost:9092`).
 
 
 

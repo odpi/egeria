@@ -8,7 +8,7 @@ Figure 1 shows the external APIs for the OMRS.
 ![Figure 1: OMRS System Context Diagram](omrs-system-context-diagram.png#pagewidth)
 > Figure 1: OMRS System Context Diagram
 
-On the left hand side is the **[administration interface](../../governance-server-services/README.md)** supported by the OMAG server.
+On the left hand side is the **[administration interface](../../admin-services/README.md)** supported by the OMAG server.
 This is where configuration is passed to the OMRS, and status and other
 relevant information is made available to the OMAG Administration Services.
 
@@ -91,9 +91,9 @@ and is used in a [Repository Proxy OMAG Server](https://egeria-project.org/conce
 
 Figure 6 shows all the OMRS components in operation, supporting
 the OMASs with a local repository and connectivity to other
-repositories through the cohort servers.
+repositories through the cohort services.
 
-This is what runs in a [Metadata Access Server](https://egeria-project.org//concepts/metadata-access-server)
+This is what runs in a [Metadata Access Server](https://egeria-project.org/concepts/metadata-access-server)
 that is connected to an [open metadata repository cohort](open-metadata-repository-cohort.md).
 
 ![Figure 6: Connected Metadata Server](omrs-role-complete.png)
@@ -103,7 +103,7 @@ Finally, the administration subsystem alone is active in the servers that are no
 [cohort members](https://egeria-project.org/concepts/cohort-member), that is the 
 [Governance Servers](https://egeria-project.org/concepts/governance-server)
 and the
-[View Servers](https://egeria-project.org/concepts/view-server.md).
+[View Servers](https://egeria-project.org/concepts/view-server).
 
 ![Figure 7: Governance Servers and View Servers](omrs-role-minimal.png)
 > Figure 7: Minimal OMRS for Governance Servers and View Servers
@@ -116,7 +116,7 @@ The different combinations of operation required means that the OMRS
 components need to be flexible and communicate with one another through
 well-defined interfaces so that component implementations can be swapped
 in and out to support different configurations.
-In addition, there is a new subsystem that appears at this level call the
+In addition, there is a new subsystem that appears at this level called the
 [Event Management Services](subsystem-descriptions/event-management-services.md)
 that provides event passing:
 

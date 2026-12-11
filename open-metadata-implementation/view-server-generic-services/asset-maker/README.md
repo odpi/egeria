@@ -7,7 +7,7 @@
 
 The Asset Maker Open Metadata View Service (OMVS) provides APIs for user interfaces
 that support the creation and maintenance of digital assets and their related
-properties, such as software capabilities, deployment relationships, and governance actions.
+properties, such as software capabilities, deployment relationships, and actions.
 
 ## Key Features
 
@@ -15,7 +15,7 @@ properties, such as software capabilities, deployment relationships, and governa
 - **Software Capability Management**: Define and maintain software capabilities, representing software components, services, or engines.
 - **IT Asset Deployment**: Manage the deployment of software capabilities and assets to infrastructure, including linking and detaching implementation details.
 - **Data Asset Management**: Organize data assets into data sets and manage their content relationships.
-- **Governance Action Management**: Create and track governance actions, assign them to actors, and manage their targets.
+- **Action Management**: Create and track actions, assign them to actors, and manage their targets.
 - **Catalog Target Management**: Manage the association between integration connectors and the metadata elements they are responsible for cataloguing.
 - **Governance Service Registration**: Register governance services with the governance engines that call them, controlling the request types each engine supports, and maintain or remove those registrations.
 - **Search and Exploration**: Find assets, processes, and software capabilities using search strings and filters.

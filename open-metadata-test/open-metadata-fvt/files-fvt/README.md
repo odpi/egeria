@@ -23,14 +23,13 @@ There is a second mode, which runs the same tests with no event bus at all:
 
 ## The platform binds to an ephemeral port
 
-`server.port=0`, so the operating system picks a free port at start-up and `OMAGPlatformExtension` reads back
-what it was given, building every client URL from that.
+`OMAGPlatformExtension` allocates a free port at start-up and passes it to the platform as `server.port`,
+building every client URL from that. (It cannot simply use `server.port=0`: the `egeriaEndpoint` placeholder
+is resolved into the server's own URL before Tomcat binds, so the number has to be known in advance.)
 
-This matters more here than it does elsewhere. The sibling suites each pin a port (9446–9451) and rely on
-nobody using it, which breaks down as soon as two checkouts run the same suite, or somebody starts a dev
-platform while a long run is going. Nothing in this suite depends on a particular number, so there is nothing
-to keep in step and nothing to collide with. Set a real number if you need to reach the platform from outside
-the test JVM while it is up — the port it chose is otherwise only visible in the start-up log.
+Nothing in this suite depends on a particular number, so two checkouts running the same suite, or a dev
+platform started while a long run is going, cannot collide with it. The port it chose is visible in the
+start-up log if you need to reach the platform from outside the test JVM while it is up.
 
 ## What it stands up
 
@@ -40,10 +39,11 @@ Four servers on one in-process platform, and — in the default mode — a real 
 | --- | --- | --- |
 | `filesFvtMetadataStore` | Metadata access store | PostgreSQL local repository; `OpenMetadataTypes`, `CoreContentPack`, `FilesContentPack` and `BitolContentPack` loaded at start-up |
 | `filesFvtEngineHost` | Engine host | `FileSurvey`, `FileGovernance`, `Stewardship` and `AssetOnboarding` governance engines and the `EgeriaWatchdog` watchdog action engine (new-file and element watchdogs) |
-| `filesFvtIntegrationDaemon` | Integration daemon | `FilesIntegrationGroup`, where the folder cataloguers run |
+| `filesFvtIntegrationDaemon` | Integration daemon | `FilesIntegrationGroup`, where the folder cataloguers run, and `LiskovIntegrationGroup` |
 | `filesFvtViewServer` | View server | Automated Curation and Governance Engine OMVSs |
 
-Only three archives are loaded. The Core content pack is needed because the Files actions call its generic
+Only these four archives are loaded. The Bitol content pack supplies the data contract process that
+`DataContractEnforcementFVT` runs. The Core content pack is needed because the Files actions call its generic
 governance services — create an asset from a template, delete it again, add it to an integration connector as
 a catalog target — and because the survey processes end by writing their report out as markdown on the Core
 pack's **Stewardship** engine. The new-file watchdog runs in the Core pack's **EgeriaWatchdog** engine. Nothing else is loaded: the other content packs would add load time and a large
@@ -180,6 +180,35 @@ for Parquet is what shows the DuckDB driver was found and the data was read. The
   shear of 12.2 Pa against a limit of 12.0 Pa is `contract-business-violation` and is quarantined; before it has a
   contract the evaluation ends with `contract-not-found` and the file is left where it is. The process waits for
   the steward with a watchdog, so the first test is skipped by the `-PrunFilesFvtNoKafka` run.
+
+* **[CompoundAssetFVT](src/test/java/org/odpi/openmetadata/filesfvt/CompoundAssetFVT.java)** — a compound
+  asset (a single data set stored as many files) is surveyed and catalogued as one thing, and a survey does
+  not profile again what has not changed.
+
+* **[DirectoryLayoutSurveyFVT](src/test/java/org/odpi/openmetadata/filesfvt/DirectoryLayoutSurveyFVT.java)** —
+  the folder survey's analysis of directory layouts against a layout standard, and its proposal of one.
+
+* **[FolderCopyFVT](src/test/java/org/odpi/openmetadata/filesfvt/FolderCopyFVT.java)** — a copy of a
+  directory can be found from the content fingerprints of its files.
+
+* **[SealFVT](src/test/java/org/odpi/openmetadata/filesfvt/SealFVT.java)** — a directory sealed through the
+  Folder Survey Service is damaged, and each later survey reports what happened.
+
+* **[ParentFolderZonesFVT](src/test/java/org/odpi/openmetadata/filesfvt/ParentFolderZonesFVT.java)** — files
+  and nested folders found by the General Folder Cataloguer are created in the zones of the folder above them.
+
+* **[MissingResourceFVT](src/test/java/org/odpi/openmetadata/filesfvt/MissingResourceFVT.java)** — zone
+  changes cascade to a folder's contents, and a catalogued file that disappears is reported as a Missing
+  Resource before its catalog entry is removed.
+
+* **[ContentRelevanceFVT](src/test/java/org/odpi/openmetadata/filesfvt/ContentRelevanceFVT.java)** — the
+  folder cataloguer records each file's `ContentRelevance`, and a search can leave out relevance classes.
+
+* **[RegenerabilityFVT](src/test/java/org/odpi/openmetadata/filesfvt/RegenerabilityFVT.java)** — the Assess
+  Regenerability governance action records whether derived files can be produced again.
+
+* **[LiskovSurveyScheduleFVT](src/test/java/org/odpi/openmetadata/filesfvt/LiskovSurveyScheduleFVT.java)** —
+  when the Liskov Data Sharing Hub Manager surveys the members of a data sharing hub.
 
 ## Still to add
 

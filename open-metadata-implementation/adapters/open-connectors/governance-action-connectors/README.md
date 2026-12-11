@@ -27,6 +27,9 @@ The remaining governance action services, grouped by category, are:
 * **Provisioning**
   * **ProvisionTabularDataSetGovernanceActionConnector** - copies data from one tabular data set to another.
 * **Remediation**
+  * **AnchorsZoneResynchronizerGovernanceActionConnector** - corrects the governance zones held in Anchors
+    classifications, either for the elements supplied as action targets (and the members of any that are anchors)
+    or, without action targets, for every element in the repository.
   * **OriginSetterGovernanceActionConnector** - sets a DigitalResourceOrigin classification on the elements supplied
     as action targets, using the organization and/or business capability from its configuration properties and
     request parameters.
@@ -47,7 +50,7 @@ The remaining governance action services, grouped by category, are:
   * **CreateAssetGovernanceActionConnector** - creates an asset and passes its GUID as an action target for
     follow-on work.
   * **DaysOfWeekGovernanceActionConnector** - uses the current time to output the day of the week as a guard.
-  * **MissingResourceResolverGovernanceActionConnector** - records a steward's decision about a resource that the [Data Files Monitor](../integration-connectors/files-integration-connectors/README.md) has reported as missing.  The action target (`missingResource`) is either the *Missing Resource* `RequestForActionAnnotation` or the element that it describes.  The `resolution` request parameter is `confirmed` (the element, and the folders, files and data set contents beneath it, are archived straight away) or `dismissed` (the element is kept, and the monitor leaves it alone while the resource is absent).  The resolution, who made it and when are recorded in the annotation's `actionProperties`.  The guards are `missing-resource-confirmed`, `missing-resource-dismissed`, `no-missing-resource-request`, `invalid-request-parameter` and `no-targets`.  The core content pack supplies the `confirm-missing-resource` and `dismiss-missing-resource` request types on the Stewardship engine.
+  * **MissingResourceResolverGovernanceActionConnector** - records a steward's decision about a resource that the [Data Files Monitor](../integration-connectors/files-integration-connectors/README.md) has reported as missing.  The action target (`missingResource`) is either the *Missing Resource* `RequestForAction` or the element that it describes.  The `resolution` request parameter is `confirmed` (the element, and the folders, files and data set contents beneath it, are archived straight away) or `dismissed` (the element is kept, and the monitor leaves it alone while the resource is absent).  The resolution, who made it and when are recorded in the annotation's `actionProperties`.  The guards are `missing-resource-confirmed`, `missing-resource-dismissed`, `no-missing-resource-request`, `invalid-request-parameter` and `no-targets`.  The core content pack supplies the `confirm-missing-resource` and `dismiss-missing-resource` request types on the Stewardship engine.
   * **DecisionRecorderGovernanceActionConnector** - records a decision.  The decision is linked as an `Outcome` to each
     element that it is about (the `newAsset` and `*` action targets, unless `outcomeActionTargetNames` says otherwise).
     Every other action target, except the steward and sponsor, is evidence: it is linked to the decision with an
@@ -68,6 +71,9 @@ The remaining governance action services, grouped by category, are:
     with the guard `actions-actioned`, which is also used when there are no requests for action.  The other guards
     are `no-survey-report`, `missing-steward` and `evaluation-failed`.  The unique name of each to do is made from the
     engine action and the request for action, so a restarted engine action reuses the to dos that it has already opened.
+  * **RegenerabilityAssessorGovernanceActionConnector** - works out whether the content described by each action
+    target (and, by default, the folders, files, data set content and collection members beneath it) can be produced
+    again from its lineage, and records what it finds in the DerivedData classification.
   * **StewardInformerGovernanceActionConnector** - creates a to do for the steward supplied as an action target using
     the configured template.  The request parameters fill out the template and the other action targets are attached to the to do.
     The to do is passed on as the `newAsset` action target, or under the name given in the `toDoActionTargetName` request

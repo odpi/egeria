@@ -16,21 +16,21 @@ The initial focus of the conformance suite is on the
 behavior of an open metadata repository and the OMAG Platform.
 There is a dedicated workbench for each of these test focuses:
 
-* **[Platform Workbench](docs/platform-workbench)** - which tests the REST API of an
+* **[Platform Workbench](https://egeria-project.org/guides/cts/#platform-workbench)** - which tests the REST API of an
 [Open Metadata and Governance (OMAG) Server Platform](https://egeria-project.org/concepts/omag-server-platform)
 
-* **[Repository Workbench](docs/repository-workbench)** - which tests both the repository services 
+* **[Repository Workbench](https://egeria-project.org/guides/cts/#repository-workbench)** - which tests both the repository services 
 [REST API](../open-metadata-implementation/repository-services/docs/component-descriptions/omrs-rest-services.md)
 and [event exchange](../open-metadata-implementation/repository-services/docs/event-descriptions)
 of an [open metadata repository](../open-metadata-implementation/repository-services/docs/open-metadata-repository.md).
 
 
-Future test suites will cover other APIs and event types as well
+Future test suites will cover other APIs and event types as well as
 demonstrate the ability to handle various workloads and also
 a performance benchmark test.
 
 Each workbench defines a set of profiles that a technology can support.  Within each profile are a list of requirements,
-some are mandatory and some are required.  If the technology passes all the mandatory requirements defined in the
+some are mandatory and some are optional.  If the technology passes all the mandatory requirements defined in the
 profiles then it is considered compliant.  Extra credit is then given to supporting the optional requirements.
 The aim of the mandatory requirements is to ensure the technology can *do no harm* to the other technologies it
 is sharing metadata with.
@@ -40,7 +40,9 @@ the conformance mark in their product/descriptive literature (see below).
 
 More details on the conformance mark can be found on the [LF AI & Data Website](https://lfaidata.foundation/projects/egeria/conformance/).
 
-Information on how to run the open metadata conformance suite is located in the [docs section](docs).
+The workbenches, their profiles, the requirements within each profile and the test cases are described in the
+[Conformance Test Suite guide](https://egeria-project.org/guides/cts/) on the Egeria documentation site.
+Information on how to configure and run the open metadata conformance suite is located in the [docs section](docs).
 The internal design is described in the [design section](design).
 
 ![Egeria Conformant Mark](docs/egeria-conformance-mark.png)

@@ -14,9 +14,9 @@ classes `OMRSArchiveBuilder` and `OMRSArchiveHelper` found in the `repository-se
 
 The types for each release are managed in separate classes. For example:
 * `OpenMetadataTypesArchive` - new candidate types for current release
-* `OpenMetadataTypesArchive5_3` - approved types added for 5.3 release
-* `OpenMetadataTypesArchive5_2` - approved types added for 5.2 release
-* `OpenMetadataTypesArchive5_1` - approved types added for 5.1 release
+* `OpenMetadataTypesArchive6_3` - approved types added for 6.3 release
+* `OpenMetadataTypesArchive6_2` - approved types added for 6.2 release
+* `OpenMetadataTypesArchive6_1` - approved types added for 6.1 release
 *     :
 * `OpenMetadataTypesArchive1_3` - approved types added for 1.3 release
 * `OpenMetadataTypesArchive1_2` - approved types added for releases before 1.3
@@ -27,7 +27,7 @@ It is possible to add new types by creating a similar Java class to `OpenMetadat
 and maintains the additional types that you would like to define.  This is described in [Defining new types](https://egeria-project.org/guides/developer/open-metadata-archives/defining-new-types/).
 
 You can create a JSON formatted archive file containing the open metadata types by running the
-[`OpenMetadataTypesArchiveWriterUtility`](../open-metadata-types-utility).  The output is located in the `content-packs` directory and is included in the next build.
+[`OpenMetadataTypesArchiveUtility`](../open-metadata-types-utility).  The output is located in the `content-packs` directory and is included in the next build.
 
 ----
 

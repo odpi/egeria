@@ -8,7 +8,7 @@ Open Connectors are connectors that support the
 Open Connector Framework (OCF) - see
 the [open-connector-framework](../../frameworks/open-connector-framework/README.md) module.
 
-This is the principle (preferred) mechanism for supporting pluggable
+This is the principal (preferred) mechanism for supporting pluggable
 components in the open metadata implementation.  The OCF has additional uses
 in providing reusable/pluggable components for external technology - particularly
 related to data access.
@@ -28,19 +28,18 @@ data platforms.
 that run in the [Repository Governance OMES](../../engine-services/repository-governance).
 
 * **[event-bus-connectors](event-bus-connectors)** supports different event/messaging infrastructures.
-They can be plugged into the topic connectors from the access-service-connectors
-and repository-service-connectors.
+They can be plugged into the topic connectors from the repository-services-connectors.
 
 * **[governance-action-connectors](governance-action-connectors)** contains governance action services for 
 assessing and acting on governance issues detected in the metadata ecosystem.
-These connectors support the [OPEN Governance Framework (GAF)](../../frameworks/open-governance-framework).
+These connectors support the [Open Governance Framework (GAF)](../../frameworks/open-governance-framework).
 
 * **[lovelace-insights](lovelace-insights)** provides the analytical governance services orchestrated by the Babbage Analytical Engine.  Each analyses the open metadata ecosystem, or a store of observations about it such as an OpenLineage log store, and records what it finds as classifications or survey reports on the appropriate open metadata elements.
 * **[metadata-security-connectors](metadata-security-connectors)** manage the 
 authorization of requests to Egeria's services.
 
-* **[integration-connectors](integration-connectors)** contains governance actions for assessing and acting on
-governance issues detected in the metadata ecosystem.
+* **[integration-connectors](integration-connectors)** exchange metadata with third party technologies through the
+[Open Integration Framework (OIF)](../../frameworks/open-integration-framework).
 
 * **[nanny-connectors](nanny-connectors)** support the observation, analysis and improvement of an existing
 metadata catalog deployment, assembling digital products that represent collections of reference data and insights

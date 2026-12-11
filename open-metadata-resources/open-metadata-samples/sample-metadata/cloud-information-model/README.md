@@ -17,7 +17,7 @@ This module has three main components:
 
 * A Java object model that describes the contents of the `jsonld` file.
 * A parser that extracts the content from the `jsonld` file and populates the object model.
-* An open metadata archive writer that reads the contents from the object mode and creates:
+* An open metadata archive writer that reads the contents from the object model and creates:
 
    * A glossary describing the properties.
    * A data dictionary describing the data fields and their relationships.

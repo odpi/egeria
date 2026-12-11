@@ -21,7 +21,7 @@ The module structure for GAF Metadata Management is as follows:
 
 * [gaf-metadata-client](gaf-metadata-client) supports the client library.
 * [gaf-metadata-api](gaf-metadata-api) supports the common Java classes that are used both by the client and the server.
-* [gaf-metadata-server](gaf-metadata-server) supports in implementation of the access service and its related event management.
+* [gaf-metadata-server](gaf-metadata-server) supports the implementation of the access service and its related event management.
 * [gaf-metadata-spring](gaf-metadata-spring) supports the REST API using the [Spring](https://egeria-project.org/guides/contributor/runtime/#spring) libraries.
 * [gaf-topic-connectors](gaf-topic-connectors) supports the client and server connectors used to exchange events
   over the service's out topic.

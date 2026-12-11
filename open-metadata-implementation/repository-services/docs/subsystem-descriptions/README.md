@@ -67,7 +67,7 @@ when it is called to create a new OMAG Server instance.
 > Figure 4: Startup Sequence 1 - Egeria Administration Services initiate server start up
 
 The portion of the OMAG Server's configuration document relating to the repository services is
-passes to the OMRS Administration Services to initiate start up.
+passed to the OMRS Administration Services to initiate start up.
 The contents of this configuration determine which OMRS subsystems are started.
 
 ![Figure 5: Startup Sequence 2](omrs-startup-sequence-2.png#pagewidth)
@@ -104,7 +104,7 @@ and passes it to the outbound event manager.
 > Figure 8: Startup Sequence 5 - Local repository started (with real repository connector)
 
 If the real repository connector also has an event mapper then it is started at this time,
-connected to the outbound event mapper and responsibility for
+connected to the outbound event manager and responsibility for
 producing events for the local repository is transferred from the 
 local repository metadata collection to the event mapper.
 
@@ -122,8 +122,8 @@ The cohort manager creates a cohort registry and the topic connector for the coh
 plus an inbound event manager to manage inbound TypeDef and Instance Events.
 Registration Events are passed to the cohort registry.
 
-The cohort registry reads the registry store for details of all the previous registered
-members of the cohort.  There are non in this example, but if there were,
+The cohort registry reads the registry store for details of all the previously registered
+members of the cohort.  There are none in this example, but if there were,
 the cohort registry would request a registration refresh from each of these partners to
 ensure they are still valid and the details are still correct.
 
@@ -138,13 +138,13 @@ Each cohort manager registers two event processors with the inbound
 event manager.  They pass TypeDef Events and Instance Events to the 
 repository content manager and local repository instance event processor
 respectively.  The repository content manager contains the TypeDef manager that
-maintains the list of valid types.  The instance event processor passed validated
+maintains the list of valid types.  The instance event processor passes validated
 inbound events to the local repository.
 
 ![Figure 12: Startup Sequence 9](omrs-startup-sequence-9.png#pagewidth)
 > Figure 12: Startup Sequence 9 - Cohort events wired to local repository
 
-Finally each cohort manager registers an event publisher with in inbound event manager
+Finally each cohort manager registers an event publisher with the inbound event manager
 for the enterprise topic and starts the listener for the OMRS topic
 since it is ready to begin processing events.  Events buffered in the outbound event manager
 from the cohort registry and the
@@ -155,7 +155,7 @@ are received and distributed by the inbound event manager.
 > Figure 13: Startup Sequence 10 - Cohort events wired to enterprise topic
 
 At this point, the OMRS has completed initializing, it is processing events
-from the cohort and and is ready for requests from the OMASs.
+from the cohort and is ready for requests from the OMASs.
 It returned to the Egeria Administration Services which then starts the OMASs.
 
 The Egeria Administration Services asks the OMRS enterprise connector manager

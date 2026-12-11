@@ -12,8 +12,8 @@ suite verifies it.
 ```
 
 It runs against a real PostgreSQL-backed repository with the full content-packs archive set loaded. **No
-Kafka** - the access services are configured without topics. The platform listens on 9449, one above
-client-fvt, so all four FVT suites can run side by side. Like the others it is opt-in and skipped by a normal
+Kafka** - the access services are configured without topics. The platform's port is allocated at run time,
+so it can run side by side with the other FVT suites. Like the others it is opt-in and skipped by a normal
 build.
 
 Background: [templated cataloguing](https://egeria-project.org/features/templated-cataloguing/overview/) and
@@ -44,6 +44,10 @@ Where a template declares no specification, the suite falls back to reading the 
 template's own property values so that it can still be exercised. That fallback is a convenience for the test,
 not an endorsement - the missing specification is reported separately, because a caller following the
 documented route has no way to discover what to supply.
+
+[`TemplatedAssetConnectionFVT`](src/test/java/org/odpi/openmetadata/templatesfvt/TemplatedAssetConnectionFVT.java)
+also works through the shipped templates, checking that an asset created from a template carries the
+connection its template ships, so that the new asset can actually be opened.
 
 ## Part two - the mechanics
 

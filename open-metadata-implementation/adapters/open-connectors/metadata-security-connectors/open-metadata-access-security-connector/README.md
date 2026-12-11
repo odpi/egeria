@@ -13,7 +13,7 @@ There is a sample YAML-based secrets store called `coco-user-directory.omsecrets
 With this sample secrets store, it is possible to experiment with the use of 
 [governance zones](https://egeria-project.org/concepts/governance-zone)
 to control the visibility of elements
-through the open metadata services as well as more standard authorization services base around the platform/server/service called.
+through the open metadata services as well as more standard authorization services based around the platform/server/service called.
 
 The open metadata platform security connector provides authorization
 services for the platform services and the admin service to create a new server.
@@ -29,7 +29,7 @@ Features of this implementation are described below.
 ## User security
 
 The user security methods pass through all user account management and verification to the nested secrets store connector.
-The other security methods validate that that calling user has a valid user account before performing any specific checks.
+The other security methods validate that the calling user has a valid user account before performing any specific checks.
 
 ## Governance Zones
 

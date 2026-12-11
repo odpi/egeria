@@ -3,9 +3,9 @@
 
 # Survey Action Engine Services API
 
-The survey action engine services API provides the property structures and
-REST structures used to drive 
-[survey action engines](https://egeria-project.org/concepts/survey-action-engine) running inside a
+The survey action engine services API provides the interface and the error and audit log message definitions
+used to drive 
+[survey action engines](https://egeria-project.org/concepts/survey-action-engine) running inside an
 [engine host server](https://egeria-project.org/concepts/engine-host).
 
 

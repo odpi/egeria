@@ -47,8 +47,8 @@ other build.
 
 ### Pointing it at your own PostgreSQL server
 
-All of the environment-specific configuration - the platform's own port, and which PostgreSQL server,
-database and secrets file the repository connects to - lives in
+All of the environment-specific configuration - which PostgreSQL server, database and secrets file the
+repository connects to - lives in
 [`src/test/resources/application.properties`](src/test/resources/application.properties), specifically its
 `platform.placeholder.variables`. Edit `repositoryDatabaseURL` there to point at a different server;
 `repositorySecretCollectionName` and `egeriaServersSecretsStore` control which secrets collection (and
@@ -74,9 +74,9 @@ JUnit 5 extension, shared by every test class in this module, that once per test
    [`application.properties`](src/test/resources/application.properties) (see above),
 2. uses the
    [admin services client](../../../open-metadata-implementation/admin-services/admin-services-client) to
-   configure a metadata access store server called `queryFvtMetadataStore` - PostgreSQL local repository,
-   console audit log, all access services enabled with no event topics, and a startup archive list built
-   from every archive under `content-packs`, in dependency order (the two purely self-contained "combo"
+   configure a metadata access store server called `queryFvtMetadataStore` - PostgreSQL (or in-memory) local
+   repository, console audit log, all access services enabled with no event topics, and a startup archive
+   list built from the archives under `content-packs`, in dependency order (the two purely self-contained "combo"
    archives, `CocoComboArchive` and `SimpleCatalog`, are left out - their content is a strict superset of
    the individual archives already being loaded, so including them too would only add load time, not
    coverage),
@@ -140,6 +140,23 @@ natural fit - for example creating elements to query, or checking `graphQueryDep
   results rather than failing the query; and a value containing a null (U+0000) character - the one
   character a text column genuinely cannot hold - is rejected up front with an FFDC message naming the
   column, rather than being passed down to the database.
+* [PagingStabilityFVT](src/test/java/org/odpi/openmetadata/queryfvt/PagingStabilityFVT.java) - paging stays
+  correct when every element in the result set ties on the value being sorted by.
+* [CountPushDownFVT](src/test/java/org/odpi/openmetadata/queryfvt/CountPushDownFVT.java) - the `pushDown`
+  request parameter on the counting endpoints, over raw REST and through the Java client.
+* [ClassificationSearchFVT](src/test/java/org/odpi/openmetadata/queryfvt/ClassificationSearchFVT.java) -
+  searching by classification excludes elements that were never classified, were declassified, or are
+  excluded by `NONE`.
+* [ClassificationFilterPagingFVT](src/test/java/org/odpi/openmetadata/queryfvt/ClassificationFilterPagingFVT.java) -
+  paging with `skipClassifiedElements`/`includeOnlyClassifiedElements` returns every wanted element exactly once.
+* [ClassificationFilterPushdownFVT](src/test/java/org/odpi/openmetadata/queryfvt/ClassificationFilterPushdownFVT.java) -
+  a search narrowed by `includeOnlyClassifiedElements` returns the classified elements on its first page.
+* [RelatedElementPagingFVT](src/test/java/org/odpi/openmetadata/queryfvt/RelatedElementPagingFVT.java) -
+  paging through the elements related to one element returns every one of them, once.
+* [RelatedElementTypeFilterFVT](src/test/java/org/odpi/openmetadata/queryfvt/RelatedElementTypeFilterFVT.java) -
+  narrowing related elements by the type at the other end is correct, and is pushed down to the repository.
+* [RelatedElementEffectivityFVT](src/test/java/org/odpi/openmetadata/queryfvt/RelatedElementEffectivityFVT.java) -
+  related elements requested as at a moment exclude relationships outside their effectivity window.
 
 ## Test data hygiene
 

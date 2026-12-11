@@ -7,9 +7,9 @@
 
 The Open Metadata Framework (OMF) provides the base definitions for the open metadata type system, and the
 client-side classes that connectors and services use to create, retrieve, update and search for open metadata
-elements and relationships.  It builds on the [Open Connector Framework (OCF)](../open-connector-framework) and
+elements and relationships.  It builds on the [Audit Log Framework (ALF)](../audit-log-framework) and
 is, in turn, the foundation used by the other frameworks
-([OIF](../open-integration-framework), [OGF](../open-governance-framework), [OSF](../open-survey-framework),
+([OCF](../open-connector-framework), [OIF](../open-integration-framework), [OGF](../open-governance-framework), [OSF](../open-survey-framework),
 [OWF](../open-watchdog-framework)) to give their connectors access to open metadata.
 
 More information is available on Egeria's [documentation site](https://egeria-project.org/frameworks/omf/overview/).
@@ -34,6 +34,14 @@ significant packages are:
   implemented by the `OpenMetadataStore` class in **connectorcontext** and used by the connector context clients.
 * **handlers** - specialised handlers, built on the Open Metadata Store Services client, that implement common
   patterns (create, update, search, classification management) shared across the connector context clients.
+* **api** - the Java interfaces implemented by the clients (for example `MetadataElementInterface` and
+  `OpenMetadataTypesInterface`).
+* **specificationproperties** - the beans used to describe the requirements for using/running templates,
+  governance actions and connectors (for example supported request types, action targets and configuration
+  properties).
+* **governancecontext** - the governance context bundle that describes, in a canonical form, the governance
+  context of an element at a point in time.
+* **reports** - the classes for generating connector activity reports.
 * **search** - classes for building search criteria and query options for open metadata queries.
 * **controls** - the beans used to describe the behaviour of a component, such as template types, catalog
   target types and configuration property types.

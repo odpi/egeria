@@ -3,7 +3,7 @@
 
 ![Egeria Logo](https://github.com/odpi/egeria/raw/main/assets/img/egeria3.png)
 
-[![GitHub](https://img.shields.io/github/license/odpi/egeria)](LICENSE)
+[![GitHub](https://img.shields.io/github/license/odpi/egeria)](https://github.com/odpi/egeria/blob/main/LICENSE)
 [![Maven Central](https://img.shields.io/maven-central/v/org.odpi.egeria/egeria)](https://mvnrepository.com/artifact/org.odpi.egeria)
 
 # Egeria - Open Metadata and Governance
@@ -98,7 +98,7 @@ $ docker volume inspect egeria-data
 
 With that in place we can now run our docker image, this time making use of the volume above to persist data ie:
 ```
-$ docker run -p 7443:7443 -v source=egeria-data,target=/deployments/data odpi/egeria-platform:latest 
+$ docker run -p 7443:7443 -v egeria-data:/deployments/data odpi/egeria-platform:latest 
 /usr/local/s2i/run: line 15: /opt/jboss/container/maven/default//scl-enable-maven: No such file or directory
 Starting the Java application using /opt/jboss/container/java/run/run-java.sh ...
 INFO exec  java -XX:+UseParallelOldGC -XX:MinHeapFreeRatio=10 -XX:MaxHeapFreeRatio=20 -XX:GCTimeRatio=4 -XX:AdaptiveSizePolicyWeight=90 -XX:MaxMetaspaceSize=100m -XX:+ExitOnOutOfMemoryError -XX:MaxMetaspaceSize=1g -cp "." -jar /deployments/omag-server-platform-6.4-SNAPSHOT.jar
@@ -129,7 +129,7 @@ Additional parameters can be specified at runtime by setting in the environment 
 | JAVA_OPTS |                                                                                                                                                             | Passes only these options to the java command used to launch egeria                                                                 |
 | JAVA_OPTS_APPEND | -XX:MaxMetaspaceSize=1g                                                                                                                                     | Similar to JAVA_OPTS but appends to any options already set in image                                                                |
 | JAVA_APP_JAR | omag-server-platform-${version}.jar                                                                                                                          | Launches a different jar file -- use with caution as this must exist in the egeria assembly                                         |
-| LOADER_PATH | /deployments/lib,/deployments/extra | Specifies a comma seperated list of directories to load additional libraries from ie adding to CLASSPATH used by spring classloader |
+| LOADER_PATH | /deployments/lib,/deployments/extra | Specifies a comma separated list of directories to load additional libraries from ie adding to CLASSPATH used by spring classloader |
 
 ### Extending the image to include additional libraries, such as connectors
 
@@ -155,6 +155,7 @@ This example will:
  * Shut down the utility container
  * Launch the egeria container with the classpath used by the OMAG Server Platform to include the new volume - where our custom connector is located
 ```shell
+$ docker volume create extralibs
 extralibs
 $ docker run -d --rm --name copyutil -v extralibs:/mnt alpine tail -f /dev/null                                                                                   [14:49:29]
 13368e4f645bbc7470785d83b831f05a0ae907ee149f9f62ab9943869b8baa63
@@ -162,7 +163,7 @@ $ docker cp ~/src/egeria-database-connectors/postgres-connector/build/libs/postg
 $ docker exec copyutil chown -R 185 /mnt                                                                                                                          [14:50:25]
 $ docker stop copyutil                                                                                                                                            [14:50:44]
 copyutil
-$ docker run --env LOADER_PATH=/deployments/extralibs:/deployments/lib:/deployments/extra -v extralibs:/deployments/extralibs -p 7443:7443 odpi/egeria-platform:latest
+$ docker run --env LOADER_PATH=/deployments/extralibs,/deployments/lib,/deployments/extra -v extralibs:/deployments/extralibs -p 7443:7443 odpi/egeria-platform:latest
 ```
 
 There are many ways of achieving the same result. If working locally you may wish to use a docker 'bind-mount', whilst in kubernetes

@@ -10,9 +10,9 @@ Each collection represents the related secrets needed by a particular type of ca
 
 Inside a collection are:
 
-* A refresh time interval (`refreshTimeInterval`) that defines how long the secrets can be cached.  When the time expires, the connector retrieves the secrets from the cache.
+* A refresh time interval (`refreshTimeInterval`) that defines how long the secrets can be cached.  When the time expires, the connector retrieves the secrets from the store again.
 * A map of named secrets (`secrets`) - such as details of certificates or userId and passwords.  These secrets are used by other connectors, and automated services to log on to remote services.
-* The details of an API to call to retrieve a token (`tokenAPI`).  This includes the HTTP request type, URL and details fo the request and response body.  This supplements the secrets map allowing certain secrets to be retrieved dynamically.
+* The details of an API to call to retrieve a token (`tokenAPI`).  This includes the HTTP request type, URL and details of the request and response body.  This supplements the secrets map allowing certain secrets to be retrieved dynamically.
 * A map of userIds to user account details (`users`).  This is needed by a connector that is supporting a user authentication service.
 * A map of named lists (`namedLists`) that is used to represent organizational units, security roles and groups needed by an authorization service.
 * Security access controls (`securityAccessControls`) that are used by an authorization service to control access to open metadata.
@@ -63,7 +63,7 @@ This is its connection definition to embed into a calling connector's connection
 
 ## YAML File Secrets File Connector
 
-The *YAML File Secrets File Connector* is the connector used to all secrets collection in the secrets file.  It us used for cataloguing the secrets collections in the secrets file.
+The *YAML File Secrets File Connector* is the connector used to access all secrets collections in the secrets file.  It is used for cataloguing the secrets collections in the secrets file.
 
 ![Figure 2](docs/yaml-secrets-file-connector.png)
 > **Figure 2:** Operation of the YAML Secrets File Connector

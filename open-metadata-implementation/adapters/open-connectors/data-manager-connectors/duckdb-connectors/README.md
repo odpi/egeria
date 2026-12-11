@@ -49,8 +49,8 @@ an annotation/asset property.
 ## Reuse of the files-connector's path-masking mechanism
 
 Because a DuckDB database is a file (or, for federation findings, may reference other files), this module reuses
-the `FileClassifier`/`FileClassification` mechanism from `files-integration-connectors` rather than reimplementing
-path canonicalisation.  This is the same mechanism the basic files integration connector uses to convert a local
+the `FileClassifier`/`FileClassification` mechanism from the Open Metadata Framework (OMF) rather than reimplementing
+path canonicalisation.  This is the same mechanism the basic files integration connectors use to convert a local
 path into the masked, deployment-independent path that gets stored in open metadata (via the `fileSystemName`,
 `localMountPoint` and `canonicalMountPoint` configuration properties, reused directly from
 `FileSystemConfigurationProperty` rather than being redefined here).  It is used for:

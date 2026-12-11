@@ -123,7 +123,7 @@ suites that use them.
   ./gradlew :open-metadata-test:open-metadata-fvt:files-fvt:test -PrunFilesFvtNoKafka
   ```
 
-  Its platform binds to an **ephemeral port** (`server.port=0`) rather than pinning one, so a run cannot
+  Its platform binds to a free port allocated at start-up rather than pinning one, so a run cannot
   collide with a dev platform, with a sibling suite, or with another checkout running this same suite.
 
 * **[view-services-fvt](view-services-fvt)** - tests the **Open Metadata View Services (OMVSs)**, the REST
@@ -257,9 +257,9 @@ suites that use them.
   ```
 
 * **[auth-fvt](auth-fvt)** - exercises the platform's own **authentication**: logging on, the bearer token
-  that results, changing a password, and managing user accounts. It is the only suite that runs with
-  `user-authn` wired in and the real Spring Security filter chain active - every other suite here, and the
-  BVT, exclude it and run permit-all, which left the logon path with no automated coverage at all. It needs
+  that results, changing a password, and managing user accounts. It runs with `user-authn` wired in and the
+  real Spring Security filter chain active - most other suites here (all but server-fvt and security-fvt),
+  and the BVT, exclude it and run permit-all, which left the logon path with no automated coverage at all. It needs
   no database and loads no archives, so it runs in well under a minute.
 
   ```
@@ -274,9 +274,8 @@ suites that use them.
   string literal, so nothing fails at compile time. It needs no database, no broker and no content packs, so
   it runs in well under a minute.
 
-  The client defects it found have been fixed. Unlike the other suites here, some of its tests are still
-  **expected to fail**: each asserts the behaviour the API should have, and what is left is server-side
-  behaviour rather than a client defect. [Its README](server-fvt) lists both.
+  The client defects it found have been fixed, and so has the server-side behaviour behind them.
+  [Its README](server-fvt) lists both.
 
   ```
   ./gradlew :open-metadata-test:open-metadata-fvt:server-fvt:test -PrunServerFvt
@@ -290,7 +289,7 @@ suites that use them.
   accounts, roles, groups and governance zones. It covers the three platform roles, the server and service
   doors, the zone rules for reading, creating, updating and deleting elements, the dynamic groups built from
   account type, ownership and maintenance history, and access control management through the platform. It
-  needs no database and loads no archives, so it runs in about a minute. Its first run found that the
+  needs no database and loads no content packs, so it runs in about a minute. Its first run found that the
   `instanceOwner` dynamic group admitted everyone, which has been fixed - [its README](security-fvt) records it.
 
   ```

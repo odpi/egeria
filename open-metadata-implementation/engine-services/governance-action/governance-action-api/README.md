@@ -3,8 +3,8 @@
 
 # Governance Action Engine Services API
 
-The governance action engine services API provides the property structures and
-REST structures used to drive 
+The governance action engine services API provides the interface and the error and audit log message definitions
+used to drive 
 [governance action engines](https://egeria-project.org/concepts/governance-action-engine) running inside an
 [engine host server](https://egeria-project.org/concepts/engine-host).
 

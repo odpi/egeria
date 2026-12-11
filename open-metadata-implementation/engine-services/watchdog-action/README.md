@@ -12,9 +12,10 @@ A watchdog action engine hosts the services that monitor for specific situations
 
 The Watchdog Action OMES is capable of hosting one or more
 [watchdog action engines](https://egeria-project.org/concepts/watchdog-action-engine/)
-and supports a REST API to request that a watchdog action engine runs a
-[watchdog action service](https://egeria-project.org/concepts/watchdog-action-service/)
-to begin monitoring and to access the results.
+that run [watchdog action services](https://egeria-project.org/concepts/watchdog-action-service/)
+to monitor for specific situations.  Requests to run a watchdog action service arrive as engine actions that
+the engine host receives from the Metadata Access Server.
+The Watchdog Action OMES's own REST API supports the validation of watchdog action service connectors.
 If/when the appropriate situation occurs, a notification/action is issued for each of the subscribers depending on their type.
 
 The watchdog action engine services call the services
