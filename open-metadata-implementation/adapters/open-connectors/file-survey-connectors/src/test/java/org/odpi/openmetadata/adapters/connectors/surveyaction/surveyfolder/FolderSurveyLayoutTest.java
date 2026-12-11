@@ -52,7 +52,7 @@ import java.util.stream.Stream;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.isNull;
+import static org.mockito.ArgumentMatchers.nullable;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -83,6 +83,12 @@ public class FolderSurveyLayoutTest
      */
     private final Map<String, List<RelatedMetadataElement>> relatedElements = new HashMap<>();
     private final List<String>                              actionTargets   = new ArrayList<>();
+
+    /*
+     * The element each stored annotation is associated with (null for the surveyed folder), in the order the
+     * annotations were stored.
+     */
+    private final List<String>                              associatedElements = new ArrayList<>();
     private       int                                       elementCount    = 0;
 
 
@@ -140,7 +146,7 @@ public class FolderSurveyLayoutTest
         DirectoryStructureAnnotationProperties structure = getStructureAnnotation(annotations);
 
         assertEquals(structure.getAnnotationType(), SurveyFolderAnnotationType.DIRECTORY_LAYOUT_CONFORMANCE.getName());
-        assertEquals(structure.getAnnotationSubject(), SCHEMA_NAME);
+        assertEquals(structure.getAnnotationSubject(), RULE_NAME);
         assertEquals(structure.getConformanceScore(), Integer.valueOf(84));
         assertNull(structure.getProposedTemplate());
         assertNull(structure.getHomogeneity());
@@ -164,23 +170,24 @@ public class FolderSurveyLayoutTest
             subjects.add(violation.getAnnotationType() + " | " + violation.getAnnotationSubject());
 
             /*
-             * Each kind of violation has its own annotation type, and the subject is the offending path - with
-             * the expected pattern for a missing file or directory, since several can be missing from one directory.
+             * Each kind of violation has its own annotation type, and the subject is the rule and the offending
+             * path - with the expected pattern for a missing file or directory, since several can be missing from
+             * one directory.
              */
             if (violation.getActionRequested().equals(PathViolationType.MISSING_REQUIRED.getDisplayName()))
             {
                 assertEquals(violation.getAnnotationType(), SurveyFolderAnnotationType.MISSING_REQUIRED_PATH.getName());
-                assertEquals(violation.getAnnotationSubject(), violation.getOffendingPath() + "::" + violation.getExpectedPattern());
+                assertEquals(violation.getAnnotationSubject(), RULE_NAME + "::" + violation.getOffendingPath() + "::" + violation.getExpectedPattern());
             }
             else if (violation.getActionRequested().equals(PathViolationType.UNEXPECTED_FILE.getDisplayName()))
             {
                 assertEquals(violation.getAnnotationType(), SurveyFolderAnnotationType.UNEXPECTED_FILE.getName());
-                assertEquals(violation.getAnnotationSubject(), violation.getOffendingPath());
+                assertEquals(violation.getAnnotationSubject(), RULE_NAME + "::" + violation.getOffendingPath());
             }
             else
             {
                 assertEquals(violation.getAnnotationType(), SurveyFolderAnnotationType.UNEXPECTED_DIRECTORY.getName());
-                assertEquals(violation.getAnnotationSubject(), violation.getOffendingPath());
+                assertEquals(violation.getAnnotationSubject(), RULE_NAME + "::" + violation.getOffendingPath());
             }
 
             assertEquals(violation.getRuleViolated(), RULE_NAME);
@@ -225,6 +232,253 @@ public class FolderSurveyLayoutTest
         assertTrue(structure.getJsonProperties().contains("\"enforcementMode\":\"advisory\""), structure.getJsonProperties());
         assertTrue(structure.getJsonProperties().contains("\"offendingPath\":\"campaign=7/copy_of_dp003\""), structure.getJsonProperties());
         assertTrue(getPathViolations(annotations).isEmpty());
+    }
+
+
+    /**
+     * A folder governed by several LayoutStandardRules is checked against each of them.  A rule with no layout of
+     * its own uses the folder's layout; two rules may share one layout; a rule linked twice is checked once; and
+     * a governance rule that is not a layout standard rule is ignored.  The annotations of each rule are kept
+     * apart by their subjects, even when two rules find a fault with the same path.
+     *
+     * @throws Exception not expected
+     */
+    @Test public void testMultipleLayoutStandardRules() throws Exception
+    {
+        DirectoryLayoutTest.createCampaignTree(rootFolder);
+
+        final String readmeRuleGUID   = "readme-rule-guid";
+        final String readmeRuleName   = "LayoutStandardRule::readme-layout";
+        final String advisoryRuleGUID = "advisory-rule-guid";
+        final String advisoryRuleName = "LayoutStandardRule::advisory-readme-layout";
+        final String readmeSchemaGUID = "readme-schema-guid";
+        final String readmeSchemaName = "DirectorySchemaType::readme-layout";
+
+        /*
+         * The campaign rule has no layout of its own, so it uses the folder's layout.
+         */
+        this.catalogRule(RULE_GUID, RULE_NAME, "enforced", true);
+        this.catalogLayout(ASSET_GUID, OpenMetadataType.SCHEMA_RELATIONSHIP.typeName, SCHEMA_GUID, SCHEMA_NAME, DirectoryLayoutTest.CAMPAIGN_TEMPLATE);
+
+        /*
+         * The readme layout is the campaign layout with a README.md at the top.  It is shared by an enforced and
+         * an advisory rule.  The enforced rule is linked to the folder twice.
+         */
+        OpenMetadataElement readmeRule = this.catalogRule(readmeRuleGUID, readmeRuleName, "enforced", true);
+
+        this.relate(ASSET_GUID, 1, OpenMetadataType.GOVERNED_BY_RELATIONSHIP.typeName, readmeRule);
+        this.catalogLayout(readmeRuleGUID, OpenMetadataType.IMPLEMENTED_BY_RELATIONSHIP.typeName, readmeSchemaGUID, readmeSchemaName, "README.md\n" + DirectoryLayoutTest.CAMPAIGN_TEMPLATE);
+        this.catalogRule(advisoryRuleGUID, advisoryRuleName, "advisory", true);
+        this.relate(advisoryRuleGUID, 1, OpenMetadataType.IMPLEMENTED_BY_RELATIONSHIP.typeName, relatedElements.get(readmeRuleGUID + ":1:" + OpenMetadataType.IMPLEMENTED_BY_RELATIONSHIP.typeName).get(0).getElement());
+
+        this.catalogRule("naming-rule-guid", "NamingStandardRule::other", "enforced", false);
+
+        List<AnnotationProperties> annotations = this.runSurvey(null, null);
+
+        /*
+         * One conformance annotation for each rule - the folder's layout is not checked again on its own,
+         * because the campaign rule uses it.
+         */
+        Map<String, DirectoryStructureAnnotationProperties> structures = new HashMap<>();
+
+        for (DirectoryStructureAnnotationProperties structure : getStructureAnnotations(annotations))
+        {
+            assertNull(structures.put(structure.getAnnotationSubject(), structure), "Duplicate subject " + structure.getAnnotationSubject());
+        }
+
+        assertEquals(structures.keySet(), Set.of(RULE_NAME, readmeRuleName, advisoryRuleName));
+        assertEquals(structures.get(RULE_NAME).getConformanceScore(), Integer.valueOf(84));
+        assertTrue(structures.get(RULE_NAME).getJsonProperties().contains("\"layoutStandard\":\"" + SCHEMA_NAME + "\""), structures.get(RULE_NAME).getJsonProperties());
+        assertTrue(structures.get(RULE_NAME).getJsonProperties().contains("\"violationCount\":4"), structures.get(RULE_NAME).getJsonProperties());
+        assertTrue(structures.get(readmeRuleName).getJsonProperties().contains("\"layoutStandard\":\"" + readmeSchemaName + "\""), structures.get(readmeRuleName).getJsonProperties());
+        assertTrue(structures.get(readmeRuleName).getJsonProperties().contains("\"enforcementMode\":\"enforced\""), structures.get(readmeRuleName).getJsonProperties());
+        assertTrue(structures.get(readmeRuleName).getJsonProperties().contains("\"violationCount\":5"), structures.get(readmeRuleName).getJsonProperties());
+        assertTrue(structures.get(readmeRuleName).getJsonProperties().contains("\"expectedPattern\":\"README.md\""), structures.get(readmeRuleName).getJsonProperties());
+        assertTrue(structures.get(advisoryRuleName).getJsonProperties().contains("\"enforcementMode\":\"advisory\""), structures.get(advisoryRuleName).getJsonProperties());
+        assertTrue(structures.get(advisoryRuleName).getJsonProperties().contains("\"violationCount\":5"), structures.get(advisoryRuleName).getJsonProperties());
+
+        /*
+         * Path violations come from the two enforced rules only.  They both find the four faults in the
+         * campaign, and the readme rule also finds that README.md is missing.
+         */
+        List<PathViolationAnnotationProperties> violations = getPathViolations(annotations);
+        Map<String, Integer>                    perRule    = new HashMap<>();
+        Set<String>                             subjects   = new HashSet<>();
+        Set<String>                             names      = new HashSet<>();
+
+        for (PathViolationAnnotationProperties violation : violations)
+        {
+            perRule.merge(violation.getRuleViolated(), 1, Integer::sum);
+            subjects.add(violation.getAnnotationType() + " | " + violation.getAnnotationSubject());
+            names.add(violation.getQualifiedName());
+            assertTrue(violation.getAnnotationSubject().startsWith(violation.getRuleViolated() + "::"), violation.getAnnotationSubject());
+        }
+
+        assertEquals(perRule, Map.of(RULE_NAME, 4, readmeRuleName, 5));
+        assertLayoutAnnotationNamesDistinct(annotations);
+        assertEquals(subjects.size(), 9, "Annotation types and subjects are not distinct: " + subjects);
+        assertEquals(names.size(), 9, "Qualified names are not distinct: " + names);
+        assertEquals(actionTargets.size(), 9, actionTargets.toString());
+    }
+
+
+    /**
+     * A layout attached to the folder that no rule uses is checked as well as the layout of each rule, and it
+     * is advisory.
+     *
+     * @throws Exception not expected
+     */
+    @Test public void testFolderLayoutAndRuleLayout() throws Exception
+    {
+        DirectoryLayoutTest.createCampaignTree(rootFolder);
+
+        final String readmeSchemaName = "DirectorySchemaType::readme-layout";
+
+        this.catalogLayout(ASSET_GUID, OpenMetadataType.SCHEMA_RELATIONSHIP.typeName, SCHEMA_GUID, SCHEMA_NAME, DirectoryLayoutTest.CAMPAIGN_TEMPLATE);
+        this.catalogRule(RULE_GUID, RULE_NAME, "enforced", true);
+        this.catalogLayout(RULE_GUID, OpenMetadataType.IMPLEMENTED_BY_RELATIONSHIP.typeName, "readme-schema-guid", readmeSchemaName, "README.md\n" + DirectoryLayoutTest.CAMPAIGN_TEMPLATE);
+
+        List<AnnotationProperties> annotations = this.runSurvey(null, null);
+
+        Map<String, DirectoryStructureAnnotationProperties> structures = new HashMap<>();
+
+        for (DirectoryStructureAnnotationProperties structure : getStructureAnnotations(annotations))
+        {
+            structures.put(structure.getAnnotationSubject(), structure);
+        }
+
+        assertEquals(structures.keySet(), Set.of(SCHEMA_NAME, RULE_NAME));
+        assertTrue(structures.get(SCHEMA_NAME).getJsonProperties().contains("\"rule\":null"), structures.get(SCHEMA_NAME).getJsonProperties());
+        assertTrue(structures.get(SCHEMA_NAME).getJsonProperties().contains("\"enforcementMode\":\"advisory\""), structures.get(SCHEMA_NAME).getJsonProperties());
+        assertTrue(structures.get(RULE_NAME).getJsonProperties().contains("\"layoutStandard\":\"" + readmeSchemaName + "\""), structures.get(RULE_NAME).getJsonProperties());
+
+        List<PathViolationAnnotationProperties> violations = getPathViolations(annotations);
+
+        assertEquals(violations.size(), 5);
+
+        for (PathViolationAnnotationProperties violation : violations)
+        {
+            assertEquals(violation.getRuleViolated(), RULE_NAME);
+            assertEquals(violation.getActionProperties().get("layoutStandard"), readmeSchemaName);
+        }
+    }
+
+
+    /**
+     * The LayoutStandardRules attached to the catalogued directories nested beneath the surveyed folder are
+     * checked too, at every depth, against the nested directory.  Their annotations are associated with the
+     * nested directory and their requests for action target it.  A catalogued directory that is not on disk is
+     * skipped, and a loop in the folder hierarchy ends.
+     *
+     * @throws Exception not expected
+     */
+    @Test public void testNestedFolderLayoutStandards() throws Exception
+    {
+        DirectoryLayoutTest.createCampaignTree(rootFolder);
+
+        final String root               = rootFolder.toFile().getCanonicalPath();
+        final String campaignFolderGUID = "campaign-folder-guid";
+        final String campaignRuleName   = "LayoutStandardRule::design-points";
+        final String designFolderGUID   = "design-point-folder-guid";
+        final String designRuleName     = "LayoutStandardRule::design-point";
+        final String missingFolderGUID  = "missing-folder-guid";
+
+        /*
+         * The surveyed folder has the campaign layout.
+         */
+        this.catalogRule("enforced", true);
+        this.catalogLayout(RULE_GUID, OpenMetadataType.IMPLEMENTED_BY_RELATIONSHIP.typeName);
+
+        /*
+         * campaign=7 is governed by a layout of design points: the campaign layout without the campaign
+         * directory.
+         */
+        StringBuilder designPointsTemplate = new StringBuilder();
+
+        for (String line : DirectoryLayoutTest.CAMPAIGN_TEMPLATE.split("\n"))
+        {
+            if (line.startsWith("campaign={id}/") && (! line.startsWith("campaign={id}/ ")))
+            {
+                designPointsTemplate.append(line.substring("campaign={id}/".length())).append("\n");
+            }
+        }
+
+        OpenMetadataElement campaignFolder = this.catalogNestedFolder(ASSET_GUID, campaignFolderGUID, OpenMetadataProperty.PATH_NAME.name, root + "/campaign=7");
+
+        this.catalogRule(campaignFolderGUID, "campaign-rule-guid", campaignRuleName, "enforced", true);
+        this.catalogLayout("campaign-rule-guid", OpenMetadataType.IMPLEMENTED_BY_RELATIONSHIP.typeName, "campaign-schema-guid", "DirectorySchemaType::design-points", designPointsTemplate.toString());
+
+        /*
+         * dp=004_pressure=153 is nested in campaign=7 and is governed by a design point layout.  It is named by
+         * its resourceName, and it links back to campaign=7 - a loop.
+         */
+        this.catalogNestedFolder(campaignFolderGUID, designFolderGUID, OpenMetadataProperty.RESOURCE_NAME.name, "dp=004_pressure=153");
+        this.catalogRule(designFolderGUID, "design-rule-guid", designRuleName, "enforced", true);
+        this.catalogLayout("design-rule-guid", OpenMetadataType.IMPLEMENTED_BY_RELATIONSHIP.typeName, "design-schema-guid", "DirectorySchemaType::design-point", "deck.inp\nsolver.log\nkpis.json\n");
+        this.relate(designFolderGUID, 1, OpenMetadataType.FOLDER_HIERARCHY_RELATIONSHIP.typeName, campaignFolder);
+
+        /*
+         * A catalogued directory that is no longer on disk is not checked.
+         */
+        this.catalogNestedFolder(ASSET_GUID, missingFolderGUID, OpenMetadataProperty.PATH_NAME.name, root + "/campaign=8");
+        this.catalogRule(missingFolderGUID, "missing-rule-guid", "LayoutStandardRule::missing", "enforced", true);
+        this.catalogLayout("missing-rule-guid", OpenMetadataType.IMPLEMENTED_BY_RELATIONSHIP.typeName, "missing-schema-guid", "DirectorySchemaType::missing", "deck.inp\n");
+
+        List<AnnotationProperties> annotations = this.runSurvey(null, null);
+
+        /*
+         * One conformance annotation for each folder, associated with the folder it describes.
+         */
+        Map<String, String> structureSubjects = new HashMap<>();
+
+        for (int i = 0; i < annotations.size(); i++)
+        {
+            if (annotations.get(i) instanceof DirectoryStructureAnnotationProperties structure)
+            {
+                assertNull(structureSubjects.put(structure.getAnnotationSubject(), String.valueOf(associatedElements.get(i))), structure.getAnnotationSubject());
+                assertTrue(structure.getJsonProperties().contains("\"violationCount\":" + (designRuleName.equals(structure.getAnnotationSubject()) ? 1 : 4)), structure.getJsonProperties());
+            }
+        }
+
+        assertEquals(structureSubjects, Map.of(RULE_NAME, "null", campaignRuleName, campaignFolderGUID, designRuleName, designFolderGUID));
+
+        /*
+         * The path violations of each rule are associated with, and target, the folder the rule governs, and
+         * their paths are within it.
+         */
+        Map<String, Integer> perRule = new HashMap<>();
+
+        for (int i = 0; i < annotations.size(); i++)
+        {
+            if (annotations.get(i) instanceof PathViolationAnnotationProperties violation)
+            {
+                perRule.merge(violation.getRuleViolated(), 1, Integer::sum);
+
+                if (RULE_NAME.equals(violation.getRuleViolated()))
+                {
+                    assertNull(associatedElements.get(i));
+                    assertTrue(violation.getOffendingPath().startsWith(root + "/"), violation.getOffendingPath());
+                }
+                else if (campaignRuleName.equals(violation.getRuleViolated()))
+                {
+                    assertEquals(associatedElements.get(i), campaignFolderGUID);
+                    assertTrue(violation.getOffendingPath().startsWith(root + "/campaign=7/"), violation.getOffendingPath());
+                }
+                else
+                {
+                    assertEquals(associatedElements.get(i), designFolderGUID);
+                    assertEquals(violation.getOffendingPath(), root + "/campaign=7/dp=004_pressure=153");
+                    assertEquals(violation.getExpectedPattern(), "kpis.json");
+                }
+            }
+        }
+
+        assertEquals(perRule, Map.of(RULE_NAME, 4, campaignRuleName, 4, designRuleName, 1));
+        assertLayoutAnnotationNamesDistinct(annotations);
+        assertEquals(actionTargets.stream().filter(ASSET_GUID::equals).count(), 4L, actionTargets.toString());
+        assertEquals(actionTargets.stream().filter(campaignFolderGUID::equals).count(), 4L, actionTargets.toString());
+        assertEquals(actionTargets.stream().filter(designFolderGUID::equals).count(), 1L, actionTargets.toString());
+        assertFalse(actionTargets.contains(missingFolderGUID), actionTargets.toString());
     }
 
 
@@ -366,14 +620,78 @@ public class FolderSurveyLayoutTest
     private void catalogRule(String  enforcementMode,
                              boolean layoutStandardRule)
     {
-        OpenMetadataElement rule = this.getElement(RULE_GUID,
+        this.catalogRule(RULE_GUID, RULE_NAME, enforcementMode, layoutStandardRule);
+    }
+
+
+    /**
+     * Link a governance definition to the folder with GovernedBy.
+     *
+     * @param ruleGUID unique identifier of the rule
+     * @param ruleName qualified name of the rule
+     * @param enforcementMode enforcement mode of the rule
+     * @param layoutStandardRule is it a LayoutStandardRule (true) or another kind of governance rule (false)?
+     * @return the rule
+     */
+    private OpenMetadataElement catalogRule(String  ruleGUID,
+                                            String  ruleName,
+                                            String  enforcementMode,
+                                            boolean layoutStandardRule)
+    {
+        return this.catalogRule(ASSET_GUID, ruleGUID, ruleName, enforcementMode, layoutStandardRule);
+    }
+
+
+    /**
+     * Link a governance definition to a folder with GovernedBy.
+     *
+     * @param folderGUID unique identifier of the folder
+     * @param ruleGUID unique identifier of the rule
+     * @param ruleName qualified name of the rule
+     * @param enforcementMode enforcement mode of the rule
+     * @param layoutStandardRule is it a LayoutStandardRule (true) or another kind of governance rule (false)?
+     * @return the rule
+     */
+    private OpenMetadataElement catalogRule(String  folderGUID,
+                                            String  ruleGUID,
+                                            String  ruleName,
+                                            String  enforcementMode,
+                                            boolean layoutStandardRule)
+    {
+        OpenMetadataElement rule = this.getElement(ruleGUID,
                                                    layoutStandardRule ? OpenMetadataType.LAYOUT_STANDARD_RULE.typeName : OpenMetadataType.NAMING_STANDARD_RULE.typeName,
                                                    List.of(OpenMetadataType.GOVERNANCE_RULE.typeName),
-                                                   RULE_NAME);
+                                                   ruleName);
 
         rule.setElementProperties(propertyHelper.addStringProperty(rule.getElementProperties(), OpenMetadataProperty.ENFORCEMENT_MODE.name, enforcementMode));
 
-        this.relate(ASSET_GUID, 1, OpenMetadataType.GOVERNED_BY_RELATIONSHIP.typeName, rule);
+        this.relate(folderGUID, 1, OpenMetadataType.GOVERNED_BY_RELATIONSHIP.typeName, rule);
+
+        return rule;
+    }
+
+
+    /**
+     * Catalog a FileFolder for a directory nested in another, linked to its parent with FolderHierarchy.
+     *
+     * @param parentGUID unique identifier of the parent folder
+     * @param folderGUID unique identifier of the nested folder
+     * @param propertyName property that holds its name: pathName or resourceName
+     * @param pathName path name of the nested folder
+     * @return the folder
+     */
+    private OpenMetadataElement catalogNestedFolder(String parentGUID,
+                                                    String folderGUID,
+                                                    String propertyName,
+                                                    String pathName)
+    {
+        OpenMetadataElement folder = this.getElement(folderGUID, OpenMetadataType.FILE_FOLDER.typeName, List.of(OpenMetadataType.DATA_STORE.typeName, OpenMetadataType.ASSET.typeName), "FileFolder::" + pathName);
+
+        folder.setElementProperties(propertyHelper.addStringProperty(folder.getElementProperties(), propertyName, pathName));
+
+        this.relate(parentGUID, 1, OpenMetadataType.FOLDER_HIERARCHY_RELATIONSHIP.typeName, folder);
+
+        return folder;
     }
 
 
@@ -386,13 +704,32 @@ public class FolderSurveyLayoutTest
     private void catalogLayout(String startingGUID,
                                String relationshipTypeName)
     {
-        OpenMetadataElement schemaType = this.getElement(SCHEMA_GUID, OpenMetadataType.DIRECTORY_SCHEMA_TYPE.typeName, List.of(OpenMetadataType.ROOT_SCHEMA_TYPE.typeName, OpenMetadataType.COMPLEX_SCHEMA_TYPE.typeName), SCHEMA_NAME);
+        this.catalogLayout(startingGUID, relationshipTypeName, SCHEMA_GUID, SCHEMA_NAME, DirectoryLayoutTest.CAMPAIGN_TEMPLATE);
+    }
+
+
+    /**
+     * Catalog a layout as a DirectorySchemaType with its PathSegmentAttributes.
+     *
+     * @param startingGUID the folder or the rule
+     * @param relationshipTypeName Schema or ImplementedBy
+     * @param schemaGUID unique identifier of the DirectorySchemaType
+     * @param schemaName qualified name of the DirectorySchemaType
+     * @param template the layout
+     */
+    private void catalogLayout(String startingGUID,
+                               String relationshipTypeName,
+                               String schemaGUID,
+                               String schemaName,
+                               String template)
+    {
+        OpenMetadataElement schemaType = this.getElement(schemaGUID, OpenMetadataType.DIRECTORY_SCHEMA_TYPE.typeName, List.of(OpenMetadataType.ROOT_SCHEMA_TYPE.typeName, OpenMetadataType.COMPLEX_SCHEMA_TYPE.typeName), schemaName);
 
         this.relate(startingGUID, 1, relationshipTypeName, schemaType);
 
-        this.catalogSegments(SCHEMA_GUID,
+        this.catalogSegments(schemaGUID,
                              OpenMetadataType.ATTRIBUTE_FOR_SCHEMA_RELATIONSHIP.typeName,
-                             DirectoryLayout.fromTemplate(DirectoryLayoutTest.CAMPAIGN_TEMPLATE).getSegments());
+                             DirectoryLayout.fromTemplate(template).getSegments());
     }
 
 
@@ -546,6 +883,53 @@ public class FolderSurveyLayoutTest
 
 
     /**
+     * Return the directory structure annotations.
+     *
+     * @param annotations annotations stored by the survey
+     * @return list of annotations
+     */
+    private static List<DirectoryStructureAnnotationProperties> getStructureAnnotations(List<AnnotationProperties> annotations)
+    {
+        List<DirectoryStructureAnnotationProperties> structureAnnotations = new ArrayList<>();
+
+        for (AnnotationProperties annotation : annotations)
+        {
+            if (annotation instanceof DirectoryStructureAnnotationProperties directoryStructureAnnotation)
+            {
+                structureAnnotations.add(directoryStructureAnnotation);
+            }
+        }
+
+        return structureAnnotations;
+    }
+
+
+    /**
+     * Check that the layout annotations have qualified names that are distinct without their timestamp.  The
+     * repository refuses a second element with the same qualified name, and the timestamp is the same for
+     * annotations written in the same millisecond - which this mocked store does not detect on its own.
+     *
+     * @param annotations annotations stored by the survey
+     */
+    private static void assertLayoutAnnotationNamesDistinct(List<AnnotationProperties> annotations)
+    {
+        Set<String> names  = new HashSet<>();
+        int         layout = 0;
+
+        for (AnnotationProperties annotation : annotations)
+        {
+            if ((annotation instanceof DirectoryStructureAnnotationProperties) || (annotation instanceof PathViolationAnnotationProperties))
+            {
+                layout++;
+                names.add(annotation.getQualifiedName().replaceAll("::\\d+$", ""));
+            }
+        }
+
+        assertEquals(names.size(), layout, "Qualified names that differ only by timestamp: " + names);
+    }
+
+
+    /**
      * Return the path violation annotations.
      *
      * @param annotations annotations stored by the survey
@@ -581,6 +965,7 @@ public class FolderSurveyLayoutTest
         List<AnnotationProperties> annotations = new ArrayList<>();
 
         actionTargets.clear();
+        associatedElements.clear();
 
         FolderSurveyService survey = new FolderSurveyService();
 
@@ -615,8 +1000,9 @@ public class FolderSurveyLayoutTest
         doAnswer(invocation ->
                  {
                      annotations.add(invocation.getArgument(0));
+                     associatedElements.add(invocation.getArgument(1));
                      return "annotation-guid-" + annotations.size();
-                 }).when(annotationStore).addAnnotation(any(AnnotationProperties.class), isNull());
+                 }).when(annotationStore).addAnnotation(any(AnnotationProperties.class), nullable(String.class));
         doAnswer(invocation -> { actionTargets.add(invocation.getArgument(1)); return null; }).when(annotationStore).linkRequestForActionTarget(anyString(), anyString(), any());
         when(annotationStore.getSurveyReportGUID()).thenReturn("survey-report-guid");
 

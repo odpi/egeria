@@ -255,7 +255,7 @@ public class AdoptDirectoryLayoutGovernanceActionConnector extends GeneralGovern
 
         String folderGUID = folder.getElementGUID();
 
-        if (new LayoutStandardReader(openMetadataStore, governanceServiceName).getLayoutStandard(folderGUID) != null)
+        if (! new LayoutStandardReader(openMetadataStore, governanceServiceName).getLayoutStandards(folderGUID).isEmpty())
         {
             return this.notAdopted(folderGUID,
                                    AdoptDirectoryLayoutGuard.LAYOUT_ALREADY_DEFINED,

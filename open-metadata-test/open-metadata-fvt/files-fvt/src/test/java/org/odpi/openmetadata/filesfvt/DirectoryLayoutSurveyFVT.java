@@ -14,6 +14,7 @@ import org.odpi.openmetadata.adapters.connectors.surveyaction.surveyfolder.layou
 import org.odpi.openmetadata.contentpacks.core.RequestTypeDefinition;
 import org.odpi.openmetadata.frameworks.opengovernance.controls.ActionTarget;
 import org.odpi.openmetadata.frameworks.opengovernance.properties.EngineActionElement;
+import org.odpi.openmetadata.frameworks.openmetadata.connectorcontext.AssetClient;
 import org.odpi.openmetadata.frameworks.openmetadata.connectorcontext.ConnectorContextBase;
 import org.odpi.openmetadata.frameworks.openmetadata.connectorcontext.GovernanceDefinitionClient;
 import org.odpi.openmetadata.frameworks.openmetadata.connectorcontext.OpenMetadataStore;
@@ -59,6 +60,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * The second test surveys a vendor archive that has no layout standard and asks for one to be proposed: 9 of
  * its 12 runs have the same structure.  It then adopts the proposal as the directory's layout, surveys again,
  * and checks that the three runs that differ are now counted as violations.
+ * <br><br>
+ * The fourth test governs one directory with several LayoutStandardRules, and two of the directories nested in
+ * it with rules of their own.  The nested directories are catalogued and linked with FolderHierarchy, as the
+ * folder cataloguer links them.  It checks that every rule is evaluated against the directory it governs, and
+ * that the results for a nested directory are associated with, and target, that directory.
  * <br><br>
  * Everything is created through the same clients that a connector uses, so the tests also show that the new
  * types can be created, linked and read back through the open metadata services.
@@ -225,6 +231,197 @@ public class DirectoryLayoutSurveyFVT
             purge(openMetadataStore, folderAssetGUID);
             purge(openMetadataStore, ruleGUID);
             purge(openMetadataStore, schemaTypeGUID);
+        }
+    }
+
+
+    @Test
+    @DisplayName("Every layout standard rule is evaluated, including the rules of catalogued nested directories")
+    public void testMultipleAndNestedLayoutStandards() throws Exception
+    {
+        File folder         = FilesFvtTestSupport.folderUnderTest("layoutnested");
+        File campaignFolder = new File(folder, "campaign=7");
+        File designFolder   = new File(campaignFolder, "dp=004_pressure=153");
+
+        createCampaignTree(folder);
+
+        ConnectorContextBase context           = ConnectorContextFactory.newContext(DeleteMethod.PURGE);
+        OpenMetadataStore    openMetadataStore = context.getOpenMetadataStore();
+        String               namePrefix        = FilesFvtTestSupport.TEST_MARKER + "-nested-";
+
+        String campaignRuleName  = OpenMetadataType.LAYOUT_STANDARD_RULE.typeName + "::" + namePrefix + "campaign";
+        String readmeRuleName    = OpenMetadataType.LAYOUT_STANDARD_RULE.typeName + "::" + namePrefix + "readme";
+        String advisoryRuleName  = OpenMetadataType.LAYOUT_STANDARD_RULE.typeName + "::" + namePrefix + "readme-advisory";
+        String designPtsRuleName = OpenMetadataType.LAYOUT_STANDARD_RULE.typeName + "::" + namePrefix + "design-points";
+        String designPtRuleName  = OpenMetadataType.LAYOUT_STANDARD_RULE.typeName + "::" + namePrefix + "design-point";
+
+        /*
+         * The design points layout is the campaign layout without the campaign directory, for campaign=7 itself.
+         */
+        StringBuilder designPointsTemplate = new StringBuilder();
+
+        for (String line : CAMPAIGN_TEMPLATE.split("\n"))
+        {
+            if (line.startsWith("campaign={id}/") && (! line.startsWith("campaign={id}/ ")))
+            {
+                designPointsTemplate.append(line.substring("campaign={id}/".length())).append("\n");
+            }
+        }
+
+        List<String> createdGUIDs = new ArrayList<>();
+
+        String folderAssetGUID    = null;
+        String campaignFolderGUID = null;
+        String designFolderGUID   = null;
+
+        try
+        {
+            folderAssetGUID = catalogueFolder(openMetadataStore, folder);
+            createdGUIDs.add(folderAssetGUID);
+
+            /*
+             * The nested directories are catalogued from the same template and linked with FolderHierarchy - the
+             * call the folder cataloguer makes - so each has the pathName the cataloguer would give it.
+             */
+            AssetClient folderClient = context.getAssetClient(OpenMetadataType.FILE_FOLDER.typeName);
+
+            campaignFolderGUID = catalogueFolder(openMetadataStore, campaignFolder);
+            createdGUIDs.add(campaignFolderGUID);
+            folderClient.linkFolderHierarchy(folderAssetGUID, campaignFolderGUID, folderClient.getMakeAnchorOptions(false), null);
+
+            designFolderGUID = catalogueFolder(openMetadataStore, designFolder);
+            createdGUIDs.add(designFolderGUID);
+            folderClient.linkFolderHierarchy(campaignFolderGUID, designFolderGUID, folderClient.getMakeAnchorOptions(false), null);
+
+            /*
+             * Three rules govern the surveyed directory.  The campaign rule finds the four faults in the
+             * campaign.  The readme rule asks for a README.md as well, so it finds five.  The advisory rule
+             * shares the readme layout and raises no requests for action.
+             */
+            String campaignSchemaGUID = catalogLayout(context, namePrefix + "campaign", CAMPAIGN_TEMPLATE);
+            String readmeSchemaGUID   = catalogLayout(context, namePrefix + "readme", "README.md\n" + CAMPAIGN_TEMPLATE);
+
+            createdGUIDs.add(campaignSchemaGUID);
+            createdGUIDs.add(readmeSchemaGUID);
+
+            createdGUIDs.add(createRule(context, folderAssetGUID, campaignRuleName, "enforced", campaignSchemaGUID));
+            createdGUIDs.add(createRule(context, folderAssetGUID, readmeRuleName, "enforced", readmeSchemaGUID));
+            createdGUIDs.add(createRule(context, folderAssetGUID, advisoryRuleName, "advisory", readmeSchemaGUID));
+
+            /*
+             * campaign=7 is governed by the design points layout (the same four faults, found from inside it), and
+             * dp=004_pressure=153, nested in campaign=7, by a design point layout (its missing kpis.json).
+             */
+            String designPointsSchemaGUID = catalogLayout(context, namePrefix + "design-points", designPointsTemplate.toString());
+            String designPointSchemaGUID  = catalogLayout(context, namePrefix + "design-point", "deck.inp\nsolver.log\nkpis.json\n");
+
+            createdGUIDs.add(designPointsSchemaGUID);
+            createdGUIDs.add(designPointSchemaGUID);
+
+            createdGUIDs.add(createRule(context, campaignFolderGUID, designPtsRuleName, "enforced", designPointsSchemaGUID));
+            createdGUIDs.add(createRule(context, designFolderGUID, designPtRuleName, "enforced", designPointSchemaGUID));
+
+            List<OpenMetadataElement> annotations = survey(openMetadataStore, folderAssetGUID, new HashMap<>());
+
+            /*
+             * One conformance annotation for each rule, associated with the directory the rule governs.
+             */
+            Map<String, String> expectedFolders = Map.of(campaignRuleName, folderAssetGUID,
+                                                         readmeRuleName, folderAssetGUID,
+                                                         advisoryRuleName, folderAssetGUID,
+                                                         designPtsRuleName, campaignFolderGUID,
+                                                         designPtRuleName, designFolderGUID);
+            Map<String, Integer> expectedViolations = Map.of(campaignRuleName, 4,
+                                                             readmeRuleName, 5,
+                                                             advisoryRuleName, 5,
+                                                             designPtsRuleName, 4,
+                                                             designPtRuleName, 1);
+            Set<String>          conformanceRules   = new HashSet<>();
+
+            for (OpenMetadataElement annotation : annotations)
+            {
+                if (OpenMetadataType.DIRECTORY_STRUCTURE_ANNOTATION.typeName.equals(annotation.getType().getTypeName()))
+                {
+                    DirectoryStructureAnnotationProperties properties =
+                            assertInstanceOf(DirectoryStructureAnnotationProperties.class,
+                                             context.getAnnotationClient().getAnnotationByGUID(annotation.getElementGUID(), context.getAnnotationClient().getGetOptions()).getProperties());
+
+                    String ruleName = properties.getAnnotationSubject();
+
+                    assertEquals(SurveyFolderAnnotationType.DIRECTORY_LAYOUT_CONFORMANCE.getName(), properties.getAnnotationType());
+                    assertTrue(expectedFolders.containsKey(ruleName), "Unexpected conformance annotation for " + ruleName);
+                    assertTrue(conformanceRules.add(ruleName), "More than one conformance annotation for " + ruleName);
+                    assertTrue(properties.getJsonProperties().contains("\"rule\":\"" + ruleName + "\""), properties.getJsonProperties());
+                    assertTrue(properties.getJsonProperties().contains("\"violationCount\":" + expectedViolations.get(ruleName) + ","), properties.getJsonProperties());
+                    assertEquals(expectedFolders.get(ruleName),
+                                 FilesFvtTestSupport.getRelatedGUID(openMetadataStore, annotation.getElementGUID(), OpenMetadataType.ASSOCIATED_ANNOTATION_RELATIONSHIP.typeName),
+                                 "The conformance annotation for " + ruleName + " describes the wrong directory.");
+                }
+            }
+
+            assertEquals(expectedFolders.keySet(), conformanceRules, "Not every layout standard rule was evaluated.");
+
+            /*
+             * The path violations of the enforced rules, each targeting and describing the directory its rule
+             * governs, with an offending path inside that directory.
+             */
+            Map<String, Integer> violationsPerRule = new HashMap<>();
+            Set<String>          designPointFaults = new HashSet<>();
+
+            for (OpenMetadataElement annotation : annotations)
+            {
+                if (OpenMetadataType.PATH_VIOLATION_ANNOTATION.typeName.equals(annotation.getType().getTypeName()))
+                {
+                    PathViolationAnnotationProperties properties =
+                            assertInstanceOf(PathViolationAnnotationProperties.class,
+                                             context.getAnnotationClient().getAnnotationByGUID(annotation.getElementGUID(), context.getAnnotationClient().getGetOptions()).getProperties());
+
+                    String ruleName     = properties.getRuleViolated();
+                    String governedGUID = expectedFolders.get(ruleName);
+                    File   governedDir  = governedGUID.equals(designFolderGUID) ? designFolder : governedGUID.equals(campaignFolderGUID) ? campaignFolder : folder;
+
+                    violationsPerRule.merge(ruleName, 1, Integer::sum);
+
+                    assertTrue(properties.getOffendingPath().startsWith(governedDir.getCanonicalPath()),
+                               ruleName + " reported a path outside the directory it governs: " + properties.getOffendingPath());
+                    assertEquals(governedGUID,
+                                 FilesFvtTestSupport.getRelatedGUID(openMetadataStore, annotation.getElementGUID(), OpenMetadataType.REQUEST_FOR_ACTION_TARGET_RELATIONSHIP.typeName),
+                                 "The request for action from " + ruleName + " targets the wrong directory.");
+                    assertEquals(governedGUID,
+                                 FilesFvtTestSupport.getRelatedGUID(openMetadataStore, annotation.getElementGUID(), OpenMetadataType.ASSOCIATED_ANNOTATION_RELATIONSHIP.typeName),
+                                 "The path violation from " + ruleName + " describes the wrong directory.");
+
+                    if (designPtRuleName.equals(ruleName))
+                    {
+                        designPointFaults.add(properties.getActionRequested() + " | " + properties.getExpectedPattern());
+                    }
+                }
+            }
+
+            assertEquals(Map.of(campaignRuleName, 4, readmeRuleName, 5, designPtsRuleName, 4, designPtRuleName, 1),
+                         violationsPerRule,
+                         "Path violations per rule.");
+            assertEquals(Set.of("Required file or directory is missing | kpis.json"), designPointFaults);
+
+            /*
+             * A second survey of the unchanged tree reports the same annotations rather than new ones - the
+             * annotations of different rules and different directories are kept apart.
+             */
+            List<OpenMetadataElement> secondAnnotations = survey(openMetadataStore, folderAssetGUID, new HashMap<>());
+
+            assertEquals(getGUIDs(annotations, OpenMetadataType.DIRECTORY_STRUCTURE_ANNOTATION.typeName),
+                         getGUIDs(secondAnnotations, OpenMetadataType.DIRECTORY_STRUCTURE_ANNOTATION.typeName),
+                         "The second survey created new conformance annotations for an unchanged tree.");
+            assertEquals(getGUIDs(annotations, OpenMetadataType.PATH_VIOLATION_ANNOTATION.typeName),
+                         getGUIDs(secondAnnotations, OpenMetadataType.PATH_VIOLATION_ANNOTATION.typeName),
+                         "The second survey created new path violation annotations for an unchanged tree.");
+        }
+        finally
+        {
+            for (String guid : createdGUIDs)
+            {
+                purge(openMetadataStore, guid);
+            }
         }
     }
 
@@ -474,6 +671,71 @@ public class DirectoryLayoutSurveyFVT
                                                                                               List.of(FilesFvtTestSupport.newActionTarget(AdoptDirectoryLayoutActionTarget.DIRECTORY.getName(), folderAssetGUID)));
 
         return new EngineActionWaiter().waitForTerminalStatus(engineActionGUID, actionName);
+    }
+
+
+    /**
+     * Catalogue a layout as a shared DirectorySchemaType.
+     *
+     * @param context connector context to create it through
+     * @param name name that makes its qualified name unique
+     * @param template the layout
+     * @return unique identifier of the DirectorySchemaType
+     * @throws Exception problem creating it
+     */
+    private String catalogLayout(ConnectorContextBase context,
+                                 String               name,
+                                 String               template) throws Exception
+    {
+        return new DirectoryLayoutCataloguer(context).catalogLayout(OpenMetadataType.DIRECTORY_SCHEMA_TYPE.typeName + "::" + name,
+                                                                    "Layout " + name,
+                                                                    "Layout used by the files-fvt suite.",
+                                                                    DirectoryLayout.fromTemplate(template),
+                                                                    null);
+    }
+
+
+    /**
+     * Create a LayoutStandardRule implemented by a layout, and link it to the folder it governs.
+     *
+     * @param context connector context to create it through
+     * @param folderGUID unique identifier of the folder the rule governs
+     * @param qualifiedName qualified name of the rule
+     * @param enforcementMode enforced or advisory
+     * @param schemaTypeGUID unique identifier of the layout
+     * @return unique identifier of the rule
+     * @throws Exception problem creating it
+     */
+    private String createRule(ConnectorContextBase context,
+                              String               folderGUID,
+                              String               qualifiedName,
+                              String               enforcementMode,
+                              String               schemaTypeGUID) throws Exception
+    {
+        GovernanceDefinitionClient ruleClient = context.getGovernanceDefinitionClient(OpenMetadataType.LAYOUT_STANDARD_RULE.typeName);
+
+        NewElementOptions newElementOptions = new NewElementOptions(ruleClient.getMetadataSourceOptions());
+
+        newElementOptions.setIsOwnAnchor(true);
+
+        LayoutStandardRuleProperties ruleProperties = new LayoutStandardRuleProperties();
+
+        ruleProperties.setQualifiedName(qualifiedName);
+        ruleProperties.setDisplayName(qualifiedName);
+        ruleProperties.setEnforcementMode(enforcementMode);
+
+        String ruleGUID = ruleClient.createGovernanceDefinition(newElementOptions, null, ruleProperties, null);
+
+        context.getOpenMetadataStore().createRelatedElementsInStore(OpenMetadataType.IMPLEMENTED_BY_RELATIONSHIP.typeName,
+                                                                    ruleGUID,
+                                                                    schemaTypeGUID,
+                                                                    null,
+                                                                    null,
+                                                                    (ElementProperties) null);
+
+        ruleClient.addGovernanceDefinitionToElement(folderGUID, ruleGUID, ruleClient.getMakeAnchorOptions(false), null);
+
+        return ruleGUID;
     }
 
 
