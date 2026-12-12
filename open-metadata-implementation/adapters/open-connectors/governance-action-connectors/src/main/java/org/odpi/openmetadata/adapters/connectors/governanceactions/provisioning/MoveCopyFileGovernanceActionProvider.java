@@ -3,8 +3,7 @@
 
 package org.odpi.openmetadata.adapters.connectors.governanceactions.provisioning;
 
-
-import org.odpi.openmetadata.frameworks.connectors.properties.beans.ConnectorType;
+import org.odpi.openmetadata.adapters.connectors.EgeriaOpenConnectorDefinition;
 import org.odpi.openmetadata.frameworks.opengovernance.GovernanceActionServiceProviderBase;
 import org.odpi.openmetadata.frameworks.opengovernance.controls.ActionTarget;
 import org.odpi.openmetadata.frameworks.openmetadata.specificationproperties.ActionTargetType;
@@ -19,11 +18,6 @@ import java.util.List;
  */
 public class MoveCopyFileGovernanceActionProvider extends GovernanceActionServiceProviderBase
 {
-    private static final String  connectorTypeGUID          = "e2a14ca8-57b1-48d7-9cc4-d0b44983ca79";
-    private static final String  connectorTypeQualifiedName = "Egeria:GovernanceActionService:Provisioning:MoveCopyDeleteFile";
-    private static final String  connectorTypeDisplayName   = "Move, Copy or Delete File Governance Action Service";
-    private static final String  connectorTypeDescription   = "Works with files.  The request type defines which action is taken.  " +
-        "The request parameters define the source file and destination folder, along with lineage options";
 
     static final String DEFAULT_TOP_LEVEL_PROCESS_NAME_PROPERTY = "Egeria:MoveCopyDeleteFileGovernanceActionService";
 
@@ -34,15 +28,15 @@ public class MoveCopyFileGovernanceActionProvider extends GovernanceActionServic
 
     private static final String connectorClassName = MoveCopyFileGovernanceActionConnector.class.getName();
 
-
     /**
      * Constructor used to initialize the ConnectorProviderBase with the Java class name of the specific
      * store implementation.
      */
     public MoveCopyFileGovernanceActionProvider()
     {
-        super();
-        super.setConnectorClassName(connectorClassName);
+        super(EgeriaOpenConnectorDefinition.MOVE_COPY_FILE,
+              connectorClassName,
+              null);
 
         supportedRequestTypes = MoveCopyFileRequestType.getRequestTypeTypes();
 
@@ -73,17 +67,6 @@ public class MoveCopyFileGovernanceActionProvider extends GovernanceActionServic
 
         producedGuards = MoveCopyFileGuard.getGuardTypes();
 
-        super.setConnectorClassName(connectorClassName);
-
-        ConnectorType connectorType = new ConnectorType();
-        connectorType.setGUID(connectorTypeGUID);
-        connectorType.setQualifiedName(connectorTypeQualifiedName);
-        connectorType.setDisplayName(connectorTypeDisplayName);
-        connectorType.setDescription(connectorTypeDescription);
-        connectorType.setConnectorProviderClassName(this.getClass().getName());
-        connectorType.setSupportedAssetTypeName(supportedAssetTypeName);
-        connectorType.setSupportedDeployedImplementationType(supportedDeployedImplementationType);
-
         List<String> recognizedConfigurationProperties = new ArrayList<>();
         recognizedConfigurationProperties.add(MoveCopyFileRequestParameter.TARGET_FILE_NAME_PATTERN.getName());
         recognizedConfigurationProperties.add(MoveCopyFileRequestParameter.NO_LINEAGE.getName());
@@ -94,8 +77,6 @@ public class MoveCopyFileGovernanceActionProvider extends GovernanceActionServic
         recognizedConfigurationProperties.add(MoveCopyFileRequestParameter.TOP_LEVEL_PROCESS_ONLY_LINEAGE.getName());
         recognizedConfigurationProperties.add(MoveCopyFileRequestParameter.LINEAGE_FROM_SOURCE_FOLDER_ONLY.getName());
         recognizedConfigurationProperties.add(MoveCopyFileRequestParameter.LINEAGE_TO_DESTINATION_FOLDER_ONLY.getName());
-        connectorType.setRecognizedConfigurationProperties(recognizedConfigurationProperties);
-
-        super.connectorTypeBean = connectorType;
+        super.connectorTypeBean.setRecognizedConfigurationProperties(recognizedConfigurationProperties);
     }
 }

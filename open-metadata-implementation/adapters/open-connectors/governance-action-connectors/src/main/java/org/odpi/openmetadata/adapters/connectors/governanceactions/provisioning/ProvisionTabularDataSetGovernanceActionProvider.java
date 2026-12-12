@@ -3,8 +3,7 @@
 
 package org.odpi.openmetadata.adapters.connectors.governanceactions.provisioning;
 
-
-import org.odpi.openmetadata.frameworks.connectors.properties.beans.ConnectorType;
+import org.odpi.openmetadata.adapters.connectors.EgeriaOpenConnectorDefinition;
 import org.odpi.openmetadata.frameworks.opengovernance.GovernanceActionServiceProviderBase;
 
 /**
@@ -13,15 +12,8 @@ import org.odpi.openmetadata.frameworks.opengovernance.GovernanceActionServicePr
  */
 public class ProvisionTabularDataSetGovernanceActionProvider extends GovernanceActionServiceProviderBase
 {
-    private static final String  connectorTypeGUID          = "e789b16e-2a45-4c40-b2b8-91624cd72527";
-    private static final String  connectorTypeQualifiedName = "Egeria:GovernanceActionService:Provisioning:TabularDataSet";
-    private static final String  connectorTypeDisplayName   = "Tabular Data Set Provisioning Governance Action Service";
-    private static final String  connectorTypeDescription   = "Copies data from one tabular data set to another.";
-
-
 
     private static final String connectorClassName = ProvisionTabularDataSetGovernanceActionConnector.class.getName();
-
 
     /**
      * Constructor used to initialize the ConnectorProviderBase with the Java class name of the specific
@@ -29,27 +21,14 @@ public class ProvisionTabularDataSetGovernanceActionProvider extends GovernanceA
      */
     public ProvisionTabularDataSetGovernanceActionProvider()
     {
-        super();
-        super.setConnectorClassName(connectorClassName);
+        super(EgeriaOpenConnectorDefinition.PROVISION_TABULAR_DATA_SET,
+              connectorClassName,
+              null);
 
         supportedRequestParameters = ProvisionTabularDataSetRequestParameter.getRequestParameterTypes();
 
         supportedActionTargetTypes = ProvisionTabularDatasetActionTarget.getActionTargetTypes();
 
         producedGuards = ProvisionTabularDataSetGuard.getGuardTypes();
-
-        super.setConnectorClassName(connectorClassName);
-
-        ConnectorType connectorType = new ConnectorType();
-        connectorType.setGUID(connectorTypeGUID);
-        connectorType.setQualifiedName(connectorTypeQualifiedName);
-        connectorType.setDisplayName(connectorTypeDisplayName);
-        connectorType.setDescription(connectorTypeDescription);
-        connectorType.setConnectorProviderClassName(this.getClass().getName());
-        connectorType.setSupportedAssetTypeName(supportedAssetTypeName);
-        connectorType.setSupportedDeployedImplementationType(supportedDeployedImplementationType);
-
-
-        super.connectorTypeBean = connectorType;
     }
 }

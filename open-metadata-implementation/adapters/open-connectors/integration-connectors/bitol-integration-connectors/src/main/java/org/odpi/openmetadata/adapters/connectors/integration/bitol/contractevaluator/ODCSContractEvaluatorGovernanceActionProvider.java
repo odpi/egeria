@@ -3,7 +3,7 @@
 
 package org.odpi.openmetadata.adapters.connectors.integration.bitol.contractevaluator;
 
-import org.odpi.openmetadata.frameworks.connectors.properties.beans.ConnectorType;
+import org.odpi.openmetadata.adapters.connectors.EgeriaOpenConnectorDefinition;
 import org.odpi.openmetadata.frameworks.opengovernance.GovernanceActionServiceProviderBase;
 
 import java.util.ArrayList;
@@ -16,13 +16,8 @@ import java.util.List;
  */
 public class ODCSContractEvaluatorGovernanceActionProvider extends GovernanceActionServiceProviderBase
 {
-    private static final String connectorTypeGUID          = "5a1e2c7f-3b64-4d0e-9f8a-7c2d6e4b1a93";
-    private static final String connectorTypeQualifiedName = "Egeria:GovernanceActionService:Verification:ODCSContractEvaluator";
-    private static final String connectorTypeDisplayName   = "ODCS Contract Evaluator Governance Action Service";
-    private static final String connectorTypeDescription   = "Checks what is known about an asset against the Bitol Open Data Contract Standard (ODCS) contract that covers it.";
 
     private static final String connectorClassName = ODCSContractEvaluatorGovernanceActionConnector.class.getName();
-
 
     /**
      * Constructor used to initialize the ConnectorProviderBase with the Java class name of the specific
@@ -30,30 +25,20 @@ public class ODCSContractEvaluatorGovernanceActionProvider extends GovernanceAct
      */
     public ODCSContractEvaluatorGovernanceActionProvider()
     {
-        super();
-        super.setConnectorClassName(connectorClassName);
+        super(EgeriaOpenConnectorDefinition.ODCS_CONTRACT_EVALUATOR,
+              connectorClassName,
+              null);
 
         supportedRequestParameters = ODCSContractEvaluatorRequestParameter.getRequestParameterTypes();
         supportedActionTargetTypes = ODCSContractEvaluatorActionTarget.getSupportedActionTargetTypes();
         producedActionTargetTypes  = ODCSContractEvaluatorActionTarget.getProducedActionTargetTypes();
         producedGuards             = ODCSContractEvaluatorGuard.getGuardTypes();
 
-        ConnectorType connectorType = new ConnectorType();
-        connectorType.setGUID(connectorTypeGUID);
-        connectorType.setQualifiedName(connectorTypeQualifiedName);
-        connectorType.setDisplayName(connectorTypeDisplayName);
-        connectorType.setDescription(connectorTypeDescription);
-        connectorType.setConnectorProviderClassName(this.getClass().getName());
-        connectorType.setSupportedAssetTypeName(supportedAssetTypeName);
-        connectorType.setSupportedDeployedImplementationType(supportedDeployedImplementationType);
-
         List<String> recognizedConfigurationProperties = new ArrayList<>();
         for (ODCSContractEvaluatorRequestParameter requestParameter : ODCSContractEvaluatorRequestParameter.values())
         {
             recognizedConfigurationProperties.add(requestParameter.getName());
         }
-        connectorType.setRecognizedConfigurationProperties(recognizedConfigurationProperties);
-
-        super.connectorTypeBean = connectorType;
+        super.connectorTypeBean.setRecognizedConfigurationProperties(recognizedConfigurationProperties);
     }
 }

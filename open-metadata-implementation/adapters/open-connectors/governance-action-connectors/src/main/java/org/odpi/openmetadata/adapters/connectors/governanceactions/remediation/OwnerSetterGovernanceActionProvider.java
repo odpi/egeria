@@ -3,7 +3,7 @@
 
 package org.odpi.openmetadata.adapters.connectors.governanceactions.remediation;
 
-import org.odpi.openmetadata.frameworks.connectors.properties.beans.ConnectorType;
+import org.odpi.openmetadata.adapters.connectors.EgeriaOpenConnectorDefinition;
 import org.odpi.openmetadata.frameworks.opengovernance.GovernanceActionServiceProviderBase;
 import org.odpi.openmetadata.frameworks.opengovernance.controls.ActionTarget;
 
@@ -16,13 +16,8 @@ import java.util.List;
  */
 public class OwnerSetterGovernanceActionProvider extends GovernanceActionServiceProviderBase
 {
-    private static final String  connectorTypeGUID = "6a6d5b6d-ef29-417f-9d83-c586d94bf04f";
-    private static final String  connectorTypeQualifiedName = "Egeria:GovernanceActionService:Remediation:OwnerSetter";
-    private static final String  connectorTypeDisplayName = "Owner Setter Governance Action Service";
-    private static final String  connectorTypeDescription = "Sets the Ownership classification on the requested element(s) using the owner from the configuration properties and request parameters.";
 
     private static final String connectorClassName = OwnerSetterGovernanceActionConnector.class.getName();
-
 
     /**
      * Constructor used to initialize the ConnectorProviderBase with the Java class name of the specific
@@ -30,8 +25,9 @@ public class OwnerSetterGovernanceActionProvider extends GovernanceActionService
      */
     public OwnerSetterGovernanceActionProvider()
     {
-        super();
-        super.setConnectorClassName(connectorClassName);
+        super(EgeriaOpenConnectorDefinition.OWNER_SETTER,
+              connectorClassName,
+              null);
 
         supportedRequestParameters = OwnerSetterRequestParameter.getRequestParameterTypes();
 
@@ -40,22 +36,11 @@ public class OwnerSetterGovernanceActionProvider extends GovernanceActionService
 
         producedGuards = OwnerSetterGuard.getGuardTypes();
 
-        ConnectorType connectorType = new ConnectorType();
-        connectorType.setGUID(connectorTypeGUID);
-        connectorType.setQualifiedName(connectorTypeQualifiedName);
-        connectorType.setDisplayName(connectorTypeDisplayName);
-        connectorType.setDescription(connectorTypeDescription);
-        connectorType.setConnectorProviderClassName(this.getClass().getName());
-        connectorType.setSupportedAssetTypeName(supportedAssetTypeName);
-        connectorType.setSupportedDeployedImplementationType(supportedDeployedImplementationType);
-
         List<String> recognizedConfigurationProperties = new ArrayList<>();
         for (OwnerSetterRequestParameter requestParameter : OwnerSetterRequestParameter.values())
         {
             recognizedConfigurationProperties.add(requestParameter.getName());
         }
-        connectorType.setRecognizedConfigurationProperties(recognizedConfigurationProperties);
-
-        super.connectorTypeBean = connectorType;
+        super.connectorTypeBean.setRecognizedConfigurationProperties(recognizedConfigurationProperties);
     }
 }

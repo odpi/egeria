@@ -12,6 +12,7 @@ dependencies {
     compileOnly project(':open-metadata-implementation:frameworks:open-survey-framework')
     compileOnly project(':open-metadata-implementation:frameworks:open-watchdog-framework')
     compileOnly project(':open-metadata-implementation:repository-services:repository-services-apis')
+    compileOnly project(':open-metadata-implementation:adapters:open-connectors')
     implementation 'commons-io:commons-io'
     compileOnly 'org.slf4j:slf4j-api'
     testImplementation 'org.testng:testng'
@@ -25,6 +26,7 @@ dependencies {
     testImplementation project(':open-metadata-implementation:frameworks:open-governance-framework')
     testImplementation project(':open-metadata-implementation:frameworks:open-survey-framework')
     testImplementation project(':open-metadata-implementation:frameworks:open-watchdog-framework')
+    testRuntimeOnly project(':open-metadata-implementation:adapters:open-connectors')
     testImplementation 'org.mockito:mockito-core'
     testCompileOnly 'com.fasterxml.jackson.core:jackson-annotations'
 }

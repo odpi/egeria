@@ -3,7 +3,7 @@
 
 package org.odpi.openmetadata.adapters.connectors.governanceactions.stewardship;
 
-import org.odpi.openmetadata.frameworks.connectors.properties.beans.ConnectorType;
+import org.odpi.openmetadata.adapters.connectors.EgeriaOpenConnectorDefinition;
 import org.odpi.openmetadata.frameworks.opengovernance.GovernanceActionServiceProviderBase;
 
 /**
@@ -12,13 +12,8 @@ import org.odpi.openmetadata.frameworks.opengovernance.GovernanceActionServicePr
  */
 public class WriteAuditLogMessageGovernanceActionProvider extends GovernanceActionServiceProviderBase
 {
-    private static final String  connectorTypeGUID = "9ad61312-e578-43c9-b493-ec5a8510c576";
-    private static final String  connectorTypeQualifiedName = "Egeria:GovernanceActionService:Stewardship:WriteAuditLogMessage";
-    private static final String  connectorTypeDisplayName = "Write Audit Log Governance Action Service";
-    private static final String  connectorTypeDescription = "Governance Action Service that writes requested messages to the Audit Log Destinations.";
 
     private static final String connectorClassName = WriteAuditLogMessageGovernanceActionConnector.class.getName();
-
 
     /**
      * Constructor used to initialize the ConnectorProviderBase with the Java class name of the specific
@@ -26,22 +21,11 @@ public class WriteAuditLogMessageGovernanceActionProvider extends GovernanceActi
      */
     public WriteAuditLogMessageGovernanceActionProvider()
     {
-        super();
+        super(EgeriaOpenConnectorDefinition.WRITE_AUDIT_LOG_MESSAGE,
+              connectorClassName,
+              null);
 
         super.supportedRequestParameters = WriteAuditLogRequestParameter.getRequestParameterTypes();
         super.producedGuards = WriteAuditLogGuard.getGuardTypes();
-
-        super.setConnectorClassName(connectorClassName);
-
-        ConnectorType connectorType = new ConnectorType();
-        connectorType.setGUID(connectorTypeGUID);
-        connectorType.setQualifiedName(connectorTypeQualifiedName);
-        connectorType.setDisplayName(connectorTypeDisplayName);
-        connectorType.setDescription(connectorTypeDescription);
-        connectorType.setConnectorProviderClassName(this.getClass().getName());
-        connectorType.setSupportedAssetTypeName(supportedAssetTypeName);
-        connectorType.setSupportedDeployedImplementationType(supportedDeployedImplementationType);
-
-        super.connectorTypeBean = connectorType;
     }
 }
