@@ -2,8 +2,10 @@
 /* Copyright Contributors to the ODPi Egeria project. */
 package org.odpi.openmetadata.metadatasecurity.connectors;
 
+import org.odpi.openmetadata.frameworks.connectors.OpenConnectorDefinition;
 import org.odpi.openmetadata.frameworks.connectors.OpenConnectorProviderBase;
-import org.odpi.openmetadata.repositoryservices.auditlog.OMRSAuditingComponent;
+
+import java.util.List;
 
 
 /**
@@ -21,5 +23,21 @@ public abstract class OpenMetadataServerSecurityProvider extends OpenConnectorPr
         Class<?>        connectorClass = OpenMetadataServerSecurityConnector.class;
 
         super.setConnectorClassName(connectorClass.getName());
+    }
+
+
+    /**
+     * Constructor for an open connector provider.
+     *
+     * @param openConnectorDescription             connector definition
+     * @param connectorClassName                   connector class name
+     * @param recognizedConfigurationPropertyNames list of property names that the connector supports
+     *                                             in the configuration properties.
+     */
+    public OpenMetadataServerSecurityProvider(OpenConnectorDefinition openConnectorDescription,
+                                              String                  connectorClassName,
+                                              List<String>            recognizedConfigurationPropertyNames)
+    {
+        super(openConnectorDescription, connectorClassName, recognizedConfigurationPropertyNames);
     }
 }

@@ -4,7 +4,10 @@
 package org.odpi.openmetadata.adapters.connectors.governanceactions.watchdog;
 
 
+import org.odpi.openmetadata.frameworks.connectors.OpenConnectorDefinition;
 import org.odpi.openmetadata.frameworks.openwatchdog.WatchdogActionServiceProvider;
+
+import java.util.List;
 
 
 /**
@@ -14,4 +17,17 @@ import org.odpi.openmetadata.frameworks.openwatchdog.WatchdogActionServiceProvid
  */
 public abstract class GenericWatchdogGovernanceActionProvider extends WatchdogActionServiceProvider
 {
+    /**
+     * Constructor for an open connector provider.
+     *
+     * @param openConnectorDescription             connector definition
+     * @param connectorClassName                   connector class name
+     * @param recognizedConfigurationPropertyNames list of recognized configuration property names
+     */
+    public GenericWatchdogGovernanceActionProvider(OpenConnectorDefinition openConnectorDescription,
+                                                   String                  connectorClassName,
+                                                   List<String>            recognizedConfigurationPropertyNames)
+    {
+        super(openConnectorDescription, connectorClassName, recognizedConfigurationPropertyNames);
+    }
 }

@@ -3,7 +3,7 @@
 
 package org.odpi.openmetadata.adapters.connectors.governanceactions.remediation;
 
-import org.odpi.openmetadata.frameworks.connectors.properties.beans.ConnectorType;
+import org.odpi.openmetadata.adapters.connectors.EgeriaOpenConnectorDefinition;
 import org.odpi.openmetadata.frameworks.opengovernance.GovernanceActionServiceProviderBase;
 import org.odpi.openmetadata.frameworks.openmetadata.specificationproperties.ActionTargetType;
 import org.odpi.openmetadata.frameworks.openmetadata.types.OpenMetadataType;
@@ -16,15 +16,10 @@ import java.util.ArrayList;
  */
 public class QualifiedNamePeerDuplicateGovernanceActionProvider extends GovernanceActionServiceProviderBase
 {
-    private static final String  connectorTypeGUID = "346939c4-de2c-44aa-a044-0ec64df0560f";
-    private static final String  connectorTypeQualifiedName = "Egeria:GovernanceActionService:Remediation:Deduplication";
-    private static final String  connectorTypeDisplayName = "Deduplication Governance Action Service";
-    private static final String  connectorTypeDescription = "Checks the qualified name of an action target element to determine its duplicates.  Any duplicates found are linked to the action target element.";
 
     static final String ACTION_TARGET_NAME = "elementGUID";
 
     private static final String connectorClassName = QualifiedNamePeerDuplicateGovernanceActionConnector.class.getName();
-
 
     /**
      * Constructor used to initialize the ConnectorProviderBase with the Java class name of the specific
@@ -32,8 +27,9 @@ public class QualifiedNamePeerDuplicateGovernanceActionProvider extends Governan
      */
     public QualifiedNamePeerDuplicateGovernanceActionProvider()
     {
-        super();
-        super.setConnectorClassName(connectorClassName);
+        super(EgeriaOpenConnectorDefinition.QUALIFIED_NAME_PEER_DEDUPLICATOR,
+              connectorClassName,
+              null);
 
         producedGuards = QualifiedNamePeerDuplicateGuard.getGuardTypes();
 
@@ -44,18 +40,5 @@ public class QualifiedNamePeerDuplicateGovernanceActionProvider extends Governan
         actionTargetType.setOpenMetadataTypeName(OpenMetadataType.REFERENCEABLE.typeName);
 
         super.supportedActionTargetTypes.add(actionTargetType);
-
-        super.setConnectorClassName(connectorClassName);
-
-        ConnectorType connectorType = new ConnectorType();
-        connectorType.setGUID(connectorTypeGUID);
-        connectorType.setQualifiedName(connectorTypeQualifiedName);
-        connectorType.setDisplayName(connectorTypeDisplayName);
-        connectorType.setDescription(connectorTypeDescription);
-        connectorType.setConnectorProviderClassName(this.getClass().getName());
-        connectorType.setSupportedAssetTypeName(supportedAssetTypeName);
-        connectorType.setSupportedDeployedImplementationType(supportedDeployedImplementationType);
-
-        super.connectorTypeBean = connectorType;
     }
 }

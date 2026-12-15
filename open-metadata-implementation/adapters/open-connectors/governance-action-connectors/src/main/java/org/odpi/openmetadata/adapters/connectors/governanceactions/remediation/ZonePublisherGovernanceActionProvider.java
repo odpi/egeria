@@ -3,7 +3,7 @@
 
 package org.odpi.openmetadata.adapters.connectors.governanceactions.remediation;
 
-import org.odpi.openmetadata.frameworks.connectors.properties.beans.ConnectorType;
+import org.odpi.openmetadata.adapters.connectors.EgeriaOpenConnectorDefinition;
 import org.odpi.openmetadata.frameworks.opengovernance.GovernanceActionServiceProviderBase;
 import org.odpi.openmetadata.frameworks.opengovernance.controls.ActionTarget;
 
@@ -16,13 +16,8 @@ import java.util.List;
  */
 public class ZonePublisherGovernanceActionProvider extends GovernanceActionServiceProviderBase
 {
-    private static final String  connectorTypeGUID = "add1ff1b-d32d-42e7-9ebf-a2d26276aafe";
-    private static final String  connectorTypeQualifiedName = "Egeria:GovernanceActionService:Remediation:ZonePublisher";
-    private static final String  connectorTypeDisplayName = "Zone Publisher Governance Action Service";
-    private static final String  connectorTypeDescription = "Assigns the configured zone(s) to the requested asset.";
 
     private static final String connectorClassName = ZonePublisherGovernanceActionConnector.class.getName();
-
 
     /**
      * Constructor used to initialize the ConnectorProviderBase with the Java class name of the specific
@@ -30,8 +25,9 @@ public class ZonePublisherGovernanceActionProvider extends GovernanceActionServi
      */
     public ZonePublisherGovernanceActionProvider()
     {
-        super();
-        super.setConnectorClassName(connectorClassName);
+        super(EgeriaOpenConnectorDefinition.ZONE_PUBLISHER,
+              connectorClassName,
+              null);
 
         supportedRequestParameters = ZonePublisherRequestParameter.getRequestParameterTypes();
         producedRequestParameters  = ZonePublisherRequestParameter.getProducedRequestParameterTypes();
@@ -41,22 +37,9 @@ public class ZonePublisherGovernanceActionProvider extends GovernanceActionServi
 
         producedGuards = ZonePublisherGuard.getGuardTypes();
 
-        super.setConnectorClassName(connectorClassName);
-
-        ConnectorType connectorType = new ConnectorType();
-        connectorType.setGUID(connectorTypeGUID);
-        connectorType.setQualifiedName(connectorTypeQualifiedName);
-        connectorType.setDisplayName(connectorTypeDisplayName);
-        connectorType.setDescription(connectorTypeDescription);
-        connectorType.setConnectorProviderClassName(this.getClass().getName());
-        connectorType.setSupportedAssetTypeName(supportedAssetTypeName);
-        connectorType.setSupportedDeployedImplementationType(supportedDeployedImplementationType);
-
         List<String> recognizedConfigurationProperties = new ArrayList<>();
         recognizedConfigurationProperties.add(ZonePublisherRequestParameter.PUBLISH_ZONES.getName());
         recognizedConfigurationProperties.add(ZonePublisherRequestParameter.PROTECTED_ZONES.getName());
-        connectorType.setRecognizedConfigurationProperties(recognizedConfigurationProperties);
-
-        super.connectorTypeBean = connectorType;
+        super.connectorTypeBean.setRecognizedConfigurationProperties(recognizedConfigurationProperties);
     }
 }
