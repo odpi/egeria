@@ -54,7 +54,6 @@ public class JDKRESTClientConnector extends RESTClientConnector
     private static final String UNRESERVED_CHARACTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_.~";
 
     private final HttpClient    httpClient;
-    private final ObjectMapper  objectMapper = new ObjectMapper();
     private final MessageFormatter messageFormatter = new MessageFormatter();
 
     private String serverName             = null;
@@ -74,6 +73,15 @@ public class JDKRESTClientConnector extends RESTClientConnector
     private static volatile HttpClient strictSSLHttpClient   = null;
     private static volatile HttpClient trustAllSSLHttpClient = null;
 
+    /*
+     * ObjectMapper is thread-safe once configured, and it is never reconfigured after this point.
+     * findAndRegisterModules() picks up jackson-module-blackbird when it is on the classpath (it arrives
+     * with openlineage-java), and Blackbird generates accessor classes per bean property per mapper that are
+     * not unloaded while the class loader lives.  A mapper per connector instance therefore grew metaspace
+     * until the platform failed with OutOfMemoryError: Metaspace.  One mapper is shared by all instances.
+     */
+    private static final ObjectMapper objectMapper = new ObjectMapper().findAndRegisterModules();
+
 
     /**
      * Default constructor
@@ -81,8 +89,6 @@ public class JDKRESTClientConnector extends RESTClientConnector
     public JDKRESTClientConnector()
     {
         super();
-
-        objectMapper.findAndRegisterModules();
 
         httpClient = getSharedHttpClient();
     }
