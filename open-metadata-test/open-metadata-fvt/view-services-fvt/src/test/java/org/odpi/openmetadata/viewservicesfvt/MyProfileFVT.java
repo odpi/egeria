@@ -16,6 +16,7 @@ import org.odpi.openmetadata.commonservices.ffdc.rest.NewAttachmentRequestBody;
 import org.odpi.openmetadata.commonservices.ffdc.rest.NewElementRequestBody;
 import org.odpi.openmetadata.commonservices.ffdc.rest.OpenMetadataRootElementResponse;
 import org.odpi.openmetadata.commonservices.ffdc.rest.ResultsRequestBody;
+import org.odpi.openmetadata.frameworks.openmetadata.metadataelements.ElementClassification;
 import org.odpi.openmetadata.frameworks.openmetadata.metadataelements.OpenMetadataRootElement;
 import org.odpi.openmetadata.frameworks.openmetadata.metadataelements.RelatedMetadataElementSummary;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.actors.PersonProperties;
@@ -23,6 +24,7 @@ import org.odpi.openmetadata.frameworks.openmetadata.properties.actors.UserIdent
 import org.odpi.openmetadata.frameworks.openmetadata.properties.assets.processes.actions.ActionProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.assets.processes.actions.NotificationProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.feedback.NoteLogProperties;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.security.ZoneMembershipProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.types.OpenMetadataType;
 
 import java.util.List;
@@ -30,6 +32,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -175,7 +178,8 @@ public class MyProfileFVT
 
 
     /**
-     * Activity log and blog entries are created in their own note logs and can be deleted.
+     * Activity log and blog entries are created in their own note logs and can be deleted.  An activity log
+     * entry is private: it is in a zone named after the user.  A blog entry is public, so it has no zones.
      */
     @Test
     @Order(5)
@@ -185,7 +189,19 @@ public class MyProfileFVT
         {
             String entryGUID = myProfile.create(request, attachment(request));
 
-            readable(entryGUID);
+            ElementClassification zoneMembership = readable(entryGUID).getElementHeader().getZoneMembership();
+
+            if ("/log-my-activity".equals(request))
+            {
+                assertNotNull(zoneMembership, "an activity log entry should be private");
+                assertTrue(zoneMembership.getClassificationProperties() instanceof ZoneMembershipProperties zones &&
+                                   List.of(OMAGPlatformExtension.USER_ID).equals(zones.getZoneMembership()),
+                           "an activity log entry should be in the user's own zone: " + zoneMembership.getClassificationProperties());
+            }
+            else
+            {
+                assertNull(zoneMembership, "a blog entry should be public");
+            }
 
             assetMaker.call("/assets/" + entryGUID + "/delete", new DeleteElementRequestBody());
             assertGone(entryGUID);
