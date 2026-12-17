@@ -17074,6 +17074,7 @@ public class OpenMetadataPropertyConverterBase
             {
                 relationshipBeanProperties = new AntonymProperties();
 
+                ((AntonymProperties)relationshipBeanProperties).setLabel(this.removeLabel(elementProperties));
                 ((AntonymProperties)relationshipBeanProperties).setDescription(this.removeDescription(elementProperties));
                 ((AntonymProperties)relationshipBeanProperties).setExpression(this.removeExpression(elementProperties));
                 ((AntonymProperties)relationshipBeanProperties).setTermRelationshipStatus(this.removeTermRelationshipStatus(elementProperties));
@@ -17681,6 +17682,18 @@ public class OpenMetadataPropertyConverterBase
                 ((GraphEdgeLinkProperties)relationshipBeanProperties).setMaxCardinality(this.removeMaxCardinality(elementProperties));
                 ((GraphEdgeLinkProperties)relationshipBeanProperties).setAdditionalProperties(this.removeAdditionalProperties(elementProperties));
             }
+            else if (propertyHelper.isTypeOf(relationshipHeader, OpenMetadataType.FOLLOW_ON_RELATIONSHIP.typeName))
+            {
+                relationshipBeanProperties = new FollowOnProperties();
+
+                ((FollowOnProperties)relationshipBeanProperties).setLabel(this.removeLabel(elementProperties));
+                ((FollowOnProperties)relationshipBeanProperties).setDescription(this.removeDescription(elementProperties));
+                ((FollowOnProperties)relationshipBeanProperties).setExpression(this.removeExpression(elementProperties));
+                ((FollowOnProperties)relationshipBeanProperties).setTermRelationshipStatus(this.removeTermRelationshipStatus(elementProperties));
+                ((FollowOnProperties)relationshipBeanProperties).setConfidence(this.removeConfidence(elementProperties));
+                ((FollowOnProperties)relationshipBeanProperties).setSteward(this.removeSteward(elementProperties));
+                ((FollowOnProperties)relationshipBeanProperties).setSource(this.removeSource(elementProperties));
+            }
             else if (propertyHelper.isTypeOf(relationshipHeader, OpenMetadataType.FOREIGN_KEY_RELATIONSHIP.typeName))
             {
                 relationshipBeanProperties = new ForeignKeyProperties();
@@ -17732,6 +17745,7 @@ public class OpenMetadataPropertyConverterBase
             {
                 relationshipBeanProperties = new ISARelationshipProperties();
 
+                ((ISARelationshipProperties)relationshipBeanProperties).setLabel(this.removeLabel(elementProperties));
                 ((ISARelationshipProperties)relationshipBeanProperties).setDescription(this.removeDescription(elementProperties));
                 ((ISARelationshipProperties)relationshipBeanProperties).setExpression(this.removeExpression(elementProperties));
                 ((ISARelationshipProperties)relationshipBeanProperties).setTermRelationshipStatus(this.removeTermRelationshipStatus(elementProperties));
@@ -17869,6 +17883,18 @@ public class OpenMetadataPropertyConverterBase
                 ((MonitoredResourceProperties)relationshipBeanProperties).setLabel(this.removeLabel(elementProperties));
                 ((MonitoredResourceProperties)relationshipBeanProperties).setDescription(this.removeDescription(elementProperties));
             }
+            else if (propertyHelper.isTypeOf(relationshipHeader, OpenMetadataType.MORE_DETAIL_RELATIONSHIP.typeName))
+            {
+                relationshipBeanProperties = new MoreDetailProperties();
+
+                ((MoreDetailProperties)relationshipBeanProperties).setLabel(this.removeLabel(elementProperties));
+                ((MoreDetailProperties)relationshipBeanProperties).setDescription(this.removeDescription(elementProperties));
+                ((MoreDetailProperties)relationshipBeanProperties).setExpression(this.removeExpression(elementProperties));
+                ((MoreDetailProperties)relationshipBeanProperties).setTermRelationshipStatus(this.removeTermRelationshipStatus(elementProperties));
+                ((MoreDetailProperties)relationshipBeanProperties).setConfidence(this.removeConfidence(elementProperties));
+                ((MoreDetailProperties)relationshipBeanProperties).setSteward(this.removeSteward(elementProperties));
+                ((MoreDetailProperties)relationshipBeanProperties).setSource(this.removeSource(elementProperties));
+            }
             else if (propertyHelper.isTypeOf(relationshipHeader, OpenMetadataType.MORE_INFORMATION_RELATIONSHIP.typeName))
             {
                 relationshipBeanProperties = new MoreInformationProperties();
@@ -17997,6 +18023,7 @@ public class OpenMetadataPropertyConverterBase
             {
                 relationshipBeanProperties = new PreferredTermProperties();
 
+                ((PreferredTermProperties)relationshipBeanProperties).setLabel(this.removeLabel(elementProperties));
                 ((PreferredTermProperties)relationshipBeanProperties).setDescription(this.removeDescription(elementProperties));
                 ((PreferredTermProperties)relationshipBeanProperties).setExpression(this.removeExpression(elementProperties));
                 ((PreferredTermProperties)relationshipBeanProperties).setTermRelationshipStatus(this.removeTermRelationshipStatus(elementProperties));
@@ -18140,6 +18167,7 @@ public class OpenMetadataPropertyConverterBase
             {
                 relationshipBeanProperties = new RelatedTermProperties();
 
+                ((RelatedTermProperties)relationshipBeanProperties).setLabel(this.removeLabel(elementProperties));
                 ((RelatedTermProperties)relationshipBeanProperties).setDescription(this.removeDescription(elementProperties));
                 ((RelatedTermProperties)relationshipBeanProperties).setExpression(this.removeExpression(elementProperties));
                 ((RelatedTermProperties)relationshipBeanProperties).setTermRelationshipStatus(this.removeTermRelationshipStatus(elementProperties));
@@ -18155,6 +18183,7 @@ public class OpenMetadataPropertyConverterBase
             {
                 relationshipBeanProperties = new ReplacementTermProperties();
 
+                ((ReplacementTermProperties)relationshipBeanProperties).setLabel(this.removeLabel(elementProperties));
                 ((ReplacementTermProperties)relationshipBeanProperties).setDescription(this.removeDescription(elementProperties));
                 ((ReplacementTermProperties)relationshipBeanProperties).setExpression(this.removeExpression(elementProperties));
                 ((ReplacementTermProperties)relationshipBeanProperties).setTermRelationshipStatus(this.removeTermRelationshipStatus(elementProperties));
@@ -18292,6 +18321,7 @@ public class OpenMetadataPropertyConverterBase
             {
                 relationshipBeanProperties = new SemanticAssignmentProperties();
 
+                ((SemanticAssignmentProperties)relationshipBeanProperties).setLabel(this.removeLabel(elementProperties));
                 ((SemanticAssignmentProperties)relationshipBeanProperties).setDescription(this.removeDescription(elementProperties));
                 ((SemanticAssignmentProperties)relationshipBeanProperties).setExpression(this.removeExpression(elementProperties));
                 ((SemanticAssignmentProperties)relationshipBeanProperties).setTermAssignmentStatus(this.removeTermAssignmentStatus(elementProperties));
@@ -18526,6 +18556,7 @@ public class OpenMetadataPropertyConverterBase
             {
                 relationshipBeanProperties = new SynonymProperties();
 
+                ((SynonymProperties)relationshipBeanProperties).setLabel(this.removeLabel(elementProperties));
                 ((SynonymProperties)relationshipBeanProperties).setDescription(this.removeDescription(elementProperties));
                 ((SynonymProperties)relationshipBeanProperties).setExpression(this.removeExpression(elementProperties));
                 ((SynonymProperties)relationshipBeanProperties).setTermRelationshipStatus(this.removeTermRelationshipStatus(elementProperties));
@@ -18595,6 +18626,7 @@ public class OpenMetadataPropertyConverterBase
             {
                 relationshipBeanProperties = new UsedInContextProperties();
 
+                ((UsedInContextProperties)relationshipBeanProperties).setLabel(this.removeLabel(elementProperties));
                 ((UsedInContextProperties)relationshipBeanProperties).setDescription(this.removeDescription(elementProperties));
                 ((UsedInContextProperties)relationshipBeanProperties).setExpression(this.removeExpression(elementProperties));
                 ((UsedInContextProperties)relationshipBeanProperties).setTermRelationshipStatus(this.removeTermRelationshipStatus(elementProperties));

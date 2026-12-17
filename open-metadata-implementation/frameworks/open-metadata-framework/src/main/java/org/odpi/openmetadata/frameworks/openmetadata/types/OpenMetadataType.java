@@ -3533,6 +3533,28 @@ public enum OpenMetadataType
                      OpenMetadataRelationshipPurpose.PEER),
 
     /**
+     * A link to a glossary term that describes a more detailed concept than the parent term.
+     */
+    MORE_DETAIL_RELATIONSHIP("5058e45b-1116-46c7-8201-e5811b47a1f3",
+                             "MoreDetail",
+                             OpenMetadataWikiPages.MODEL_0350_RELATED_TERMS,
+                             "93db9ce9-1f6b-41c9-a3e8-c44dac0e52f6",
+                             "A link to a glossary term that describes a more detailed concept than the parent term.",
+                             MoreDetailProperties.class,
+                             OpenMetadataRelationshipPurpose.ASSOCIATION),
+
+    /**
+     * A link to a glossary term that describes a related topic that may be of interest if the parent term is interesting.
+     */
+    FOLLOW_ON_RELATIONSHIP("455bbbe5-24d2-4461-aa4e-ec1d66cf8032",
+                           "FollowOn",
+                           OpenMetadataWikiPages.MODEL_0350_RELATED_TERMS,
+                           "82769f16-b0d9-441d-8d16-0db30e027427",
+                           "A link to a glossary term that describes a related topic that may be of interest if the parent term is interesting.",
+                           FollowOnProperties.class,
+                           OpenMetadataRelationshipPurpose.ASSOCIATION),
+
+    /**
      * Link between glossary terms where on describes the context where the other one is valid to use.
      */
     USED_IN_CONTEXT_RELATIONSHIP("2dc524d2-e29f-4186-9081-72ea956c75de",

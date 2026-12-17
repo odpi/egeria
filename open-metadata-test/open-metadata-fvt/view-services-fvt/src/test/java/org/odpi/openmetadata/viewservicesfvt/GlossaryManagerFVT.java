@@ -39,9 +39,11 @@ import org.odpi.openmetadata.frameworks.openmetadata.properties.glossaries.Canon
 import org.odpi.openmetadata.frameworks.openmetadata.properties.glossaries.ContextDefinitionProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.glossaries.DataValueMeaningProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.glossaries.ElementSupplementProperties;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.glossaries.FollowOnProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.glossaries.GlossaryProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.glossaries.GlossaryTermProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.glossaries.GlossaryTermRelationshipProperties;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.glossaries.MoreDetailProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.glossaries.NamingStandardsVocabularyProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.glossaries.QuestionProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.glossaries.TaxonomyProperties;
@@ -108,7 +110,9 @@ public class GlossaryManagerFVT
         assertNotNull(typeNames);
         assertTrue(typeNames.containsAll(List.of(OpenMetadataType.RELATED_TERM_RELATIONSHIP.typeName,
                                                  OpenMetadataType.SYNONYM_RELATIONSHIP.typeName,
-                                                 OpenMetadataType.ANTONYM_RELATIONSHIP.typeName)),
+                                                 OpenMetadataType.ANTONYM_RELATIONSHIP.typeName,
+                                                 OpenMetadataType.MORE_DETAIL_RELATIONSHIP.typeName,
+                                                 OpenMetadataType.FOLLOW_ON_RELATIONSHIP.typeName)),
                    "getTermRelationshipTypeNames is missing term relationship types: " + typeNames);
     }
 
@@ -373,6 +377,79 @@ public class GlossaryManagerFVT
 
         assertFalse(RelatedElementChecks.isLinked(getTerm(termGUID), OpenMetadataType.RELATED_TERM_RELATIONSHIP.typeName, secondTermGUID),
                     "the term still shows the removed related term");
+
+        navigationRelationship(OpenMetadataType.MORE_DETAIL_RELATIONSHIP.typeName, new MoreDetailProperties(), MoreDetailProperties.class);
+        navigationRelationship(OpenMetadataType.FOLLOW_ON_RELATIONSHIP.typeName, new FollowOnProperties(), FollowOnProperties.class);
+    }
+
+
+    /**
+     * A MoreDetail or FollowOn relationship is created with its label, is returned as its own properties bean
+     * with the parent term at end 1, keeps its description through a merge update of the label, and is gone
+     * once removed.
+     *
+     * @param relationshipTypeName MoreDetail or FollowOn
+     * @param properties empty properties bean for the relationship type
+     * @param propertiesClass class the converter should return
+     */
+    private void navigationRelationship(String                                              relationshipTypeName,
+                                        GlossaryTermRelationshipProperties                  properties,
+                                        Class<? extends GlossaryTermRelationshipProperties> propertiesClass)
+    {
+        String relationshipPath = "/glossaries/terms/" + termGUID + "/relationships/" + relationshipTypeName + "/terms/" + secondTermGUID;
+
+        properties.setLabel(relationshipTypeName + " label");
+        properties.setDescription(relationshipTypeName + " description");
+        properties.setExpression(relationshipTypeName + " expression");
+        properties.setConfidence(80);
+        properties.setTermRelationshipStatus(TermRelationshipStatus.DRAFT);
+
+        NewRelationshipRequestBody requestBody = new NewRelationshipRequestBody();
+
+        requestBody.setProperties(properties);
+
+        glossaryManager.call(relationshipPath, requestBody);
+
+        RelatedMetadataElementSummary relationship = RelatedElementChecks.relationship(getTerm(termGUID), relationshipTypeName, secondTermGUID);
+
+        assertNotNull(relationship, "the term does not show its " + relationshipTypeName + " relationship");
+        assertFalse(relationship.getRelatedElementAtEnd1(), "the linked term should be at end 2 of " + relationshipTypeName);
+
+        GlossaryTermRelationshipProperties retrieved = assertInstanceOf(propertiesClass, relationship.getRelationshipProperties());
+
+        assertEquals(relationshipTypeName + " label", retrieved.getLabel());
+        assertEquals(relationshipTypeName + " description", retrieved.getDescription());
+        assertEquals(relationshipTypeName + " expression", retrieved.getExpression());
+        assertEquals(80, retrieved.getConfidence());
+        assertEquals(TermRelationshipStatus.DRAFT, retrieved.getTermRelationshipStatus());
+
+        RelatedMetadataElementSummary fromSecondTerm = RelatedElementChecks.relationship(getTerm(secondTermGUID), relationshipTypeName, termGUID);
+
+        assertNotNull(fromSecondTerm, "the linked term does not show the " + relationshipTypeName + " relationship");
+        assertTrue(fromSecondTerm.getRelatedElementAtEnd1(), "the parent term should be at end 1 of " + relationshipTypeName);
+
+        GlossaryTermRelationshipProperties update = new GlossaryTermRelationshipProperties();
+
+        update.setLabel(relationshipTypeName + " new label");
+
+        UpdateRelationshipRequestBody updateRequestBody = new UpdateRelationshipRequestBody();
+
+        updateRequestBody.setMergeUpdate(true);
+        updateRequestBody.setProperties(update);
+
+        glossaryManager.call(relationshipPath + "/update", updateRequestBody);
+
+        retrieved = assertInstanceOf(propertiesClass,
+                                     RelatedElementChecks.relationship(getTerm(termGUID), relationshipTypeName, secondTermGUID).getRelationshipProperties());
+
+        assertEquals(relationshipTypeName + " new label", retrieved.getLabel());
+        assertEquals(relationshipTypeName + " description", retrieved.getDescription(), "a merge update should keep the description");
+        assertEquals(TermRelationshipStatus.DRAFT, retrieved.getTermRelationshipStatus(), "a merge update should keep the status");
+
+        glossaryManager.call(relationshipPath + "/remove", new DeleteRelationshipRequestBody());
+
+        assertFalse(RelatedElementChecks.isLinked(getTerm(termGUID), relationshipTypeName, secondTermGUID),
+                    "the term still shows the removed " + relationshipTypeName + " relationship");
     }
 
 
