@@ -93,7 +93,7 @@ public class UserAccountRoundTripTest
     @AfterMethod
     public void deleteFile() throws Exception
     {
-        file.toFile().setWritable(true);
+        assertTrue(file.toFile().setWritable(true), "the test secrets file could not be made writable again");
         Files.deleteIfExists(file);
     }
 

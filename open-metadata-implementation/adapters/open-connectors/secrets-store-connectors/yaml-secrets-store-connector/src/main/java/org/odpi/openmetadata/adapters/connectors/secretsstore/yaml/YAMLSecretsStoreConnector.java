@@ -460,13 +460,11 @@ public class YAMLSecretsStoreConnector extends SecretsStoreConnector
         {
             SecretsCollection secretsCollection = secretsStore.getSecretsCollections().get(secretsCollectionName);
 
-            if ((secretsCollection != null) && (secretsCollection.getUsers() != null))
+            UserAccount userAccount = this.getStoredUserAccount(secretsCollection, userId);
+
+            if (userAccount != null)
             {
-                UserAccount userAccount = secretsCollection.getUsers().get(userId);
-                if (userAccount != null)
-                {
-                    return populateUserAccount(userId, userAccount, secretsCollection.getNamedLists());
-                }
+                return populateUserAccount(userId, userAccount, secretsCollection.getNamedLists());
             }
         }
 
@@ -479,13 +477,11 @@ public class YAMLSecretsStoreConnector extends SecretsStoreConnector
         {
             SecretsCollection secretsCollection = secretsStore.getSecretsCollections().get(secretsCollectionName);
 
-            if ((secretsCollection != null) && (secretsCollection.getUsers() != null))
+            UserAccount userAccount = this.getStoredUserAccount(secretsCollection, userId);
+
+            if (userAccount != null)
             {
-                UserAccount userAccount = secretsCollection.getUsers().get(userId);
-                if (userAccount != null)
-                {
-                    return populateUserAccount(userId, userAccount, secretsCollection.getNamedLists());
-                }
+                return populateUserAccount(userId, userAccount, secretsCollection.getNamedLists());
             }
         }
 
@@ -712,12 +708,7 @@ public class YAMLSecretsStoreConnector extends SecretsStoreConnector
 
             if (secretsCollection != null)
             {
-                if (secretsCollection.getUsers() == null)
-                {
-                    secretsCollection.setUsers(new HashMap<>());
-                }
-
-                UserAccount storedUserAccount = secretsCollection.getUsers().get(userId);
+                UserAccount storedUserAccount = this.getStoredUserAccount(secretsCollection, userId);
 
                 /*
                  * Ensure properties from a subtype are not included
@@ -777,7 +768,15 @@ public class YAMLSecretsStoreConnector extends SecretsStoreConnector
                 /*
                  * Set up the user account and its memberships ...
                  */
-                secretsCollection.getUsers().put(userId, newUserAccount);
+                Map<String, UserAccount> users = secretsCollection.getUsers();
+
+                if (users == null)
+                {
+                    users = new HashMap<>();
+                }
+
+                users.put(userId, newUserAccount);
+                secretsCollection.setUsers(users);
                 secretsCollection.setNamedLists(namedLists);
 
                 saveSecrets();
@@ -1044,12 +1043,7 @@ public class YAMLSecretsStoreConnector extends SecretsStoreConnector
 
         SecretsCollection secretsCollection = this.getSecretsCollection();
 
-        UserAccount storedUserAccount = null;
-
-        if ((secretsCollection != null) && (secretsCollection.getUsers() != null))
-        {
-            storedUserAccount = secretsCollection.getUsers().get(userId);
-        }
+        UserAccount storedUserAccount = this.getStoredUserAccount(secretsCollection, userId);
 
         boolean inAccount = (storedUserAccount != null) &&
                 (((storedUserAccount.getSecurityRoles() != null) && (storedUserAccount.getSecurityRoles().contains(listName))) ||
@@ -1117,7 +1111,10 @@ public class YAMLSecretsStoreConnector extends SecretsStoreConnector
         {
             if (inAccount)
             {
-                secretsCollection.getUsers().put(userId, newUserAccount);
+                Map<String, UserAccount> users = secretsCollection.getUsers();
+
+                users.put(userId, newUserAccount);
+                secretsCollection.setUsers(users);
             }
 
             secretsCollection.setNamedLists(namedLists);
@@ -1125,6 +1122,30 @@ public class YAMLSecretsStoreConnector extends SecretsStoreConnector
 
             userAccountMap.remove(userId);
         }
+    }
+
+
+    /**
+     * Return the account stored for a user in a secrets collection, without its named list memberships.
+     *
+     * @param secretsCollection collection to look in (may be null)
+     * @param userId user to look for
+     * @return stored account or null if the user has no account
+     */
+    private UserAccount getStoredUserAccount(SecretsCollection secretsCollection,
+                                             String            userId)
+    {
+        if (secretsCollection != null)
+        {
+            Map<String, UserAccount> users = secretsCollection.getUsers();
+
+            if (users != null)
+            {
+                return users.get(userId);
+            }
+        }
+
+        return null;
     }
 
 
@@ -1241,9 +1262,12 @@ public class YAMLSecretsStoreConnector extends SecretsStoreConnector
 
             if (secretsCollection != null)
             {
-                if (secretsCollection.getUsers() != null)
+                Map<String, UserAccount> users = secretsCollection.getUsers();
+
+                if (users != null)
                 {
-                    secretsCollection.getUsers().remove(userId);
+                    users.remove(userId);
+                    secretsCollection.setUsers(users);
                 }
 
                 if (secretsCollection.getNamedLists() != null)
