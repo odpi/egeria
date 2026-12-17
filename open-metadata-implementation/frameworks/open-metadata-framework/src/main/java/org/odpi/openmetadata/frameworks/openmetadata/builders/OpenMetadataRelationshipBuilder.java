@@ -733,6 +733,70 @@ public class OpenMetadataRelationshipBuilder
                                                                          OpenMetadataProperty.DATA_EXCHANGED.name,
                                                                          solutionLinkingWireProperties.getDataExchanged());
                 }
+                else if (properties instanceof GlossaryTermRelationshipProperties glossaryTermRelationshipProperties)
+                {
+                    elementProperties = propertyHelper.addStringProperty(elementProperties,
+                                                                         OpenMetadataProperty.EXPRESSION.name,
+                                                                         glossaryTermRelationshipProperties.getExpression());
+
+                    elementProperties = propertyHelper.addIntProperty(elementProperties,
+                                                                      OpenMetadataProperty.CONFIDENCE.name,
+                                                                      glossaryTermRelationshipProperties.getConfidence());
+
+                    if (glossaryTermRelationshipProperties.getTermRelationshipStatus() != null)
+                    {
+                        elementProperties = propertyHelper.addEnumProperty(elementProperties,
+                                                                           OpenMetadataProperty.TERM_RELATIONSHIP_STATUS.name,
+                                                                           TermRelationshipStatus.getOpenTypeName(),
+                                                                           glossaryTermRelationshipProperties.getTermRelationshipStatus().name());
+                    }
+
+                    elementProperties = propertyHelper.addStringProperty(elementProperties,
+                                                                         OpenMetadataProperty.STEWARD.name,
+                                                                         glossaryTermRelationshipProperties.getSteward());
+
+                    elementProperties = propertyHelper.addStringProperty(elementProperties,
+                                                                         OpenMetadataProperty.SOURCE.name,
+                                                                         glossaryTermRelationshipProperties.getSource());
+                }
+                else if (properties instanceof SemanticAssignmentProperties semanticAssignmentProperties)
+                {
+                    elementProperties = propertyHelper.addStringProperty(elementProperties,
+                                                                         OpenMetadataProperty.EXPRESSION.name,
+                                                                         semanticAssignmentProperties.getExpression());
+
+                    elementProperties = propertyHelper.addIntProperty(elementProperties,
+                                                                      OpenMetadataProperty.CONFIDENCE.name,
+                                                                      semanticAssignmentProperties.getConfidence());
+
+                    if (semanticAssignmentProperties.getTermAssignmentStatus() != null)
+                    {
+                        elementProperties = propertyHelper.addEnumProperty(elementProperties,
+                                                                           OpenMetadataProperty.TERM_ASSIGNMENT_STATUS.name,
+                                                                           TermAssignmentStatus.getOpenTypeName(),
+                                                                           semanticAssignmentProperties.getTermAssignmentStatus().name());
+                    }
+
+                    elementProperties = propertyHelper.addStringProperty(elementProperties,
+                                                                         OpenMetadataProperty.STEWARD.name,
+                                                                         semanticAssignmentProperties.getSteward());
+
+                    elementProperties = propertyHelper.addStringProperty(elementProperties,
+                                                                         OpenMetadataProperty.STEWARD_TYPE_NAME.name,
+                                                                         semanticAssignmentProperties.getStewardTypeName());
+
+                    elementProperties = propertyHelper.addStringProperty(elementProperties,
+                                                                         OpenMetadataProperty.STEWARD_PROPERTY_NAME.name,
+                                                                         semanticAssignmentProperties.getStewardPropertyName());
+
+                    elementProperties = propertyHelper.addStringProperty(elementProperties,
+                                                                         OpenMetadataProperty.SOURCE.name,
+                                                                         semanticAssignmentProperties.getSource());
+
+                    elementProperties = propertyHelper.addStringProperty(elementProperties,
+                                                                         OpenMetadataProperty.NOTES.name,
+                                                                         semanticAssignmentProperties.getNotes());
+                }
             }
             else if (properties instanceof NetworkGatewayLinkProperties networkGatewayLinkProperties)
             {
@@ -1152,36 +1216,6 @@ public class OpenMetadataRelationshipBuilder
                                                                      foreignKeyProperties.getSource());
 
             }
-            else if (properties instanceof GlossaryTermRelationshipProperties glossaryTermRelationshipProperties)
-            {
-                elementProperties = propertyHelper.addStringProperty(elementProperties,
-                                                                     OpenMetadataProperty.EXPRESSION.name,
-                                                                     glossaryTermRelationshipProperties.getExpression());
-
-                elementProperties = propertyHelper.addIntProperty(elementProperties,
-                                                                  OpenMetadataProperty.CONFIDENCE.name,
-                                                                  glossaryTermRelationshipProperties.getConfidence());
-
-                elementProperties = propertyHelper.addStringProperty(elementProperties,
-                                                                     OpenMetadataProperty.DESCRIPTION.name,
-                                                                     glossaryTermRelationshipProperties.getDescription());
-
-                if (glossaryTermRelationshipProperties.getTermRelationshipStatus() != null)
-                {
-                    elementProperties = propertyHelper.addEnumProperty(elementProperties,
-                                                                       OpenMetadataProperty.TERM_RELATIONSHIP_STATUS.name,
-                                                                       TermRelationshipStatus.getOpenTypeName(),
-                                                                       glossaryTermRelationshipProperties.getTermRelationshipStatus().name());
-                }
-
-                elementProperties = propertyHelper.addStringProperty(elementProperties,
-                                                                     OpenMetadataProperty.STEWARD.name,
-                                                                     glossaryTermRelationshipProperties.getSteward());
-
-                elementProperties = propertyHelper.addStringProperty(elementProperties,
-                                                                     OpenMetadataProperty.SOURCE.name,
-                                                                     glossaryTermRelationshipProperties.getSource());
-            }
             else if (properties instanceof GovernanceActionExecutorProperties governanceActionExecutorProperties)
             {
                 elementProperties = propertyHelper.addStringProperty(elementProperties,
@@ -1535,48 +1569,6 @@ public class OpenMetadataRelationshipBuilder
                 elementProperties = propertyHelper.addStringProperty(elementProperties,
                                                                      OpenMetadataProperty.SAMPLING_METHOD.name,
                                                                      sampleDataProperties.getSamplingMethod());
-            }
-            else if (properties instanceof SemanticAssignmentProperties semanticAssignmentProperties)
-            {
-                elementProperties = propertyHelper.addStringProperty(elementProperties,
-                                                                     OpenMetadataProperty.EXPRESSION.name,
-                                                                     semanticAssignmentProperties.getExpression());
-
-                elementProperties = propertyHelper.addIntProperty(elementProperties,
-                                                                  OpenMetadataProperty.CONFIDENCE.name,
-                                                                  semanticAssignmentProperties.getConfidence());
-
-                elementProperties = propertyHelper.addStringProperty(elementProperties,
-                                                                     OpenMetadataProperty.DESCRIPTION.name,
-                                                                     semanticAssignmentProperties.getDescription());
-
-                if (semanticAssignmentProperties.getTermAssignmentStatus() != null)
-                {
-                    elementProperties = propertyHelper.addEnumProperty(elementProperties,
-                                                                       OpenMetadataProperty.TERM_ASSIGNMENT_STATUS.name,
-                                                                       TermAssignmentStatus.getOpenTypeName(),
-                                                                       semanticAssignmentProperties.getTermAssignmentStatus().name());
-                }
-
-                elementProperties = propertyHelper.addStringProperty(elementProperties,
-                                                                     OpenMetadataProperty.STEWARD.name,
-                                                                     semanticAssignmentProperties.getSteward());
-
-                elementProperties = propertyHelper.addStringProperty(elementProperties,
-                                                                     OpenMetadataProperty.STEWARD_TYPE_NAME.name,
-                                                                     semanticAssignmentProperties.getStewardTypeName());
-
-                elementProperties = propertyHelper.addStringProperty(elementProperties,
-                                                                     OpenMetadataProperty.STEWARD_PROPERTY_NAME.name,
-                                                                     semanticAssignmentProperties.getStewardPropertyName());
-
-                elementProperties = propertyHelper.addStringProperty(elementProperties,
-                                                                     OpenMetadataProperty.SOURCE.name,
-                                                                     semanticAssignmentProperties.getSource());
-
-                elementProperties = propertyHelper.addStringProperty(elementProperties,
-                                                                     OpenMetadataProperty.NOTES.name,
-                                                                     semanticAssignmentProperties.getNotes());
             }
             else if (properties instanceof SourcedFromProperties sourcedFromProperties)
             {

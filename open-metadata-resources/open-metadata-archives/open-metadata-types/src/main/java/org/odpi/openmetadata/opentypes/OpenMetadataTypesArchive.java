@@ -166,6 +166,9 @@ public class OpenMetadataTypesArchive
         add0208DataValues();
         update0265AnalyticsAssets();
         update0280SoftwareDevelopmentAssets();
+        update0350RelatedTerms();
+        update0360Contexts();
+        update0370SemanticAssignment();
         update0438NamingStandards();
         update0463EngineActions();
         update0464DynamicIntegrationGroups();
@@ -850,6 +853,293 @@ public class OpenMetadataTypesArchive
         classificationDef.setPropertiesDefinition(properties);
 
         return classificationDef;
+    }
+
+
+    /*
+     * -------------------------------------------------------------------------------------------------------
+     */
+
+    /**
+     * The related term relationships gain the label attribute by inheriting from LabeledRelationship, and two
+     * new relationships, MoreDetail and FollowOn, support navigation through the terms of a glossary.
+     */
+    private void update0350RelatedTerms()
+    {
+        this.archiveBuilder.addTypeDefPatch(updateRelatedTermRelationship());
+        this.archiveBuilder.addTypeDefPatch(updateSynonymRelationship());
+        this.archiveBuilder.addTypeDefPatch(updateAntonymRelationship());
+        this.archiveBuilder.addTypeDefPatch(updatePreferredTermRelationship());
+        this.archiveBuilder.addTypeDefPatch(updateReplacementTermRelationship());
+        this.archiveBuilder.addTypeDefPatch(updateISARelationshipRelationship());
+        this.archiveBuilder.addRelationshipDef(getMoreDetailRelationship());
+        this.archiveBuilder.addRelationshipDef(getFollowOnRelationship());
+    }
+
+    /**
+     * RelatedTerm gains the label attribute by inheriting from LabeledRelationship.
+     *
+     * @return patch
+     */
+    private TypeDefPatch updateRelatedTermRelationship()
+    {
+        TypeDefPatch typeDefPatch = archiveBuilder.getPatchForType(OpenMetadataType.RELATED_TERM_RELATIONSHIP.typeName);
+
+        typeDefPatch.setUpdatedBy(originatorName);
+        typeDefPatch.setUpdateTime(creationDate);
+        typeDefPatch.setSuperType(this.archiveBuilder.getRelationshipDef(OpenMetadataType.LABELED_RELATIONSHIP.typeName));
+
+        return typeDefPatch;
+    }
+
+    /**
+     * Synonym gains the label attribute by inheriting from LabeledRelationship.
+     *
+     * @return patch
+     */
+    private TypeDefPatch updateSynonymRelationship()
+    {
+        TypeDefPatch typeDefPatch = archiveBuilder.getPatchForType(OpenMetadataType.SYNONYM_RELATIONSHIP.typeName);
+
+        typeDefPatch.setUpdatedBy(originatorName);
+        typeDefPatch.setUpdateTime(creationDate);
+        typeDefPatch.setSuperType(this.archiveBuilder.getRelationshipDef(OpenMetadataType.LABELED_RELATIONSHIP.typeName));
+
+        return typeDefPatch;
+    }
+
+    /**
+     * Antonym gains the label attribute by inheriting from LabeledRelationship.
+     *
+     * @return patch
+     */
+    private TypeDefPatch updateAntonymRelationship()
+    {
+        TypeDefPatch typeDefPatch = archiveBuilder.getPatchForType(OpenMetadataType.ANTONYM_RELATIONSHIP.typeName);
+
+        typeDefPatch.setUpdatedBy(originatorName);
+        typeDefPatch.setUpdateTime(creationDate);
+        typeDefPatch.setSuperType(this.archiveBuilder.getRelationshipDef(OpenMetadataType.LABELED_RELATIONSHIP.typeName));
+
+        return typeDefPatch;
+    }
+
+    /**
+     * PreferredTerm gains the label attribute by inheriting from LabeledRelationship.
+     *
+     * @return patch
+     */
+    private TypeDefPatch updatePreferredTermRelationship()
+    {
+        TypeDefPatch typeDefPatch = archiveBuilder.getPatchForType(OpenMetadataType.PREFERRED_TERM_RELATIONSHIP.typeName);
+
+        typeDefPatch.setUpdatedBy(originatorName);
+        typeDefPatch.setUpdateTime(creationDate);
+        typeDefPatch.setSuperType(this.archiveBuilder.getRelationshipDef(OpenMetadataType.LABELED_RELATIONSHIP.typeName));
+
+        return typeDefPatch;
+    }
+
+    /**
+     * ReplacementTerm gains the label attribute by inheriting from LabeledRelationship.
+     *
+     * @return patch
+     */
+    private TypeDefPatch updateReplacementTermRelationship()
+    {
+        TypeDefPatch typeDefPatch = archiveBuilder.getPatchForType(OpenMetadataType.REPLACEMENT_TERM_RELATIONSHIP.typeName);
+
+        typeDefPatch.setUpdatedBy(originatorName);
+        typeDefPatch.setUpdateTime(creationDate);
+        typeDefPatch.setSuperType(this.archiveBuilder.getRelationshipDef(OpenMetadataType.LABELED_RELATIONSHIP.typeName));
+
+        return typeDefPatch;
+    }
+
+    /**
+     * ISARelationship gains the label attribute by inheriting from LabeledRelationship.
+     *
+     * @return patch
+     */
+    private TypeDefPatch updateISARelationshipRelationship()
+    {
+        TypeDefPatch typeDefPatch = archiveBuilder.getPatchForType(OpenMetadataType.ISA_RELATIONSHIP.typeName);
+
+        typeDefPatch.setUpdatedBy(originatorName);
+        typeDefPatch.setUpdateTime(creationDate);
+        typeDefPatch.setSuperType(this.archiveBuilder.getRelationshipDef(OpenMetadataType.LABELED_RELATIONSHIP.typeName));
+
+        return typeDefPatch;
+    }
+
+    /**
+     * MoreDetail links a glossary term to a glossary term that describes a more detailed concept than the parent term.
+     *
+     * @return relationship definition
+     */
+    private RelationshipDef getMoreDetailRelationship()
+    {
+        RelationshipDef relationshipDef = archiveHelper.getBasicRelationshipDef(OpenMetadataType.MORE_DETAIL_RELATIONSHIP,
+                                                                                this.archiveBuilder.getRelationshipDef(OpenMetadataType.LABELED_RELATIONSHIP.typeName),
+                                                                                ClassificationPropagationRule.NONE);
+
+        RelationshipEndDef relationshipEndDef;
+
+        /*
+         * Set up end 1.
+         */
+        final String                     end1AttributeName            = "summarizes";
+        final String                     end1AttributeDescription     = "Glossary terms that describe a more general concept that this glossary term provides more detail for.";
+        final String                     end1AttributeDescriptionGUID = null;
+
+        relationshipEndDef = archiveHelper.getRelationshipEndDef(this.archiveBuilder.getEntityDef(OpenMetadataType.GLOSSARY_TERM.typeName),
+                                                                 end1AttributeName,
+                                                                 end1AttributeDescription,
+                                                                 end1AttributeDescriptionGUID,
+                                                                 RelationshipEndCardinality.ANY_NUMBER);
+        relationshipDef.setEndDef1(relationshipEndDef);
+
+        /*
+         * Set up end 2.
+         */
+        final String                     end2AttributeName            = "digsDeeper";
+        final String                     end2AttributeDescription     = "Glossary terms that describe a more detailed concept than this glossary term.";
+        final String                     end2AttributeDescriptionGUID = null;
+
+        relationshipEndDef = archiveHelper.getRelationshipEndDef(this.archiveBuilder.getEntityDef(OpenMetadataType.GLOSSARY_TERM.typeName),
+                                                                 end2AttributeName,
+                                                                 end2AttributeDescription,
+                                                                 end2AttributeDescriptionGUID,
+                                                                 RelationshipEndCardinality.ANY_NUMBER);
+        relationshipDef.setEndDef2(relationshipEndDef);
+
+        /*
+         * Build the attributes - label and description come from LabeledRelationship.
+         */
+        List<TypeDefAttribute> properties = new ArrayList<>();
+
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.EXPRESSION));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.CONFIDENCE));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.STEWARD));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.SOURCE));
+        properties.add(archiveHelper.getEnumTypeDefAttribute(OpenMetadataProperty.TERM_RELATIONSHIP_STATUS));
+
+        relationshipDef.setPropertiesDefinition(properties);
+
+        return relationshipDef;
+    }
+
+    /**
+     * FollowOn links a glossary term to a glossary term that describes a related topic that may be of interest if the parent term is interesting.
+     *
+     * @return relationship definition
+     */
+    private RelationshipDef getFollowOnRelationship()
+    {
+        RelationshipDef relationshipDef = archiveHelper.getBasicRelationshipDef(OpenMetadataType.FOLLOW_ON_RELATIONSHIP,
+                                                                                this.archiveBuilder.getRelationshipDef(OpenMetadataType.LABELED_RELATIONSHIP.typeName),
+                                                                                ClassificationPropagationRule.NONE);
+
+        RelationshipEndDef relationshipEndDef;
+
+        /*
+         * Set up end 1.
+         */
+        final String                     end1AttributeName            = "introduces";
+        final String                     end1AttributeDescription     = "Glossary terms that lead on to this glossary term.";
+        final String                     end1AttributeDescriptionGUID = null;
+
+        relationshipEndDef = archiveHelper.getRelationshipEndDef(this.archiveBuilder.getEntityDef(OpenMetadataType.GLOSSARY_TERM.typeName),
+                                                                 end1AttributeName,
+                                                                 end1AttributeDescription,
+                                                                 end1AttributeDescriptionGUID,
+                                                                 RelationshipEndCardinality.ANY_NUMBER);
+        relationshipDef.setEndDef1(relationshipEndDef);
+
+        /*
+         * Set up end 2.
+         */
+        final String                     end2AttributeName            = "learnMore";
+        final String                     end2AttributeDescription     = "Glossary terms that describe related topics that may be of interest to someone reading this glossary term.";
+        final String                     end2AttributeDescriptionGUID = null;
+
+        relationshipEndDef = archiveHelper.getRelationshipEndDef(this.archiveBuilder.getEntityDef(OpenMetadataType.GLOSSARY_TERM.typeName),
+                                                                 end2AttributeName,
+                                                                 end2AttributeDescription,
+                                                                 end2AttributeDescriptionGUID,
+                                                                 RelationshipEndCardinality.ANY_NUMBER);
+        relationshipDef.setEndDef2(relationshipEndDef);
+
+        /*
+         * Build the attributes - label and description come from LabeledRelationship.
+         */
+        List<TypeDefAttribute> properties = new ArrayList<>();
+
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.EXPRESSION));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.CONFIDENCE));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.STEWARD));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.SOURCE));
+        properties.add(archiveHelper.getEnumTypeDefAttribute(OpenMetadataProperty.TERM_RELATIONSHIP_STATUS));
+
+        relationshipDef.setPropertiesDefinition(properties);
+
+        return relationshipDef;
+    }
+
+    /*
+     * -------------------------------------------------------------------------------------------------------
+     */
+
+    /**
+     * UsedInContext gains the label attribute by inheriting from LabeledRelationship.
+     */
+    private void update0360Contexts()
+    {
+        this.archiveBuilder.addTypeDefPatch(updateUsedInContextRelationship());
+    }
+
+    /**
+     * UsedInContext gains the label attribute by inheriting from LabeledRelationship.
+     *
+     * @return patch
+     */
+    private TypeDefPatch updateUsedInContextRelationship()
+    {
+        TypeDefPatch typeDefPatch = archiveBuilder.getPatchForType(OpenMetadataType.USED_IN_CONTEXT_RELATIONSHIP.typeName);
+
+        typeDefPatch.setUpdatedBy(originatorName);
+        typeDefPatch.setUpdateTime(creationDate);
+        typeDefPatch.setSuperType(this.archiveBuilder.getRelationshipDef(OpenMetadataType.LABELED_RELATIONSHIP.typeName));
+
+        return typeDefPatch;
+    }
+
+    /*
+     * -------------------------------------------------------------------------------------------------------
+     */
+
+    /**
+     * SemanticAssignment gains the label attribute by inheriting from LabeledRelationship.
+     */
+    private void update0370SemanticAssignment()
+    {
+        this.archiveBuilder.addTypeDefPatch(updateSemanticAssignmentRelationship());
+    }
+
+    /**
+     * SemanticAssignment gains the label attribute by inheriting from LabeledRelationship.
+     *
+     * @return patch
+     */
+    private TypeDefPatch updateSemanticAssignmentRelationship()
+    {
+        TypeDefPatch typeDefPatch = archiveBuilder.getPatchForType(OpenMetadataType.SEMANTIC_ASSIGNMENT_RELATIONSHIP.typeName);
+
+        typeDefPatch.setUpdatedBy(originatorName);
+        typeDefPatch.setUpdateTime(creationDate);
+        typeDefPatch.setSuperType(this.archiveBuilder.getRelationshipDef(OpenMetadataType.LABELED_RELATIONSHIP.typeName));
+
+        return typeDefPatch;
     }
 
 

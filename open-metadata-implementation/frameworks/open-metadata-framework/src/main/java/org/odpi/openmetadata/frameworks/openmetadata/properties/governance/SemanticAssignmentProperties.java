@@ -7,7 +7,7 @@ import com.fasterxml.jackson.annotation.JsonAutoDetect;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import org.odpi.openmetadata.frameworks.openmetadata.enums.TermAssignmentStatus;
-import org.odpi.openmetadata.frameworks.openmetadata.properties.RelationshipBeanProperties;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.LabeledRelationshipProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.types.OpenMetadataType;
 
 import java.util.Objects;
@@ -17,14 +17,14 @@ import static com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.PUBLIC_
 
 /**
  * SemanticAssignmentProperties links an element to a glossary term to indicate that the glossary term describes its meaning.
+ * The label and description are inherited from LabeledRelationshipProperties.
  */
 @JsonAutoDetect(getterVisibility = PUBLIC_ONLY, setterVisibility = PUBLIC_ONLY, fieldVisibility = NONE)
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonIgnoreProperties(ignoreUnknown = true)
-public class SemanticAssignmentProperties extends RelationshipBeanProperties
+public class SemanticAssignmentProperties extends LabeledRelationshipProperties
 {
     private String               expression           = null;
-    private String               description          = null;
     private TermAssignmentStatus termAssignmentStatus = null;
     private Integer              confidence           = null;
     private String               steward              = null;
@@ -56,7 +56,6 @@ public class SemanticAssignmentProperties extends RelationshipBeanProperties
         if (template != null)
         {
             expression = template.getExpression();
-            description          = template.getDescription();
             termAssignmentStatus = template.getTermAssignmentStatus();
             confidence           = template.getConfidence();
             steward = template.getSteward();
@@ -87,28 +86,6 @@ public class SemanticAssignmentProperties extends RelationshipBeanProperties
     public String getExpression()
     {
         return expression;
-    }
-
-
-    /**
-     * Set up description of the relationship.
-     *
-     * @param description String
-     */
-    public void setDescription(String description)
-    {
-        this.description = description;
-    }
-
-
-    /**
-     * Return the description for the relationship.
-     *
-     * @return String description
-     */
-    public String getDescription()
-    {
-        return description;
     }
 
 
@@ -278,7 +255,6 @@ public class SemanticAssignmentProperties extends RelationshipBeanProperties
     {
         return "SemanticAssignmentProperties{" +
                 "expression='" + expression + '\'' +
-                ", description='" + description + '\'' +
                 ", termAssignmentStatus=" + termAssignmentStatus +
                 ", confidence=" + confidence +
                 ", steward='" + steward + '\'' +
@@ -313,7 +289,6 @@ public class SemanticAssignmentProperties extends RelationshipBeanProperties
         }
         return Objects.equals(confidence, that.confidence) &&
                 Objects.equals(expression, that.expression) &&
-                Objects.equals(description, that.description) &&
                 termAssignmentStatus == that.termAssignmentStatus &&
                 Objects.equals(steward, that.steward) &&
                 Objects.equals(stewardTypeName, that.stewardTypeName) &&
@@ -331,6 +306,6 @@ public class SemanticAssignmentProperties extends RelationshipBeanProperties
     @Override
     public int hashCode()
     {
-        return Objects.hash(super.hashCode(), expression, description, termAssignmentStatus, confidence, steward, stewardTypeName, stewardPropertyName, notes, source);
+        return Objects.hash(super.hashCode(), expression, termAssignmentStatus, confidence, steward, stewardTypeName, stewardPropertyName, notes, source);
     }
 }

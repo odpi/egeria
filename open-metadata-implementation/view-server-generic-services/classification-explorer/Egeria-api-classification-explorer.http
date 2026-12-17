@@ -1829,6 +1829,7 @@ Content-Type: application/json
    "class" : "NewRelationshipRequestBody",
    "properties" : {
      "class": "SemanticAssignmentProperties",
+     "label" : "add value here",
      "expression" : "add value here",
      "description" : "add value here",
      "termAssignmentStatus" : "VALIDATED",
