@@ -479,6 +479,38 @@ public class OpenMetadataSecurityConnector extends ConnectorBase implements Audi
 
 
     /**
+     * Write an audit log message and throw an exception to report that the user directory could not be used
+     * when working with a user's account.  This is deliberately distinct from an unknown user: the caller cannot
+     * tell whether the user exists (or whether a change was made), so it must not treat them as unknown
+     * (or as an ordinary user).
+     *
+     * @param userId user being worked with
+     * @param operation what was being done to the user's account - such as retrieve, save or delete
+     * @param underLyingException exception from the user directory
+     * @param methodName calling method
+     * @throws PropertyServerException always
+     */
+    protected void throwUserDirectoryUnavailable(String    userId,
+                                                 String    operation,
+                                                 Exception underLyingException,
+                                                 String    methodName) throws PropertyServerException
+    {
+        logRecord(methodName,
+                  OpenMetadataSecurityAuditCode.USER_DIRECTORY_UNAVAILABLE.getMessageDefinition(underLyingException.getClass().getName(),
+                                                                                                operation,
+                                                                                                userId,
+                                                                                                underLyingException.getMessage()));
+
+        throw new PropertyServerException(OpenMetadataSecurityErrorCode.USER_DIRECTORY_UNAVAILABLE.getMessageDefinition(underLyingException.getClass().getName(),
+                                                                                                                         operation,
+                                                                                                                         userId,
+                                                                                                                         underLyingException.getMessage()),
+                                          this.getClass().getName(),
+                                          methodName,
+                                          underLyingException);
+    }
+
+    /**
      * Write an audit log message and throw an exception to record
      * unauthorized access.
      *

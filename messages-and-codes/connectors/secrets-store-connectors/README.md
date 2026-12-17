@@ -6,7 +6,7 @@
 
 These connectors supply the credentials that other connectors need when they call a third party technology.
 
-This directory documents 5 messages in 2 message sets.  Return to the [messages and codes index](../../README.md).
+This directory documents 8 messages in 2 message sets.  Return to the [messages and codes index](../../README.md).
 
 
 ## Message sets
@@ -14,7 +14,7 @@ This directory documents 5 messages in 2 message sets.  Return to the [messages 
 | Message set | Type | Message identifiers | Messages | Further reading |
 |---|---|---|---|---|
 | [YAMLAuditCode](YAMLAuditCode.md) | Audit log messages | `YAML-SECRETS-STORE-CONNECTOR-` | 4 | <https://egeria-project.org/concepts/secrets-store-connector/> |
-| [YAMLErrorCode](YAMLErrorCode.md) | Exception messages | `YAML-SECRETS-STORE-CONNECTOR-500-` | 1 | <https://egeria-project.org/concepts/secrets-store-connector/> |
+| [YAMLErrorCode](YAMLErrorCode.md) | Exception messages | `YAML-SECRETS-STORE-CONNECTOR-` | 4 | <https://egeria-project.org/concepts/secrets-store-connector/> |
 
 
 ----

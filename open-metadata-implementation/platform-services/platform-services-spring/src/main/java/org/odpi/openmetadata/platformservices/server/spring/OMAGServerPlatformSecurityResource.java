@@ -201,6 +201,64 @@ public class OMAGServerPlatformSecurityResource
 
 
     /**
+     * Add a user as a direct member of a security list (a security role or group) in the platform security
+     * connector, leaving the rest of their account unchanged.  Nothing changes if the user is already a direct
+     * member.  The user must have an account and the security list must already be defined.
+     *
+     * @param accountUserId    user id of the account
+     * @param securityListName name of the security list
+     * @param delegatingUserId external userId making request
+     * @return void response or
+     * InvalidParameterException the security list is not defined, or the request is not supported or
+     * UserNotAuthorizedException the caller is not a platform operator, or the user is not known or
+     * PropertyServerException the user directory could not be used.
+     */
+    @PostMapping(path = "/user-accounts/{accountUserId}/security-lists/{securityListName}/add")
+    @SecurityRequirement(name = "BearerAuthorization")
+
+    @Operation(summary="addUserToSecurityList",
+            description="Add a user as a direct member of a security list (a security role or group) in the platform security connector, leaving the rest of their account unchanged.",
+            externalDocs=@ExternalDocumentation(description="Metadata Security",
+                    url="https://egeria-project.org/features/metadata-security/overview/"))
+
+    public VoidResponse addUserToSecurityList(@Parameter(description="account user id")  @PathVariable String accountUserId,
+                                              @Parameter(description="security list name")  @PathVariable String securityListName,
+                                              @Parameter(description="delegating user id")  @RequestParam(required = false) String delegatingUserId)
+    {
+        return adminSecurityAPI.addUserToSecurityList(delegatingUserId, accountUserId, securityListName);
+    }
+
+
+    /**
+     * Remove a user's membership of a security list (a security role or group) in the platform security
+     * connector, leaving the rest of their account unchanged.  Nothing changes if the user is not a member.
+     * A membership the user only has through a nested list cannot be removed this way.
+     *
+     * @param accountUserId    user id of the account
+     * @param securityListName name of the security list
+     * @param delegatingUserId external userId making request
+     * @return void response or
+     * InvalidParameterException the security list is not defined, the membership is inherited, or the request is not supported or
+     * UserNotAuthorizedException the caller is not a platform operator or
+     * PropertyServerException the user directory could not be used.
+     */
+    @PostMapping(path = "/user-accounts/{accountUserId}/security-lists/{securityListName}/remove")
+    @SecurityRequirement(name = "BearerAuthorization")
+
+    @Operation(summary="removeUserFromSecurityList",
+            description="Remove a user's membership of a security list (a security role or group) in the platform security connector, leaving the rest of their account unchanged.  A membership the user only has through a nested list cannot be removed this way.",
+            externalDocs=@ExternalDocumentation(description="Metadata Security",
+                    url="https://egeria-project.org/features/metadata-security/overview/"))
+
+    public VoidResponse removeUserFromSecurityList(@Parameter(description="account user id")  @PathVariable String accountUserId,
+                                                   @Parameter(description="security list name")  @PathVariable String securityListName,
+                                                   @Parameter(description="delegating user id")  @RequestParam(required = false) String delegatingUserId)
+    {
+        return adminSecurityAPI.removeUserFromSecurityList(delegatingUserId, accountUserId, securityListName);
+    }
+
+
+    /**
      * Set up a security access control in the platform metadata security connector
      *
      * @param delegatingUserId external userId making request

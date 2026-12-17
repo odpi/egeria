@@ -118,6 +118,62 @@ public class SecurityOfficerResource
     }
 
 
+    /**
+     * Add a user as a direct member of a security list (a security role or group) in the platform security
+     * connector, leaving the rest of their account unchanged.  Nothing changes if the user is already a direct
+     * member.  The user must have an account and the security list must already be defined.
+     *
+     * @param serverName  name of called server
+     * @param platformGUID unique identifier of the platform
+     * @param accountUserId    user id of the account
+     * @param securityListName name of the security list
+     * @return void response
+     */
+    @PostMapping(path = "/platforms/{platformGUID}/user-accounts/{accountUserId}/security-lists/{securityListName}/add")
+    @SecurityRequirement(name = "BearerAuthorization")
+
+    @Operation(summary="addUserToSecurityList",
+            description="Add a user as a direct member of a security list (a security role or group) in the platform security connector, leaving the rest of their account unchanged.",
+            externalDocs=@ExternalDocumentation(description="Metadata Security",
+                    url="https://egeria-project.org/features/metadata-security/overview/"))
+
+    public VoidResponse addUserToSecurityList(@PathVariable String serverName,
+                                              @PathVariable String platformGUID,
+                                              @PathVariable String accountUserId,
+                                              @PathVariable String securityListName)
+    {
+        return restAPI.addUserToSecurityList(serverName, platformGUID, accountUserId, securityListName);
+    }
+
+
+    /**
+     * Remove a user's membership of a security list (a security role or group) in the platform security
+     * connector, leaving the rest of their account unchanged.  Nothing changes if the user is not a member.
+     * A membership the user only has through a nested list cannot be removed this way.
+     *
+     * @param serverName  name of called server
+     * @param platformGUID unique identifier of the platform
+     * @param accountUserId    user id of the account
+     * @param securityListName name of the security list
+     * @return void response
+     */
+    @PostMapping(path = "/platforms/{platformGUID}/user-accounts/{accountUserId}/security-lists/{securityListName}/remove")
+    @SecurityRequirement(name = "BearerAuthorization")
+
+    @Operation(summary="removeUserFromSecurityList",
+            description="Remove a user's membership of a security list (a security role or group) in the platform security connector, leaving the rest of their account unchanged.  A membership the user only has through a nested list cannot be removed this way.",
+            externalDocs=@ExternalDocumentation(description="Metadata Security",
+                    url="https://egeria-project.org/features/metadata-security/overview/"))
+
+    public VoidResponse removeUserFromSecurityList(@PathVariable String serverName,
+                                                   @PathVariable String platformGUID,
+                                                   @PathVariable String accountUserId,
+                                                   @PathVariable String securityListName)
+    {
+        return restAPI.removeUserFromSecurityList(serverName, platformGUID, accountUserId, securityListName);
+    }
+
+
 
     /**
      * Set up or update a security access control in the platform metadata security connector.

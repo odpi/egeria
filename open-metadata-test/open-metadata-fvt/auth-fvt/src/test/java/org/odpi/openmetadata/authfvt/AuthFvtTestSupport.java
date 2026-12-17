@@ -12,6 +12,8 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.file.Files;
 import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -205,6 +207,128 @@ final class AuthFvtTestSupport
         }
 
         return JSON.convertValue(secrets, Map.class);
+    }
+
+
+    /**
+     * Read the users that are named directly in a named list in the working copy of the user directory.
+     *
+     * @param listName name of the list
+     * @return user ids, empty if the list has none
+     * @throws Exception the file could not be read
+     */
+    static List<String> readNamedListUserMembers(String listName) throws Exception
+    {
+        JsonNode members = readCollection().path("namedLists").path(listName).path("userMembers");
+
+        List<String> results = new ArrayList<>();
+
+        for (JsonNode member : members)
+        {
+            results.add(member.asText());
+        }
+
+        return results;
+    }
+
+
+    /**
+     * Read the security groups recorded directly in a user's account in the working copy of the user
+     * directory (rather than the groups the platform works out from the named lists).
+     *
+     * @param userId user to look up
+     * @return groups, empty if there are none
+     * @throws Exception the file could not be read
+     */
+    static List<String> readStoredSecurityGroups(String userId) throws Exception
+    {
+        JsonNode groups = readCollection().path("users").path(userId).path("securityGroups");
+
+        List<String> results = new ArrayList<>();
+
+        for (JsonNode group : groups)
+        {
+            results.add(group.asText());
+        }
+
+        return results;
+    }
+
+
+    /**
+     * Read the whole working copy of the user directory, so a test can check that a rejected request left it
+     * exactly as it was.
+     *
+     * @return file contents
+     * @throws Exception the file could not be read
+     */
+    static String readUserDirectory() throws Exception
+    {
+        return Files.readString(OMAGPlatformExtension.getUserDirectoryPath());
+    }
+
+
+    /**
+     * Parse a JSON response body.
+     *
+     * @param body response body
+     * @return parsed body
+     * @throws Exception the body is not JSON
+     */
+    static JsonNode parse(String body) throws Exception
+    {
+        return JSON.readTree(body);
+    }
+
+
+    /**
+     * Return the HTTP code that an Egeria REST response reports in its body.  Egeria's REST services return
+     * an exception in the response body, with the HTTP code it maps to, rather than as the status of the
+     * HTTP response itself.
+     *
+     * @param response response from the platform
+     * @return the HTTP status if it is an error, otherwise the relatedHTTPCode in the body (200 if absent)
+     * @throws Exception the body is not JSON
+     */
+    static int reportedHTTPCode(HttpResponse<String> response) throws Exception
+    {
+        if (response.statusCode() >= 400)
+        {
+            return response.statusCode();
+        }
+
+        JsonNode code = parse(response.body()).path("relatedHTTPCode");
+
+        return code.isMissingNode() ? 200 : code.asInt();
+    }
+
+
+    /**
+     * Return the message identifier of the exception that an Egeria REST response reports in its body.
+     *
+     * @param response response from the platform
+     * @return message identifier, or null if there is none
+     * @throws Exception the body is not JSON
+     */
+    static String reportedErrorMessageId(HttpResponse<String> response) throws Exception
+    {
+        JsonNode messageId = parse(response.body()).path("exceptionErrorMessageId");
+
+        return messageId.isMissingNode() || messageId.isNull() ? null : messageId.asText();
+    }
+
+
+    /**
+     * Read the configured secrets collection from the working copy of the user directory.
+     *
+     * @return collection node
+     * @throws Exception the file could not be read
+     */
+    private static JsonNode readCollection() throws Exception
+    {
+        JsonNode root = YAML.readTree(Files.readString(OMAGPlatformExtension.getUserDirectoryPath()));
+
+        return root.path("secretsCollections").path(OMAGPlatformExtension.SECRETS_COLLECTION);
     }
 
 

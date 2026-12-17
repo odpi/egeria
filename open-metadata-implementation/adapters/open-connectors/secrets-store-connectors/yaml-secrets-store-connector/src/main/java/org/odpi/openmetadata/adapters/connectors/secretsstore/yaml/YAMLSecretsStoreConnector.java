@@ -6,10 +6,12 @@ package org.odpi.openmetadata.adapters.connectors.secretsstore.yaml;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
 import org.odpi.openmetadata.adapters.connectors.secretsstore.yaml.ffdc.YAMLAuditCode;
+import org.odpi.openmetadata.adapters.connectors.secretsstore.yaml.ffdc.YAMLErrorCode;
 import org.odpi.openmetadata.frameworks.connectors.properties.users.*;
 import org.odpi.openmetadata.frameworks.connectors.SecretsStoreConnector;
 import org.odpi.openmetadata.frameworks.connectors.controls.SecretsStoreCollectionProperty;
 import org.odpi.openmetadata.frameworks.connectors.ffdc.ConnectorCheckedException;
+import org.odpi.openmetadata.frameworks.connectors.ffdc.OCFErrorCode;
 import org.odpi.openmetadata.frameworks.connectors.properties.beans.Connection;
 import org.odpi.openmetadata.frameworks.openmetadata.ffdc.UserNotAuthorizedException;
 import org.odpi.openmetadata.frameworks.openmetadata.types.OpenMetadataType;
@@ -509,99 +511,14 @@ public class YAMLSecretsStoreConnector extends SecretsStoreConnector
 
             if (securityLists != null)
             {
-                /*
-                 * Locate all the lists that the user is directly named in (memberLists).
-                 */
-                Set<String> memberLists = new HashSet<>();
-
-                for (String listName : securityLists.keySet())
-                {
-                    if ((listName != null) && (securityLists.get(listName) != null))
-                    {
-                        NamedList namedList = securityLists.get(listName);
-
-                        if (namedList.getUserMembers() != null)
-                        {
-                            if (namedList.getUserMembers().contains(userId))
-                            {
-                                memberLists.add(listName);
-                            }
-                        }
-                    }
-                }
-
-                /*
-                 * Navigate to find the parent lists.
-                 */
-                Set<String> parentLists = addParentLists(memberLists, securityLists);
-
-                /*
-                 * Gather the results.
-                 */
-                Set<String> securityRoles = new HashSet<>();
-                Set<String> securityGroups = new HashSet<>();
-
-                /*
-                 * Save any values that are explicitly set up in the user account.
-                 */
-                if (userAccount.getSecurityRoles() != null)
-                {
-                    securityRoles.addAll(userAccount.getSecurityRoles());
-                }
-                if (userAccount.getSecurityGroups() != null)
-                {
-                    securityGroups.addAll(userAccount.getSecurityGroups());
-                }
-
-                /*
-                 * Add both the user groups and roles that the user is directly connected to.
-                 */
-                for (String listName : memberLists)
-                {
-                    String listTypeName = securityLists.get(listName).getListTypeName();
-                    if (OpenMetadataType.SECURITY_ROLE.typeName.equals(listTypeName))
-                    {
-                        securityRoles.add(listName);
-                    }
-                    else if (OpenMetadataType.SECURITY_GROUP.typeName.equals(listTypeName))
-                    {
-                        securityGroups.add(listName);
-                    }
-                }
-
-                /*
-                 * Now add the groups and roles that the user is connected to through a parent list.
-                 */
-                for (String listName : parentLists)
-                {
-                    String listTypeName = securityLists.get(listName).getListTypeName();
-                    if (OpenMetadataType.SECURITY_ROLE.typeName.equals(listTypeName))
-                    {
-                        securityRoles.add(listName);
-                    }
-                    else if (OpenMetadataType.SECURITY_GROUP.typeName.equals(listTypeName))
-                    {
-                        securityGroups.add(listName);
-                    }
-                }
-
-                if (securityRoles.isEmpty())
-                {
-                    newUserAccount.setSecurityRoles(null);
-                }
-                else
-                {
-                    newUserAccount.setSecurityRoles(new ArrayList<>(securityRoles));
-                }
-
-                if (securityGroups.isEmpty())
-                {
-                    newUserAccount.setSecurityGroups(null);
-                }
-                else
-                {
-                    newUserAccount.setSecurityGroups(new ArrayList<>(securityGroups));
-                }
+                newUserAccount.setSecurityRoles(toList(getEffectiveLists(userId,
+                                                                         userAccount.getSecurityRoles(),
+                                                                         OpenMetadataType.SECURITY_ROLE.typeName,
+                                                                         securityLists)));
+                newUserAccount.setSecurityGroups(toList(getEffectiveLists(userId,
+                                                                          userAccount.getSecurityGroups(),
+                                                                          OpenMetadataType.SECURITY_GROUP.typeName,
+                                                                          securityLists)));
             }
 
             userAccountMap.put(userId, newUserAccount);
@@ -609,6 +526,113 @@ public class YAMLSecretsStoreConnector extends SecretsStoreConnector
         }
 
         return null;
+    }
+
+
+    /**
+     * Return the security roles (or groups) that a user has.  This is the values set up explicitly in the user's
+     * account, plus the lists of the requested type that name the user directly, plus the lists of the
+     * requested type that contain (at any depth) a list that names the user directly.
+     *
+     * @param userId user
+     * @param accountValues values explicitly set up in the user's account
+     * @param listTypeName type of list - security role or security group
+     * @param securityLists full set of named lists
+     * @return set of list names
+     */
+    private Set<String> getEffectiveLists(String                 userId,
+                                          List<String>           accountValues,
+                                          String                 listTypeName,
+                                          Map<String, NamedList> securityLists)
+    {
+        Set<String> results = new HashSet<>();
+
+        /*
+         * Save any values that are explicitly set up in the user account.
+         */
+        if (accountValues != null)
+        {
+            for (String accountValue : accountValues)
+            {
+                if (accountValue != null)
+                {
+                    results.add(accountValue);
+                }
+            }
+        }
+
+        if (securityLists != null)
+        {
+            /*
+             * Add the lists the user is directly named in, and the lists they are connected to through a parent list.
+             */
+            Set<String> memberLists = getDirectLists(userId, securityLists);
+            Set<String> allLists    = new HashSet<>(memberLists);
+
+            allLists.addAll(addParentLists(memberLists, securityLists));
+
+            for (String listName : allLists)
+            {
+                NamedList namedList = securityLists.get(listName);
+
+                if ((namedList != null) && (listTypeName.equals(namedList.getListTypeName())))
+                {
+                    results.add(listName);
+                }
+            }
+        }
+
+        return results;
+    }
+
+
+    /**
+     * Locate all the lists that the user is directly named in.
+     *
+     * @param userId user
+     * @param securityLists full set of named lists
+     * @return set of list names
+     */
+    private Set<String> getDirectLists(String                 userId,
+                                       Map<String, NamedList> securityLists)
+    {
+        Set<String> memberLists = new HashSet<>();
+
+        if (securityLists != null)
+        {
+            for (String listName : securityLists.keySet())
+            {
+                NamedList namedList = securityLists.get(listName);
+
+                if ((listName != null) && (namedList != null) &&
+                        (namedList.getUserMembers() != null) && (namedList.getUserMembers().contains(userId)))
+                {
+                    memberLists.add(listName);
+                }
+            }
+        }
+
+        return memberLists;
+    }
+
+
+    /**
+     * Convert a set of names to the list form used in the user account.
+     *
+     * @param names set of names
+     * @return list, or null if the set is empty
+     */
+    private List<String> toList(Set<String> names)
+    {
+        if ((names == null) || (names.isEmpty()))
+        {
+            return null;
+        }
+
+        List<String> results = new ArrayList<>(names);
+        Collections.sort(results);
+
+        return results;
     }
 
 
@@ -642,7 +666,7 @@ public class YAMLSecretsStoreConnector extends SecretsStoreConnector
                     /*
                      * Iterate to find great-grand parent.
                      */
-                    HashSet<String> greatGrandParentGroups = new HashSet<>();;
+                    HashSet<String> greatGrandParentGroups = new HashSet<>();
                     greatGrandParentGroups.add(listName);
 
                     grandParentLists.addAll(addParentLists(greatGrandParentGroups, securityLists));
@@ -656,91 +680,257 @@ public class YAMLSecretsStoreConnector extends SecretsStoreConnector
 
     /**
      * Save the requested user definitions in the secrets collection.
+     * <p>
+     * The account passed is typically one that was retrieved with getUser, changed, and passed back.  So:
+     * <ul>
+     *     <li>Secrets that are null mean "unchanged": the stored secrets (such as the password) are kept.
+     *     Supply an empty map to remove them.</li>
+     *     <li>Security roles (and groups) that are null mean "unchanged".  Otherwise, they are the complete
+     *     list the user should have, in the form that getUser returns it - that is, including the roles and
+     *     groups the user gains through nested lists.  A name that is new is added as a direct membership of
+     *     the named list; a name that is missing has its direct membership (or account value) removed.
+     *     Memberships the user gains through nested lists are left as they are: they are not copied into the
+     *     account or made direct.</li>
+     * </ul>
+     * If the requested roles or groups cannot be achieved this way - for example a role that is inherited is
+     * missing from the request - the account is not changed and an exception is thrown.
      *
      * @param userId      userId for the lookup
      * @param userAccount associated user details
-     * @throws ConnectorCheckedException a problem with the connector
+     * @throws ConnectorCheckedException a problem with the connector, or the requested roles or groups
+     *                                   cannot be saved (HTTP code 400)
      */
     @Override
     public void saveUser(String      userId,
                          UserAccount userAccount) throws ConnectorCheckedException
     {
+        final String methodName = "saveUser";
+
         if (secretsStore != null)
         {
             SecretsCollection secretsCollection = secretsStore.getSecretsCollections().get(secretsCollectionName);
 
             if (secretsCollection != null)
             {
+                if (secretsCollection.getUsers() == null)
+                {
+                    secretsCollection.setUsers(new HashMap<>());
+                }
+
+                UserAccount storedUserAccount = secretsCollection.getUsers().get(userId);
+
                 /*
                  * Ensure properties from a subtype are not included
                  */
                 UserAccount newUserAccount = new UserAccount(userAccount);
 
                 /*
-                 * Set up the user account ...
+                 * The secrets are blanked out when an account is returned through the API.  An account that comes
+                 * back without secrets keeps the ones that are stored, so the user does not lose their password.
+                 */
+                if ((userAccount.getSecrets() == null) && (storedUserAccount != null))
+                {
+                    newUserAccount.setSecrets(storedUserAccount.getSecrets());
+                }
+
+                /*
+                 * The named lists are changed on a copy, so nothing is changed if the request is rejected.
+                 * The current memberships are all worked out before any change is made.
+                 */
+                Map<String, NamedList> namedLists = new HashMap<>();
+
+                if (secretsCollection.getNamedLists() != null)
+                {
+                    for (String listName : secretsCollection.getNamedLists().keySet())
+                    {
+                        namedLists.put(listName, new NamedList(secretsCollection.getNamedLists().get(listName)));
+                    }
+                }
+
+                List<String> storedRoles  = (storedUserAccount == null) ? null : storedUserAccount.getSecurityRoles();
+                List<String> storedGroups = (storedUserAccount == null) ? null : storedUserAccount.getSecurityGroups();
+
+                Set<String> currentRoles  = getEffectiveLists(userId, storedRoles, OpenMetadataType.SECURITY_ROLE.typeName, namedLists);
+                Set<String> currentGroups = getEffectiveLists(userId, storedGroups, OpenMetadataType.SECURITY_GROUP.typeName, namedLists);
+
+                newUserAccount.setSecurityRoles(this.updateMemberships(userId,
+                                                                       storedRoles,
+                                                                       currentRoles,
+                                                                       userAccount.getSecurityRoles(),
+                                                                       OpenMetadataType.SECURITY_ROLE.typeName,
+                                                                       namedLists));
+                newUserAccount.setSecurityGroups(this.updateMemberships(userId,
+                                                                        storedGroups,
+                                                                        currentGroups,
+                                                                        userAccount.getSecurityGroups(),
+                                                                        OpenMetadataType.SECURITY_GROUP.typeName,
+                                                                        namedLists));
+
+                /*
+                 * Check that the user will be read back with the roles and groups that were requested.
+                 */
+                this.validateMemberships(userId, "securityRoles", newUserAccount.getSecurityRoles(), userAccount.getSecurityRoles(),
+                                         OpenMetadataType.SECURITY_ROLE.typeName, namedLists, methodName);
+                this.validateMemberships(userId, "securityGroups", newUserAccount.getSecurityGroups(), userAccount.getSecurityGroups(),
+                                         OpenMetadataType.SECURITY_GROUP.typeName, namedLists, methodName);
+
+                /*
+                 * Set up the user account and its memberships ...
                  */
                 secretsCollection.getUsers().put(userId, newUserAccount);
-
-                /*
-                 * Add the user to any named security roles ...
-                 */
-                if (newUserAccount.getSecurityRoles() != null)
-                {
-                    for (String securityRole : newUserAccount.getSecurityRoles())
-                    {
-                        if (securityRole != null)
-                        {
-                            addUserToNamedList(userId, securityRole, OpenMetadataType.SECURITY_ROLE.typeName, secretsCollection);
-                        }
-                    }
-                }
-
-                /*
-                 * Add the user to any named security groups ...
-                 */
-                if (newUserAccount.getSecurityGroups() != null)
-                {
-                    for (String securityGroup : newUserAccount.getSecurityGroups())
-                    {
-                        if (securityGroup != null)
-                        {
-                            addUserToNamedList(userId, securityGroup, OpenMetadataType.SECURITY_GROUP.typeName, secretsCollection);
-                        }
-                    }
-                }
+                secretsCollection.setNamedLists(namedLists);
 
                 saveSecrets();
 
                 /*
                  * Refresh the user cache.
                  */
-                populateUserAccount(userId, newUserAccount, secretsCollection.getNamedLists());
+                populateUserAccount(userId, newUserAccount, namedLists);
             }
         }
     }
 
 
     /**
-     * Update one of the requested named lists for a new user.
+     * Change the user's direct memberships of one type of list (security roles or security groups) to match a
+     * request.
+     *
+     * @param userId user
+     * @param storedValues values explicitly set up in the stored account
+     * @param currentValues roles (or groups) the user has now, including inherited ones
+     * @param requestedValues roles (or groups) requested - null means unchanged
+     * @param listTypeName type of list
+     * @param namedLists named lists to update
+     * @return the values to store explicitly in the account
+     */
+    private List<String> updateMemberships(String                 userId,
+                                           List<String>           storedValues,
+                                           Set<String>            currentValues,
+                                           List<String>           requestedValues,
+                                           String                 listTypeName,
+                                           Map<String, NamedList> namedLists)
+    {
+        if (requestedValues == null)
+        {
+            /*
+             * No change requested.
+             */
+            return storedValues;
+        }
+
+        Set<String> requested = new HashSet<>();
+
+        for (String requestedValue : requestedValues)
+        {
+            if (requestedValue != null)
+            {
+                requested.add(requestedValue);
+            }
+        }
+
+        /*
+         * Remove the direct memberships that are no longer wanted.  An inherited membership is not touched; it is
+         * detected by validateMemberships.
+         */
+        for (String currentValue : currentValues)
+        {
+            if (! requested.contains(currentValue))
+            {
+                removeDirectMembership(userId, currentValue, namedLists);
+            }
+        }
+
+        /*
+         * Add the new ones as direct memberships.
+         */
+        for (String requestedValue : requested)
+        {
+            if (! currentValues.contains(requestedValue))
+            {
+                addDirectMembership(userId, requestedValue, listTypeName, namedLists);
+            }
+        }
+
+        /*
+         * Values explicitly set up in the account are kept only while they are still requested.
+         */
+        Set<String> accountValues = new HashSet<>();
+
+        if (storedValues != null)
+        {
+            for (String storedValue : storedValues)
+            {
+                if ((storedValue != null) && (requested.contains(storedValue)))
+                {
+                    accountValues.add(storedValue);
+                }
+            }
+        }
+
+        return toList(accountValues);
+    }
+
+
+    /**
+     * Check that the user will be read back with the roles (or groups) that were requested.
+     *
+     * @param userId user
+     * @param propertyName name of the property being checked
+     * @param accountValues values to store explicitly in the account
+     * @param requestedValues requested values - null means unchanged
+     * @param listTypeName type of list
+     * @param namedLists updated named lists
+     * @param methodName calling method
+     * @throws ConnectorCheckedException the request cannot be achieved
+     */
+    private void validateMemberships(String                 userId,
+                                     String                 propertyName,
+                                     List<String>           accountValues,
+                                     List<String>           requestedValues,
+                                     String                 listTypeName,
+                                     Map<String, NamedList> namedLists,
+                                     String                 methodName) throws ConnectorCheckedException
+    {
+        if (requestedValues != null)
+        {
+            Set<String> requested = new HashSet<>();
+
+            for (String requestedValue : requestedValues)
+            {
+                if (requestedValue != null)
+                {
+                    requested.add(requestedValue);
+                }
+            }
+
+            Set<String> result = getEffectiveLists(userId, accountValues, listTypeName, namedLists);
+
+            if (! result.equals(requested))
+            {
+                throw new ConnectorCheckedException(YAMLErrorCode.UNACHIEVABLE_LIST_MEMBERSHIP.getMessageDefinition(userId,
+                                                                                                                  propertyName,
+                                                                                                                  String.valueOf(toList(result)),
+                                                                                                                  String.valueOf(toList(requested))),
+                                                    this.getClass().getName(),
+                                                    methodName);
+            }
+        }
+    }
+
+
+    /**
+     * Add the user as a direct member of one of the named lists, creating the list if it does not exist.
      *
      * @param userId            requesting user
      * @param listName          name of the list to update
      * @param listTypeName      type of list
-     * @param secretsCollection secrets collection
+     * @param namedLists        named lists to update
      */
-    private void addUserToNamedList(String            userId,
-                                    String            listName,
-                                    String            listTypeName,
-                                    SecretsCollection secretsCollection)
+    private void addDirectMembership(String                 userId,
+                                    String                 listName,
+                                    String                 listTypeName,
+                                    Map<String, NamedList> namedLists)
     {
-        Map<String, NamedList> namedLists = secretsCollection.getNamedLists();
-
-        if (namedLists == null)
-        {
-            namedLists = new HashMap<>();
-            secretsCollection.setNamedLists(namedLists);
-        }
-
         NamedList namedList = namedLists.get(listName);
 
         if (namedList != null)
@@ -776,7 +966,268 @@ public class YAMLSecretsStoreConnector extends SecretsStoreConnector
 
 
     /**
-     * Delete the requested user definitions stored in the secrets collection.
+     * Remove the user's direct membership of one of the named lists, if they have one.
+     *
+     * @param userId     user
+     * @param listName   name of the list to update
+     * @param namedLists named lists to update
+     */
+    private void removeDirectMembership(String                 userId,
+                                         String                 listName,
+                                         Map<String, NamedList> namedLists)
+    {
+        NamedList namedList = namedLists.get(listName);
+
+        if ((namedList != null) && (namedList.getUserMembers() != null) && (namedList.getUserMembers().contains(userId)))
+        {
+            List<String> userMembers = new ArrayList<>(namedList.getUserMembers());
+
+            userMembers.removeIf(userId::equals);
+
+            namedList.setUserMembers(userMembers.isEmpty() ? null : userMembers);
+        }
+    }
+
+
+    /**
+     * Add a user as a direct member of a named list (a security role or group), leaving the rest of their
+     * account unchanged.  Nothing changes if the user is already a direct member.
+     *
+     * @param userId user to add
+     * @param listName name of a named list defined in the secrets collection
+     * @throws ConnectorCheckedException the named list is not defined, or the secrets file could not be saved
+     */
+    @Override
+    public void addUserToNamedList(String userId,
+                                   String listName) throws ConnectorCheckedException
+    {
+        final String methodName = "addUserToNamedList";
+
+        SecretsCollection secretsCollection = this.getSecretsCollection();
+        NamedList         namedList         = this.getDefinedNamedList(secretsCollection, userId, listName, methodName);
+
+        if ((namedList.getUserMembers() != null) && (namedList.getUserMembers().contains(userId)))
+        {
+            return;
+        }
+
+        Map<String, NamedList> namedLists = this.copyNamedLists(secretsCollection);
+
+        addDirectMembership(userId, listName, namedList.getListTypeName(), namedLists);
+
+        secretsCollection.setNamedLists(namedLists);
+        saveSecrets();
+
+        /*
+         * The user's cached account is rebuilt from the updated lists on its next retrieval.
+         */
+        userAccountMap.remove(userId);
+    }
+
+
+    /**
+     * Remove a user's membership of a named list (a security role or group), leaving the rest of their
+     * account unchanged.  Both a direct membership of the list and a value naming the list in the user's
+     * account are removed.  Nothing changes if the user is not a member.  A membership that the user only
+     * has because the list contains another list they belong to cannot be removed this way.
+     *
+     * @param userId user to remove
+     * @param listName name of a named list
+     * @throws ConnectorCheckedException the named list is not defined, the membership is inherited, or the
+     *                                   secrets file could not be saved
+     */
+    @Override
+    public void removeUserFromNamedList(String userId,
+                                        String listName) throws ConnectorCheckedException
+    {
+        final String methodName = "removeUserFromNamedList";
+
+        SecretsCollection secretsCollection = this.getSecretsCollection();
+
+        UserAccount storedUserAccount = null;
+
+        if ((secretsCollection != null) && (secretsCollection.getUsers() != null))
+        {
+            storedUserAccount = secretsCollection.getUsers().get(userId);
+        }
+
+        boolean inAccount = (storedUserAccount != null) &&
+                (((storedUserAccount.getSecurityRoles() != null) && (storedUserAccount.getSecurityRoles().contains(listName))) ||
+                 ((storedUserAccount.getSecurityGroups() != null) && (storedUserAccount.getSecurityGroups().contains(listName))));
+
+        NamedList namedList = null;
+
+        if (! inAccount)
+        {
+            /*
+             * The list must be defined, unless it is named in the user's account (where any name is allowed).
+             */
+            namedList = this.getDefinedNamedList(secretsCollection, userId, listName, methodName);
+        }
+        else if (secretsCollection.getNamedLists() != null)
+        {
+            namedList = secretsCollection.getNamedLists().get(listName);
+        }
+
+        /*
+         * Make the change on copies, so nothing changes if it is rejected.
+         */
+        Map<String, NamedList> namedLists = this.copyNamedLists(secretsCollection);
+        boolean                changed    = false;
+
+        if ((namedList != null) && (namedList.getUserMembers() != null) && (namedList.getUserMembers().contains(userId)))
+        {
+            removeDirectMembership(userId, listName, namedLists);
+            changed = true;
+        }
+
+        UserAccount newUserAccount = storedUserAccount;
+
+        if (inAccount)
+        {
+            newUserAccount = new UserAccount(storedUserAccount);
+            newUserAccount.setSecurityRoles(this.withoutValue(storedUserAccount.getSecurityRoles(), listName));
+            newUserAccount.setSecurityGroups(this.withoutValue(storedUserAccount.getSecurityGroups(), listName));
+            changed = true;
+        }
+
+        /*
+         * Check the user is not still a member through a nested list.
+         */
+        Set<String> throughLists = new TreeSet<>();
+
+        for (String directList : getDirectLists(userId, namedLists))
+        {
+            if (addParentLists(Set.of(directList), namedLists).contains(listName))
+            {
+                throughLists.add(directList);
+            }
+        }
+
+        if (! throughLists.isEmpty())
+        {
+            throw new ConnectorCheckedException(YAMLErrorCode.INHERITED_LIST_MEMBERSHIP.getMessageDefinition(userId,
+                                                                                                            listName,
+                                                                                                            String.valueOf(new ArrayList<>(throughLists))),
+                                                this.getClass().getName(),
+                                                methodName);
+        }
+
+        if (changed)
+        {
+            if (inAccount)
+            {
+                secretsCollection.getUsers().put(userId, newUserAccount);
+            }
+
+            secretsCollection.setNamedLists(namedLists);
+            saveSecrets();
+
+            userAccountMap.remove(userId);
+        }
+    }
+
+
+    /**
+     * Return the configured secrets collection, if it exists.
+     *
+     * @return secrets collection or null
+     */
+    private SecretsCollection getSecretsCollection()
+    {
+        if ((secretsStore != null) && (secretsStore.getSecretsCollections() != null))
+        {
+            return secretsStore.getSecretsCollections().get(secretsCollectionName);
+        }
+
+        return null;
+    }
+
+
+    /**
+     * Return the named list, or throw an exception if it is not defined.
+     *
+     * @param secretsCollection secrets collection
+     * @param userId user named on the request
+     * @param listName name of the list
+     * @param methodName calling method
+     * @return named list
+     * @throws ConnectorCheckedException the named list is not defined
+     */
+    private NamedList getDefinedNamedList(SecretsCollection secretsCollection,
+                                          String            userId,
+                                          String            listName,
+                                          String            methodName) throws ConnectorCheckedException
+    {
+        if ((secretsCollection != null) && (secretsCollection.getNamedLists() != null) && (listName != null))
+        {
+            NamedList namedList = secretsCollection.getNamedLists().get(listName);
+
+            if (namedList != null)
+            {
+                return namedList;
+            }
+        }
+
+        throw new ConnectorCheckedException(OCFErrorCode.UNKNOWN_NAMED_LIST.getMessageDefinition(listName,
+                                                                                               secretsCollectionName,
+                                                                                               this.getClass().getName(),
+                                                                                               methodName,
+                                                                                               userId),
+                                            this.getClass().getName(),
+                                            methodName);
+    }
+
+
+    /**
+     * Return a copy of the named lists of the secrets collection that can be changed without affecting it.
+     *
+     * @param secretsCollection secrets collection
+     * @return copy of the named lists
+     */
+    private Map<String, NamedList> copyNamedLists(SecretsCollection secretsCollection)
+    {
+        Map<String, NamedList> namedLists = new HashMap<>();
+
+        if ((secretsCollection != null) && (secretsCollection.getNamedLists() != null))
+        {
+            for (String listName : secretsCollection.getNamedLists().keySet())
+            {
+                namedLists.put(listName, new NamedList(secretsCollection.getNamedLists().get(listName)));
+            }
+        }
+
+        return namedLists;
+    }
+
+
+    /**
+     * Return a copy of a list of values without the named value.
+     *
+     * @param values values
+     * @param value value to remove
+     * @return new list, or null if it is empty
+     */
+    private List<String> withoutValue(List<String> values,
+                                      String       value)
+    {
+        if (values == null)
+        {
+            return null;
+        }
+
+        List<String> results = new ArrayList<>(values);
+
+        results.removeIf(value::equals);
+
+        return results.isEmpty() ? null : results;
+    }
+
+
+    /**
+     * Delete the requested user definitions stored in the secrets collection.  The user is also removed from
+     * every named list, so a new account created later with the same userId does not pick up the old account's
+     * roles and groups.
      *
      * @param userId userId for the lookup
      * @throws ConnectorCheckedException a problem with the connector
@@ -790,7 +1241,28 @@ public class YAMLSecretsStoreConnector extends SecretsStoreConnector
 
             if (secretsCollection != null)
             {
-                secretsCollection.getUsers().remove(userId);
+                if (secretsCollection.getUsers() != null)
+                {
+                    secretsCollection.getUsers().remove(userId);
+                }
+
+                if (secretsCollection.getNamedLists() != null)
+                {
+                    Map<String, NamedList> namedLists = new HashMap<>();
+
+                    for (String listName : secretsCollection.getNamedLists().keySet())
+                    {
+                        namedLists.put(listName, new NamedList(secretsCollection.getNamedLists().get(listName)));
+                    }
+
+                    for (String listName : namedLists.keySet())
+                    {
+                        removeDirectMembership(userId, listName, namedLists);
+                    }
+
+                    secretsCollection.setNamedLists(namedLists);
+                }
+
                 saveSecrets();
                 userAccountMap.remove(userId);
             }
@@ -1122,6 +1594,16 @@ public class YAMLSecretsStoreConnector extends SecretsStoreConnector
                             YAMLAuditCode.UNEXPECTED_EXCEPTION.getMessageDefinition(error.getClass().getName(),
                                                                                     methodName,
                                                                                     error.getMessage()));
+
+            /*
+             * The caller must know that the change was not saved.
+             */
+            throw new ConnectorCheckedException(YAMLErrorCode.SECRETS_FILE_NOT_SAVED.getMessageDefinition(String.valueOf(secretsStoreFile),
+                                                                                                         error.getClass().getName(),
+                                                                                                         error.getMessage()),
+                                                this.getClass().getName(),
+                                                methodName,
+                                                error);
         }
     }
 }

@@ -8,6 +8,7 @@ import org.odpi.openmetadata.frameworks.connectors.properties.users.UserAccountT
 import org.odpi.openmetadata.frameworks.openmetadata.ffdc.InvalidParameterException;
 import org.odpi.openmetadata.frameworks.openmetadata.ffdc.PropertyServerException;
 import org.odpi.openmetadata.frameworks.openmetadata.ffdc.UserNotAuthorizedException;
+import org.odpi.openmetadata.metadatasecurity.ffdc.OpenMetadataSecurityErrorCode;
 import org.odpi.openmetadata.metadatasecurity.properties.OpenMetadataSecurityAccessControl;
 import org.odpi.openmetadata.metadatasecurity.properties.OpenMetadataUserAccount;
 
@@ -72,6 +73,68 @@ public interface OpenMetadataUserSecurity
     void deleteUserAccount(String userId) throws UserNotAuthorizedException,
                                                  InvalidParameterException,
                                                  PropertyServerException;
+
+
+    /**
+     * Add a user as a direct member of a security list (a security role or group), leaving the rest of their
+     * account unchanged.  Nothing changes if the user is already a direct member.
+     *
+     * @param userId user to add
+     * @param securityListName name of a security list that is already defined
+     * @throws InvalidParameterException  the security list is not defined, or this connector does not support the request.
+     * @throws UserNotAuthorizedException the user is not known.
+     * @throws PropertyServerException the user directory could not be used.
+     */
+    default void addUserToSecurityList(String userId,
+                                       String securityListName) throws UserNotAuthorizedException,
+                                                                       InvalidParameterException,
+                                                                       PropertyServerException
+    {
+        throw getSecurityListUpdateNotSupported("addUserToSecurityList", userId, securityListName);
+    }
+
+
+    /**
+     * Remove a user's membership of a security list (a security role or group), leaving the rest of their
+     * account unchanged.  Nothing changes if the user is not a member.  A membership the user only has because
+     * the list contains another list they belong to cannot be removed this way.
+     *
+     * @param userId user to remove
+     * @param securityListName name of a security list
+     * @throws InvalidParameterException  the security list is not defined, the membership is inherited through a
+     *                                    nested list, or this connector does not support the request.
+     * @throws UserNotAuthorizedException the requesting user is not authorized to issue this request.
+     * @throws PropertyServerException the user directory could not be used.
+     */
+    default void removeUserFromSecurityList(String userId,
+                                            String securityListName) throws UserNotAuthorizedException,
+                                                                            InvalidParameterException,
+                                                                            PropertyServerException
+    {
+        throw getSecurityListUpdateNotSupported("removeUserFromSecurityList", userId, securityListName);
+    }
+
+
+    /**
+     * Build the exception for a connector that does not support changes to security list membership.
+     *
+     * @param methodName operation requested
+     * @param userId user named on the request
+     * @param securityListName list named on the request
+     * @return exception to throw
+     */
+    private InvalidParameterException getSecurityListUpdateNotSupported(String methodName,
+                                                                        String userId,
+                                                                        String securityListName)
+    {
+        return new InvalidParameterException(OpenMetadataSecurityErrorCode.SECURITY_LIST_UPDATE_NOT_SUPPORTED.getMessageDefinition(this.getClass().getName(),
+                                                                                                                                 methodName,
+                                                                                                                                 userId,
+                                                                                                                                 securityListName),
+                                             this.getClass().getName(),
+                                             methodName,
+                                             "securityListName");
+    }
 
 
     /**

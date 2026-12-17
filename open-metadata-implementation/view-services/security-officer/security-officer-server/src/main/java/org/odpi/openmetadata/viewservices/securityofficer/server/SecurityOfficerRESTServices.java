@@ -285,6 +285,160 @@ public class SecurityOfficerRESTServices extends TokenController
 
 
     /**
+     * Add a user as a direct member of a security list (a security role or group) in the platform security
+     * connector, leaving the rest of their account unchanged.
+     *
+     * @param serverName  name of called server
+     * @param platformGUID unique identifier of the platform
+     * @param accountUserId user id of the account
+     * @param securityListName name of the security list
+     * @return void or exceptions that occur when trying to create the connector:
+     * InvalidParameterException  one of the parameters is null or invalid.
+     * PropertyServerException    a problem retrieving information from the property server(s).
+     * UserNotAuthorizedException the requesting user is not authorized to issue this request.
+     */
+    public VoidResponse addUserToSecurityList(String serverName,
+                                              String platformGUID,
+                                              String accountUserId,
+                                              String securityListName)
+    {
+        final String methodName = "addUserToSecurityList";
+
+        RESTCallToken token = restCallLogger.logRESTCall(serverName, methodName);
+
+        VoidResponse response = new VoidResponse();
+        AuditLog     auditLog = null;
+
+        try
+        {
+            String userId = super.getUser(instanceHandler.getServiceName(), methodName);
+
+            restCallLogger.setUserId(token, userId);
+
+            auditLog = instanceHandler.getAuditLog(userId, serverName, methodName);
+
+            ConnectedAssetClient connectedAssetClient = instanceHandler.getConnectedAssetClient(userId, serverName, methodName);
+            AssetHandler         platformHandler      = instanceHandler.getSoftwarePlatformHandler(userId, serverName, methodName);
+
+            OpenMetadataRootElement asset = platformHandler.getAssetByGUID(userId, platformGUID, null);
+
+            Connector     connector = connectedAssetClient.getConnectorForAsset(userId, platformGUID, auditLog);
+
+            if (connector instanceof OMAGServerPlatformConnector omagServerPlatformConnector)
+            {
+                if ((asset != null) && (asset.getProperties() instanceof AssetProperties assetProperties))
+                {
+                    omagServerPlatformConnector.setPlatformName(assetProperties.getResourceName());
+                }
+
+                omagServerPlatformConnector.setDelegatingUserId(userId);
+                omagServerPlatformConnector.start();
+                omagServerPlatformConnector.addUserToSecurityList(accountUserId, securityListName);
+                omagServerPlatformConnector.disconnect();
+            }
+
+            else
+
+            {
+
+                restExceptionHandler.handleInvalidCallToServer(OMAGServerPlatformConnector.class.getName(),
+
+                                                               methodName,
+
+                                                               platformGUID,
+
+                                                               (connector == null) ? null : connector.getClass().getName());
+
+            }
+        }
+        catch (Throwable error)
+        {
+            restExceptionHandler.captureRuntimeExceptions(response, error, methodName, auditLog);
+        }
+
+        restCallLogger.logRESTCallReturn(token, response);
+        return response;
+    }
+
+
+    /**
+     * Remove a user's membership of a security list (a security role or group) in the platform security
+     * connector, leaving the rest of their account unchanged.
+     *
+     * @param serverName  name of called server
+     * @param platformGUID unique identifier of the platform
+     * @param accountUserId user id of the account
+     * @param securityListName name of the security list
+     * @return void or exceptions that occur when trying to create the connector:
+     * InvalidParameterException  one of the parameters is null or invalid.
+     * PropertyServerException    a problem retrieving information from the property server(s).
+     * UserNotAuthorizedException the requesting user is not authorized to issue this request.
+     */
+    public VoidResponse removeUserFromSecurityList(String serverName,
+                                                   String platformGUID,
+                                                   String accountUserId,
+                                                   String securityListName)
+    {
+        final String methodName = "removeUserFromSecurityList";
+
+        RESTCallToken token = restCallLogger.logRESTCall(serverName, methodName);
+
+        VoidResponse response = new VoidResponse();
+        AuditLog     auditLog = null;
+
+        try
+        {
+            String userId = super.getUser(instanceHandler.getServiceName(), methodName);
+
+            restCallLogger.setUserId(token, userId);
+
+            auditLog = instanceHandler.getAuditLog(userId, serverName, methodName);
+
+            ConnectedAssetClient connectedAssetClient = instanceHandler.getConnectedAssetClient(userId, serverName, methodName);
+            AssetHandler         platformHandler      = instanceHandler.getSoftwarePlatformHandler(userId, serverName, methodName);
+
+            OpenMetadataRootElement asset = platformHandler.getAssetByGUID(userId, platformGUID, null);
+
+            Connector     connector = connectedAssetClient.getConnectorForAsset(userId, platformGUID, auditLog);
+
+            if (connector instanceof OMAGServerPlatformConnector omagServerPlatformConnector)
+            {
+                if ((asset != null) && (asset.getProperties() instanceof AssetProperties assetProperties))
+                {
+                    omagServerPlatformConnector.setPlatformName(assetProperties.getResourceName());
+                }
+
+                omagServerPlatformConnector.setDelegatingUserId(userId);
+                omagServerPlatformConnector.start();
+                omagServerPlatformConnector.removeUserFromSecurityList(accountUserId, securityListName);
+                omagServerPlatformConnector.disconnect();
+            }
+
+            else
+
+            {
+
+                restExceptionHandler.handleInvalidCallToServer(OMAGServerPlatformConnector.class.getName(),
+
+                                                               methodName,
+
+                                                               platformGUID,
+
+                                                               (connector == null) ? null : connector.getClass().getName());
+
+            }
+        }
+        catch (Throwable error)
+        {
+            restExceptionHandler.captureRuntimeExceptions(response, error, methodName, auditLog);
+        }
+
+        restCallLogger.logRESTCallReturn(token, response);
+        return response;
+    }
+
+
+    /**
      * Return the list of users registered with the platform security connector.
      *
      * @param serverName  name of called server

@@ -6,6 +6,7 @@ import org.odpi.openmetadata.metadatasecurity.properties.OpenMetadataUserAccount
 import org.odpi.openmetadata.metadatasecurity.server.OpenMetadataPlatformSecurityVerifier;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.security.authentication.AccountStatusUserDetailsChecker;
+import org.springframework.security.authentication.InternalAuthenticationServiceException;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
@@ -29,11 +30,25 @@ public class PlatformUserDetailsService implements UserDetailsService
      * @param userId calling user
      * @return user details to check
      * @throws UsernameNotFoundException unrecognized user id
+     * @throws InternalAuthenticationServiceException the user directory could not be read, so it is not known
+     *                                                whether the user exists
      */
     @Override
     public final PlatformUserDetails loadUserByUsername(String userId) throws UsernameNotFoundException
     {
-        OpenMetadataUserAccount userAccount = OpenMetadataPlatformSecurityVerifier.getLogonUser(userId);
+        OpenMetadataUserAccount userAccount;
+
+        try
+        {
+            userAccount = OpenMetadataPlatformSecurityVerifier.getLogonUser(userId);
+        }
+        catch (Exception error)
+        {
+            /*
+             * This is not an unknown user: the user directory could not be read.
+             */
+            throw new InternalAuthenticationServiceException("Unable to read the user directory for user " + userId + ": " + error.getMessage(), error);
+        }
 
         if (userAccount != null)
         {

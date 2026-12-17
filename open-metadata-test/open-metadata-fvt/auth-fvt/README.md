@@ -80,6 +80,18 @@ supplying the third field to `POST /api/token` changes the password and returns 
 * an account created through the platform security API can log on, and cannot once it is deleted
 * an account created with `CREDENTIALS_EXPIRED` honours that status
 * account management itself requires a token
+* get, change and set of an account keeps the user's password, does not turn an inherited group into a
+  direct membership, and stores a new role as a direct membership of its list
+* one user can be added to, and removed from, one security list (role or group) without changing the rest
+  of their account; removing a direct group also removes the groups inherited through it
+* removing a membership the user only inherits through a nested list is refused with a 400 and leaves the
+  user directory unchanged; so is adding to a list that is not defined, and an unknown user is refused
+* changing a membership requires a token
+* a deleted account is removed from the named lists, so an account re-created with the same userId does
+  not get the old account's roles
+
+Egeria's REST services report an exception in the response body (`relatedHTTPCode`) rather than in the
+HTTP status, so these tests check the body - see `AuthFvtTestSupport.reportedHTTPCode`.
 
 ## A note on assertions
 

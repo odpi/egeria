@@ -9,7 +9,7 @@ The OpenMetadataSecurityAuditCode is used to define the message content for the 
 |  |  |
 |---|---|
 | **Type of message** | Audit log messages |
-| **Number of messages** | 28 |
+| **Number of messages** | 31 |
 | **Message identifiers begin** | `OPEN-METADATA-SECURITY-` |
 | **Java class** | `org.odpi.openmetadata.metadatasecurity.ffdc.OpenMetadataSecurityAuditCode` |
 | **Module** | [open-metadata-implementation/common-services/metadata-security/metadata-security-apis](../../open-metadata-implementation/common-services/metadata-security/metadata-security-apis) |
@@ -48,6 +48,9 @@ The OpenMetadataSecurityAuditCode is used to define the message content for the 
 | [OPEN-METADATA-SECURITY-0029](#open-metadata-security-0029) | SECURITY | Adding security access control {0} to the platform user directory |
 | [OPEN-METADATA-SECURITY-0030](#open-metadata-security-0030) | SECURITY | Removing security access control {0} from the platform user directory |
 | [OPEN-METADATA-SECURITY-0031](#open-metadata-security-0031) | SECURITY | User {0} is not able to {1} an element of type {2} because their user account does not define the {3} property |
+| [OPEN-METADATA-SECURITY-0032](#open-metadata-security-0032) | SECURITY | Exception {0} occurred when the security service tried to {1} user {2} in the user directory; the exception message was {3} |
+| [OPEN-METADATA-SECURITY-0033](#open-metadata-security-0033) | SECURITY | Adding user {0} to security list {1} in the platform user directory |
+| [OPEN-METADATA-SECURITY-0034](#open-metadata-security-0034) | SECURITY | Removing user {0} from security list {1} in the platform user directory |
 
 ----
 
@@ -663,6 +666,72 @@ The request changes the governance zones of the element to the list of zones in 
 **User action**
 
 If this user should be able to make this request, add the named property to the otherProperties of their user account in the user directory.  Its value is the list of governance zones to set on the element; an empty list removes all of the element's governance zones.
+
+
+----
+
+### OPEN-METADATA-SECURITY-0032
+
+> Exception {0} occurred when the security service tried to {1} user {2} in the user directory; the exception message was {3}
+
+|  |  |
+|---|---|
+| **Java constant** | `OpenMetadataSecurityAuditCode.USER_DIRECTORY_UNAVAILABLE` |
+| **Severity** | SECURITY - Unauthorized access to a service or metadata instance has been attempted. |
+| **Message inserts** | `{0}`, `{1}`, `{2}`, `{3}` |
+| **Further reading** | <https://egeria-project.org/features/metadata-security/overview/> |
+
+**System action**
+
+The security service could not use the user directory (secrets store).  The request fails with an error rather than report user {2} as unknown.
+
+**User action**
+
+Use the information in the exception to determine why the user directory could not be used and correct the problem.
+
+
+----
+
+### OPEN-METADATA-SECURITY-0033
+
+> Adding user {0} to security list {1} in the platform user directory
+
+|  |  |
+|---|---|
+| **Java constant** | `OpenMetadataSecurityAuditCode.ADDING_USER_TO_SECURITY_LIST` |
+| **Severity** | SECURITY - Unauthorized access to a service or metadata instance has been attempted. |
+| **Message inserts** | `{0}`, `{1}` |
+| **Further reading** | <https://egeria-project.org/features/metadata-security/overview/> |
+
+**System action**
+
+The user is made a direct member of the security role or group.  The rest of their account is unchanged.
+
+**User action**
+
+Make sure this user should have this role or group.
+
+
+----
+
+### OPEN-METADATA-SECURITY-0034
+
+> Removing user {0} from security list {1} in the platform user directory
+
+|  |  |
+|---|---|
+| **Java constant** | `OpenMetadataSecurityAuditCode.REMOVING_USER_FROM_SECURITY_LIST` |
+| **Severity** | SECURITY - Unauthorized access to a service or metadata instance has been attempted. |
+| **Message inserts** | `{0}`, `{1}` |
+| **Further reading** | <https://egeria-project.org/features/metadata-security/overview/> |
+
+**System action**
+
+The user's membership of the security role or group is removed.  The rest of their account is unchanged.
+
+**User action**
+
+Make sure this user should no longer have this role or group.
 
 
 ----

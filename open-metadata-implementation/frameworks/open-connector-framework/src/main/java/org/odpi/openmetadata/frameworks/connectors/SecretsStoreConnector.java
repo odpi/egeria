@@ -304,6 +304,63 @@ public abstract class SecretsStoreConnector extends ConnectorBase implements Aud
 
 
     /**
+     * Add a user as a direct member of a named list (a security role or group), leaving the rest of their
+     * account unchanged.  Nothing changes if the user is already a direct member.
+     *
+     * @param userId user to add
+     * @param listName name of a named list defined in the secrets collection
+     * @throws ConnectorCheckedException the named list is not defined (OCF-CONNECTOR-400-015), this connector
+     *                                   cannot change named lists (OCF-CONNECTOR-400-014), or there was a
+     *                                   problem with the secrets store
+     */
+    public void addUserToNamedList(String userId,
+                                   String listName) throws ConnectorCheckedException
+    {
+        throw this.getNamedListUpdateNotSupported("addUserToNamedList", userId, listName);
+    }
+
+
+    /**
+     * Remove a user's membership of a named list (a security role or group), leaving the rest of their
+     * account unchanged.  Nothing changes if the user is not a member.  A membership that the user only has
+     * because the list contains another list they belong to cannot be removed this way.
+     *
+     * @param userId user to remove
+     * @param listName name of a named list defined in the secrets collection
+     * @throws ConnectorCheckedException the named list is not defined (OCF-CONNECTOR-400-015), the user's
+     *                                   membership is inherited through a nested list (HTTP code 400), this
+     *                                   connector cannot change named lists (OCF-CONNECTOR-400-014), or there
+     *                                   was a problem with the secrets store
+     */
+    public void removeUserFromNamedList(String userId,
+                                        String listName) throws ConnectorCheckedException
+    {
+        throw this.getNamedListUpdateNotSupported("removeUserFromNamedList", userId, listName);
+    }
+
+
+    /**
+     * Build the exception for a named list update this connector does not support.
+     *
+     * @param methodName operation requested
+     * @param userId user named on the request
+     * @param listName named list named on the request
+     * @return exception to throw
+     */
+    private ConnectorCheckedException getNamedListUpdateNotSupported(String methodName,
+                                                                     String userId,
+                                                                     String listName)
+    {
+        return new ConnectorCheckedException(OCFErrorCode.NAMED_LIST_UPDATE_NOT_SUPPORTED.getMessageDefinition(this.getClass().getName(),
+                                                                                                             methodName,
+                                                                                                             userId,
+                                                                                                             listName),
+                                             this.getClass().getName(),
+                                             methodName);
+    }
+
+
+    /**
      * Retrieve any user definitions stored in the secrets collection.
      *
      * @return map of userIds to user details
