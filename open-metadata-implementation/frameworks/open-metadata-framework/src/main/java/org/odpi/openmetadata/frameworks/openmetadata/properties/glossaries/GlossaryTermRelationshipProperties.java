@@ -5,7 +5,7 @@ package org.odpi.openmetadata.frameworks.openmetadata.properties.glossaries;
 
 import com.fasterxml.jackson.annotation.*;
 import org.odpi.openmetadata.frameworks.openmetadata.enums.TermRelationshipStatus;
-import org.odpi.openmetadata.frameworks.openmetadata.properties.RelationshipBeanProperties;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.LabeledRelationshipProperties;
 
 import java.util.Objects;
 
@@ -14,6 +14,7 @@ import static com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.PUBLIC_
 
 /**
  * GlossaryTermRelationshipProperties describes a type of relationship between two glossary terms in a glossary.
+ * The label and description are inherited from LabeledRelationshipProperties.
  */
 @JsonAutoDetect(getterVisibility = PUBLIC_ONLY, setterVisibility = PUBLIC_ONLY, fieldVisibility = NONE)
 @JsonInclude(JsonInclude.Include.NON_NULL)
@@ -30,13 +31,14 @@ import static com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.PUBLIC_
         @JsonSubTypes.Type(value = ReplacementTermProperties.class, name = "ReplacementTermProperties"),
         @JsonSubTypes.Type(value = ISARelationshipProperties.class, name = "ISARelationshipProperties"),
         @JsonSubTypes.Type(value = UsedInContextProperties.class, name = "UsedInContextProperties"),
+        @JsonSubTypes.Type(value = MoreDetailProperties.class, name = "MoreDetailProperties"),
+        @JsonSubTypes.Type(value = FollowOnProperties.class, name = "FollowOnProperties"),
 
 })
-public class GlossaryTermRelationshipProperties extends RelationshipBeanProperties
+public class GlossaryTermRelationshipProperties extends LabeledRelationshipProperties
 {
     private String                 expression  = null;
     private Integer                confidence  = null;
-    private String                 description            = null;
     private TermRelationshipStatus termRelationshipStatus = null;
     private String                 steward                = null;
     private String                 source      = null;
@@ -48,6 +50,11 @@ public class GlossaryTermRelationshipProperties extends RelationshipBeanProperti
     public GlossaryTermRelationshipProperties()
     {
         super();
+
+        /*
+         * This bean is used for any of the term-to-term relationships, so the type name is supplied by the caller.
+         */
+        super.typeName = null;
     }
 
 
@@ -63,7 +70,6 @@ public class GlossaryTermRelationshipProperties extends RelationshipBeanProperti
         if (template != null)
         {
             expression = template.getExpression();
-            description = template.getDescription();
             confidence             = template.getConfidence();
             termRelationshipStatus = template.getTermRelationshipStatus();
             steward                = template.getSteward();
@@ -92,29 +98,6 @@ public class GlossaryTermRelationshipProperties extends RelationshipBeanProperti
     {
         return expression;
     }
-
-
-    /**
-     * Set up description of the relationship.
-     *
-     * @param description String
-     */
-    public void setDescription(String description)
-    {
-        this.description = description;
-    }
-
-
-    /**
-     * Return the description for the relationship.
-     *
-     * @return String description
-     */
-    public String getDescription()
-    {
-        return description;
-    }
-
 
 
     /**
@@ -217,7 +200,6 @@ public class GlossaryTermRelationshipProperties extends RelationshipBeanProperti
     {
         return "GlossaryTermRelationshipProperties{" +
                 "expression='" + expression + '\'' +
-                ", description='" + description + '\'' +
                 ", termRelationshipStatus=" + termRelationshipStatus +
                 ", confidence=" + confidence +
                 ", steward='" + steward + '\'' +
@@ -250,7 +232,7 @@ public class GlossaryTermRelationshipProperties extends RelationshipBeanProperti
         GlossaryTermRelationshipProperties that = (GlossaryTermRelationshipProperties) objectToCompare;
         return Objects.equals(confidence, that.confidence) &&
                        Objects.equals(expression, that.expression) &&
-                       Objects.equals(description, that.description) && termRelationshipStatus == that.termRelationshipStatus &&
+                       termRelationshipStatus == that.termRelationshipStatus &&
                        Objects.equals(steward, that.steward) && Objects.equals(source, that.source);
     }
 
@@ -263,6 +245,6 @@ public class GlossaryTermRelationshipProperties extends RelationshipBeanProperti
     @Override
     public int hashCode()
     {
-        return Objects.hash(super.hashCode(), expression, confidence, description, termRelationshipStatus, steward, source);
+        return Objects.hash(super.hashCode(), expression, confidence, termRelationshipStatus, steward, source);
     }
 }

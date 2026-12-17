@@ -313,7 +313,9 @@ public class GlossaryTermHandler extends OpenMetadataHandlerBase
                              OpenMetadataType.ANTONYM_RELATIONSHIP.typeName,
                              OpenMetadataType.PREFERRED_TERM_RELATIONSHIP.typeName,
                              OpenMetadataType.REPLACEMENT_TERM_RELATIONSHIP.typeName,
-                             OpenMetadataType.ISA_RELATIONSHIP.typeName);
+                             OpenMetadataType.ISA_RELATIONSHIP.typeName,
+                             OpenMetadataType.MORE_DETAIL_RELATIONSHIP.typeName,
+                             OpenMetadataType.FOLLOW_ON_RELATIONSHIP.typeName);
     }
 
 

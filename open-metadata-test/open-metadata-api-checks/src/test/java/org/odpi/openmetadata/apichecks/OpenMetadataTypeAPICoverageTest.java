@@ -83,6 +83,8 @@ class OpenMetadataTypeAPICoverageTest
             "PreferredTerm",
             "ReplacementTerm",
             "ISARelationship",
+            "MoreDetail",
+            "FollowOn",
 
             /*
              * Maintained through GovernanceDefinitionHandler.linkPeerDefinitions and

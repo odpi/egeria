@@ -532,6 +532,7 @@ Content-Type: application/json
 
 @glossaryTermOneGUID=add value here
 @glossaryTermTwoGUID=add value here
+# One of: RelatedTerm, Synonym, Antonym, PreferredTerm, ReplacementTerm, ISARelationship, MoreDetail, FollowOn
 @relationshipTypeName=add value here
 
 
@@ -558,6 +559,7 @@ Content-Type: application/json
   "class" : "NewRelationshipRequestBody",
   "properties": {
     "class": "GlossaryTermRelationshipProperties",
+    "label": "add value here",
     "expression": "add value here",
     "confidence": 100,
     "description": "add value here",
@@ -601,6 +603,7 @@ Content-Type: application/json
   "mergeUpdate": true,
   "properties": {
     "class": "GlossaryTermRelationshipProperties",
+    "label": "add value here",
     "expression": "add value here",
     "confidence": 100,
     "description": "add value here",
