@@ -339,8 +339,8 @@ public class AttributedElementConverterBase<B> extends OpenMetadataConverterBase
             attributedMetadataElement.setLinkedFolders(super.getRelatedElements(OpenMetadataType.LINKED_FILE_RELATIONSHIP.typeName, relatedMetadataElements, true));
             processedRelationshipTypes.add(OpenMetadataType.LINKED_FILE_RELATIONSHIP.typeName);
 
-            attributedMetadataElement.setParentFolder(super.getRelatedElement(OpenMetadataType.FOLDER_HIERARCHY_RELATIONSHIP.typeName, relatedMetadataElements, false));
-            attributedMetadataElement.setNestedFolders(super.getRelatedElements(OpenMetadataType.FOLDER_HIERARCHY_RELATIONSHIP.typeName, relatedMetadataElements, true));
+            attributedMetadataElement.setParentFolder(super.getRelatedElement(OpenMetadataType.FOLDER_HIERARCHY_RELATIONSHIP.typeName, relatedMetadataElements, true));
+            attributedMetadataElement.setNestedFolders(super.getRelatedElements(OpenMetadataType.FOLDER_HIERARCHY_RELATIONSHIP.typeName, relatedMetadataElements, false));
             processedRelationshipTypes.add(OpenMetadataType.FOLDER_HIERARCHY_RELATIONSHIP.typeName);
 
             attributedMetadataElement.setLinkedMediaFiles(super.getRelatedElements(OpenMetadataType.LINKED_MEDIA_RELATIONSHIP.typeName, relatedMetadataElements));
