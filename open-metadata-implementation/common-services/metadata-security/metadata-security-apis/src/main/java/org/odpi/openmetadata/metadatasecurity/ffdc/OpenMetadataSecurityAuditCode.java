@@ -303,6 +303,36 @@ public enum OpenMetadataSecurityAuditCode implements AuditLogMessageSet
                              "If this user should be able to make this request, add the named property to the otherProperties of their user account in the user directory.  Its value is the list of governance zones to set on the element; an empty list removes all of the element's governance zones.",
                              "https://egeria-project.org/features/governance-zoning/overview/"),
 
+    /**
+     * OPEN-METADATA-SECURITY-0032 - Exception {0} occurred when the security service tried to {1} user {2} in the user directory; the exception message was {3}
+     */
+    USER_DIRECTORY_UNAVAILABLE("OPEN-METADATA-SECURITY-0032",
+                               AuditLogRecordSeverityLevel.SECURITY,
+                               "Exception {0} occurred when the security service tried to {1} user {2} in the user directory; the exception message was {3}",
+                               "The security service could not use the user directory (secrets store).  The request fails with an error rather than report user {2} as unknown.",
+                               "Use the information in the exception to determine why the user directory could not be used and correct the problem.",
+                               "https://egeria-project.org/features/metadata-security/overview/"),
+
+    /**
+     * OPEN-METADATA-SECURITY-0033 - Adding user {0} to security list {1} in the platform user directory
+     */
+    ADDING_USER_TO_SECURITY_LIST("OPEN-METADATA-SECURITY-0033",
+                                 AuditLogRecordSeverityLevel.SECURITY,
+                                 "Adding user {0} to security list {1} in the platform user directory",
+                                 "The user is made a direct member of the security role or group.  The rest of their account is unchanged.",
+                                 "Make sure this user should have this role or group.",
+                                 "https://egeria-project.org/features/metadata-security/overview/"),
+
+    /**
+     * OPEN-METADATA-SECURITY-0034 - Removing user {0} from security list {1} in the platform user directory
+     */
+    REMOVING_USER_FROM_SECURITY_LIST("OPEN-METADATA-SECURITY-0034",
+                                     AuditLogRecordSeverityLevel.SECURITY,
+                                     "Removing user {0} from security list {1} in the platform user directory",
+                                     "The user's membership of the security role or group is removed.  The rest of their account is unchanged.",
+                                     "Make sure this user should no longer have this role or group.",
+                                     "https://egeria-project.org/features/metadata-security/overview/"),
+
     ;
 
     private final String                      logMessageId;

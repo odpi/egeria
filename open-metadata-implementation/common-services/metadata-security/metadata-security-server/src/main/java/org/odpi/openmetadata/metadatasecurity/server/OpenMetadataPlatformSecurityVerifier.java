@@ -212,20 +212,20 @@ public class OpenMetadataPlatformSecurityVerifier
      * Return information about a user requesting a bearer token
      *
      * @param accountUserId           calling user
-     * @return known details of the user
+     * @return known details of the user, or null if the user is unknown
+     * @throws InvalidParameterException  the user directory rejected the request.
+     * @throws UserNotAuthorizedException the user directory refused the request for a reason other than an unknown user.
+     * @throws PropertyServerException the user directory could not be read, so it is not known whether the user exists.
      */
-    public static synchronized OpenMetadataUserAccount getLogonUser(String accountUserId)
+    public static synchronized OpenMetadataUserAccount getLogonUser(String accountUserId) throws UserNotAuthorizedException,
+                                                                                                 InvalidParameterException,
+                                                                                                 PropertyServerException
     {
+        final String methodName = "getLogonUser";
+
         if (userSecurityConnector != null)
         {
-            try
-            {
-                return userSecurityConnector.getUserAccount(accountUserId);
-            }
-            catch (Exception error)
-            {
-                return null;
-            }
+            return readUserAccount(accountUserId, methodName);
         }
         else
         {
@@ -251,12 +251,14 @@ public class OpenMetadataPlatformSecurityVerifier
                                                                                                    InvalidParameterException,
                                                                                                    PropertyServerException
     {
+        final String methodName = "getUserAccount";
+
         if (userSecurityConnector != null)
         {
             /*
              * Validate that someone has authority to retrieve the user's account details.
              */
-            if (delegatingUserId.equals(accountUserId))
+            if (accountUserId.equals(delegatingUserId))
             {
                 /*
                  * The caller is retrieving their own account.
@@ -268,25 +270,17 @@ public class OpenMetadataPlatformSecurityVerifier
                 validatePlatformOperator(userId, delegatingUserId);
             }
 
-            try
-            {
-                OpenMetadataUserAccount userAccount = userSecurityConnector.getUserAccount(accountUserId);
+            OpenMetadataUserAccount userAccount = readUserAccount(accountUserId, methodName);
 
-                if (userAccount != null)
-                {
-                    /*
-                     * Remove sensitive information from the user account before returning.
-                     */
-                    userAccount.setSecrets(null);
-                    return userAccount;
-                }
-
-                return null;
-            }
-            catch (Exception error)
+            if (userAccount != null)
             {
-                return null;
+                /*
+                 * Remove sensitive information from the user account before returning.
+                 */
+                userAccount.setSecrets(null);
             }
+
+            return userAccount;
         }
         else
         {
@@ -296,22 +290,69 @@ public class OpenMetadataPlatformSecurityVerifier
 
 
     /**
-     * Update information about a specific user.  This is used to update user details nd reset the password.
+     * Read a user's account from the user security connector.  An unknown user is the only case that returns
+     * null.  Any other problem - in particular a failure to read the user directory - is returned as an
+     * exception, so it is never mistaken for an unknown user (which would, for example, make an administrator
+     * look like an ordinary user).
+     *
+     * @param accountUserId user to retrieve
+     * @param methodName calling method
+     * @return user account, or null if the user is unknown
+     * @throws InvalidParameterException  the user directory rejected the request.
+     * @throws UserNotAuthorizedException the user directory refused the request for a reason other than an unknown user.
+     * @throws PropertyServerException the user directory could not be read.
+     */
+    private static OpenMetadataUserAccount readUserAccount(String accountUserId,
+                                                           String methodName) throws UserNotAuthorizedException,
+                                                                                     InvalidParameterException,
+                                                                                     PropertyServerException
+    {
+        try
+        {
+            return userSecurityConnector.getUserAccount(accountUserId);
+        }
+        catch (UserNotAuthorizedException error)
+        {
+            if (OpenMetadataSecurityErrorCode.UNKNOWN_USER.getMessageDefinition().getMessageId().equals(error.getReportedErrorMessageId()))
+            {
+                return null;
+            }
+
+            throw error;
+        }
+        catch (InvalidParameterException | PropertyServerException error)
+        {
+            throw error;
+        }
+        catch (Exception error)
+        {
+            throw new PropertyServerException(OpenMetadataSecurityErrorCode.USER_DIRECTORY_UNAVAILABLE.getMessageDefinition(error.getClass().getName(),
+                                                                                                                             "retrieve",
+                                                                                                                             accountUserId,
+                                                                                                                             error.getMessage()),
+                                              OpenMetadataPlatformSecurityVerifier.class.getName(),
+                                              methodName,
+                                              error);
+        }
+    }
+
+
+    /**
+     * Update information about a specific user.  This is used to update user details and reset the password
+     * during logon.
      *
      * @param userAccount security properties about the user
+     * @throws InvalidParameterException  the user directory rejected the account.
+     * @throws UserNotAuthorizedException the user directory refused the change.
+     * @throws PropertyServerException the user directory could not be updated, so the change may not have been saved.
      */
-    public static synchronized void updateLoginUserAccount(OpenMetadataUserAccount userAccount)
+    public static synchronized void updateLoginUserAccount(OpenMetadataUserAccount userAccount) throws UserNotAuthorizedException,
+                                                                                                        InvalidParameterException,
+                                                                                                        PropertyServerException
     {
         if ((userSecurityConnector != null) && (userAccount != null))
         {
-            try
-            {
-                userSecurityConnector.setUserAccount(userAccount);
-            }
-            catch (Exception exc)
-            {
-                // nothing to do
-            }
+            userSecurityConnector.setUserAccount(userAccount);
         }
     }
 
@@ -366,6 +407,70 @@ public class OpenMetadataPlatformSecurityVerifier
         if (userSecurityConnector != null)
         {
             userSecurityConnector.deleteUserAccount(accountUserId);
+        }
+    }
+
+
+    /**
+     * Add a user as a direct member of a security list (a security role or group), leaving the rest of their
+     * account unchanged.
+     *
+     * @param userId           calling user
+     * @param delegatingUserId external userId making request
+     * @param accountUserId    user to add
+     * @param securityListName name of the security list
+     * @throws InvalidParameterException  the security list is not defined, or the request is not supported.
+     * @throws UserNotAuthorizedException the requesting user is not authorized to issue this request, or the
+     *                                    account user is not known.
+     * @throws PropertyServerException the user directory could not be used.
+     */
+    public static synchronized void addUserToSecurityList(String userId,
+                                                          String delegatingUserId,
+                                                          String accountUserId,
+                                                          String securityListName) throws UserNotAuthorizedException,
+                                                                                          InvalidParameterException,
+                                                                                          PropertyServerException
+    {
+        /*
+         * Validate that someone has authority to change the user's account details.
+         */
+        validatePlatformOperator(userId, delegatingUserId);
+
+        if (userSecurityConnector != null)
+        {
+            userSecurityConnector.addUserToSecurityList(accountUserId, securityListName);
+        }
+    }
+
+
+    /**
+     * Remove a user's membership of a security list (a security role or group), leaving the rest of their
+     * account unchanged.
+     *
+     * @param userId           calling user
+     * @param delegatingUserId external userId making request
+     * @param accountUserId    user to remove
+     * @param securityListName name of the security list
+     * @throws InvalidParameterException  the security list is not defined, the membership is inherited through a
+     *                                    nested list, or the request is not supported.
+     * @throws UserNotAuthorizedException the requesting user is not authorized to issue this request.
+     * @throws PropertyServerException the user directory could not be used.
+     */
+    public static synchronized void removeUserFromSecurityList(String userId,
+                                                               String delegatingUserId,
+                                                               String accountUserId,
+                                                               String securityListName) throws UserNotAuthorizedException,
+                                                                                               InvalidParameterException,
+                                                                                               PropertyServerException
+    {
+        /*
+         * Validate that someone has authority to change the user's account details.
+         */
+        validatePlatformOperator(userId, delegatingUserId);
+
+        if (userSecurityConnector != null)
+        {
+            userSecurityConnector.removeUserFromSecurityList(accountUserId, securityListName);
         }
     }
 

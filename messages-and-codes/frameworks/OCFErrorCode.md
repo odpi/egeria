@@ -9,12 +9,11 @@ The OCF error code is used to define first failure data capture (FFDC) for error
 |  |  |
 |---|---|
 | **Type of message** | Exception messages |
-| **Number of messages** | 28 |
+| **Number of messages** | 30 |
 | **Message identifiers begin** | `OCF-` |
 | **Java class** | `org.odpi.openmetadata.frameworks.connectors.ffdc.OCFErrorCode` |
 | **Module** | [open-metadata-implementation/frameworks/open-connector-framework](../../open-metadata-implementation/frameworks/open-connector-framework) |
 | **Source** | [OCFErrorCode.java](../../open-metadata-implementation/frameworks/open-connector-framework/src/main/java/org/odpi/openmetadata/frameworks/connectors/ffdc/OCFErrorCode.java) |
-| **Further reading** | <https://egeria-project.org/frameworks/ocf/overview/> |
 
 
 ## Messages
@@ -42,6 +41,8 @@ The OCF error code is used to define first failure data capture (FFDC) for error
 | [OCF-CONNECTOR-400-011](#ocf-connector-400-011) | 400 | {0} element {1} does not exist |
 | [OCF-CONNECTOR-400-012](#ocf-connector-400-012) | 400 | The {0} secrets store connector cannot save or delete secrets collections, so the {1} request for collection {2} has been rejected |
 | [OCF-CONNECTOR-400-013](#ocf-connector-400-013) | 400 | The {0} property called {1} has a value of {2}, which is not a valid {3} |
+| [OCF-CONNECTOR-400-014](#ocf-connector-400-014) | 400 | The {0} secrets store connector cannot change the members of its named lists, so the {1} request for user {2} and list {3} has been rejected |
+| [OCF-CONNECTOR-400-015](#ocf-connector-400-015) | 400 | Named list {0} is not defined in secrets collection {1} of the {2} secrets store connector, so the {3} request for user {4} has been rejected |
 | [OCF-CONNECTION-500-001](#ocf-connection-500-001) | 500 | OCF method detected an unexpected exception |
 | [OCF-CONNECTOR-500-002](#ocf-connector-500-002) | 500 | No information about the asset {0} has been returned from the asset store for connector {1} |
 | [OCF-CONNECTOR-500-006](#ocf-connector-500-006) | 500 | The class name for the connector is not set up |
@@ -61,6 +62,7 @@ The OCF error code is used to define first failure data capture (FFDC) for error
 | **Java constant** | `OCFErrorCode.NULL_CONNECTION` |
 | **HTTP error code** | 400 - Bad Request - the caller has supplied invalid parameters |
 | **Message inserts** | none |
+| **Further reading** | <https://egeria-project.org/frameworks/ocf/overview/> |
 
 **System action**
 
@@ -82,6 +84,7 @@ Recode call to system to include a correctly formatted connection object and ret
 | **Java constant** | `OCFErrorCode.NULL_CONNECTOR_TYPE` |
 | **HTTP error code** | 400 - Bad Request - the caller has supplied invalid parameters |
 | **Message inserts** | `{0}` |
+| **Further reading** | <https://egeria-project.org/frameworks/ocf/overview/> |
 
 **System action**
 
@@ -103,6 +106,7 @@ Update the connection configuration to include a valid connectorType definition.
 | **Java constant** | `OCFErrorCode.NULL_CONNECTOR_PROVIDER` |
 | **HTTP error code** | 400 - Bad Request - the caller has supplied invalid parameters |
 | **Message inserts** | `{0}` |
+| **Further reading** | <https://egeria-project.org/frameworks/ocf/overview/> |
 
 **System action**
 
@@ -124,6 +128,7 @@ Update the connection configuration to include a valid Java class name for the c
 | **Java constant** | `OCFErrorCode.UNKNOWN_CONNECTOR_PROVIDER` |
 | **HTTP error code** | 400 - Bad Request - the caller has supplied invalid parameters |
 | **Message inserts** | `{0}`, `{1}` |
+| **Further reading** | <https://egeria-project.org/frameworks/ocf/overview/> |
 
 **System action**
 
@@ -145,6 +150,7 @@ Verify that the Connector Provider and Connector jar files are properly configur
 | **Java constant** | `OCFErrorCode.NOT_CONNECTOR_PROVIDER` |
 | **HTTP error code** | 400 - Bad Request - the caller has supplied invalid parameters |
 | **Message inserts** | `{0}`, `{1}` |
+| **Further reading** | <https://egeria-project.org/frameworks/ocf/overview/> |
 
 **System action**
 
@@ -166,6 +172,7 @@ Update the connection configuration so that the connectorProviderClassName prope
 | **Java constant** | `OCFErrorCode.INVALID_CONNECTOR_PROVIDER` |
 | **HTTP error code** | 400 - Bad Request - the caller has supplied invalid parameters |
 | **Message inserts** | `{0}`, `{1}`, `{2}`, `{3}` |
+| **Further reading** | <https://egeria-project.org/frameworks/ocf/overview/> |
 
 **System action**
 
@@ -187,6 +194,7 @@ Use the exception message to determine why the connector provider class failed t
 | **Java constant** | `OCFErrorCode.MALFORMED_DATE_CONFIGURATION_PROPERTY` |
 | **HTTP error code** | 400 - Bad Request - the caller has supplied invalid parameters |
 | **Message inserts** | `{0}`, `{1}` |
+| **Further reading** | <https://egeria-project.org/frameworks/ocf/overview/> |
 
 **System action**
 
@@ -208,6 +216,7 @@ Correct the configuration property into the connection object and retry the requ
 | **Java constant** | `OCFErrorCode.NO_MORE_ELEMENTS` |
 | **HTTP error code** | 400 - Bad Request - the caller has supplied invalid parameters |
 | **Message inserts** | `{0}` |
+| **Further reading** | <https://egeria-project.org/frameworks/ocf/overview/> |
 
 **System action**
 
@@ -229,6 +238,7 @@ Recode the caller to use the hasNext() method to check for more elements before 
 | **Java constant** | `OCFErrorCode.INVALID_VIRTUAL_CONNECTION` |
 | **HTTP error code** | 400 - Bad Request - the caller has supplied invalid parameters |
 | **Message inserts** | `{0}` |
+| **Further reading** | <https://egeria-project.org/frameworks/ocf/overview/> |
 
 **System action**
 
@@ -250,6 +260,7 @@ Add embedded connections to the virtual connection and retry the request.
 | **Java constant** | `OCFErrorCode.ALREADY_COUNTER_NAME` |
 | **HTTP error code** | 400 - Bad Request - the caller has supplied invalid parameters |
 | **Message inserts** | `{0}`, `{1}`, `{2}` |
+| **Further reading** | <https://egeria-project.org/frameworks/ocf/overview/> |
 
 **System action**
 
@@ -271,6 +282,7 @@ Change the connector logic to use a different name for the statistic.
 | **Java constant** | `OCFErrorCode.ALREADY_PROPERTY_NAME` |
 | **HTTP error code** | 400 - Bad Request - the caller has supplied invalid parameters |
 | **Message inserts** | `{0}`, `{1}`, `{2}` |
+| **Further reading** | <https://egeria-project.org/frameworks/ocf/overview/> |
 
 **System action**
 
@@ -292,6 +304,7 @@ Change the connector logic to use a name that is not already recording a propert
 | **Java constant** | `OCFErrorCode.ALREADY_TIMESTAMP_NAME` |
 | **HTTP error code** | 400 - Bad Request - the caller has supplied invalid parameters |
 | **Message inserts** | `{0}`, `{1}`, `{2}` |
+| **Further reading** | <https://egeria-project.org/frameworks/ocf/overview/> |
 
 **System action**
 
@@ -313,6 +326,7 @@ Change the connector logic to use a name that is not already recording a timesta
 | **Java constant** | `OCFErrorCode.INVALID_ASSET_TYPE` |
 | **HTTP error code** | 400 - Bad Request - the caller has supplied invalid parameters |
 | **Message inserts** | `{0}`, `{1}`, `{2}`, `{3}` |
+| **Further reading** | <https://egeria-project.org/frameworks/ocf/overview/> |
 
 **System action**
 
@@ -334,6 +348,7 @@ The caller has requested a connector work with the wrong type of asset.  It shou
 | **Java constant** | `OCFErrorCode.INVALID_ROOT_SCHEMA_TYPE` |
 | **HTTP error code** | 400 - Bad Request - the caller has supplied invalid parameters |
 | **Message inserts** | `{0}`, `{1}`, `{2}`, `{3}` |
+| **Further reading** | <https://egeria-project.org/frameworks/ocf/overview/> |
 
 **System action**
 
@@ -355,6 +370,7 @@ The caller has requested a governance request type that cannot process a root sc
 | **Java constant** | `OCFErrorCode.INVALID_RESOURCE` |
 | **HTTP error code** | 400 - Bad Request - the caller has supplied invalid parameters |
 | **Message inserts** | `{0}`, `{1}`, `{2}`, `{3}`, `{4}`, `{5}` |
+| **Further reading** | <https://egeria-project.org/frameworks/ocf/overview/> |
 
 **System action**
 
@@ -376,6 +392,7 @@ There is a mismatch between the asset in the open metadata catalog and the resou
 | **Java constant** | `OCFErrorCode.NO_RESOURCE` |
 | **HTTP error code** | 400 - Bad Request - the caller has supplied invalid parameters |
 | **Message inserts** | `{0}`, `{1}`, `{2}` |
+| **Further reading** | <https://egeria-project.org/frameworks/ocf/overview/> |
 
 **System action**
 
@@ -397,6 +414,7 @@ Ensure the resource is correctly identified in the asset. Rerun this request whe
 | **Java constant** | `OCFErrorCode.MISSING_CONFIGURATION_PROPERTY` |
 | **HTTP error code** | 400 - Bad Request - the caller has supplied invalid parameters |
 | **Message inserts** | `{0}`, `{1}`, `{2}` |
+| **Further reading** | <https://egeria-project.org/frameworks/ocf/overview/> |
 
 **System action**
 
@@ -418,6 +436,7 @@ Update the source of the configuration properties.  This is typically in the con
 | **Java constant** | `OCFErrorCode.MISSING_ENDPOINT_ADDRESS` |
 | **HTTP error code** | 400 - Bad Request - the caller has supplied invalid parameters |
 | **Message inserts** | `{0}` |
+| **Further reading** | <https://egeria-project.org/frameworks/ocf/overview/> |
 
 **System action**
 
@@ -439,6 +458,7 @@ Update the source of the endpoint.  This may be from a template or from a connec
 | **Java constant** | `OCFErrorCode.MISSING_ELEMENT` |
 | **HTTP error code** | 400 - Bad Request - the caller has supplied invalid parameters |
 | **Message inserts** | `{0}`, `{1}` |
+| **Further reading** | <https://egeria-project.org/frameworks/ocf/overview/> |
 
 **System action**
 
@@ -460,6 +480,7 @@ Ensure the element is correctly identified and exists in the metadata repository
 | **Java constant** | `OCFErrorCode.SECRETS_COLLECTION_UPDATE_NOT_SUPPORTED` |
 | **HTTP error code** | 400 - Bad Request - the caller has supplied invalid parameters |
 | **Message inserts** | `{0}`, `{1}`, `{2}` |
+| **Further reading** | <https://egeria-project.org/frameworks/ocf/overview/> |
 
 **System action**
 
@@ -481,6 +502,7 @@ Use a secrets store whose connector supports saving secrets collections, such as
 | **Java constant** | `OCFErrorCode.INVALID_NUMERIC_PROPERTY` |
 | **HTTP error code** | 400 - Bad Request - the caller has supplied invalid parameters |
 | **Message inserts** | `{0}`, `{1}`, `{2}`, `{3}` |
+| **Further reading** | <https://egeria-project.org/frameworks/ocf/overview/> |
 
 **System action**
 
@@ -489,6 +511,50 @@ The value cannot be used, so the request that needed it fails.
 **User action**
 
 Correct the value so that it is a whole number in the range of the expected type.  Configuration properties are typically in the connector's connection, or overridden by the CatalogTarget relationship; request parameters are supplied with the request or by the governance action type or process step.
+
+
+----
+
+### OCF-CONNECTOR-400-014
+
+> The {0} secrets store connector cannot change the members of its named lists, so the {1} request for user {2} and list {3} has been rejected
+
+|  |  |
+|---|---|
+| **Java constant** | `OCFErrorCode.NAMED_LIST_UPDATE_NOT_SUPPORTED` |
+| **HTTP error code** | 400 - Bad Request - the caller has supplied invalid parameters |
+| **Message inserts** | `{0}`, `{1}`, `{2}`, `{3}` |
+| **Further reading** | <https://egeria-project.org/concepts/secrets-store-connector/> |
+
+**System action**
+
+The connector does not support changes to the membership of its named lists (security roles and groups).  Nothing has been changed.
+
+**User action**
+
+Change the membership in the user directory that the secrets store connector reads from, or use a secrets store whose connector supports these changes, such as the YAML secrets store connector.
+
+
+----
+
+### OCF-CONNECTOR-400-015
+
+> Named list {0} is not defined in secrets collection {1} of the {2} secrets store connector, so the {3} request for user {4} has been rejected
+
+|  |  |
+|---|---|
+| **Java constant** | `OCFErrorCode.UNKNOWN_NAMED_LIST` |
+| **HTTP error code** | 400 - Bad Request - the caller has supplied invalid parameters |
+| **Message inserts** | `{0}`, `{1}`, `{2}`, `{3}`, `{4}` |
+| **Further reading** | <https://egeria-project.org/concepts/secrets-store-connector/> |
+
+**System action**
+
+A user can only be added to, or removed from, a named list (security role or group) that is already defined.  Nothing has been changed.
+
+**User action**
+
+Check the spelling of the list name.  If the list is new, define it in the secrets collection first, with the listTypeName of SecurityRole or SecurityGroup.
 
 
 ----
@@ -502,6 +568,7 @@ Correct the value so that it is a whole number in the range of the expected type
 | **Java constant** | `OCFErrorCode.CAUGHT_EXCEPTION` |
 | **HTTP error code** | 500 - Internal Server Error - an unexpected error occurred inside Egeria |
 | **Message inserts** | none |
+| **Further reading** | <https://egeria-project.org/frameworks/ocf/overview/> |
 
 **System action**
 
@@ -523,6 +590,7 @@ The root cause of the error is captured in previous reported messages.
 | **Java constant** | `OCFErrorCode.NO_ASSET` |
 | **HTTP error code** | 500 - Internal Server Error - an unexpected error occurred inside Egeria |
 | **Message inserts** | `{0}`, `{1}` |
+| **Further reading** | <https://egeria-project.org/frameworks/ocf/overview/> |
 
 **System action**
 
@@ -544,6 +612,7 @@ This is an unexpected condition because if the metadata server was unavailable, 
 | **Java constant** | `OCFErrorCode.NULL_CONNECTOR_CLASS` |
 | **HTTP error code** | 500 - Internal Server Error - an unexpected error occurred inside Egeria |
 | **Message inserts** | none |
+| **Further reading** | <https://egeria-project.org/frameworks/ocf/overview/> |
 
 **System action**
 
@@ -565,6 +634,7 @@ Update the implementation of the connector provider to ensure the connector's ja
 | **Java constant** | `OCFErrorCode.UNKNOWN_CONNECTOR` |
 | **HTTP error code** | 500 - Internal Server Error - an unexpected error occurred inside Egeria |
 | **Message inserts** | `{0}`, `{1}` |
+| **Further reading** | <https://egeria-project.org/frameworks/ocf/overview/> |
 
 **System action**
 
@@ -586,6 +656,7 @@ Verify that the jar file containing the connector class is installed in the proc
 | **Java constant** | `OCFErrorCode.NOT_CONNECTOR` |
 | **HTTP error code** | 500 - Internal Server Error - an unexpected error occurred inside Egeria |
 | **Message inserts** | `{0}`, `{1}` |
+| **Further reading** | <https://egeria-project.org/frameworks/ocf/overview/> |
 
 **System action**
 
@@ -607,6 +678,7 @@ Correct the connector provider so that it creates a class that implements the Co
 | **Java constant** | `OCFErrorCode.INVALID_CONNECTOR` |
 | **HTTP error code** | 500 - Internal Server Error - an unexpected error occurred inside Egeria |
 | **Message inserts** | `{0}`, `{1}`, `{2}`, `{3}` |
+| **Further reading** | <https://egeria-project.org/frameworks/ocf/overview/> |
 
 **System action**
 
@@ -628,6 +700,7 @@ Verify that the Connector Provider and Connector jar files are properly configur
 | **Java constant** | `OCFErrorCode.NULL_CONNECTOR` |
 | **HTTP error code** | 500 - Internal Server Error - an unexpected error occurred inside Egeria |
 | **Message inserts** | `{0}`, `{1}` |
+| **Further reading** | <https://egeria-project.org/frameworks/ocf/overview/> |
 
 **System action**
 

@@ -222,6 +222,24 @@ public enum OCFErrorCode implements ExceptionMessageSet
                 "https://egeria-project.org/frameworks/ocf/overview/"),
 
     /**
+     * OCF-CONNECTOR-400-014 - The {0} secrets store connector cannot change the members of its named lists, so the {1} request for user {2} and list {3} has been rejected
+     */
+    NAMED_LIST_UPDATE_NOT_SUPPORTED(400, "OCF-CONNECTOR-400-014",
+                "The {0} secrets store connector cannot change the members of its named lists, so the {1} request for user {2} and list {3} has been rejected",
+                "The connector does not support changes to the membership of its named lists (security roles and groups).  Nothing has been changed.",
+                "Change the membership in the user directory that the secrets store connector reads from, or use a secrets store whose connector supports these changes, such as the YAML secrets store connector.",
+                "https://egeria-project.org/concepts/secrets-store-connector/"),
+
+    /**
+     * OCF-CONNECTOR-400-015 - Named list {0} is not defined in secrets collection {1} of the {2} secrets store connector, so the {3} request for user {4} has been rejected
+     */
+    UNKNOWN_NAMED_LIST(400, "OCF-CONNECTOR-400-015",
+                "Named list {0} is not defined in secrets collection {1} of the {2} secrets store connector, so the {3} request for user {4} has been rejected",
+                "A user can only be added to, or removed from, a named list (security role or group) that is already defined.  Nothing has been changed.",
+                "Check the spelling of the list name.  If the list is new, define it in the secrets collection first, with the listTypeName of SecurityRole or SecurityGroup.",
+                "https://egeria-project.org/concepts/secrets-store-connector/"),
+
+    /**
      * OCF-CONNECTION-500-001 - OCF method detected an unexpected exception
      */
     CAUGHT_EXCEPTION(500, "OCF-CONNECTION-500-001",

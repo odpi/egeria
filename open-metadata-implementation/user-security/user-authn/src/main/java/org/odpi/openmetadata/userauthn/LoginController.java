@@ -14,6 +14,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.AuthenticationServiceException;
+import org.springframework.security.authentication.InternalAuthenticationServiceException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
@@ -74,7 +75,22 @@ public class LoginController
     {
         Authentication authentication;
 
-        OpenMetadataUserAccount userAccount = OpenMetadataPlatformSecurityVerifier.getLogonUser(userLogin.userId());
+        OpenMetadataUserAccount userAccount;
+
+        try
+        {
+            userAccount = OpenMetadataPlatformSecurityVerifier.getLogonUser(userLogin.userId());
+        }
+        catch (Exception error)
+        {
+            /*
+             * The user directory could not be read.  This is reported as a service problem, not as an
+             * unknown user or a bad password.
+             */
+            log.error("Unable to read the user directory for user: {} - {}", userLogin.userId(), error.getMessage(), error);
+            throw new InternalAuthenticationServiceException("Unable to read the user directory for user: " + userLogin.userId() + " - " + error.getMessage(), error);
+        }
+
         if (userAccount != null)
         {
             /*
@@ -83,6 +99,15 @@ public class LoginController
             try
             {
                 authentication = authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(userLogin.userId(), userLogin.password()));
+            }
+            catch (InternalAuthenticationServiceException error)
+            {
+                /*
+                 * The user directory could not be read during authentication - keep this distinct from a
+                 * failed authentication.
+                 */
+                log.error("Unable to authenticate user: {} - {}", userLogin.userId(), error.getMessage(), error);
+                throw error;
             }
             catch (AuthenticationException error)
             {
@@ -119,7 +144,7 @@ public class LoginController
                 catch (Exception error)
                 {
                     log.error("Failed to update user account for user: {} - error message: {}", userLogin.userId(), error.getMessage(), error);
-                    throw new AuthenticationServiceException("Failed to update user account: " + error.getMessage());
+                    throw new InternalAuthenticationServiceException("Failed to update user account: " + error.getMessage(), error);
                 }
 
                 authentication = authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(userLogin.userId(), userLogin.newPassword()));

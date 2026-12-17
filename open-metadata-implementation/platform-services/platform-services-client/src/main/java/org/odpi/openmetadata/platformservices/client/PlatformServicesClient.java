@@ -352,6 +352,56 @@ public class PlatformServicesClient
 
 
     /**
+     * Add a user as a direct member of a security list (a security role or group) in the platform security
+     * connector, leaving the rest of their account unchanged.  The user requires operator permission for the platform.
+     *
+     * @param accountUserId identifier for the user to update
+     * @param securityListName name of the security list
+     * @throws UserNotAuthorizedException the caller is not authorized to issue this command, or the user is not known.
+     * @throws InvalidParameterException invalid parameter, or the security list is not defined.
+     * @throws PropertyServerException unusual state in the platform.
+     */
+    public void addUserToSecurityList(String accountUserId,
+                                      String securityListName) throws UserNotAuthorizedException,
+                                                                      InvalidParameterException,
+                                                                      PropertyServerException
+    {
+        final String methodName  = "addUserToSecurityList";
+        final String urlTemplate = platformRootURL + retrieveURLTemplatePrefix + "/security/user-accounts/{0}/security-lists/{1}/add?delegatingUserId={2}";
+
+        invalidParameterHandler.validateUserId(accountUserId, methodName);
+        invalidParameterHandler.validateName(securityListName, "securityListName", methodName);
+
+        restClient.callVoidPostRESTCall(methodName, urlTemplate, new NullRequestBody(), accountUserId, securityListName, delegatingUserId);
+    }
+
+
+    /**
+     * Remove a user's membership of a security list (a security role or group) in the platform security
+     * connector, leaving the rest of their account unchanged.  The user requires operator permission for the platform.
+     *
+     * @param accountUserId identifier for the user to update
+     * @param securityListName name of the security list
+     * @throws UserNotAuthorizedException the caller is not authorized to issue this command.
+     * @throws InvalidParameterException invalid parameter, the security list is not defined, or the membership is inherited.
+     * @throws PropertyServerException unusual state in the platform.
+     */
+    public void removeUserFromSecurityList(String accountUserId,
+                                           String securityListName) throws UserNotAuthorizedException,
+                                                                           InvalidParameterException,
+                                                                           PropertyServerException
+    {
+        final String methodName  = "removeUserFromSecurityList";
+        final String urlTemplate = platformRootURL + retrieveURLTemplatePrefix + "/security/user-accounts/{0}/security-lists/{1}/remove?delegatingUserId={2}";
+
+        invalidParameterHandler.validateUserId(accountUserId, methodName);
+        invalidParameterHandler.validateName(securityListName, "securityListName", methodName);
+
+        restClient.callVoidPostRESTCall(methodName, urlTemplate, new NullRequestBody(), accountUserId, securityListName, delegatingUserId);
+    }
+
+
+    /**
      * Set up a new security access control or update an existing one.
      * This is control is registered with the platform security connector.  The user
      * requires operator permission for the platform.

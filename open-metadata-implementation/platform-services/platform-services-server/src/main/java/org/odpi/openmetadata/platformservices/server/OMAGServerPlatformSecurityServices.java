@@ -305,6 +305,90 @@ public class OMAGServerPlatformSecurityServices extends TokenController
 
 
     /**
+     * Add a user as a direct member of a security list (a security role or group) in the platform security
+     * connector, leaving the rest of their account unchanged.
+     *
+     * @param delegatingUserId external userId making request
+     * @param accountUserId    user id of the account
+     * @param securityListName name of the security list
+     * @return void response
+     */
+    public synchronized VoidResponse addUserToSecurityList(String delegatingUserId,
+                                                           String accountUserId,
+                                                           String securityListName)
+    {
+        final String methodName = "addUserToSecurityList";
+
+        return this.changeSecurityListMembership(delegatingUserId, accountUserId, securityListName, true, methodName);
+    }
+
+
+    /**
+     * Remove a user's membership of a security list (a security role or group) in the platform security
+     * connector, leaving the rest of their account unchanged.
+     *
+     * @param delegatingUserId external userId making request
+     * @param accountUserId    user id of the account
+     * @param securityListName name of the security list
+     * @return void response
+     */
+    public synchronized VoidResponse removeUserFromSecurityList(String delegatingUserId,
+                                                                String accountUserId,
+                                                                String securityListName)
+    {
+        final String methodName = "removeUserFromSecurityList";
+
+        return this.changeSecurityListMembership(delegatingUserId, accountUserId, securityListName, false, methodName);
+    }
+
+
+    /**
+     * Add or remove a user's membership of a security list.
+     *
+     * @param delegatingUserId external userId making request
+     * @param accountUserId    user id of the account
+     * @param securityListName name of the security list
+     * @param add true to add, false to remove
+     * @param methodName calling method
+     * @return void response
+     */
+    private VoidResponse changeSecurityListMembership(String  delegatingUserId,
+                                                      String  accountUserId,
+                                                      String  securityListName,
+                                                      boolean add,
+                                                      String  methodName)
+    {
+        RESTCallToken token = restCallLogger.logRESTCall(null, methodName);
+
+        VoidResponse response = new VoidResponse();
+
+        try
+        {
+            String userId = super.getUser(CommonServicesDescription.PLATFORM_SERVICES.getServiceName(), methodName);
+
+            restCallLogger.setUserId(token, userId);
+
+            if (add)
+            {
+                OpenMetadataPlatformSecurityVerifier.addUserToSecurityList(userId, delegatingUserId, accountUserId, securityListName);
+            }
+            else
+            {
+                OpenMetadataPlatformSecurityVerifier.removeUserFromSecurityList(userId, delegatingUserId, accountUserId, securityListName);
+            }
+        }
+        catch (Throwable error)
+        {
+            restExceptionHandler.captureRuntimeExceptions(response, error, methodName, null);
+        }
+
+        restCallLogger.logRESTCallReturn(token, response);
+
+        return response;
+    }
+
+
+    /**
      * Set up details of a user account with the platform security connector.
      *
      * @param delegatingUserId external userId making request

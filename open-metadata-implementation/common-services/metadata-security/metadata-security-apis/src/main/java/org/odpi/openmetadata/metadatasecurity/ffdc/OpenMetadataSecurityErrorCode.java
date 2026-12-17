@@ -46,6 +46,15 @@ public enum OpenMetadataSecurityErrorCode implements ExceptionMessageSet
                                    "https://egeria-project.org/features/metadata-security/overview/"),
 
     /**
+     * OPEN-METADATA-SECURITY-400-003 - The {0} security connector does not support changes to the members of security lists, so the {1} request for user {2} and security list {3} has been rejected
+     */
+    SECURITY_LIST_UPDATE_NOT_SUPPORTED(400, "OPEN-METADATA-SECURITY-400-003",
+                                       "The {0} security connector does not support changes to the members of security lists, so the {1} request for user {2} and security list {3} has been rejected",
+                                       "Nothing has been changed.",
+                                       "Change the membership in the user directory itself, or use a security connector that supports this request, such as the Open Metadata Access Security Connector.",
+                                       "https://egeria-project.org/features/metadata-security/overview/"),
+
+    /**
      * OPEN-METADATA-SECURITY-403-001 - User {0} is not authorized to issue request to {1}
      */
     UNAUTHORIZED_PLATFORM_ACCESS(403, "OPEN-METADATA-SECURITY-403-001",
@@ -261,6 +270,16 @@ public enum OpenMetadataSecurityErrorCode implements ExceptionMessageSet
                      "The system has filtered an element from the results because the user does not have the necessary permissions to access it.",
                      "The element is filtered from the results.",
                      "https://egeria-project.org/features/metadata-security/overview/"),
+
+    /**
+     * OPEN-METADATA-SECURITY-500-003 - Exception {0} occurred when the security service tried to {1} user {2} in the user directory; the exception message was {3}
+     */
+    USER_DIRECTORY_UNAVAILABLE(500, "OPEN-METADATA-SECURITY-500-003",
+                               "Exception {0} occurred when the security service tried to {1} user {2} in the user directory; the exception message was {3}",
+                               "The security service could not use the user directory (secrets store), so it does not know whether user {2} exists, what their account permits, or whether the change was made.  " +
+                                       "This is not the same as the user being unknown.  The request fails rather than treat the user as unknown or as an ordinary user.",
+                               "Use the information in the exception to determine why the user directory could not be used, correct the problem, and retry the request.",
+                               "https://egeria-project.org/features/metadata-security/overview/"),
 
     ;
 

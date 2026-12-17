@@ -27,8 +27,8 @@ Every Egeria message is defined once, as a constant in a *message set*.  A messa
 
 | Type | Message sets | Messages | Description |
 |---|---|---|---|
-| Exception messages | 68 | 654 | These messages are used to fill out the exceptions thrown by Egeria.  Each message carries an HTTP error code so that the exception can be faithfully passed across a REST API call and rebuilt by the client. |
-| Audit log messages | 110 | 1198 | These messages are written to the audit log destinations configured for the OMAG Server Platform.  Each message carries a severity that describes the type of activity being reported and is used to route the message to the appropriate audit log destinations. |
+| Exception messages | 68 | 661 | These messages are used to fill out the exceptions thrown by Egeria.  Each message carries an HTTP error code so that the exception can be faithfully passed across a REST API call and rebuilt by the client. |
+| Audit log messages | 110 | 1201 | These messages are written to the audit log destinations configured for the OMAG Server Platform.  Each message carries a severity that describes the type of activity being reported and is used to route the message to the appropriate audit log destinations. |
 | Notification messages | 1 | 5 | These messages are the general purpose message sets.  They are used for message content that is neither an exception nor an audit log record - such as the notifications sent to a subscriber. |
 
 
@@ -81,8 +81,8 @@ The message sets are grouped to match the part of Egeria that defines them.
 
 | Area | Message sets | Messages | Description |
 |---|---|---|---|
-| [Frameworks](frameworks) | 11 | 139 | The frameworks define the interfaces and base classes that connectors, governance services and clients are built on.  Their message sets are inherited by every component that builds on them, so these messages appear widely. |
-| [Common Services](common-services) | 11 | 197 | The common services provide the shared function - such as parameter validation, metadata security and the generic metadata handlers - that the rest of the Egeria services call.  Their messages surface through whichever service is running at the time. |
+| [Frameworks](frameworks) | 11 | 141 | The frameworks define the interfaces and base classes that connectors, governance services and clients are built on.  Their message sets are inherited by every component that builds on them, so these messages appear widely. |
+| [Common Services](common-services) | 11 | 202 | The common services provide the shared function - such as parameter validation, metadata security and the generic metadata handlers - that the rest of the Egeria services call.  Their messages surface through whichever service is running at the time. |
 | [Access Services](access-services) | 6 | 42 | The access services provide the domain-specific APIs and events that run in a metadata access server. |
 | [Generic View Services](view-server-generic-services) | 15 | 75 | The generic view services provide the REST APIs used by user interfaces to work with any type of open metadata element. |
 | [View Services](view-services) | 26 | 128 | The view services provide the REST APIs used by user interfaces such as Egeria UI.  Each view service supports a particular type of user or task. |
@@ -103,7 +103,7 @@ The message sets are grouped to match the part of Egeria that defines them.
 | [Nanny Connectors](connectors/nanny-connectors) | 17 | 148 | The nanny connectors look after the open metadata ecosystem itself, recording its activity and deriving insight from it so that the operation of Egeria can be analysed. |
 | [Lovelace Insights](connectors/lovelace-insights) | 2 | 14 | These are the analytical governance services orchestrated by the Babbage Analytical Engine.  Each analyses the open metadata ecosystem, or a store of observations about it such as an OpenLineage log store, and records what it finds as classifications or survey reports on the appropriate open metadata elements. |
 | [Report Generating Connectors](connectors/report-generating-connectors) | 1 | 2 | These connectors turn the contents of the open metadata ecosystem into human-readable documents. |
-| [Secrets Store Connectors](connectors/secrets-store-connectors) | 2 | 5 | These connectors supply the credentials that other connectors need when they call a third party technology. |
+| [Secrets Store Connectors](connectors/secrets-store-connectors) | 2 | 8 | These connectors supply the credentials that other connectors need when they call a third party technology. |
 | [Metadata Security Connectors](connectors/metadata-security-connectors) | 1 | 1 | These connectors implement an organization's authorization rules for the OMAG Server Platform and its servers. |
 | [Configuration Store Connectors](connectors/configuration-store-connectors) | 1 | 2 | These connectors store and retrieve the configuration documents of the servers running on an OMAG Server Platform. |
 | [REST Client Connectors](connectors/rest-client-connectors) | 1 | 2 | These connectors issue the REST API calls that Egeria's clients make to a remote OMAG Server Platform. |
@@ -181,7 +181,7 @@ Every message identifier begins with a prefix that names the component that rais
 | `METADATA-OBSERVABILITY-` | Audit log messages | 11 | [OpenMetadataObservabilityAuditCode](common-services/OpenMetadataObservabilityAuditCode.md) |
 | `MSSQL-CONNECTOR-` | Audit log messages | 9 | [MSSQLAuditCode](connectors/data-manager-connectors/MSSQLAuditCode.md) |
 | `MSSQL-CONNECTOR-` | Exception messages | 2 | [MSSQLErrorCode](connectors/data-manager-connectors/MSSQLErrorCode.md) |
-| `OCF-` | Exception messages | 28 | [OCFErrorCode](frameworks/OCFErrorCode.md) |
+| `OCF-` | Exception messages | 30 | [OCFErrorCode](frameworks/OCFErrorCode.md) |
 | `OCF-DIRECTORY-OPEN-METADATA-ARCHIVE-STORE-CONNECTOR-` | Audit log messages | 1 | [DirectoryBasedOpenMetadataArchiveStoreConnectorAuditCode](connectors/repository-services-connectors/DirectoryBasedOpenMetadataArchiveStoreConnectorAuditCode.md) |
 | `OCF-DIRECTORY-OPEN-METADATA-ARCHIVE-STORE-CONNECTOR-400-` | Exception messages | 2 | [DirectoryBasedOpenMetadataArchiveStoreConnectorErrorCode](connectors/repository-services-connectors/DirectoryBasedOpenMetadataArchiveStoreConnectorErrorCode.md) |
 | `OCF-FILE-REGISTRY-STORE-CONNECTOR-` | Audit log messages | 10 | [FileBasedRegistryStoreConnectorAuditCode](connectors/repository-services-connectors/FileBasedRegistryStoreConnectorAuditCode.md) |
@@ -265,8 +265,8 @@ Every message identifier begins with a prefix that names the component that rais
 | `OPEN-METADATA-` | Audit log messages | 16 | [OMFAuditCode](frameworks/OMFAuditCode.md) |
 | `OPEN-METADATA-` | Exception messages | 33 | [OMFErrorCode](frameworks/OMFErrorCode.md) |
 | `OPEN-METADATA-ACCESS-SECURITY-` | Audit log messages | 1 | [MetadataSecurityAuditCode](connectors/metadata-security-connectors/MetadataSecurityAuditCode.md) |
-| `OPEN-METADATA-SECURITY-` | Audit log messages | 28 | [OpenMetadataSecurityAuditCode](common-services/OpenMetadataSecurityAuditCode.md) |
-| `OPEN-METADATA-SECURITY-` | Exception messages | 22 | [OpenMetadataSecurityErrorCode](common-services/OpenMetadataSecurityErrorCode.md) |
+| `OPEN-METADATA-SECURITY-` | Audit log messages | 31 | [OpenMetadataSecurityAuditCode](common-services/OpenMetadataSecurityAuditCode.md) |
+| `OPEN-METADATA-SECURITY-` | Exception messages | 24 | [OpenMetadataSecurityErrorCode](common-services/OpenMetadataSecurityErrorCode.md) |
 | `OPEN-SURVEY-` | Audit log messages | 9 | [OSFAuditCode](frameworks/OSFAuditCode.md) |
 | `OPEN-SURVEY-` | Exception messages | 8 | [OSFErrorCode](frameworks/OSFErrorCode.md) |
 | `OPEN-WATCHDOG-` | Exception messages | 2 | [OWFErrorCode](frameworks/OWFErrorCode.md) |
@@ -296,7 +296,7 @@ Every message identifier begins with a prefix that names the component that rais
 | `WSO2MI-CONNECTOR-` | Exception messages | 3 | [WSO2MIErrorCode](connectors/data-manager-connectors/WSO2MIErrorCode.md) |
 | `WSO2MI-SURVEY-ACTION-CONNECTOR-500-` | Exception messages | 1 | [WSO2MISurveyErrorCode](connectors/data-manager-connectors/WSO2MISurveyErrorCode.md) |
 | `YAML-SECRETS-STORE-CONNECTOR-` | Audit log messages | 4 | [YAMLAuditCode](connectors/secrets-store-connectors/YAMLAuditCode.md) |
-| `YAML-SECRETS-STORE-CONNECTOR-500-` | Exception messages | 1 | [YAMLErrorCode](connectors/secrets-store-connectors/YAMLErrorCode.md) |
+| `YAML-SECRETS-STORE-CONNECTOR-` | Exception messages | 4 | [YAMLErrorCode](connectors/secrets-store-connectors/YAMLErrorCode.md) |
 
 
 ----

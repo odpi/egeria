@@ -25,6 +25,7 @@ Content-Type: application/json
 
 @platformGUID=add guid here
 @accountUserId=add userId here
+@securityListName=add security role or group name here
 
 
 ###
@@ -94,6 +95,38 @@ Authorization: Bearer {{token}}
 # @return void response
 #
 DELETE {{baseURL}}/servers/{{viewServer}}/api/open-metadata/security-officer/platforms/{{platformGUID}}/user-accounts/{{accountUserId}}
+Authorization: Bearer {{token}}
+
+
+###
+# @name: addUserToSecurityList
+# Add a user as a direct member of a security list (a security role or group), leaving the rest of their account
+# unchanged.  Nothing changes if the user is already a direct member.  The user must have an account and the
+# security list must already be defined.
+#
+# @param serverName  name of called server
+# @param platformGUID unique identifier of the platform
+# @param accountUserId    user id of the account
+# @param securityListName name of the security list
+# @return void response
+#
+POST {{baseURL}}/servers/{{viewServer}}/api/open-metadata/security-officer/platforms/{{platformGUID}}/user-accounts/{{accountUserId}}/security-lists/{{securityListName}}/add
+Authorization: Bearer {{token}}
+
+
+###
+# @name: removeUserFromSecurityList
+# Remove a user's membership of a security list (a security role or group), leaving the rest of their account
+# unchanged.  Nothing changes if the user is not a member.  A membership the user only has because the list
+# contains another list they belong to cannot be removed this way: the request fails and nothing changes.
+#
+# @param serverName  name of called server
+# @param platformGUID unique identifier of the platform
+# @param accountUserId    user id of the account
+# @param securityListName name of the security list
+# @return void response
+#
+POST {{baseURL}}/servers/{{viewServer}}/api/open-metadata/security-officer/platforms/{{platformGUID}}/user-accounts/{{accountUserId}}/security-lists/{{securityListName}}/remove
 Authorization: Bearer {{token}}
 
 

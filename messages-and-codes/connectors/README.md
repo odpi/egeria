@@ -21,7 +21,7 @@ Return to the [messages and codes index](../README.md).
 | [Nanny Connectors](nanny-connectors) | 17 | 148 | The nanny connectors look after the open metadata ecosystem itself, recording its activity and deriving insight from it so that the operation of Egeria can be analysed. |
 | [Lovelace Insights](lovelace-insights) | 2 | 14 | These are the analytical governance services orchestrated by the Babbage Analytical Engine.  Each analyses the open metadata ecosystem, or a store of observations about it such as an OpenLineage log store, and records what it finds as classifications or survey reports on the appropriate open metadata elements. |
 | [Report Generating Connectors](report-generating-connectors) | 1 | 2 | These connectors turn the contents of the open metadata ecosystem into human-readable documents. |
-| [Secrets Store Connectors](secrets-store-connectors) | 2 | 5 | These connectors supply the credentials that other connectors need when they call a third party technology. |
+| [Secrets Store Connectors](secrets-store-connectors) | 2 | 8 | These connectors supply the credentials that other connectors need when they call a third party technology. |
 | [Metadata Security Connectors](metadata-security-connectors) | 1 | 1 | These connectors implement an organization's authorization rules for the OMAG Server Platform and its servers. |
 | [Configuration Store Connectors](configuration-store-connectors) | 1 | 2 | These connectors store and retrieve the configuration documents of the servers running on an OMAG Server Platform. |
 | [REST Client Connectors](rest-client-connectors) | 1 | 2 | These connectors issue the REST API calls that Egeria's clients make to a remote OMAG Server Platform. |

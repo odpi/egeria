@@ -9,7 +9,7 @@ The OpenMetadataSecurityErrorCode is used to define first failure data capture (
 |  |  |
 |---|---|
 | **Type of message** | Exception messages |
-| **Number of messages** | 22 |
+| **Number of messages** | 24 |
 | **Message identifiers begin** | `OPEN-METADATA-SECURITY-` |
 | **Java class** | `org.odpi.openmetadata.metadatasecurity.ffdc.OpenMetadataSecurityErrorCode` |
 | **Module** | [open-metadata-implementation/common-services/metadata-security/metadata-security-apis](../../open-metadata-implementation/common-services/metadata-security/metadata-security-apis) |
@@ -22,6 +22,7 @@ The OpenMetadataSecurityErrorCode is used to define first failure data capture (
 |---|---|---|
 | [OPEN-METADATA-SECURITY-400-001](#open-metadata-security-400-001) | 400 | The OMAG server platform has been configured with a bad connection to its platform security connector.  Error message is {0}. Connection is {1} |
 | [OPEN-METADATA-SECURITY-400-002](#open-metadata-security-400-002) | 400 | The OMAG server {0} has been configured with a bad connection to its security connector.  Error message is {1}. Connection is {2} |
+| [OPEN-METADATA-SECURITY-400-003](#open-metadata-security-400-003) | 400 | The {0} security connector does not support changes to the members of security lists, so the {1} request for user {2} and security list {3} has been rejected |
 | [OPEN-METADATA-SECURITY-403-001](#open-metadata-security-403-001) | 403 | User {0} is not authorized to issue {1} request to {2} |
 | [OPEN-METADATA-SECURITY-403-002](#open-metadata-security-403-002) | 403 | User {0} is not authorized to issue a request to server {1} |
 | [OPEN-METADATA-SECURITY-403-003](#open-metadata-security-403-003) | 403 | User {0} is not authorized to use the {1} service on server {2} |
@@ -42,6 +43,7 @@ The OpenMetadataSecurityErrorCode is used to define first failure data capture (
 | [OPEN-METADATA-SECURITY-403-026](#open-metadata-security-403-026) | 403 | Exception {0} occurred when retrieving security access control {1}; the exception message was {2} |
 | [OPEN-METADATA-SECURITY-403-027](#open-metadata-security-403-027) | 403 | User {0} is not able to {1} an element of type {2} because their user account does not define the {3} property |
 | [OPEN-METADATA-SECURITY-500-002](#open-metadata-security-500-002) | 500 | Element {0} is not visible to user {1}; it has been filtered from the search results |
+| [OPEN-METADATA-SECURITY-500-003](#open-metadata-security-500-003) | 500 | Exception {0} occurred when the security service tried to {1} user {2} in the user directory; the exception message was {3} |
 
 ----
 
@@ -85,6 +87,28 @@ The system cannot validate the users issuing requests to this server.
 **User action**
 
 Review the error message to determine the cause of the problem and correct the connection for the server's security connector in the server's configuration document.  Then restart the server.
+
+
+----
+
+### OPEN-METADATA-SECURITY-400-003
+
+> The {0} security connector does not support changes to the members of security lists, so the {1} request for user {2} and security list {3} has been rejected
+
+|  |  |
+|---|---|
+| **Java constant** | `OpenMetadataSecurityErrorCode.SECURITY_LIST_UPDATE_NOT_SUPPORTED` |
+| **HTTP error code** | 400 - Bad Request - the caller has supplied invalid parameters |
+| **Message inserts** | `{0}`, `{1}`, `{2}`, `{3}` |
+| **Further reading** | <https://egeria-project.org/features/metadata-security/overview/> |
+
+**System action**
+
+Nothing has been changed.
+
+**User action**
+
+Change the membership in the user directory itself, or use a security connector that supports this request, such as the Open Metadata Access Security Connector.
 
 
 ----
@@ -525,6 +549,28 @@ The system has filtered an element from the results because the user does not ha
 **User action**
 
 The element is filtered from the results.
+
+
+----
+
+### OPEN-METADATA-SECURITY-500-003
+
+> Exception {0} occurred when the security service tried to {1} user {2} in the user directory; the exception message was {3}
+
+|  |  |
+|---|---|
+| **Java constant** | `OpenMetadataSecurityErrorCode.USER_DIRECTORY_UNAVAILABLE` |
+| **HTTP error code** | 500 - Internal Server Error - an unexpected error occurred inside Egeria |
+| **Message inserts** | `{0}`, `{1}`, `{2}`, `{3}` |
+| **Further reading** | <https://egeria-project.org/features/metadata-security/overview/> |
+
+**System action**
+
+The security service could not use the user directory (secrets store), so it does not know whether user {2} exists, what their account permits, or whether the change was made.  This is not the same as the user being unknown.  The request fails rather than treat the user as unknown or as an ordinary user.
+
+**User action**
+
+Use the information in the exception to determine why the user directory could not be used, correct the problem, and retry the request.
 
 
 ----

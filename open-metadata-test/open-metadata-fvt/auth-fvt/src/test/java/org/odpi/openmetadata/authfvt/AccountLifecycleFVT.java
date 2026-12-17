@@ -5,9 +5,16 @@ package org.odpi.openmetadata.authfvt;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+
 import java.net.http.HttpResponse;
+import java.util.ArrayList;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -28,6 +35,14 @@ public class AccountLifecycleFVT
     private static final String PASSWORD   = "fvtsecret";
 
     private static final String ACCOUNTS_PATH = "/open-metadata/platform-services/server-platform/security/user-accounts";
+
+    /*
+     * Named lists from the user directory: fvtmember and fvtroundtrip are direct members of CURATORS, which is
+     * nested in ALL_STAFF.  Nobody starts with RE_ADMIN.
+     */
+    private static final String CURATORS  = "fvt-curators";
+    private static final String ALL_STAFF = "fvt-all-staff";
+    private static final String RE_ADMIN  = "fvt-re-admin";
 
 
     /**
@@ -196,5 +211,272 @@ public class AccountLifecycleFVT
 
         assertNull(AuthFvtTestSupport.readStoredSecrets("fvtunauthorised"),
                    "A rejected account creation must not write anything to the user directory");
+    }
+
+
+    /**
+     * The way a caller changes one part of an account: get it, change it, set it.  The account that comes back
+     * from the get has no secrets and includes the groups the user inherits through nested lists.  Setting it
+     * back must keep the user's password, must not turn the inherited group into a direct membership, and
+     * must make the new role a direct membership.
+     *
+     * @throws Exception unexpected failure in the test
+     */
+    @Test
+    void getChangeSetKeepsPasswordAndInheritance() throws Exception
+    {
+        final String user = "fvtroundtrip";
+
+        String adminToken = AuthFvtTestSupport.logon(ADMIN_USER, PASSWORD);
+
+        HttpResponse<String> get = AuthFvtTestSupport.get(ACCOUNTS_PATH + "/" + user, adminToken);
+
+        assertEquals(200, AuthFvtTestSupport.reportedHTTPCode(get), "Retrieving the account should succeed.  Body: " + get.body());
+
+        ObjectNode userAccount = (ObjectNode) AuthFvtTestSupport.parse(get.body()).path("userAccount");
+
+        assertEquals(List.of(ALL_STAFF, CURATORS), textValues(userAccount.path("securityGroups")),
+                     "The account should include the inherited group as well as the direct one");
+        assertTrue(userAccount.path("secrets").isMissingNode() || userAccount.path("secrets").isNull(),
+                   "The secrets should not be returned through the API");
+
+        ArrayNode roles = userAccount.putArray("securityRoles");
+        roles.add(RE_ADMIN);
+
+        ObjectNode requestBody = userAccount.objectNode();
+        requestBody.set("userAccount", userAccount);
+
+        HttpResponse<String> set = AuthFvtTestSupport.post(ACCOUNTS_PATH, adminToken, requestBody.toString());
+
+        assertEquals(200, AuthFvtTestSupport.reportedHTTPCode(set), "Setting the account back should succeed.  Body: " + set.body());
+
+        HttpResponse<String> logon = AuthFvtTestSupport.requestToken(user, PASSWORD, null);
+
+        assertEquals(200, logon.statusCode(),
+                     "The user should still be able to log on with their password after get, change, set.  Body: " + logon.body());
+
+        assertTrue(AuthFvtTestSupport.readNamedListUserMembers(RE_ADMIN).contains(user),
+                   "The new role should be stored as a direct membership of its list");
+        assertFalse(AuthFvtTestSupport.readNamedListUserMembers(ALL_STAFF).contains(user),
+                    "The inherited group should not have been made a direct membership");
+        assertTrue(AuthFvtTestSupport.readStoredSecurityGroups(user).isEmpty(),
+                   "The groups should not have been copied into the stored account");
+
+        JsonNode readBack = AuthFvtTestSupport.parse(AuthFvtTestSupport.get(ACCOUNTS_PATH + "/" + user, adminToken).body()).path("userAccount");
+
+        assertEquals(List.of(ALL_STAFF, CURATORS), textValues(readBack.path("securityGroups")));
+        assertEquals(List.of(RE_ADMIN), textValues(readBack.path("securityRoles")));
+    }
+
+
+    /**
+     * Add one user to one security list, then remove them, through the dedicated calls.  The rest of the
+     * account - in particular the password - is untouched.
+     *
+     * @throws Exception unexpected failure in the test
+     */
+    @Test
+    void addAndRemoveOneSecurityList() throws Exception
+    {
+        final String user = "fvtmember";
+
+        String adminToken = AuthFvtTestSupport.logon(ADMIN_USER, PASSWORD);
+
+        HttpResponse<String> add = AuthFvtTestSupport.post(securityListPath(user, RE_ADMIN, "add"), adminToken, "{}");
+
+        assertEquals(200, AuthFvtTestSupport.reportedHTTPCode(add), "Adding the user to the list should succeed.  Body: " + add.body());
+        assertTrue(AuthFvtTestSupport.readNamedListUserMembers(RE_ADMIN).contains(user));
+        assertEquals(List.of(RE_ADMIN), this.getAccountValues(user, "securityRoles", adminToken));
+
+        HttpResponse<String> remove = AuthFvtTestSupport.post(securityListPath(user, RE_ADMIN, "remove"), adminToken, "{}");
+
+        assertEquals(200, AuthFvtTestSupport.reportedHTTPCode(remove), "Removing the user from the list should succeed.  Body: " + remove.body());
+        assertFalse(AuthFvtTestSupport.readNamedListUserMembers(RE_ADMIN).contains(user));
+        assertTrue(this.getAccountValues(user, "securityRoles", adminToken).isEmpty());
+
+        HttpResponse<String> removeDirectGroup = AuthFvtTestSupport.post(securityListPath(user, CURATORS, "remove"), adminToken, "{}");
+
+        assertEquals(200, AuthFvtTestSupport.reportedHTTPCode(removeDirectGroup), "Body: " + removeDirectGroup.body());
+        assertTrue(this.getAccountValues(user, "securityGroups", adminToken).isEmpty(),
+                   "Removing the direct group should also remove the group inherited through it");
+        assertTrue(AuthFvtTestSupport.readNamedListUserMembers(CURATORS).contains("fvtroundtrip"),
+                   "The other members of the list should be left alone");
+
+        HttpResponse<String> logon = AuthFvtTestSupport.requestToken(user, PASSWORD, null);
+
+        assertEquals(200, logon.statusCode(), "The user should still be able to log on with their password.  Body: " + logon.body());
+    }
+
+
+    /**
+     * A membership the user only has through a nested list cannot be removed directly: the request is refused
+     * as a bad request and the user directory is unchanged.
+     *
+     * @throws Exception unexpected failure in the test
+     */
+    @Test
+    void removingAnInheritedMembershipIsRefused() throws Exception
+    {
+        final String user = "fvtroundtrip";
+
+        String adminToken = AuthFvtTestSupport.logon(ADMIN_USER, PASSWORD);
+        String before     = AuthFvtTestSupport.readUserDirectory();
+
+        HttpResponse<String> remove = AuthFvtTestSupport.post(securityListPath(user, ALL_STAFF, "remove"), adminToken, "{}");
+
+        assertEquals(400, AuthFvtTestSupport.reportedHTTPCode(remove), "Body: " + remove.body());
+        assertEquals("YAML-SECRETS-STORE-CONNECTOR-400-002", AuthFvtTestSupport.reportedErrorMessageId(remove));
+        assertEquals(before, AuthFvtTestSupport.readUserDirectory(), "A refused request must not change the user directory");
+    }
+
+
+    /**
+     * A list that is not defined is refused, so a mistyped name does not quietly create a new group.  An
+     * unknown user cannot be added to a list.
+     *
+     * @throws Exception unexpected failure in the test
+     */
+    @Test
+    void unknownListOrUserIsRefused() throws Exception
+    {
+        String adminToken = AuthFvtTestSupport.logon(ADMIN_USER, PASSWORD);
+        String before     = AuthFvtTestSupport.readUserDirectory();
+
+        HttpResponse<String> unknownList = AuthFvtTestSupport.post(securityListPath("fvtmember", "fvt-no-such-list", "add"), adminToken, "{}");
+
+        assertEquals(400, AuthFvtTestSupport.reportedHTTPCode(unknownList), "Body: " + unknownList.body());
+        assertEquals("OCF-CONNECTOR-400-015", AuthFvtTestSupport.reportedErrorMessageId(unknownList));
+
+        HttpResponse<String> unknownUser = AuthFvtTestSupport.post(securityListPath("fvtnobody", RE_ADMIN, "add"), adminToken, "{}");
+
+        assertEquals(403, AuthFvtTestSupport.reportedHTTPCode(unknownUser), "Body: " + unknownUser.body());
+        assertEquals("OPEN-METADATA-SECURITY-403-017", AuthFvtTestSupport.reportedErrorMessageId(unknownUser));
+
+        assertEquals(before, AuthFvtTestSupport.readUserDirectory(), "A refused request must not change the user directory");
+    }
+
+
+    /**
+     * Changing a membership is account management, so it must need a token.
+     *
+     * @throws Exception unexpected failure in the test
+     */
+    @Test
+    void securityListChangeRequiresAToken() throws Exception
+    {
+        HttpResponse<String> add = AuthFvtTestSupport.post(securityListPath("fvtmember", RE_ADMIN, "add"), null, "{}");
+
+        assertEquals(401, add.statusCode(), "Changing a membership without a token must be rejected.  Body: " + add.body());
+        assertFalse(AuthFvtTestSupport.readNamedListUserMembers(RE_ADMIN).contains("fvtmember"));
+    }
+
+
+    /**
+     * Deleting a user removes them from the named lists, so a new account created later with the same userId
+     * does not pick up the old account's roles - which would hand an admin role to whoever reuses the name.
+     *
+     * @throws Exception unexpected failure in the test
+     */
+    @Test
+    void recreatedAccountDoesNotInheritOldRoles() throws Exception
+    {
+        final String user = "fvtrecreated";
+
+        String adminToken = AuthFvtTestSupport.logon(ADMIN_USER, PASSWORD);
+
+        String requestBody = """
+                {
+                  "userAccount" : {
+                    "userId" : "%s",
+                    "userName" : "Recreated Riley",
+                    "userAccountStatus" : "AVAILABLE",
+                    "userAccountType" : "EMPLOYEE",
+                    "secrets" : { "clearPassword" : "%s" }
+                  }
+                }""".formatted(user, PASSWORD);
+
+        try
+        {
+            assertEquals(200, AuthFvtTestSupport.reportedHTTPCode(AuthFvtTestSupport.post(ACCOUNTS_PATH, adminToken, requestBody)));
+            assertEquals(200, AuthFvtTestSupport.reportedHTTPCode(AuthFvtTestSupport.post(securityListPath(user, RE_ADMIN, "add"), adminToken, "{}")));
+            assertEquals(List.of(RE_ADMIN), this.getAccountValues(user, "securityRoles", adminToken));
+
+            assertEquals(200, AuthFvtTestSupport.reportedHTTPCode(AuthFvtTestSupport.delete(ACCOUNTS_PATH + "/" + user, adminToken)));
+            assertFalse(AuthFvtTestSupport.readNamedListUserMembers(RE_ADMIN).contains(user),
+                        "Deleting the account should remove the user from the named lists");
+
+            assertEquals(200, AuthFvtTestSupport.reportedHTTPCode(AuthFvtTestSupport.post(ACCOUNTS_PATH, adminToken, requestBody)));
+            assertTrue(this.getAccountValues(user, "securityRoles", adminToken).isEmpty(),
+                       "A new account with the same userId must not have the old account's roles");
+        }
+        finally
+        {
+            try
+            {
+                AuthFvtTestSupport.delete(ACCOUNTS_PATH + "/" + user, adminToken);
+            }
+            catch (Exception ignored)
+            {
+                // nothing further can be done
+            }
+        }
+    }
+
+
+    /**
+     * Return the path of a security list membership request.
+     *
+     * @param user account user id
+     * @param listName security list name
+     * @param action add or remove
+     * @return path below the platform url root
+     */
+    private static String securityListPath(String user,
+                                           String listName,
+                                           String action)
+    {
+        return ACCOUNTS_PATH + "/" + user + "/security-lists/" + listName + "/" + action;
+    }
+
+
+    /**
+     * Retrieve a user's account through the API and return one of its list properties.
+     *
+     * @param user account user id
+     * @param propertyName securityRoles or securityGroups
+     * @param adminToken token of a platform operator
+     * @return values, sorted, empty if there are none
+     * @throws Exception the request failed
+     */
+    private List<String> getAccountValues(String user,
+                                          String propertyName,
+                                          String adminToken) throws Exception
+    {
+        HttpResponse<String> get = AuthFvtTestSupport.get(ACCOUNTS_PATH + "/" + user, adminToken);
+
+        assertEquals(200, AuthFvtTestSupport.reportedHTTPCode(get), "Retrieving the account should succeed.  Body: " + get.body());
+
+        return textValues(AuthFvtTestSupport.parse(get.body()).path("userAccount").path(propertyName));
+    }
+
+
+    /**
+     * Return the text values of a JSON array, sorted.
+     *
+     * @param array JSON array (or a missing node)
+     * @return values
+     */
+    private static List<String> textValues(JsonNode array)
+    {
+        List<String> results = new ArrayList<>();
+
+        for (JsonNode value : array)
+        {
+            results.add(value.asText());
+        }
+
+        results.sort(null);
+
+        return results;
     }
 }

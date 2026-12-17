@@ -5,6 +5,7 @@ package org.odpi.openmetadata.metadatasecurity.accessconnector;
 
 import org.odpi.openmetadata.frameworks.connectors.SecretsStoreConnector;
 import org.odpi.openmetadata.frameworks.connectors.ffdc.ConnectorCheckedException;
+import org.odpi.openmetadata.frameworks.connectors.ffdc.OCFErrorCode;
 import org.odpi.openmetadata.frameworks.connectors.properties.users.*;
 import org.odpi.openmetadata.frameworks.openmetadata.ffdc.InvalidParameterException;
 import org.odpi.openmetadata.frameworks.openmetadata.ffdc.PropertyServerException;
@@ -16,6 +17,7 @@ import org.odpi.openmetadata.metadatasecurity.accessconnector.controls.OpenMetad
 import org.odpi.openmetadata.metadatasecurity.accessconnector.ffdc.MetadataSecurityAuditCode;
 import org.odpi.openmetadata.metadatasecurity.connectors.OpenMetadataSecurityConnector;
 import org.odpi.openmetadata.metadatasecurity.ffdc.OpenMetadataSecurityAuditCode;
+import org.odpi.openmetadata.metadatasecurity.ffdc.OpenMetadataSecurityErrorCode;
 import org.odpi.openmetadata.metadatasecurity.properties.OpenMetadataSecurityAccessControl;
 import org.odpi.openmetadata.metadatasecurity.properties.OpenMetadataUserAccount;
 import org.odpi.openmetadata.metadatasecurity.OpenMetadataRepositorySecurity;
@@ -228,6 +230,14 @@ public class OpenMetadataAccessSecurityConnector extends OpenMetadataSecurityCon
     {
         final String methodName = "getUserAccount";
 
+        /*
+         * A secrets store returns null when it has no account for the user, and throws an exception when it
+         * cannot be read.  These must not be confused: if a store that could not be read holds the account,
+         * reporting the user as unknown would hide the failure (and, for example, an administrator would be
+         * treated as an ordinary user).  So every store is tried, and the first read failure is remembered.
+         */
+        Exception readFailure = null;
+
         if (secretsStoreConnectorMap != null)
         {
             for (SecretsStoreConnector secretsStoreConnector : secretsStoreConnectorMap.values())
@@ -248,12 +258,24 @@ public class OpenMetadataAccessSecurityConnector extends OpenMetadataSecurityCon
                             return new OpenMetadataUserAccount(userId, userAccount);
                         }
                     }
-                    catch (ConnectorCheckedException error)
+                    catch (Exception error)
                     {
-                        throwUnknownUser(userId, error, methodName);
+                        if (readFailure == null)
+                        {
+                            readFailure = error;
+                        }
                     }
                 }
             }
+        }
+
+        if (readFailure != null)
+        {
+            /*
+             * No store returned the account, but at least one could not be read, so it is not known
+             * whether the user exists.
+             */
+            throwUserDirectoryUnavailable(userId, "retrieve", readFailure, methodName);
         }
 
         throwUnknownUser(userId, null, methodName);
@@ -293,13 +315,19 @@ public class OpenMetadataAccessSecurityConnector extends OpenMetadataSecurityCon
      *
      * @param userAccount security properties about the user
      * @throws UserNotAuthorizedException user not recognized
+     * @throws InvalidParameterException a secrets store rejected the account - for example because it asks
+     *                                   to remove a role that the user inherits through a nested list
+     * @throws PropertyServerException a secrets store could not be updated, so the account may not have been saved
      */
     @Override
-    public void setUserAccount(OpenMetadataUserAccount userAccount) throws UserNotAuthorizedException
+    public void setUserAccount(OpenMetadataUserAccount userAccount) throws UserNotAuthorizedException,
+                                                                            InvalidParameterException,
+                                                                            PropertyServerException
     {
         final String methodName = "updateUserAccount";
 
-        boolean accountSaved = false;
+        boolean   accountSaved = false;
+        Exception saveFailure  = null;
 
         if (secretsStoreConnectorMap != null)
         {
@@ -314,10 +342,39 @@ public class OpenMetadataAccessSecurityConnector extends OpenMetadataSecurityCon
                     }
                     catch (ConnectorCheckedException error)
                     {
-                        throwUnknownUser(userAccount.getUserId(), error, methodName);
+                        if (error.getReportedHTTPCode() == 400)
+                        {
+                            /*
+                             * The store rejected the request itself (it is unchanged), so this is the caller's
+                             * problem rather than an unavailable user directory.  Other codes - including the
+                             * store's own authorization failures - mean the user directory could not be used.
+                             */
+                            throw new InvalidParameterException(error, "userAccount");
+                        }
+
+                        if (saveFailure == null)
+                        {
+                            saveFailure = error;
+                        }
+                    }
+                    catch (Exception error)
+                    {
+                        /*
+                         * A store that cannot be updated is an error, not an unknown user.  The other stores
+                         * are still updated, and the first failure is reported once they have all been tried.
+                         */
+                        if (saveFailure == null)
+                        {
+                            saveFailure = error;
+                        }
                     }
                 }
             }
+        }
+
+        if (saveFailure != null)
+        {
+            throwUserDirectoryUnavailable(userAccount.getUserId(), "save", saveFailure, methodName);
         }
 
         if (! accountSaved)
@@ -334,13 +391,16 @@ public class OpenMetadataAccessSecurityConnector extends OpenMetadataSecurityCon
      *
      * @param userId      calling user
      * @throws UserNotAuthorizedException user not recognized
+     * @throws PropertyServerException a secrets store could not be read or updated, so the account may still exist
      */
     @Override
-    public void deleteUserAccount(String userId) throws UserNotAuthorizedException
+    public void deleteUserAccount(String userId) throws UserNotAuthorizedException,
+                                                        PropertyServerException
     {
         final String methodName = "deleteUserAccount";
 
-        boolean accountDeleted = false;
+        boolean   accountDeleted = false;
+        Exception deleteFailure  = null;
 
         if (secretsStoreConnectorMap != null)
         {
@@ -356,12 +416,25 @@ public class OpenMetadataAccessSecurityConnector extends OpenMetadataSecurityCon
                             accountDeleted = true;
                         }
                     }
-                    catch (ConnectorCheckedException error)
+                    catch (Exception error)
                     {
-                        throwUnknownUser(userId, error, methodName);
+                        /*
+                         * A store that cannot be read or updated may still hold the account, so this is an
+                         * error, not an unknown user.  The other stores are still processed, and the first
+                         * failure is reported once they have all been tried.
+                         */
+                        if (deleteFailure == null)
+                        {
+                            deleteFailure = error;
+                        }
                     }
                 }
             }
+        }
+
+        if (deleteFailure != null)
+        {
+            throwUserDirectoryUnavailable(userId, "delete", deleteFailure, methodName);
         }
 
         if (! accountDeleted)
@@ -370,6 +443,163 @@ public class OpenMetadataAccessSecurityConnector extends OpenMetadataSecurityCon
         }
 
         logRecord(methodName, OpenMetadataSecurityAuditCode.REMOVING_USER.getMessageDefinition(userId));
+    }
+
+
+    /**
+     * Add a user as a direct member of a security list (a security role or group), leaving the rest of their
+     * account unchanged.  The user must have an account.  The user is added in every secrets store that
+     * defines the list.
+     *
+     * @param userId user to add
+     * @param securityListName name of a security list that is already defined
+     * @throws InvalidParameterException  the security list is not defined, or no secrets store supports the request.
+     * @throws UserNotAuthorizedException the user is not known.
+     * @throws PropertyServerException the user directory could not be used.
+     */
+    @Override
+    public void addUserToSecurityList(String userId,
+                                      String securityListName) throws UserNotAuthorizedException,
+                                                                      InvalidParameterException,
+                                                                      PropertyServerException
+    {
+        final String methodName = "addUserToSecurityList";
+
+        /*
+         * Throws an exception if the user is unknown, or the user directory cannot be read.
+         */
+        this.getUserAccount(userId);
+
+        this.changeSecurityListMembership(userId, securityListName, true, methodName);
+
+        logRecord(methodName, OpenMetadataSecurityAuditCode.ADDING_USER_TO_SECURITY_LIST.getMessageDefinition(userId, securityListName));
+    }
+
+
+    /**
+     * Remove a user's membership of a security list (a security role or group), leaving the rest of their
+     * account unchanged.  The user is removed in every secrets store that defines the list.  The user does not
+     * need to have an account, so that the lists can be tidied up after an account has gone.
+     *
+     * @param userId user to remove
+     * @param securityListName name of a security list
+     * @throws InvalidParameterException  the security list is not defined, the membership is inherited through a
+     *                                    nested list, or no secrets store supports the request.
+     * @throws UserNotAuthorizedException not thrown by this connector.
+     * @throws PropertyServerException the user directory could not be used.
+     */
+    @Override
+    public void removeUserFromSecurityList(String userId,
+                                           String securityListName) throws UserNotAuthorizedException,
+                                                                           InvalidParameterException,
+                                                                           PropertyServerException
+    {
+        final String methodName = "removeUserFromSecurityList";
+
+        this.changeSecurityListMembership(userId, securityListName, false, methodName);
+
+        logRecord(methodName, OpenMetadataSecurityAuditCode.REMOVING_USER_FROM_SECURITY_LIST.getMessageDefinition(userId, securityListName));
+    }
+
+
+    /**
+     * Add or remove a user's membership of a security list in every secrets store.  A store that does not
+     * define the list is skipped, as long as at least one store does.
+     *
+     * @param userId user
+     * @param securityListName name of the security list
+     * @param add true to add, false to remove
+     * @param methodName calling method
+     * @throws InvalidParameterException  the request was rejected by a store, or no store defines the list
+     * @throws PropertyServerException a store could not be used
+     */
+    private void changeSecurityListMembership(String  userId,
+                                              String  securityListName,
+                                              boolean add,
+                                              String  methodName) throws InvalidParameterException,
+                                                                         PropertyServerException
+    {
+        final String unknownListMessageId = OCFErrorCode.UNKNOWN_NAMED_LIST.getMessageDefinition().getMessageId();
+
+        boolean                   changed       = false;
+        ConnectorCheckedException unknownList   = null;
+        Exception                 storeFailure  = null;
+
+        if (secretsStoreConnectorMap != null)
+        {
+            for (SecretsStoreConnector secretsStoreConnector : secretsStoreConnectorMap.values())
+            {
+                if (secretsStoreConnector != null)
+                {
+                    try
+                    {
+                        if (add)
+                        {
+                            secretsStoreConnector.addUserToNamedList(userId, securityListName);
+                        }
+                        else
+                        {
+                            secretsStoreConnector.removeUserFromNamedList(userId, securityListName);
+                        }
+
+                        changed = true;
+                    }
+                    catch (ConnectorCheckedException error)
+                    {
+                        if (unknownListMessageId.equals(error.getReportedErrorMessageId()))
+                        {
+                            /*
+                             * This store does not define the list - another may.
+                             */
+                            if (unknownList == null)
+                            {
+                                unknownList = error;
+                            }
+                        }
+                        else if (error.getReportedHTTPCode() == 400)
+                        {
+                            /*
+                             * The store rejected the request (for example an inherited membership, or a store
+                             * that cannot change its lists).
+                             */
+                            throw new InvalidParameterException(error, "securityListName");
+                        }
+                        else if (storeFailure == null)
+                        {
+                            storeFailure = error;
+                        }
+                    }
+                    catch (Exception error)
+                    {
+                        if (storeFailure == null)
+                        {
+                            storeFailure = error;
+                        }
+                    }
+                }
+            }
+        }
+
+        if (storeFailure != null)
+        {
+            throwUserDirectoryUnavailable(userId, add ? "add to security list " + securityListName : "remove from security list " + securityListName, storeFailure, methodName);
+        }
+
+        if ((! changed) && (unknownList != null))
+        {
+            throw new InvalidParameterException(unknownList, "securityListName");
+        }
+
+        if (! changed)
+        {
+            throw new InvalidParameterException(OpenMetadataSecurityErrorCode.SECURITY_LIST_UPDATE_NOT_SUPPORTED.getMessageDefinition(this.getClass().getName(),
+                                                                                                                                     methodName,
+                                                                                                                                     userId,
+                                                                                                                                     securityListName),
+                                                this.getClass().getName(),
+                                                methodName,
+                                                "securityListName");
+        }
     }
 
 
