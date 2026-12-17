@@ -269,13 +269,16 @@ public abstract class DirectoryToMonitor extends AuditLoggingBase implements Fil
 
         if (templates != null)
         {
-            if (templates.get(OpenMetadataType.TO_DO.typeName) != null)
+            /*
+             * Templates are keyed by deployed implementation type, like the file templates.
+             */
+            if (templates.get(DeployedImplementationType.TO_DO.getDeployedImplementationType()) != null)
             {
-                toDoTemplateQualifiedName = templates.get(OpenMetadataType.TO_DO.typeName);
+                toDoTemplateQualifiedName = templates.get(DeployedImplementationType.TO_DO.getDeployedImplementationType());
             }
-            if (templates.get(OpenMetadataType.INCIDENT_REPORT.typeName) != null)
+            if (templates.get(DeployedImplementationType.INCIDENT_REPORT.getDeployedImplementationType()) != null)
             {
-                incidentReportTemplateQualifiedName = templates.get(OpenMetadataType.INCIDENT_REPORT.typeName);
+                incidentReportTemplateQualifiedName = templates.get(DeployedImplementationType.INCIDENT_REPORT.getDeployedImplementationType());
             }
 
             this.templates.putAll(templates);

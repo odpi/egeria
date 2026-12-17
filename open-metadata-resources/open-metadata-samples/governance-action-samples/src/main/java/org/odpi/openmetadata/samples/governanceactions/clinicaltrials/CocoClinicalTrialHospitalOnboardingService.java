@@ -297,7 +297,7 @@ public class CocoClinicalTrialHospitalOnboardingService extends CocoClinicalTria
                  * These templates have the project and hospital information filled out, leaving specifics
                  * for the files to be filled out by the integration connector.
                  */
-                String hospitalLandingAreaTemplateName = this.createTemplate(landingAreaFileTemplateGUID,
+                String hospitalLandingAreaTemplateGUID = this.createTemplate(landingAreaFileTemplateGUID,
                                                                              "landing area file",
                                                                              hospitalName,
                                                                              clinicalTrialId,
@@ -305,13 +305,18 @@ public class CocoClinicalTrialHospitalOnboardingService extends CocoClinicalTria
                                                                              hospitalContactDetails,
                                                                              clinicalTrialProjectGUID);
 
-                String hospitalDataLakeTemplateName = this.createTemplate(dataLakeFileTemplateGUID,
+                String hospitalDataLakeTemplateGUID = this.createTemplate(dataLakeFileTemplateGUID,
                                                                           "data lake file",
                                                                           hospitalName,
                                                                           clinicalTrialId,
                                                                           clinicalTrialName,
                                                                           hospitalContactDetails,
                                                                           clinicalTrialProjectGUID);
+
+                /*
+                 * Move/Copy File is passed the data lake template's qualified name.
+                 */
+                String hospitalDataLakeTemplateName = this.getTemplateQualifiedName(hospitalDataLakeTemplateGUID);
 
                 /*
                  * Create the physical folder
@@ -340,7 +345,7 @@ public class CocoClinicalTrialHospitalOnboardingService extends CocoClinicalTria
                  */
                 this.startMonitoringLandingArea(landingAreaFolderGUID,
                                                 integrationConnectorGUID,
-                                                hospitalLandingAreaTemplateName,
+                                                hospitalLandingAreaTemplateGUID,
                                                 hospitalName,
                                                 clinicalTrialId,
                                                 clinicalTrialName,
@@ -741,7 +746,7 @@ public class CocoClinicalTrialHospitalOnboardingService extends CocoClinicalTria
      * @param clinicalTrialName display name of the project
      * @param hospitalContactDetails name and email of the person from the hospital that is the hospital's coordinator for the trial
      * @param topLevelProjectGUID unique identifier for the top level project - used as a search scope
-     * @return  template
+     * @return unique identifier of the template
      * @throws InvalidParameterException parameter error
      * @throws PropertyServerException repository error
      * @throws UserNotAuthorizedException authorization error
@@ -809,6 +814,26 @@ public class CocoClinicalTrialHospitalOnboardingService extends CocoClinicalTria
                                                                                     governanceContext.getOpenMetadataStore().getMetadataSourceOptions(),
                                                                                     new NewElementProperties(classificationProperties));
         }
+
+        return templateGUID;
+    }
+
+
+    /**
+     * Return the qualified name of a template.  Some governance services, such as Move/Copy File, are
+     * passed the template's qualified name rather than its unique identifier.
+     *
+     * @param templateGUID unique identifier of the template
+     * @return qualified name
+     * @throws InvalidParameterException parameter error
+     * @throws PropertyServerException repository error
+     * @throws UserNotAuthorizedException authorization error
+     */
+    private String getTemplateQualifiedName(String templateGUID) throws InvalidParameterException,
+                                                                        PropertyServerException,
+                                                                        UserNotAuthorizedException
+    {
+        final String methodName = "getTemplateQualifiedName";
 
         OpenMetadataElement templateElement = governanceContext.getOpenMetadataStore().getMetadataElementByGUID(templateGUID);
 
@@ -1034,6 +1059,7 @@ public class CocoClinicalTrialHospitalOnboardingService extends CocoClinicalTria
      *
      * @param folderGUID unique identifier of the folder
      * @param integrationConnectorGUID unique identifier of the integration connector that is to monitor the landing area folder.
+     * @param templateGUID unique identifier of the template for the files delivered to the landing area
      * @param hospitalName hospital name
      * @param clinicalTrialId identifier of the clinical trial
      * @param clinicalTrialName name of the clinical trial
@@ -1041,7 +1067,7 @@ public class CocoClinicalTrialHospitalOnboardingService extends CocoClinicalTria
      */
     private void startMonitoringLandingArea(String folderGUID,
                                             String integrationConnectorGUID,
-                                            String templateName,
+                                            String templateGUID,
                                             String hospitalName,
                                             String clinicalTrialId,
                                             String clinicalTrialName,
@@ -1052,7 +1078,7 @@ public class CocoClinicalTrialHospitalOnboardingService extends CocoClinicalTria
         final String methodName = "startMonitoringLandingArea";
         final String parameterName1 = "folderGUID";
         final String parameterName2 = "integrationConnectorGUID";
-        final String parameterName3 = "templateName";
+        final String parameterName3 = "templateGUID";
         final String parameterName4 = "hospitalName";
         final String parameterName5 = "clinicalTrialId";
         final String parameterName6 = "clinicalTrialName";
@@ -1060,7 +1086,7 @@ public class CocoClinicalTrialHospitalOnboardingService extends CocoClinicalTria
 
         propertyHelper.validateGUID(folderGUID, parameterName1, methodName);
         propertyHelper.validateGUID(integrationConnectorGUID, parameterName2, methodName);
-        propertyHelper.validateMandatoryName(templateName, parameterName3, methodName);
+        propertyHelper.validateGUID(templateGUID, parameterName3, methodName);
         propertyHelper.validateMandatoryName(hospitalName, parameterName4, methodName);
         propertyHelper.validateMandatoryName(clinicalTrialId, parameterName5, methodName);
         propertyHelper.validateMandatoryName(clinicalTrialName, parameterName6, methodName);
@@ -1070,9 +1096,13 @@ public class CocoClinicalTrialHospitalOnboardingService extends CocoClinicalTria
 
         catalogTargetProperties.setCatalogTargetName(clinicalTrialId + "::" + clinicalTrialName + "::" + hospitalName);
 
+        /*
+         * The file monitor looks up the template by the file's deployed implementation type, and expects the
+         * template's unique identifier.  The weekly measurements files are CSV files; Data Files use the same template.
+         */
         Map<String, String> templateProperties = new HashMap<>();
-        templateProperties.put(OpenMetadataType.DATA_FILE.typeName, templateName);
-        templateProperties.put(OpenMetadataType.CSV_FILE.typeName, templateName);
+        templateProperties.put(DeployedImplementationType.DATA_FILE.getDeployedImplementationType(), templateGUID);
+        templateProperties.put(DeployedImplementationType.CSV_FILE.getDeployedImplementationType(), templateGUID);
 
         catalogTargetProperties.setTemplates(templateProperties);
 

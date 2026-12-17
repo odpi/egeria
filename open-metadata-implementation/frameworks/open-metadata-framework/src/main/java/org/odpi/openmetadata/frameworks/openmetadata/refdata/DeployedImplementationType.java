@@ -1691,6 +1691,30 @@ public enum DeployedImplementationType implements DeployedImplementationTypeDefi
                        SolutionComponentType.DATA_STORAGE.getSolutionComponentType(),
                        "APACHE-KAFKA-TOPIC",
                        null),
+
+    /**
+     * A request for an individual to perform an action.  Connectors use this name to look up the template
+     * for the to dos they create.
+     */
+    TO_DO("430d1ff5-4776-4590-9f77-29ed93a1c3d3",
+          "To Do",
+          null,
+          OpenMetadataType.TO_DO.typeName,
+          null,
+          "A request for an individual to perform an action.",
+          OpenMetadataWikiPages.MODEL_0135_ACTIONS_FOR_PEOPLE),
+
+    /**
+     * A description of an adverse situation or activity.  Connectors use this name to look up the template
+     * for the incident reports they create.
+     */
+    INCIDENT_REPORT("a51c3690-4db1-42b0-a532-6f707b1c502d",
+                    "Incident Report",
+                    null,
+                    OpenMetadataType.INCIDENT_REPORT.typeName,
+                    null,
+                    "A description of an adverse situation or activity.",
+                    OpenMetadataWikiPages.MODEL_0470_INCIDENT_REPORTING),
     ;
 
 
