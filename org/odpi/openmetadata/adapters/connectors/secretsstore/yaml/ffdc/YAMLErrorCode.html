@@ -135,8 +135,20 @@ implements <a href="../../../../../frameworks/auditlog/messagesets/ExceptionMess
 <div class="summary-table two-column-summary">
 <div class="table-header col-first">Enum Constant</div>
 <div class="table-header col-last">Description</div>
-<div class="col-first even-row-color"><code><a href="#UNEXPECTED_IO_EXCEPTION" class="member-name-link">UNEXPECTED_IO_EXCEPTION</a></code></div>
+<div class="col-first even-row-color"><code><a href="#INHERITED_LIST_MEMBERSHIP" class="member-name-link">INHERITED_LIST_MEMBERSHIP</a></code></div>
 <div class="col-last even-row-color">
+<div class="block">YAML-SECRETS-STORE-CONNECTOR-400-002 - User {0} cannot be removed from named list {1} because they are a member through the nested named list(s) {2}</div>
+</div>
+<div class="col-first odd-row-color"><code><a href="#SECRETS_FILE_NOT_SAVED" class="member-name-link">SECRETS_FILE_NOT_SAVED</a></code></div>
+<div class="col-last odd-row-color">
+<div class="block">YAML-SECRETS-STORE-CONNECTOR-500-003 - The connector received an unexpected {1} exception when writing the secrets file named {0}; the error message was: {2}</div>
+</div>
+<div class="col-first even-row-color"><code><a href="#UNACHIEVABLE_LIST_MEMBERSHIP" class="member-name-link">UNACHIEVABLE_LIST_MEMBERSHIP</a></code></div>
+<div class="col-last even-row-color">
+<div class="block">YAML-SECRETS-STORE-CONNECTOR-400-001 - The {1} saved for user {0} would be read back as {2} rather than the requested {3}</div>
+</div>
+<div class="col-first odd-row-color"><code><a href="#UNEXPECTED_IO_EXCEPTION" class="member-name-link">UNEXPECTED_IO_EXCEPTION</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">YAML-SECRETS-STORE-CONNECTOR-500-002 - The connector received an unexpected IO exception when reading the file named {0}; the error message was: {1}</div>
 </div>
 </div>
@@ -200,10 +212,31 @@ the order they are declared.</div>
 <h2>Enum Constant Details</h2>
 <ul class="member-list">
 <li>
+<section class="detail" id="UNACHIEVABLE_LIST_MEMBERSHIP">
+<h3>UNACHIEVABLE_LIST_MEMBERSHIP</h3>
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="YAMLErrorCode.html" title="enum class in org.odpi.openmetadata.adapters.connectors.secretsstore.yaml.ffdc">YAMLErrorCode</a></span>&nbsp;<span class="element-name">UNACHIEVABLE_LIST_MEMBERSHIP</span></div>
+<div class="block">YAML-SECRETS-STORE-CONNECTOR-400-001 - The {1} saved for user {0} would be read back as {2} rather than the requested {3}</div>
+</section>
+</li>
+<li>
+<section class="detail" id="INHERITED_LIST_MEMBERSHIP">
+<h3>INHERITED_LIST_MEMBERSHIP</h3>
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="YAMLErrorCode.html" title="enum class in org.odpi.openmetadata.adapters.connectors.secretsstore.yaml.ffdc">YAMLErrorCode</a></span>&nbsp;<span class="element-name">INHERITED_LIST_MEMBERSHIP</span></div>
+<div class="block">YAML-SECRETS-STORE-CONNECTOR-400-002 - User {0} cannot be removed from named list {1} because they are a member through the nested named list(s) {2}</div>
+</section>
+</li>
+<li>
 <section class="detail" id="UNEXPECTED_IO_EXCEPTION">
 <h3>UNEXPECTED_IO_EXCEPTION</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="YAMLErrorCode.html" title="enum class in org.odpi.openmetadata.adapters.connectors.secretsstore.yaml.ffdc">YAMLErrorCode</a></span>&nbsp;<span class="element-name">UNEXPECTED_IO_EXCEPTION</span></div>
 <div class="block">YAML-SECRETS-STORE-CONNECTOR-500-002 - The connector received an unexpected IO exception when reading the file named {0}; the error message was: {1}</div>
+</section>
+</li>
+<li>
+<section class="detail" id="SECRETS_FILE_NOT_SAVED">
+<h3>SECRETS_FILE_NOT_SAVED</h3>
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="YAMLErrorCode.html" title="enum class in org.odpi.openmetadata.adapters.connectors.secretsstore.yaml.ffdc">YAMLErrorCode</a></span>&nbsp;<span class="element-name">SECRETS_FILE_NOT_SAVED</span></div>
+<div class="block">YAML-SECRETS-STORE-CONNECTOR-500-003 - The connector received an unexpected {1} exception when writing the secrets file named {0}; the error message was: {2}</div>
 </section>
 </li>
 </ul>

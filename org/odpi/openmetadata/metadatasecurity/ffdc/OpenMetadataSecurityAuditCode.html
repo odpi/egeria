@@ -137,37 +137,45 @@ implements <a href="../../frameworks/auditlog/messagesets/AuditLogMessageSet.htm
 <div class="col-last odd-row-color">
 <div class="block">OPEN-METADATA-SECURITY-0027 - Adding user {0} to the platform user directory</div>
 </div>
-<div class="col-first even-row-color"><code><a href="#EXPIRED_USER" class="member-name-link">EXPIRED_USER</a></code></div>
+<div class="col-first even-row-color"><code><a href="#ADDING_USER_TO_SECURITY_LIST" class="member-name-link">ADDING_USER_TO_SECURITY_LIST</a></code></div>
 <div class="col-last even-row-color">
+<div class="block">OPEN-METADATA-SECURITY-0033 - Adding user {0} to security list {1} in the platform user directory</div>
+</div>
+<div class="col-first odd-row-color"><code><a href="#EXPIRED_USER" class="member-name-link">EXPIRED_USER</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">OPEN-METADATA-SECURITY-0024 - User {0} has expired credentials</div>
 </div>
-<div class="col-first odd-row-color"><code><a href="#FAILED_TO_RETRIEVE_CONTROL" class="member-name-link">FAILED_TO_RETRIEVE_CONTROL</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code><a href="#FAILED_TO_RETRIEVE_CONTROL" class="member-name-link">FAILED_TO_RETRIEVE_CONTROL</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">OPEN-METADATA-SECURITY-0026 - Exception {0} occurred when retrieving security access control {1}; the exception message was {2}</div>
 </div>
-<div class="col-first even-row-color"><code><a href="#FAILED_TO_RETRIEVE_USER" class="member-name-link">FAILED_TO_RETRIEVE_USER</a></code></div>
-<div class="col-last even-row-color">
+<div class="col-first odd-row-color"><code><a href="#FAILED_TO_RETRIEVE_USER" class="member-name-link">FAILED_TO_RETRIEVE_USER</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">OPEN-METADATA-SECURITY-0023 - Exception {0} occurred when retrieving user {1}; the exception message was {2}</div>
 </div>
-<div class="col-first odd-row-color"><code><a href="#FILTERED_ELEMENT" class="member-name-link">FILTERED_ELEMENT</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code><a href="#FILTERED_ELEMENT" class="member-name-link">FILTERED_ELEMENT</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">OPEN-METADATA-SECURITY-0021 - Element {1} is not visible to user {0}; it has been filtered from the search results</div>
 </div>
-<div class="col-first even-row-color"><code><a href="#PLATFORM_INITIALIZING" class="member-name-link">PLATFORM_INITIALIZING</a></code></div>
-<div class="col-last even-row-color">
+<div class="col-first odd-row-color"><code><a href="#PLATFORM_INITIALIZING" class="member-name-link">PLATFORM_INITIALIZING</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">OPEN-METADATA-SECURITY-0001 - The Open Metadata Security Service {0} for OMAG Server Platform {1} is initializing</div>
 </div>
-<div class="col-first odd-row-color"><code><a href="#PLATFORM_SHUTDOWN" class="member-name-link">PLATFORM_SHUTDOWN</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code><a href="#PLATFORM_SHUTDOWN" class="member-name-link">PLATFORM_SHUTDOWN</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">OPEN-METADATA-SECURITY-0002 - The Open Metadata Security Service {0} for OMAG Server Platform {1} is shutting down</div>
 </div>
-<div class="col-first even-row-color"><code><a href="#REMOVING_CONTROL" class="member-name-link">REMOVING_CONTROL</a></code></div>
-<div class="col-last even-row-color">
+<div class="col-first odd-row-color"><code><a href="#REMOVING_CONTROL" class="member-name-link">REMOVING_CONTROL</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">OPEN-METADATA-SECURITY-0030 - Removing security access control {0} from the platform user directory</div>
 </div>
-<div class="col-first odd-row-color"><code><a href="#REMOVING_USER" class="member-name-link">REMOVING_USER</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code><a href="#REMOVING_USER" class="member-name-link">REMOVING_USER</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">OPEN-METADATA-SECURITY-0028 - Removing user {0} from the platform user directory</div>
+</div>
+<div class="col-first odd-row-color"><code><a href="#REMOVING_USER_FROM_SECURITY_LIST" class="member-name-link">REMOVING_USER_FROM_SECURITY_LIST</a></code></div>
+<div class="col-last odd-row-color">
+<div class="block">OPEN-METADATA-SECURITY-0034 - Removing user {0} from security list {1} in the platform user directory</div>
 </div>
 <div class="col-first even-row-color"><code><a href="#SERVICE_INITIALIZING" class="member-name-link">SERVICE_INITIALIZING</a></code></div>
 <div class="col-last even-row-color">
@@ -240,6 +248,10 @@ implements <a href="../../frameworks/auditlog/messagesets/AuditLogMessageSet.htm
 <div class="col-first odd-row-color"><code><a href="#UNKNOWN_USER" class="member-name-link">UNKNOWN_USER</a></code></div>
 <div class="col-last odd-row-color">
 <div class="block">OPEN-METADATA-SECURITY-0022 - User {0} is not recognized</div>
+</div>
+<div class="col-first even-row-color"><code><a href="#USER_DIRECTORY_UNAVAILABLE" class="member-name-link">USER_DIRECTORY_UNAVAILABLE</a></code></div>
+<div class="col-last even-row-color">
+<div class="block">OPEN-METADATA-SECURITY-0032 - Exception {0} occurred when the security service tried to {1} user {2} in the user directory; the exception message was {3}</div>
 </div>
 </div>
 </section>
@@ -495,6 +507,27 @@ the order they are declared.</div>
 <h3>UNDEFINED_ZONES_FOR_USER</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="OpenMetadataSecurityAuditCode.html" title="enum class in org.odpi.openmetadata.metadatasecurity.ffdc">OpenMetadataSecurityAuditCode</a></span>&nbsp;<span class="element-name">UNDEFINED_ZONES_FOR_USER</span></div>
 <div class="block">OPEN-METADATA-SECURITY-0031 - User {0} is not able to {1} an element of type {2} because their user account does not define the {3} property</div>
+</section>
+</li>
+<li>
+<section class="detail" id="USER_DIRECTORY_UNAVAILABLE">
+<h3>USER_DIRECTORY_UNAVAILABLE</h3>
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="OpenMetadataSecurityAuditCode.html" title="enum class in org.odpi.openmetadata.metadatasecurity.ffdc">OpenMetadataSecurityAuditCode</a></span>&nbsp;<span class="element-name">USER_DIRECTORY_UNAVAILABLE</span></div>
+<div class="block">OPEN-METADATA-SECURITY-0032 - Exception {0} occurred when the security service tried to {1} user {2} in the user directory; the exception message was {3}</div>
+</section>
+</li>
+<li>
+<section class="detail" id="ADDING_USER_TO_SECURITY_LIST">
+<h3>ADDING_USER_TO_SECURITY_LIST</h3>
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="OpenMetadataSecurityAuditCode.html" title="enum class in org.odpi.openmetadata.metadatasecurity.ffdc">OpenMetadataSecurityAuditCode</a></span>&nbsp;<span class="element-name">ADDING_USER_TO_SECURITY_LIST</span></div>
+<div class="block">OPEN-METADATA-SECURITY-0033 - Adding user {0} to security list {1} in the platform user directory</div>
+</section>
+</li>
+<li>
+<section class="detail" id="REMOVING_USER_FROM_SECURITY_LIST">
+<h3>REMOVING_USER_FROM_SECURITY_LIST</h3>
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="OpenMetadataSecurityAuditCode.html" title="enum class in org.odpi.openmetadata.metadatasecurity.ffdc">OpenMetadataSecurityAuditCode</a></span>&nbsp;<span class="element-name">REMOVING_USER_FROM_SECURITY_LIST</span></div>
+<div class="block">OPEN-METADATA-SECURITY-0034 - Removing user {0} from security list {1} in the platform user directory</div>
 </section>
 </li>
 </ul>

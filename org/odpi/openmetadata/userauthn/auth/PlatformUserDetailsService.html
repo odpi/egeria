@@ -180,6 +180,8 @@ implements org.springframework.security.core.userdetails.UserDetailsService</spa
 <dd>user details to check</dd>
 <dt>Throws:</dt>
 <dd><code>org.springframework.security.core.userdetails.UsernameNotFoundException</code> - unrecognized user id</dd>
+<dd><code>org.springframework.security.authentication.InternalAuthenticationServiceException</code> - the user directory could not be read, so it is not known
+                                                whether the user exists</dd>
 </dl>
 </section>
 </li>

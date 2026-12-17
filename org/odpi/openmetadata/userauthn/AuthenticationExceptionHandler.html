@@ -127,6 +127,12 @@ loadScripts(document, 'script');</script>
 <div class="block">Handler for all read-side streaming processing problems,
  including parsing and input value coercion problems.</div>
 </div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>org.springframework.http.ResponseEntity<wbr>&lt;<a href="../commonservices/ffdc/rest/FFDCResponseBase.html" title="class in org.odpi.openmetadata.commonservices.ffdc.rest">FFDCResponseBase</a>&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#handleInternalAuthenticationException(org.springframework.security.authentication.InternalAuthenticationServiceException)" class="member-name-link">handleInternalAuthenticationException</a><wbr>(org.springframework.security.authentication.InternalAuthenticationServiceException&nbsp;authenticationException)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Handler for authentication that could not be completed because of a problem in the platform - such as the
+ user directory being unreadable.</div>
+</div>
 </div>
 </div>
 </div>
@@ -170,6 +176,23 @@ loadScripts(document, 'script');</script>
 <dd><code>authenticationException</code> - the exception that occurred during parsing</dd>
 <dt>Returns:</dt>
 <dd>401 Unauthorized response</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="handleInternalAuthenticationException(org.springframework.security.authentication.InternalAuthenticationServiceException)">
+<h3>handleInternalAuthenticationException</h3>
+<div class="member-signature"><span class="annotations">@ExceptionHandler(org.springframework.security.authentication.InternalAuthenticationServiceException.class)
+</span><span class="modifiers">public</span>&nbsp;<span class="return-type">org.springframework.http.ResponseEntity&lt;<a href="../commonservices/ffdc/rest/FFDCResponseBase.html" title="class in org.odpi.openmetadata.commonservices.ffdc.rest">FFDCResponseBase</a>&gt;</span>&nbsp;<span class="element-name">handleInternalAuthenticationException</span><wbr><span class="parameters">(org.springframework.security.authentication.InternalAuthenticationServiceException&nbsp;authenticationException)</span></div>
+<div class="block">Handler for authentication that could not be completed because of a problem in the platform - such as the
+ user directory being unreadable.  This is not a statement about the caller's credentials, so it is not
+ returned as 401: the caller would otherwise be told that a valid user is unknown, or that a correct
+ password is wrong.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>authenticationException</code> - the exception that occurred during authentication</dd>
+<dt>Returns:</dt>
+<dd>503 Service Unavailable response</dd>
 </dl>
 </section>
 </li>
