@@ -52,6 +52,13 @@ public abstract class ConnectorBase extends Connector implements SecureConnector
     protected final MessageFormatter messageFormatter    = new MessageFormatter();
     protected AuditLog auditLog = null;
 
+    /*
+     * The audit log that the connector provider created for this connector instance.  It is released from its
+     * parent audit log when the connector disconnects.  An audit log that was passed to the connector without
+     * being created for it is shared, and so is not released.
+     */
+    private volatile AuditLog connectorInstanceAuditLog = null;
+
     private volatile boolean           isActive                 = false;
 
     private static final Logger   log = LoggerFactory.getLogger(ConnectorBase.class);
@@ -1089,6 +1096,45 @@ public abstract class ConnectorBase extends Connector implements SecureConnector
     {
         setIsActive(false);
         disconnectConnectors(embeddedConnectors);
+        releaseConnectorInstanceAuditLogs();
+    }
+
+
+    /**
+     * Record the audit log that the connector provider created for this connector instance.
+     *
+     * @param connectorInstanceAuditLog audit log created for this connector
+     */
+    void setConnectorInstanceAuditLog(AuditLog connectorInstanceAuditLog)
+    {
+        this.connectorInstanceAuditLog = connectorInstanceAuditLog;
+    }
+
+
+    /**
+     * Release the audit logs created for this connector instance and its secrets store connectors from their
+     * parent audit logs.  Otherwise, every connector instance created during the life of the server stays in
+     * its parent's audit log.  Messages logged after the release still reach the audit log destinations.
+     */
+    void releaseConnectorInstanceAuditLogs()
+    {
+        AuditLog instanceAuditLog = connectorInstanceAuditLog;
+
+        if (instanceAuditLog != null)
+        {
+            instanceAuditLog.release();
+        }
+
+        if (secretsStoreConnectorMap != null)
+        {
+            for (SecretsStoreConnector secretsStoreConnector : secretsStoreConnectorMap.values())
+            {
+                if (secretsStoreConnector != null)
+                {
+                    secretsStoreConnector.releaseConnectorInstanceAuditLogs();
+                }
+            }
+        }
     }
 
 

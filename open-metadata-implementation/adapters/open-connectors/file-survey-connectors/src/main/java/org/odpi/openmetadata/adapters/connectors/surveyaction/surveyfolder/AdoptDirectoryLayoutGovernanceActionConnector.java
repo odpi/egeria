@@ -11,19 +11,20 @@ import org.odpi.openmetadata.adapters.connectors.surveyaction.surveyfolder.layou
 import org.odpi.openmetadata.frameworks.connectors.ffdc.ConnectorCheckedException;
 import org.odpi.openmetadata.frameworks.opengovernance.GeneralGovernanceActionService;
 import org.odpi.openmetadata.frameworks.opengovernance.properties.ActionTargetElement;
+import org.odpi.openmetadata.frameworks.openmetadata.connectorcontext.FolderLayoutClient;
 import org.odpi.openmetadata.frameworks.openmetadata.connectorcontext.GovernanceDefinitionClient;
 import org.odpi.openmetadata.frameworks.openmetadata.connectorcontext.OpenMetadataStore;
 import org.odpi.openmetadata.frameworks.openmetadata.ffdc.InvalidParameterException;
 import org.odpi.openmetadata.frameworks.openmetadata.ffdc.OMFCheckedExceptionBase;
 import org.odpi.openmetadata.frameworks.openmetadata.ffdc.PropertyServerException;
 import org.odpi.openmetadata.frameworks.openmetadata.ffdc.UserNotAuthorizedException;
+import org.odpi.openmetadata.frameworks.openmetadata.folderlayout.FolderLayoutReader;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.NewActionTarget;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.OpenMetadataElement;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.RelatedMetadataElement;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.RelatedMetadataElementList;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.governance.LayoutStandardRuleProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.refdata.CompletionStatus;
-import org.odpi.openmetadata.frameworks.openmetadata.search.ElementProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.search.NewElementOptions;
 import org.odpi.openmetadata.frameworks.openmetadata.types.OpenMetadataProperty;
 import org.odpi.openmetadata.frameworks.openmetadata.types.OpenMetadataType;
@@ -36,15 +37,17 @@ import java.util.List;
  * AdoptDirectoryLayoutGovernanceActionConnector turns a proposed layout into the layout standard for a
  * directory.  The folder survey proposes a layout for a directory that has none (layoutAnalysis request
  * parameter set to VALIDATE_OR_PROPOSE).  Once a steward has reviewed the proposal, this service stores it as
- * a DirectorySchemaType so that later surveys check the directory against it.
+ * a DataFolderLayoutSpecification so that later surveys check the directory against it.
  * <ul>
  *     <li>The action target is either the directory (FileFolder) or the DirectoryStructureAnnotation that
  *     holds the proposal.  When it is the directory, the most recent proposal for it is used.</li>
  *     <li>The layoutTemplate request parameter replaces the proposal - use it to adopt a layout that the
  *     steward has corrected.</li>
- *     <li>If the enforcementMode request parameter is set, a LayoutStandardRule with that mode is created,
- *     linked to the layout with ImplementedBy and to the directory with GovernedBy.  Otherwise the layout is
- *     attached to the directory with the Schema relationship and is advisory.</li>
+ *     <li>The layout is stored as a DataFolderLayoutSpecification.  A LayoutStandardRule is created, linked to
+ *     the specification with DataFolderLayoutDefinition and to the directory with GovernedBy.  Its enforcement
+ *     mode is the enforcementMode request parameter, or advisory if that is not set.</li>
+ *     <li>The version identifier of the specification is the versionIdentifier request parameter, or 1.0 if
+ *     that is not set.  It is part of the unique name of the specification and of its path segments.</li>
  *     <li>A proposal whose homogeneity is lower than the minimumHomogeneity request parameter is not adopted.</li>
  *     <li>A directory that already has a layout standard is not changed.</li>
  * </ul>
@@ -54,6 +57,8 @@ public class AdoptDirectoryLayoutGovernanceActionConnector extends GeneralGovern
 {
     static final String ENFORCED = "enforced";
     static final String ADVISORY = "advisory";
+
+    static final String DEFAULT_VERSION_IDENTIFIER = "1.0";
 
     private static final int PAGE_SIZE = 100;
 
@@ -86,6 +91,7 @@ public class AdoptDirectoryLayoutGovernanceActionConnector extends GeneralGovern
              */
             String suppliedTemplate    = this.getNonBlankProperty(AdoptDirectoryLayoutRequestParameter.LAYOUT_TEMPLATE.getName());
             String enforcementMode     = this.getNonBlankProperty(AdoptDirectoryLayoutRequestParameter.ENFORCEMENT_MODE.getName());
+            String versionIdentifier   = this.getNonBlankProperty(AdoptDirectoryLayoutRequestParameter.VERSION_IDENTIFIER.getName());
             String minimumHomogeneity  = this.getNonBlankProperty(AdoptDirectoryLayoutRequestParameter.MINIMUM_HOMOGENEITY.getName());
             int    homogeneityRequired = 0;
 
@@ -161,6 +167,7 @@ public class AdoptDirectoryLayoutGovernanceActionConnector extends GeneralGovern
                                                                    actionTarget.getTargetElement(),
                                                                    suppliedLayout,
                                                                    enforcementMode,
+                                                                   (versionIdentifier == null) ? DEFAULT_VERSION_IDENTIFIER : versionIdentifier,
                                                                    homogeneityRequired,
                                                                    newActionTargets);
 
@@ -201,6 +208,7 @@ public class AdoptDirectoryLayoutGovernanceActionConnector extends GeneralGovern
      * @param targetElement the directory, or the annotation that holds the proposal
      * @param suppliedLayout layout from the request parameters (null to use the proposal)
      * @param enforcementMode enforcement mode for a new rule (null for no rule)
+     * @param versionIdentifier version of the layout
      * @param homogeneityRequired lowest homogeneity of a proposal that may be adopted
      * @param newActionTargets list to add the new elements to
      * @return guard that describes what happened
@@ -212,6 +220,7 @@ public class AdoptDirectoryLayoutGovernanceActionConnector extends GeneralGovern
                                                   OpenMetadataElement   targetElement,
                                                   DirectoryLayout       suppliedLayout,
                                                   String                enforcementMode,
+                                                  String                versionIdentifier,
                                                   int                   homogeneityRequired,
                                                   List<NewActionTarget> newActionTargets) throws InvalidParameterException,
                                                                                                  PropertyServerException,
@@ -255,7 +264,7 @@ public class AdoptDirectoryLayoutGovernanceActionConnector extends GeneralGovern
 
         String folderGUID = folder.getElementGUID();
 
-        if (! new LayoutStandardReader(openMetadataStore, governanceServiceName).getLayoutStandards(folderGUID).isEmpty())
+        if (! new FolderLayoutReader(openMetadataStore, governanceServiceName).getGovernedLayouts(folderGUID).isEmpty())
         {
             return this.notAdopted(folderGUID,
                                    AdoptDirectoryLayoutGuard.LAYOUT_ALREADY_DEFINED,
@@ -337,58 +346,53 @@ public class AdoptDirectoryLayoutGovernanceActionConnector extends GeneralGovern
             folderName = folderQualifiedName;
         }
 
-        String schemaTypeQualifiedName = OpenMetadataType.DIRECTORY_SCHEMA_TYPE.typeName + "::" + folderQualifiedName;
-        String ruleQualifiedName       = null;
+        String specificationName          = OpenMetadataType.DATA_FOLDER_LAYOUT_SPECIFICATION.typeName + "::" + folderQualifiedName;
+        String specificationQualifiedName = DirectoryLayoutCataloguer.getVersionedQualifiedName(specificationName, versionIdentifier);
+        String ruleQualifiedName          = OpenMetadataType.LAYOUT_STANDARD_RULE.typeName + "::" + folderQualifiedName;
+        String ruleEnforcementMode        = (enforcementMode == null) ? ADVISORY : enforcementMode;
 
         DirectoryLayoutCataloguer cataloguer = new DirectoryLayoutCataloguer(governanceContext);
 
-        String schemaTypeGUID = cataloguer.catalogLayout(schemaTypeQualifiedName,
-                                                         "Layout of " + folderName,
-                                                         source,
-                                                         layout,
-                                                         (enforcementMode == null) ? folderGUID : null);
+        String specificationGUID = cataloguer.catalogLayout(specificationName,
+                                                            versionIdentifier,
+                                                            "Layout of " + folderName,
+                                                            source,
+                                                            layout);
 
-        newActionTargets.add(this.getNewActionTarget(AdoptDirectoryLayoutActionTarget.DIRECTORY_LAYOUT.getName(), schemaTypeGUID));
+        newActionTargets.add(this.getNewActionTarget(AdoptDirectoryLayoutActionTarget.DIRECTORY_LAYOUT.getName(), specificationGUID));
 
-        if (enforcementMode != null)
-        {
-            /*
-             * The layout is shared through a rule, so that other directories can be governed by it too.
-             */
-            ruleQualifiedName = OpenMetadataType.LAYOUT_STANDARD_RULE.typeName + "::" + folderQualifiedName;
+        /*
+         * The directory is governed by a rule that requires the layout.  Other directories can be governed by
+         * the same rule.
+         */
+        GovernanceDefinitionClient ruleClient = governanceContext.getGovernanceDefinitionClient(OpenMetadataType.LAYOUT_STANDARD_RULE.typeName);
 
-            GovernanceDefinitionClient ruleClient = governanceContext.getGovernanceDefinitionClient(OpenMetadataType.LAYOUT_STANDARD_RULE.typeName);
+        NewElementOptions newElementOptions = new NewElementOptions(ruleClient.getMetadataSourceOptions());
 
-            NewElementOptions newElementOptions = new NewElementOptions(ruleClient.getMetadataSourceOptions());
+        newElementOptions.setIsOwnAnchor(true);
 
-            newElementOptions.setIsOwnAnchor(true);
+        LayoutStandardRuleProperties ruleProperties = new LayoutStandardRuleProperties();
 
-            LayoutStandardRuleProperties ruleProperties = new LayoutStandardRuleProperties();
+        ruleProperties.setQualifiedName(ruleQualifiedName);
+        ruleProperties.setDisplayName("Layout standard for " + folderName);
+        ruleProperties.setDescription("The files and directories beneath a directory governed by this rule follow the layout of " + folderName + ".");
+        ruleProperties.setEnforcementMode(ruleEnforcementMode);
 
-            ruleProperties.setQualifiedName(ruleQualifiedName);
-            ruleProperties.setDisplayName("Layout standard for " + folderName);
-            ruleProperties.setDescription("The files and directories beneath a directory governed by this rule follow the layout of " + folderName + ".");
-            ruleProperties.setEnforcementMode(enforcementMode);
+        String ruleGUID = ruleClient.createGovernanceDefinition(newElementOptions, null, ruleProperties, null);
 
-            String ruleGUID = ruleClient.createGovernanceDefinition(newElementOptions, null, ruleProperties, null);
+        FolderLayoutClient folderLayoutClient = governanceContext.getFolderLayoutClient();
 
-            openMetadataStore.createRelatedElementsInStore(OpenMetadataType.IMPLEMENTED_BY_RELATIONSHIP.typeName,
-                                                           ruleGUID,
-                                                           schemaTypeGUID,
-                                                           null,
-                                                           null,
-                                                           (ElementProperties) null);
+        folderLayoutClient.linkDataFolderLayoutDefinition(ruleGUID, specificationGUID, folderLayoutClient.getMakeAnchorOptions(false), null);
 
-            ruleClient.addGovernanceDefinitionToElement(folderGUID, ruleGUID, ruleClient.getMakeAnchorOptions(false), null);
+        ruleClient.addGovernanceDefinitionToElement(folderGUID, ruleGUID, ruleClient.getMakeAnchorOptions(false), null);
 
-            newActionTargets.add(this.getNewActionTarget(AdoptDirectoryLayoutActionTarget.LAYOUT_STANDARD_RULE.getName(), ruleGUID));
-        }
+        newActionTargets.add(this.getNewActionTarget(AdoptDirectoryLayoutActionTarget.LAYOUT_STANDARD_RULE.getName(), ruleGUID));
 
         logRecord(methodName, SurveyServiceAuditCode.LAYOUT_ADOPTED.getMessageDefinition(governanceServiceName,
-                                                                                         schemaTypeQualifiedName,
+                                                                                         specificationQualifiedName,
                                                                                          folderQualifiedName,
-                                                                                         (ruleQualifiedName == null) ? "<none>" : ruleQualifiedName,
-                                                                                         (enforcementMode == null) ? ADVISORY : enforcementMode));
+                                                                                         ruleQualifiedName,
+                                                                                         ruleEnforcementMode));
 
         return AdoptDirectoryLayoutGuard.LAYOUT_ADOPTED;
     }

@@ -1633,4 +1633,1080 @@ public class DataDesignerResource
     {
         return restAPI.detachReportRunOf(serverName, resultsSetGUID, reportGUID, requestBody);
     }
+
+
+    /*==============================================
+     * Folder Layouts
+     */
+
+    /**
+     * Create a data folder layout specification.
+     *
+     * @param serverName name of the server to route the request to
+     * @param requestBody properties for the data folder layout specification
+     *
+     * @return unique identifier of the newly created element or
+     *  InvalidParameterException  one of the parameters is invalid.
+     *  PropertyServerException    a problem retrieving information from the property server(s).
+     *  UserNotAuthorizedException the requesting user is not authorized to issue this request.
+     */
+    @PostMapping(path = "/data-folder-layout-specifications")
+    @SecurityRequirement(name = "BearerAuthorization")
+
+    @Operation(summary="createDataFolderLayoutSpecification",
+            description="Create a data folder layout specification.",
+            externalDocs=@ExternalDocumentation(description="Further Information",
+                    url="https://egeria-project.org/types/5/0583-Folder-Layout-Semantics/"))
+
+    public GUIDResponse createDataFolderLayoutSpecification(@PathVariable String serverName,
+                                                            @RequestBody (required = false)
+                                                            NewElementRequestBody requestBody)
+    {
+        return restAPI.createDataFolderLayoutSpecification(serverName, requestBody);
+    }
+
+
+    /**
+     * Create a new metadata element to represent a data folder layout specification using an existing metadata element as a template.
+     *
+     * @param serverName name of the server to route the request to
+     * @param requestBody properties that override the template
+     *
+     * @return unique identifier of the new metadata element or
+     *  InvalidParameterException  one of the parameters is invalid.
+     *  PropertyServerException    a problem retrieving information from the property server(s).
+     *  UserNotAuthorizedException the requesting user is not authorized to issue this request.
+     */
+    @PostMapping(path = "/data-folder-layout-specifications/from-template")
+    @SecurityRequirement(name = "BearerAuthorization")
+
+    @Operation(summary="createDataFolderLayoutSpecificationFromTemplate",
+            description="Create a new metadata element to represent a data folder layout specification using an existing metadata element as a template.  The template defines additional classifications and relationships that should be added to the new element.",
+            externalDocs=@ExternalDocumentation(description="Further Information",
+                    url="https://egeria-project.org/types/5/0583-Folder-Layout-Semantics/"))
+
+    public GUIDResponse createDataFolderLayoutSpecificationFromTemplate(@PathVariable String serverName,
+                                                                        @RequestBody (required = false)
+                                                                        TemplateRequestBody requestBody)
+    {
+        return restAPI.createDataFolderLayoutSpecificationFromTemplate(serverName, requestBody);
+    }
+
+
+    /**
+     * Update the properties of a data folder layout specification.
+     *
+     * @param serverName name of the server to route the request to
+     * @param dataFolderLayoutSpecificationGUID unique identifier of the data folder layout specification (returned from create)
+     * @param requestBody properties for the element
+     *
+     * @return boolean or
+     *  InvalidParameterException  one of the parameters is invalid.
+     *  PropertyServerException    a problem retrieving information from the property server(s).
+     *  UserNotAuthorizedException the requesting user is not authorized to issue this request.
+     */
+    @PostMapping(path = "/data-folder-layout-specifications/{dataFolderLayoutSpecificationGUID}/update")
+    @SecurityRequirement(name = "BearerAuthorization")
+
+    @Operation(summary="updateDataFolderLayoutSpecification",
+            description="Update the properties of a data folder layout specification.",
+            externalDocs=@ExternalDocumentation(description="Further Information",
+                    url="https://egeria-project.org/types/5/0583-Folder-Layout-Semantics/"))
+
+    public BooleanResponse updateDataFolderLayoutSpecification(@PathVariable String serverName,
+                                                               @PathVariable String dataFolderLayoutSpecificationGUID,
+                                                               @RequestBody (required = false)
+                                                               UpdateElementRequestBody requestBody)
+    {
+        return restAPI.updateDataFolderLayoutSpecification(serverName, dataFolderLayoutSpecificationGUID, requestBody);
+    }
+
+
+    /**
+     * Delete a data folder layout specification.
+     *
+     * @param serverName name of the server to route the request to
+     * @param dataFolderLayoutSpecificationGUID unique identifier of the element to delete
+     * @param requestBody options for the delete
+     *
+     * @return void or
+     *  InvalidParameterException  one of the parameters is invalid.
+     *  PropertyServerException    a problem retrieving information from the property server(s).
+     *  UserNotAuthorizedException the requesting user is not authorized to issue this request.
+     */
+    @PostMapping(path = "/data-folder-layout-specifications/{dataFolderLayoutSpecificationGUID}/delete")
+    @SecurityRequirement(name = "BearerAuthorization")
+
+    @Operation(summary="deleteDataFolderLayoutSpecification",
+            description="Delete a data folder layout specification.",
+            externalDocs=@ExternalDocumentation(description="Further Information",
+                    url="https://egeria-project.org/types/5/0583-Folder-Layout-Semantics/"))
+
+    public VoidResponse deleteDataFolderLayoutSpecification(@PathVariable String serverName,
+                                                            @PathVariable String dataFolderLayoutSpecificationGUID,
+                                                            @RequestBody (required = false)
+                                                            DeleteElementRequestBody requestBody)
+    {
+        return restAPI.deleteDataFolderLayoutSpecification(serverName, dataFolderLayoutSpecificationGUID, requestBody);
+    }
+
+
+    /**
+     * Returns the list of data folder layout specifications with a particular name.
+     *
+     * @param serverName name of the server to route the request to
+     * @param requestBody name to search for
+     *
+     * @return list of matching metadata elements or
+     *  InvalidParameterException  one of the parameters is invalid.
+     *  PropertyServerException    a problem retrieving information from the property server(s).
+     *  UserNotAuthorizedException the requesting user is not authorized to issue this request.
+     */
+    @PostMapping(path = "/data-folder-layout-specifications/by-name")
+    @SecurityRequirement(name = "BearerAuthorization")
+
+    @Operation(summary="getDataFolderLayoutSpecificationsByName",
+            description="Returns the list of data folder layout specifications with a particular name.",
+            externalDocs=@ExternalDocumentation(description="Further Information",
+                    url="https://egeria-project.org/types/5/0583-Folder-Layout-Semantics/"))
+
+    public OpenMetadataRootElementsResponse getDataFolderLayoutSpecificationsByName(@PathVariable String serverName,
+                                                                                    @RequestBody (required = false)
+                                                                                    FilterRequestBody requestBody)
+    {
+        return restAPI.getDataFolderLayoutSpecificationsByName(serverName, requestBody);
+    }
+
+
+    /**
+     * Retrieve the list of data folder layout specifications that contain the search string.
+     *
+     * @param serverName name of the server to route the request to
+     * @param requestBody string to find in the properties
+     *
+     * @return list of matching metadata elements or
+     *  InvalidParameterException  one of the parameters is invalid.
+     *  PropertyServerException    a problem retrieving information from the property server(s).
+     *  UserNotAuthorizedException the requesting user is not authorized to issue this request.
+     */
+    @PostMapping(path = "/data-folder-layout-specifications/by-search-string")
+    @SecurityRequirement(name = "BearerAuthorization")
+
+    @Operation(summary="findDataFolderLayoutSpecifications",
+            description="Retrieve the list of data folder layout specifications that contain the search string.",
+            externalDocs=@ExternalDocumentation(description="Further Information",
+                    url="https://egeria-project.org/types/5/0583-Folder-Layout-Semantics/"))
+
+    public OpenMetadataRootElementsResponse findDataFolderLayoutSpecifications(@PathVariable String serverName,
+                                                                               @RequestBody (required = false)
+                                                                               SearchStringRequestBody requestBody)
+    {
+        return restAPI.findDataFolderLayoutSpecifications(serverName, requestBody);
+    }
+
+
+    /**
+     * Return the properties of a specific data folder layout specification.
+     *
+     * @param serverName name of the server to route the request to
+     * @param dataFolderLayoutSpecificationGUID unique identifier of the required element
+     * @param requestBody options for the retrieve
+     *
+     * @return requested metadata element or
+     *  InvalidParameterException  one of the parameters is invalid.
+     *  PropertyServerException    a problem retrieving information from the property server(s).
+     *  UserNotAuthorizedException the requesting user is not authorized to issue this request.
+     */
+    @PostMapping(path = "/data-folder-layout-specifications/{dataFolderLayoutSpecificationGUID}/retrieve")
+    @SecurityRequirement(name = "BearerAuthorization")
+
+    @Operation(summary="getDataFolderLayoutSpecificationByGUID",
+            description="Return the properties of a specific data folder layout specification.",
+            externalDocs=@ExternalDocumentation(description="Further Information",
+                    url="https://egeria-project.org/types/5/0583-Folder-Layout-Semantics/"))
+
+    public OpenMetadataRootElementResponse getDataFolderLayoutSpecificationByGUID(@PathVariable String serverName,
+                                                                                  @PathVariable String dataFolderLayoutSpecificationGUID,
+                                                                                  @RequestBody (required = false)
+                                                                                  GetRequestBody requestBody)
+    {
+        return restAPI.getDataFolderLayoutSpecificationByGUID(serverName, dataFolderLayoutSpecificationGUID, requestBody);
+    }
+
+
+    /**
+     * Create a path segment specification.
+     *
+     * @param serverName name of the server to route the request to
+     * @param requestBody properties for the path segment specification
+     *
+     * @return unique identifier of the newly created element or
+     *  InvalidParameterException  one of the parameters is invalid.
+     *  PropertyServerException    a problem retrieving information from the property server(s).
+     *  UserNotAuthorizedException the requesting user is not authorized to issue this request.
+     */
+    @PostMapping(path = "/path-segment-specifications")
+    @SecurityRequirement(name = "BearerAuthorization")
+
+    @Operation(summary="createPathSegmentSpecification",
+            description="Create a path segment specification.",
+            externalDocs=@ExternalDocumentation(description="Further Information",
+                    url="https://egeria-project.org/types/5/0583-Folder-Layout-Semantics/"))
+
+    public GUIDResponse createPathSegmentSpecification(@PathVariable String serverName,
+                                                       @RequestBody (required = false)
+                                                       NewElementRequestBody requestBody)
+    {
+        return restAPI.createPathSegmentSpecification(serverName, requestBody);
+    }
+
+
+    /**
+     * Create a new metadata element to represent a path segment specification using an existing metadata element as a template.
+     *
+     * @param serverName name of the server to route the request to
+     * @param requestBody properties that override the template
+     *
+     * @return unique identifier of the new metadata element or
+     *  InvalidParameterException  one of the parameters is invalid.
+     *  PropertyServerException    a problem retrieving information from the property server(s).
+     *  UserNotAuthorizedException the requesting user is not authorized to issue this request.
+     */
+    @PostMapping(path = "/path-segment-specifications/from-template")
+    @SecurityRequirement(name = "BearerAuthorization")
+
+    @Operation(summary="createPathSegmentSpecificationFromTemplate",
+            description="Create a new metadata element to represent a path segment specification using an existing metadata element as a template.  The template defines additional classifications and relationships that should be added to the new element.",
+            externalDocs=@ExternalDocumentation(description="Further Information",
+                    url="https://egeria-project.org/types/5/0583-Folder-Layout-Semantics/"))
+
+    public GUIDResponse createPathSegmentSpecificationFromTemplate(@PathVariable String serverName,
+                                                                   @RequestBody (required = false)
+                                                                   TemplateRequestBody requestBody)
+    {
+        return restAPI.createPathSegmentSpecificationFromTemplate(serverName, requestBody);
+    }
+
+
+    /**
+     * Update the properties of a path segment specification.
+     *
+     * @param serverName name of the server to route the request to
+     * @param pathSegmentSpecificationGUID unique identifier of the path segment specification (returned from create)
+     * @param requestBody properties for the element
+     *
+     * @return boolean or
+     *  InvalidParameterException  one of the parameters is invalid.
+     *  PropertyServerException    a problem retrieving information from the property server(s).
+     *  UserNotAuthorizedException the requesting user is not authorized to issue this request.
+     */
+    @PostMapping(path = "/path-segment-specifications/{pathSegmentSpecificationGUID}/update")
+    @SecurityRequirement(name = "BearerAuthorization")
+
+    @Operation(summary="updatePathSegmentSpecification",
+            description="Update the properties of a path segment specification.",
+            externalDocs=@ExternalDocumentation(description="Further Information",
+                    url="https://egeria-project.org/types/5/0583-Folder-Layout-Semantics/"))
+
+    public BooleanResponse updatePathSegmentSpecification(@PathVariable String serverName,
+                                                          @PathVariable String pathSegmentSpecificationGUID,
+                                                          @RequestBody (required = false)
+                                                          UpdateElementRequestBody requestBody)
+    {
+        return restAPI.updatePathSegmentSpecification(serverName, pathSegmentSpecificationGUID, requestBody);
+    }
+
+
+    /**
+     * Delete a path segment specification.
+     *
+     * @param serverName name of the server to route the request to
+     * @param pathSegmentSpecificationGUID unique identifier of the element to delete
+     * @param requestBody options for the delete
+     *
+     * @return void or
+     *  InvalidParameterException  one of the parameters is invalid.
+     *  PropertyServerException    a problem retrieving information from the property server(s).
+     *  UserNotAuthorizedException the requesting user is not authorized to issue this request.
+     */
+    @PostMapping(path = "/path-segment-specifications/{pathSegmentSpecificationGUID}/delete")
+    @SecurityRequirement(name = "BearerAuthorization")
+
+    @Operation(summary="deletePathSegmentSpecification",
+            description="Delete a path segment specification.",
+            externalDocs=@ExternalDocumentation(description="Further Information",
+                    url="https://egeria-project.org/types/5/0583-Folder-Layout-Semantics/"))
+
+    public VoidResponse deletePathSegmentSpecification(@PathVariable String serverName,
+                                                       @PathVariable String pathSegmentSpecificationGUID,
+                                                       @RequestBody (required = false)
+                                                       DeleteElementRequestBody requestBody)
+    {
+        return restAPI.deletePathSegmentSpecification(serverName, pathSegmentSpecificationGUID, requestBody);
+    }
+
+
+    /**
+     * Returns the list of path segment specifications with a particular name.
+     *
+     * @param serverName name of the server to route the request to
+     * @param requestBody name to search for
+     *
+     * @return list of matching metadata elements or
+     *  InvalidParameterException  one of the parameters is invalid.
+     *  PropertyServerException    a problem retrieving information from the property server(s).
+     *  UserNotAuthorizedException the requesting user is not authorized to issue this request.
+     */
+    @PostMapping(path = "/path-segment-specifications/by-name")
+    @SecurityRequirement(name = "BearerAuthorization")
+
+    @Operation(summary="getPathSegmentSpecificationsByName",
+            description="Returns the list of path segment specifications with a particular name.",
+            externalDocs=@ExternalDocumentation(description="Further Information",
+                    url="https://egeria-project.org/types/5/0583-Folder-Layout-Semantics/"))
+
+    public OpenMetadataRootElementsResponse getPathSegmentSpecificationsByName(@PathVariable String serverName,
+                                                                               @RequestBody (required = false)
+                                                                               FilterRequestBody requestBody)
+    {
+        return restAPI.getPathSegmentSpecificationsByName(serverName, requestBody);
+    }
+
+
+    /**
+     * Retrieve the list of path segment specifications that contain the search string.
+     *
+     * @param serverName name of the server to route the request to
+     * @param requestBody string to find in the properties
+     *
+     * @return list of matching metadata elements or
+     *  InvalidParameterException  one of the parameters is invalid.
+     *  PropertyServerException    a problem retrieving information from the property server(s).
+     *  UserNotAuthorizedException the requesting user is not authorized to issue this request.
+     */
+    @PostMapping(path = "/path-segment-specifications/by-search-string")
+    @SecurityRequirement(name = "BearerAuthorization")
+
+    @Operation(summary="findPathSegmentSpecifications",
+            description="Retrieve the list of path segment specifications that contain the search string.",
+            externalDocs=@ExternalDocumentation(description="Further Information",
+                    url="https://egeria-project.org/types/5/0583-Folder-Layout-Semantics/"))
+
+    public OpenMetadataRootElementsResponse findPathSegmentSpecifications(@PathVariable String serverName,
+                                                                          @RequestBody (required = false)
+                                                                          SearchStringRequestBody requestBody)
+    {
+        return restAPI.findPathSegmentSpecifications(serverName, requestBody);
+    }
+
+
+    /**
+     * Return the properties of a specific path segment specification.
+     *
+     * @param serverName name of the server to route the request to
+     * @param pathSegmentSpecificationGUID unique identifier of the required element
+     * @param requestBody options for the retrieve
+     *
+     * @return requested metadata element or
+     *  InvalidParameterException  one of the parameters is invalid.
+     *  PropertyServerException    a problem retrieving information from the property server(s).
+     *  UserNotAuthorizedException the requesting user is not authorized to issue this request.
+     */
+    @PostMapping(path = "/path-segment-specifications/{pathSegmentSpecificationGUID}/retrieve")
+    @SecurityRequirement(name = "BearerAuthorization")
+
+    @Operation(summary="getPathSegmentSpecificationByGUID",
+            description="Return the properties of a specific path segment specification.",
+            externalDocs=@ExternalDocumentation(description="Further Information",
+                    url="https://egeria-project.org/types/5/0583-Folder-Layout-Semantics/"))
+
+    public OpenMetadataRootElementResponse getPathSegmentSpecificationByGUID(@PathVariable String serverName,
+                                                                             @PathVariable String pathSegmentSpecificationGUID,
+                                                                             @RequestBody (required = false)
+                                                                             GetRequestBody requestBody)
+    {
+        return restAPI.getPathSegmentSpecificationByGUID(serverName, pathSegmentSpecificationGUID, requestBody);
+    }
+
+
+    /**
+     * Attach a data folder layout specification to a path segment specification that it declares.
+     *
+     * @param serverName name of the server to route the request to
+     * @param dataFolderLayoutSpecificationGUID unique identifier of the data folder layout specification
+     * @param pathSegmentSpecificationGUID unique identifier of the path segment specification
+     * @param requestBody properties for the request
+     *
+     * @return void or
+     *  InvalidParameterException  one of the parameters is invalid.
+     *  PropertyServerException    a problem retrieving information from the property server(s).
+     *  UserNotAuthorizedException the requesting user is not authorized to issue this request.
+     */
+    @PostMapping(path = "/data-folder-layout-specifications/{dataFolderLayoutSpecificationGUID}/path-grammar/{pathSegmentSpecificationGUID}/attach")
+    @SecurityRequirement(name = "BearerAuthorization")
+
+    @Operation(summary="linkPathGrammar",
+            description="Attach a data folder layout specification to a path segment specification that it declares.",
+            externalDocs=@ExternalDocumentation(description="Further Information",
+                    url="https://egeria-project.org/types/5/0583-Folder-Layout-Semantics/"))
+
+    public VoidResponse linkPathGrammar(@PathVariable String serverName,
+                                        @PathVariable String dataFolderLayoutSpecificationGUID,
+                                        @PathVariable String pathSegmentSpecificationGUID,
+                                        @RequestBody (required = false)
+                                        NewRelationshipRequestBody requestBody)
+    {
+        return restAPI.linkPathGrammar(serverName, dataFolderLayoutSpecificationGUID, pathSegmentSpecificationGUID, requestBody);
+    }
+
+
+    /**
+     * Detach a data folder layout specification from a path segment specification that it declares.
+     *
+     * @param serverName name of the server to route the request to
+     * @param dataFolderLayoutSpecificationGUID unique identifier of the data folder layout specification
+     * @param pathSegmentSpecificationGUID unique identifier of the path segment specification
+     * @param requestBody properties for the request
+     *
+     * @return void or
+     *  InvalidParameterException  one of the parameters is invalid.
+     *  PropertyServerException    a problem retrieving information from the property server(s).
+     *  UserNotAuthorizedException the requesting user is not authorized to issue this request.
+     */
+    @PostMapping(path = "/data-folder-layout-specifications/{dataFolderLayoutSpecificationGUID}/path-grammar/{pathSegmentSpecificationGUID}/detach")
+    @SecurityRequirement(name = "BearerAuthorization")
+
+    @Operation(summary="detachPathGrammar",
+            description="Detach a data folder layout specification from a path segment specification that it declares.",
+            externalDocs=@ExternalDocumentation(description="Further Information",
+                    url="https://egeria-project.org/types/5/0583-Folder-Layout-Semantics/"))
+
+    public VoidResponse detachPathGrammar(@PathVariable String serverName,
+                                          @PathVariable String dataFolderLayoutSpecificationGUID,
+                                          @PathVariable String pathSegmentSpecificationGUID,
+                                          @RequestBody (required = false)
+                                          DeleteRelationshipRequestBody requestBody)
+    {
+        return restAPI.detachPathGrammar(serverName, dataFolderLayoutSpecificationGUID, pathSegmentSpecificationGUID, requestBody);
+    }
+
+
+    /**
+     * Attach a folder in a data folder layout to a path segment specification for the files or directories that are allowed directly inside it.
+     *
+     * @param serverName name of the server to route the request to
+     * @param folderGUID unique identifier of the folder - the data folder layout specification for the top-level folder, or a directory path segment specification
+     * @param pathSegmentSpecificationGUID unique identifier of the path segment specification
+     * @param requestBody properties for the request
+     *
+     * @return void or
+     *  InvalidParameterException  one of the parameters is invalid.
+     *  PropertyServerException    a problem retrieving information from the property server(s).
+     *  UserNotAuthorizedException the requesting user is not authorized to issue this request.
+     */
+    @PostMapping(path = "/data-folder-layouts/folders/{folderGUID}/allowed-path-segments/{pathSegmentSpecificationGUID}/attach")
+    @SecurityRequirement(name = "BearerAuthorization")
+
+    @Operation(summary="linkAllowedPathSegment",
+            description="Attach a folder in a data folder layout to a path segment specification for the files or directories that are allowed directly inside it.",
+            externalDocs=@ExternalDocumentation(description="Further Information",
+                    url="https://egeria-project.org/types/5/0583-Folder-Layout-Semantics/"))
+
+    public VoidResponse linkAllowedPathSegment(@PathVariable String serverName,
+                                               @PathVariable String folderGUID,
+                                               @PathVariable String pathSegmentSpecificationGUID,
+                                               @RequestBody (required = false)
+                                               NewRelationshipRequestBody requestBody)
+    {
+        return restAPI.linkAllowedPathSegment(serverName, folderGUID, pathSegmentSpecificationGUID, requestBody);
+    }
+
+
+    /**
+     * Detach a folder in a data folder layout from a path segment specification that is allowed directly inside it.
+     *
+     * @param serverName name of the server to route the request to
+     * @param folderGUID unique identifier of the folder - the data folder layout specification for the top-level folder, or a directory path segment specification
+     * @param pathSegmentSpecificationGUID unique identifier of the path segment specification
+     * @param requestBody properties for the request
+     *
+     * @return void or
+     *  InvalidParameterException  one of the parameters is invalid.
+     *  PropertyServerException    a problem retrieving information from the property server(s).
+     *  UserNotAuthorizedException the requesting user is not authorized to issue this request.
+     */
+    @PostMapping(path = "/data-folder-layouts/folders/{folderGUID}/allowed-path-segments/{pathSegmentSpecificationGUID}/detach")
+    @SecurityRequirement(name = "BearerAuthorization")
+
+    @Operation(summary="detachAllowedPathSegment",
+            description="Detach a folder in a data folder layout from a path segment specification that is allowed directly inside it.",
+            externalDocs=@ExternalDocumentation(description="Further Information",
+                    url="https://egeria-project.org/types/5/0583-Folder-Layout-Semantics/"))
+
+    public VoidResponse detachAllowedPathSegment(@PathVariable String serverName,
+                                                 @PathVariable String folderGUID,
+                                                 @PathVariable String pathSegmentSpecificationGUID,
+                                                 @RequestBody (required = false)
+                                                 DeleteRelationshipRequestBody requestBody)
+    {
+        return restAPI.detachAllowedPathSegment(serverName, folderGUID, pathSegmentSpecificationGUID, requestBody);
+    }
+
+
+    /**
+     * Attach a folder in a data folder layout to a path segment specification for the files or directories that must be present directly inside it.
+     *
+     * @param serverName name of the server to route the request to
+     * @param folderGUID unique identifier of the folder - the data folder layout specification for the top-level folder, or a directory path segment specification
+     * @param pathSegmentSpecificationGUID unique identifier of the path segment specification
+     * @param requestBody properties for the request
+     *
+     * @return void or
+     *  InvalidParameterException  one of the parameters is invalid.
+     *  PropertyServerException    a problem retrieving information from the property server(s).
+     *  UserNotAuthorizedException the requesting user is not authorized to issue this request.
+     */
+    @PostMapping(path = "/data-folder-layouts/folders/{folderGUID}/required-path-segments/{pathSegmentSpecificationGUID}/attach")
+    @SecurityRequirement(name = "BearerAuthorization")
+
+    @Operation(summary="linkRequiredPathSegment",
+            description="Attach a folder in a data folder layout to a path segment specification for the files or directories that must be present directly inside it.",
+            externalDocs=@ExternalDocumentation(description="Further Information",
+                    url="https://egeria-project.org/types/5/0583-Folder-Layout-Semantics/"))
+
+    public VoidResponse linkRequiredPathSegment(@PathVariable String serverName,
+                                                @PathVariable String folderGUID,
+                                                @PathVariable String pathSegmentSpecificationGUID,
+                                                @RequestBody (required = false)
+                                                NewRelationshipRequestBody requestBody)
+    {
+        return restAPI.linkRequiredPathSegment(serverName, folderGUID, pathSegmentSpecificationGUID, requestBody);
+    }
+
+
+    /**
+     * Detach a folder in a data folder layout from a path segment specification that is required directly inside it.
+     *
+     * @param serverName name of the server to route the request to
+     * @param folderGUID unique identifier of the folder - the data folder layout specification for the top-level folder, or a directory path segment specification
+     * @param pathSegmentSpecificationGUID unique identifier of the path segment specification
+     * @param requestBody properties for the request
+     *
+     * @return void or
+     *  InvalidParameterException  one of the parameters is invalid.
+     *  PropertyServerException    a problem retrieving information from the property server(s).
+     *  UserNotAuthorizedException the requesting user is not authorized to issue this request.
+     */
+    @PostMapping(path = "/data-folder-layouts/folders/{folderGUID}/required-path-segments/{pathSegmentSpecificationGUID}/detach")
+    @SecurityRequirement(name = "BearerAuthorization")
+
+    @Operation(summary="detachRequiredPathSegment",
+            description="Detach a folder in a data folder layout from a path segment specification that is required directly inside it.",
+            externalDocs=@ExternalDocumentation(description="Further Information",
+                    url="https://egeria-project.org/types/5/0583-Folder-Layout-Semantics/"))
+
+    public VoidResponse detachRequiredPathSegment(@PathVariable String serverName,
+                                                  @PathVariable String folderGUID,
+                                                  @PathVariable String pathSegmentSpecificationGUID,
+                                                  @RequestBody (required = false)
+                                                  DeleteRelationshipRequestBody requestBody)
+    {
+        return restAPI.detachRequiredPathSegment(serverName, folderGUID, pathSegmentSpecificationGUID, requestBody);
+    }
+
+
+    /**
+     * Attach a folder in a data folder layout to a path segment specification for the files or directories that may be present directly inside it and are not checked.
+     *
+     * @param serverName name of the server to route the request to
+     * @param folderGUID unique identifier of the folder - the data folder layout specification for the top-level folder, or a directory path segment specification
+     * @param pathSegmentSpecificationGUID unique identifier of the path segment specification
+     * @param requestBody properties for the request
+     *
+     * @return void or
+     *  InvalidParameterException  one of the parameters is invalid.
+     *  PropertyServerException    a problem retrieving information from the property server(s).
+     *  UserNotAuthorizedException the requesting user is not authorized to issue this request.
+     */
+    @PostMapping(path = "/data-folder-layouts/folders/{folderGUID}/unchecked-path-segments/{pathSegmentSpecificationGUID}/attach")
+    @SecurityRequirement(name = "BearerAuthorization")
+
+    @Operation(summary="linkUncheckedPathSegment",
+            description="Attach a folder in a data folder layout to a path segment specification for the files or directories that may be present directly inside it and are not checked.",
+            externalDocs=@ExternalDocumentation(description="Further Information",
+                    url="https://egeria-project.org/types/5/0583-Folder-Layout-Semantics/"))
+
+    public VoidResponse linkUncheckedPathSegment(@PathVariable String serverName,
+                                                 @PathVariable String folderGUID,
+                                                 @PathVariable String pathSegmentSpecificationGUID,
+                                                 @RequestBody (required = false)
+                                                 NewRelationshipRequestBody requestBody)
+    {
+        return restAPI.linkUncheckedPathSegment(serverName, folderGUID, pathSegmentSpecificationGUID, requestBody);
+    }
+
+
+    /**
+     * Detach a folder in a data folder layout from a path segment specification that is not checked inside it.
+     *
+     * @param serverName name of the server to route the request to
+     * @param folderGUID unique identifier of the folder - the data folder layout specification for the top-level folder, or a directory path segment specification
+     * @param pathSegmentSpecificationGUID unique identifier of the path segment specification
+     * @param requestBody properties for the request
+     *
+     * @return void or
+     *  InvalidParameterException  one of the parameters is invalid.
+     *  PropertyServerException    a problem retrieving information from the property server(s).
+     *  UserNotAuthorizedException the requesting user is not authorized to issue this request.
+     */
+    @PostMapping(path = "/data-folder-layouts/folders/{folderGUID}/unchecked-path-segments/{pathSegmentSpecificationGUID}/detach")
+    @SecurityRequirement(name = "BearerAuthorization")
+
+    @Operation(summary="detachUncheckedPathSegment",
+            description="Detach a folder in a data folder layout from a path segment specification that is not checked inside it.",
+            externalDocs=@ExternalDocumentation(description="Further Information",
+                    url="https://egeria-project.org/types/5/0583-Folder-Layout-Semantics/"))
+
+    public VoidResponse detachUncheckedPathSegment(@PathVariable String serverName,
+                                                   @PathVariable String folderGUID,
+                                                   @PathVariable String pathSegmentSpecificationGUID,
+                                                   @RequestBody (required = false)
+                                                   DeleteRelationshipRequestBody requestBody)
+    {
+        return restAPI.detachUncheckedPathSegment(serverName, folderGUID, pathSegmentSpecificationGUID, requestBody);
+    }
+
+
+    /**
+     * Attach a path segment specification to the data field that describes one of the tokens in its name pattern.
+     *
+     * @param serverName name of the server to route the request to
+     * @param pathSegmentSpecificationGUID unique identifier of the path segment specification
+     * @param dataFieldGUID unique identifier of the data field
+     * @param requestBody properties for the request
+     *
+     * @return void or
+     *  InvalidParameterException  one of the parameters is invalid.
+     *  PropertyServerException    a problem retrieving information from the property server(s).
+     *  UserNotAuthorizedException the requesting user is not authorized to issue this request.
+     */
+    @PostMapping(path = "/path-segment-specifications/{pathSegmentSpecificationGUID}/path-segment-tokens/{dataFieldGUID}/attach")
+    @SecurityRequirement(name = "BearerAuthorization")
+
+    @Operation(summary="linkPathSegmentToken",
+            description="Attach a path segment specification to the data field that describes one of the tokens in its name pattern.",
+            externalDocs=@ExternalDocumentation(description="Further Information",
+                    url="https://egeria-project.org/types/5/0583-Folder-Layout-Semantics/"))
+
+    public VoidResponse linkPathSegmentToken(@PathVariable String serverName,
+                                             @PathVariable String pathSegmentSpecificationGUID,
+                                             @PathVariable String dataFieldGUID,
+                                             @RequestBody (required = false)
+                                             NewRelationshipRequestBody requestBody)
+    {
+        return restAPI.linkPathSegmentToken(serverName, pathSegmentSpecificationGUID, dataFieldGUID, requestBody);
+    }
+
+
+    /**
+     * Detach a path segment specification from a data field that describes one of the tokens in its name pattern.
+     *
+     * @param serverName name of the server to route the request to
+     * @param pathSegmentSpecificationGUID unique identifier of the path segment specification
+     * @param dataFieldGUID unique identifier of the data field
+     * @param requestBody properties for the request
+     *
+     * @return void or
+     *  InvalidParameterException  one of the parameters is invalid.
+     *  PropertyServerException    a problem retrieving information from the property server(s).
+     *  UserNotAuthorizedException the requesting user is not authorized to issue this request.
+     */
+    @PostMapping(path = "/path-segment-specifications/{pathSegmentSpecificationGUID}/path-segment-tokens/{dataFieldGUID}/detach")
+    @SecurityRequirement(name = "BearerAuthorization")
+
+    @Operation(summary="detachPathSegmentToken",
+            description="Detach a path segment specification from a data field that describes one of the tokens in its name pattern.",
+            externalDocs=@ExternalDocumentation(description="Further Information",
+                    url="https://egeria-project.org/types/5/0583-Folder-Layout-Semantics/"))
+
+    public VoidResponse detachPathSegmentToken(@PathVariable String serverName,
+                                               @PathVariable String pathSegmentSpecificationGUID,
+                                               @PathVariable String dataFieldGUID,
+                                               @RequestBody (required = false)
+                                               DeleteRelationshipRequestBody requestBody)
+    {
+        return restAPI.detachPathSegmentToken(serverName, pathSegmentSpecificationGUID, dataFieldGUID, requestBody);
+    }
+
+
+    /**
+     * Attach a path segment specification for a file to the data structure that describes the fields that the content of the file must have.
+     *
+     * @param serverName name of the server to route the request to
+     * @param pathSegmentSpecificationGUID unique identifier of the path segment specification
+     * @param dataStructureGUID unique identifier of the data structure
+     * @param requestBody properties for the request
+     *
+     * @return void or
+     *  InvalidParameterException  one of the parameters is invalid.
+     *  PropertyServerException    a problem retrieving information from the property server(s).
+     *  UserNotAuthorizedException the requesting user is not authorized to issue this request.
+     */
+    @PostMapping(path = "/path-segment-specifications/{pathSegmentSpecificationGUID}/path-segment-contents/{dataStructureGUID}/attach")
+    @SecurityRequirement(name = "BearerAuthorization")
+
+    @Operation(summary="linkPathSegmentContent",
+            description="Attach a path segment specification for a file to the data structure that describes the fields that the content of the file must have.",
+            externalDocs=@ExternalDocumentation(description="Further Information",
+                    url="https://egeria-project.org/types/5/0583-Folder-Layout-Semantics/"))
+
+    public VoidResponse linkPathSegmentContent(@PathVariable String serverName,
+                                             @PathVariable String pathSegmentSpecificationGUID,
+                                             @PathVariable String dataStructureGUID,
+                                             @RequestBody (required = false)
+                                             NewRelationshipRequestBody requestBody)
+    {
+        return restAPI.linkPathSegmentContent(serverName, pathSegmentSpecificationGUID, dataStructureGUID, requestBody);
+    }
+
+
+    /**
+     * Detach a path segment specification for a file from a data structure that describes the fields that the content of the file must have.
+     *
+     * @param serverName name of the server to route the request to
+     * @param pathSegmentSpecificationGUID unique identifier of the path segment specification
+     * @param dataStructureGUID unique identifier of the data structure
+     * @param requestBody properties for the request
+     *
+     * @return void or
+     *  InvalidParameterException  one of the parameters is invalid.
+     *  PropertyServerException    a problem retrieving information from the property server(s).
+     *  UserNotAuthorizedException the requesting user is not authorized to issue this request.
+     */
+    @PostMapping(path = "/path-segment-specifications/{pathSegmentSpecificationGUID}/path-segment-contents/{dataStructureGUID}/detach")
+    @SecurityRequirement(name = "BearerAuthorization")
+
+    @Operation(summary="detachPathSegmentContent",
+            description="Detach a path segment specification for a file from a data structure that describes the fields that the content of the file must have.",
+            externalDocs=@ExternalDocumentation(description="Further Information",
+                    url="https://egeria-project.org/types/5/0583-Folder-Layout-Semantics/"))
+
+    public VoidResponse detachPathSegmentContent(@PathVariable String serverName,
+                                               @PathVariable String pathSegmentSpecificationGUID,
+                                               @PathVariable String dataStructureGUID,
+                                               @RequestBody (required = false)
+                                               DeleteRelationshipRequestBody requestBody)
+    {
+        return restAPI.detachPathSegmentContent(serverName, pathSegmentSpecificationGUID, dataStructureGUID, requestBody);
+    }
+
+
+    /**
+     * Attach a data field to a data value that is a value of the data field.
+     *
+     * @param serverName name of the server to route the request to
+     * @param dataFieldGUID unique identifier of the data field
+     * @param dataValueGUID unique identifier of the data value
+     * @param requestBody properties for the request
+     *
+     * @return void or
+     *  InvalidParameterException  one of the parameters is invalid.
+     *  PropertyServerException    a problem retrieving information from the property server(s).
+     *  UserNotAuthorizedException the requesting user is not authorized to issue this request.
+     */
+    @PostMapping(path = "/data-fields/{dataFieldGUID}/data-field-values/{dataValueGUID}/attach")
+    @SecurityRequirement(name = "BearerAuthorization")
+
+    @Operation(summary="linkDataFieldValue",
+            description="Attach a data field to a data value that is a value of the data field.",
+            externalDocs=@ExternalDocumentation(description="Further Information",
+                    url="https://egeria-project.org/types/5/0583-Folder-Layout-Semantics/"))
+
+    public VoidResponse linkDataFieldValue(@PathVariable String serverName,
+                                           @PathVariable String dataFieldGUID,
+                                           @PathVariable String dataValueGUID,
+                                           @RequestBody (required = false)
+                                           NewRelationshipRequestBody requestBody)
+    {
+        return restAPI.linkDataFieldValue(serverName, dataFieldGUID, dataValueGUID, requestBody);
+    }
+
+
+    /**
+     * Detach a data field from a data value that is a value of the data field.
+     *
+     * @param serverName name of the server to route the request to
+     * @param dataFieldGUID unique identifier of the data field
+     * @param dataValueGUID unique identifier of the data value
+     * @param requestBody properties for the request
+     *
+     * @return void or
+     *  InvalidParameterException  one of the parameters is invalid.
+     *  PropertyServerException    a problem retrieving information from the property server(s).
+     *  UserNotAuthorizedException the requesting user is not authorized to issue this request.
+     */
+    @PostMapping(path = "/data-fields/{dataFieldGUID}/data-field-values/{dataValueGUID}/detach")
+    @SecurityRequirement(name = "BearerAuthorization")
+
+    @Operation(summary="detachDataFieldValue",
+            description="Detach a data field from a data value that is a value of the data field.",
+            externalDocs=@ExternalDocumentation(description="Further Information",
+                    url="https://egeria-project.org/types/5/0583-Folder-Layout-Semantics/"))
+
+    public VoidResponse detachDataFieldValue(@PathVariable String serverName,
+                                             @PathVariable String dataFieldGUID,
+                                             @PathVariable String dataValueGUID,
+                                             @RequestBody (required = false)
+                                             DeleteRelationshipRequestBody requestBody)
+    {
+        return restAPI.detachDataFieldValue(serverName, dataFieldGUID, dataValueGUID, requestBody);
+    }
+
+
+    /**
+     * Attach a data folder layout specification to a data folder layout specification that it extends.
+     *
+     * @param serverName name of the server to route the request to
+     * @param extensionSpecificationGUID unique identifier of the data folder layout specification that extends the other
+     * @param baseSpecificationGUID unique identifier of the data folder layout specification that is extended
+     * @param requestBody properties for the request
+     *
+     * @return void or
+     *  InvalidParameterException  one of the parameters is invalid.
+     *  PropertyServerException    a problem retrieving information from the property server(s).
+     *  UserNotAuthorizedException the requesting user is not authorized to issue this request.
+     */
+    @PostMapping(path = "/data-folder-layout-specifications/{extensionSpecificationGUID}/extended-data-folder-layouts/{baseSpecificationGUID}/attach")
+    @SecurityRequirement(name = "BearerAuthorization")
+
+    @Operation(summary="linkDataFolderLayoutExtension",
+            description="Attach a data folder layout specification to a data folder layout specification that it extends.",
+            externalDocs=@ExternalDocumentation(description="Further Information",
+                    url="https://egeria-project.org/types/5/0583-Folder-Layout-Semantics/"))
+
+    public VoidResponse linkDataFolderLayoutExtension(@PathVariable String serverName,
+                                                      @PathVariable String extensionSpecificationGUID,
+                                                      @PathVariable String baseSpecificationGUID,
+                                                      @RequestBody (required = false)
+                                                      NewRelationshipRequestBody requestBody)
+    {
+        return restAPI.linkDataFolderLayoutExtension(serverName, extensionSpecificationGUID, baseSpecificationGUID, requestBody);
+    }
+
+
+    /**
+     * Detach a data folder layout specification from a data folder layout specification that it extends.
+     *
+     * @param serverName name of the server to route the request to
+     * @param extensionSpecificationGUID unique identifier of the data folder layout specification that extends the other
+     * @param baseSpecificationGUID unique identifier of the data folder layout specification that is extended
+     * @param requestBody properties for the request
+     *
+     * @return void or
+     *  InvalidParameterException  one of the parameters is invalid.
+     *  PropertyServerException    a problem retrieving information from the property server(s).
+     *  UserNotAuthorizedException the requesting user is not authorized to issue this request.
+     */
+    @PostMapping(path = "/data-folder-layout-specifications/{extensionSpecificationGUID}/extended-data-folder-layouts/{baseSpecificationGUID}/detach")
+    @SecurityRequirement(name = "BearerAuthorization")
+
+    @Operation(summary="detachDataFolderLayoutExtension",
+            description="Detach a data folder layout specification from a data folder layout specification that it extends.",
+            externalDocs=@ExternalDocumentation(description="Further Information",
+                    url="https://egeria-project.org/types/5/0583-Folder-Layout-Semantics/"))
+
+    public VoidResponse detachDataFolderLayoutExtension(@PathVariable String serverName,
+                                                        @PathVariable String extensionSpecificationGUID,
+                                                        @PathVariable String baseSpecificationGUID,
+                                                        @RequestBody (required = false)
+                                                        DeleteRelationshipRequestBody requestBody)
+    {
+        return restAPI.detachDataFolderLayoutExtension(serverName, extensionSpecificationGUID, baseSpecificationGUID, requestBody);
+    }
+
+
+    /**
+     * Attach a governance definition, such as a layout standard rule, to the data folder layout specification that it requires.
+     *
+     * @param serverName name of the server to route the request to
+     * @param governanceDefinitionGUID unique identifier of the governance definition, such as a layout standard rule
+     * @param dataFolderLayoutSpecificationGUID unique identifier of the data folder layout specification
+     * @param requestBody properties for the request
+     *
+     * @return void or
+     *  InvalidParameterException  one of the parameters is invalid.
+     *  PropertyServerException    a problem retrieving information from the property server(s).
+     *  UserNotAuthorizedException the requesting user is not authorized to issue this request.
+     */
+    @PostMapping(path = "/governance-definitions/{governanceDefinitionGUID}/data-folder-layout-definitions/{dataFolderLayoutSpecificationGUID}/attach")
+    @SecurityRequirement(name = "BearerAuthorization")
+
+    @Operation(summary="linkDataFolderLayoutDefinition",
+            description="Attach a governance definition, such as a layout standard rule, to the data folder layout specification that it requires.",
+            externalDocs=@ExternalDocumentation(description="Further Information",
+                    url="https://egeria-project.org/types/5/0583-Folder-Layout-Semantics/"))
+
+    public VoidResponse linkDataFolderLayoutDefinition(@PathVariable String serverName,
+                                                       @PathVariable String governanceDefinitionGUID,
+                                                       @PathVariable String dataFolderLayoutSpecificationGUID,
+                                                       @RequestBody (required = false)
+                                                       NewRelationshipRequestBody requestBody)
+    {
+        return restAPI.linkDataFolderLayoutDefinition(serverName, governanceDefinitionGUID, dataFolderLayoutSpecificationGUID, requestBody);
+    }
+
+
+    /**
+     * Detach a governance definition from a data folder layout specification that it requires.
+     *
+     * @param serverName name of the server to route the request to
+     * @param governanceDefinitionGUID unique identifier of the governance definition, such as a layout standard rule
+     * @param dataFolderLayoutSpecificationGUID unique identifier of the data folder layout specification
+     * @param requestBody properties for the request
+     *
+     * @return void or
+     *  InvalidParameterException  one of the parameters is invalid.
+     *  PropertyServerException    a problem retrieving information from the property server(s).
+     *  UserNotAuthorizedException the requesting user is not authorized to issue this request.
+     */
+    @PostMapping(path = "/governance-definitions/{governanceDefinitionGUID}/data-folder-layout-definitions/{dataFolderLayoutSpecificationGUID}/detach")
+    @SecurityRequirement(name = "BearerAuthorization")
+
+    @Operation(summary="detachDataFolderLayoutDefinition",
+            description="Detach a governance definition from a data folder layout specification that it requires.",
+            externalDocs=@ExternalDocumentation(description="Further Information",
+                    url="https://egeria-project.org/types/5/0583-Folder-Layout-Semantics/"))
+
+    public VoidResponse detachDataFolderLayoutDefinition(@PathVariable String serverName,
+                                                         @PathVariable String governanceDefinitionGUID,
+                                                         @PathVariable String dataFolderLayoutSpecificationGUID,
+                                                         @RequestBody (required = false)
+                                                         DeleteRelationshipRequestBody requestBody)
+    {
+        return restAPI.detachDataFolderLayoutDefinition(serverName, governanceDefinitionGUID, dataFolderLayoutSpecificationGUID, requestBody);
+    }
+
+
+    /**
+     * Attach a data folder layout specification to a directory schema type whose path names were matched against it.
+     *
+     * @param serverName name of the server to route the request to
+     * @param dataFolderLayoutSpecificationGUID unique identifier of the data folder layout specification
+     * @param directorySchemaTypeGUID unique identifier of the directory schema type
+     * @param requestBody properties for the request
+     *
+     * @return void or
+     *  InvalidParameterException  one of the parameters is invalid.
+     *  PropertyServerException    a problem retrieving information from the property server(s).
+     *  UserNotAuthorizedException the requesting user is not authorized to issue this request.
+     */
+    @PostMapping(path = "/data-folder-layout-specifications/{dataFolderLayoutSpecificationGUID}/directory-schema-type-definitions/{directorySchemaTypeGUID}/attach")
+    @SecurityRequirement(name = "BearerAuthorization")
+
+    @Operation(summary="linkDirectorySchemaTypeDefinition",
+            description="Attach a data folder layout specification to a directory schema type whose path names were matched against it.",
+            externalDocs=@ExternalDocumentation(description="Further Information",
+                    url="https://egeria-project.org/types/5/0583-Folder-Layout-Semantics/"))
+
+    public VoidResponse linkDirectorySchemaTypeDefinition(@PathVariable String serverName,
+                                                          @PathVariable String dataFolderLayoutSpecificationGUID,
+                                                          @PathVariable String directorySchemaTypeGUID,
+                                                          @RequestBody (required = false)
+                                                          NewRelationshipRequestBody requestBody)
+    {
+        return restAPI.linkDirectorySchemaTypeDefinition(serverName, dataFolderLayoutSpecificationGUID, directorySchemaTypeGUID, requestBody);
+    }
+
+
+    /**
+     * Detach a data folder layout specification from a directory schema type whose path names were matched against it.
+     *
+     * @param serverName name of the server to route the request to
+     * @param dataFolderLayoutSpecificationGUID unique identifier of the data folder layout specification
+     * @param directorySchemaTypeGUID unique identifier of the directory schema type
+     * @param requestBody properties for the request
+     *
+     * @return void or
+     *  InvalidParameterException  one of the parameters is invalid.
+     *  PropertyServerException    a problem retrieving information from the property server(s).
+     *  UserNotAuthorizedException the requesting user is not authorized to issue this request.
+     */
+    @PostMapping(path = "/data-folder-layout-specifications/{dataFolderLayoutSpecificationGUID}/directory-schema-type-definitions/{directorySchemaTypeGUID}/detach")
+    @SecurityRequirement(name = "BearerAuthorization")
+
+    @Operation(summary="detachDirectorySchemaTypeDefinition",
+            description="Detach a data folder layout specification from a directory schema type whose path names were matched against it.",
+            externalDocs=@ExternalDocumentation(description="Further Information",
+                    url="https://egeria-project.org/types/5/0583-Folder-Layout-Semantics/"))
+
+    public VoidResponse detachDirectorySchemaTypeDefinition(@PathVariable String serverName,
+                                                            @PathVariable String dataFolderLayoutSpecificationGUID,
+                                                            @PathVariable String directorySchemaTypeGUID,
+                                                            @RequestBody (required = false)
+                                                            DeleteRelationshipRequestBody requestBody)
+    {
+        return restAPI.detachDirectorySchemaTypeDefinition(serverName, dataFolderLayoutSpecificationGUID, directorySchemaTypeGUID, requestBody);
+    }
+
+
+    /**
+     * Attach a path segment specification to a path segment attribute that describes files or directories that match it.
+     *
+     * @param serverName name of the server to route the request to
+     * @param pathSegmentSpecificationGUID unique identifier of the path segment specification
+     * @param pathSegmentAttributeGUID unique identifier of the path segment attribute
+     * @param requestBody properties for the request
+     *
+     * @return void or
+     *  InvalidParameterException  one of the parameters is invalid.
+     *  PropertyServerException    a problem retrieving information from the property server(s).
+     *  UserNotAuthorizedException the requesting user is not authorized to issue this request.
+     */
+    @PostMapping(path = "/path-segment-specifications/{pathSegmentSpecificationGUID}/path-segment-definitions/{pathSegmentAttributeGUID}/attach")
+    @SecurityRequirement(name = "BearerAuthorization")
+
+    @Operation(summary="linkPathSegmentDefinition",
+            description="Attach a path segment specification to a path segment attribute that describes files or directories that match it.",
+            externalDocs=@ExternalDocumentation(description="Further Information",
+                    url="https://egeria-project.org/types/5/0583-Folder-Layout-Semantics/"))
+
+    public VoidResponse linkPathSegmentDefinition(@PathVariable String serverName,
+                                                  @PathVariable String pathSegmentSpecificationGUID,
+                                                  @PathVariable String pathSegmentAttributeGUID,
+                                                  @RequestBody (required = false)
+                                                  NewRelationshipRequestBody requestBody)
+    {
+        return restAPI.linkPathSegmentDefinition(serverName, pathSegmentSpecificationGUID, pathSegmentAttributeGUID, requestBody);
+    }
+
+
+    /**
+     * Detach a path segment specification from a path segment attribute that describes files or directories that match it.
+     *
+     * @param serverName name of the server to route the request to
+     * @param pathSegmentSpecificationGUID unique identifier of the path segment specification
+     * @param pathSegmentAttributeGUID unique identifier of the path segment attribute
+     * @param requestBody properties for the request
+     *
+     * @return void or
+     *  InvalidParameterException  one of the parameters is invalid.
+     *  PropertyServerException    a problem retrieving information from the property server(s).
+     *  UserNotAuthorizedException the requesting user is not authorized to issue this request.
+     */
+    @PostMapping(path = "/path-segment-specifications/{pathSegmentSpecificationGUID}/path-segment-definitions/{pathSegmentAttributeGUID}/detach")
+    @SecurityRequirement(name = "BearerAuthorization")
+
+    @Operation(summary="detachPathSegmentDefinition",
+            description="Detach a path segment specification from a path segment attribute that describes files or directories that match it.",
+            externalDocs=@ExternalDocumentation(description="Further Information",
+                    url="https://egeria-project.org/types/5/0583-Folder-Layout-Semantics/"))
+
+    public VoidResponse detachPathSegmentDefinition(@PathVariable String serverName,
+                                                    @PathVariable String pathSegmentSpecificationGUID,
+                                                    @PathVariable String pathSegmentAttributeGUID,
+                                                    @RequestBody (required = false)
+                                                    DeleteRelationshipRequestBody requestBody)
+    {
+        return restAPI.detachPathSegmentDefinition(serverName, pathSegmentSpecificationGUID, pathSegmentAttributeGUID, requestBody);
+    }
 }

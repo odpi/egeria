@@ -419,6 +419,46 @@ public enum BasicFilesIntegrationConnectorsAuditCode implements AuditLogMessageS
                                    "The file is catalogued without a ContentRelevance classification.  The connector tries again at the next refresh.",
                                    "Use the exception message to resolve the problem.",
                                    "https://egeria-project.org/concepts/integration-connector/"),
+
+    /**
+     * BASIC-FILES-INTEGRATION-CONNECTORS-0045 - The {0} integration connector is matching the files and directories in {1} against {2} layout specifications: {3}
+     */
+    FOLDER_LAYOUTS_IN_USE("BASIC-FILES-INTEGRATION-CONNECTORS-0045",
+                          AuditLogRecordSeverityLevel.INFO,
+                          "The {0} integration connector is matching the files and directories in {1} against {2} layout specifications: {3}",
+                          "The directory is governed by these layout specifications.  The connector records the path names that it finds in the DirectorySchemaType of the directory, linked to the path segment specifications that they match, and records the values of the tokens that the specifications ask for.",
+                          "No action is required.  Run the folder survey to find out where the directory does not follow its layout specifications.",
+                          "https://egeria-project.org/concepts/integration-connector/"),
+
+    /**
+     * BASIC-FILES-INTEGRATION-CONNECTORS-0046 - The {0} integration connector is unable to use the layout specifications that govern directory {1}; the {2} exception had message: {3}
+     */
+    FOLDER_LAYOUTS_NOT_SET_UP("BASIC-FILES-INTEGRATION-CONNECTORS-0046",
+                              AuditLogRecordSeverityLevel.EXCEPTION,
+                              "The {0} integration connector is unable to use the layout specifications that govern directory {1}; the {2} exception had message: {3}",
+                              "The files are catalogued, but they are not matched against the layout specifications.  The connector tries again at the next refresh.",
+                              "Use the exception message to resolve the problem.  An IllegalArgumentException names a path segment specification whose name pattern is not valid.",
+                              "https://egeria-project.org/concepts/integration-connector/"),
+
+    /**
+     * BASIC-FILES-INTEGRATION-CONNECTORS-0047 - The {0} integration connector has recorded the path names found in directory {1} in directory schema type {2}; {3} path segments and {4} data values were added, {6} catalogued files and folders were linked to their path segment, and {5} path segments that are no longer found were removed
+     */
+    FOLDER_LAYOUT_RECORDED("BASIC-FILES-INTEGRATION-CONNECTORS-0047",
+                           AuditLogRecordSeverityLevel.INFO,
+                           "The {0} integration connector has recorded the path names found in directory {1} in directory schema type {2}; {3} path segments and {4} data values were added, {6} catalogued files and folders were linked to their path segment, and {5} path segments that are no longer found were removed",
+                           "The DirectorySchemaType of the directory describes the files and directories that were found.  Each path segment is linked to the path segment specification that it matches.  A path segment with no link is a file or directory that the layout specification does not allow.  Each catalogued file and folder is linked to the path segment for its path with a LineageMapping relationship.  A path segment is removed when none of the files or directories that matched it are found.",
+                           "No action is required.",
+                           "https://egeria-project.org/concepts/integration-connector/"),
+
+    /**
+     * BASIC-FILES-INTEGRATION-CONNECTORS-0048 - The {0} integration connector is unable to record what it found for {1} against its layout specifications; the {2} exception had message: {3}
+     */
+    FOLDER_LAYOUT_NOT_RECORDED("BASIC-FILES-INTEGRATION-CONNECTORS-0048",
+                               AuditLogRecordSeverityLevel.EXCEPTION,
+                               "The {0} integration connector is unable to record what it found for {1} against its layout specifications; the {2} exception had message: {3}",
+                               "The files are catalogued.  The path names or token values for the named file or directory are not recorded.  The connector tries again at the next refresh.",
+                               "Use the exception message to resolve the problem.  The userId of the connector needs to be able to create schema elements for the directory and data values, and to link them to the layout specification.",
+                               "https://egeria-project.org/concepts/integration-connector/"),
     ;
 
     private final String                      logMessageId;

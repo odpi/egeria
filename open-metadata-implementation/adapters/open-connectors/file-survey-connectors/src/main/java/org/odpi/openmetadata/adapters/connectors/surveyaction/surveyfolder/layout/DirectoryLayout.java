@@ -3,19 +3,23 @@
 
 package org.odpi.openmetadata.adapters.connectors.surveyaction.surveyfolder.layout;
 
+import org.odpi.openmetadata.frameworks.openmetadata.folderlayout.AllowedSegmentRule;
+import org.odpi.openmetadata.frameworks.openmetadata.folderlayout.FolderLayoutSpecification;
+import org.odpi.openmetadata.frameworks.openmetadata.folderlayout.LayoutFolderRules;
+import org.odpi.openmetadata.frameworks.openmetadata.folderlayout.LayoutSegment;
+import org.odpi.openmetadata.frameworks.openmetadata.folderlayout.RequiredSegmentRule;
+
 import java.io.File;
-import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * DirectoryLayout describes the files and directories expected beneath a directory.  It is the in-memory form
- * of a DirectorySchemaType and its PathSegmentAttributes.
+ * DirectoryLayout describes the files and directories expected beneath a directory as a tree.  It is the form
+ * of a layout that is proposed by the folder survey and written as a template by a steward.  Adopting it turns
+ * it into a DataFolderLayoutSpecification, which is what a directory is checked against.
  * <br><br>
  * A layout can be written as a template: one path pattern per line, where a line that ends in / is a directory.
  * A line may be followed by [optional], [multiple] and [role=...] to describe the last segment of the path.
@@ -287,33 +291,85 @@ public class DirectoryLayout
 
     /*
      * -------------------------------------------------------------------------------------------------------
-     * Validation
+     * Conversion to a layout specification
      */
 
     /**
-     * Check a directory tree against this layout.
+     * Return the identifier of the rule that allows a segment in its parent directory.
+     *
+     * @param path path pattern of the segment, ending in / if it is a directory
+     * @return identifier
+     */
+    public static String getAllowedRuleId(String path)
+    {
+        return "allowed:" + path;
+    }
+
+
+    /**
+     * Return the identifier of the rule that requires a segment in its parent directory.
+     *
+     * @param path path pattern of the segment, ending in / if it is a directory
+     * @return identifier
+     */
+    public static String getRequiredRuleId(String path)
+    {
+        return "required:" + path;
+    }
+
+
+    /**
+     * Return this layout as a layout specification, which can be used to check a directory tree.
      * <ul>
-     *     <li>Every file and directory must match one of the segments expected in its parent directory.</li>
-     *     <li>A required segment must be matched at least once.</li>
+     *     <li>Each segment is allowed in its parent directory, so every file and directory must match one of
+     *     the segments expected in its parent directory.</li>
+     *     <li>A segment that is not optional is also required in its parent directory.</li>
      *     <li>A segment that is not multiple must be matched at most once.</li>
      *     <li>The contents of a directory are checked only if its segment has nested segments.</li>
-     *     <li>A directory that is not expected is reported once - its contents are not checked.</li>
-     *     <li>Files and directories whose names start with a dot are ignored.</li>
      * </ul>
      *
-     * @param rootDirectory directory to check
-     * @return the violations found and the conformance score
+     * @return layout specification
      */
-    public LayoutValidation validate(File rootDirectory)
+    public FolderLayoutSpecification toSpecification()
     {
-        LayoutValidation validation = new LayoutValidation();
+        FolderLayoutSpecification specification = new FolderLayoutSpecification();
 
-        if ((rootDirectory != null) && (! segments.isEmpty()))
+        addRules(specification.getRules(), "", segments);
+
+        return specification;
+    }
+
+
+    /**
+     * Add the rules for the segments expected in a directory, and the segments nested in them.
+     *
+     * @param rules the rules of the directory
+     * @param parentPath path pattern of the directory, ending in / unless it is empty
+     * @param nestedSegments segments expected in the directory
+     */
+    private void addRules(LayoutFolderRules rules,
+                          String            parentPath,
+                          List<PathSegment> nestedSegments)
+    {
+        for (PathSegment segment : nestedSegments)
         {
-            validateDirectory(rootDirectory, "", segments, validation);
-        }
+            String        path          = parentPath + segment.getNamePattern() + (segment.isDirectory() ? "/" : "");
+            LayoutSegment layoutSegment = new LayoutSegment(segment.getSegmentType(), segment.getNamePattern());
 
-        return validation;
+            layoutSegment.setArtifactRole(segment.getArtifactRole());
+
+            rules.getAllowedSegments().add(new AllowedSegmentRule(getAllowedRuleId(path), layoutSegment, segment.isMultiple()));
+
+            if (segment.isRequired())
+            {
+                rules.getRequiredSegments().add(new RequiredSegmentRule(getRequiredRuleId(path), layoutSegment));
+            }
+
+            if (segment.isDirectory())
+            {
+                addRules(layoutSegment.getRules(), path, segment.getChildren());
+            }
+        }
     }
 
 
@@ -342,139 +398,5 @@ public class DirectoryLayout
         }
 
         return entries;
-    }
-
-
-    /**
-     * Check the contents of one directory.
-     *
-     * @param directory directory to check
-     * @param directoryPath path of the directory relative to the root directory (empty for the root)
-     * @param expectedSegments segments expected in the directory
-     * @param validation results
-     */
-    private void validateDirectory(File              directory,
-                                   String            directoryPath,
-                                   List<PathSegment> expectedSegments,
-                                   LayoutValidation  validation)
-    {
-        Map<PathSegment, Integer> matchCounts = new HashMap<>();
-
-        for (File entry : listEntries(directory))
-        {
-            boolean entryIsDirectory = entry.isDirectory();
-            String  entryPath        = directoryPath.isEmpty() ? entry.getName() : directoryPath + "/" + entry.getName();
-            String  segmentType      = entryIsDirectory ? PathSegment.DIRECTORY : PathSegment.FILE;
-
-            validation.countCheck();
-
-            PathSegment segment = findMatch(expectedSegments, segmentType, entry.getName());
-
-            if (segment == null)
-            {
-                validation.addViolation(new PathViolation(entryIsDirectory ? PathViolationType.UNEXPECTED_DIRECTORY : PathViolationType.UNEXPECTED_FILE,
-                                                          entryPath,
-                                                          getExpectedPatterns(expectedSegments, segmentType)));
-                continue;
-            }
-
-            int matchCount = matchCounts.getOrDefault(segment, 0) + 1;
-
-            matchCounts.put(segment, matchCount);
-
-            if ((matchCount > 1) && (! segment.isMultiple()))
-            {
-                validation.addViolation(new PathViolation(PathViolationType.TOO_MANY, entryPath, segment.getNamePattern()));
-            }
-            else if ((entryIsDirectory) && (! segment.getChildren().isEmpty()) && (! Files.isSymbolicLink(entry.toPath())))
-            {
-                validateDirectory(entry, entryPath, segment.getChildren(), validation);
-            }
-        }
-
-        for (PathSegment segment : expectedSegments)
-        {
-            if ((segment.isRequired()) && (! matchCounts.containsKey(segment)))
-            {
-                validation.countCheck();
-                validation.addViolation(new PathViolation(PathViolationType.MISSING_REQUIRED,
-                                                          directoryPath,
-                                                          segment.getNamePattern() + (segment.isDirectory() ? "/" : "")));
-            }
-        }
-    }
-
-
-    /**
-     * Find the segment that a file or directory matches.  A segment with a fixed name is preferred to one
-     * with a variable, so that kpis.json matches kpis.json before it matches {name}.json.
-     *
-     * @param expectedSegments segments expected in the directory
-     * @param segmentType directory or file
-     * @param name name of the file or directory
-     * @return matching segment or null
-     */
-    private PathSegment findMatch(List<PathSegment> expectedSegments,
-                                  String            segmentType,
-                                  String            name)
-    {
-        PathSegment variableMatch = null;
-
-        for (PathSegment segment : expectedSegments)
-        {
-            if ((segment.getSegmentType().equals(segmentType)) && (segment.matches(name)))
-            {
-                if (! segment.isVariable())
-                {
-                    return segment;
-                }
-
-                if (variableMatch == null)
-                {
-                    variableMatch = segment;
-                }
-            }
-        }
-
-        return variableMatch;
-    }
-
-
-    /**
-     * Describe what is expected in a directory, for a violation.
-     *
-     * @param expectedSegments segments expected in the directory
-     * @param segmentType directory or file
-     * @return the name patterns of the requested type, or a statement that there are none
-     */
-    private String getExpectedPatterns(List<PathSegment> expectedSegments,
-                                       String            segmentType)
-    {
-        StringBuilder patterns = new StringBuilder();
-
-        for (PathSegment segment : expectedSegments)
-        {
-            if (segment.getSegmentType().equals(segmentType))
-            {
-                if (! patterns.isEmpty())
-                {
-                    patterns.append(" | ");
-                }
-
-                patterns.append(segment.getNamePattern());
-
-                if (segment.isDirectory())
-                {
-                    patterns.append("/");
-                }
-            }
-        }
-
-        if (patterns.isEmpty())
-        {
-            return PathSegment.FILE.equals(segmentType) ? "no files" : "no directories";
-        }
-
-        return patterns.toString();
     }
 }

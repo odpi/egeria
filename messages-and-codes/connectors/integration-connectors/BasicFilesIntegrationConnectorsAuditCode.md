@@ -9,7 +9,7 @@ The BasicFilesIntegrationConnectorsAuditCode is used to define the message conte
 |  |  |
 |---|---|
 | **Type of message** | Audit log messages |
-| **Number of messages** | 37 |
+| **Number of messages** | 41 |
 | **Message identifiers begin** | `BASIC-FILES-INTEGRATION-CONNECTORS-` |
 | **Java class** | `org.odpi.openmetadata.adapters.connectors.integration.basicfiles.ffdc.BasicFilesIntegrationConnectorsAuditCode` |
 | **Module** | [open-metadata-implementation/adapters/open-connectors/integration-connectors/files-integration-connectors](../../../open-metadata-implementation/adapters/open-connectors/integration-connectors/files-integration-connectors) |
@@ -58,6 +58,10 @@ The BasicFilesIntegrationConnectorsAuditCode is used to define the message conte
 | [BASIC-FILES-INTEGRATION-CONNECTORS-0042](#basic-files-integration-connectors-0042) | EXCEPTION | The {0} integration connector is unable to set up the content relevance rules for directory {1}; the {2} exception had message: {3} |
 | [BASIC-FILES-INTEGRATION-CONNECTORS-0043](#basic-files-integration-connectors-0043) | INFO | The {0} integration connector has classified {1} ({2}) with content relevance class {3}; the basis is: {4} |
 | [BASIC-FILES-INTEGRATION-CONNECTORS-0044](#basic-files-integration-connectors-0044) | EXCEPTION | The {0} integration connector is unable to add the content relevance classification to {1} ({2}); the {3} exception had message: {4} |
+| [BASIC-FILES-INTEGRATION-CONNECTORS-0045](#basic-files-integration-connectors-0045) | INFO | The {0} integration connector is matching the files and directories in {1} against {2} layout specifications: {3} |
+| [BASIC-FILES-INTEGRATION-CONNECTORS-0046](#basic-files-integration-connectors-0046) | EXCEPTION | The {0} integration connector is unable to use the layout specifications that govern directory {1}; the {2} exception had message: {3} |
+| [BASIC-FILES-INTEGRATION-CONNECTORS-0047](#basic-files-integration-connectors-0047) | INFO | The {0} integration connector has recorded the path names found in directory {1} in directory schema type {2}; {3} path segments and {4} data values were added, {6} catalogued files and folders were linked to their path segment, and {5} path segments that are no longer found were removed |
+| [BASIC-FILES-INTEGRATION-CONNECTORS-0048](#basic-files-integration-connectors-0048) | EXCEPTION | The {0} integration connector is unable to record what it found for {1} against its layout specifications; the {2} exception had message: {3} |
 
 ----
 
@@ -834,6 +838,90 @@ The file is catalogued without a ContentRelevance classification.  The connector
 **User action**
 
 Use the exception message to resolve the problem.
+
+
+----
+
+### BASIC-FILES-INTEGRATION-CONNECTORS-0045
+
+> The {0} integration connector is matching the files and directories in {1} against {2} layout specifications: {3}
+
+|  |  |
+|---|---|
+| **Java constant** | `BasicFilesIntegrationConnectorsAuditCode.FOLDER_LAYOUTS_IN_USE` |
+| **Severity** | INFO - The server is providing information about its normal operation. |
+| **Message inserts** | `{0}`, `{1}`, `{2}`, `{3}` |
+
+**System action**
+
+The directory is governed by these layout specifications.  The connector records the path names that it finds in the DirectorySchemaType of the directory, linked to the path segment specifications that they match, and records the values of the tokens that the specifications ask for.
+
+**User action**
+
+No action is required.  Run the folder survey to find out where the directory does not follow its layout specifications.
+
+
+----
+
+### BASIC-FILES-INTEGRATION-CONNECTORS-0046
+
+> The {0} integration connector is unable to use the layout specifications that govern directory {1}; the {2} exception had message: {3}
+
+|  |  |
+|---|---|
+| **Java constant** | `BasicFilesIntegrationConnectorsAuditCode.FOLDER_LAYOUTS_NOT_SET_UP` |
+| **Severity** | EXCEPTION - An unexpected exception occurred. Details of the exception and stack trace are included in the log record. |
+| **Message inserts** | `{0}`, `{1}`, `{2}`, `{3}` |
+
+**System action**
+
+The files are catalogued, but they are not matched against the layout specifications.  The connector tries again at the next refresh.
+
+**User action**
+
+Use the exception message to resolve the problem.  An IllegalArgumentException names a path segment specification whose name pattern is not valid.
+
+
+----
+
+### BASIC-FILES-INTEGRATION-CONNECTORS-0047
+
+> The {0} integration connector has recorded the path names found in directory {1} in directory schema type {2}; {3} path segments and {4} data values were added, {6} catalogued files and folders were linked to their path segment, and {5} path segments that are no longer found were removed
+
+|  |  |
+|---|---|
+| **Java constant** | `BasicFilesIntegrationConnectorsAuditCode.FOLDER_LAYOUT_RECORDED` |
+| **Severity** | INFO - The server is providing information about its normal operation. |
+| **Message inserts** | `{0}`, `{1}`, `{2}`, `{3}`, `{4}`, `{5}`, `{6}` |
+
+**System action**
+
+The DirectorySchemaType of the directory describes the files and directories that were found.  Each path segment is linked to the path segment specification that it matches.  A path segment with no link is a file or directory that the layout specification does not allow.  Each catalogued file and folder is linked to the path segment for its path with a LineageMapping relationship.  A path segment is removed when none of the files or directories that matched it are found.
+
+**User action**
+
+No action is required.
+
+
+----
+
+### BASIC-FILES-INTEGRATION-CONNECTORS-0048
+
+> The {0} integration connector is unable to record what it found for {1} against its layout specifications; the {2} exception had message: {3}
+
+|  |  |
+|---|---|
+| **Java constant** | `BasicFilesIntegrationConnectorsAuditCode.FOLDER_LAYOUT_NOT_RECORDED` |
+| **Severity** | EXCEPTION - An unexpected exception occurred. Details of the exception and stack trace are included in the log record. |
+| **Message inserts** | `{0}`, `{1}`, `{2}`, `{3}` |
+
+**System action**
+
+The files are catalogued.  The path names or token values for the named file or directory are not recorded.  The connector tries again at the next refresh.
+
+**User action**
+
+Use the exception message to resolve the problem.  The userId of the connector needs to be able to create schema elements for the directory and data values, and to link them to the layout specification.
 
 
 ----

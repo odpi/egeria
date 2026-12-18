@@ -177,6 +177,8 @@ public class OpenMetadataTypesArchive
         add0520ProcessSchemas();
         add0538DirectorySchemas();
         add0565DesignModelBoundaries();
+        update0581DataFieldImplementation();
+        add0583FolderLayoutSemantics();
         update0610Annotations();
         update0615SchemaExtraction();
         update0620ResourceProfiling();
@@ -196,6 +198,7 @@ public class OpenMetadataTypesArchive
     private void update0010BaseModel()
     {
         this.archiveBuilder.addTypeDefPatch(updateReferenceableEntity());
+        this.archiveBuilder.addTypeDefPatch(updateAssetEntity());
 
         this.archiveBuilder.addRelationshipDef(getStampedRelationship());
         this.archiveBuilder.addTypeDefPatch(updateLineageRelationship());
@@ -223,6 +226,29 @@ public class OpenMetadataTypesArchive
         properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.FINGERPRINT_ALGORITHM));
         properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.HASH));
         properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.HASH_ALGORITHM));
+
+        typeDefPatch.setPropertyDefinitions(properties);
+
+        return typeDefPatch;
+    }
+
+
+    /**
+     * Asset gains the artifactRole attribute, which describes the role that the asset plays in the work that it
+     * is part of.
+     *
+     * @return patch
+     */
+    private TypeDefPatch updateAssetEntity()
+    {
+        TypeDefPatch typeDefPatch = archiveBuilder.getPatchForType(OpenMetadataType.ASSET.typeName);
+
+        typeDefPatch.setUpdatedBy(originatorName);
+        typeDefPatch.setUpdateTime(creationDate);
+
+        List<TypeDefAttribute> properties = new ArrayList<>();
+
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.ARTIFACT_ROLE));
 
         typeDefPatch.setPropertyDefinitions(properties);
 
@@ -1158,8 +1184,8 @@ public class OpenMetadataTypesArchive
 
     /**
      * LayoutStandardRule is a governance rule that requires the files and directories beneath a directory to follow
-     * the layout described by a DirectorySchemaType.  The rule is linked to the DirectorySchemaType using the
-     * ImplementedBy relationship and to each directory it applies to using the GovernedBy relationship.
+     * the layout described by a DataFolderLayoutSpecification.  The rule is linked to the specification using the
+     * DataFolderLayoutDefinition relationship and to each directory it applies to using the GovernedBy relationship.
      *
      * @return entity definition
      */
@@ -1443,7 +1469,7 @@ public class OpenMetadataTypesArchive
      */
 
     /**
-     * A directory schema describes the layout of the files and directories beneath a directory.
+     * A directory schema describes the path names of the files and directories found beneath a directory.
      */
     private void add0538DirectorySchemas()
     {
@@ -1453,9 +1479,10 @@ public class OpenMetadataTypesArchive
 
 
     /**
-     * DirectorySchemaType describes the layout of the files and directories beneath a directory.  It is attached
-     * to the FileFolder for the directory using the Schema relationship, and its top-level path segments are
-     * attached to it using the AttributeForSchema relationship.
+     * DirectorySchemaType describes the path names of the files and directories found beneath a directory.  It is
+     * attached to the FileFolder for the directory using the Schema relationship, and its top-level path segments
+     * are attached to it using the AttributeForSchema relationship.  The rules that the path names should follow
+     * are described by a DataFolderLayoutSpecification.
      *
      * @return entity definition
      */
@@ -1467,7 +1494,7 @@ public class OpenMetadataTypesArchive
 
 
     /**
-     * PathSegmentAttribute describes a file or directory that is expected at one level of a directory layout.
+     * PathSegmentAttribute describes the files or directories of one kind found at one place beneath a directory.
      * The segments for the next level down are attached to it using the NestedSchemaAttribute relationship.
      *
      * @return entity definition
@@ -1484,13 +1511,648 @@ public class OpenMetadataTypesArchive
 
         properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.SEGMENT_TYPE));
         properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.NAME_PATTERN));
-        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.REQUIRED));
         properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.MULTIPLE));
         properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.ARTIFACT_ROLE));
 
         entityDef.setPropertiesDefinition(properties);
 
         return entityDef;
+    }
+
+
+    /*
+     * -------------------------------------------------------------------------------------------------------
+     */
+
+    /**
+     * A data field can be linked to the data values that have been found for it.
+     */
+    private void update0581DataFieldImplementation()
+    {
+        this.archiveBuilder.addRelationshipDef(getDataFieldValueRelationship());
+    }
+
+
+    /*
+     * -------------------------------------------------------------------------------------------------------
+     */
+
+    /**
+     * A folder layout specification describes a standard layout for the files and directories beneath a data folder:
+     * which names are allowed, which are required and what the variable parts of a name mean.
+     */
+    private void add0583FolderLayoutSemantics()
+    {
+        this.archiveBuilder.addEntityDef(getDataFolderLayoutSpecificationEntity());
+        this.archiveBuilder.addEntityDef(getPathSegmentSpecificationEntity());
+
+        this.archiveBuilder.addRelationshipDef(getPathGrammarRelationship());
+        this.archiveBuilder.addRelationshipDef(getAllowedPathSegmentRelationship());
+        this.archiveBuilder.addRelationshipDef(getRequiredPathSegmentRelationship());
+        this.archiveBuilder.addRelationshipDef(getUncheckedPathSegmentRelationship());
+        this.archiveBuilder.addRelationshipDef(getPathSegmentTokenRelationship());
+        this.archiveBuilder.addRelationshipDef(getPathSegmentContentRelationship());
+        this.archiveBuilder.addRelationshipDef(getDataFolderLayoutExtensionRelationship());
+        this.archiveBuilder.addRelationshipDef(getDataFolderLayoutDefinitionRelationship());
+        this.archiveBuilder.addRelationshipDef(getDirectorySchemaTypeDefinitionRelationship());
+        this.archiveBuilder.addRelationshipDef(getPathSegmentDefinitionRelationship());
+    }
+
+
+    /**
+     * A specification of a standard layout for the files and directories beneath a data folder.
+     *
+     * @return entity definition
+     */
+    private EntityDef getDataFolderLayoutSpecificationEntity()
+    {
+        EntityDef entityDef = archiveHelper.getDefaultEntityDef(OpenMetadataType.DATA_FOLDER_LAYOUT_SPECIFICATION,
+                                                                this.archiveBuilder.getEntityDef(OpenMetadataType.AUTHORED_REFERENCEABLE.typeName));
+
+        /*
+         * Build the attributes
+         */
+        List<TypeDefAttribute> properties = new ArrayList<>();
+
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.APPLIES_TO));
+
+        entityDef.setPropertiesDefinition(properties);
+
+        return entityDef;
+    }
+
+
+    /**
+     * A specification of the name of one kind of file or directory in a data folder layout.
+     *
+     * @return entity definition
+     */
+    private EntityDef getPathSegmentSpecificationEntity()
+    {
+        EntityDef entityDef = archiveHelper.getDefaultEntityDef(OpenMetadataType.PATH_SEGMENT_SPECIFICATION,
+                                                                this.archiveBuilder.getEntityDef(OpenMetadataType.AUTHORED_REFERENCEABLE.typeName));
+
+        /*
+         * Build the attributes
+         */
+        List<TypeDefAttribute> properties = new ArrayList<>();
+
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.SEGMENT_TYPE));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.NAME_PATTERN));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.TOKEN_SEPARATOR));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.KEY_SEPARATOR));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.ARTIFACT_ROLE));
+
+        entityDef.setPropertiesDefinition(properties);
+
+        return entityDef;
+    }
+
+
+    /**
+     * Links a data folder layout specification to a path segment specification that it declares.
+     *
+     * @return relationship definition
+     */
+    private RelationshipDef getPathGrammarRelationship()
+    {
+        RelationshipDef relationshipDef = archiveHelper.getBasicRelationshipDef(OpenMetadataType.PATH_GRAMMAR_RELATIONSHIP,
+                                                                                this.archiveBuilder.getRelationshipDef(OpenMetadataType.LABELED_RELATIONSHIP.typeName),
+                                                                                ClassificationPropagationRule.NONE);
+
+        RelationshipEndDef relationshipEndDef;
+
+        /*
+         * Set up end 1.
+         */
+        final String                     end1AttributeName            = "declaredInLayoutSpecifications";
+        final String                     end1AttributeDescription     = "The data folder layout specifications that declare the path segment.";
+        final String                     end1AttributeDescriptionGUID = null;
+
+        relationshipEndDef = archiveHelper.getRelationshipEndDef(this.archiveBuilder.getEntityDef(OpenMetadataType.DATA_FOLDER_LAYOUT_SPECIFICATION.typeName),
+                                                                 end1AttributeName,
+                                                                 end1AttributeDescription,
+                                                                 end1AttributeDescriptionGUID,
+                                                                 RelationshipEndCardinality.ANY_NUMBER);
+        relationshipDef.setEndDef1(relationshipEndDef);
+
+        /*
+         * Set up end 2.
+         */
+        final String                     end2AttributeName            = "declaredPathSegments";
+        final String                     end2AttributeDescription     = "The path segments declared by the data folder layout specification.";
+        final String                     end2AttributeDescriptionGUID = null;
+
+        relationshipEndDef = archiveHelper.getRelationshipEndDef(this.archiveBuilder.getEntityDef(OpenMetadataType.PATH_SEGMENT_SPECIFICATION.typeName),
+                                                                 end2AttributeName,
+                                                                 end2AttributeDescription,
+                                                                 end2AttributeDescriptionGUID,
+                                                                 RelationshipEndCardinality.ANY_NUMBER);
+        relationshipDef.setEndDef2(relationshipEndDef);
+
+        return relationshipDef;
+    }
+
+
+    /**
+     * Links a folder in a data folder layout to a path segment specification for the files or directories that are allowed directly inside it.
+     *
+     * @return relationship definition
+     */
+    private RelationshipDef getAllowedPathSegmentRelationship()
+    {
+        RelationshipDef relationshipDef = archiveHelper.getBasicRelationshipDef(OpenMetadataType.ALLOWED_PATH_SEGMENT_RELATIONSHIP,
+                                                                                this.archiveBuilder.getRelationshipDef(OpenMetadataType.LABELED_RELATIONSHIP.typeName),
+                                                                                ClassificationPropagationRule.NONE);
+
+        RelationshipEndDef relationshipEndDef;
+
+        /*
+         * Set up end 1.
+         */
+        final String                     end1AttributeName            = "allowedWithinFolders";
+        final String                     end1AttributeDescription     = "The folders (a data folder layout specification, for the top-level folder, or a directory path segment) that the path segment is allowed in.";
+        final String                     end1AttributeDescriptionGUID = null;
+
+        relationshipEndDef = archiveHelper.getRelationshipEndDef(this.archiveBuilder.getEntityDef(OpenMetadataType.AUTHORED_REFERENCEABLE.typeName),
+                                                                 end1AttributeName,
+                                                                 end1AttributeDescription,
+                                                                 end1AttributeDescriptionGUID,
+                                                                 RelationshipEndCardinality.ANY_NUMBER);
+        relationshipDef.setEndDef1(relationshipEndDef);
+
+        /*
+         * Set up end 2.
+         */
+        final String                     end2AttributeName            = "allowedPathSegments";
+        final String                     end2AttributeDescription     = "The path segments that are allowed directly inside the folder.";
+        final String                     end2AttributeDescriptionGUID = null;
+
+        relationshipEndDef = archiveHelper.getRelationshipEndDef(this.archiveBuilder.getEntityDef(OpenMetadataType.PATH_SEGMENT_SPECIFICATION.typeName),
+                                                                 end2AttributeName,
+                                                                 end2AttributeDescription,
+                                                                 end2AttributeDescriptionGUID,
+                                                                 RelationshipEndCardinality.ANY_NUMBER);
+        relationshipDef.setEndDef2(relationshipEndDef);
+
+        /*
+         * Build the attributes
+         */
+        List<TypeDefAttribute> properties = new ArrayList<>();
+
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.MULTIPLE));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.BASIS));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.CONFIDENCE));
+
+        relationshipDef.setPropertiesDefinition(properties);
+
+        return relationshipDef;
+    }
+
+
+    /**
+     * Links a folder in a data folder layout to a path segment specification for the files or directories that must be present directly inside it.
+     *
+     * @return relationship definition
+     */
+    private RelationshipDef getRequiredPathSegmentRelationship()
+    {
+        RelationshipDef relationshipDef = archiveHelper.getBasicRelationshipDef(OpenMetadataType.REQUIRED_PATH_SEGMENT_RELATIONSHIP,
+                                                                                this.archiveBuilder.getRelationshipDef(OpenMetadataType.LABELED_RELATIONSHIP.typeName),
+                                                                                ClassificationPropagationRule.NONE);
+
+        RelationshipEndDef relationshipEndDef;
+
+        /*
+         * Set up end 1.
+         */
+        final String                     end1AttributeName            = "requiredWithinFolders";
+        final String                     end1AttributeDescription     = "The folders (a data folder layout specification, for the top-level folder, or a directory path segment) that the path segment is required in.";
+        final String                     end1AttributeDescriptionGUID = null;
+
+        relationshipEndDef = archiveHelper.getRelationshipEndDef(this.archiveBuilder.getEntityDef(OpenMetadataType.AUTHORED_REFERENCEABLE.typeName),
+                                                                 end1AttributeName,
+                                                                 end1AttributeDescription,
+                                                                 end1AttributeDescriptionGUID,
+                                                                 RelationshipEndCardinality.ANY_NUMBER);
+        relationshipDef.setEndDef1(relationshipEndDef);
+
+        /*
+         * Set up end 2.
+         */
+        final String                     end2AttributeName            = "requiredPathSegments";
+        final String                     end2AttributeDescription     = "The path segments that are required directly inside the folder.";
+        final String                     end2AttributeDescriptionGUID = null;
+
+        relationshipEndDef = archiveHelper.getRelationshipEndDef(this.archiveBuilder.getEntityDef(OpenMetadataType.PATH_SEGMENT_SPECIFICATION.typeName),
+                                                                 end2AttributeName,
+                                                                 end2AttributeDescription,
+                                                                 end2AttributeDescriptionGUID,
+                                                                 RelationshipEndCardinality.ANY_NUMBER);
+        relationshipDef.setEndDef2(relationshipEndDef);
+
+        /*
+         * Build the attributes
+         */
+        List<TypeDefAttribute> properties = new ArrayList<>();
+
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.FOR_EACH_TOKENS));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.WHEN_PRESENT));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.WHEN_ABSENT));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.CATEGORY));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.BASIS));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.CONFIDENCE));
+
+        relationshipDef.setPropertiesDefinition(properties);
+
+        return relationshipDef;
+    }
+
+
+    /**
+     * Links a folder in a data folder layout to a path segment specification for the files or directories that may be present directly inside it and are not checked.
+     *
+     * @return relationship definition
+     */
+    private RelationshipDef getUncheckedPathSegmentRelationship()
+    {
+        RelationshipDef relationshipDef = archiveHelper.getBasicRelationshipDef(OpenMetadataType.UNCHECKED_PATH_SEGMENT_RELATIONSHIP,
+                                                                                this.archiveBuilder.getRelationshipDef(OpenMetadataType.LABELED_RELATIONSHIP.typeName),
+                                                                                ClassificationPropagationRule.NONE);
+
+        RelationshipEndDef relationshipEndDef;
+
+        /*
+         * Set up end 1.
+         */
+        final String                     end1AttributeName            = "uncheckedWithinFolders";
+        final String                     end1AttributeDescription     = "The folders (a data folder layout specification, for the top-level folder, or a directory path segment) that the path segment is not checked in.";
+        final String                     end1AttributeDescriptionGUID = null;
+
+        relationshipEndDef = archiveHelper.getRelationshipEndDef(this.archiveBuilder.getEntityDef(OpenMetadataType.AUTHORED_REFERENCEABLE.typeName),
+                                                                 end1AttributeName,
+                                                                 end1AttributeDescription,
+                                                                 end1AttributeDescriptionGUID,
+                                                                 RelationshipEndCardinality.ANY_NUMBER);
+        relationshipDef.setEndDef1(relationshipEndDef);
+
+        /*
+         * Set up end 2.
+         */
+        final String                     end2AttributeName            = "uncheckedPathSegments";
+        final String                     end2AttributeDescription     = "The path segments that are not checked when they are found directly inside the folder.";
+        final String                     end2AttributeDescriptionGUID = null;
+
+        relationshipEndDef = archiveHelper.getRelationshipEndDef(this.archiveBuilder.getEntityDef(OpenMetadataType.PATH_SEGMENT_SPECIFICATION.typeName),
+                                                                 end2AttributeName,
+                                                                 end2AttributeDescription,
+                                                                 end2AttributeDescriptionGUID,
+                                                                 RelationshipEndCardinality.ANY_NUMBER);
+        relationshipDef.setEndDef2(relationshipEndDef);
+
+        /*
+         * Build the attributes
+         */
+        List<TypeDefAttribute> properties = new ArrayList<>();
+
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.BASIS));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.CONFIDENCE));
+
+        relationshipDef.setPropertiesDefinition(properties);
+
+        return relationshipDef;
+    }
+
+
+    /**
+     * Links a path segment specification to the data field that describes one of the tokens in its name pattern.
+     *
+     * @return relationship definition
+     */
+    private RelationshipDef getPathSegmentTokenRelationship()
+    {
+        RelationshipDef relationshipDef = archiveHelper.getBasicRelationshipDef(OpenMetadataType.PATH_SEGMENT_TOKEN_RELATIONSHIP,
+                                                                                this.archiveBuilder.getRelationshipDef(OpenMetadataType.LABELED_RELATIONSHIP.typeName),
+                                                                                ClassificationPropagationRule.NONE);
+
+        RelationshipEndDef relationshipEndDef;
+
+        /*
+         * Set up end 1.
+         */
+        final String                     end1AttributeName            = "tokenInPathSegments";
+        final String                     end1AttributeDescription     = "The path segments that use the data field as a token in their name pattern.";
+        final String                     end1AttributeDescriptionGUID = null;
+
+        relationshipEndDef = archiveHelper.getRelationshipEndDef(this.archiveBuilder.getEntityDef(OpenMetadataType.PATH_SEGMENT_SPECIFICATION.typeName),
+                                                                 end1AttributeName,
+                                                                 end1AttributeDescription,
+                                                                 end1AttributeDescriptionGUID,
+                                                                 RelationshipEndCardinality.ANY_NUMBER);
+        relationshipDef.setEndDef1(relationshipEndDef);
+
+        /*
+         * Set up end 2.
+         */
+        final String                     end2AttributeName            = "pathSegmentTokens";
+        final String                     end2AttributeDescription     = "The data fields that describe the tokens in the name pattern of the path segment.";
+        final String                     end2AttributeDescriptionGUID = null;
+
+        relationshipEndDef = archiveHelper.getRelationshipEndDef(this.archiveBuilder.getEntityDef(OpenMetadataType.DATA_FIELD.typeName),
+                                                                 end2AttributeName,
+                                                                 end2AttributeDescription,
+                                                                 end2AttributeDescriptionGUID,
+                                                                 RelationshipEndCardinality.ANY_NUMBER);
+        relationshipDef.setEndDef2(relationshipEndDef);
+
+        /*
+         * Build the attributes
+         */
+        List<TypeDefAttribute> properties = new ArrayList<>();
+
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.TOKEN_NAME));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.POSITION));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.RECORD_VALUE));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.TOKEN_KEY));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.OPTIONAL));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.WHEN_TOKEN_NAME));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.WHEN_VALUES));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.REQUIRED_WHEN_TOKEN_NAME));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.REQUIRED_WHEN_VALUES));
+
+        relationshipDef.setPropertiesDefinition(properties);
+
+        return relationshipDef;
+    }
+
+
+    /**
+     * Links a path segment specification for a file to the data structure that describes the fields that the content of the file must have.
+     *
+     * @return relationship definition
+     */
+    private RelationshipDef getPathSegmentContentRelationship()
+    {
+        RelationshipDef relationshipDef = archiveHelper.getBasicRelationshipDef(OpenMetadataType.PATH_SEGMENT_CONTENT_RELATIONSHIP,
+                                                                                this.archiveBuilder.getRelationshipDef(OpenMetadataType.LABELED_RELATIONSHIP.typeName),
+                                                                                ClassificationPropagationRule.NONE);
+
+        RelationshipEndDef relationshipEndDef;
+
+        /*
+         * Set up end 1.
+         */
+        final String                     end1AttributeName            = "contentOfPathSegments";
+        final String                     end1AttributeDescription     = "The path segments for the files whose content is described by the data structure.";
+        final String                     end1AttributeDescriptionGUID = null;
+
+        relationshipEndDef = archiveHelper.getRelationshipEndDef(this.archiveBuilder.getEntityDef(OpenMetadataType.PATH_SEGMENT_SPECIFICATION.typeName),
+                                                                 end1AttributeName,
+                                                                 end1AttributeDescription,
+                                                                 end1AttributeDescriptionGUID,
+                                                                 RelationshipEndCardinality.ANY_NUMBER);
+        relationshipDef.setEndDef1(relationshipEndDef);
+
+        /*
+         * Set up end 2.
+         */
+        final String                     end2AttributeName            = "pathSegmentContents";
+        final String                     end2AttributeDescription     = "The data structures that describe the fields that the content of a matching file must have.";
+        final String                     end2AttributeDescriptionGUID = null;
+
+        relationshipEndDef = archiveHelper.getRelationshipEndDef(this.archiveBuilder.getEntityDef(OpenMetadataType.DATA_STRUCTURE.typeName),
+                                                                 end2AttributeName,
+                                                                 end2AttributeDescription,
+                                                                 end2AttributeDescriptionGUID,
+                                                                 RelationshipEndCardinality.ANY_NUMBER);
+        relationshipDef.setEndDef2(relationshipEndDef);
+
+        return relationshipDef;
+    }
+
+
+    /**
+     * Links a data field to a data value that is a value of the data field.
+     *
+     * @return relationship definition
+     */
+    private RelationshipDef getDataFieldValueRelationship()
+    {
+        RelationshipDef relationshipDef = archiveHelper.getBasicRelationshipDef(OpenMetadataType.DATA_FIELD_VALUE_RELATIONSHIP,
+                                                                                this.archiveBuilder.getRelationshipDef(OpenMetadataType.LABELED_RELATIONSHIP.typeName),
+                                                                                ClassificationPropagationRule.NONE);
+
+        RelationshipEndDef relationshipEndDef;
+
+        /*
+         * Set up end 1.
+         */
+        final String                     end1AttributeName            = "valueOfDataFields";
+        final String                     end1AttributeDescription     = "The data fields that the data value is a value of.";
+        final String                     end1AttributeDescriptionGUID = null;
+
+        relationshipEndDef = archiveHelper.getRelationshipEndDef(this.archiveBuilder.getEntityDef(OpenMetadataType.DATA_FIELD.typeName),
+                                                                 end1AttributeName,
+                                                                 end1AttributeDescription,
+                                                                 end1AttributeDescriptionGUID,
+                                                                 RelationshipEndCardinality.ANY_NUMBER);
+        relationshipDef.setEndDef1(relationshipEndDef);
+
+        /*
+         * Set up end 2.
+         */
+        final String                     end2AttributeName            = "dataFieldValues";
+        final String                     end2AttributeDescription     = "The data values that are values of the data field.";
+        final String                     end2AttributeDescriptionGUID = null;
+
+        relationshipEndDef = archiveHelper.getRelationshipEndDef(this.archiveBuilder.getEntityDef(OpenMetadataType.DATA_VALUE.typeName),
+                                                                 end2AttributeName,
+                                                                 end2AttributeDescription,
+                                                                 end2AttributeDescriptionGUID,
+                                                                 RelationshipEndCardinality.ANY_NUMBER);
+        relationshipDef.setEndDef2(relationshipEndDef);
+
+        return relationshipDef;
+    }
+
+
+    /**
+     * Links a data folder layout specification to a data folder layout specification that it extends.
+     *
+     * @return relationship definition
+     */
+    private RelationshipDef getDataFolderLayoutExtensionRelationship()
+    {
+        RelationshipDef relationshipDef = archiveHelper.getBasicRelationshipDef(OpenMetadataType.DATA_FOLDER_LAYOUT_EXTENSION_RELATIONSHIP,
+                                                                                this.archiveBuilder.getRelationshipDef(OpenMetadataType.LABELED_RELATIONSHIP.typeName),
+                                                                                ClassificationPropagationRule.NONE);
+
+        RelationshipEndDef relationshipEndDef;
+
+        /*
+         * Set up end 1.
+         */
+        final String                     end1AttributeName            = "dataFolderLayoutExtensions";
+        final String                     end1AttributeDescription     = "The data folder layout specifications that extend this one.";
+        final String                     end1AttributeDescriptionGUID = null;
+
+        relationshipEndDef = archiveHelper.getRelationshipEndDef(this.archiveBuilder.getEntityDef(OpenMetadataType.DATA_FOLDER_LAYOUT_SPECIFICATION.typeName),
+                                                                 end1AttributeName,
+                                                                 end1AttributeDescription,
+                                                                 end1AttributeDescriptionGUID,
+                                                                 RelationshipEndCardinality.ANY_NUMBER);
+        relationshipDef.setEndDef1(relationshipEndDef);
+
+        /*
+         * Set up end 2.
+         */
+        final String                     end2AttributeName            = "extendsDataFolderLayouts";
+        final String                     end2AttributeDescription     = "The data folder layout specifications that this one extends.";
+        final String                     end2AttributeDescriptionGUID = null;
+
+        relationshipEndDef = archiveHelper.getRelationshipEndDef(this.archiveBuilder.getEntityDef(OpenMetadataType.DATA_FOLDER_LAYOUT_SPECIFICATION.typeName),
+                                                                 end2AttributeName,
+                                                                 end2AttributeDescription,
+                                                                 end2AttributeDescriptionGUID,
+                                                                 RelationshipEndCardinality.ANY_NUMBER);
+        relationshipDef.setEndDef2(relationshipEndDef);
+
+        return relationshipDef;
+    }
+
+
+    /**
+     * Links a governance definition, such as a layout standard rule, to the data folder layout specification that it requires.
+     *
+     * @return relationship definition
+     */
+    private RelationshipDef getDataFolderLayoutDefinitionRelationship()
+    {
+        RelationshipDef relationshipDef = archiveHelper.getBasicRelationshipDef(OpenMetadataType.DATA_FOLDER_LAYOUT_DEFINITION_RELATIONSHIP,
+                                                                                this.archiveBuilder.getRelationshipDef(OpenMetadataType.LABELED_RELATIONSHIP.typeName),
+                                                                                ClassificationPropagationRule.NONE);
+
+        RelationshipEndDef relationshipEndDef;
+
+        /*
+         * Set up end 1.
+         */
+        final String                     end1AttributeName            = "layoutGovernanceDefinitions";
+        final String                     end1AttributeDescription     = "The governance definitions that require the data folder layout.";
+        final String                     end1AttributeDescriptionGUID = null;
+
+        relationshipEndDef = archiveHelper.getRelationshipEndDef(this.archiveBuilder.getEntityDef(OpenMetadataType.GOVERNANCE_DEFINITION.typeName),
+                                                                 end1AttributeName,
+                                                                 end1AttributeDescription,
+                                                                 end1AttributeDescriptionGUID,
+                                                                 RelationshipEndCardinality.ANY_NUMBER);
+        relationshipDef.setEndDef1(relationshipEndDef);
+
+        /*
+         * Set up end 2.
+         */
+        final String                     end2AttributeName            = "dataFolderLayoutDefinitions";
+        final String                     end2AttributeDescription     = "The data folder layout specifications required by the governance definition.";
+        final String                     end2AttributeDescriptionGUID = null;
+
+        relationshipEndDef = archiveHelper.getRelationshipEndDef(this.archiveBuilder.getEntityDef(OpenMetadataType.DATA_FOLDER_LAYOUT_SPECIFICATION.typeName),
+                                                                 end2AttributeName,
+                                                                 end2AttributeDescription,
+                                                                 end2AttributeDescriptionGUID,
+                                                                 RelationshipEndCardinality.ANY_NUMBER);
+        relationshipDef.setEndDef2(relationshipEndDef);
+
+        return relationshipDef;
+    }
+
+
+    /**
+     * Links a data folder layout specification to a directory schema type whose path names were matched against it.
+     *
+     * @return relationship definition
+     */
+    private RelationshipDef getDirectorySchemaTypeDefinitionRelationship()
+    {
+        RelationshipDef relationshipDef = archiveHelper.getBasicRelationshipDef(OpenMetadataType.DIRECTORY_SCHEMA_TYPE_DEFINITION_RELATIONSHIP,
+                                                                                this.archiveBuilder.getRelationshipDef(OpenMetadataType.LABELED_RELATIONSHIP.typeName),
+                                                                                ClassificationPropagationRule.NONE);
+
+        RelationshipEndDef relationshipEndDef;
+
+        /*
+         * Set up end 1.
+         */
+        final String                     end1AttributeName            = "matchedToLayoutSpecifications";
+        final String                     end1AttributeDescription     = "The data folder layout specifications that the path names were matched against.";
+        final String                     end1AttributeDescriptionGUID = null;
+
+        relationshipEndDef = archiveHelper.getRelationshipEndDef(this.archiveBuilder.getEntityDef(OpenMetadataType.DATA_FOLDER_LAYOUT_SPECIFICATION.typeName),
+                                                                 end1AttributeName,
+                                                                 end1AttributeDescription,
+                                                                 end1AttributeDescriptionGUID,
+                                                                 RelationshipEndCardinality.ANY_NUMBER);
+        relationshipDef.setEndDef1(relationshipEndDef);
+
+        /*
+         * Set up end 2.
+         */
+        final String                     end2AttributeName            = "matchingDirectorySchemaTypes";
+        final String                     end2AttributeDescription     = "The directory schema types whose path names were matched against the specification.";
+        final String                     end2AttributeDescriptionGUID = null;
+
+        relationshipEndDef = archiveHelper.getRelationshipEndDef(this.archiveBuilder.getEntityDef(OpenMetadataType.DIRECTORY_SCHEMA_TYPE.typeName),
+                                                                 end2AttributeName,
+                                                                 end2AttributeDescription,
+                                                                 end2AttributeDescriptionGUID,
+                                                                 RelationshipEndCardinality.ANY_NUMBER);
+        relationshipDef.setEndDef2(relationshipEndDef);
+
+        return relationshipDef;
+    }
+
+
+    /**
+     * Links a path segment specification to a path segment attribute that describes files or directories that match it.
+     *
+     * @return relationship definition
+     */
+    private RelationshipDef getPathSegmentDefinitionRelationship()
+    {
+        RelationshipDef relationshipDef = archiveHelper.getBasicRelationshipDef(OpenMetadataType.PATH_SEGMENT_DEFINITION_RELATIONSHIP,
+                                                                                this.archiveBuilder.getRelationshipDef(OpenMetadataType.LABELED_RELATIONSHIP.typeName),
+                                                                                ClassificationPropagationRule.NONE);
+
+        RelationshipEndDef relationshipEndDef;
+
+        /*
+         * Set up end 1.
+         */
+        final String                     end1AttributeName            = "matchedToSegmentSpecifications";
+        final String                     end1AttributeDescription     = "The path segment specifications that the files or directories match.";
+        final String                     end1AttributeDescriptionGUID = null;
+
+        relationshipEndDef = archiveHelper.getRelationshipEndDef(this.archiveBuilder.getEntityDef(OpenMetadataType.PATH_SEGMENT_SPECIFICATION.typeName),
+                                                                 end1AttributeName,
+                                                                 end1AttributeDescription,
+                                                                 end1AttributeDescriptionGUID,
+                                                                 RelationshipEndCardinality.ANY_NUMBER);
+        relationshipDef.setEndDef1(relationshipEndDef);
+
+        /*
+         * Set up end 2.
+         */
+        final String                     end2AttributeName            = "matchingPathSegments";
+        final String                     end2AttributeDescription     = "The path segment attributes that describe files or directories that match the specification.";
+        final String                     end2AttributeDescriptionGUID = null;
+
+        relationshipEndDef = archiveHelper.getRelationshipEndDef(this.archiveBuilder.getEntityDef(OpenMetadataType.PATH_SEGMENT_ATTRIBUTE.typeName),
+                                                                 end2AttributeName,
+                                                                 end2AttributeDescription,
+                                                                 end2AttributeDescriptionGUID,
+                                                                 RelationshipEndCardinality.ANY_NUMBER);
+        relationshipDef.setEndDef2(relationshipEndDef);
+
+        return relationshipDef;
     }
 
 

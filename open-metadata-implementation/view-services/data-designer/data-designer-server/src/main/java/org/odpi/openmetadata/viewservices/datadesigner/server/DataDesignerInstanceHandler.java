@@ -12,6 +12,7 @@ import org.odpi.openmetadata.frameworks.openmetadata.handlers.DataValueSpecifica
 import org.odpi.openmetadata.frameworks.openmetadata.handlers.AssetHandler;
 import org.odpi.openmetadata.frameworks.openmetadata.handlers.DataFieldHandler;
 import org.odpi.openmetadata.frameworks.openmetadata.handlers.DataStructureHandler;
+import org.odpi.openmetadata.frameworks.openmetadata.handlers.FolderLayoutHandler;
 
 
 /**
@@ -138,6 +139,35 @@ public class DataDesignerInstanceHandler extends OMVSServiceInstanceHandler
         if (instance != null)
         {
             return instance.getAssetHandler();
+        }
+
+        return null;
+    }
+
+
+    /**
+     * This method returns the handler for working with data folder layout specifications and their path segment
+     * specifications.
+     *
+     * @param serverName           name of the server that the request is for
+     * @param userId               local server userid
+     * @param serviceOperationName service operation - usually the top level rest call
+     * @return  client
+     * @throws InvalidParameterException unknown server/service
+     * @throws UserNotAuthorizedException User not authorized to call this service
+     * @throws PropertyServerException internal error
+     */
+    public FolderLayoutHandler getFolderLayoutHandler(String userId,
+                                                      String serverName,
+                                                      String serviceOperationName) throws InvalidParameterException,
+                                                                                          PropertyServerException,
+                                                                                          UserNotAuthorizedException
+    {
+        DataDesignerInstance instance = (DataDesignerInstance) getServerServiceInstance(userId, serverName, serviceOperationName);
+
+        if (instance != null)
+        {
+            return instance.getFolderLayoutHandler();
         }
 
         return null;

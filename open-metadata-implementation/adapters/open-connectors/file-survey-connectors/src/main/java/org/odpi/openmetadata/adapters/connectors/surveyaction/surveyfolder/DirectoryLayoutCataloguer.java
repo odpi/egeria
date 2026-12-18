@@ -6,30 +6,34 @@ package org.odpi.openmetadata.adapters.connectors.surveyaction.surveyfolder;
 import org.odpi.openmetadata.adapters.connectors.surveyaction.surveyfolder.layout.DirectoryLayout;
 import org.odpi.openmetadata.adapters.connectors.surveyaction.surveyfolder.layout.PathSegment;
 import org.odpi.openmetadata.frameworks.openmetadata.connectorcontext.ConnectorContextBase;
-import org.odpi.openmetadata.frameworks.openmetadata.connectorcontext.SchemaAttributeClient;
-import org.odpi.openmetadata.frameworks.openmetadata.connectorcontext.SchemaTypeClient;
+import org.odpi.openmetadata.frameworks.openmetadata.connectorcontext.FolderLayoutClient;
 import org.odpi.openmetadata.frameworks.openmetadata.ffdc.InvalidParameterException;
 import org.odpi.openmetadata.frameworks.openmetadata.ffdc.PropertyServerException;
 import org.odpi.openmetadata.frameworks.openmetadata.ffdc.UserNotAuthorizedException;
-import org.odpi.openmetadata.frameworks.openmetadata.properties.PartOfRelationshipProperties;
-import org.odpi.openmetadata.frameworks.openmetadata.properties.schema.AttributeForSchemaProperties;
-import org.odpi.openmetadata.frameworks.openmetadata.properties.schema.DirectorySchemaTypeProperties;
-import org.odpi.openmetadata.frameworks.openmetadata.properties.schema.NestedSchemaAttributeProperties;
-import org.odpi.openmetadata.frameworks.openmetadata.properties.schema.PathSegmentAttributeProperties;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.datadictionaries.AllowedPathSegmentProperties;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.datadictionaries.DataFolderLayoutSpecificationProperties;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.datadictionaries.PathGrammarProperties;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.datadictionaries.PathSegmentSpecificationProperties;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.datadictionaries.RequiredPathSegmentProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.search.NewElementOptions;
 import org.odpi.openmetadata.frameworks.openmetadata.types.OpenMetadataType;
 
 import java.util.List;
 
 /**
- * DirectoryLayoutCataloguer stores a directory layout in open metadata as a DirectorySchemaType with a
- * PathSegmentAttribute for each expected file and directory.  It is how a layout proposed by the folder
- * survey - or one written by hand as a template - becomes the layout standard for a directory.
+ * DirectoryLayoutCataloguer stores a directory layout in open metadata as a DataFolderLayoutSpecification.
+ * <ul>
+ *     <li>Each segment of the layout is a PathSegmentSpecification that is declared by the specification with
+ *     PathGrammar and anchored to it.</li>
+ *     <li>Each segment is linked to the folder that it is expected in with AllowedPathSegment: the specification
+ *     for a segment at the top of the layout, and the PathSegmentSpecification of its parent directory for the
+ *     others.  The relationship says whether more than one file or directory may match it.</li>
+ *     <li>A segment that is not optional is also linked to its folder with RequiredPathSegment.</li>
+ * </ul>
  */
 public class DirectoryLayoutCataloguer
 {
-    private final SchemaTypeClient      schemaTypeClient;
-    private final SchemaAttributeClient schemaAttributeClient;
+    private final FolderLayoutClient folderLayoutClient;
 
 
     /**
@@ -39,146 +43,147 @@ public class DirectoryLayoutCataloguer
      */
     public DirectoryLayoutCataloguer(ConnectorContextBase connectorContext)
     {
-        this.schemaTypeClient      = connectorContext.getSchemaTypeClient(OpenMetadataType.DIRECTORY_SCHEMA_TYPE.typeName);
-        this.schemaAttributeClient = connectorContext.getSchemaAttributeClient(OpenMetadataType.PATH_SEGMENT_ATTRIBUTE.typeName);
+        this.folderLayoutClient = connectorContext.getFolderLayoutClient();
     }
 
 
     /**
-     * Create a DirectorySchemaType for a layout.
-     * <ul>
-     *     <li>If a folder is supplied, the DirectorySchemaType is attached to it with the Schema relationship
-     *     and anchored to it, so it is the layout for that directory alone and is deleted with it.</li>
-     *     <li>If no folder is supplied, the DirectorySchemaType is its own anchor.  Link a LayoutStandardRule
-     *     to it with ImplementedBy, and the rule to each directory with GovernedBy, to share the layout.</li>
-     * </ul>
+     * Create a DataFolderLayoutSpecification for a layout.  The specification is its own anchor.  Link a
+     * governance definition (typically a LayoutStandardRule) to it with DataFolderLayoutDefinition, and the
+     * governance definition to each directory with GovernedBy, to have the directories checked against it.
      *
-     * @param qualifiedName unique name for the DirectorySchemaType
-     * @param displayName display name for the DirectorySchemaType
+     * More than one version of a layout can be in use at one time, so the version identifier is part of the
+     * unique name of the specification, and of each of its path segments.
+     *
+     * @param name unique name for the layout, without its version
+     * @param versionIdentifier version of the layout (null if it is not versioned)
+     * @param displayName display name for the DataFolderLayoutSpecification
      * @param description description of the layout
-     * @param layout the layout
-     * @param folderGUID unique identifier of the FileFolder to attach the layout to (may be null)
-     * @return unique identifier of the DirectorySchemaType
+     * @param layout layout to store
+     * @return unique identifier of the DataFolderLayoutSpecification
      * @throws InvalidParameterException one of the parameters is invalid
      * @throws PropertyServerException problem connecting to the open metadata repositories
      * @throws UserNotAuthorizedException insufficient access
      */
-    public String catalogLayout(String          qualifiedName,
+    public String catalogLayout(String          name,
+                                String          versionIdentifier,
                                 String          displayName,
                                 String          description,
-                                DirectoryLayout layout,
-                                String          folderGUID) throws InvalidParameterException,
-                                                                   PropertyServerException,
-                                                                   UserNotAuthorizedException
+                                DirectoryLayout layout) throws InvalidParameterException,
+                                                               PropertyServerException,
+                                                               UserNotAuthorizedException
     {
-        NewElementOptions newElementOptions = new NewElementOptions(schemaTypeClient.getMetadataSourceOptions());
+        NewElementOptions newElementOptions = new NewElementOptions(folderLayoutClient.getMetadataSourceOptions());
 
-        if (folderGUID != null)
-        {
-            newElementOptions.setAnchorGUID(folderGUID);
-            newElementOptions.setIsOwnAnchor(false);
-            newElementOptions.setParentGUID(folderGUID);
-            newElementOptions.setParentAtEnd1(true);
-            newElementOptions.setParentRelationshipTypeName(OpenMetadataType.SCHEMA_RELATIONSHIP.typeName);
-        }
-        else
-        {
-            newElementOptions.setIsOwnAnchor(true);
-        }
+        newElementOptions.setIsOwnAnchor(true);
 
-        DirectorySchemaTypeProperties schemaTypeProperties = new DirectorySchemaTypeProperties();
+        String qualifiedName = getVersionedQualifiedName(name, versionIdentifier);
 
-        schemaTypeProperties.setQualifiedName(qualifiedName);
-        schemaTypeProperties.setDisplayName(displayName);
-        schemaTypeProperties.setDescription(description);
+        DataFolderLayoutSpecificationProperties specificationProperties = new DataFolderLayoutSpecificationProperties();
 
-        String schemaTypeGUID = schemaTypeClient.createSchemaType(newElementOptions, null, schemaTypeProperties, null);
+        specificationProperties.setQualifiedName(qualifiedName);
+        specificationProperties.setVersionIdentifier(versionIdentifier);
+        specificationProperties.setDisplayName(displayName);
+        specificationProperties.setDescription(description);
 
-        this.catalogSegments(qualifiedName,
-                             "",
-                             (folderGUID != null) ? folderGUID : schemaTypeGUID,
-                             schemaTypeGUID,
-                             OpenMetadataType.ATTRIBUTE_FOR_SCHEMA_RELATIONSHIP.typeName,
-                             layout.getSegments());
+        String specificationGUID = folderLayoutClient.createDataFolderLayoutSpecification(newElementOptions, null, specificationProperties, null);
 
-        return schemaTypeGUID;
+        this.catalogSegments(qualifiedName, versionIdentifier, "", specificationGUID, specificationGUID, layout.getSegments());
+
+        return specificationGUID;
     }
 
 
     /**
-     * Create the PathSegmentAttributes for a list of segments, and the segments nested in them.
+     * Return the unique name of a version of a layout.  The path segments of the layout add their path to it.
      *
-     * @param schemaTypeQualifiedName unique name of the DirectorySchemaType
-     * @param parentPath path pattern of the parent directory, ending in / unless it is empty
-     * @param anchorGUID unique identifier of the anchor for the new elements
-     * @param parentGUID unique identifier of the DirectorySchemaType or the parent PathSegmentAttribute
-     * @param relationshipTypeName AttributeForSchema or NestedSchemaAttribute
+     * @param name unique name for the layout, without its version
+     * @param versionIdentifier version of the layout (null if it is not versioned)
+     * @return qualified name
+     */
+    public static String getVersionedQualifiedName(String name,
+                                                   String versionIdentifier)
+    {
+        if ((versionIdentifier == null) || (versionIdentifier.isBlank()))
+        {
+            return name;
+        }
+
+        return name + "::" + versionIdentifier;
+    }
+
+
+    /**
+     * Create the PathSegmentSpecifications for the segments expected in a folder, and the segments nested in them.
+     *
+     * @param specificationQualifiedName unique name of the DataFolderLayoutSpecification, including its version
+     * @param versionIdentifier version of the layout (null if it is not versioned)
+     * @param parentPath path pattern of the folder, ending in / unless it is empty
+     * @param specificationGUID unique identifier of the DataFolderLayoutSpecification
+     * @param folderGUID unique identifier of the DataFolderLayoutSpecification (for the top-level folder) or of
+     *                   the PathSegmentSpecification of the folder
      * @param segments segments to store
      * @throws InvalidParameterException one of the parameters is invalid
      * @throws PropertyServerException problem connecting to the open metadata repositories
      * @throws UserNotAuthorizedException insufficient access
      */
-    private void catalogSegments(String            schemaTypeQualifiedName,
+    private void catalogSegments(String            specificationQualifiedName,
+                                 String            versionIdentifier,
                                  String            parentPath,
-                                 String            anchorGUID,
-                                 String            parentGUID,
-                                 String            relationshipTypeName,
+                                 String            specificationGUID,
+                                 String            folderGUID,
                                  List<PathSegment> segments) throws InvalidParameterException,
                                                                     PropertyServerException,
                                                                     UserNotAuthorizedException
     {
-        int position = 0;
-
         for (PathSegment segment : segments)
         {
             String path = parentPath + segment.getNamePattern() + (segment.isDirectory() ? "/" : "");
 
             /*
-             * The position keeps the segments in the order they were written in.
+             * The specification declares the segment, and is its anchor.
              */
-            position++;
+            NewElementOptions newElementOptions = new NewElementOptions(folderLayoutClient.getMetadataSourceOptions());
 
-            PartOfRelationshipProperties relationshipProperties;
-
-            if (OpenMetadataType.ATTRIBUTE_FOR_SCHEMA_RELATIONSHIP.typeName.equals(relationshipTypeName))
-            {
-                relationshipProperties = new AttributeForSchemaProperties();
-            }
-            else
-            {
-                relationshipProperties = new NestedSchemaAttributeProperties();
-            }
-
-            relationshipProperties.setPosition(position);
-
-            NewElementOptions newElementOptions = new NewElementOptions(schemaAttributeClient.getMetadataSourceOptions());
-
-            newElementOptions.setAnchorGUID(anchorGUID);
+            newElementOptions.setAnchorGUID(specificationGUID);
             newElementOptions.setIsOwnAnchor(false);
-            newElementOptions.setParentGUID(parentGUID);
+            newElementOptions.setParentGUID(specificationGUID);
             newElementOptions.setParentAtEnd1(true);
-            newElementOptions.setParentRelationshipTypeName(relationshipTypeName);
+            newElementOptions.setParentRelationshipTypeName(OpenMetadataType.PATH_GRAMMAR_RELATIONSHIP.typeName);
 
-            PathSegmentAttributeProperties attributeProperties = new PathSegmentAttributeProperties();
+            PathSegmentSpecificationProperties segmentProperties = new PathSegmentSpecificationProperties();
 
-            attributeProperties.setQualifiedName(schemaTypeQualifiedName + "::" + path);
-            attributeProperties.setDisplayName(segment.getNamePattern());
-            attributeProperties.setSegmentType(segment.getSegmentType());
-            attributeProperties.setNamePattern(segment.getNamePattern());
-            attributeProperties.setRequired(segment.isRequired());
-            attributeProperties.setMultiple(segment.isMultiple());
-            attributeProperties.setArtifactRole(segment.getArtifactRole());
+            segmentProperties.setQualifiedName(specificationQualifiedName + "::" + path);
+            segmentProperties.setVersionIdentifier(versionIdentifier);
+            segmentProperties.setDisplayName(segment.getNamePattern());
+            segmentProperties.setSegmentType(segment.getSegmentType());
+            segmentProperties.setNamePattern(segment.getNamePattern());
+            segmentProperties.setArtifactRole(segment.getArtifactRole());
 
-            String attributeGUID = schemaAttributeClient.createSchemaAttribute(newElementOptions, null, attributeProperties, relationshipProperties);
+            String segmentGUID = folderLayoutClient.createPathSegmentSpecification(newElementOptions, null, segmentProperties, new PathGrammarProperties());
+
+            /*
+             * The rules for the folder that the segment is expected in.
+             */
+            AllowedPathSegmentProperties allowedProperties = new AllowedPathSegmentProperties();
+
+            allowedProperties.setLabel(DirectoryLayout.getAllowedRuleId(path));
+            allowedProperties.setMultiple(segment.isMultiple());
+
+            folderLayoutClient.linkAllowedPathSegment(folderGUID, segmentGUID, folderLayoutClient.getMakeAnchorOptions(false), allowedProperties);
+
+            if (segment.isRequired())
+            {
+                RequiredPathSegmentProperties requiredProperties = new RequiredPathSegmentProperties();
+
+                requiredProperties.setLabel(DirectoryLayout.getRequiredRuleId(path));
+
+                folderLayoutClient.linkRequiredPathSegment(folderGUID, segmentGUID, folderLayoutClient.getMakeAnchorOptions(false), requiredProperties);
+            }
 
             if (segment.isDirectory())
             {
-                this.catalogSegments(schemaTypeQualifiedName,
-                                     path,
-                                     anchorGUID,
-                                     attributeGUID,
-                                     OpenMetadataType.NESTED_SCHEMA_ATTRIBUTE_RELATIONSHIP.typeName,
-                                     segment.getChildren());
+                this.catalogSegments(specificationQualifiedName, versionIdentifier, path, specificationGUID, segmentGUID, segment.getChildren());
             }
         }
     }

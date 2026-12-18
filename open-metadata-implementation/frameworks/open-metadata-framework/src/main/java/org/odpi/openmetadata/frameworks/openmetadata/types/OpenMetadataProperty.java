@@ -4211,9 +4211,9 @@ public enum OpenMetadataProperty
     MULTIPLE("multiple", DataType.BOOLEAN, DataType.BOOLEAN.getDisplayName(), "Can more than one instance match this definition within the same parent?", "true", "9dce6808-a750-4ee6-9e20-1f68aeceff25", "false"),
 
     /**
-     * The role that the file or directory matching this definition plays, for example input deck, solver log or results summary.
+     * The role that the element plays in the work that it is part of, for example input deck, solver log or results summary.
      */
-    ARTIFACT_ROLE("artifactRole", DataType.STRING, DataType.STRING.getDisplayName(), "The role that the file or directory matching this definition plays, for example input deck, solver log or results summary.", "results summary", "bff33c13-a2e6-4846-8ed5-0f77341b98a7"),
+    ARTIFACT_ROLE("artifactRole", DataType.STRING, DataType.STRING.getDisplayName(), "The role that the element plays in the work that it is part of, for example input deck, solver log or results summary.", "results summary", "bff33c13-a2e6-4846-8ed5-0f77341b98a7"),
 
     /**
      * How a breach of the rule is handled.
@@ -4280,6 +4280,76 @@ public enum OpenMetadataProperty
      * Where the results are stored.
      */
     RESULT_LOCATION("resultLocation", DataType.STRING, DataType.STRING.getDisplayName(), "Where the results are stored.", null, "1cfdc46a-23c6-413d-9d04-5b763ac63c0a"),
+
+    /**
+     * The kinds of folder that the specification is written for.  If it is not set, the specification applies to any folder.
+     */
+    APPLIES_TO("appliesTo", DataType.ARRAY_STRING, DataType.ARRAY_STRING.getDisplayName(), "The kinds of folder that the specification is written for.  If it is not set, the specification applies to any folder.", null, "d0a95209-e16e-48a0-bc34-8a5ef921f5f3"),
+
+    /**
+     * The names of the tokens that a requirement is repeated for.  Every value seen for these tokens must have a matching file or directory.
+     */
+    FOR_EACH_TOKENS("forEachTokens", DataType.ARRAY_STRING, DataType.ARRAY_STRING.getDisplayName(), "The names of the tokens that a requirement is repeated for.  Every value seen for these tokens must have a matching file or directory.", null, "f245dc35-9d3b-465f-a9a5-1b27726cd3bd"),
+
+    /**
+     * The rule applies only to a folder that contains a file or directory of this name.
+     */
+    WHEN_PRESENT("whenPresent", DataType.STRING, DataType.STRING.getDisplayName(), "The rule applies only to a folder that contains a file or directory of this name.", "system/controlDict", "2604ee74-a7be-4048-b52e-bd7e47f75704"),
+
+    /**
+     * The rule applies only to a folder that contains no file or directory matching any of these names.  The names may include * and ?.
+     */
+    WHEN_ABSENT("whenAbsent", DataType.ARRAY_STRING, DataType.ARRAY_STRING.getDisplayName(), "The rule applies only to a folder that contains no file or directory matching any of these names.  The names may include * and ?.", null, "abb45617-0f6b-47b5-86d1-06f2d1fc89f7"),
+
+    /**
+     * The name of a token in a name pattern.
+     */
+    TOKEN_NAME("tokenName", DataType.STRING, DataType.STRING.getDisplayName(), "The name of a token in a name pattern.", "pressure", "53d98c8b-b1c8-422e-a2f0-87d1016bf4ac"),
+
+    /**
+     * Is the value of the token to be recorded as a data value for each matching file or directory that is catalogued?
+     */
+    RECORD_VALUE("recordValue", DataType.BOOLEAN, DataType.BOOLEAN.getDisplayName(), "Is the value of the token to be recorded as a data value for each matching file or directory that is catalogued?", "true", "9118a771-dacf-4e03-bae0-85d65b6e524c", "false"),
+
+    /**
+     * The text that separates the tokens in the name of a file or directory.  When it is set, the name is made up of the tokens of the path segment, in the order of their positions, rather than being described by a name pattern.
+     */
+    TOKEN_SEPARATOR("tokenSeparator", DataType.STRING, DataType.STRING.getDisplayName(), "The text that separates the tokens in the name of a file or directory.  When it is set, the name is made up of the tokens of the path segment, in the order of their positions, rather than being described by a name pattern.", "_", "3c0f8a4e-8b5d-4c0e-9d53-6b1c7c2f5a11"),
+
+    /**
+     * The text that separates the key of a token from its value in the name of a file or directory.
+     */
+    KEY_SEPARATOR("keySeparator", DataType.STRING, DataType.STRING.getDisplayName(), "The text that separates the key of a token from its value in the name of a file or directory.", "-", "a8d6b0c2-2f0a-4c57-b0d6-64e0f3b1d2e7"),
+
+    /**
+     * The literal text that introduces the value of a token in the name of a file or directory.  A token with no key is written as its value alone.
+     */
+    TOKEN_KEY("tokenKey", DataType.STRING, DataType.STRING.getDisplayName(), "The literal text that introduces the value of a token in the name of a file or directory.  A token with no key is written as its value alone.", "sub", "5e2b9f6d-71a3-4b8e-a0c4-0f8d9b6e3c52"),
+
+    /**
+     * May this token be left out of the name of a file or directory?
+     */
+    OPTIONAL("optional", DataType.BOOLEAN, DataType.BOOLEAN.getDisplayName(), "May this token be left out of the name of a file or directory?", "true", "c14e7d90-3a56-4f2b-8e61-97a2d5c0b4f8", "false"),
+
+    /**
+     * The name of the token whose value decides whether this description of a token applies.
+     */
+    WHEN_TOKEN_NAME("whenTokenName", DataType.STRING, DataType.STRING.getDisplayName(), "The name of the token whose value decides whether this description of a token applies.", "datatype", "0b7a3e15-6c9d-4e80-b2f7-4d1c8a5e9f36"),
+
+    /**
+     * This description of a token applies only when the token named in whenTokenName has one of these values.
+     */
+    WHEN_VALUES("whenValues", DataType.ARRAY_STRING, DataType.ARRAY_STRING.getDisplayName(), "This description of a token applies only when the token named in whenTokenName has one of these values.", null, "7f3c1a28-9e4b-4d65-a1c0-b6e2f8d4a793"),
+
+    /**
+     * The name of the token whose value decides whether this optional token is required.
+     */
+    REQUIRED_WHEN_TOKEN_NAME("requiredWhenTokenName", DataType.STRING, DataType.STRING.getDisplayName(), "The name of the token whose value decides whether this optional token is required.", "suffix", "e9d24b67-0f18-4a3c-b5e9-2c7a6f1d8b40"),
+
+    /**
+     * This optional token is required when the token named in requiredWhenTokenName has one of these values.
+     */
+    REQUIRED_WHEN_VALUES("requiredWhenValues", DataType.ARRAY_STRING, DataType.ARRAY_STRING.getDisplayName(), "This optional token is required when the token named in requiredWhenTokenName has one of these values.", null, "2a6f8c3d-b7e1-4950-8d2c-f4a09e5b1c67"),
 
     ;
 

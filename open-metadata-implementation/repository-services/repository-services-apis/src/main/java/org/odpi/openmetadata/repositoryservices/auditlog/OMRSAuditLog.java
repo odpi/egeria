@@ -90,7 +90,7 @@ public class OMRSAuditLog extends AuditLog
                                                       componentDescription,
                                                       componentWikiURL);
 
-        super.childAuditLogs.add(childAuditLog);
+        super.addChildAuditLog(childAuditLog);
 
         return childAuditLog;
     }

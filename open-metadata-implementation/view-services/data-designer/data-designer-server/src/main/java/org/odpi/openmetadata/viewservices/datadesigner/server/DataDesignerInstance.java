@@ -11,6 +11,7 @@ import org.odpi.openmetadata.frameworks.openmetadata.handlers.AssetHandler;
 import org.odpi.openmetadata.frameworks.openmetadata.handlers.DataValueSpecificationHandler;
 import org.odpi.openmetadata.frameworks.openmetadata.handlers.DataFieldHandler;
 import org.odpi.openmetadata.frameworks.openmetadata.handlers.DataStructureHandler;
+import org.odpi.openmetadata.frameworks.openmetadata.handlers.FolderLayoutHandler;
 import org.odpi.openmetadata.frameworkservices.omf.client.EgeriaOpenMetadataStoreClient;
 
 /**
@@ -26,6 +27,7 @@ public class DataDesignerInstance extends OMVSServiceInstance
     private final DataFieldHandler              dataFieldHandler;
     private final DataStructureHandler dataStructureHandler;
     private final AssetHandler         assetHandler;
+    private final FolderLayoutHandler  folderLayoutHandler;
 
 
 
@@ -88,6 +90,11 @@ public class DataDesignerInstance extends OMVSServiceInstance
                                         auditLog,
                                         myDescription.getViewServiceFullName(),
                                         openMetadataClient);
+
+        folderLayoutHandler = new FolderLayoutHandler(serverName,
+                                                      auditLog,
+                                                      myDescription.getViewServiceFullName(),
+                                                      openMetadataClient);
     }
 
 
@@ -135,5 +142,16 @@ public class DataDesignerInstance extends OMVSServiceInstance
     public AssetHandler getAssetHandler()
     {
         return assetHandler;
+    }
+
+
+    /**
+     * Return the handler for working with data folder layout specifications and their path segment specifications.
+     *
+     * @return handler
+     */
+    public FolderLayoutHandler getFolderLayoutHandler()
+    {
+        return folderLayoutHandler;
     }
 }

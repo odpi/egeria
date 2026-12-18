@@ -89,24 +89,40 @@ The service also analyses the layout of the files and directories beneath the fo
 * `VALIDATE_OR_PROPOSE` also proposes a layout for a folder that has none.
 * `NONE` turns the analysis off.
 
-A layout standard is a `DirectorySchemaType` with a `PathSegmentAttribute` for each expected file or directory (linked with `AttributeForSchema` and `NestedSchemaAttribute`; the relationship's `position` orders them).  The service finds it through the folder's `Schema` relationship, or through a `LayoutStandardRule` that the folder is linked to with `GovernedBy` and that is linked to the layout with `ImplementedBy`.  A layout attached to the folder is used in preference to the rule's.
+A layout standard is a governance definition (typically a `LayoutStandardRule`) that the folder is linked to with `GovernedBy`, and that is linked to one or more `DataFolderLayoutSpecification` elements with `DataFolderLayoutDefinition`.  Every specification of every governance definition that governs the folder is checked.  The folders catalogued beneath it (linked with `FolderHierarchy`) are checked against their own layout standards in the same way.
 
-Each segment has a `namePattern`: literal text, `{name}` for any text, or `{name:regex}`.  A segment is `required` unless it says otherwise, and may match only one file or directory unless it is `multiple`.
+A specification declares its `PathSegmentSpecification` elements with `PathGrammar`.  Each has a `segmentType` (`directory` or `file`) and a `namePattern`: literal text, `{name}` for any text, or `{name:regex}`.  A token may instead be described by a `DataField`, linked with `PathSegmentToken`; the `DataClass` of the data field supplies the patterns and values that the token may take.  A specification that is linked to another with `DataFolderLayoutExtension` adds to it.
 
-* The result is a `DirectoryStructureAnnotation` (annotation type *Directory Layout Conformance*) with the `conformanceScore`, the layout as a template in `expression`, and the violations in `jsonProperties`.  The violation types are `MISSING_REQUIRED`, `UNEXPECTED_FILE`, `UNEXPECTED_DIRECTORY` and `TOO_MANY`.
-* If the folder has a `LayoutStandardRule` and its `enforcementMode` is not `advisory`, the service also creates a `PathViolationAnnotation` for each violation, up to `maxPathViolations` (default 100).  Its annotation type names the kind of violation: *Missing Required Path*, *Unexpected File*, *Unexpected Directory* or *Too Many Path Matches*.  Its annotation subject is the path name of the offending file or directory (with the expected pattern for a missing one), so the same violation found by a later survey updates the same annotation.  Each is a request for action whose target is the surveyed folder.
+The rules for a directory are relationships from the specification (for the governed directory itself) or from the directory's path segment specification (for a directory nested in it) to the segments found there:
+
+* `AllowedPathSegment` - the directory may contain files or directories that match the segment.  A directory with at least one allowed segment is *closed*: anything else in it is a violation.  A directory with none is *open*.  Only one file or directory may match the segment if `multiple` is false.
+* `RequiredPathSegment` - the directory must contain a match for the segment.  `forEachTokens` asks for one for each combination of token values found, `whenPresent` and `whenAbsent` make the requirement conditional.
+* `UncheckedPathSegment` - matching files and directories in a closed directory are counted but not checked.
+
+A path segment with a `tokenSeparator` describes a name that is an ordered list of tokens, such as `sub-01_ses-02_task-rest_bold.nii.gz`.  Each `PathSegmentToken` gives the `tokenKey` of a token, whether it is `optional`, and the values of another token for which it applies (`whenTokenName`, `whenValues`) or is required (`requiredWhenTokenName`, `requiredWhenValues`).
+
+A file path segment linked to a `DataStructure` with `PathSegmentContent` has its content checked: the survey opens each matching JSON file of up to 1 MB and looks for the top-level field named by each member `DataField`.  A field is required if its `isNullable` is false or its `minimumLength` is more than zero, and its value must match the `dataPatterns` or `valueList` of its data class.  Files in other formats are not opened.
+
+The `label` of each rule relationship is its rule identifier.  It is reported with each violation.
+
+The DirectorySchemaType that may be attached to a folder is not a layout standard.  It records the path names that the [Data Files Monitor](../integration-connectors/files-integration-connectors) found, linked to the path segment specifications that they match.
+
+* The result is a `DirectoryStructureAnnotation` (annotation type *Directory Layout Conformance*) with the `conformanceScore`, the layout as a template in `expression`, and the violations in `jsonProperties`.  The violation types are `MISSING_REQUIRED`, `UNEXPECTED_FILE`, `UNEXPECTED_DIRECTORY`, `MISNAMED`, `TOO_MANY`, `MISSING_CONTENT_FIELD`, `INVALID_CONTENT_VALUE` and `UNREADABLE_CONTENT`.  A file or directory is `MISNAMED` when its name has the fixed text of a segment but a token value that is not valid.
+* If the `enforcementMode` of the governance definition is not `advisory`, the service also creates a `PathViolationAnnotation` for each violation, up to `maxPathViolations` (default 100).  Its annotation type names the kind of violation: *Missing Required Path*, *Unexpected File*, *Unexpected Directory*, *Misnamed Path*, *Too Many Path Matches*, *Missing File Field*, *Invalid File Field* or *Unreadable File Content*.  Its annotation subject is the path name of the offending file or directory (with the expected pattern for a missing one, and the description of the field for a field that is missing or not valid), so the same violation found by a later survey updates the same annotation.  Each is a request for action whose target is the surveyed folder.
 * A proposal is a `DirectoryStructureAnnotation` (*Proposed Directory Layout*) with the `proposedTemplate` and the `homogeneity`: the percentage of sibling directories that share the proposed structure.  The outliers are listed in `jsonProperties`.
 
-`DirectoryLayout.fromTemplate()` reads a layout from a template with one path per line, and `DirectoryLayoutCataloguer` stores a layout in open metadata, attached to a folder or standing alone for a rule to share.
+`DirectoryLayout.fromTemplate()` reads a layout from a template with one path per line, and `DirectoryLayoutCataloguer` stores a layout in open metadata as a `DataFolderLayoutSpecification` with its path segment specifications and rules.  The classes that read a specification and match a directory against it (`FolderLayoutReader` and `FolderLayoutValidator`) are in the Open Metadata Framework, in the `folderlayout` package, so that other connectors can use them.
 
 ### Adopt Directory Layout Governance Action Service
 
 *AdoptDirectoryLayoutGovernanceActionConnector* is a governance action service (not a survey action service) that turns a proposed layout into the layout standard for a folder.  It is in this module because it shares the layout classes with the folder survey.  The Files content pack registers it with the *FileGovernance* engine as the `adopt-directory-layout` request type.
 
 * The action target is the `FileFolder` (its most recent proposal is used) or the `DirectoryStructureAnnotation` that holds the proposal.
-* Request parameters: `enforcementMode` (`enforced` or `advisory`; when set, a `LayoutStandardRule` is created, linked to the layout with `ImplementedBy` and to the folder with `GovernedBy`; when not set the layout is attached to the folder with `Schema`), `minimumHomogeneity` (default 0) and `layoutTemplate` (a layout to use in place of the proposal).
+* Request parameters: `enforcementMode` (`enforced` or `advisory`, which is the default), `versionIdentifier` (default `1.0`), `minimumHomogeneity` (default 0) and `layoutTemplate` (a layout to use in place of the proposal).
+* More than one version of a layout can be in use at one time, so the version identifier is part of the qualified name of the specification (`DataFolderLayoutSpecification::<folder>::<versionIdentifier>`) and of each of its path segments (the specification's qualified name followed by `::` and the path).
 * Guards: `layout-adopted`, `no-proposed-layout`, `homogeneity-too-low`, `layout-already-defined`, `invalid-request-parameter`, `invalid-action-target-type` and `no-targets-detected`.
-* Produced action targets: `directoryLayout` (the new `DirectorySchemaType`) and `layoutStandardRule` (the new rule, if one was created).
+* The service creates a `DataFolderLayoutSpecification` from the layout and a `LayoutStandardRule` with the enforcement mode.  The rule is linked to the specification with `DataFolderLayoutDefinition` and to the folder with `GovernedBy`.
+* Produced action targets: `directoryLayout` (the new `DataFolderLayoutSpecification`) and `layoutStandardRule` (the new rule).
 * A folder that already has a layout standard is not changed.
 
 ![Architecture](docs/folder-survey-action-service.png)

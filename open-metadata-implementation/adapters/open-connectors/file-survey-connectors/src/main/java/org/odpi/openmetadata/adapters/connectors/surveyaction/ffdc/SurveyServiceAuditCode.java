@@ -118,7 +118,7 @@ public enum SurveyServiceAuditCode implements AuditLogMessageSet
                     AuditLogRecordSeverityLevel.INFO,
                     "The survey action service {0} has proposed a layout for directory {1}: {2} of {3} sibling directories share the most common structure, giving a homogeneity of {4} and a confidence of {5}",
                     "The proposed layout is recorded in a directory structure annotation.  Nothing is enforced.",
-                    "Review the proposed layout in the survey report.  To adopt it, set it up as a DirectorySchemaType attached to the directory.",
+                    "Review the proposed layout in the survey report.  To adopt it, run the Adopt Directory Layout governance action, which stores it as a DataFolderLayoutSpecification and creates the LayoutStandardRule that governs the directory.",
                     "https://egeria-project.org/concepts/survey-action-service/"),
 
     /**
@@ -132,13 +132,13 @@ public enum SurveyServiceAuditCode implements AuditLogMessageSet
                            "https://egeria-project.org/concepts/survey-action-service/"),
 
     /**
-     * SURVEY-ACTION-SERVICE-0013 - The survey action service {0} is not able to use the layout {1} attached to directory {2}; the problem is: {3}
+     * SURVEY-ACTION-SERVICE-0013 - The survey action service {0} is not able to use a layout that governs directory {2} ({1}); the problem is: {3}
      */
     INVALID_LAYOUT("SURVEY-ACTION-SERVICE-0013",
                    AuditLogRecordSeverityLevel.ERROR,
-                   "The survey action service {0} is not able to use the layout {1} attached to directory {2}; the problem is: {3}",
+                   "The survey action service {0} is not able to use a layout that governs directory {2} ({1}); the problem is: {3}",
                    "The survey continues without checking the layout of the directory.",
-                   "Correct the name pattern of the path segment named in the message and rerun the survey.",
+                   "Correct the name pattern of the path segment specification named in the message and rerun the survey.",
                    "https://egeria-project.org/concepts/survey-action-service/"),
 
     /**
@@ -157,7 +157,7 @@ public enum SurveyServiceAuditCode implements AuditLogMessageSet
     LAYOUT_ADOPTED("SURVEY-ACTION-SERVICE-0015",
                    AuditLogRecordSeverityLevel.INFO,
                    "The governance action service {0} has adopted layout {1} as the layout standard for directory {2}; the rule is {3} and the enforcement mode is {4}",
-                   "The layout is stored as a DirectorySchemaType.  Either it is attached to the directory, or it is attached to a new LayoutStandardRule that governs the directory.",
+                   "The layout is stored as a DataFolderLayoutSpecification.  It is linked to a new LayoutStandardRule that governs the directory.",
                    "No action is required.  The next folder survey checks the directory against this layout.",
                    "https://egeria-project.org/concepts/governance-action-service/"),
 

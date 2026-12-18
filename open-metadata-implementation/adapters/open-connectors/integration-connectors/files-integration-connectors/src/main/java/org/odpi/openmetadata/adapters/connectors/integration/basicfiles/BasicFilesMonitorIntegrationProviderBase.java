@@ -69,6 +69,7 @@ class BasicFilesMonitorIntegrationProviderBase extends IntegrationConnectorProvi
                       BasicFilesMonitoringConfigurationProperty.COMPOUND_ASSET_RULES.getName(),
                       BasicFilesMonitoringConfigurationProperty.CONTENT_RELEVANCE_ASSIGNMENT.getName(),
                       BasicFilesMonitoringConfigurationProperty.CONTENT_RELEVANCE_RULES.getName(),
+                      BasicFilesMonitoringConfigurationProperty.FOLDER_LAYOUT_MATCHING.getName(),
                       BasicFilesMonitoringConfigurationProperty.OPEN_LINEAGE_NAMESPACE.getName(),
                       BasicFilesMonitoringConfigurationProperty.MISSING_RESOURCE_CONFIRMATION.getName()));
     }

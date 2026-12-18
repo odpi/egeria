@@ -32,6 +32,10 @@ import org.odpi.openmetadata.frameworks.openmetadata.properties.contextevents.Co
 import org.odpi.openmetadata.frameworks.openmetadata.properties.contextevents.RelatedContextEventProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.datadictionaries.DataValueAssignmentProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.datadictionaries.LinkedDataFieldProperties;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.datadictionaries.AllowedPathSegmentProperties;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.datadictionaries.RequiredPathSegmentProperties;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.datadictionaries.UncheckedPathSegmentProperties;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.datadictionaries.PathSegmentTokenProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.designmodels.ConceptBeadAttributeLinkProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.schema.LinkedExternalSchemaTypeProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.designmodels.ConceptBeadRelationshipEndProperties;
@@ -624,6 +628,78 @@ public class OpenMetadataRelationshipBuilder
                     elementProperties = propertyHelper.addIntProperty(elementProperties,
                                                                       OpenMetadataProperty.MAX_CARDINALITY.name,
                                                                       supportedVariableTypeProperties.getMaxCardinality());
+                }
+                else if (properties instanceof AllowedPathSegmentProperties allowedPathSegmentProperties)
+                {
+                    elementProperties = propertyHelper.addBooleanProperty(elementProperties,
+                                                                          OpenMetadataProperty.MULTIPLE.name,
+                                                                          allowedPathSegmentProperties.getMultiple());
+                    elementProperties = propertyHelper.addStringProperty(elementProperties,
+                                                                         OpenMetadataProperty.BASIS.name,
+                                                                         allowedPathSegmentProperties.getBasis());
+                    elementProperties = propertyHelper.addIntProperty(elementProperties,
+                                                                      OpenMetadataProperty.CONFIDENCE.name,
+                                                                      allowedPathSegmentProperties.getConfidence());
+                }
+                else if (properties instanceof RequiredPathSegmentProperties requiredPathSegmentProperties)
+                {
+                    elementProperties = propertyHelper.addStringArrayProperty(elementProperties,
+                                                                              OpenMetadataProperty.FOR_EACH_TOKENS.name,
+                                                                              requiredPathSegmentProperties.getForEachTokens());
+                    elementProperties = propertyHelper.addStringProperty(elementProperties,
+                                                                         OpenMetadataProperty.WHEN_PRESENT.name,
+                                                                         requiredPathSegmentProperties.getWhenPresent());
+                    elementProperties = propertyHelper.addStringArrayProperty(elementProperties,
+                                                                              OpenMetadataProperty.WHEN_ABSENT.name,
+                                                                              requiredPathSegmentProperties.getWhenAbsent());
+                    elementProperties = propertyHelper.addStringProperty(elementProperties,
+                                                                         OpenMetadataProperty.CATEGORY.name,
+                                                                         requiredPathSegmentProperties.getCategory());
+                    elementProperties = propertyHelper.addStringProperty(elementProperties,
+                                                                         OpenMetadataProperty.BASIS.name,
+                                                                         requiredPathSegmentProperties.getBasis());
+                    elementProperties = propertyHelper.addIntProperty(elementProperties,
+                                                                      OpenMetadataProperty.CONFIDENCE.name,
+                                                                      requiredPathSegmentProperties.getConfidence());
+                }
+                else if (properties instanceof UncheckedPathSegmentProperties uncheckedPathSegmentProperties)
+                {
+                    elementProperties = propertyHelper.addStringProperty(elementProperties,
+                                                                         OpenMetadataProperty.BASIS.name,
+                                                                         uncheckedPathSegmentProperties.getBasis());
+                    elementProperties = propertyHelper.addIntProperty(elementProperties,
+                                                                      OpenMetadataProperty.CONFIDENCE.name,
+                                                                      uncheckedPathSegmentProperties.getConfidence());
+                }
+                else if (properties instanceof PathSegmentTokenProperties pathSegmentTokenProperties)
+                {
+                    elementProperties = propertyHelper.addStringProperty(elementProperties,
+                                                                         OpenMetadataProperty.TOKEN_NAME.name,
+                                                                         pathSegmentTokenProperties.getTokenName());
+                    elementProperties = propertyHelper.addIntProperty(elementProperties,
+                                                                      OpenMetadataProperty.POSITION.name,
+                                                                      pathSegmentTokenProperties.getPosition());
+                    elementProperties = propertyHelper.addBooleanProperty(elementProperties,
+                                                                          OpenMetadataProperty.RECORD_VALUE.name,
+                                                                          pathSegmentTokenProperties.getRecordValue());
+                    elementProperties = propertyHelper.addStringProperty(elementProperties,
+                            OpenMetadataProperty.TOKEN_KEY.name,
+                            pathSegmentTokenProperties.getTokenKey());
+                    elementProperties = propertyHelper.addBooleanProperty(elementProperties,
+                            OpenMetadataProperty.OPTIONAL.name,
+                            pathSegmentTokenProperties.getOptional());
+                    elementProperties = propertyHelper.addStringProperty(elementProperties,
+                            OpenMetadataProperty.WHEN_TOKEN_NAME.name,
+                            pathSegmentTokenProperties.getWhenTokenName());
+                    elementProperties = propertyHelper.addStringArrayProperty(elementProperties,
+                            OpenMetadataProperty.WHEN_VALUES.name,
+                            pathSegmentTokenProperties.getWhenValues());
+                    elementProperties = propertyHelper.addStringProperty(elementProperties,
+                            OpenMetadataProperty.REQUIRED_WHEN_TOKEN_NAME.name,
+                            pathSegmentTokenProperties.getRequiredWhenTokenName());
+                    elementProperties = propertyHelper.addStringArrayProperty(elementProperties,
+                            OpenMetadataProperty.REQUIRED_WHEN_VALUES.name,
+                            pathSegmentTokenProperties.getRequiredWhenValues());
                 }
                 else if (properties instanceof ReportRunOfProperties reportRunOfProperties)
                 {

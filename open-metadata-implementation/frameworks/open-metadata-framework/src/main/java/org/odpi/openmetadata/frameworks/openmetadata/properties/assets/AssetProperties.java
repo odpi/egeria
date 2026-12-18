@@ -35,6 +35,7 @@ public class AssetProperties extends ReferenceableProperties
     private String namespacePath              = null;
     private String deployedImplementationType = null;
     private String source                     = null;
+    private String artifactRole               = null;
 
     /**
      * Default constructor
@@ -61,6 +62,7 @@ public class AssetProperties extends ReferenceableProperties
             namespacePath              = template.getNamespacePath();
             deployedImplementationType = template.getDeployedImplementationType();
             source                     = template.getSource();
+            artifactRole               = template.getArtifactRole();
         }
     }
 
@@ -153,6 +155,30 @@ public class AssetProperties extends ReferenceableProperties
 
 
     /**
+     * Return the role that the asset plays in the work that it is part of, for example input deck, solver log
+     * or results summary.
+     *
+     * @return string name
+     */
+    public String getArtifactRole()
+    {
+        return artifactRole;
+    }
+
+
+    /**
+     * Set up the role that the asset plays in the work that it is part of, for example input deck, solver log
+     * or results summary.
+     *
+     * @param artifactRole string name
+     */
+    public void setArtifactRole(String artifactRole)
+    {
+        this.artifactRole = artifactRole;
+    }
+
+
+    /**
      * Standard toString method.
      *
      * @return print out of variables in a JSON-style
@@ -165,6 +191,7 @@ public class AssetProperties extends ReferenceableProperties
                 ", namespacePath='" + namespacePath + '\'' +
                 ", deployedImplementationType='" + deployedImplementationType + '\'' +
                 ", source='" + source + '\'' +
+                ", artifactRole='" + artifactRole + '\'' +
                 "} " + super.toString();
     }
 
@@ -185,7 +212,8 @@ public class AssetProperties extends ReferenceableProperties
         return Objects.equals(namespacePath, that.namespacePath) &&
                 Objects.equals(resourceName, that.resourceName) &&
                 Objects.equals(deployedImplementationType, that.deployedImplementationType) &&
-                Objects.equals(source, that.source);
+                Objects.equals(source, that.source) &&
+                Objects.equals(artifactRole, that.artifactRole);
     }
 
     /**
@@ -196,6 +224,6 @@ public class AssetProperties extends ReferenceableProperties
     @Override
     public int hashCode()
     {
-        return Objects.hash(super.hashCode(), namespacePath, resourceName, deployedImplementationType, source);
+        return Objects.hash(super.hashCode(), namespacePath, resourceName, deployedImplementationType, source, artifactRole);
     }
 }

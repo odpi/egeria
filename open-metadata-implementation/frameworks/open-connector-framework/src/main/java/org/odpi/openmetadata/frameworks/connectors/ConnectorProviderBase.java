@@ -306,11 +306,22 @@ public abstract class ConnectorProviderBase extends ConnectorProvider implements
                     }
                     else
                     {
-                        ((AuditLoggingComponent) connector).setAuditLog(auditLog.createNewAuditLog(connectorComponentDescription.getComponentId(),
-                                                                                                   connectorComponentDescription.getComponentDevelopmentStatus(),
-                                                                                                   connectorComponentDescription.getComponentName() + "::" + guid,
-                                                                                                   connectorComponentDescription.getComponentDescription(),
-                                                                                                   connectorComponentDescription.getComponentWikiURL()));
+                        AuditLog connectorAuditLog = auditLog.createNewAuditLog(connectorComponentDescription.getComponentId(),
+                                                                                connectorComponentDescription.getComponentDevelopmentStatus(),
+                                                                                connectorComponentDescription.getComponentName() + "::" + guid,
+                                                                                connectorComponentDescription.getComponentDescription(),
+                                                                                connectorComponentDescription.getComponentWikiURL());
+
+                        ((AuditLoggingComponent) connector).setAuditLog(connectorAuditLog);
+
+                        /*
+                         * The audit log was created for this connector instance, so it is released when the
+                         * connector disconnects.
+                         */
+                        if (connector instanceof ConnectorBase connectorBase)
+                        {
+                            connectorBase.setConnectorInstanceAuditLog(connectorAuditLog);
+                        }
                     }
                 }
             }

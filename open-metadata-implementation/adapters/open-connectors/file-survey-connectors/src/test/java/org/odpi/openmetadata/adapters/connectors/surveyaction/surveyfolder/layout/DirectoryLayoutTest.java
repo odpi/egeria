@@ -3,6 +3,10 @@
 
 package org.odpi.openmetadata.adapters.connectors.surveyaction.surveyfolder.layout;
 
+import org.odpi.openmetadata.frameworks.openmetadata.folderlayout.FolderLayoutValidator;
+import org.odpi.openmetadata.frameworks.openmetadata.folderlayout.LayoutValidation;
+import org.odpi.openmetadata.frameworks.openmetadata.folderlayout.PathViolation;
+import org.odpi.openmetadata.frameworks.openmetadata.folderlayout.PathViolationType;
 import org.testng.annotations.AfterClass;
 import org.testng.annotations.BeforeClass;
 import org.testng.annotations.Test;
@@ -282,7 +286,7 @@ public class DirectoryLayoutTest
 
         createCampaignTree(root);
 
-        LayoutValidation validation = DirectoryLayout.fromTemplate(CAMPAIGN_TEMPLATE).validate(root.toFile());
+        LayoutValidation validation = validate(DirectoryLayout.fromTemplate(CAMPAIGN_TEMPLATE), root.toFile());
 
         List<String> found = new ArrayList<>();
 
@@ -320,7 +324,7 @@ public class DirectoryLayoutTest
         createDesignPoint(clean, "campaign=1/dp=001_pressure=150");
         createDesignPoint(clean, "campaign=2/dp=001_pressure=150");
 
-        LayoutValidation validation = DirectoryLayout.fromTemplate(CAMPAIGN_TEMPLATE).validate(clean.toFile());
+        LayoutValidation validation = validate(DirectoryLayout.fromTemplate(CAMPAIGN_TEMPLATE), clean.toFile());
 
         assertTrue(validation.getViolations().isEmpty(), validation.getViolations().toString());
         assertEquals(validation.getConformanceScore(), 100);
@@ -329,7 +333,7 @@ public class DirectoryLayoutTest
 
         createFile(wrong, "stray.txt");
 
-        validation = DirectoryLayout.fromTemplate(CAMPAIGN_TEMPLATE).validate(wrong.toFile());
+        validation = validate(DirectoryLayout.fromTemplate(CAMPAIGN_TEMPLATE), wrong.toFile());
 
         /*
          * The stray file and the missing campaign directory.
@@ -342,7 +346,7 @@ public class DirectoryLayoutTest
         /*
          * An empty layout checks nothing.
          */
-        validation = new DirectoryLayout().validate(wrong.toFile());
+        validation = validate(new DirectoryLayout(), wrong.toFile());
 
         assertTrue(validation.getViolations().isEmpty());
         assertEquals(validation.getConformanceScore(), 100);
@@ -364,11 +368,11 @@ public class DirectoryLayoutTest
         createFile(root, "other.json");
         createFile(root, "unchecked/anything/at/all.txt");
 
-        LayoutValidation validation = DirectoryLayout.fromTemplate("""
-                                                                   kpis.json
-                                                                   {name}.json [optional]
-                                                                   unchecked/
-                                                                   """).validate(root.toFile());
+        LayoutValidation validation = validate(DirectoryLayout.fromTemplate("""
+                                                                            kpis.json
+                                                                            {name}.json [optional]
+                                                                            unchecked/
+                                                                            """), root.toFile());
 
         assertEquals(validation.getViolations().size(), 1, validation.getViolations().toString());
         assertEquals(validation.getViolations().get(0).violationType(), PathViolationType.TOO_MANY);
@@ -434,7 +438,7 @@ public class DirectoryLayoutTest
         /*
          * The proposal can be used as a layout: the three outliers are then its violations.
          */
-        LayoutValidation validation = DirectoryLayout.fromTemplate(proposal.getProposedTemplate()).validate(root.toFile());
+        LayoutValidation validation = validate(DirectoryLayout.fromTemplate(proposal.getProposedTemplate()), root.toFile());
 
         assertEquals(validation.getViolations().size(), 3, validation.getViolations().toString());
     }
@@ -502,5 +506,19 @@ public class DirectoryLayoutTest
         assertEquals(proposal.getConfidence(), 40);
 
         assertTrue(new LayoutInference().infer(null).getLayout().isEmpty());
+    }
+
+
+    /**
+     * Check a directory tree against a layout.
+     *
+     * @param layout the layout
+     * @param rootDirectory the directory to check
+     * @return the violations found
+     */
+    private static LayoutValidation validate(DirectoryLayout layout,
+                                             File            rootDirectory)
+    {
+        return new FolderLayoutValidator(layout.toSpecification()).validate(rootDirectory);
     }
 }

@@ -5,6 +5,7 @@ package org.odpi.openmetadata.governanceservers.enginehostservices.admin;
 import org.odpi.openmetadata.frameworks.auditlog.AuditLog;
 import org.odpi.openmetadata.frameworks.auditlog.requestid.RequestId;
 import org.odpi.openmetadata.frameworks.connectors.Connector;
+import org.odpi.openmetadata.frameworks.connectors.ConnectorBase;
 import org.odpi.openmetadata.frameworks.connectors.ffdc.ConnectorCheckedException;
 import org.odpi.openmetadata.frameworks.openmetadata.enums.ActivityStatus;
 import org.odpi.openmetadata.frameworks.openmetadata.ffdc.InvalidParameterException;
@@ -40,6 +41,11 @@ public abstract class GovernanceServiceHandler implements Runnable
 
     private final GovernanceContextClient engineActionClient;
     private final Date                    requestedStartDate;
+
+    /*
+     * Called when the governance service is disconnected so the governance engine can stop tracking it.
+     */
+    private volatile Runnable disconnectListener = null;
 
 
     private static final RequestId requestId = new RequestId();
@@ -262,9 +268,50 @@ public abstract class GovernanceServiceHandler implements Runnable
     {
         requestId.clearRequestId();
 
-        if (governanceService != null)
+        try
         {
-            governanceService.disconnect();
+            if (governanceService != null)
+            {
+                governanceService.disconnect();
+            }
         }
+        finally
+        {
+            Runnable listener = disconnectListener;
+
+            if (listener != null)
+            {
+                listener.run();
+            }
+        }
+    }
+
+
+    /**
+     * Register the action to take when the governance service is disconnected.  The governance engine uses this
+     * to stop tracking the engine action, so the governance service and everything it holds can be garbage collected.
+     *
+     * @param disconnectListener action to run
+     */
+    void setDisconnectListener(Runnable disconnectListener)
+    {
+        this.disconnectListener = disconnectListener;
+    }
+
+
+    /**
+     * Return whether the governance service is still running.  A governance service may return from start()
+     * and keep working, driven by events, until it records its completion status.
+     *
+     * @return boolean
+     */
+    boolean isGovernanceServiceActive()
+    {
+        if (governanceService instanceof ConnectorBase connectorBase)
+        {
+            return connectorBase.isActive();
+        }
+
+        return false;
     }
 }

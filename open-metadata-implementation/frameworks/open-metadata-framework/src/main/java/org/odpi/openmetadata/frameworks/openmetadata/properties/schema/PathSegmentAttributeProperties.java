@@ -14,8 +14,8 @@ import static com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE;
 import static com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.PUBLIC_ONLY;
 
 /**
- * PathSegmentAttributeProperties describes a file or directory that is expected at one level of a directory layout.
- * The segments for the next level down are nested inside it.
+ * PathSegmentAttributeProperties describes the files or directories of one kind found at one place beneath a
+ * directory.  The segments for the next level down are nested inside it.
  */
 @JsonAutoDetect(getterVisibility=PUBLIC_ONLY, setterVisibility=PUBLIC_ONLY, fieldVisibility=NONE)
 @JsonInclude(JsonInclude.Include.NON_NULL)
@@ -24,7 +24,6 @@ public class PathSegmentAttributeProperties extends SchemaAttributeProperties
 {
     private String  segmentType  = null;
     private String  namePattern  = null;
-    private Boolean required     = null;
     private Boolean multiple     = null;
     private String  artifactRole = null;
 
@@ -52,7 +51,6 @@ public class PathSegmentAttributeProperties extends SchemaAttributeProperties
         {
             this.segmentType  = template.getSegmentType();
             this.namePattern  = template.getNamePattern();
-            this.required     = template.getRequired();
             this.multiple     = template.getMultiple();
             this.artifactRole = template.getArtifactRole();
         }
@@ -82,7 +80,7 @@ public class PathSegmentAttributeProperties extends SchemaAttributeProperties
 
 
     /**
-     * Return the pattern that the name of the file or directory must match.  Literal text matches itself, {name} matches a variable value and {name:regex} matches a variable value that also matches the regular expression.
+     * Return the name of the file or directory, or the pattern that describes the names of the matching files or directories.  Literal text matches itself, {name} matches a variable value and {name:regex} matches a variable value that also matches the regular expression.
      *
      * @return string
      */
@@ -93,7 +91,7 @@ public class PathSegmentAttributeProperties extends SchemaAttributeProperties
 
 
     /**
-     * Set up the pattern that the name of the file or directory must match.  Literal text matches itself, {name} matches a variable value and {name:regex} matches a variable value that also matches the regular expression.
+     * Set up the name of the file or directory, or the pattern that describes the names of the matching files or directories.  Literal text matches itself, {name} matches a variable value and {name:regex} matches a variable value that also matches the regular expression.
      *
      * @param namePattern string
      */
@@ -104,29 +102,7 @@ public class PathSegmentAttributeProperties extends SchemaAttributeProperties
 
 
     /**
-     * Return whether a file or directory matching this segment must be present.
-     *
-     * @return boolean
-     */
-    public Boolean getRequired()
-    {
-        return required;
-    }
-
-
-    /**
-     * Set up whether a file or directory matching this segment must be present.
-     *
-     * @param required boolean
-     */
-    public void setRequired(Boolean required)
-    {
-        this.required = required;
-    }
-
-
-    /**
-     * Return whether more than one file or directory in the same parent directory may match this segment.
+     * Return whether more than one file or directory in the same parent directory matches this segment.
      *
      * @return boolean
      */
@@ -137,7 +113,7 @@ public class PathSegmentAttributeProperties extends SchemaAttributeProperties
 
 
     /**
-     * Set up whether more than one file or directory in the same parent directory may match this segment.
+     * Set up whether more than one file or directory in the same parent directory matches this segment.
      *
      * @param multiple boolean
      */
@@ -180,7 +156,6 @@ public class PathSegmentAttributeProperties extends SchemaAttributeProperties
         return "PathSegmentAttributeProperties{" +
                 "segmentType='" + segmentType + '\'' +
                 ", namePattern='" + namePattern + '\'' +
-                ", required=" + required +
                 ", multiple=" + multiple +
                 ", artifactRole='" + artifactRole + '\'' +
                 "} " + super.toString();
@@ -211,7 +186,6 @@ public class PathSegmentAttributeProperties extends SchemaAttributeProperties
         PathSegmentAttributeProperties that = (PathSegmentAttributeProperties) objectToCompare;
         return Objects.equals(segmentType, that.segmentType) &&
                 Objects.equals(namePattern, that.namePattern) &&
-                Objects.equals(required, that.required) &&
                 Objects.equals(multiple, that.multiple) &&
                 Objects.equals(artifactRole, that.artifactRole);
     }
@@ -225,6 +199,6 @@ public class PathSegmentAttributeProperties extends SchemaAttributeProperties
     @Override
     public int hashCode()
     {
-        return Objects.hash(super.hashCode(), segmentType, namePattern, required, multiple, artifactRole);
+        return Objects.hash(super.hashCode(), segmentType, namePattern, multiple, artifactRole);
     }
 }

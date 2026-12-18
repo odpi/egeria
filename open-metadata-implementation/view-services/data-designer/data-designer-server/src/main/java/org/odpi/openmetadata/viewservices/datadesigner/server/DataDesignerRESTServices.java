@@ -12,6 +12,7 @@ import org.odpi.openmetadata.frameworks.openmetadata.handlers.AssetHandler;
 import org.odpi.openmetadata.frameworks.openmetadata.handlers.DataValueSpecificationHandler;
 import org.odpi.openmetadata.frameworks.openmetadata.handlers.DataFieldHandler;
 import org.odpi.openmetadata.frameworks.openmetadata.handlers.DataStructureHandler;
+import org.odpi.openmetadata.frameworks.openmetadata.handlers.FolderLayoutHandler;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.assets.reports.ReportTypeInstanceProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.collections.ReportRunOfProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.datadictionaries.*;
@@ -2934,6 +2935,2110 @@ public class DataDesignerRESTServices extends TokenController
             AssetHandler handler = instanceHandler.getAssetHandler(userId, serverName, methodName);
 
             handler.detachReportRunOf(userId, resultsSetGUID, reportGUID, requestBody);
+        }
+        catch (Throwable error)
+        {
+            restExceptionHandler.captureRuntimeExceptions(response, error, methodName, auditLog);
+        }
+
+        restCallLogger.logRESTCallReturn(token, response);
+        return response;
+    }
+
+
+    /**
+     * Create a data folder layout specification.
+     *
+     * @param serverName name of called server
+     * @param requestBody properties for the data folder layout specification
+     *
+     * @return unique identifier of the newly created element or
+     *  InvalidParameterException  one of the parameters is invalid.
+     *  PropertyServerException    a problem retrieving information from the property server(s).
+     *  UserNotAuthorizedException the requesting user is not authorized to issue this request.
+     */
+    public GUIDResponse createDataFolderLayoutSpecification(String                serverName,
+                                                            NewElementRequestBody requestBody)
+    {
+        final String methodName = "createDataFolderLayoutSpecification";
+
+        RESTCallToken token = restCallLogger.logRESTCall(serverName, methodName, requestBody);
+
+        GUIDResponse response = new GUIDResponse();
+        AuditLog     auditLog = null;
+
+        try
+        {
+            String userId = super.getUser(instanceHandler.getServiceName(), methodName);
+
+            restCallLogger.setUserId(token, userId);
+
+            auditLog = instanceHandler.getAuditLog(userId, serverName, methodName);
+
+            FolderLayoutHandler handler = instanceHandler.getFolderLayoutHandler(userId, serverName, methodName);
+
+            if (requestBody != null)
+            {
+                if (requestBody.getProperties() instanceof DataFolderLayoutSpecificationProperties dataFolderLayoutSpecificationProperties)
+                {
+                    response.setGUID(handler.createDataFolderLayoutSpecification(userId,
+                                                                                 requestBody,
+                                                                                 requestBody.getInitialClassifications(),
+                                                                                 dataFolderLayoutSpecificationProperties,
+                                                                                 requestBody.getParentRelationshipProperties()));
+                }
+                else
+                {
+                    restExceptionHandler.handleInvalidPropertiesObject(DataFolderLayoutSpecificationProperties.class.getName(), methodName);
+                }
+            }
+            else
+            {
+                restExceptionHandler.handleNoRequestBody(userId, methodName, serverName);
+            }
+        }
+        catch (Throwable error)
+        {
+            restExceptionHandler.captureRuntimeExceptions(response, error, methodName, auditLog);
+        }
+
+        restCallLogger.logRESTCallReturn(token, response);
+        return response;
+    }
+
+
+    /**
+     * Create a new metadata element to represent a data folder layout specification using an existing metadata element as a template.
+     * The template defines additional classifications and relationships that should be added to the new element.
+     *
+     * @param serverName name of called server
+     * @param requestBody properties that override the template
+     *
+     * @return unique identifier of the new metadata element or
+     *  InvalidParameterException  one of the parameters is invalid.
+     *  PropertyServerException    a problem retrieving information from the property server(s).
+     *  UserNotAuthorizedException the requesting user is not authorized to issue this request.
+     */
+    public GUIDResponse createDataFolderLayoutSpecificationFromTemplate(String              serverName,
+                                                                        TemplateRequestBody requestBody)
+    {
+        final String methodName = "createDataFolderLayoutSpecificationFromTemplate";
+
+        RESTCallToken token = restCallLogger.logRESTCall(serverName, methodName, requestBody);
+
+        GUIDResponse response = new GUIDResponse();
+        AuditLog     auditLog = null;
+
+        try
+        {
+            String userId = super.getUser(instanceHandler.getServiceName(), methodName);
+
+            restCallLogger.setUserId(token, userId);
+
+            auditLog = instanceHandler.getAuditLog(userId, serverName, methodName);
+
+            FolderLayoutHandler handler = instanceHandler.getFolderLayoutHandler(userId, serverName, methodName);
+
+            if (requestBody != null)
+            {
+                response.setGUID(handler.createDataFolderLayoutSpecificationFromTemplate(userId,
+                                                                                         requestBody,
+                                                                                         requestBody.getTemplateGUID(),
+                                                                                         requestBody.getReplacementProperties(),
+                                                                                         requestBody.getReplacementClassifications(),
+                                                                                         requestBody.getPlaceholderPropertyValues(),
+                                                                                         requestBody.getParentRelationshipProperties()));
+            }
+            else
+            {
+                restExceptionHandler.handleNoRequestBody(userId, methodName, serverName);
+            }
+        }
+        catch (Throwable error)
+        {
+            restExceptionHandler.captureRuntimeExceptions(response, error, methodName, auditLog);
+        }
+
+        restCallLogger.logRESTCallReturn(token, response);
+        return response;
+    }
+
+
+    /**
+     * Update the properties of a data folder layout specification.
+     *
+     * @param serverName name of called server
+     * @param dataFolderLayoutSpecificationGUID unique identifier of the data folder layout specification (returned from create)
+     * @param requestBody properties for the element
+     *
+     * @return boolean or
+     *  InvalidParameterException  one of the parameters is invalid.
+     *  PropertyServerException    a problem retrieving information from the property server(s).
+     *  UserNotAuthorizedException the requesting user is not authorized to issue this request.
+     */
+    public BooleanResponse updateDataFolderLayoutSpecification(String                   serverName,
+                                                               String                   dataFolderLayoutSpecificationGUID,
+                                                               UpdateElementRequestBody requestBody)
+    {
+        final String methodName = "updateDataFolderLayoutSpecification";
+
+        RESTCallToken token = restCallLogger.logRESTCall(serverName, methodName, requestBody);
+
+        BooleanResponse response = new BooleanResponse();
+        AuditLog        auditLog = null;
+
+        try
+        {
+            String userId = super.getUser(instanceHandler.getServiceName(), methodName);
+
+            restCallLogger.setUserId(token, userId);
+
+            auditLog = instanceHandler.getAuditLog(userId, serverName, methodName);
+
+            FolderLayoutHandler handler = instanceHandler.getFolderLayoutHandler(userId, serverName, methodName);
+
+            if (requestBody != null)
+            {
+                if (requestBody.getProperties() instanceof DataFolderLayoutSpecificationProperties dataFolderLayoutSpecificationProperties)
+                {
+                    response.setFlag(handler.updateDataFolderLayoutSpecification(userId,
+                                                                                 dataFolderLayoutSpecificationGUID,
+                                                                                 requestBody,
+                                                                                 dataFolderLayoutSpecificationProperties));
+                }
+                else
+                {
+                    restExceptionHandler.handleInvalidPropertiesObject(DataFolderLayoutSpecificationProperties.class.getName(), methodName);
+                }
+            }
+            else
+            {
+                restExceptionHandler.handleNoRequestBody(userId, methodName, serverName);
+            }
+        }
+        catch (Throwable error)
+        {
+            restExceptionHandler.captureRuntimeExceptions(response, error, methodName, auditLog);
+        }
+
+        restCallLogger.logRESTCallReturn(token, response);
+        return response;
+    }
+
+
+    /**
+     * Delete a data folder layout specification.
+     *
+     * @param serverName name of called server
+     * @param dataFolderLayoutSpecificationGUID unique identifier of the element to delete
+     * @param requestBody options for the delete
+     *
+     * @return void or
+     *  InvalidParameterException  one of the parameters is invalid.
+     *  PropertyServerException    a problem retrieving information from the property server(s).
+     *  UserNotAuthorizedException the requesting user is not authorized to issue this request.
+     */
+    public VoidResponse deleteDataFolderLayoutSpecification(String                   serverName,
+                                                            String                   dataFolderLayoutSpecificationGUID,
+                                                            DeleteElementRequestBody requestBody)
+    {
+        final String methodName = "deleteDataFolderLayoutSpecification";
+
+        RESTCallToken token = restCallLogger.logRESTCall(serverName, methodName, requestBody);
+
+        VoidResponse response = new VoidResponse();
+        AuditLog     auditLog = null;
+
+        try
+        {
+            String userId = super.getUser(instanceHandler.getServiceName(), methodName);
+
+            restCallLogger.setUserId(token, userId);
+
+            auditLog = instanceHandler.getAuditLog(userId, serverName, methodName);
+
+            FolderLayoutHandler handler = instanceHandler.getFolderLayoutHandler(userId, serverName, methodName);
+
+            handler.deleteDataFolderLayoutSpecification(userId, dataFolderLayoutSpecificationGUID, requestBody);
+        }
+        catch (Throwable error)
+        {
+            restExceptionHandler.captureRuntimeExceptions(response, error, methodName, auditLog);
+        }
+
+        restCallLogger.logRESTCallReturn(token, response);
+        return response;
+    }
+
+
+    /**
+     * Returns the list of data folder layout specifications with a particular name.
+     *
+     * @param serverName name of the service to route the request to
+     * @param requestBody name to search for
+     *
+     * @return list of matching metadata elements or
+     *  InvalidParameterException  one of the parameters is invalid.
+     *  PropertyServerException    a problem retrieving information from the property server(s).
+     *  UserNotAuthorizedException the requesting user is not authorized to issue this request.
+     */
+    public OpenMetadataRootElementsResponse getDataFolderLayoutSpecificationsByName(String            serverName,
+                                                                                    FilterRequestBody requestBody)
+    {
+        final String methodName = "getDataFolderLayoutSpecificationsByName";
+
+        RESTCallToken token = restCallLogger.logRESTCall(serverName, methodName, requestBody);
+
+        OpenMetadataRootElementsResponse response = new OpenMetadataRootElementsResponse();
+        AuditLog                         auditLog = null;
+
+        try
+        {
+            String userId = super.getUser(instanceHandler.getServiceName(), methodName);
+
+            restCallLogger.setUserId(token, userId);
+
+            auditLog = instanceHandler.getAuditLog(userId, serverName, methodName);
+
+            FolderLayoutHandler handler = instanceHandler.getFolderLayoutHandler(userId, serverName, methodName);
+
+            if (requestBody != null)
+            {
+                response.setElements(handler.getDataFolderLayoutSpecificationsByName(userId, requestBody.getFilter(), requestBody));
+            }
+            else
+            {
+                restExceptionHandler.handleNoRequestBody(userId, methodName, serverName);
+            }
+        }
+        catch (Throwable error)
+        {
+            restExceptionHandler.captureRuntimeExceptions(response, error, methodName, auditLog);
+        }
+
+        restCallLogger.logRESTCallReturn(token, response);
+        return response;
+    }
+
+
+    /**
+     * Retrieve the list of data folder layout specifications that contain the search string.
+     *
+     * @param serverName name of the service to route the request to
+     * @param requestBody string to find in the properties
+     *
+     * @return list of matching metadata elements or
+     *  InvalidParameterException  one of the parameters is invalid.
+     *  PropertyServerException    a problem retrieving information from the property server(s).
+     *  UserNotAuthorizedException the requesting user is not authorized to issue this request.
+     */
+    public OpenMetadataRootElementsResponse findDataFolderLayoutSpecifications(String                  serverName,
+                                                                               SearchStringRequestBody requestBody)
+    {
+        final String methodName = "findDataFolderLayoutSpecifications";
+
+        RESTCallToken token = restCallLogger.logRESTCall(serverName, methodName, requestBody);
+
+        OpenMetadataRootElementsResponse response = new OpenMetadataRootElementsResponse();
+        AuditLog                         auditLog = null;
+
+        try
+        {
+            String userId = super.getUser(instanceHandler.getServiceName(), methodName);
+
+            restCallLogger.setUserId(token, userId);
+
+            auditLog = instanceHandler.getAuditLog(userId, serverName, methodName);
+
+            FolderLayoutHandler handler = instanceHandler.getFolderLayoutHandler(userId, serverName, methodName);
+
+            if (requestBody != null)
+            {
+                response.setElements(handler.findDataFolderLayoutSpecifications(userId, requestBody.getSearchString(), requestBody));
+            }
+            else
+            {
+                response.setElements(handler.findDataFolderLayoutSpecifications(userId, null, null));
+            }
+        }
+        catch (Throwable error)
+        {
+            restExceptionHandler.captureRuntimeExceptions(response, error, methodName, auditLog);
+        }
+
+        restCallLogger.logRESTCallReturn(token, response);
+        return response;
+    }
+
+
+    /**
+     * Return the properties of a specific data folder layout specification.
+     *
+     * @param serverName name of the service to route the request to
+     * @param dataFolderLayoutSpecificationGUID unique identifier of the required element
+     * @param requestBody options for the retrieve
+     *
+     * @return requested metadata element or
+     *  InvalidParameterException  one of the parameters is invalid.
+     *  PropertyServerException    a problem retrieving information from the property server(s).
+     *  UserNotAuthorizedException the requesting user is not authorized to issue this request.
+     */
+    public OpenMetadataRootElementResponse getDataFolderLayoutSpecificationByGUID(String         serverName,
+                                                                                  String         dataFolderLayoutSpecificationGUID,
+                                                                                  GetRequestBody requestBody)
+    {
+        final String methodName = "getDataFolderLayoutSpecificationByGUID";
+
+        RESTCallToken token = restCallLogger.logRESTCall(serverName, methodName, requestBody);
+
+        OpenMetadataRootElementResponse response = new OpenMetadataRootElementResponse();
+        AuditLog                        auditLog = null;
+
+        try
+        {
+            String userId = super.getUser(instanceHandler.getServiceName(), methodName);
+
+            restCallLogger.setUserId(token, userId);
+
+            auditLog = instanceHandler.getAuditLog(userId, serverName, methodName);
+
+            FolderLayoutHandler handler = instanceHandler.getFolderLayoutHandler(userId, serverName, methodName);
+
+            response.setElement(handler.getDataFolderLayoutSpecificationByGUID(userId, dataFolderLayoutSpecificationGUID, requestBody));
+        }
+        catch (Throwable error)
+        {
+            restExceptionHandler.captureRuntimeExceptions(response, error, methodName, auditLog);
+        }
+
+        restCallLogger.logRESTCallReturn(token, response);
+        return response;
+    }
+
+
+    /**
+     * Create a path segment specification.
+     *
+     * @param serverName name of called server
+     * @param requestBody properties for the path segment specification
+     *
+     * @return unique identifier of the newly created element or
+     *  InvalidParameterException  one of the parameters is invalid.
+     *  PropertyServerException    a problem retrieving information from the property server(s).
+     *  UserNotAuthorizedException the requesting user is not authorized to issue this request.
+     */
+    public GUIDResponse createPathSegmentSpecification(String                serverName,
+                                                       NewElementRequestBody requestBody)
+    {
+        final String methodName = "createPathSegmentSpecification";
+
+        RESTCallToken token = restCallLogger.logRESTCall(serverName, methodName, requestBody);
+
+        GUIDResponse response = new GUIDResponse();
+        AuditLog     auditLog = null;
+
+        try
+        {
+            String userId = super.getUser(instanceHandler.getServiceName(), methodName);
+
+            restCallLogger.setUserId(token, userId);
+
+            auditLog = instanceHandler.getAuditLog(userId, serverName, methodName);
+
+            FolderLayoutHandler handler = instanceHandler.getFolderLayoutHandler(userId, serverName, methodName);
+
+            if (requestBody != null)
+            {
+                if (requestBody.getProperties() instanceof PathSegmentSpecificationProperties pathSegmentSpecificationProperties)
+                {
+                    response.setGUID(handler.createPathSegmentSpecification(userId,
+                                                                            requestBody,
+                                                                            requestBody.getInitialClassifications(),
+                                                                            pathSegmentSpecificationProperties,
+                                                                            requestBody.getParentRelationshipProperties()));
+                }
+                else
+                {
+                    restExceptionHandler.handleInvalidPropertiesObject(PathSegmentSpecificationProperties.class.getName(), methodName);
+                }
+            }
+            else
+            {
+                restExceptionHandler.handleNoRequestBody(userId, methodName, serverName);
+            }
+        }
+        catch (Throwable error)
+        {
+            restExceptionHandler.captureRuntimeExceptions(response, error, methodName, auditLog);
+        }
+
+        restCallLogger.logRESTCallReturn(token, response);
+        return response;
+    }
+
+
+    /**
+     * Create a new metadata element to represent a path segment specification using an existing metadata element as a template.
+     * The template defines additional classifications and relationships that should be added to the new element.
+     *
+     * @param serverName name of called server
+     * @param requestBody properties that override the template
+     *
+     * @return unique identifier of the new metadata element or
+     *  InvalidParameterException  one of the parameters is invalid.
+     *  PropertyServerException    a problem retrieving information from the property server(s).
+     *  UserNotAuthorizedException the requesting user is not authorized to issue this request.
+     */
+    public GUIDResponse createPathSegmentSpecificationFromTemplate(String              serverName,
+                                                                   TemplateRequestBody requestBody)
+    {
+        final String methodName = "createPathSegmentSpecificationFromTemplate";
+
+        RESTCallToken token = restCallLogger.logRESTCall(serverName, methodName, requestBody);
+
+        GUIDResponse response = new GUIDResponse();
+        AuditLog     auditLog = null;
+
+        try
+        {
+            String userId = super.getUser(instanceHandler.getServiceName(), methodName);
+
+            restCallLogger.setUserId(token, userId);
+
+            auditLog = instanceHandler.getAuditLog(userId, serverName, methodName);
+
+            FolderLayoutHandler handler = instanceHandler.getFolderLayoutHandler(userId, serverName, methodName);
+
+            if (requestBody != null)
+            {
+                response.setGUID(handler.createPathSegmentSpecificationFromTemplate(userId,
+                                                                                    requestBody,
+                                                                                    requestBody.getTemplateGUID(),
+                                                                                    requestBody.getReplacementProperties(),
+                                                                                    requestBody.getReplacementClassifications(),
+                                                                                    requestBody.getPlaceholderPropertyValues(),
+                                                                                    requestBody.getParentRelationshipProperties()));
+            }
+            else
+            {
+                restExceptionHandler.handleNoRequestBody(userId, methodName, serverName);
+            }
+        }
+        catch (Throwable error)
+        {
+            restExceptionHandler.captureRuntimeExceptions(response, error, methodName, auditLog);
+        }
+
+        restCallLogger.logRESTCallReturn(token, response);
+        return response;
+    }
+
+
+    /**
+     * Update the properties of a path segment specification.
+     *
+     * @param serverName name of called server
+     * @param pathSegmentSpecificationGUID unique identifier of the path segment specification (returned from create)
+     * @param requestBody properties for the element
+     *
+     * @return boolean or
+     *  InvalidParameterException  one of the parameters is invalid.
+     *  PropertyServerException    a problem retrieving information from the property server(s).
+     *  UserNotAuthorizedException the requesting user is not authorized to issue this request.
+     */
+    public BooleanResponse updatePathSegmentSpecification(String                   serverName,
+                                                          String                   pathSegmentSpecificationGUID,
+                                                          UpdateElementRequestBody requestBody)
+    {
+        final String methodName = "updatePathSegmentSpecification";
+
+        RESTCallToken token = restCallLogger.logRESTCall(serverName, methodName, requestBody);
+
+        BooleanResponse response = new BooleanResponse();
+        AuditLog        auditLog = null;
+
+        try
+        {
+            String userId = super.getUser(instanceHandler.getServiceName(), methodName);
+
+            restCallLogger.setUserId(token, userId);
+
+            auditLog = instanceHandler.getAuditLog(userId, serverName, methodName);
+
+            FolderLayoutHandler handler = instanceHandler.getFolderLayoutHandler(userId, serverName, methodName);
+
+            if (requestBody != null)
+            {
+                if (requestBody.getProperties() instanceof PathSegmentSpecificationProperties pathSegmentSpecificationProperties)
+                {
+                    response.setFlag(handler.updatePathSegmentSpecification(userId,
+                                                                            pathSegmentSpecificationGUID,
+                                                                            requestBody,
+                                                                            pathSegmentSpecificationProperties));
+                }
+                else
+                {
+                    restExceptionHandler.handleInvalidPropertiesObject(PathSegmentSpecificationProperties.class.getName(), methodName);
+                }
+            }
+            else
+            {
+                restExceptionHandler.handleNoRequestBody(userId, methodName, serverName);
+            }
+        }
+        catch (Throwable error)
+        {
+            restExceptionHandler.captureRuntimeExceptions(response, error, methodName, auditLog);
+        }
+
+        restCallLogger.logRESTCallReturn(token, response);
+        return response;
+    }
+
+
+    /**
+     * Delete a path segment specification.
+     *
+     * @param serverName name of called server
+     * @param pathSegmentSpecificationGUID unique identifier of the element to delete
+     * @param requestBody options for the delete
+     *
+     * @return void or
+     *  InvalidParameterException  one of the parameters is invalid.
+     *  PropertyServerException    a problem retrieving information from the property server(s).
+     *  UserNotAuthorizedException the requesting user is not authorized to issue this request.
+     */
+    public VoidResponse deletePathSegmentSpecification(String                   serverName,
+                                                       String                   pathSegmentSpecificationGUID,
+                                                       DeleteElementRequestBody requestBody)
+    {
+        final String methodName = "deletePathSegmentSpecification";
+
+        RESTCallToken token = restCallLogger.logRESTCall(serverName, methodName, requestBody);
+
+        VoidResponse response = new VoidResponse();
+        AuditLog     auditLog = null;
+
+        try
+        {
+            String userId = super.getUser(instanceHandler.getServiceName(), methodName);
+
+            restCallLogger.setUserId(token, userId);
+
+            auditLog = instanceHandler.getAuditLog(userId, serverName, methodName);
+
+            FolderLayoutHandler handler = instanceHandler.getFolderLayoutHandler(userId, serverName, methodName);
+
+            handler.deletePathSegmentSpecification(userId, pathSegmentSpecificationGUID, requestBody);
+        }
+        catch (Throwable error)
+        {
+            restExceptionHandler.captureRuntimeExceptions(response, error, methodName, auditLog);
+        }
+
+        restCallLogger.logRESTCallReturn(token, response);
+        return response;
+    }
+
+
+    /**
+     * Returns the list of path segment specifications with a particular name.
+     *
+     * @param serverName name of the service to route the request to
+     * @param requestBody name to search for
+     *
+     * @return list of matching metadata elements or
+     *  InvalidParameterException  one of the parameters is invalid.
+     *  PropertyServerException    a problem retrieving information from the property server(s).
+     *  UserNotAuthorizedException the requesting user is not authorized to issue this request.
+     */
+    public OpenMetadataRootElementsResponse getPathSegmentSpecificationsByName(String            serverName,
+                                                                               FilterRequestBody requestBody)
+    {
+        final String methodName = "getPathSegmentSpecificationsByName";
+
+        RESTCallToken token = restCallLogger.logRESTCall(serverName, methodName, requestBody);
+
+        OpenMetadataRootElementsResponse response = new OpenMetadataRootElementsResponse();
+        AuditLog                         auditLog = null;
+
+        try
+        {
+            String userId = super.getUser(instanceHandler.getServiceName(), methodName);
+
+            restCallLogger.setUserId(token, userId);
+
+            auditLog = instanceHandler.getAuditLog(userId, serverName, methodName);
+
+            FolderLayoutHandler handler = instanceHandler.getFolderLayoutHandler(userId, serverName, methodName);
+
+            if (requestBody != null)
+            {
+                response.setElements(handler.getPathSegmentSpecificationsByName(userId, requestBody.getFilter(), requestBody));
+            }
+            else
+            {
+                restExceptionHandler.handleNoRequestBody(userId, methodName, serverName);
+            }
+        }
+        catch (Throwable error)
+        {
+            restExceptionHandler.captureRuntimeExceptions(response, error, methodName, auditLog);
+        }
+
+        restCallLogger.logRESTCallReturn(token, response);
+        return response;
+    }
+
+
+    /**
+     * Retrieve the list of path segment specifications that contain the search string.
+     *
+     * @param serverName name of the service to route the request to
+     * @param requestBody string to find in the properties
+     *
+     * @return list of matching metadata elements or
+     *  InvalidParameterException  one of the parameters is invalid.
+     *  PropertyServerException    a problem retrieving information from the property server(s).
+     *  UserNotAuthorizedException the requesting user is not authorized to issue this request.
+     */
+    public OpenMetadataRootElementsResponse findPathSegmentSpecifications(String                  serverName,
+                                                                          SearchStringRequestBody requestBody)
+    {
+        final String methodName = "findPathSegmentSpecifications";
+
+        RESTCallToken token = restCallLogger.logRESTCall(serverName, methodName, requestBody);
+
+        OpenMetadataRootElementsResponse response = new OpenMetadataRootElementsResponse();
+        AuditLog                         auditLog = null;
+
+        try
+        {
+            String userId = super.getUser(instanceHandler.getServiceName(), methodName);
+
+            restCallLogger.setUserId(token, userId);
+
+            auditLog = instanceHandler.getAuditLog(userId, serverName, methodName);
+
+            FolderLayoutHandler handler = instanceHandler.getFolderLayoutHandler(userId, serverName, methodName);
+
+            if (requestBody != null)
+            {
+                response.setElements(handler.findPathSegmentSpecifications(userId, requestBody.getSearchString(), requestBody));
+            }
+            else
+            {
+                response.setElements(handler.findPathSegmentSpecifications(userId, null, null));
+            }
+        }
+        catch (Throwable error)
+        {
+            restExceptionHandler.captureRuntimeExceptions(response, error, methodName, auditLog);
+        }
+
+        restCallLogger.logRESTCallReturn(token, response);
+        return response;
+    }
+
+
+    /**
+     * Return the properties of a specific path segment specification.
+     *
+     * @param serverName name of the service to route the request to
+     * @param pathSegmentSpecificationGUID unique identifier of the required element
+     * @param requestBody options for the retrieve
+     *
+     * @return requested metadata element or
+     *  InvalidParameterException  one of the parameters is invalid.
+     *  PropertyServerException    a problem retrieving information from the property server(s).
+     *  UserNotAuthorizedException the requesting user is not authorized to issue this request.
+     */
+    public OpenMetadataRootElementResponse getPathSegmentSpecificationByGUID(String         serverName,
+                                                                             String         pathSegmentSpecificationGUID,
+                                                                             GetRequestBody requestBody)
+    {
+        final String methodName = "getPathSegmentSpecificationByGUID";
+
+        RESTCallToken token = restCallLogger.logRESTCall(serverName, methodName, requestBody);
+
+        OpenMetadataRootElementResponse response = new OpenMetadataRootElementResponse();
+        AuditLog                        auditLog = null;
+
+        try
+        {
+            String userId = super.getUser(instanceHandler.getServiceName(), methodName);
+
+            restCallLogger.setUserId(token, userId);
+
+            auditLog = instanceHandler.getAuditLog(userId, serverName, methodName);
+
+            FolderLayoutHandler handler = instanceHandler.getFolderLayoutHandler(userId, serverName, methodName);
+
+            response.setElement(handler.getPathSegmentSpecificationByGUID(userId, pathSegmentSpecificationGUID, requestBody));
+        }
+        catch (Throwable error)
+        {
+            restExceptionHandler.captureRuntimeExceptions(response, error, methodName, auditLog);
+        }
+
+        restCallLogger.logRESTCallReturn(token, response);
+        return response;
+    }
+
+
+    /**
+     * Attach a data folder layout specification to a path segment specification that it declares.
+     *
+     * @param serverName name of called server
+     * @param dataFolderLayoutSpecificationGUID unique identifier of the data folder layout specification
+     * @param pathSegmentSpecificationGUID unique identifier of the path segment specification
+     * @param requestBody properties for the request
+     *
+     * @return void or
+     *  InvalidParameterException  one of the parameters is invalid.
+     *  PropertyServerException    a problem retrieving information from the property server(s).
+     *  UserNotAuthorizedException the requesting user is not authorized to issue this request.
+     */
+    public VoidResponse linkPathGrammar(String                     serverName,
+                                        String                     dataFolderLayoutSpecificationGUID,
+                                        String                     pathSegmentSpecificationGUID,
+                                        NewRelationshipRequestBody requestBody)
+    {
+        final String methodName = "linkPathGrammar";
+
+        RESTCallToken token = restCallLogger.logRESTCall(serverName, methodName, requestBody);
+
+        VoidResponse response = new VoidResponse();
+        AuditLog     auditLog = null;
+
+        try
+        {
+            String userId = super.getUser(instanceHandler.getServiceName(), methodName);
+
+            restCallLogger.setUserId(token, userId);
+
+            auditLog = instanceHandler.getAuditLog(userId, serverName, methodName);
+
+            FolderLayoutHandler handler = instanceHandler.getFolderLayoutHandler(userId, serverName, methodName);
+
+            if (requestBody != null)
+            {
+                if (requestBody.getProperties() instanceof PathGrammarProperties pathGrammarProperties)
+                {
+                    handler.linkPathGrammar(userId,
+                                            dataFolderLayoutSpecificationGUID,
+                                            pathSegmentSpecificationGUID,
+                                            requestBody,
+                                            pathGrammarProperties);
+                }
+                else if (requestBody.getProperties() == null)
+                {
+                    handler.linkPathGrammar(userId,
+                                            dataFolderLayoutSpecificationGUID,
+                                            pathSegmentSpecificationGUID,
+                                            requestBody,
+                                            null);
+                }
+                else
+                {
+                    restExceptionHandler.handleInvalidPropertiesObject(PathGrammarProperties.class.getName(), methodName);
+                }
+            }
+            else
+            {
+                handler.linkPathGrammar(userId,
+                                        dataFolderLayoutSpecificationGUID,
+                                        pathSegmentSpecificationGUID,
+                                        null,
+                                        null);
+            }
+        }
+        catch (Throwable error)
+        {
+            restExceptionHandler.captureRuntimeExceptions(response, error, methodName, auditLog);
+        }
+
+        restCallLogger.logRESTCallReturn(token, response);
+        return response;
+    }
+
+
+    /**
+     * Detach a data folder layout specification from a path segment specification that it declares.
+     *
+     * @param serverName name of called server
+     * @param dataFolderLayoutSpecificationGUID unique identifier of the data folder layout specification
+     * @param pathSegmentSpecificationGUID unique identifier of the path segment specification
+     * @param requestBody properties for the request
+     *
+     * @return void or
+     *  InvalidParameterException  one of the parameters is invalid.
+     *  PropertyServerException    a problem retrieving information from the property server(s).
+     *  UserNotAuthorizedException the requesting user is not authorized to issue this request.
+     */
+    public VoidResponse detachPathGrammar(String                        serverName,
+                                          String                        dataFolderLayoutSpecificationGUID,
+                                          String                        pathSegmentSpecificationGUID,
+                                          DeleteRelationshipRequestBody requestBody)
+    {
+        final String methodName = "detachPathGrammar";
+
+        RESTCallToken token = restCallLogger.logRESTCall(serverName, methodName, requestBody);
+
+        VoidResponse response = new VoidResponse();
+        AuditLog     auditLog = null;
+
+        try
+        {
+            String userId = super.getUser(instanceHandler.getServiceName(), methodName);
+
+            restCallLogger.setUserId(token, userId);
+
+            auditLog = instanceHandler.getAuditLog(userId, serverName, methodName);
+
+            FolderLayoutHandler handler = instanceHandler.getFolderLayoutHandler(userId, serverName, methodName);
+
+            handler.detachPathGrammar(userId, dataFolderLayoutSpecificationGUID, pathSegmentSpecificationGUID, requestBody);
+        }
+        catch (Throwable error)
+        {
+            restExceptionHandler.captureRuntimeExceptions(response, error, methodName, auditLog);
+        }
+
+        restCallLogger.logRESTCallReturn(token, response);
+        return response;
+    }
+
+
+    /**
+     * Attach a folder in a data folder layout to a path segment specification for the files or directories that are allowed directly inside it.
+     *
+     * @param serverName name of called server
+     * @param folderGUID unique identifier of the folder - the data folder layout specification for the top-level folder, or a directory path segment specification
+     * @param pathSegmentSpecificationGUID unique identifier of the path segment specification
+     * @param requestBody properties for the request
+     *
+     * @return void or
+     *  InvalidParameterException  one of the parameters is invalid.
+     *  PropertyServerException    a problem retrieving information from the property server(s).
+     *  UserNotAuthorizedException the requesting user is not authorized to issue this request.
+     */
+    public VoidResponse linkAllowedPathSegment(String                     serverName,
+                                               String                     folderGUID,
+                                               String                     pathSegmentSpecificationGUID,
+                                               NewRelationshipRequestBody requestBody)
+    {
+        final String methodName = "linkAllowedPathSegment";
+
+        RESTCallToken token = restCallLogger.logRESTCall(serverName, methodName, requestBody);
+
+        VoidResponse response = new VoidResponse();
+        AuditLog     auditLog = null;
+
+        try
+        {
+            String userId = super.getUser(instanceHandler.getServiceName(), methodName);
+
+            restCallLogger.setUserId(token, userId);
+
+            auditLog = instanceHandler.getAuditLog(userId, serverName, methodName);
+
+            FolderLayoutHandler handler = instanceHandler.getFolderLayoutHandler(userId, serverName, methodName);
+
+            if (requestBody != null)
+            {
+                if (requestBody.getProperties() instanceof AllowedPathSegmentProperties allowedPathSegmentProperties)
+                {
+                    handler.linkAllowedPathSegment(userId,
+                                                   folderGUID,
+                                                   pathSegmentSpecificationGUID,
+                                                   requestBody,
+                                                   allowedPathSegmentProperties);
+                }
+                else if (requestBody.getProperties() == null)
+                {
+                    handler.linkAllowedPathSegment(userId,
+                                                   folderGUID,
+                                                   pathSegmentSpecificationGUID,
+                                                   requestBody,
+                                                   null);
+                }
+                else
+                {
+                    restExceptionHandler.handleInvalidPropertiesObject(AllowedPathSegmentProperties.class.getName(), methodName);
+                }
+            }
+            else
+            {
+                handler.linkAllowedPathSegment(userId,
+                                               folderGUID,
+                                               pathSegmentSpecificationGUID,
+                                               null,
+                                               null);
+            }
+        }
+        catch (Throwable error)
+        {
+            restExceptionHandler.captureRuntimeExceptions(response, error, methodName, auditLog);
+        }
+
+        restCallLogger.logRESTCallReturn(token, response);
+        return response;
+    }
+
+
+    /**
+     * Detach a folder in a data folder layout from a path segment specification that is allowed directly inside it.
+     *
+     * @param serverName name of called server
+     * @param folderGUID unique identifier of the folder - the data folder layout specification for the top-level folder, or a directory path segment specification
+     * @param pathSegmentSpecificationGUID unique identifier of the path segment specification
+     * @param requestBody properties for the request
+     *
+     * @return void or
+     *  InvalidParameterException  one of the parameters is invalid.
+     *  PropertyServerException    a problem retrieving information from the property server(s).
+     *  UserNotAuthorizedException the requesting user is not authorized to issue this request.
+     */
+    public VoidResponse detachAllowedPathSegment(String                        serverName,
+                                                 String                        folderGUID,
+                                                 String                        pathSegmentSpecificationGUID,
+                                                 DeleteRelationshipRequestBody requestBody)
+    {
+        final String methodName = "detachAllowedPathSegment";
+
+        RESTCallToken token = restCallLogger.logRESTCall(serverName, methodName, requestBody);
+
+        VoidResponse response = new VoidResponse();
+        AuditLog     auditLog = null;
+
+        try
+        {
+            String userId = super.getUser(instanceHandler.getServiceName(), methodName);
+
+            restCallLogger.setUserId(token, userId);
+
+            auditLog = instanceHandler.getAuditLog(userId, serverName, methodName);
+
+            FolderLayoutHandler handler = instanceHandler.getFolderLayoutHandler(userId, serverName, methodName);
+
+            handler.detachAllowedPathSegment(userId, folderGUID, pathSegmentSpecificationGUID, requestBody);
+        }
+        catch (Throwable error)
+        {
+            restExceptionHandler.captureRuntimeExceptions(response, error, methodName, auditLog);
+        }
+
+        restCallLogger.logRESTCallReturn(token, response);
+        return response;
+    }
+
+
+    /**
+     * Attach a folder in a data folder layout to a path segment specification for the files or directories that must be present directly inside it.
+     *
+     * @param serverName name of called server
+     * @param folderGUID unique identifier of the folder - the data folder layout specification for the top-level folder, or a directory path segment specification
+     * @param pathSegmentSpecificationGUID unique identifier of the path segment specification
+     * @param requestBody properties for the request
+     *
+     * @return void or
+     *  InvalidParameterException  one of the parameters is invalid.
+     *  PropertyServerException    a problem retrieving information from the property server(s).
+     *  UserNotAuthorizedException the requesting user is not authorized to issue this request.
+     */
+    public VoidResponse linkRequiredPathSegment(String                     serverName,
+                                                String                     folderGUID,
+                                                String                     pathSegmentSpecificationGUID,
+                                                NewRelationshipRequestBody requestBody)
+    {
+        final String methodName = "linkRequiredPathSegment";
+
+        RESTCallToken token = restCallLogger.logRESTCall(serverName, methodName, requestBody);
+
+        VoidResponse response = new VoidResponse();
+        AuditLog     auditLog = null;
+
+        try
+        {
+            String userId = super.getUser(instanceHandler.getServiceName(), methodName);
+
+            restCallLogger.setUserId(token, userId);
+
+            auditLog = instanceHandler.getAuditLog(userId, serverName, methodName);
+
+            FolderLayoutHandler handler = instanceHandler.getFolderLayoutHandler(userId, serverName, methodName);
+
+            if (requestBody != null)
+            {
+                if (requestBody.getProperties() instanceof RequiredPathSegmentProperties requiredPathSegmentProperties)
+                {
+                    handler.linkRequiredPathSegment(userId,
+                                                    folderGUID,
+                                                    pathSegmentSpecificationGUID,
+                                                    requestBody,
+                                                    requiredPathSegmentProperties);
+                }
+                else if (requestBody.getProperties() == null)
+                {
+                    handler.linkRequiredPathSegment(userId,
+                                                    folderGUID,
+                                                    pathSegmentSpecificationGUID,
+                                                    requestBody,
+                                                    null);
+                }
+                else
+                {
+                    restExceptionHandler.handleInvalidPropertiesObject(RequiredPathSegmentProperties.class.getName(), methodName);
+                }
+            }
+            else
+            {
+                handler.linkRequiredPathSegment(userId,
+                                                folderGUID,
+                                                pathSegmentSpecificationGUID,
+                                                null,
+                                                null);
+            }
+        }
+        catch (Throwable error)
+        {
+            restExceptionHandler.captureRuntimeExceptions(response, error, methodName, auditLog);
+        }
+
+        restCallLogger.logRESTCallReturn(token, response);
+        return response;
+    }
+
+
+    /**
+     * Detach a folder in a data folder layout from a path segment specification that is required directly inside it.
+     *
+     * @param serverName name of called server
+     * @param folderGUID unique identifier of the folder - the data folder layout specification for the top-level folder, or a directory path segment specification
+     * @param pathSegmentSpecificationGUID unique identifier of the path segment specification
+     * @param requestBody properties for the request
+     *
+     * @return void or
+     *  InvalidParameterException  one of the parameters is invalid.
+     *  PropertyServerException    a problem retrieving information from the property server(s).
+     *  UserNotAuthorizedException the requesting user is not authorized to issue this request.
+     */
+    public VoidResponse detachRequiredPathSegment(String                        serverName,
+                                                  String                        folderGUID,
+                                                  String                        pathSegmentSpecificationGUID,
+                                                  DeleteRelationshipRequestBody requestBody)
+    {
+        final String methodName = "detachRequiredPathSegment";
+
+        RESTCallToken token = restCallLogger.logRESTCall(serverName, methodName, requestBody);
+
+        VoidResponse response = new VoidResponse();
+        AuditLog     auditLog = null;
+
+        try
+        {
+            String userId = super.getUser(instanceHandler.getServiceName(), methodName);
+
+            restCallLogger.setUserId(token, userId);
+
+            auditLog = instanceHandler.getAuditLog(userId, serverName, methodName);
+
+            FolderLayoutHandler handler = instanceHandler.getFolderLayoutHandler(userId, serverName, methodName);
+
+            handler.detachRequiredPathSegment(userId, folderGUID, pathSegmentSpecificationGUID, requestBody);
+        }
+        catch (Throwable error)
+        {
+            restExceptionHandler.captureRuntimeExceptions(response, error, methodName, auditLog);
+        }
+
+        restCallLogger.logRESTCallReturn(token, response);
+        return response;
+    }
+
+
+    /**
+     * Attach a folder in a data folder layout to a path segment specification for the files or directories that may be present directly inside it and are not checked.
+     *
+     * @param serverName name of called server
+     * @param folderGUID unique identifier of the folder - the data folder layout specification for the top-level folder, or a directory path segment specification
+     * @param pathSegmentSpecificationGUID unique identifier of the path segment specification
+     * @param requestBody properties for the request
+     *
+     * @return void or
+     *  InvalidParameterException  one of the parameters is invalid.
+     *  PropertyServerException    a problem retrieving information from the property server(s).
+     *  UserNotAuthorizedException the requesting user is not authorized to issue this request.
+     */
+    public VoidResponse linkUncheckedPathSegment(String                     serverName,
+                                                 String                     folderGUID,
+                                                 String                     pathSegmentSpecificationGUID,
+                                                 NewRelationshipRequestBody requestBody)
+    {
+        final String methodName = "linkUncheckedPathSegment";
+
+        RESTCallToken token = restCallLogger.logRESTCall(serverName, methodName, requestBody);
+
+        VoidResponse response = new VoidResponse();
+        AuditLog     auditLog = null;
+
+        try
+        {
+            String userId = super.getUser(instanceHandler.getServiceName(), methodName);
+
+            restCallLogger.setUserId(token, userId);
+
+            auditLog = instanceHandler.getAuditLog(userId, serverName, methodName);
+
+            FolderLayoutHandler handler = instanceHandler.getFolderLayoutHandler(userId, serverName, methodName);
+
+            if (requestBody != null)
+            {
+                if (requestBody.getProperties() instanceof UncheckedPathSegmentProperties uncheckedPathSegmentProperties)
+                {
+                    handler.linkUncheckedPathSegment(userId,
+                                                     folderGUID,
+                                                     pathSegmentSpecificationGUID,
+                                                     requestBody,
+                                                     uncheckedPathSegmentProperties);
+                }
+                else if (requestBody.getProperties() == null)
+                {
+                    handler.linkUncheckedPathSegment(userId,
+                                                     folderGUID,
+                                                     pathSegmentSpecificationGUID,
+                                                     requestBody,
+                                                     null);
+                }
+                else
+                {
+                    restExceptionHandler.handleInvalidPropertiesObject(UncheckedPathSegmentProperties.class.getName(), methodName);
+                }
+            }
+            else
+            {
+                handler.linkUncheckedPathSegment(userId,
+                                                 folderGUID,
+                                                 pathSegmentSpecificationGUID,
+                                                 null,
+                                                 null);
+            }
+        }
+        catch (Throwable error)
+        {
+            restExceptionHandler.captureRuntimeExceptions(response, error, methodName, auditLog);
+        }
+
+        restCallLogger.logRESTCallReturn(token, response);
+        return response;
+    }
+
+
+    /**
+     * Detach a folder in a data folder layout from a path segment specification that is not checked inside it.
+     *
+     * @param serverName name of called server
+     * @param folderGUID unique identifier of the folder - the data folder layout specification for the top-level folder, or a directory path segment specification
+     * @param pathSegmentSpecificationGUID unique identifier of the path segment specification
+     * @param requestBody properties for the request
+     *
+     * @return void or
+     *  InvalidParameterException  one of the parameters is invalid.
+     *  PropertyServerException    a problem retrieving information from the property server(s).
+     *  UserNotAuthorizedException the requesting user is not authorized to issue this request.
+     */
+    public VoidResponse detachUncheckedPathSegment(String                        serverName,
+                                                   String                        folderGUID,
+                                                   String                        pathSegmentSpecificationGUID,
+                                                   DeleteRelationshipRequestBody requestBody)
+    {
+        final String methodName = "detachUncheckedPathSegment";
+
+        RESTCallToken token = restCallLogger.logRESTCall(serverName, methodName, requestBody);
+
+        VoidResponse response = new VoidResponse();
+        AuditLog     auditLog = null;
+
+        try
+        {
+            String userId = super.getUser(instanceHandler.getServiceName(), methodName);
+
+            restCallLogger.setUserId(token, userId);
+
+            auditLog = instanceHandler.getAuditLog(userId, serverName, methodName);
+
+            FolderLayoutHandler handler = instanceHandler.getFolderLayoutHandler(userId, serverName, methodName);
+
+            handler.detachUncheckedPathSegment(userId, folderGUID, pathSegmentSpecificationGUID, requestBody);
+        }
+        catch (Throwable error)
+        {
+            restExceptionHandler.captureRuntimeExceptions(response, error, methodName, auditLog);
+        }
+
+        restCallLogger.logRESTCallReturn(token, response);
+        return response;
+    }
+
+
+    /**
+     * Attach a path segment specification to the data field that describes one of the tokens in its name pattern.
+     *
+     * @param serverName name of called server
+     * @param pathSegmentSpecificationGUID unique identifier of the path segment specification
+     * @param dataFieldGUID unique identifier of the data field
+     * @param requestBody properties for the request
+     *
+     * @return void or
+     *  InvalidParameterException  one of the parameters is invalid.
+     *  PropertyServerException    a problem retrieving information from the property server(s).
+     *  UserNotAuthorizedException the requesting user is not authorized to issue this request.
+     */
+    public VoidResponse linkPathSegmentToken(String                     serverName,
+                                             String                     pathSegmentSpecificationGUID,
+                                             String                     dataFieldGUID,
+                                             NewRelationshipRequestBody requestBody)
+    {
+        final String methodName = "linkPathSegmentToken";
+
+        RESTCallToken token = restCallLogger.logRESTCall(serverName, methodName, requestBody);
+
+        VoidResponse response = new VoidResponse();
+        AuditLog     auditLog = null;
+
+        try
+        {
+            String userId = super.getUser(instanceHandler.getServiceName(), methodName);
+
+            restCallLogger.setUserId(token, userId);
+
+            auditLog = instanceHandler.getAuditLog(userId, serverName, methodName);
+
+            FolderLayoutHandler handler = instanceHandler.getFolderLayoutHandler(userId, serverName, methodName);
+
+            if (requestBody != null)
+            {
+                if (requestBody.getProperties() instanceof PathSegmentTokenProperties pathSegmentTokenProperties)
+                {
+                    handler.linkPathSegmentToken(userId,
+                                                 pathSegmentSpecificationGUID,
+                                                 dataFieldGUID,
+                                                 requestBody,
+                                                 pathSegmentTokenProperties);
+                }
+                else if (requestBody.getProperties() == null)
+                {
+                    handler.linkPathSegmentToken(userId,
+                                                 pathSegmentSpecificationGUID,
+                                                 dataFieldGUID,
+                                                 requestBody,
+                                                 null);
+                }
+                else
+                {
+                    restExceptionHandler.handleInvalidPropertiesObject(PathSegmentTokenProperties.class.getName(), methodName);
+                }
+            }
+            else
+            {
+                handler.linkPathSegmentToken(userId,
+                                             pathSegmentSpecificationGUID,
+                                             dataFieldGUID,
+                                             null,
+                                             null);
+            }
+        }
+        catch (Throwable error)
+        {
+            restExceptionHandler.captureRuntimeExceptions(response, error, methodName, auditLog);
+        }
+
+        restCallLogger.logRESTCallReturn(token, response);
+        return response;
+    }
+
+
+    /**
+     * Detach a path segment specification from a data field that describes one of the tokens in its name pattern.
+     *
+     * @param serverName name of called server
+     * @param pathSegmentSpecificationGUID unique identifier of the path segment specification
+     * @param dataFieldGUID unique identifier of the data field
+     * @param requestBody properties for the request
+     *
+     * @return void or
+     *  InvalidParameterException  one of the parameters is invalid.
+     *  PropertyServerException    a problem retrieving information from the property server(s).
+     *  UserNotAuthorizedException the requesting user is not authorized to issue this request.
+     */
+    public VoidResponse detachPathSegmentToken(String                        serverName,
+                                               String                        pathSegmentSpecificationGUID,
+                                               String                        dataFieldGUID,
+                                               DeleteRelationshipRequestBody requestBody)
+    {
+        final String methodName = "detachPathSegmentToken";
+
+        RESTCallToken token = restCallLogger.logRESTCall(serverName, methodName, requestBody);
+
+        VoidResponse response = new VoidResponse();
+        AuditLog     auditLog = null;
+
+        try
+        {
+            String userId = super.getUser(instanceHandler.getServiceName(), methodName);
+
+            restCallLogger.setUserId(token, userId);
+
+            auditLog = instanceHandler.getAuditLog(userId, serverName, methodName);
+
+            FolderLayoutHandler handler = instanceHandler.getFolderLayoutHandler(userId, serverName, methodName);
+
+            handler.detachPathSegmentToken(userId, pathSegmentSpecificationGUID, dataFieldGUID, requestBody);
+        }
+        catch (Throwable error)
+        {
+            restExceptionHandler.captureRuntimeExceptions(response, error, methodName, auditLog);
+        }
+
+        restCallLogger.logRESTCallReturn(token, response);
+        return response;
+    }
+
+
+    /**
+     * Attach a path segment specification for a file to the data structure that describes the fields that the content of the file must have.
+     *
+     * @param serverName name of called server
+     * @param pathSegmentSpecificationGUID unique identifier of the path segment specification
+     * @param dataStructureGUID unique identifier of the data structure
+     * @param requestBody properties for the request
+     *
+     * @return void or
+     *  InvalidParameterException  one of the parameters is invalid.
+     *  PropertyServerException    a problem retrieving information from the property server(s).
+     *  UserNotAuthorizedException the requesting user is not authorized to issue this request.
+     */
+    public VoidResponse linkPathSegmentContent(String                     serverName,
+                                             String                     pathSegmentSpecificationGUID,
+                                             String                     dataStructureGUID,
+                                             NewRelationshipRequestBody requestBody)
+    {
+        final String methodName = "linkPathSegmentContent";
+
+        RESTCallToken token = restCallLogger.logRESTCall(serverName, methodName, requestBody);
+
+        VoidResponse response = new VoidResponse();
+        AuditLog     auditLog = null;
+
+        try
+        {
+            String userId = super.getUser(instanceHandler.getServiceName(), methodName);
+
+            restCallLogger.setUserId(token, userId);
+
+            auditLog = instanceHandler.getAuditLog(userId, serverName, methodName);
+
+            FolderLayoutHandler handler = instanceHandler.getFolderLayoutHandler(userId, serverName, methodName);
+
+            if (requestBody != null)
+            {
+                if (requestBody.getProperties() instanceof PathSegmentContentProperties pathSegmentContentProperties)
+                {
+                    handler.linkPathSegmentContent(userId,
+                                                 pathSegmentSpecificationGUID,
+                                                 dataStructureGUID,
+                                                 requestBody,
+                                                 pathSegmentContentProperties);
+                }
+                else if (requestBody.getProperties() == null)
+                {
+                    handler.linkPathSegmentContent(userId,
+                                                 pathSegmentSpecificationGUID,
+                                                 dataStructureGUID,
+                                                 requestBody,
+                                                 null);
+                }
+                else
+                {
+                    restExceptionHandler.handleInvalidPropertiesObject(PathSegmentContentProperties.class.getName(), methodName);
+                }
+            }
+            else
+            {
+                handler.linkPathSegmentContent(userId,
+                                             pathSegmentSpecificationGUID,
+                                             dataStructureGUID,
+                                             null,
+                                             null);
+            }
+        }
+        catch (Throwable error)
+        {
+            restExceptionHandler.captureRuntimeExceptions(response, error, methodName, auditLog);
+        }
+
+        restCallLogger.logRESTCallReturn(token, response);
+        return response;
+    }
+
+
+    /**
+     * Detach a path segment specification for a file from a data structure that describes the fields that the content of the file must have.
+     *
+     * @param serverName name of called server
+     * @param pathSegmentSpecificationGUID unique identifier of the path segment specification
+     * @param dataStructureGUID unique identifier of the data structure
+     * @param requestBody properties for the request
+     *
+     * @return void or
+     *  InvalidParameterException  one of the parameters is invalid.
+     *  PropertyServerException    a problem retrieving information from the property server(s).
+     *  UserNotAuthorizedException the requesting user is not authorized to issue this request.
+     */
+    public VoidResponse detachPathSegmentContent(String                        serverName,
+                                               String                        pathSegmentSpecificationGUID,
+                                               String                        dataStructureGUID,
+                                               DeleteRelationshipRequestBody requestBody)
+    {
+        final String methodName = "detachPathSegmentContent";
+
+        RESTCallToken token = restCallLogger.logRESTCall(serverName, methodName, requestBody);
+
+        VoidResponse response = new VoidResponse();
+        AuditLog     auditLog = null;
+
+        try
+        {
+            String userId = super.getUser(instanceHandler.getServiceName(), methodName);
+
+            restCallLogger.setUserId(token, userId);
+
+            auditLog = instanceHandler.getAuditLog(userId, serverName, methodName);
+
+            FolderLayoutHandler handler = instanceHandler.getFolderLayoutHandler(userId, serverName, methodName);
+
+            handler.detachPathSegmentContent(userId, pathSegmentSpecificationGUID, dataStructureGUID, requestBody);
+        }
+        catch (Throwable error)
+        {
+            restExceptionHandler.captureRuntimeExceptions(response, error, methodName, auditLog);
+        }
+
+        restCallLogger.logRESTCallReturn(token, response);
+        return response;
+    }
+
+
+    /**
+     * Attach a data field to a data value that is a value of the data field.
+     *
+     * @param serverName name of called server
+     * @param dataFieldGUID unique identifier of the data field
+     * @param dataValueGUID unique identifier of the data value
+     * @param requestBody properties for the request
+     *
+     * @return void or
+     *  InvalidParameterException  one of the parameters is invalid.
+     *  PropertyServerException    a problem retrieving information from the property server(s).
+     *  UserNotAuthorizedException the requesting user is not authorized to issue this request.
+     */
+    public VoidResponse linkDataFieldValue(String                     serverName,
+                                           String                     dataFieldGUID,
+                                           String                     dataValueGUID,
+                                           NewRelationshipRequestBody requestBody)
+    {
+        final String methodName = "linkDataFieldValue";
+
+        RESTCallToken token = restCallLogger.logRESTCall(serverName, methodName, requestBody);
+
+        VoidResponse response = new VoidResponse();
+        AuditLog     auditLog = null;
+
+        try
+        {
+            String userId = super.getUser(instanceHandler.getServiceName(), methodName);
+
+            restCallLogger.setUserId(token, userId);
+
+            auditLog = instanceHandler.getAuditLog(userId, serverName, methodName);
+
+            FolderLayoutHandler handler = instanceHandler.getFolderLayoutHandler(userId, serverName, methodName);
+
+            if (requestBody != null)
+            {
+                if (requestBody.getProperties() instanceof DataFieldValueProperties dataFieldValueProperties)
+                {
+                    handler.linkDataFieldValue(userId,
+                                               dataFieldGUID,
+                                               dataValueGUID,
+                                               requestBody,
+                                               dataFieldValueProperties);
+                }
+                else if (requestBody.getProperties() == null)
+                {
+                    handler.linkDataFieldValue(userId,
+                                               dataFieldGUID,
+                                               dataValueGUID,
+                                               requestBody,
+                                               null);
+                }
+                else
+                {
+                    restExceptionHandler.handleInvalidPropertiesObject(DataFieldValueProperties.class.getName(), methodName);
+                }
+            }
+            else
+            {
+                handler.linkDataFieldValue(userId,
+                                           dataFieldGUID,
+                                           dataValueGUID,
+                                           null,
+                                           null);
+            }
+        }
+        catch (Throwable error)
+        {
+            restExceptionHandler.captureRuntimeExceptions(response, error, methodName, auditLog);
+        }
+
+        restCallLogger.logRESTCallReturn(token, response);
+        return response;
+    }
+
+
+    /**
+     * Detach a data field from a data value that is a value of the data field.
+     *
+     * @param serverName name of called server
+     * @param dataFieldGUID unique identifier of the data field
+     * @param dataValueGUID unique identifier of the data value
+     * @param requestBody properties for the request
+     *
+     * @return void or
+     *  InvalidParameterException  one of the parameters is invalid.
+     *  PropertyServerException    a problem retrieving information from the property server(s).
+     *  UserNotAuthorizedException the requesting user is not authorized to issue this request.
+     */
+    public VoidResponse detachDataFieldValue(String                        serverName,
+                                             String                        dataFieldGUID,
+                                             String                        dataValueGUID,
+                                             DeleteRelationshipRequestBody requestBody)
+    {
+        final String methodName = "detachDataFieldValue";
+
+        RESTCallToken token = restCallLogger.logRESTCall(serverName, methodName, requestBody);
+
+        VoidResponse response = new VoidResponse();
+        AuditLog     auditLog = null;
+
+        try
+        {
+            String userId = super.getUser(instanceHandler.getServiceName(), methodName);
+
+            restCallLogger.setUserId(token, userId);
+
+            auditLog = instanceHandler.getAuditLog(userId, serverName, methodName);
+
+            FolderLayoutHandler handler = instanceHandler.getFolderLayoutHandler(userId, serverName, methodName);
+
+            handler.detachDataFieldValue(userId, dataFieldGUID, dataValueGUID, requestBody);
+        }
+        catch (Throwable error)
+        {
+            restExceptionHandler.captureRuntimeExceptions(response, error, methodName, auditLog);
+        }
+
+        restCallLogger.logRESTCallReturn(token, response);
+        return response;
+    }
+
+
+    /**
+     * Attach a data folder layout specification to a data folder layout specification that it extends.
+     *
+     * @param serverName name of called server
+     * @param extensionSpecificationGUID unique identifier of the data folder layout specification that extends the other
+     * @param baseSpecificationGUID unique identifier of the data folder layout specification that is extended
+     * @param requestBody properties for the request
+     *
+     * @return void or
+     *  InvalidParameterException  one of the parameters is invalid.
+     *  PropertyServerException    a problem retrieving information from the property server(s).
+     *  UserNotAuthorizedException the requesting user is not authorized to issue this request.
+     */
+    public VoidResponse linkDataFolderLayoutExtension(String                     serverName,
+                                                      String                     extensionSpecificationGUID,
+                                                      String                     baseSpecificationGUID,
+                                                      NewRelationshipRequestBody requestBody)
+    {
+        final String methodName = "linkDataFolderLayoutExtension";
+
+        RESTCallToken token = restCallLogger.logRESTCall(serverName, methodName, requestBody);
+
+        VoidResponse response = new VoidResponse();
+        AuditLog     auditLog = null;
+
+        try
+        {
+            String userId = super.getUser(instanceHandler.getServiceName(), methodName);
+
+            restCallLogger.setUserId(token, userId);
+
+            auditLog = instanceHandler.getAuditLog(userId, serverName, methodName);
+
+            FolderLayoutHandler handler = instanceHandler.getFolderLayoutHandler(userId, serverName, methodName);
+
+            if (requestBody != null)
+            {
+                if (requestBody.getProperties() instanceof DataFolderLayoutExtensionProperties dataFolderLayoutExtensionProperties)
+                {
+                    handler.linkDataFolderLayoutExtension(userId,
+                                                          extensionSpecificationGUID,
+                                                          baseSpecificationGUID,
+                                                          requestBody,
+                                                          dataFolderLayoutExtensionProperties);
+                }
+                else if (requestBody.getProperties() == null)
+                {
+                    handler.linkDataFolderLayoutExtension(userId,
+                                                          extensionSpecificationGUID,
+                                                          baseSpecificationGUID,
+                                                          requestBody,
+                                                          null);
+                }
+                else
+                {
+                    restExceptionHandler.handleInvalidPropertiesObject(DataFolderLayoutExtensionProperties.class.getName(), methodName);
+                }
+            }
+            else
+            {
+                handler.linkDataFolderLayoutExtension(userId,
+                                                      extensionSpecificationGUID,
+                                                      baseSpecificationGUID,
+                                                      null,
+                                                      null);
+            }
+        }
+        catch (Throwable error)
+        {
+            restExceptionHandler.captureRuntimeExceptions(response, error, methodName, auditLog);
+        }
+
+        restCallLogger.logRESTCallReturn(token, response);
+        return response;
+    }
+
+
+    /**
+     * Detach a data folder layout specification from a data folder layout specification that it extends.
+     *
+     * @param serverName name of called server
+     * @param extensionSpecificationGUID unique identifier of the data folder layout specification that extends the other
+     * @param baseSpecificationGUID unique identifier of the data folder layout specification that is extended
+     * @param requestBody properties for the request
+     *
+     * @return void or
+     *  InvalidParameterException  one of the parameters is invalid.
+     *  PropertyServerException    a problem retrieving information from the property server(s).
+     *  UserNotAuthorizedException the requesting user is not authorized to issue this request.
+     */
+    public VoidResponse detachDataFolderLayoutExtension(String                        serverName,
+                                                        String                        extensionSpecificationGUID,
+                                                        String                        baseSpecificationGUID,
+                                                        DeleteRelationshipRequestBody requestBody)
+    {
+        final String methodName = "detachDataFolderLayoutExtension";
+
+        RESTCallToken token = restCallLogger.logRESTCall(serverName, methodName, requestBody);
+
+        VoidResponse response = new VoidResponse();
+        AuditLog     auditLog = null;
+
+        try
+        {
+            String userId = super.getUser(instanceHandler.getServiceName(), methodName);
+
+            restCallLogger.setUserId(token, userId);
+
+            auditLog = instanceHandler.getAuditLog(userId, serverName, methodName);
+
+            FolderLayoutHandler handler = instanceHandler.getFolderLayoutHandler(userId, serverName, methodName);
+
+            handler.detachDataFolderLayoutExtension(userId, extensionSpecificationGUID, baseSpecificationGUID, requestBody);
+        }
+        catch (Throwable error)
+        {
+            restExceptionHandler.captureRuntimeExceptions(response, error, methodName, auditLog);
+        }
+
+        restCallLogger.logRESTCallReturn(token, response);
+        return response;
+    }
+
+
+    /**
+     * Attach a governance definition, such as a layout standard rule, to the data folder layout specification that it requires.
+     *
+     * @param serverName name of called server
+     * @param governanceDefinitionGUID unique identifier of the governance definition, such as a layout standard rule
+     * @param dataFolderLayoutSpecificationGUID unique identifier of the data folder layout specification
+     * @param requestBody properties for the request
+     *
+     * @return void or
+     *  InvalidParameterException  one of the parameters is invalid.
+     *  PropertyServerException    a problem retrieving information from the property server(s).
+     *  UserNotAuthorizedException the requesting user is not authorized to issue this request.
+     */
+    public VoidResponse linkDataFolderLayoutDefinition(String                     serverName,
+                                                       String                     governanceDefinitionGUID,
+                                                       String                     dataFolderLayoutSpecificationGUID,
+                                                       NewRelationshipRequestBody requestBody)
+    {
+        final String methodName = "linkDataFolderLayoutDefinition";
+
+        RESTCallToken token = restCallLogger.logRESTCall(serverName, methodName, requestBody);
+
+        VoidResponse response = new VoidResponse();
+        AuditLog     auditLog = null;
+
+        try
+        {
+            String userId = super.getUser(instanceHandler.getServiceName(), methodName);
+
+            restCallLogger.setUserId(token, userId);
+
+            auditLog = instanceHandler.getAuditLog(userId, serverName, methodName);
+
+            FolderLayoutHandler handler = instanceHandler.getFolderLayoutHandler(userId, serverName, methodName);
+
+            if (requestBody != null)
+            {
+                if (requestBody.getProperties() instanceof DataFolderLayoutDefinitionProperties dataFolderLayoutDefinitionProperties)
+                {
+                    handler.linkDataFolderLayoutDefinition(userId,
+                                                           governanceDefinitionGUID,
+                                                           dataFolderLayoutSpecificationGUID,
+                                                           requestBody,
+                                                           dataFolderLayoutDefinitionProperties);
+                }
+                else if (requestBody.getProperties() == null)
+                {
+                    handler.linkDataFolderLayoutDefinition(userId,
+                                                           governanceDefinitionGUID,
+                                                           dataFolderLayoutSpecificationGUID,
+                                                           requestBody,
+                                                           null);
+                }
+                else
+                {
+                    restExceptionHandler.handleInvalidPropertiesObject(DataFolderLayoutDefinitionProperties.class.getName(), methodName);
+                }
+            }
+            else
+            {
+                handler.linkDataFolderLayoutDefinition(userId,
+                                                       governanceDefinitionGUID,
+                                                       dataFolderLayoutSpecificationGUID,
+                                                       null,
+                                                       null);
+            }
+        }
+        catch (Throwable error)
+        {
+            restExceptionHandler.captureRuntimeExceptions(response, error, methodName, auditLog);
+        }
+
+        restCallLogger.logRESTCallReturn(token, response);
+        return response;
+    }
+
+
+    /**
+     * Detach a governance definition from a data folder layout specification that it requires.
+     *
+     * @param serverName name of called server
+     * @param governanceDefinitionGUID unique identifier of the governance definition, such as a layout standard rule
+     * @param dataFolderLayoutSpecificationGUID unique identifier of the data folder layout specification
+     * @param requestBody properties for the request
+     *
+     * @return void or
+     *  InvalidParameterException  one of the parameters is invalid.
+     *  PropertyServerException    a problem retrieving information from the property server(s).
+     *  UserNotAuthorizedException the requesting user is not authorized to issue this request.
+     */
+    public VoidResponse detachDataFolderLayoutDefinition(String                        serverName,
+                                                         String                        governanceDefinitionGUID,
+                                                         String                        dataFolderLayoutSpecificationGUID,
+                                                         DeleteRelationshipRequestBody requestBody)
+    {
+        final String methodName = "detachDataFolderLayoutDefinition";
+
+        RESTCallToken token = restCallLogger.logRESTCall(serverName, methodName, requestBody);
+
+        VoidResponse response = new VoidResponse();
+        AuditLog     auditLog = null;
+
+        try
+        {
+            String userId = super.getUser(instanceHandler.getServiceName(), methodName);
+
+            restCallLogger.setUserId(token, userId);
+
+            auditLog = instanceHandler.getAuditLog(userId, serverName, methodName);
+
+            FolderLayoutHandler handler = instanceHandler.getFolderLayoutHandler(userId, serverName, methodName);
+
+            handler.detachDataFolderLayoutDefinition(userId, governanceDefinitionGUID, dataFolderLayoutSpecificationGUID, requestBody);
+        }
+        catch (Throwable error)
+        {
+            restExceptionHandler.captureRuntimeExceptions(response, error, methodName, auditLog);
+        }
+
+        restCallLogger.logRESTCallReturn(token, response);
+        return response;
+    }
+
+
+    /**
+     * Attach a data folder layout specification to a directory schema type whose path names were matched against it.
+     *
+     * @param serverName name of called server
+     * @param dataFolderLayoutSpecificationGUID unique identifier of the data folder layout specification
+     * @param directorySchemaTypeGUID unique identifier of the directory schema type
+     * @param requestBody properties for the request
+     *
+     * @return void or
+     *  InvalidParameterException  one of the parameters is invalid.
+     *  PropertyServerException    a problem retrieving information from the property server(s).
+     *  UserNotAuthorizedException the requesting user is not authorized to issue this request.
+     */
+    public VoidResponse linkDirectorySchemaTypeDefinition(String                     serverName,
+                                                          String                     dataFolderLayoutSpecificationGUID,
+                                                          String                     directorySchemaTypeGUID,
+                                                          NewRelationshipRequestBody requestBody)
+    {
+        final String methodName = "linkDirectorySchemaTypeDefinition";
+
+        RESTCallToken token = restCallLogger.logRESTCall(serverName, methodName, requestBody);
+
+        VoidResponse response = new VoidResponse();
+        AuditLog     auditLog = null;
+
+        try
+        {
+            String userId = super.getUser(instanceHandler.getServiceName(), methodName);
+
+            restCallLogger.setUserId(token, userId);
+
+            auditLog = instanceHandler.getAuditLog(userId, serverName, methodName);
+
+            FolderLayoutHandler handler = instanceHandler.getFolderLayoutHandler(userId, serverName, methodName);
+
+            if (requestBody != null)
+            {
+                if (requestBody.getProperties() instanceof DirectorySchemaTypeDefinitionProperties directorySchemaTypeDefinitionProperties)
+                {
+                    handler.linkDirectorySchemaTypeDefinition(userId,
+                                                              dataFolderLayoutSpecificationGUID,
+                                                              directorySchemaTypeGUID,
+                                                              requestBody,
+                                                              directorySchemaTypeDefinitionProperties);
+                }
+                else if (requestBody.getProperties() == null)
+                {
+                    handler.linkDirectorySchemaTypeDefinition(userId,
+                                                              dataFolderLayoutSpecificationGUID,
+                                                              directorySchemaTypeGUID,
+                                                              requestBody,
+                                                              null);
+                }
+                else
+                {
+                    restExceptionHandler.handleInvalidPropertiesObject(DirectorySchemaTypeDefinitionProperties.class.getName(), methodName);
+                }
+            }
+            else
+            {
+                handler.linkDirectorySchemaTypeDefinition(userId,
+                                                          dataFolderLayoutSpecificationGUID,
+                                                          directorySchemaTypeGUID,
+                                                          null,
+                                                          null);
+            }
+        }
+        catch (Throwable error)
+        {
+            restExceptionHandler.captureRuntimeExceptions(response, error, methodName, auditLog);
+        }
+
+        restCallLogger.logRESTCallReturn(token, response);
+        return response;
+    }
+
+
+    /**
+     * Detach a data folder layout specification from a directory schema type whose path names were matched against it.
+     *
+     * @param serverName name of called server
+     * @param dataFolderLayoutSpecificationGUID unique identifier of the data folder layout specification
+     * @param directorySchemaTypeGUID unique identifier of the directory schema type
+     * @param requestBody properties for the request
+     *
+     * @return void or
+     *  InvalidParameterException  one of the parameters is invalid.
+     *  PropertyServerException    a problem retrieving information from the property server(s).
+     *  UserNotAuthorizedException the requesting user is not authorized to issue this request.
+     */
+    public VoidResponse detachDirectorySchemaTypeDefinition(String                        serverName,
+                                                            String                        dataFolderLayoutSpecificationGUID,
+                                                            String                        directorySchemaTypeGUID,
+                                                            DeleteRelationshipRequestBody requestBody)
+    {
+        final String methodName = "detachDirectorySchemaTypeDefinition";
+
+        RESTCallToken token = restCallLogger.logRESTCall(serverName, methodName, requestBody);
+
+        VoidResponse response = new VoidResponse();
+        AuditLog     auditLog = null;
+
+        try
+        {
+            String userId = super.getUser(instanceHandler.getServiceName(), methodName);
+
+            restCallLogger.setUserId(token, userId);
+
+            auditLog = instanceHandler.getAuditLog(userId, serverName, methodName);
+
+            FolderLayoutHandler handler = instanceHandler.getFolderLayoutHandler(userId, serverName, methodName);
+
+            handler.detachDirectorySchemaTypeDefinition(userId, dataFolderLayoutSpecificationGUID, directorySchemaTypeGUID, requestBody);
+        }
+        catch (Throwable error)
+        {
+            restExceptionHandler.captureRuntimeExceptions(response, error, methodName, auditLog);
+        }
+
+        restCallLogger.logRESTCallReturn(token, response);
+        return response;
+    }
+
+
+    /**
+     * Attach a path segment specification to a path segment attribute that describes files or directories that match it.
+     *
+     * @param serverName name of called server
+     * @param pathSegmentSpecificationGUID unique identifier of the path segment specification
+     * @param pathSegmentAttributeGUID unique identifier of the path segment attribute
+     * @param requestBody properties for the request
+     *
+     * @return void or
+     *  InvalidParameterException  one of the parameters is invalid.
+     *  PropertyServerException    a problem retrieving information from the property server(s).
+     *  UserNotAuthorizedException the requesting user is not authorized to issue this request.
+     */
+    public VoidResponse linkPathSegmentDefinition(String                     serverName,
+                                                  String                     pathSegmentSpecificationGUID,
+                                                  String                     pathSegmentAttributeGUID,
+                                                  NewRelationshipRequestBody requestBody)
+    {
+        final String methodName = "linkPathSegmentDefinition";
+
+        RESTCallToken token = restCallLogger.logRESTCall(serverName, methodName, requestBody);
+
+        VoidResponse response = new VoidResponse();
+        AuditLog     auditLog = null;
+
+        try
+        {
+            String userId = super.getUser(instanceHandler.getServiceName(), methodName);
+
+            restCallLogger.setUserId(token, userId);
+
+            auditLog = instanceHandler.getAuditLog(userId, serverName, methodName);
+
+            FolderLayoutHandler handler = instanceHandler.getFolderLayoutHandler(userId, serverName, methodName);
+
+            if (requestBody != null)
+            {
+                if (requestBody.getProperties() instanceof PathSegmentDefinitionProperties pathSegmentDefinitionProperties)
+                {
+                    handler.linkPathSegmentDefinition(userId,
+                                                      pathSegmentSpecificationGUID,
+                                                      pathSegmentAttributeGUID,
+                                                      requestBody,
+                                                      pathSegmentDefinitionProperties);
+                }
+                else if (requestBody.getProperties() == null)
+                {
+                    handler.linkPathSegmentDefinition(userId,
+                                                      pathSegmentSpecificationGUID,
+                                                      pathSegmentAttributeGUID,
+                                                      requestBody,
+                                                      null);
+                }
+                else
+                {
+                    restExceptionHandler.handleInvalidPropertiesObject(PathSegmentDefinitionProperties.class.getName(), methodName);
+                }
+            }
+            else
+            {
+                handler.linkPathSegmentDefinition(userId,
+                                                  pathSegmentSpecificationGUID,
+                                                  pathSegmentAttributeGUID,
+                                                  null,
+                                                  null);
+            }
+        }
+        catch (Throwable error)
+        {
+            restExceptionHandler.captureRuntimeExceptions(response, error, methodName, auditLog);
+        }
+
+        restCallLogger.logRESTCallReturn(token, response);
+        return response;
+    }
+
+
+    /**
+     * Detach a path segment specification from a path segment attribute that describes files or directories that match it.
+     *
+     * @param serverName name of called server
+     * @param pathSegmentSpecificationGUID unique identifier of the path segment specification
+     * @param pathSegmentAttributeGUID unique identifier of the path segment attribute
+     * @param requestBody properties for the request
+     *
+     * @return void or
+     *  InvalidParameterException  one of the parameters is invalid.
+     *  PropertyServerException    a problem retrieving information from the property server(s).
+     *  UserNotAuthorizedException the requesting user is not authorized to issue this request.
+     */
+    public VoidResponse detachPathSegmentDefinition(String                        serverName,
+                                                    String                        pathSegmentSpecificationGUID,
+                                                    String                        pathSegmentAttributeGUID,
+                                                    DeleteRelationshipRequestBody requestBody)
+    {
+        final String methodName = "detachPathSegmentDefinition";
+
+        RESTCallToken token = restCallLogger.logRESTCall(serverName, methodName, requestBody);
+
+        VoidResponse response = new VoidResponse();
+        AuditLog     auditLog = null;
+
+        try
+        {
+            String userId = super.getUser(instanceHandler.getServiceName(), methodName);
+
+            restCallLogger.setUserId(token, userId);
+
+            auditLog = instanceHandler.getAuditLog(userId, serverName, methodName);
+
+            FolderLayoutHandler handler = instanceHandler.getFolderLayoutHandler(userId, serverName, methodName);
+
+            handler.detachPathSegmentDefinition(userId, pathSegmentSpecificationGUID, pathSegmentAttributeGUID, requestBody);
         }
         catch (Throwable error)
         {

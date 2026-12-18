@@ -1,18 +1,28 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /* Copyright Contributors to the ODPi Egeria project. */
 
-package org.odpi.openmetadata.adapters.connectors.surveyaction.surveyfolder.layout;
+package org.odpi.openmetadata.frameworks.openmetadata.folderlayout;
 
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * LayoutValidation is the result of checking a directory tree against a layout.
+ * LayoutValidation is the result of checking a directory tree against a layout specification.
  */
 public class LayoutValidation
 {
-    private final List<PathViolation> violations   = new ArrayList<>();
-    private       long                checkedCount = 0;
+    private final List<PathViolation> violations     = new ArrayList<>();
+    private       long                checkedCount   = 0;
+    private       long                uncheckedCount = 0;
+    private final ObservedSegment     observedRoot   = new ObservedSegment(LayoutSegment.DIRECTORY, ".", null, false);
+
+
+    /**
+     * Default constructor
+     */
+    public LayoutValidation()
+    {
+    }
 
 
     /**
@@ -21,6 +31,15 @@ public class LayoutValidation
     void countCheck()
     {
         checkedCount++;
+    }
+
+
+    /**
+     * Record that a file or directory was found that the specification allows and does not check.
+     */
+    void countUnchecked()
+    {
+        uncheckedCount++;
     }
 
 
@@ -55,6 +74,41 @@ public class LayoutValidation
     public long getCheckedCount()
     {
         return checkedCount;
+    }
+
+
+    /**
+     * Return the number of files and directories found that the specification allows and does not check.
+     * Nothing inside such a directory is counted.
+     *
+     * @return count
+     */
+    public long getUncheckedCount()
+    {
+        return uncheckedCount;
+    }
+
+
+    /**
+     * Return the segments that were found directly inside the checked directory.  Each has the segments found
+     * inside its directories.
+     *
+     * @return list of observed segments
+     */
+    public List<ObservedSegment> getObservedSegments()
+    {
+        return observedRoot.getChildren();
+    }
+
+
+    /**
+     * Return the holder of the segments found directly inside the checked directory.
+     *
+     * @return observed segment for the checked directory
+     */
+    ObservedSegment getObservedRoot()
+    {
+        return observedRoot;
     }
 
 
