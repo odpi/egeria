@@ -5,15 +5,17 @@ package org.odpi.openmetadata.frameworks.auditlog;
 import org.odpi.openmetadata.frameworks.auditlog.messagesets.AuditLogMessageDefinition;
 import org.testng.annotations.Test;
 
+import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.List;
 
 import static org.testng.Assert.assertEquals;
 import static org.testng.Assert.assertNull;
+import static org.testng.Assert.assertTrue;
 
 /**
- * A child audit log is listed in its parent's report until it is released.  Releasing it stops the parent holding
- * it, without stopping its records reaching the destination.
+ * A child audit log is listed in its parent's report until it is released, or until nothing else uses it.
+ * Releasing it stops the parent holding it, without stopping its records reaching the destination.
  */
 public class AuditLogReleaseTest
 {
@@ -82,6 +84,26 @@ public class AuditLogReleaseTest
         parent.releaseChildAuditLog(child);
 
         assertNull(parent.getReport().getChildAuditLogReports());
+    }
+
+
+    @Test
+    public void testParentDoesNotKeepUnusedChild() throws InterruptedException
+    {
+        AuditLog parent = getAuditLog(new RecordingDestination());
+        AuditLog kept   = parent.createNewAuditLog(2, ComponentDevelopmentStatus.STABLE, "Kept", "Kept", null);
+
+        WeakReference<AuditLog> dropped = new WeakReference<>(parent.createNewAuditLog(3, ComponentDevelopmentStatus.STABLE, "Dropped", "Dropped", null));
+
+        for (int attempt = 0; (attempt < 50) && (dropped.get() != null); attempt++)
+        {
+            System.gc();
+            Thread.sleep(20);
+        }
+
+        assertNull(dropped.get(), "parent still holds a child that nothing else uses");
+        assertEquals(getChildNames(parent), List.of("Kept"));
+        assertTrue(kept.getReport() != null);
     }
 
 

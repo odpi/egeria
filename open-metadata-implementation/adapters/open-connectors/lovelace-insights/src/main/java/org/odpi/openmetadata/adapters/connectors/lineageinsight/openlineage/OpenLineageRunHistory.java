@@ -10,6 +10,7 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * OpenLineageRunHistory is the in-memory model of a window of OpenLineage events read from a log store.
@@ -307,6 +308,7 @@ public class OpenLineageRunHistory
     private       int                      unreadableEvents = 0;
     private       Date                     earliestEvent   = null;
     private       Date                     latestEvent     = null;
+    private       Set<String>              retriedRunIds   = null;
 
 
     /**
@@ -530,5 +532,29 @@ public class OpenLineageRunHistory
     public Date getLatestEvent()
     {
         return latestEvent;
+    }
+
+
+    /**
+     * Record the runs that a run in the window retried.  A reader that does not hold every run in the window at
+     * once (see OpenLineageDatabaseLogStoreReader.readRunsByJob) supplies them, since a retry may belong to a
+     * different job from the run it retries.
+     *
+     * @param retriedRunIds identifiers of the retried runs
+     */
+    public void recordRetriedRunIds(Set<String> retriedRunIds)
+    {
+        this.retriedRunIds = retriedRunIds;
+    }
+
+
+    /**
+     * Return the runs that a run in the window retried, if a reader recorded them.
+     *
+     * @return identifiers of the retried runs, or null if they must be found from the runs in the history
+     */
+    public Set<String> getRetriedRunIds()
+    {
+        return retriedRunIds;
     }
 }

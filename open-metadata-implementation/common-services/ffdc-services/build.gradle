@@ -24,6 +24,10 @@ dependencies {
     implementation 'org.springframework:spring-core'
     testImplementation project(':open-metadata-test:open-metadata-ut')
     testImplementation 'org.testng:testng'
+    // The JDK REST client connector, created by the clients under test, loads these at run time
+    testRuntimeOnly project(':open-metadata-implementation:adapters:open-connectors')
+    testRuntimeOnly project(':open-metadata-implementation:user-security:token-manager')
+    testRuntimeOnly project(':open-metadata-implementation:adapters:authentication-plugins:http-helper')
 }
 
 description = 'FFDC Common Services'

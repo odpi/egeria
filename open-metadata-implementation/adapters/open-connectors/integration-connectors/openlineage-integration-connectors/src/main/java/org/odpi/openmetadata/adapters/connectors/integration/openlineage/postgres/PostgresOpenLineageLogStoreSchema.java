@@ -404,6 +404,89 @@ public class PostgresOpenLineageLogStoreSchema
 
 
     /**
+     * The runs that had an event in the window, grouped by job and oldest first within each job.  With the
+     * statement that follows, it lets a reader work through the runs one job at a time as they are returned,
+     * rather than hold every run in the window at once.
+     *
+     * @return SQL
+     */
+    public String getRunsByJobInWindowSQL()
+    {
+        return "SELECT run_id, job_namespace, job_name, status, start_time, end_time, first_event_time, last_event_time, governance_action, " +
+                "prior_run_id, retry_attempt, sweep_name, design_point " +
+                "FROM " + table(RUN_TABLE) + " WHERE last_event_time >= ? AND first_event_time <= ? " +
+                "ORDER BY job_namespace, job_name, first_event_time";
+    }
+
+
+    /**
+     * The volumes of the datasets read or written by the runs that had an event in the window, grouped by job in
+     * the same order as getRunsByJobInWindowSQL.
+     *
+     * @return SQL
+     */
+    public String getRunVolumesByJobInWindowSQL()
+    {
+        return "SELECT d.run_id, d.direction, d.dataset_namespace, d.dataset_name, d.row_count, d.size_bytes, r.job_namespace, r.job_name " +
+                "FROM " + table(RUN_DATASET_TABLE) + " d JOIN " + table(RUN_TABLE) + " r ON r.run_id = d.run_id " +
+                "WHERE r.last_event_time >= ? AND r.first_event_time <= ? ORDER BY r.job_namespace, r.job_name";
+    }
+
+
+    /**
+     * The datasets read or written by the runs that had an event in the window, grouped by dataset and oldest first
+     * within each dataset.  It lets a reader work through the reads and writes one dataset at a time as they are
+     * returned.
+     *
+     * @return SQL
+     */
+    public String getRunDatasetsByDatasetInWindowSQL()
+    {
+        return "SELECT d.run_id, d.direction, d.dataset_namespace, d.dataset_name, d.event_time, d.event_type, d.row_count, d.size_bytes, " +
+                "d.file_count, d.lifecycle_state_change, d.subset_type, d.dataset_version, r.job_namespace, r.job_name " +
+                "FROM " + table(RUN_DATASET_TABLE) + " d JOIN " + table(RUN_TABLE) + " r ON r.run_id = d.run_id " +
+                "WHERE r.last_event_time >= ? AND r.first_event_time <= ? ORDER BY d.dataset_namespace, d.dataset_name, d.event_time";
+    }
+
+
+    /**
+     * The assertions reported in the window, grouped by dataset and oldest first within each dataset.
+     *
+     * @return SQL
+     */
+    public String getAssertionsByDatasetInWindowSQL()
+    {
+        return "SELECT event_time, run_id, job_namespace, job_name, dataset_namespace, dataset_name, assertion, column_name, success, severity, assertion_name " +
+                "FROM " + table(ASSERTION_TABLE) + " WHERE event_time >= ? AND event_time <= ? ORDER BY dataset_namespace, dataset_name, event_time";
+    }
+
+
+    /**
+     * The tests reported in the window, grouped by job and oldest first within each job.
+     *
+     * @return SQL
+     */
+    public String getTestsByJobInWindowSQL()
+    {
+        return "SELECT event_time, run_id, job_namespace, job_name, test_name, status, test_type, severity " +
+                "FROM " + table(TEST_TABLE) + " WHERE event_time >= ? AND event_time <= ? ORDER BY job_namespace, job_name, event_time";
+    }
+
+
+    /**
+     * The runs that a run with an event in the window retried (from its run retry facet).  A retry may belong to a
+     * different job from the run it retries, so a reader working one job at a time needs these first.
+     *
+     * @return SQL
+     */
+    public String getRetriedRunIdsInWindowSQL()
+    {
+        return "SELECT DISTINCT prior_run_id FROM " + table(RUN_TABLE) +
+                " WHERE last_event_time >= ? AND first_event_time <= ? AND prior_run_id IS NOT NULL";
+    }
+
+
+    /**
      * The assertions reported in the window, oldest first.
      *
      * @return SQL

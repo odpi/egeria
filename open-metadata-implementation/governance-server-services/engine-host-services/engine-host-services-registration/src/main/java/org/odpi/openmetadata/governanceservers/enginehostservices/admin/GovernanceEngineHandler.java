@@ -647,11 +647,18 @@ public abstract class GovernanceEngineHandler
          */
         synchronized void clear()
         {
+            Map<String, GovernanceServiceCache> oldLookupTable = governanceServiceLookupTable;
+
             governanceServiceLookupTable = new HashMap<>();
+
+            for (GovernanceServiceCache governanceServiceCache : oldLookupTable.values())
+            {
+                governanceServiceCache.release();
+            }
         }
 
         /**
-         * Add a new governance service to the map.
+         * Add a new governance service to the map, releasing any cache it replaces.
          *
          * @param governanceRequestType governance request type
          * @param governanceServiceCache mapped governance service
@@ -659,7 +666,12 @@ public abstract class GovernanceEngineHandler
         synchronized void put(String                 governanceRequestType,
                               GovernanceServiceCache governanceServiceCache)
         {
-            governanceServiceLookupTable.put(governanceRequestType, governanceServiceCache);
+            GovernanceServiceCache oldGovernanceServiceCache = governanceServiceLookupTable.put(governanceRequestType, governanceServiceCache);
+
+            if ((oldGovernanceServiceCache != null) && (oldGovernanceServiceCache != governanceServiceCache))
+            {
+                oldGovernanceServiceCache.release();
+            }
         }
 
 
