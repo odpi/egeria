@@ -123,6 +123,14 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Returns the value of the <a href="./org/odpi/openmetadata/frameworks/integration/openlineage/OpenLineageDataSetResolver.ResolvedDataSet.html#param-abstractions"><code>abstractions</code></a> record component.</div>
 </dd>
+<dt><a href="org/odpi/openmetadata/adapters/connectors/lineageinsight/openlineage/OpenLineageDatabaseLogStoreReader.DataSetHistoryConsumer.html#accept(org.odpi.openmetadata.adapters.connectors.lineageinsight.openlineage.OpenLineageRunHistory.DataSetHistory)" class="member-name-link">accept(OpenLineageRunHistory.DataSetHistory)</a> - Method in interface org.odpi.openmetadata.adapters.connectors.lineageinsight.openlineage.<a href="org/odpi/openmetadata/adapters/connectors/lineageinsight/openlineage/OpenLineageDatabaseLogStoreReader.DataSetHistoryConsumer.html" title="interface in org.odpi.openmetadata.adapters.connectors.lineageinsight.openlineage">OpenLineageDatabaseLogStoreReader.DataSetHistoryConsumer</a></dt>
+<dd>
+<div class="block">Process the reads and writes of a dataset.</div>
+</dd>
+<dt><a href="org/odpi/openmetadata/adapters/connectors/lineageinsight/openlineage/OpenLineageDatabaseLogStoreReader.JobHistoryConsumer.html#accept(org.odpi.openmetadata.adapters.connectors.lineageinsight.openlineage.OpenLineageRunHistory.JobHistory)" class="member-name-link">accept(OpenLineageRunHistory.JobHistory)</a> - Method in interface org.odpi.openmetadata.adapters.connectors.lineageinsight.openlineage.<a href="org/odpi/openmetadata/adapters/connectors/lineageinsight/openlineage/OpenLineageDatabaseLogStoreReader.JobHistoryConsumer.html" title="interface in org.odpi.openmetadata.adapters.connectors.lineageinsight.openlineage">OpenLineageDatabaseLogStoreReader.JobHistoryConsumer</a></dt>
+<dd>
+<div class="block">Process the runs of a job.</div>
+</dd>
 <dt><a href="org/odpi/openmetadata/adapters/connectors/governanceactions/verification/TypeDetectorRequestParameter.html#ACCEPTABLE_TYPE_NAMES" class="member-name-link">ACCEPTABLE_TYPE_NAMES</a> - Enum constant in enum class org.odpi.openmetadata.adapters.connectors.governanceactions.verification.<a href="org/odpi/openmetadata/adapters/connectors/governanceactions/verification/TypeDetectorRequestParameter.html" title="enum class in org.odpi.openmetadata.adapters.connectors.governanceactions.verification">TypeDetectorRequestParameter</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="org/odpi/openmetadata/frameworks/opengovernance/controls/RequestParameter.html#ACCEPTABLE_TYPE_NAMES" class="member-name-link">ACCEPTABLE_TYPE_NAMES</a> - Enum constant in enum class org.odpi.openmetadata.frameworks.opengovernance.controls.<a href="org/odpi/openmetadata/frameworks/opengovernance/controls/RequestParameter.html" title="enum class in org.odpi.openmetadata.frameworks.opengovernance.controls">RequestParameter</a></dt>
@@ -5200,6 +5208,23 @@ loadScripts(document, 'script');</script>
 </dd>
 <dt><a href="org/odpi/openmetadata/samples/archiveutilities/governanceengines/SolutionComponent.html#ANALYSE_PATIENT_DATA" class="member-name-link">ANALYSE_PATIENT_DATA</a> - Enum constant in enum class org.odpi.openmetadata.samples.archiveutilities.governanceengines.<a href="org/odpi/openmetadata/samples/archiveutilities/governanceengines/SolutionComponent.html" title="enum class in org.odpi.openmetadata.samples.archiveutilities.governanceengines">SolutionComponent</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="org/odpi/openmetadata/adapters/connectors/lineageinsight/openlineage/LovelaceOpenLineageAnalysisServiceBase.html#analyseDatabaseLogStore(javax.sql.DataSource,java.lang.String)" class="member-name-link">analyseDatabaseLogStore(DataSource, String)</a> - Method in class org.odpi.openmetadata.adapters.connectors.lineageinsight.openlineage.<a href="org/odpi/openmetadata/adapters/connectors/lineageinsight/openlineage/LovelaceOpenLineageAnalysisServiceBase.html" title="class in org.odpi.openmetadata.adapters.connectors.lineageinsight.openlineage">LovelaceOpenLineageAnalysisServiceBase</a></dt>
+<dd>
+<div class="block">Read a log store held in a database and run the analysis.</div>
+</dd>
+<dt><a href="org/odpi/openmetadata/adapters/connectors/lineageinsight/openlineage/LovelaceOpenLineageDataQualitySummaryService.html#analyseDatabaseLogStore(javax.sql.DataSource,java.lang.String)" class="member-name-link">analyseDatabaseLogStore(DataSource, String)</a> - Method in class org.odpi.openmetadata.adapters.connectors.lineageinsight.openlineage.<a href="org/odpi/openmetadata/adapters/connectors/lineageinsight/openlineage/LovelaceOpenLineageDataQualitySummaryService.html" title="class in org.odpi.openmetadata.adapters.connectors.lineageinsight.openlineage">LovelaceOpenLineageDataQualitySummaryService</a></dt>
+<dd>
+<div class="block">Summarise the data quality results in a log store held in a database, one dataset and then one job at a
+ time.</div>
+</dd>
+<dt><a href="org/odpi/openmetadata/adapters/connectors/lineageinsight/openlineage/LovelaceOpenLineageDataScopeService.html#analyseDatabaseLogStore(javax.sql.DataSource,java.lang.String)" class="member-name-link">analyseDatabaseLogStore(DataSource, String)</a> - Method in class org.odpi.openmetadata.adapters.connectors.lineageinsight.openlineage.<a href="org/odpi/openmetadata/adapters/connectors/lineageinsight/openlineage/LovelaceOpenLineageDataScopeService.html" title="class in org.odpi.openmetadata.adapters.connectors.lineageinsight.openlineage">LovelaceOpenLineageDataScopeService</a></dt>
+<dd>
+<div class="block">Refine the data scope of each dataset in a log store held in a database, one dataset at a time.</div>
+</dd>
+<dt><a href="org/odpi/openmetadata/adapters/connectors/lineageinsight/openlineage/LovelaceOpenLineageRunProfilerService.html#analyseDatabaseLogStore(javax.sql.DataSource,java.lang.String)" class="member-name-link">analyseDatabaseLogStore(DataSource, String)</a> - Method in class org.odpi.openmetadata.adapters.connectors.lineageinsight.openlineage.<a href="org/odpi/openmetadata/adapters/connectors/lineageinsight/openlineage/LovelaceOpenLineageRunProfilerService.html" title="class in org.odpi.openmetadata.adapters.connectors.lineageinsight.openlineage">LovelaceOpenLineageRunProfilerService</a></dt>
+<dd>
+<div class="block">Profile the runs of each job in a log store held in a database, one job at a time.</div>
+</dd>
 <dt><a href="org/odpi/openmetadata/adapters/connectors/surveyaction/controls/FolderRequestParameter.html#ANALYSIS_LEVEL" class="member-name-link">ANALYSIS_LEVEL</a> - Enum constant in enum class org.odpi.openmetadata.adapters.connectors.surveyaction.controls.<a href="org/odpi/openmetadata/adapters/connectors/surveyaction/controls/FolderRequestParameter.html" title="enum class in org.odpi.openmetadata.adapters.connectors.surveyaction.controls">FolderRequestParameter</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="org/odpi/openmetadata/frameworks/openmetadata/types/OpenMetadataProperty.html#ANALYSIS_PARAMETERS" class="member-name-link">ANALYSIS_PARAMETERS</a> - Enum constant in enum class org.odpi.openmetadata.frameworks.openmetadata.types.<a href="org/odpi/openmetadata/frameworks/openmetadata/types/OpenMetadataProperty.html" title="enum class in org.odpi.openmetadata.frameworks.openmetadata.types">OpenMetadataProperty</a></dt>
@@ -13293,8 +13318,6 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Return the first child element with a name.</div>
 </dd>
-<dt><a href="org/odpi/openmetadata/frameworks/auditlog/AuditLog.html#childAuditLogs" class="member-name-link">childAuditLogs</a> - Variable in class org.odpi.openmetadata.frameworks.auditlog.<a href="org/odpi/openmetadata/frameworks/auditlog/AuditLog.html" title="class in org.odpi.openmetadata.frameworks.auditlog">AuditLog</a></dt>
-<dd>&nbsp;</dd>
 <dt><a href="org/odpi/openmetadata/adapters/connectors/surveyaction/extractors/format/XMLFormatExtractor.html#childText(org.w3c.dom.Element,java.lang.String)" class="member-name-link">childText(Element, String)</a> - Static method in class org.odpi.openmetadata.adapters.connectors.surveyaction.extractors.format.<a href="org/odpi/openmetadata/adapters/connectors/surveyaction/extractors/format/XMLFormatExtractor.html" title="class in org.odpi.openmetadata.adapters.connectors.surveyaction.extractors.format">XMLFormatExtractor</a></dt>
 <dd>
 <div class="block">Return the text of the first child element with a name.</div>
@@ -34809,6 +34832,18 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Free up any resources held since the connector is no longer needed.</div>
 </dd>
+<dt><a href="org/odpi/openmetadata/adapters/connectors/egeriainfrastructure/extractor/EgeriaExtractor.html#disconnect()" class="member-name-link">disconnect()</a> - Method in class org.odpi.openmetadata.adapters.connectors.egeriainfrastructure.extractor.<a href="org/odpi/openmetadata/adapters/connectors/egeriainfrastructure/extractor/EgeriaExtractor.html" title="class in org.odpi.openmetadata.adapters.connectors.egeriainfrastructure.extractor">EgeriaExtractor</a></dt>
+<dd>
+<div class="block">Release all the clients.</div>
+</dd>
+<dt><a href="org/odpi/openmetadata/adapters/connectors/egeriainfrastructure/platform/OMAGServerPlatformConnector.html#disconnect()" class="member-name-link">disconnect()</a> - Method in class org.odpi.openmetadata.adapters.connectors.egeriainfrastructure.platform.<a href="org/odpi/openmetadata/adapters/connectors/egeriainfrastructure/platform/OMAGServerPlatformConnector.html" title="class in org.odpi.openmetadata.adapters.connectors.egeriainfrastructure.platform">OMAGServerPlatformConnector</a></dt>
+<dd>
+<div class="block">Release the clients that the connector uses to call the platform and its servers.</div>
+</dd>
+<dt><a href="org/odpi/openmetadata/adapters/connectors/egeriainfrastructure/servers/OMAGServerConnectorBase.html#disconnect()" class="member-name-link">disconnect()</a> - Method in class org.odpi.openmetadata.adapters.connectors.egeriainfrastructure.servers.<a href="org/odpi/openmetadata/adapters/connectors/egeriainfrastructure/servers/OMAGServerConnectorBase.html" title="class in org.odpi.openmetadata.adapters.connectors.egeriainfrastructure.servers">OMAGServerConnectorBase</a></dt>
+<dd>
+<div class="block">Release the clients that the connector uses to call the platform and its servers.</div>
+</dd>
 <dt><a href="org/odpi/openmetadata/adapters/connectors/integration/basicfiles/BasicFilesMonitorIntegrationConnectorBase.html#disconnect()" class="member-name-link">disconnect()</a> - Method in class org.odpi.openmetadata.adapters.connectors.integration.basicfiles.<a href="org/odpi/openmetadata/adapters/connectors/integration/basicfiles/BasicFilesMonitorIntegrationConnectorBase.html" title="class in org.odpi.openmetadata.adapters.connectors.integration.basicfiles">BasicFilesMonitorIntegrationConnectorBase</a></dt>
 <dd>
 <div class="block">Shutdown file monitoring</div>
@@ -34970,6 +35005,22 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Free up any resources held since the connector is no longer needed.</div>
 </dd>
+<dt><a href="org/odpi/openmetadata/adminservices/client/ConfigurationManagementClient.html#disconnect()" class="member-name-link">disconnect()</a> - Method in class org.odpi.openmetadata.adminservices.client.<a href="org/odpi/openmetadata/adminservices/client/ConfigurationManagementClient.html" title="class in org.odpi.openmetadata.adminservices.client">ConfigurationManagementClient</a></dt>
+<dd>
+<div class="block">Release the client's REST connector, along with the audit logs and secrets store connectors it created.</div>
+</dd>
+<dt><a href="org/odpi/openmetadata/adminservices/client/OMAGServerPlatformConfigurationClient.html#disconnect()" class="member-name-link">disconnect()</a> - Method in class org.odpi.openmetadata.adminservices.client.<a href="org/odpi/openmetadata/adminservices/client/OMAGServerPlatformConfigurationClient.html" title="class in org.odpi.openmetadata.adminservices.client">OMAGServerPlatformConfigurationClient</a></dt>
+<dd>
+<div class="block">Release the client's REST connector, along with the audit logs and secrets store connectors it created.</div>
+</dd>
+<dt><a href="org/odpi/openmetadata/adminservices/client/rest/AdminServicesRESTClient.html#disconnect()" class="member-name-link">disconnect()</a> - Method in class org.odpi.openmetadata.adminservices.client.rest.<a href="org/odpi/openmetadata/adminservices/client/rest/AdminServicesRESTClient.html" title="class in org.odpi.openmetadata.adminservices.client.rest">AdminServicesRESTClient</a></dt>
+<dd>
+<div class="block">Release the client's REST connector, along with the audit logs and secrets store connectors it created.</div>
+</dd>
+<dt><a href="org/odpi/openmetadata/commonservices/ffdc/rest/FFDCRESTClientBase.html#disconnect()" class="member-name-link">disconnect()</a> - Method in class org.odpi.openmetadata.commonservices.ffdc.rest.<a href="org/odpi/openmetadata/commonservices/ffdc/rest/FFDCRESTClientBase.html" title="class in org.odpi.openmetadata.commonservices.ffdc.rest">FFDCRESTClientBase</a></dt>
+<dd>
+<div class="block">Release the client's REST connector, along with the audit logs and secrets store connectors it created.</div>
+</dd>
 <dt><a href="org/odpi/openmetadata/frameworks/connectors/Connector.html#disconnect()" class="member-name-link">disconnect()</a> - Method in class org.odpi.openmetadata.frameworks.connectors.<a href="org/odpi/openmetadata/frameworks/connectors/Connector.html" title="class in org.odpi.openmetadata.frameworks.connectors">Connector</a></dt>
 <dd>
 <div class="block">Free up any resources held since the connector is no longer needed.</div>
@@ -35056,9 +35107,33 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Disconnect the governance service.</div>
 </dd>
+<dt><a href="org/odpi/openmetadata/governanceservers/enginehostservices/client/EngineHostClient.html#disconnect()" class="member-name-link">disconnect()</a> - Method in class org.odpi.openmetadata.governanceservers.enginehostservices.client.<a href="org/odpi/openmetadata/governanceservers/enginehostservices/client/EngineHostClient.html" title="class in org.odpi.openmetadata.governanceservers.enginehostservices.client">EngineHostClient</a></dt>
+<dd>
+<div class="block">Release the client's REST connector, along with the audit logs and secrets store connectors it created.</div>
+</dd>
+<dt><a href="org/odpi/openmetadata/governanceservers/integrationdaemonservices/client/IntegrationDaemon.html#disconnect()" class="member-name-link">disconnect()</a> - Method in class org.odpi.openmetadata.governanceservers.integrationdaemonservices.client.<a href="org/odpi/openmetadata/governanceservers/integrationdaemonservices/client/IntegrationDaemon.html" title="class in org.odpi.openmetadata.governanceservers.integrationdaemonservices.client">IntegrationDaemon</a></dt>
+<dd>
+<div class="block">Release the client's REST connector, along with the audit logs and secrets store connectors it created.</div>
+</dd>
 <dt><a href="org/odpi/openmetadata/metadatasecurity/connectors/OpenMetadataSecurityConnector.html#disconnect()" class="member-name-link">disconnect()</a> - Method in class org.odpi.openmetadata.metadatasecurity.connectors.<a href="org/odpi/openmetadata/metadatasecurity/connectors/OpenMetadataSecurityConnector.html" title="class in org.odpi.openmetadata.metadatasecurity.connectors">OpenMetadataSecurityConnector</a></dt>
 <dd>
 <div class="block">Free up any resources held since the connector is no longer needed.</div>
+</dd>
+<dt><a href="org/odpi/openmetadata/platformservices/client/PlatformServicesClient.html#disconnect()" class="member-name-link">disconnect()</a> - Method in class org.odpi.openmetadata.platformservices.client.<a href="org/odpi/openmetadata/platformservices/client/PlatformServicesClient.html" title="class in org.odpi.openmetadata.platformservices.client">PlatformServicesClient</a></dt>
+<dd>
+<div class="block">Release the client's REST connector, along with the audit logs and secrets store connectors it created.</div>
+</dd>
+<dt><a href="org/odpi/openmetadata/repositoryservices/clients/AuditLogServicesClient.html#disconnect()" class="member-name-link">disconnect()</a> - Method in class org.odpi.openmetadata.repositoryservices.clients.<a href="org/odpi/openmetadata/repositoryservices/clients/AuditLogServicesClient.html" title="class in org.odpi.openmetadata.repositoryservices.clients">AuditLogServicesClient</a></dt>
+<dd>
+<div class="block">Release the client's REST connector, along with the audit logs and secrets store connectors it created.</div>
+</dd>
+<dt><a href="org/odpi/openmetadata/repositoryservices/clients/MetadataCollectionServicesClient.html#disconnect()" class="member-name-link">disconnect()</a> - Method in class org.odpi.openmetadata.repositoryservices.clients.<a href="org/odpi/openmetadata/repositoryservices/clients/MetadataCollectionServicesClient.html" title="class in org.odpi.openmetadata.repositoryservices.clients">MetadataCollectionServicesClient</a></dt>
+<dd>
+<div class="block">Release the client's REST connector, along with the audit logs and secrets store connectors it created.</div>
+</dd>
+<dt><a href="org/odpi/openmetadata/repositoryservices/clients/MetadataHighwayServicesClient.html#disconnect()" class="member-name-link">disconnect()</a> - Method in class org.odpi.openmetadata.repositoryservices.clients.<a href="org/odpi/openmetadata/repositoryservices/clients/MetadataHighwayServicesClient.html" title="class in org.odpi.openmetadata.repositoryservices.clients">MetadataHighwayServicesClient</a></dt>
+<dd>
+<div class="block">Release the client's REST connector, along with the audit logs and secrets store connectors it created.</div>
 </dd>
 <dt><a href="org/odpi/openmetadata/repositoryservices/connectors/omrstopic/OMRSTopicConnector.html#disconnect()" class="member-name-link">disconnect()</a> - Method in class org.odpi.openmetadata.repositoryservices.connectors.omrstopic.<a href="org/odpi/openmetadata/repositoryservices/connectors/omrstopic/OMRSTopicConnector.html" title="class in org.odpi.openmetadata.repositoryservices.connectors.omrstopic">OMRSTopicConnector</a></dt>
 <dd>
@@ -35096,6 +35171,10 @@ loadScripts(document, 'script');</script>
 <dt><a href="org/odpi/openmetadata/samples/governanceactions/clinicaltrials/CocoClinicalTrialCertifyWeeklyMeasurementsService.html#disconnect()" class="member-name-link">disconnect()</a> - Method in class org.odpi.openmetadata.samples.governanceactions.clinicaltrials.<a href="org/odpi/openmetadata/samples/governanceactions/clinicaltrials/CocoClinicalTrialCertifyWeeklyMeasurementsService.html" title="class in org.odpi.openmetadata.samples.governanceactions.clinicaltrials">CocoClinicalTrialCertifyWeeklyMeasurementsService</a></dt>
 <dd>
 <div class="block">Free up any resources held since the connector is no longer needed.</div>
+</dd>
+<dt><a href="org/odpi/openmetadata/serveroperations/client/ServerOperationsClient.html#disconnect()" class="member-name-link">disconnect()</a> - Method in class org.odpi.openmetadata.serveroperations.client.<a href="org/odpi/openmetadata/serveroperations/client/ServerOperationsClient.html" title="class in org.odpi.openmetadata.serveroperations.client">ServerOperationsClient</a></dt>
+<dd>
+<div class="block">Release the client's REST connector, along with the audit logs and secrets store connectors it created.</div>
 </dd>
 <dt><a href="org/odpi/openmetadata/repositoryservices/admin/OMRSOperationalServices.html#disconnect(boolean)" class="member-name-link">disconnect(boolean)</a> - Method in class org.odpi.openmetadata.repositoryservices.admin.<a href="org/odpi/openmetadata/repositoryservices/admin/OMRSOperationalServices.html" title="class in org.odpi.openmetadata.repositoryservices.admin">OMRSOperationalServices</a></dt>
 <dd>
@@ -52250,6 +52329,10 @@ loadScripts(document, 'script');</script>
 <dt><a href="org/odpi/openmetadata/frameworks/integration/openlineage/OpenLineageDataQualityAssertionsInputDataSetFacet.html#getAssertions()" class="member-name-link">getAssertions()</a> - Method in class org.odpi.openmetadata.frameworks.integration.openlineage.<a href="org/odpi/openmetadata/frameworks/integration/openlineage/OpenLineageDataQualityAssertionsInputDataSetFacet.html" title="class in org.odpi.openmetadata.frameworks.integration.openlineage">OpenLineageDataQualityAssertionsInputDataSetFacet</a></dt>
 <dd>
 <div class="block">Return the assertions and their results.</div>
+</dd>
+<dt><a href="org/odpi/openmetadata/adapters/connectors/integration/openlineage/postgres/PostgresOpenLineageLogStoreSchema.html#getAssertionsByDatasetInWindowSQL()" class="member-name-link">getAssertionsByDatasetInWindowSQL()</a> - Method in class org.odpi.openmetadata.adapters.connectors.integration.openlineage.postgres.<a href="org/odpi/openmetadata/adapters/connectors/integration/openlineage/postgres/PostgresOpenLineageLogStoreSchema.html" title="class in org.odpi.openmetadata.adapters.connectors.integration.openlineage.postgres">PostgresOpenLineageLogStoreSchema</a></dt>
+<dd>
+<div class="block">The assertions reported in the window, grouped by dataset and oldest first within each dataset.</div>
 </dd>
 <dt><a href="org/odpi/openmetadata/adapters/connectors/integration/openlineage/postgres/PostgresOpenLineageLogStoreSchema.html#getAssertionsInWindowSQL()" class="member-name-link">getAssertionsInWindowSQL()</a> - Method in class org.odpi.openmetadata.adapters.connectors.integration.openlineage.postgres.<a href="org/odpi/openmetadata/adapters/connectors/integration/openlineage/postgres/PostgresOpenLineageLogStoreSchema.html" title="class in org.odpi.openmetadata.adapters.connectors.integration.openlineage.postgres">PostgresOpenLineageLogStoreSchema</a></dt>
 <dd>
@@ -90341,6 +90424,14 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Return information about the elements classified with the retention classification.</div>
 </dd>
+<dt><a href="org/odpi/openmetadata/adapters/connectors/lineageinsight/openlineage/OpenLineageRunHistory.html#getRetriedRunIds()" class="member-name-link">getRetriedRunIds()</a> - Method in class org.odpi.openmetadata.adapters.connectors.lineageinsight.openlineage.<a href="org/odpi/openmetadata/adapters/connectors/lineageinsight/openlineage/OpenLineageRunHistory.html" title="class in org.odpi.openmetadata.adapters.connectors.lineageinsight.openlineage">OpenLineageRunHistory</a></dt>
+<dd>
+<div class="block">Return the runs that a run in the window retried, if a reader recorded them.</div>
+</dd>
+<dt><a href="org/odpi/openmetadata/adapters/connectors/integration/openlineage/postgres/PostgresOpenLineageLogStoreSchema.html#getRetriedRunIdsInWindowSQL()" class="member-name-link">getRetriedRunIdsInWindowSQL()</a> - Method in class org.odpi.openmetadata.adapters.connectors.integration.openlineage.postgres.<a href="org/odpi/openmetadata/adapters/connectors/integration/openlineage/postgres/PostgresOpenLineageLogStoreSchema.html" title="class in org.odpi.openmetadata.adapters.connectors.integration.openlineage.postgres">PostgresOpenLineageLogStoreSchema</a></dt>
+<dd>
+<div class="block">The runs that a run with an event in the window retried (from its run retry facet).</div>
+</dd>
 <dt><a href="org/odpi/openmetadata/adapters/connectors/integration/openlineage/postgres/PostgresOpenLineageEventDigest.html#getRetryAttempt()" class="member-name-link">getRetryAttempt()</a> - Method in class org.odpi.openmetadata.adapters.connectors.integration.openlineage.postgres.<a href="org/odpi/openmetadata/adapters/connectors/integration/openlineage/postgres/PostgresOpenLineageEventDigest.html" title="class in org.odpi.openmetadata.adapters.connectors.integration.openlineage.postgres">PostgresOpenLineageEventDigest</a></dt>
 <dd>
 <div class="block">Return the number of this attempt, if the event has a run retry facet that gives it.</div>
@@ -90707,6 +90798,11 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Return the number of runs of the process that have been recorded.</div>
 </dd>
+<dt><a href="org/odpi/openmetadata/adapters/connectors/integration/openlineage/postgres/PostgresOpenLineageLogStoreSchema.html#getRunDatasetsByDatasetInWindowSQL()" class="member-name-link">getRunDatasetsByDatasetInWindowSQL()</a> - Method in class org.odpi.openmetadata.adapters.connectors.integration.openlineage.postgres.<a href="org/odpi/openmetadata/adapters/connectors/integration/openlineage/postgres/PostgresOpenLineageLogStoreSchema.html" title="class in org.odpi.openmetadata.adapters.connectors.integration.openlineage.postgres">PostgresOpenLineageLogStoreSchema</a></dt>
+<dd>
+<div class="block">The datasets read or written by the runs that had an event in the window, grouped by dataset and oldest first
+ within each dataset.</div>
+</dd>
 <dt><a href="org/odpi/openmetadata/adapters/connectors/integration/openlineage/postgres/PostgresOpenLineageLogStoreSchema.html#getRunDatasetsInWindowSQL()" class="member-name-link">getRunDatasetsInWindowSQL()</a> - Method in class org.odpi.openmetadata.adapters.connectors.integration.openlineage.postgres.<a href="org/odpi/openmetadata/adapters/connectors/integration/openlineage/postgres/PostgresOpenLineageLogStoreSchema.html" title="class in org.odpi.openmetadata.adapters.connectors.integration.openlineage.postgres">PostgresOpenLineageLogStoreSchema</a></dt>
 <dd>
 <div class="block">The datasets read or written by the runs that had an event in the window, oldest first.</div>
@@ -90747,6 +90843,10 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Return the run retry facet for a run.</div>
 </dd>
+<dt><a href="org/odpi/openmetadata/adapters/connectors/integration/openlineage/postgres/PostgresOpenLineageLogStoreSchema.html#getRunsByJobInWindowSQL()" class="member-name-link">getRunsByJobInWindowSQL()</a> - Method in class org.odpi.openmetadata.adapters.connectors.integration.openlineage.postgres.<a href="org/odpi/openmetadata/adapters/connectors/integration/openlineage/postgres/PostgresOpenLineageLogStoreSchema.html" title="class in org.odpi.openmetadata.adapters.connectors.integration.openlineage.postgres">PostgresOpenLineageLogStoreSchema</a></dt>
+<dd>
+<div class="block">The runs that had an event in the window, grouped by job and oldest first within each job.</div>
+</dd>
 <dt><a href="org/odpi/openmetadata/adapters/connectors/integration/openlineage/postgres/PostgresOpenLineageLogStoreSchema.html#getRunsInWindowSQL()" class="member-name-link">getRunsInWindowSQL()</a> - Method in class org.odpi.openmetadata.adapters.connectors.integration.openlineage.postgres.<a href="org/odpi/openmetadata/adapters/connectors/integration/openlineage/postgres/PostgresOpenLineageLogStoreSchema.html" title="class in org.odpi.openmetadata.adapters.connectors.integration.openlineage.postgres">PostgresOpenLineageLogStoreSchema</a></dt>
 <dd>
 <div class="block">The runs that had an event in the window, oldest first.</div>
@@ -90758,6 +90858,11 @@ loadScripts(document, 'script');</script>
 <dt><a href="org/odpi/openmetadata/frameworks/openmetadata/properties/softwaredevelopment/RunnableSoftwareComponentProperties.html#getRuntimeEnvironmentType()" class="member-name-link">getRuntimeEnvironmentType()</a> - Method in class org.odpi.openmetadata.frameworks.openmetadata.properties.softwaredevelopment.<a href="org/odpi/openmetadata/frameworks/openmetadata/properties/softwaredevelopment/RunnableSoftwareComponentProperties.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.properties.softwaredevelopment">RunnableSoftwareComponentProperties</a></dt>
 <dd>
 <div class="block">Return the type of runtime environment needed to execute this software component.</div>
+</dd>
+<dt><a href="org/odpi/openmetadata/adapters/connectors/integration/openlineage/postgres/PostgresOpenLineageLogStoreSchema.html#getRunVolumesByJobInWindowSQL()" class="member-name-link">getRunVolumesByJobInWindowSQL()</a> - Method in class org.odpi.openmetadata.adapters.connectors.integration.openlineage.postgres.<a href="org/odpi/openmetadata/adapters/connectors/integration/openlineage/postgres/PostgresOpenLineageLogStoreSchema.html" title="class in org.odpi.openmetadata.adapters.connectors.integration.openlineage.postgres">PostgresOpenLineageLogStoreSchema</a></dt>
+<dd>
+<div class="block">The volumes of the datasets read or written by the runs that had an event in the window, grouped by job in
+ the same order as getRunsByJobInWindowSQL.</div>
 </dd>
 <dt><a href="org/odpi/openmetadata/frameworks/openmetadata/metadataelements/AttributedMetadataElement.html#getSampleData()" class="member-name-link">getSampleData()</a> - Method in class org.odpi.openmetadata.frameworks.openmetadata.metadataelements.<a href="org/odpi/openmetadata/frameworks/openmetadata/metadataelements/AttributedMetadataElement.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.metadataelements">AttributedMetadataElement</a></dt>
 <dd>
@@ -97247,6 +97352,10 @@ loadScripts(document, 'script');</script>
 <dt><a href="org/odpi/openmetadata/frameworks/integration/openlineage/OpenLineageTestRunFacet.html#getTests()" class="member-name-link">getTests()</a> - Method in class org.odpi.openmetadata.frameworks.integration.openlineage.<a href="org/odpi/openmetadata/frameworks/integration/openlineage/OpenLineageTestRunFacet.html" title="class in org.odpi.openmetadata.frameworks.integration.openlineage">OpenLineageTestRunFacet</a></dt>
 <dd>
 <div class="block">Return the test executions and their results.</div>
+</dd>
+<dt><a href="org/odpi/openmetadata/adapters/connectors/integration/openlineage/postgres/PostgresOpenLineageLogStoreSchema.html#getTestsByJobInWindowSQL()" class="member-name-link">getTestsByJobInWindowSQL()</a> - Method in class org.odpi.openmetadata.adapters.connectors.integration.openlineage.postgres.<a href="org/odpi/openmetadata/adapters/connectors/integration/openlineage/postgres/PostgresOpenLineageLogStoreSchema.html" title="class in org.odpi.openmetadata.adapters.connectors.integration.openlineage.postgres">PostgresOpenLineageLogStoreSchema</a></dt>
+<dd>
+<div class="block">The tests reported in the window, grouped by job and oldest first within each job.</div>
 </dd>
 <dt><a href="org/odpi/openmetadata/adapters/connectors/integration/openlineage/postgres/PostgresOpenLineageLogStoreSchema.html#getTestsInWindowSQL()" class="member-name-link">getTestsInWindowSQL()</a> - Method in class org.odpi.openmetadata.adapters.connectors.integration.openlineage.postgres.<a href="org/odpi/openmetadata/adapters/connectors/integration/openlineage/postgres/PostgresOpenLineageLogStoreSchema.html" title="class in org.odpi.openmetadata.adapters.connectors.integration.openlineage.postgres">PostgresOpenLineageLogStoreSchema</a></dt>
 <dd>
@@ -119745,6 +119854,10 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Write a log message to say that the connector is initializing.</div>
 </dd>
+<dt><a href="org/odpi/openmetadata/adapters/connectors/lineageinsight/openlineage/LovelaceOpenLineageAnalysisServiceBase.html#logEventsRead(org.odpi.openmetadata.adapters.connectors.lineageinsight.openlineage.OpenLineageRunHistory)" class="member-name-link">logEventsRead(OpenLineageRunHistory)</a> - Method in class org.odpi.openmetadata.adapters.connectors.lineageinsight.openlineage.<a href="org/odpi/openmetadata/adapters/connectors/lineageinsight/openlineage/LovelaceOpenLineageAnalysisServiceBase.html" title="class in org.odpi.openmetadata.adapters.connectors.lineageinsight.openlineage">LovelaceOpenLineageAnalysisServiceBase</a></dt>
+<dd>
+<div class="block">Log how much of the log store the analysis covers.</div>
+</dd>
 <dt><a href="org/odpi/openmetadata/frameworks/auditlog/AuditLog.html#logException(java.lang.String,org.odpi.openmetadata.frameworks.auditlog.messagesets.AuditLogMessageDefinition,java.lang.String,java.lang.Throwable)" class="member-name-link">logException(String, AuditLogMessageDefinition, String, Throwable)</a> - Method in class org.odpi.openmetadata.frameworks.auditlog.<a href="org/odpi/openmetadata/frameworks/auditlog/AuditLog.html" title="class in org.odpi.openmetadata.frameworks.auditlog">AuditLog</a></dt>
 <dd>
 <div class="block">Log an audit log message associated with a caught exception.</div>
@@ -131143,6 +131256,14 @@ loadScripts(document, 'script');</script>
 </dd>
 <dt><a href="org/odpi/openmetadata/adapters/connectors/lineageinsight/openlineage/OpenLineageDatabaseLogStoreReader.html#%3Cinit%3E()" class="member-name-link">OpenLineageDatabaseLogStoreReader()</a> - Constructor for class org.odpi.openmetadata.adapters.connectors.lineageinsight.openlineage.<a href="org/odpi/openmetadata/adapters/connectors/lineageinsight/openlineage/OpenLineageDatabaseLogStoreReader.html" title="class in org.odpi.openmetadata.adapters.connectors.lineageinsight.openlineage">OpenLineageDatabaseLogStoreReader</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="org/odpi/openmetadata/adapters/connectors/lineageinsight/openlineage/OpenLineageDatabaseLogStoreReader.DataSetHistoryConsumer.html" class="type-name-link" title="interface in org.odpi.openmetadata.adapters.connectors.lineageinsight.openlineage">OpenLineageDatabaseLogStoreReader.DataSetHistoryConsumer</a> - Interface in <a href="org/odpi/openmetadata/adapters/connectors/lineageinsight/openlineage/package-summary.html">org.odpi.openmetadata.adapters.connectors.lineageinsight.openlineage</a></dt>
+<dd>
+<div class="block">Receives the reads and writes of one dataset at a time from readActivityByDataset.</div>
+</dd>
+<dt><a href="org/odpi/openmetadata/adapters/connectors/lineageinsight/openlineage/OpenLineageDatabaseLogStoreReader.JobHistoryConsumer.html" class="type-name-link" title="interface in org.odpi.openmetadata.adapters.connectors.lineageinsight.openlineage">OpenLineageDatabaseLogStoreReader.JobHistoryConsumer</a> - Interface in <a href="org/odpi/openmetadata/adapters/connectors/lineageinsight/openlineage/package-summary.html">org.odpi.openmetadata.adapters.connectors.lineageinsight.openlineage</a></dt>
+<dd>
+<div class="block">Receives the runs of one job at a time from readRunsByJob.</div>
+</dd>
 <dt><a href="org/odpi/openmetadata/frameworks/integration/openlineage/OpenLineageDataQualityAssertionsInputDataSetFacet.html" class="type-name-link" title="class in org.odpi.openmetadata.frameworks.integration.openlineage">OpenLineageDataQualityAssertionsInputDataSetFacet</a> - Class in <a href="org/odpi/openmetadata/frameworks/integration/openlineage/package-summary.html">org.odpi.openmetadata.frameworks.integration.openlineage</a></dt>
 <dd>
 <div class="block">This class represents the dataQualityAssertions input dataset facet.</div>
@@ -146428,6 +146549,15 @@ loadScripts(document, 'script');</script>
 <div class="block">ReadableTabularDataSource defines the specific connector api for reading
  simple tabular data.</div>
 </dd>
+<dt><a href="org/odpi/openmetadata/adapters/connectors/lineageinsight/openlineage/OpenLineageDatabaseLogStoreReader.html#readActivityByDataset(javax.sql.DataSource,java.lang.String,java.util.Date,java.util.Date,org.odpi.openmetadata.adapters.connectors.lineageinsight.openlineage.OpenLineageRunHistory,org.odpi.openmetadata.adapters.connectors.lineageinsight.openlineage.OpenLineageDatabaseLogStoreReader.DataSetHistoryConsumer)" class="member-name-link">readActivityByDataset(DataSource, String, Date, Date, OpenLineageRunHistory, OpenLineageDatabaseLogStoreReader.DataSetHistoryConsumer)</a> - Method in class org.odpi.openmetadata.adapters.connectors.lineageinsight.openlineage.<a href="org/odpi/openmetadata/adapters/connectors/lineageinsight/openlineage/OpenLineageDatabaseLogStoreReader.html" title="class in org.odpi.openmetadata.adapters.connectors.lineageinsight.openlineage">OpenLineageDatabaseLogStoreReader</a></dt>
+<dd>
+<div class="block">Pass the reads and writes of each dataset used by the runs that had an event in the window to the consumer,
+ one dataset at a time.</div>
+</dd>
+<dt><a href="org/odpi/openmetadata/adapters/connectors/lineageinsight/openlineage/OpenLineageDatabaseLogStoreReader.html#readAssertionsByDataset(javax.sql.DataSource,java.lang.String,java.util.Date,java.util.Date,org.odpi.openmetadata.adapters.connectors.lineageinsight.openlineage.OpenLineageRunHistory,org.odpi.openmetadata.adapters.connectors.lineageinsight.openlineage.OpenLineageDatabaseLogStoreReader.DataSetHistoryConsumer)" class="member-name-link">readAssertionsByDataset(DataSource, String, Date, Date, OpenLineageRunHistory, OpenLineageDatabaseLogStoreReader.DataSetHistoryConsumer)</a> - Method in class org.odpi.openmetadata.adapters.connectors.lineageinsight.openlineage.<a href="org/odpi/openmetadata/adapters/connectors/lineageinsight/openlineage/OpenLineageDatabaseLogStoreReader.html" title="class in org.odpi.openmetadata.adapters.connectors.lineageinsight.openlineage">OpenLineageDatabaseLogStoreReader</a></dt>
+<dd>
+<div class="block">Pass the assertions reported in the window against each dataset to the consumer, one dataset at a time.</div>
+</dd>
 <dt><a href="org/odpi/openmetadata/adapters/connectors/datastore/parquetfile/footer/ParquetFooterReader.html#readFooter(java.io.File)" class="member-name-link">readFooter(File)</a> - Method in class org.odpi.openmetadata.adapters.connectors.datastore.parquetfile.footer.<a href="org/odpi/openmetadata/adapters/connectors/datastore/parquetfile/footer/ParquetFooterReader.html" title="class in org.odpi.openmetadata.adapters.connectors.datastore.parquetfile.footer">ParquetFooterReader</a></dt>
 <dd>
 <div class="block">Read the footer of a Parquet file.</div>
@@ -146543,6 +146673,10 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Return a row from the file.</div>
 </dd>
+<dt><a href="org/odpi/openmetadata/adapters/connectors/lineageinsight/openlineage/OpenLineageDatabaseLogStoreReader.html#readRunsByJob(javax.sql.DataSource,java.lang.String,java.util.Date,java.util.Date,org.odpi.openmetadata.adapters.connectors.lineageinsight.openlineage.OpenLineageRunHistory,org.odpi.openmetadata.adapters.connectors.lineageinsight.openlineage.OpenLineageDatabaseLogStoreReader.JobHistoryConsumer)" class="member-name-link">readRunsByJob(DataSource, String, Date, Date, OpenLineageRunHistory, OpenLineageDatabaseLogStoreReader.JobHistoryConsumer)</a> - Method in class org.odpi.openmetadata.adapters.connectors.lineageinsight.openlineage.<a href="org/odpi/openmetadata/adapters/connectors/lineageinsight/openlineage/OpenLineageDatabaseLogStoreReader.html" title="class in org.odpi.openmetadata.adapters.connectors.lineageinsight.openlineage">OpenLineageDatabaseLogStoreReader</a></dt>
+<dd>
+<div class="block">Pass the runs of each job that had an event in the window to the consumer, one job at a time.</div>
+</dd>
 <dt><a href="org/odpi/openmetadata/adapters/connectors/lineageinsight/openlineage/OpenLineageRunHistory.DataSetHistory.html#reads" class="member-name-link">reads</a> - Variable in class org.odpi.openmetadata.adapters.connectors.lineageinsight.openlineage.<a href="org/odpi/openmetadata/adapters/connectors/lineageinsight/openlineage/OpenLineageRunHistory.DataSetHistory.html" title="class in org.odpi.openmetadata.adapters.connectors.lineageinsight.openlineage">OpenLineageRunHistory.DataSetHistory</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="org/odpi/openmetadata/adapters/connectors/unitycatalog/properties/SQLDataAccess.html#READS_SQL_DATA" class="member-name-link">READS_SQL_DATA</a> - Enum constant in enum class org.odpi.openmetadata.adapters.connectors.unitycatalog.properties.<a href="org/odpi/openmetadata/adapters/connectors/unitycatalog/properties/SQLDataAccess.html" title="enum class in org.odpi.openmetadata.adapters.connectors.unitycatalog.properties">SQLDataAccess</a></dt>
@@ -146550,6 +146684,16 @@ loadScripts(document, 'script');</script>
 <dt><a href="org/odpi/openmetadata/adapters/connectors/datastore/parquetfile/footer/ThriftCompactReader.html#readStruct()" class="member-name-link">readStruct()</a> - Method in class org.odpi.openmetadata.adapters.connectors.datastore.parquetfile.footer.<a href="org/odpi/openmetadata/adapters/connectors/datastore/parquetfile/footer/ThriftCompactReader.html" title="class in org.odpi.openmetadata.adapters.connectors.datastore.parquetfile.footer">ThriftCompactReader</a></dt>
 <dd>
 <div class="block">Decode a structure.</div>
+</dd>
+<dt><a href="org/odpi/openmetadata/adapters/connectors/lineageinsight/openlineage/OpenLineageDatabaseLogStoreReader.html#readSummary(javax.sql.DataSource,java.lang.String,java.util.Date,java.util.Date)" class="member-name-link">readSummary(DataSource, String, Date, Date)</a> - Method in class org.odpi.openmetadata.adapters.connectors.lineageinsight.openlineage.<a href="org/odpi/openmetadata/adapters/connectors/lineageinsight/openlineage/OpenLineageDatabaseLogStoreReader.html" title="class in org.odpi.openmetadata.adapters.connectors.lineageinsight.openlineage">OpenLineageDatabaseLogStoreReader</a></dt>
+<dd>
+<div class="block">Read the summary of a window for an analysis that goes through the runs one job at a time: the number of
+ events and the times of the first and last, the number of jobs and datasets, and the runs that a run in the
+ window retried.</div>
+</dd>
+<dt><a href="org/odpi/openmetadata/adapters/connectors/lineageinsight/openlineage/OpenLineageDatabaseLogStoreReader.html#readTestsByJob(javax.sql.DataSource,java.lang.String,java.util.Date,java.util.Date,org.odpi.openmetadata.adapters.connectors.lineageinsight.openlineage.OpenLineageRunHistory,org.odpi.openmetadata.adapters.connectors.lineageinsight.openlineage.OpenLineageDatabaseLogStoreReader.JobHistoryConsumer)" class="member-name-link">readTestsByJob(DataSource, String, Date, Date, OpenLineageRunHistory, OpenLineageDatabaseLogStoreReader.JobHistoryConsumer)</a> - Method in class org.odpi.openmetadata.adapters.connectors.lineageinsight.openlineage.<a href="org/odpi/openmetadata/adapters/connectors/lineageinsight/openlineage/OpenLineageDatabaseLogStoreReader.html" title="class in org.odpi.openmetadata.adapters.connectors.lineageinsight.openlineage">OpenLineageDatabaseLogStoreReader</a></dt>
+<dd>
+<div class="block">Pass the tests reported in the window by each job to the consumer, one job at a time.</div>
 </dd>
 <dt><a href="org/odpi/openmetadata/adapters/connectors/surveyaction/extractors/format/FormatExtractor.html#readText(java.io.File,long,org.odpi.openmetadata.adapters.connectors.surveyaction.extractors.format.FormatMetadata)" class="member-name-link">readText(File, long, FormatMetadata)</a> - Static method in class org.odpi.openmetadata.adapters.connectors.surveyaction.extractors.format.<a href="org/odpi/openmetadata/adapters/connectors/surveyaction/extractors/format/FormatExtractor.html" title="class in org.odpi.openmetadata.adapters.connectors.surveyaction.extractors.format">FormatExtractor</a></dt>
 <dd>
@@ -146856,6 +147000,10 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Record the path segments that were found in the DirectorySchemaType of the monitored directory's
  FileFolder.</div>
+</dd>
+<dt><a href="org/odpi/openmetadata/adapters/connectors/lineageinsight/openlineage/OpenLineageRunHistory.html#recordRetriedRunIds(java.util.Set)" class="member-name-link">recordRetriedRunIds(Set&lt;String&gt;)</a> - Method in class org.odpi.openmetadata.adapters.connectors.lineageinsight.openlineage.<a href="org/odpi/openmetadata/adapters/connectors/lineageinsight/openlineage/OpenLineageRunHistory.html" title="class in org.odpi.openmetadata.adapters.connectors.lineageinsight.openlineage">OpenLineageRunHistory</a></dt>
+<dd>
+<div class="block">Record the runs that a run in the window retried.</div>
 </dd>
 <dt><a href="org/odpi/openmetadata/adapters/connectors/jacquard/tabulardatasets/OpenMetadataRelationshipDataSetConnectorBase.html#records" class="member-name-link">records</a> - Variable in class org.odpi.openmetadata.adapters.connectors.jacquard.tabulardatasets.<a href="org/odpi/openmetadata/adapters/connectors/jacquard/tabulardatasets/OpenMetadataRelationshipDataSetConnectorBase.html" title="class in org.odpi.openmetadata.adapters.connectors.jacquard.tabulardatasets">OpenMetadataRelationshipDataSetConnectorBase</a></dt>
 <dd>&nbsp;</dd>

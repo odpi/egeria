@@ -132,9 +132,6 @@ loadScripts(document, 'script');</script>
 <div class="col-first even-row-color"><code>protected <a href="AuditLog.AuditLogActivity.html" title="class in org.odpi.openmetadata.frameworks.auditlog">AuditLog.AuditLogActivity</a></code></div>
 <div class="col-second even-row-color"><code><a href="#auditLogActivity" class="member-name-link">auditLogActivity</a></code></div>
 <div class="col-last even-row-color">&nbsp;</div>
-<div class="col-first odd-row-color"><code>protected <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;<a href="AuditLog.html" title="class in org.odpi.openmetadata.frameworks.auditlog">AuditLog</a>&gt;</code></div>
-<div class="col-second odd-row-color"><code><a href="#childAuditLogs" class="member-name-link">childAuditLogs</a></code></div>
-<div class="col-last odd-row-color">&nbsp;</div>
 </div>
 </section>
 </li>
@@ -279,12 +276,6 @@ loadScripts(document, 'script');</script>
 <h2>Field Details</h2>
 <ul class="member-list">
 <li>
-<section class="detail" id="childAuditLogs">
-<h3>childAuditLogs</h3>
-<div class="member-signature"><span class="modifiers">protected</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="AuditLog.html" title="class in org.odpi.openmetadata.frameworks.auditlog">AuditLog</a>&gt;</span>&nbsp;<span class="element-name">childAuditLogs</span></div>
-</section>
-</li>
-<li>
 <section class="detail" id="auditLogActivity">
 <h3>auditLogActivity</h3>
 <div class="member-signature"><span class="modifiers">protected</span>&nbsp;<span class="return-type"><a href="AuditLog.AuditLogActivity.html" title="class in org.odpi.openmetadata.frameworks.auditlog">AuditLog.AuditLogActivity</a></span>&nbsp;<span class="element-name">auditLogActivity</span></div>
@@ -392,8 +383,8 @@ loadScripts(document, 'script');</script>
 <h3>release</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">release</span>()</div>
 <div class="block">Release this audit log from the audit log that created it.  This is called when the component using
- this audit log is shutting down.  Without it, the parent audit log keeps every child it has created
- for the life of the server.  It does nothing if this audit log has no parent or has already been released.</div>
+ this audit log is shutting down, so it leaves the parent's report straight away rather than when it is
+ garbage collected.  It does nothing if this audit log has no parent or has already been released.</div>
 </section>
 </li>
 <li>

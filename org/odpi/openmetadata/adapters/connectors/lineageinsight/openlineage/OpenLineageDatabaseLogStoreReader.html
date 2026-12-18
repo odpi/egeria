@@ -38,7 +38,7 @@ loadScripts(document, 'script');</script>
 <li>
 <p>Summary:</p>
 <ul>
-<li>Nested</li>
+<li><a href="#nested-class-summary">Nested</a></li>
 <li>Field</li>
 <li><a href="#constructor-summary">Constr</a></li>
 <li><a href="#method-summary">Method</a></li>
@@ -58,7 +58,7 @@ loadScripts(document, 'script');</script>
 <div id="navbar-sub-list">
 <ul class="sub-nav-list">
 <li>Summary:&nbsp;</li>
-<li>Nested&nbsp;|&nbsp;</li>
+<li><a href="#nested-class-summary">Nested</a>&nbsp;|&nbsp;</li>
 <li>Field&nbsp;|&nbsp;</li>
 <li><a href="#constructor-summary">Constr</a>&nbsp;|&nbsp;</li>
 <li><a href="#method-summary">Method</a></li>
@@ -106,10 +106,39 @@ loadScripts(document, 'script');</script>
  the history it needs, and only the tables that hold those parts are read; the rows of a job or dataset share one
  key.  When the runs or the dataset activity are not read, the history holds only the jobs and datasets that the
  other parts mention, and the number of jobs and datasets in the window is counted by the database instead.
+ </p>
+ <p>
+ An analysis that works on one job at a time need not hold every run at once.  readSummary reads the counts and
+ the retried runs for the window, and readRunsByJob then passes each job's runs, with the volumes they read and
+ wrote, to the caller in turn as the database returns them.  Only one job's runs are held at a time, whatever the
+ size of the window.  readActivityByDataset does the same for the reads and writes of each dataset,
+ readAssertionsByDataset for the assertions against each dataset and readTestsByJob for the tests of each job.
  </p></div>
 </section>
 <section class="summary">
 <ul class="summary-list">
+<!-- ======== NESTED CLASS SUMMARY ======== -->
+<li>
+<section class="nested-class-summary" id="nested-class-summary">
+<h2>Nested Class Summary</h2>
+<div class="caption"><span>Nested Classes</span></div>
+<div class="summary-table three-column-summary">
+<div class="table-header col-first">Modifier and Type</div>
+<div class="table-header col-second">Class</div>
+<div class="table-header col-last">Description</div>
+<div class="col-first even-row-color"><code>static interface&nbsp;</code></div>
+<div class="col-second even-row-color"><code><a href="OpenLineageDatabaseLogStoreReader.DataSetHistoryConsumer.html" class="type-name-link" title="interface in org.odpi.openmetadata.adapters.connectors.lineageinsight.openlineage">OpenLineageDatabaseLogStoreReader.DataSetHistoryConsumer</a></code></div>
+<div class="col-last even-row-color">
+<div class="block">Receives the reads and writes of one dataset at a time from readActivityByDataset.</div>
+</div>
+<div class="col-first odd-row-color"><code>static interface&nbsp;</code></div>
+<div class="col-second odd-row-color"><code><a href="OpenLineageDatabaseLogStoreReader.JobHistoryConsumer.html" class="type-name-link" title="interface in org.odpi.openmetadata.adapters.connectors.lineageinsight.openlineage">OpenLineageDatabaseLogStoreReader.JobHistoryConsumer</a></code></div>
+<div class="col-last odd-row-color">
+<div class="block">Receives the runs of one job at a time from readRunsByJob.</div>
+</div>
+</div>
+</section>
+</li>
 <!-- ======== CONSTRUCTOR SUMMARY ======== -->
 <li>
 <section class="constructor-summary" id="constructor-summary">
@@ -150,6 +179,57 @@ loadScripts(document, 'script');</script>
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Set.html" title="class or interface in java.util" class="external-link">Set</a>&lt;<a href="OpenLineageRunHistory.Content.html" title="enum class in org.odpi.openmetadata.adapters.connectors.lineageinsight.openlineage">OpenLineageRunHistory.Content</a>&gt;&nbsp;content)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Build the parts of the history for a window that an analysis needs.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>int</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#readActivityByDataset(javax.sql.DataSource,java.lang.String,java.util.Date,java.util.Date,org.odpi.openmetadata.adapters.connectors.lineageinsight.openlineage.OpenLineageRunHistory,org.odpi.openmetadata.adapters.connectors.lineageinsight.openlineage.OpenLineageDatabaseLogStoreReader.DataSetHistoryConsumer)" class="member-name-link">readActivityByDataset</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.sql/javax/sql/DataSource.html" title="class or interface in javax.sql" class="external-link">DataSource</a>&nbsp;dataSource,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;schemaName,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Date.html" title="class or interface in java.util" class="external-link">Date</a>&nbsp;windowStart,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Date.html" title="class or interface in java.util" class="external-link">Date</a>&nbsp;windowEnd,
+ <a href="OpenLineageRunHistory.html" title="class in org.odpi.openmetadata.adapters.connectors.lineageinsight.openlineage">OpenLineageRunHistory</a>&nbsp;summary,
+ <a href="OpenLineageDatabaseLogStoreReader.DataSetHistoryConsumer.html" title="interface in org.odpi.openmetadata.adapters.connectors.lineageinsight.openlineage">OpenLineageDatabaseLogStoreReader.DataSetHistoryConsumer</a>&nbsp;consumer)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Pass the reads and writes of each dataset used by the runs that had an event in the window to the consumer,
+ one dataset at a time.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>int</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#readAssertionsByDataset(javax.sql.DataSource,java.lang.String,java.util.Date,java.util.Date,org.odpi.openmetadata.adapters.connectors.lineageinsight.openlineage.OpenLineageRunHistory,org.odpi.openmetadata.adapters.connectors.lineageinsight.openlineage.OpenLineageDatabaseLogStoreReader.DataSetHistoryConsumer)" class="member-name-link">readAssertionsByDataset</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.sql/javax/sql/DataSource.html" title="class or interface in javax.sql" class="external-link">DataSource</a>&nbsp;dataSource,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;schemaName,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Date.html" title="class or interface in java.util" class="external-link">Date</a>&nbsp;windowStart,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Date.html" title="class or interface in java.util" class="external-link">Date</a>&nbsp;windowEnd,
+ <a href="OpenLineageRunHistory.html" title="class in org.odpi.openmetadata.adapters.connectors.lineageinsight.openlineage">OpenLineageRunHistory</a>&nbsp;summary,
+ <a href="OpenLineageDatabaseLogStoreReader.DataSetHistoryConsumer.html" title="interface in org.odpi.openmetadata.adapters.connectors.lineageinsight.openlineage">OpenLineageDatabaseLogStoreReader.DataSetHistoryConsumer</a>&nbsp;consumer)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Pass the assertions reported in the window against each dataset to the consumer, one dataset at a time.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>int</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#readRunsByJob(javax.sql.DataSource,java.lang.String,java.util.Date,java.util.Date,org.odpi.openmetadata.adapters.connectors.lineageinsight.openlineage.OpenLineageRunHistory,org.odpi.openmetadata.adapters.connectors.lineageinsight.openlineage.OpenLineageDatabaseLogStoreReader.JobHistoryConsumer)" class="member-name-link">readRunsByJob</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.sql/javax/sql/DataSource.html" title="class or interface in javax.sql" class="external-link">DataSource</a>&nbsp;dataSource,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;schemaName,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Date.html" title="class or interface in java.util" class="external-link">Date</a>&nbsp;windowStart,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Date.html" title="class or interface in java.util" class="external-link">Date</a>&nbsp;windowEnd,
+ <a href="OpenLineageRunHistory.html" title="class in org.odpi.openmetadata.adapters.connectors.lineageinsight.openlineage">OpenLineageRunHistory</a>&nbsp;summary,
+ <a href="OpenLineageDatabaseLogStoreReader.JobHistoryConsumer.html" title="interface in org.odpi.openmetadata.adapters.connectors.lineageinsight.openlineage">OpenLineageDatabaseLogStoreReader.JobHistoryConsumer</a>&nbsp;consumer)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Pass the runs of each job that had an event in the window to the consumer, one job at a time.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="OpenLineageRunHistory.html" title="class in org.odpi.openmetadata.adapters.connectors.lineageinsight.openlineage">OpenLineageRunHistory</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#readSummary(javax.sql.DataSource,java.lang.String,java.util.Date,java.util.Date)" class="member-name-link">readSummary</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.sql/javax/sql/DataSource.html" title="class or interface in javax.sql" class="external-link">DataSource</a>&nbsp;dataSource,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;schemaName,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Date.html" title="class or interface in java.util" class="external-link">Date</a>&nbsp;windowStart,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Date.html" title="class or interface in java.util" class="external-link">Date</a>&nbsp;windowEnd)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Read the summary of a window for an analysis that goes through the runs one job at a time: the number of
+ events and the times of the first and last, the number of jobs and datasets, and the runs that a run in the
+ window retried.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>int</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#readTestsByJob(javax.sql.DataSource,java.lang.String,java.util.Date,java.util.Date,org.odpi.openmetadata.adapters.connectors.lineageinsight.openlineage.OpenLineageRunHistory,org.odpi.openmetadata.adapters.connectors.lineageinsight.openlineage.OpenLineageDatabaseLogStoreReader.JobHistoryConsumer)" class="member-name-link">readTestsByJob</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.sql/javax/sql/DataSource.html" title="class or interface in javax.sql" class="external-link">DataSource</a>&nbsp;dataSource,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;schemaName,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Date.html" title="class or interface in java.util" class="external-link">Date</a>&nbsp;windowStart,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Date.html" title="class or interface in java.util" class="external-link">Date</a>&nbsp;windowEnd,
+ <a href="OpenLineageRunHistory.html" title="class in org.odpi.openmetadata.adapters.connectors.lineageinsight.openlineage">OpenLineageRunHistory</a>&nbsp;summary,
+ <a href="OpenLineageDatabaseLogStoreReader.JobHistoryConsumer.html" title="interface in org.odpi.openmetadata.adapters.connectors.lineageinsight.openlineage">OpenLineageDatabaseLogStoreReader.JobHistoryConsumer</a>&nbsp;consumer)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Pass the tests reported in the window by each job to the consumer, one job at a time.</div>
 </div>
 </div>
 </div>
@@ -225,6 +305,144 @@ loadScripts(document, 'script');</script>
 <dd>history</dd>
 <dt>Throws:</dt>
 <dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.sql/java/sql/SQLException.html" title="class or interface in java.sql" class="external-link">SQLException</a></code> - problem reading the database</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="readSummary(javax.sql.DataSource,java.lang.String,java.util.Date,java.util.Date)">
+<h3>readSummary</h3>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="OpenLineageRunHistory.html" title="class in org.odpi.openmetadata.adapters.connectors.lineageinsight.openlineage">OpenLineageRunHistory</a></span>&nbsp;<span class="element-name">readSummary</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.sql/javax/sql/DataSource.html" title="class or interface in javax.sql" class="external-link">DataSource</a>&nbsp;dataSource,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;schemaName,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Date.html" title="class or interface in java.util" class="external-link">Date</a>&nbsp;windowStart,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Date.html" title="class or interface in java.util" class="external-link">Date</a>&nbsp;windowEnd)</span>
+                                  throws <span class="exceptions"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.sql/java/sql/SQLException.html" title="class or interface in java.sql" class="external-link">SQLException</a></span></div>
+<div class="block">Read the summary of a window for an analysis that goes through the runs one job at a time: the number of
+ events and the times of the first and last, the number of jobs and datasets, and the runs that a run in the
+ window retried.  The history holds no jobs, datasets or runs.  Pass it to readRunsByJob, which uses its keys.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>dataSource</code> - source of database connections</dd>
+<dd><code>schemaName</code> - name of the database schema holding the log store</dd>
+<dd><code>windowStart</code> - start of the window (null for no lower bound)</dd>
+<dd><code>windowEnd</code> - end of the window (null for no upper bound)</dd>
+<dt>Returns:</dt>
+<dd>summary history</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.sql/java/sql/SQLException.html" title="class or interface in java.sql" class="external-link">SQLException</a></code> - problem reading the database</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="readRunsByJob(javax.sql.DataSource,java.lang.String,java.util.Date,java.util.Date,org.odpi.openmetadata.adapters.connectors.lineageinsight.openlineage.OpenLineageRunHistory,org.odpi.openmetadata.adapters.connectors.lineageinsight.openlineage.OpenLineageDatabaseLogStoreReader.JobHistoryConsumer)">
+<h3>readRunsByJob</h3>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">readRunsByJob</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.sql/javax/sql/DataSource.html" title="class or interface in javax.sql" class="external-link">DataSource</a>&nbsp;dataSource,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;schemaName,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Date.html" title="class or interface in java.util" class="external-link">Date</a>&nbsp;windowStart,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Date.html" title="class or interface in java.util" class="external-link">Date</a>&nbsp;windowEnd,
+ <a href="OpenLineageRunHistory.html" title="class in org.odpi.openmetadata.adapters.connectors.lineageinsight.openlineage">OpenLineageRunHistory</a>&nbsp;summary,
+ <a href="OpenLineageDatabaseLogStoreReader.JobHistoryConsumer.html" title="interface in org.odpi.openmetadata.adapters.connectors.lineageinsight.openlineage">OpenLineageDatabaseLogStoreReader.JobHistoryConsumer</a>&nbsp;consumer)</span>
+                  throws <span class="exceptions"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Exception.html" title="class or interface in java.lang" class="external-link">Exception</a></span></div>
+<div class="block">Pass the runs of each job that had an event in the window to the consumer, one job at a time.  Each job's
+ runs are read with the volumes of the datasets they read and wrote, as read() does for the runs, and are
+ dropped once the consumer returns.  The runs and the volumes are each read with one query, grouped by job,
+ and taken a job at a time as the database returns them; the connections are held until the last job has
+ been passed to the consumer.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>dataSource</code> - source of database connections</dd>
+<dd><code>schemaName</code> - name of the database schema holding the log store</dd>
+<dd><code>windowStart</code> - start of the window (null for no lower bound)</dd>
+<dd><code>windowEnd</code> - end of the window (null for no upper bound)</dd>
+<dd><code>summary</code> - history from readSummary, which supplies the shared keys and strings</dd>
+<dd><code>consumer</code> - receives the runs of each job</dd>
+<dt>Returns:</dt>
+<dd>number of jobs passed to the consumer</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Exception.html" title="class or interface in java.lang" class="external-link">Exception</a></code> - problem reading the database, or from the consumer</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="readActivityByDataset(javax.sql.DataSource,java.lang.String,java.util.Date,java.util.Date,org.odpi.openmetadata.adapters.connectors.lineageinsight.openlineage.OpenLineageRunHistory,org.odpi.openmetadata.adapters.connectors.lineageinsight.openlineage.OpenLineageDatabaseLogStoreReader.DataSetHistoryConsumer)">
+<h3>readActivityByDataset</h3>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">readActivityByDataset</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.sql/javax/sql/DataSource.html" title="class or interface in javax.sql" class="external-link">DataSource</a>&nbsp;dataSource,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;schemaName,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Date.html" title="class or interface in java.util" class="external-link">Date</a>&nbsp;windowStart,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Date.html" title="class or interface in java.util" class="external-link">Date</a>&nbsp;windowEnd,
+ <a href="OpenLineageRunHistory.html" title="class in org.odpi.openmetadata.adapters.connectors.lineageinsight.openlineage">OpenLineageRunHistory</a>&nbsp;summary,
+ <a href="OpenLineageDatabaseLogStoreReader.DataSetHistoryConsumer.html" title="interface in org.odpi.openmetadata.adapters.connectors.lineageinsight.openlineage">OpenLineageDatabaseLogStoreReader.DataSetHistoryConsumer</a>&nbsp;consumer)</span>
+                          throws <span class="exceptions"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Exception.html" title="class or interface in java.lang" class="external-link">Exception</a></span></div>
+<div class="block">Pass the reads and writes of each dataset used by the runs that had an event in the window to the consumer,
+ one dataset at a time.  They are read as read() does for the dataset activity, and are dropped once the
+ consumer returns.  They are read with one query, grouped by dataset, and taken a dataset at a time as the
+ database returns them; the connection is held until the last dataset has been passed to the consumer.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>dataSource</code> - source of database connections</dd>
+<dd><code>schemaName</code> - name of the database schema holding the log store</dd>
+<dd><code>windowStart</code> - start of the window (null for no lower bound)</dd>
+<dd><code>windowEnd</code> - end of the window (null for no upper bound)</dd>
+<dd><code>summary</code> - history from readSummary, which supplies the shared keys and strings</dd>
+<dd><code>consumer</code> - receives the reads and writes of each dataset</dd>
+<dt>Returns:</dt>
+<dd>number of datasets passed to the consumer</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Exception.html" title="class or interface in java.lang" class="external-link">Exception</a></code> - problem reading the database, or from the consumer</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="readAssertionsByDataset(javax.sql.DataSource,java.lang.String,java.util.Date,java.util.Date,org.odpi.openmetadata.adapters.connectors.lineageinsight.openlineage.OpenLineageRunHistory,org.odpi.openmetadata.adapters.connectors.lineageinsight.openlineage.OpenLineageDatabaseLogStoreReader.DataSetHistoryConsumer)">
+<h3>readAssertionsByDataset</h3>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">readAssertionsByDataset</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.sql/javax/sql/DataSource.html" title="class or interface in javax.sql" class="external-link">DataSource</a>&nbsp;dataSource,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;schemaName,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Date.html" title="class or interface in java.util" class="external-link">Date</a>&nbsp;windowStart,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Date.html" title="class or interface in java.util" class="external-link">Date</a>&nbsp;windowEnd,
+ <a href="OpenLineageRunHistory.html" title="class in org.odpi.openmetadata.adapters.connectors.lineageinsight.openlineage">OpenLineageRunHistory</a>&nbsp;summary,
+ <a href="OpenLineageDatabaseLogStoreReader.DataSetHistoryConsumer.html" title="interface in org.odpi.openmetadata.adapters.connectors.lineageinsight.openlineage">OpenLineageDatabaseLogStoreReader.DataSetHistoryConsumer</a>&nbsp;consumer)</span>
+                            throws <span class="exceptions"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Exception.html" title="class or interface in java.lang" class="external-link">Exception</a></span></div>
+<div class="block">Pass the assertions reported in the window against each dataset to the consumer, one dataset at a time.  They
+ are read with one query, grouped by dataset, and taken a dataset at a time as the database returns them.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>dataSource</code> - source of database connections</dd>
+<dd><code>schemaName</code> - name of the database schema holding the log store</dd>
+<dd><code>windowStart</code> - start of the window (null for no lower bound)</dd>
+<dd><code>windowEnd</code> - end of the window (null for no upper bound)</dd>
+<dd><code>summary</code> - history from readSummary, which supplies the shared keys</dd>
+<dd><code>consumer</code> - receives the assertions against each dataset</dd>
+<dt>Returns:</dt>
+<dd>number of datasets passed to the consumer</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Exception.html" title="class or interface in java.lang" class="external-link">Exception</a></code> - problem reading the database, or from the consumer</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="readTestsByJob(javax.sql.DataSource,java.lang.String,java.util.Date,java.util.Date,org.odpi.openmetadata.adapters.connectors.lineageinsight.openlineage.OpenLineageRunHistory,org.odpi.openmetadata.adapters.connectors.lineageinsight.openlineage.OpenLineageDatabaseLogStoreReader.JobHistoryConsumer)">
+<h3>readTestsByJob</h3>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">readTestsByJob</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.sql/javax/sql/DataSource.html" title="class or interface in javax.sql" class="external-link">DataSource</a>&nbsp;dataSource,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;schemaName,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Date.html" title="class or interface in java.util" class="external-link">Date</a>&nbsp;windowStart,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Date.html" title="class or interface in java.util" class="external-link">Date</a>&nbsp;windowEnd,
+ <a href="OpenLineageRunHistory.html" title="class in org.odpi.openmetadata.adapters.connectors.lineageinsight.openlineage">OpenLineageRunHistory</a>&nbsp;summary,
+ <a href="OpenLineageDatabaseLogStoreReader.JobHistoryConsumer.html" title="interface in org.odpi.openmetadata.adapters.connectors.lineageinsight.openlineage">OpenLineageDatabaseLogStoreReader.JobHistoryConsumer</a>&nbsp;consumer)</span>
+                   throws <span class="exceptions"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Exception.html" title="class or interface in java.lang" class="external-link">Exception</a></span></div>
+<div class="block">Pass the tests reported in the window by each job to the consumer, one job at a time.  Each job carries the
+ governance action facet of its latest run that has one, as read() gives the jobs when it does not read the
+ runs.  The tests are read with one query, grouped by job, and taken a job at a time as the database returns them.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>dataSource</code> - source of database connections</dd>
+<dd><code>schemaName</code> - name of the database schema holding the log store</dd>
+<dd><code>windowStart</code> - start of the window (null for no lower bound)</dd>
+<dd><code>windowEnd</code> - end of the window (null for no upper bound)</dd>
+<dd><code>summary</code> - history from readSummary, which supplies the shared keys</dd>
+<dd><code>consumer</code> - receives the tests of each job</dd>
+<dt>Returns:</dt>
+<dd>number of jobs passed to the consumer</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Exception.html" title="class or interface in java.lang" class="external-link">Exception</a></code> - problem reading the database, or from the consumer</dd>
 </dl>
 </section>
 </li>

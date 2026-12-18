@@ -172,14 +172,20 @@ loadScripts(document, 'script');</script>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Refine the data scope of each dataset.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getAnalysisDescription()" class="member-name-link">getAnalysisDescription</a>()</code></div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected int</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#analyseDatabaseLogStore(javax.sql.DataSource,java.lang.String)" class="member-name-link">analyseDatabaseLogStore</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.sql/javax/sql/DataSource.html" title="class or interface in javax.sql" class="external-link">DataSource</a>&nbsp;dataSource,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;databaseSchema)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Refine the data scope of each dataset in a log store held in a database, one dataset at a time.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getAnalysisDescription()" class="member-name-link">getAnalysisDescription</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Describe what the service produces.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Set.html" title="class or interface in java.util" class="external-link">Set</a><wbr>&lt;<a href="OpenLineageRunHistory.Content.html" title="enum class in org.odpi.openmetadata.adapters.connectors.lineageinsight.openlineage">OpenLineageRunHistory.Content</a>&gt;</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getRequiredContent()" class="member-name-link">getRequiredContent</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Set.html" title="class or interface in java.util" class="external-link">Set</a><wbr>&lt;<a href="OpenLineageRunHistory.Content.html" title="enum class in org.odpi.openmetadata.adapters.connectors.lineageinsight.openlineage">OpenLineageRunHistory.Content</a>&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getRequiredContent()" class="member-name-link">getRequiredContent</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Return the parts of the history that the analysis uses: the reads and writes of each dataset.</div>
 </div>
 </div>
@@ -187,7 +193,7 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="inherited-list">
 <h3 id="methods-inherited-from-class-org.odpi.openmetadata.adapters.connectors.lineageinsight.openlineage.LovelaceOpenLineageAnalysisServiceBase">Methods inherited from class&nbsp;org.odpi.openmetadata.adapters.connectors.lineageinsight.openlineage.<a href="LovelaceOpenLineageAnalysisServiceBase.html" title="class in org.odpi.openmetadata.adapters.connectors.lineageinsight.openlineage">LovelaceOpenLineageAnalysisServiceBase</a></h3>
-<code><a href="LovelaceOpenLineageAnalysisServiceBase.html#addAnalysisProperties(java.util.Map)">addAnalysisProperties</a>, <a href="LovelaceOpenLineageAnalysisServiceBase.html#findDataAsset(org.odpi.openmetadata.adapters.connectors.lineageinsight.openlineage.OpenLineageRunHistory.Key)">findDataAsset</a>, <a href="LovelaceOpenLineageAnalysisServiceBase.html#findProcess(org.odpi.openmetadata.adapters.connectors.lineageinsight.openlineage.OpenLineageRunHistory.JobHistory)">findProcess</a>, <a href="LovelaceOpenLineageAnalysisServiceBase.html#formatDate(java.util.Date)">formatDate</a>, <a href="LovelaceOpenLineageAnalysisServiceBase.html#formatDuration(long)">formatDuration</a>, <a href="LovelaceOpenLineageAnalysisServiceBase.html#getWindowDays(org.odpi.openmetadata.adapters.connectors.lineageinsight.openlineage.OpenLineageRunHistory)">getWindowDays</a>, <a href="LovelaceOpenLineageAnalysisServiceBase.html#put(java.util.Map,java.lang.String,double)">put</a>, <a href="LovelaceOpenLineageAnalysisServiceBase.html#put(java.util.Map,java.lang.String,long)">put</a>, <a href="LovelaceOpenLineageAnalysisServiceBase.html#start()">start</a>, <a href="LovelaceOpenLineageAnalysisServiceBase.html#withoutRelationships(T)">withoutRelationships</a></code></div>
+<code><a href="LovelaceOpenLineageAnalysisServiceBase.html#addAnalysisProperties(java.util.Map)">addAnalysisProperties</a>, <a href="LovelaceOpenLineageAnalysisServiceBase.html#findDataAsset(org.odpi.openmetadata.adapters.connectors.lineageinsight.openlineage.OpenLineageRunHistory.Key)">findDataAsset</a>, <a href="LovelaceOpenLineageAnalysisServiceBase.html#findProcess(org.odpi.openmetadata.adapters.connectors.lineageinsight.openlineage.OpenLineageRunHistory.JobHistory)">findProcess</a>, <a href="LovelaceOpenLineageAnalysisServiceBase.html#formatDate(java.util.Date)">formatDate</a>, <a href="LovelaceOpenLineageAnalysisServiceBase.html#formatDuration(long)">formatDuration</a>, <a href="LovelaceOpenLineageAnalysisServiceBase.html#getWindowDays(org.odpi.openmetadata.adapters.connectors.lineageinsight.openlineage.OpenLineageRunHistory)">getWindowDays</a>, <a href="LovelaceOpenLineageAnalysisServiceBase.html#logEventsRead(org.odpi.openmetadata.adapters.connectors.lineageinsight.openlineage.OpenLineageRunHistory)">logEventsRead</a>, <a href="LovelaceOpenLineageAnalysisServiceBase.html#put(java.util.Map,java.lang.String,double)">put</a>, <a href="LovelaceOpenLineageAnalysisServiceBase.html#put(java.util.Map,java.lang.String,long)">put</a>, <a href="LovelaceOpenLineageAnalysisServiceBase.html#start()">start</a>, <a href="LovelaceOpenLineageAnalysisServiceBase.html#withoutRelationships(T)">withoutRelationships</a></code></div>
 <div class="inherited-list">
 <h3 id="methods-inherited-from-class-org.odpi.openmetadata.frameworks.opengovernance.GeneralGovernanceActionService">Methods inherited from class&nbsp;org.odpi.openmetadata.frameworks.opengovernance.<a href="../../../../frameworks/opengovernance/GeneralGovernanceActionService.html" title="class in org.odpi.openmetadata.frameworks.opengovernance">GeneralGovernanceActionService</a></h3>
 <code><a href="../../../../frameworks/opengovernance/GeneralGovernanceActionService.html#disconnect()">disconnect</a>, <a href="../../../../frameworks/opengovernance/GeneralGovernanceActionService.html#getActionTarget(java.lang.String)">getActionTarget</a>, <a href="../../../../frameworks/opengovernance/GeneralGovernanceActionService.html#getAllActionTargets(java.lang.String)">getAllActionTargets</a>, <a href="../../../../frameworks/opengovernance/GeneralGovernanceActionService.html#getProperty(java.lang.String,java.lang.String)">getProperty</a>, <a href="../../../../frameworks/opengovernance/GeneralGovernanceActionService.html#setGovernanceContext(org.odpi.openmetadata.frameworks.opengovernance.GovernanceActionContext)">setGovernanceContext</a></code></div>
@@ -274,6 +280,28 @@ loadScripts(document, 'script');</script>
 <dd><code><a href="../../../../frameworks/openmetadata/ffdc/InvalidParameterException.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.ffdc">InvalidParameterException</a></code> - invalid parameter</dd>
 <dd><code><a href="../../../../frameworks/openmetadata/ffdc/PropertyServerException.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.ffdc">PropertyServerException</a></code> - repository problem</dd>
 <dd><code><a href="../../../../frameworks/openmetadata/ffdc/UserNotAuthorizedException.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.ffdc">UserNotAuthorizedException</a></code> - security problem</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="analyseDatabaseLogStore(javax.sql.DataSource,java.lang.String)">
+<h3>analyseDatabaseLogStore</h3>
+<div class="member-signature"><span class="modifiers">protected</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">analyseDatabaseLogStore</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.sql/javax/sql/DataSource.html" title="class or interface in javax.sql" class="external-link">DataSource</a>&nbsp;dataSource,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;databaseSchema)</span>
+                               throws <span class="exceptions"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Exception.html" title="class or interface in java.lang" class="external-link">Exception</a></span></div>
+<div class="block">Refine the data scope of each dataset in a log store held in a database, one dataset at a time.  The
+ analysis of a dataset needs only its own reads and writes, so only one dataset's are held at a time rather
+ than every read and write in the window.</div>
+<dl class="notes">
+<dt>Overrides:</dt>
+<dd><code><a href="LovelaceOpenLineageAnalysisServiceBase.html#analyseDatabaseLogStore(javax.sql.DataSource,java.lang.String)">analyseDatabaseLogStore</a></code>&nbsp;in class&nbsp;<code><a href="LovelaceOpenLineageAnalysisServiceBase.html" title="class in org.odpi.openmetadata.adapters.connectors.lineageinsight.openlineage">LovelaceOpenLineageAnalysisServiceBase</a></code></dd>
+<dt>Parameters:</dt>
+<dd><code>dataSource</code> - source of database connections</dd>
+<dd><code>databaseSchema</code> - schema that holds the log store</dd>
+<dt>Returns:</dt>
+<dd>number of assets updated</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Exception.html" title="class or interface in java.lang" class="external-link">Exception</a></code> - problem reading the log store or updating the assets</dd>
 </dl>
 </section>
 </li>
