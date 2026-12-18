@@ -8,6 +8,7 @@ import com.fasterxml.jackson.annotation.JsonAutoDetect;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
 
@@ -127,13 +128,19 @@ public class SecretsCollection
 
 
     /**
-     * Return the users stored in the secrets collection.
+     * Return the users stored in the secrets collection.  The map is a copy, so changing it does not change
+     * this collection: use setUsers to store a changed map.  The user accounts in the map are not copied.
      *
-     * @return map of userIds to user details
+     * @return map of userIds to user details, or null if there are no users
      */
     public Map<String, UserAccount> getUsers()
     {
-        return users;
+        if (users == null)
+        {
+            return null;
+        }
+
+        return new LinkedHashMap<>(users);
     }
 
 

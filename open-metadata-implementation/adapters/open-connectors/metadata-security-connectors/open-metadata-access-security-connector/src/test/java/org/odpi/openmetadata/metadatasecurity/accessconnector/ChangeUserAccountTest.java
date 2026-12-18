@@ -5,6 +5,7 @@ package org.odpi.openmetadata.metadatasecurity.accessconnector;
 import org.odpi.openmetadata.frameworks.auditlog.AuditLog;
 import org.odpi.openmetadata.frameworks.connectors.SecretsStoreConnector;
 import org.odpi.openmetadata.frameworks.connectors.ffdc.ConnectorCheckedException;
+import org.odpi.openmetadata.frameworks.connectors.ffdc.OCFErrorCode;
 import org.odpi.openmetadata.frameworks.connectors.properties.users.UserAccount;
 import org.odpi.openmetadata.frameworks.openmetadata.ffdc.InvalidParameterException;
 import org.odpi.openmetadata.frameworks.openmetadata.ffdc.PropertyServerException;
@@ -34,7 +35,9 @@ public class ChangeUserAccountTest
     private static final String USER = "garygeeke";
 
     private static final ConnectorCheckedException STORE_FAILURE =
-            new ConnectorCheckedException(500, ChangeUserAccountTest.class.getName(), "test", "store unavailable", "nothing changed", "retry");
+            new ConnectorCheckedException(OCFErrorCode.CAUGHT_EXCEPTION.getMessageDefinition(),
+                                          ChangeUserAccountTest.class.getName(),
+                                          "test");
 
 
     @Test
@@ -74,7 +77,9 @@ public class ChangeUserAccountTest
     {
         SecretsStoreConnector store = mock(SecretsStoreConnector.class);
 
-        doThrow(new ConnectorCheckedException(400, ChangeUserAccountTest.class.getName(), "test", "rejected", "nothing changed", "fix the request"))
+        doThrow(new ConnectorCheckedException(OCFErrorCode.SECRETS_COLLECTION_UPDATE_NOT_SUPPORTED.getMessageDefinition("s", "saveUser", "c"),
+                                              ChangeUserAccountTest.class.getName(),
+                                              "test"))
                 .when(store).saveUser(eq(USER), any(UserAccount.class));
 
         expectThrows(InvalidParameterException.class, () -> this.getConnector(store).setUserAccount(this.account()));

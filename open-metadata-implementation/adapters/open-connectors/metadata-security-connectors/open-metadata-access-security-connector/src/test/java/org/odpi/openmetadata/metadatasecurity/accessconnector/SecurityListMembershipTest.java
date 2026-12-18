@@ -40,10 +40,14 @@ public class SecurityListMembershipTest
                                           "test");
 
     private static final ConnectorCheckedException REJECTED =
-            new ConnectorCheckedException(400, SecurityListMembershipTest.class.getName(), "test", "inherited", "nothing changed", "fix");
+            new ConnectorCheckedException(OCFErrorCode.NAMED_LIST_UPDATE_NOT_SUPPORTED.getMessageDefinition("s", "m", USER, LIST),
+                                          SecurityListMembershipTest.class.getName(),
+                                          "test");
 
     private static final ConnectorCheckedException UNAVAILABLE =
-            new ConnectorCheckedException(500, SecurityListMembershipTest.class.getName(), "test", "unavailable", "nothing changed", "retry");
+            new ConnectorCheckedException(OCFErrorCode.CAUGHT_EXCEPTION.getMessageDefinition(),
+                                          SecurityListMembershipTest.class.getName(),
+                                          "test");
 
 
     @Test
