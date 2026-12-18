@@ -70,10 +70,10 @@ loadScripts(document, 'script');</script>
 <hr>
 <div class="package-signature">package <span class="element-name">org.odpi.openmetadata.adapters.connectors.surveyaction.surveyfolder.layout</span></div>
 <section class="package-description" id="package-description">
-<div class="block">Directory layouts: the description of the files and directories expected beneath a directory, the check of a
- directory tree against a layout, and the proposal of a layout for a directory tree that has none.  These
- classes work on the file system only.  The Folder Survey Service reads the layout from open metadata and
- records the results as annotations.</div>
+<div class="block">Directory layouts: the description of the files and directories expected beneath a directory as a template,
+ and the proposal of a layout for a directory tree that has none.  These classes work on the file system only.
+ The layout specifications that a directory is checked against, and the check itself, are in the Open Metadata
+ Framework (org.odpi.openmetadata.frameworks.openmetadata.folderlayout).</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -92,43 +92,31 @@ loadScripts(document, 'script');</script>
 </li>
 <li>
 <div id="class-summary">
-<div class="table-tabs" role="tablist" aria-orientation="horizontal"><button id="class-summary-tab0" role="tab" aria-selected="true" aria-controls="class-summary.tabpanel" tabindex="0" onkeydown="switchTab(event)" onclick="show('class-summary', 'class-summary', 2)" class="active-table-tab">All Classes and Interfaces</button><button id="class-summary-tab2" role="tab" aria-selected="false" aria-controls="class-summary.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('class-summary', 'class-summary-tab2', 2)" class="table-tab">Classes</button><button id="class-summary-tab3" role="tab" aria-selected="false" aria-controls="class-summary.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('class-summary', 'class-summary-tab3', 2)" class="table-tab">Enum Classes</button><button id="class-summary-tab4" role="tab" aria-selected="false" aria-controls="class-summary.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('class-summary', 'class-summary-tab4', 2)" class="table-tab">Record Classes</button></div>
+<div class="table-tabs" role="tablist" aria-orientation="horizontal"><button id="class-summary-tab0" role="tab" aria-selected="true" aria-controls="class-summary.tabpanel" tabindex="0" onkeydown="switchTab(event)" onclick="show('class-summary', 'class-summary', 2)" class="active-table-tab">All Classes and Interfaces</button><button id="class-summary-tab2" role="tab" aria-selected="false" aria-controls="class-summary.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('class-summary', 'class-summary-tab2', 2)" class="table-tab">Classes</button><button id="class-summary-tab4" role="tab" aria-selected="false" aria-controls="class-summary.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('class-summary', 'class-summary-tab4', 2)" class="table-tab">Record Classes</button></div>
 <div id="class-summary.tabpanel" role="tabpanel" aria-labelledby="class-summary-tab0">
 <div class="summary-table two-column-summary">
 <div class="table-header col-first">Class</div>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color class-summary class-summary-tab2"><a href="DirectoryLayout.html" title="class in org.odpi.openmetadata.adapters.connectors.surveyaction.surveyfolder.layout">DirectoryLayout</a></div>
 <div class="col-last even-row-color class-summary class-summary-tab2">
-<div class="block">DirectoryLayout describes the files and directories expected beneath a directory.</div>
+<div class="block">DirectoryLayout describes the files and directories expected beneath a directory as a tree.</div>
 </div>
 <div class="col-first odd-row-color class-summary class-summary-tab2"><a href="LayoutInference.html" title="class in org.odpi.openmetadata.adapters.connectors.surveyaction.surveyfolder.layout">LayoutInference</a></div>
 <div class="col-last odd-row-color class-summary class-summary-tab2">
 <div class="block">LayoutInference proposes a layout for a directory tree by looking for directories that sit in the same place
  and have the same structure.</div>
 </div>
-<div class="col-first even-row-color class-summary class-summary-tab2"><a href="LayoutValidation.html" title="class in org.odpi.openmetadata.adapters.connectors.surveyaction.surveyfolder.layout">LayoutValidation</a></div>
+<div class="col-first even-row-color class-summary class-summary-tab2"><a href="PathSegment.html" title="class in org.odpi.openmetadata.adapters.connectors.surveyaction.surveyfolder.layout">PathSegment</a></div>
 <div class="col-last even-row-color class-summary class-summary-tab2">
-<div class="block">LayoutValidation is the result of checking a directory tree against a layout.</div>
-</div>
-<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="PathSegment.html" title="class in org.odpi.openmetadata.adapters.connectors.surveyaction.surveyfolder.layout">PathSegment</a></div>
-<div class="col-last odd-row-color class-summary class-summary-tab2">
 <div class="block">PathSegment describes a file or directory that is expected at one level of a directory layout.</div>
 </div>
-<div class="col-first even-row-color class-summary class-summary-tab4"><a href="PathViolation.html" title="class in org.odpi.openmetadata.adapters.connectors.surveyaction.surveyfolder.layout">PathViolation</a></div>
-<div class="col-last even-row-color class-summary class-summary-tab4">
-<div class="block">PathViolation describes one place where a directory tree breaks its layout.</div>
-</div>
-<div class="col-first odd-row-color class-summary class-summary-tab3"><a href="PathViolationType.html" title="enum class in org.odpi.openmetadata.adapters.connectors.surveyaction.surveyfolder.layout">PathViolationType</a></div>
-<div class="col-last odd-row-color class-summary class-summary-tab3">
-<div class="block">PathViolationType lists the ways that a directory tree can break its layout.</div>
-</div>
-<div class="col-first even-row-color class-summary class-summary-tab2"><a href="ProposedLayout.html" title="class in org.odpi.openmetadata.adapters.connectors.surveyaction.surveyfolder.layout">ProposedLayout</a></div>
-<div class="col-last even-row-color class-summary class-summary-tab2">
+<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="ProposedLayout.html" title="class in org.odpi.openmetadata.adapters.connectors.surveyaction.surveyfolder.layout">ProposedLayout</a></div>
+<div class="col-last odd-row-color class-summary class-summary-tab2">
 <div class="block">ProposedLayout is the layout proposed for a directory tree that has no layout standard, with the evidence
  for it.</div>
 </div>
-<div class="col-first odd-row-color class-summary class-summary-tab4"><a href="ProposedLayout.SiblingGroup.html" title="class in org.odpi.openmetadata.adapters.connectors.surveyaction.surveyfolder.layout">ProposedLayout.SiblingGroup</a></div>
-<div class="col-last odd-row-color class-summary class-summary-tab4">
+<div class="col-first even-row-color class-summary class-summary-tab4"><a href="ProposedLayout.SiblingGroup.html" title="class in org.odpi.openmetadata.adapters.connectors.surveyaction.surveyfolder.layout">ProposedLayout.SiblingGroup</a></div>
+<div class="col-last even-row-color class-summary class-summary-tab4">
 <div class="block">SiblingGroup describes a set of directories that sit in the same place in the tree and so are expected
  to look the same.</div>
 </div>

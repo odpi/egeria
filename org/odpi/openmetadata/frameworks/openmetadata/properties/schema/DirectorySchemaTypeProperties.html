@@ -108,8 +108,9 @@ loadScripts(document, 'script');</script>
 <hr>
 <div class="type-signature"><span class="modifiers">public class </span><span class="element-name type-name-label">DirectorySchemaTypeProperties</span>
 <span class="extends-implements">extends <a href="RootSchemaTypeProperties.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.properties.schema">RootSchemaTypeProperties</a></span></div>
-<div class="block">DirectorySchemaTypeProperties describes the layout of the files and directories beneath a directory.  Each
- expected file or directory is described by a PathSegmentAttribute.</div>
+<div class="block">DirectorySchemaTypeProperties describes the path names of the files and directories found beneath a directory.
+ Each name pattern that was found is described by a PathSegmentAttribute.  The layout that the directory is
+ expected to follow is described by a DataFolderLayoutSpecification.</div>
 </section>
 <section class="summary">
 <ul class="summary-list">

@@ -107,15 +107,17 @@ loadScripts(document, 'script');</script>
 <div class="block">AdoptDirectoryLayoutGovernanceActionConnector turns a proposed layout into the layout standard for a
  directory.  The folder survey proposes a layout for a directory that has none (layoutAnalysis request
  parameter set to VALIDATE_OR_PROPOSE).  Once a steward has reviewed the proposal, this service stores it as
- a DirectorySchemaType so that later surveys check the directory against it.
+ a DataFolderLayoutSpecification so that later surveys check the directory against it.
  <ul>
      <li>The action target is either the directory (FileFolder) or the DirectoryStructureAnnotation that
      holds the proposal.  When it is the directory, the most recent proposal for it is used.</li>
      <li>The layoutTemplate request parameter replaces the proposal - use it to adopt a layout that the
      steward has corrected.</li>
-     <li>If the enforcementMode request parameter is set, a LayoutStandardRule with that mode is created,
-     linked to the layout with ImplementedBy and to the directory with GovernedBy.  Otherwise the layout is
-     attached to the directory with the Schema relationship and is advisory.</li>
+     <li>The layout is stored as a DataFolderLayoutSpecification.  A LayoutStandardRule is created, linked to
+     the specification with DataFolderLayoutDefinition and to the directory with GovernedBy.  Its enforcement
+     mode is the enforcementMode request parameter, or advisory if that is not set.</li>
+     <li>The version identifier of the specification is the versionIdentifier request parameter, or 1.0 if
+     that is not set.  It is part of the unique name of the specification and of its path segments.</li>
      <li>A proposal whose homogeneity is lower than the minimumHomogeneity request parameter is not adopted.</li>
      <li>A directory that already has a layout standard is not changed.</li>
  </ul>

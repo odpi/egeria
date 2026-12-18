@@ -373,6 +373,7 @@ org.odpi.openmetadata.frameworks.openmetadata.events
 org.odpi.openmetadata.frameworks.openmetadata.ffdc
 org.odpi.openmetadata.frameworks.openmetadata.fileclassifier
 org.odpi.openmetadata.frameworks.openmetadata.filelistener
+org.odpi.openmetadata.frameworks.openmetadata.folderlayout
 org.odpi.openmetadata.frameworks.openmetadata.governancecontext
 org.odpi.openmetadata.frameworks.openmetadata.handlers
 org.odpi.openmetadata.frameworks.openmetadata.mapper

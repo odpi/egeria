@@ -207,6 +207,22 @@ implements <a href="../../../../../frameworks/auditlog/messagesets/AuditLogMessa
 <div class="col-last odd-row-color">
 <div class="block">BASIC-FILES-INTEGRATION-CONNECTORS-0030 - The {0} integration connector created the FileFolder {1} ({2}) for a directory that holds files it is cataloguing</div>
 </div>
+<div class="col-first even-row-color"><code><a href="#FOLDER_LAYOUT_NOT_RECORDED" class="member-name-link">FOLDER_LAYOUT_NOT_RECORDED</a></code></div>
+<div class="col-last even-row-color">
+<div class="block">BASIC-FILES-INTEGRATION-CONNECTORS-0048 - The {0} integration connector is unable to record what it found for {1} against its layout specifications; the {2} exception had message: {3}</div>
+</div>
+<div class="col-first odd-row-color"><code><a href="#FOLDER_LAYOUT_RECORDED" class="member-name-link">FOLDER_LAYOUT_RECORDED</a></code></div>
+<div class="col-last odd-row-color">
+<div class="block">BASIC-FILES-INTEGRATION-CONNECTORS-0047 - The {0} integration connector has recorded the path names found in directory {1} in directory schema type {2}; {3} path segments and {4} data values were added, {6} catalogued files and folders were linked to their path segment, and {5} path segments that are no longer found were removed</div>
+</div>
+<div class="col-first even-row-color"><code><a href="#FOLDER_LAYOUTS_IN_USE" class="member-name-link">FOLDER_LAYOUTS_IN_USE</a></code></div>
+<div class="col-last even-row-color">
+<div class="block">BASIC-FILES-INTEGRATION-CONNECTORS-0045 - The {0} integration connector is matching the files and directories in {1} against {2} layout specifications: {3}</div>
+</div>
+<div class="col-first odd-row-color"><code><a href="#FOLDER_LAYOUTS_NOT_SET_UP" class="member-name-link">FOLDER_LAYOUTS_NOT_SET_UP</a></code></div>
+<div class="col-last odd-row-color">
+<div class="block">BASIC-FILES-INTEGRATION-CONNECTORS-0046 - The {0} integration connector is unable to use the layout specifications that govern directory {1}; the {2} exception had message: {3}</div>
+</div>
 <div class="col-first even-row-color"><code><a href="#FOLDER_REMOVED" class="member-name-link">FOLDER_REMOVED</a></code></div>
 <div class="col-last even-row-color">
 <div class="block">BASIC-FILES-INTEGRATION-CONNECTORS-0031 - The {0} integration connector has removed the FileFolder {1} ({2}) because the real-world directory no longer exists</div>
@@ -604,6 +620,34 @@ the order they are declared.</div>
 <h3>CONTENT_RELEVANCE_NOT_ASSIGNED</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="BasicFilesIntegrationConnectorsAuditCode.html" title="enum class in org.odpi.openmetadata.adapters.connectors.integration.basicfiles.ffdc">BasicFilesIntegrationConnectorsAuditCode</a></span>&nbsp;<span class="element-name">CONTENT_RELEVANCE_NOT_ASSIGNED</span></div>
 <div class="block">BASIC-FILES-INTEGRATION-CONNECTORS-0044 - The {0} integration connector is unable to add the content relevance classification to {1} ({2}); the {3} exception had message: {4}</div>
+</section>
+</li>
+<li>
+<section class="detail" id="FOLDER_LAYOUTS_IN_USE">
+<h3>FOLDER_LAYOUTS_IN_USE</h3>
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="BasicFilesIntegrationConnectorsAuditCode.html" title="enum class in org.odpi.openmetadata.adapters.connectors.integration.basicfiles.ffdc">BasicFilesIntegrationConnectorsAuditCode</a></span>&nbsp;<span class="element-name">FOLDER_LAYOUTS_IN_USE</span></div>
+<div class="block">BASIC-FILES-INTEGRATION-CONNECTORS-0045 - The {0} integration connector is matching the files and directories in {1} against {2} layout specifications: {3}</div>
+</section>
+</li>
+<li>
+<section class="detail" id="FOLDER_LAYOUTS_NOT_SET_UP">
+<h3>FOLDER_LAYOUTS_NOT_SET_UP</h3>
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="BasicFilesIntegrationConnectorsAuditCode.html" title="enum class in org.odpi.openmetadata.adapters.connectors.integration.basicfiles.ffdc">BasicFilesIntegrationConnectorsAuditCode</a></span>&nbsp;<span class="element-name">FOLDER_LAYOUTS_NOT_SET_UP</span></div>
+<div class="block">BASIC-FILES-INTEGRATION-CONNECTORS-0046 - The {0} integration connector is unable to use the layout specifications that govern directory {1}; the {2} exception had message: {3}</div>
+</section>
+</li>
+<li>
+<section class="detail" id="FOLDER_LAYOUT_RECORDED">
+<h3>FOLDER_LAYOUT_RECORDED</h3>
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="BasicFilesIntegrationConnectorsAuditCode.html" title="enum class in org.odpi.openmetadata.adapters.connectors.integration.basicfiles.ffdc">BasicFilesIntegrationConnectorsAuditCode</a></span>&nbsp;<span class="element-name">FOLDER_LAYOUT_RECORDED</span></div>
+<div class="block">BASIC-FILES-INTEGRATION-CONNECTORS-0047 - The {0} integration connector has recorded the path names found in directory {1} in directory schema type {2}; {3} path segments and {4} data values were added, {6} catalogued files and folders were linked to their path segment, and {5} path segments that are no longer found were removed</div>
+</section>
+</li>
+<li>
+<section class="detail" id="FOLDER_LAYOUT_NOT_RECORDED">
+<h3>FOLDER_LAYOUT_NOT_RECORDED</h3>
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="BasicFilesIntegrationConnectorsAuditCode.html" title="enum class in org.odpi.openmetadata.adapters.connectors.integration.basicfiles.ffdc">BasicFilesIntegrationConnectorsAuditCode</a></span>&nbsp;<span class="element-name">FOLDER_LAYOUT_NOT_RECORDED</span></div>
+<div class="block">BASIC-FILES-INTEGRATION-CONNECTORS-0048 - The {0} integration connector is unable to record what it found for {1} against its layout specifications; the {2} exception had message: {3}</div>
 </section>
 </li>
 </ul>

@@ -92,8 +92,9 @@ loadScripts(document, 'script');</script>
 <hr>
 <div class="type-signature"><span class="modifiers">public class </span><span class="element-name type-name-label">DirectoryLayout</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
-<div class="block">DirectoryLayout describes the files and directories expected beneath a directory.  It is the in-memory form
- of a DirectorySchemaType and its PathSegmentAttributes.
+<div class="block">DirectoryLayout describes the files and directories expected beneath a directory as a tree.  It is the form
+ of a layout that is proposed by the folder survey and written as a template by a steward.  Adopting it turns
+ it into a DataFolderLayoutSpecification, which is what a directory is checked against.
  <br><br>
  A layout can be written as a template: one path pattern per line, where a line that ends in / is a directory.
  A line may be followed by [optional], [multiple] and [role=...] to describe the last segment of the path.
@@ -143,6 +144,16 @@ loadScripts(document, 'script');</script>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Build a layout from a template.</div>
 </div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#getAllowedRuleId(java.lang.String)" class="member-name-link">getAllowedRuleId</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;path)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Return the identifier of the rule that allows a segment in its parent directory.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#getRequiredRuleId(java.lang.String)" class="member-name-link">getRequiredRuleId</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;path)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Return the identifier of the rule that requires a segment in its parent directory.</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;<a href="PathSegment.html" title="class in org.odpi.openmetadata.adapters.connectors.surveyaction.surveyfolder.layout">PathSegment</a>&gt;</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getSegments()" class="member-name-link">getSegments</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
@@ -153,15 +164,15 @@ loadScripts(document, 'script');</script>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Return whether the layout describes anything.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#toTemplate()" class="member-name-link">toTemplate</a>()</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../../../../../frameworks/openmetadata/folderlayout/FolderLayoutSpecification.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.folderlayout">FolderLayoutSpecification</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#toSpecification()" class="member-name-link">toSpecification</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Write the layout as a template.</div>
+<div class="block">Return this layout as a layout specification, which can be used to check a directory tree.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="LayoutValidation.html" title="class in org.odpi.openmetadata.adapters.connectors.surveyaction.surveyfolder.layout">LayoutValidation</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#validate(java.io.File)" class="member-name-link">validate</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/File.html" title="class or interface in java.io" class="external-link">File</a>&nbsp;rootDirectory)</code></div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#toTemplate()" class="member-name-link">toTemplate</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Check a directory tree against this layout.</div>
+<div class="block">Write the layout as a template.</div>
 </div>
 </div>
 </div>
@@ -257,23 +268,46 @@ loadScripts(document, 'script');</script>
 </section>
 </li>
 <li>
-<section class="detail" id="validate(java.io.File)">
-<h3>validate</h3>
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="LayoutValidation.html" title="class in org.odpi.openmetadata.adapters.connectors.surveyaction.surveyfolder.layout">LayoutValidation</a></span>&nbsp;<span class="element-name">validate</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/File.html" title="class or interface in java.io" class="external-link">File</a>&nbsp;rootDirectory)</span></div>
-<div class="block">Check a directory tree against this layout.
- <ul>
-     <li>Every file and directory must match one of the segments expected in its parent directory.</li>
-     <li>A required segment must be matched at least once.</li>
-     <li>A segment that is not multiple must be matched at most once.</li>
-     <li>The contents of a directory are checked only if its segment has nested segments.</li>
-     <li>A directory that is not expected is reported once - its contents are not checked.</li>
-     <li>Files and directories whose names start with a dot are ignored.</li>
- </ul></div>
+<section class="detail" id="getAllowedRuleId(java.lang.String)">
+<h3>getAllowedRuleId</h3>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">getAllowedRuleId</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;path)</span></div>
+<div class="block">Return the identifier of the rule that allows a segment in its parent directory.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>rootDirectory</code> - directory to check</dd>
+<dd><code>path</code> - path pattern of the segment, ending in / if it is a directory</dd>
 <dt>Returns:</dt>
-<dd>the violations found and the conformance score</dd>
+<dd>identifier</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="getRequiredRuleId(java.lang.String)">
+<h3>getRequiredRuleId</h3>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">getRequiredRuleId</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;path)</span></div>
+<div class="block">Return the identifier of the rule that requires a segment in its parent directory.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>path</code> - path pattern of the segment, ending in / if it is a directory</dd>
+<dt>Returns:</dt>
+<dd>identifier</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="toSpecification()">
+<h3>toSpecification</h3>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="../../../../../frameworks/openmetadata/folderlayout/FolderLayoutSpecification.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.folderlayout">FolderLayoutSpecification</a></span>&nbsp;<span class="element-name">toSpecification</span>()</div>
+<div class="block">Return this layout as a layout specification, which can be used to check a directory tree.
+ <ul>
+     <li>Each segment is allowed in its parent directory, so every file and directory must match one of
+     the segments expected in its parent directory.</li>
+     <li>A segment that is not optional is also required in its parent directory.</li>
+     <li>A segment that is not multiple must be matched at most once.</li>
+     <li>The contents of a directory are checked only if its segment has nested segments.</li>
+ </ul></div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>layout specification</dd>
 </dl>
 </section>
 </li>

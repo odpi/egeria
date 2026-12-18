@@ -92,9 +92,15 @@ loadScripts(document, 'script');</script>
 <hr>
 <div class="type-signature"><span class="modifiers">public class </span><span class="element-name type-name-label">DirectoryLayoutCataloguer</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
-<div class="block">DirectoryLayoutCataloguer stores a directory layout in open metadata as a DirectorySchemaType with a
- PathSegmentAttribute for each expected file and directory.  It is how a layout proposed by the folder
- survey - or one written by hand as a template - becomes the layout standard for a directory.</div>
+<div class="block">DirectoryLayoutCataloguer stores a directory layout in open metadata as a DataFolderLayoutSpecification.
+ <ul>
+     <li>Each segment of the layout is a PathSegmentSpecification that is declared by the specification with
+     PathGrammar and anchored to it.</li>
+     <li>Each segment is linked to the folder that it is expected in with AllowedPathSegment: the specification
+     for a segment at the top of the layout, and the PathSegmentSpecification of its parent directory for the
+     others.  The relationship says whether more than one file or directory may match it.</li>
+     <li>A segment that is not optional is also linked to its folder with RequiredPathSegment.</li>
+ </ul></div>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -118,20 +124,26 @@ loadScripts(document, 'script');</script>
 <section class="method-summary" id="method-summary">
 <h2>Method Summary</h2>
 <div id="method-summary-table">
-<div class="table-tabs" role="tablist" aria-orientation="horizontal"><button id="method-summary-table-tab0" role="tab" aria-selected="true" aria-controls="method-summary-table.tabpanel" tabindex="0" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table', 3)" class="active-table-tab">All Methods</button><button id="method-summary-table-tab2" role="tab" aria-selected="false" aria-controls="method-summary-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table-tab2', 3)" class="table-tab">Instance Methods</button><button id="method-summary-table-tab4" role="tab" aria-selected="false" aria-controls="method-summary-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table-tab4', 3)" class="table-tab">Concrete Methods</button></div>
+<div class="table-tabs" role="tablist" aria-orientation="horizontal"><button id="method-summary-table-tab0" role="tab" aria-selected="true" aria-controls="method-summary-table.tabpanel" tabindex="0" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table', 3)" class="active-table-tab">All Methods</button><button id="method-summary-table-tab1" role="tab" aria-selected="false" aria-controls="method-summary-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table-tab1', 3)" class="table-tab">Static Methods</button><button id="method-summary-table-tab2" role="tab" aria-selected="false" aria-controls="method-summary-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table-tab2', 3)" class="table-tab">Instance Methods</button><button id="method-summary-table-tab4" role="tab" aria-selected="false" aria-controls="method-summary-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table-tab4', 3)" class="table-tab">Concrete Methods</button></div>
 <div id="method-summary-table.tabpanel" role="tabpanel" aria-labelledby="method-summary-table-tab0">
 <div class="summary-table three-column-summary">
 <div class="table-header col-first">Modifier and Type</div>
 <div class="table-header col-second">Method</div>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#catalogLayout(java.lang.String,java.lang.String,java.lang.String,org.odpi.openmetadata.adapters.connectors.surveyaction.surveyfolder.layout.DirectoryLayout,java.lang.String)" class="member-name-link">catalogLayout</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;qualifiedName,
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#catalogLayout(java.lang.String,java.lang.String,java.lang.String,java.lang.String,org.odpi.openmetadata.adapters.connectors.surveyaction.surveyfolder.layout.DirectoryLayout)" class="member-name-link">catalogLayout</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;name,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;versionIdentifier,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;displayName,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;description,
- <a href="layout/DirectoryLayout.html" title="class in org.odpi.openmetadata.adapters.connectors.surveyaction.surveyfolder.layout">DirectoryLayout</a>&nbsp;layout,
- <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;folderGUID)</code></div>
+ <a href="layout/DirectoryLayout.html" title="class in org.odpi.openmetadata.adapters.connectors.surveyaction.surveyfolder.layout">DirectoryLayout</a>&nbsp;layout)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Create a DirectorySchemaType for a layout.</div>
+<div class="block">Create a DataFolderLayoutSpecification for a layout.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#getVersionedQualifiedName(java.lang.String,java.lang.String)" class="member-name-link">getVersionedQualifiedName</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;name,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;versionIdentifier)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Return the unique name of a version of a layout.</div>
 </div>
 </div>
 </div>
@@ -170,36 +182,50 @@ loadScripts(document, 'script');</script>
 <h2>Method Details</h2>
 <ul class="member-list">
 <li>
-<section class="detail" id="catalogLayout(java.lang.String,java.lang.String,java.lang.String,org.odpi.openmetadata.adapters.connectors.surveyaction.surveyfolder.layout.DirectoryLayout,java.lang.String)">
+<section class="detail" id="catalogLayout(java.lang.String,java.lang.String,java.lang.String,java.lang.String,org.odpi.openmetadata.adapters.connectors.surveyaction.surveyfolder.layout.DirectoryLayout)">
 <h3>catalogLayout</h3>
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">catalogLayout</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;qualifiedName,
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">catalogLayout</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;name,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;versionIdentifier,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;displayName,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;description,
- <a href="layout/DirectoryLayout.html" title="class in org.odpi.openmetadata.adapters.connectors.surveyaction.surveyfolder.layout">DirectoryLayout</a>&nbsp;layout,
- <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;folderGUID)</span>
+ <a href="layout/DirectoryLayout.html" title="class in org.odpi.openmetadata.adapters.connectors.surveyaction.surveyfolder.layout">DirectoryLayout</a>&nbsp;layout)</span>
                      throws <span class="exceptions"><a href="../../../../frameworks/openmetadata/ffdc/InvalidParameterException.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.ffdc">InvalidParameterException</a>,
 <a href="../../../../frameworks/openmetadata/ffdc/PropertyServerException.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.ffdc">PropertyServerException</a>,
 <a href="../../../../frameworks/openmetadata/ffdc/UserNotAuthorizedException.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.ffdc">UserNotAuthorizedException</a></span></div>
-<div class="block">Create a DirectorySchemaType for a layout.
- <ul>
-     <li>If a folder is supplied, the DirectorySchemaType is attached to it with the Schema relationship
-     and anchored to it, so it is the layout for that directory alone and is deleted with it.</li>
-     <li>If no folder is supplied, the DirectorySchemaType is its own anchor.  Link a LayoutStandardRule
-     to it with ImplementedBy, and the rule to each directory with GovernedBy, to share the layout.</li>
- </ul></div>
+<div class="block">Create a DataFolderLayoutSpecification for a layout.  The specification is its own anchor.  Link a
+ governance definition (typically a LayoutStandardRule) to it with DataFolderLayoutDefinition, and the
+ governance definition to each directory with GovernedBy, to have the directories checked against it.
+
+ More than one version of a layout can be in use at one time, so the version identifier is part of the
+ unique name of the specification, and of each of its path segments.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>qualifiedName</code> - unique name for the DirectorySchemaType</dd>
-<dd><code>displayName</code> - display name for the DirectorySchemaType</dd>
+<dd><code>name</code> - unique name for the layout, without its version</dd>
+<dd><code>versionIdentifier</code> - version of the layout (null if it is not versioned)</dd>
+<dd><code>displayName</code> - display name for the DataFolderLayoutSpecification</dd>
 <dd><code>description</code> - description of the layout</dd>
-<dd><code>layout</code> - the layout</dd>
-<dd><code>folderGUID</code> - unique identifier of the FileFolder to attach the layout to (may be null)</dd>
+<dd><code>layout</code> - layout to store</dd>
 <dt>Returns:</dt>
-<dd>unique identifier of the DirectorySchemaType</dd>
+<dd>unique identifier of the DataFolderLayoutSpecification</dd>
 <dt>Throws:</dt>
 <dd><code><a href="../../../../frameworks/openmetadata/ffdc/InvalidParameterException.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.ffdc">InvalidParameterException</a></code> - one of the parameters is invalid</dd>
 <dd><code><a href="../../../../frameworks/openmetadata/ffdc/PropertyServerException.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.ffdc">PropertyServerException</a></code> - problem connecting to the open metadata repositories</dd>
 <dd><code><a href="../../../../frameworks/openmetadata/ffdc/UserNotAuthorizedException.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.ffdc">UserNotAuthorizedException</a></code> - insufficient access</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="getVersionedQualifiedName(java.lang.String,java.lang.String)">
+<h3>getVersionedQualifiedName</h3>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">getVersionedQualifiedName</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;name,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;versionIdentifier)</span></div>
+<div class="block">Return the unique name of a version of a layout.  The path segments of the layout add their path to it.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>name</code> - unique name for the layout, without its version</dd>
+<dd><code>versionIdentifier</code> - version of the layout (null if it is not versioned)</dd>
+<dt>Returns:</dt>
+<dd>qualified name</dd>
 </dl>
 </section>
 </li>

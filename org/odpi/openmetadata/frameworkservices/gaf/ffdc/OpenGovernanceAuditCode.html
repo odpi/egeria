@@ -159,12 +159,17 @@ implements <a href="../../../frameworks/auditlog/messagesets/AuditLogMessageSet.
 <div class="col-last even-row-color">
 <div class="block">OPEN-GOVERNANCE-0012 - The Open Metadata Store Services are shutting down its instance for server {0}</div>
 </div>
-<div class="col-first odd-row-color"><code><a href="#WATCHDOG_EVENT_FAILURE" class="member-name-link">WATCHDOG_EVENT_FAILURE</a></code></div>
+<div class="col-first odd-row-color"><code><a href="#UNREADABLE_GOVERNANCE_SERVICE" class="member-name-link">UNREADABLE_GOVERNANCE_SERVICE</a></code></div>
 <div class="col-last odd-row-color">
+<div class="block">OPEN-GOVERNANCE-0022 - The governance service {0} registered with governance engine {1} cannot be retrieved, so its
+ request types are not available to the engine.</div>
+</div>
+<div class="col-first even-row-color"><code><a href="#WATCHDOG_EVENT_FAILURE" class="member-name-link">WATCHDOG_EVENT_FAILURE</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">OPEN-GOVERNANCE-0015 - The Open Governance Framework received an {0} exception from the {1} governance action service while it was processing a watchdog event of type {2}; error message is {3}</div>
 </div>
-<div class="col-first even-row-color"><code><a href="#WATCHDOG_LISTENER_EXCEPTION" class="member-name-link">WATCHDOG_LISTENER_EXCEPTION</a></code></div>
-<div class="col-last even-row-color">
+<div class="col-first odd-row-color"><code><a href="#WATCHDOG_LISTENER_EXCEPTION" class="member-name-link">WATCHDOG_LISTENER_EXCEPTION</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">OPEN-GOVERNANCE-0021 - Failed to publish watchdog event to Watchdog Governance Action Service for governance engine {0}.</div>
 </div>
 </div>
@@ -290,6 +295,14 @@ the order they are declared.</div>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="OpenGovernanceAuditCode.html" title="enum class in org.odpi.openmetadata.frameworkservices.gaf.ffdc">OpenGovernanceAuditCode</a></span>&nbsp;<span class="element-name">WATCHDOG_LISTENER_EXCEPTION</span></div>
 <div class="block">OPEN-GOVERNANCE-0021 - Failed to publish watchdog event to Watchdog Governance Action Service for governance engine {0}.
  The exception was {1} with error message {2}</div>
+</section>
+</li>
+<li>
+<section class="detail" id="UNREADABLE_GOVERNANCE_SERVICE">
+<h3>UNREADABLE_GOVERNANCE_SERVICE</h3>
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="OpenGovernanceAuditCode.html" title="enum class in org.odpi.openmetadata.frameworkservices.gaf.ffdc">OpenGovernanceAuditCode</a></span>&nbsp;<span class="element-name">UNREADABLE_GOVERNANCE_SERVICE</span></div>
+<div class="block">OPEN-GOVERNANCE-0022 - The governance service {0} registered with governance engine {1} cannot be retrieved, so its
+ request types are not available to the engine.  The exception was {2} with error message {3}</div>
 </section>
 </li>
 </ul>

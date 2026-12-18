@@ -104,8 +104,8 @@ loadScripts(document, 'script');</script>
 <hr>
 <div class="type-signature"><span class="modifiers">public class </span><span class="element-name type-name-label">PathSegmentAttributeProperties</span>
 <span class="extends-implements">extends <a href="SchemaAttributeProperties.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.properties.schema">SchemaAttributeProperties</a></span></div>
-<div class="block">PathSegmentAttributeProperties describes a file or directory that is expected at one level of a directory layout.
- The segments for the next level down are nested inside it.</div>
+<div class="block">PathSegmentAttributeProperties describes the files or directories of one kind found at one place beneath a
+ directory.  The segments for the next level down are nested inside it.</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -161,47 +161,37 @@ loadScripts(document, 'script');</script>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Boolean.html" title="class or interface in java.lang" class="external-link">Boolean</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getMultiple()" class="member-name-link">getMultiple</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Return whether more than one file or directory in the same parent directory may match this segment.</div>
+<div class="block">Return whether more than one file or directory in the same parent directory matches this segment.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getNamePattern()" class="member-name-link">getNamePattern</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Return the pattern that the name of the file or directory must match.</div>
+<div class="block">Return the name of the file or directory, or the pattern that describes the names of the matching files or directories.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Boolean.html" title="class or interface in java.lang" class="external-link">Boolean</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getRequired()" class="member-name-link">getRequired</a>()</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getSegmentType()" class="member-name-link">getSegmentType</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Return whether a file or directory matching this segment must be present.</div>
-</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getSegmentType()" class="member-name-link">getSegmentType</a>()</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Return whether the segment is a directory or a file.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>int</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#hashCode()" class="member-name-link">hashCode</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>int</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#hashCode()" class="member-name-link">hashCode</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Return hash code based on properties.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#setArtifactRole(java.lang.String)" class="member-name-link">setArtifactRole</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;artifactRole)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#setArtifactRole(java.lang.String)" class="member-name-link">setArtifactRole</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;artifactRole)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Set up the role that the matching file or directory plays, such as input deck, solver log or results summary.</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#setMultiple(java.lang.Boolean)" class="member-name-link">setMultiple</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Boolean.html" title="class or interface in java.lang" class="external-link">Boolean</a>&nbsp;multiple)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Set up whether more than one file or directory in the same parent directory may match this segment.</div>
-</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#setNamePattern(java.lang.String)" class="member-name-link">setNamePattern</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;namePattern)</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#setMultiple(java.lang.Boolean)" class="member-name-link">setMultiple</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Boolean.html" title="class or interface in java.lang" class="external-link">Boolean</a>&nbsp;multiple)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Set up the pattern that the name of the file or directory must match.</div>
+<div class="block">Set up whether more than one file or directory in the same parent directory matches this segment.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#setRequired(java.lang.Boolean)" class="member-name-link">setRequired</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Boolean.html" title="class or interface in java.lang" class="external-link">Boolean</a>&nbsp;required)</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#setNamePattern(java.lang.String)" class="member-name-link">setNamePattern</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;namePattern)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Set up whether a file or directory matching this segment must be present.</div>
+<div class="block">Set up the name of the file or directory, or the pattern that describes the names of the matching files or directories.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#setSegmentType(java.lang.String)" class="member-name-link">setSegmentType</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;segmentType)</code></div>
@@ -297,7 +287,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="getNamePattern()">
 <h3>getNamePattern</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">getNamePattern</span>()</div>
-<div class="block">Return the pattern that the name of the file or directory must match.  Literal text matches itself, {name} matches a variable value and {name:regex} matches a variable value that also matches the regular expression.</div>
+<div class="block">Return the name of the file or directory, or the pattern that describes the names of the matching files or directories.  Literal text matches itself, {name} matches a variable value and {name:regex} matches a variable value that also matches the regular expression.</div>
 <dl class="notes">
 <dt>Returns:</dt>
 <dd>string</dd>
@@ -308,7 +298,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="setNamePattern(java.lang.String)">
 <h3>setNamePattern</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">setNamePattern</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;namePattern)</span></div>
-<div class="block">Set up the pattern that the name of the file or directory must match.  Literal text matches itself, {name} matches a variable value and {name:regex} matches a variable value that also matches the regular expression.</div>
+<div class="block">Set up the name of the file or directory, or the pattern that describes the names of the matching files or directories.  Literal text matches itself, {name} matches a variable value and {name:regex} matches a variable value that also matches the regular expression.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>namePattern</code> - string</dd>
@@ -316,32 +306,10 @@ loadScripts(document, 'script');</script>
 </section>
 </li>
 <li>
-<section class="detail" id="getRequired()">
-<h3>getRequired</h3>
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Boolean.html" title="class or interface in java.lang" class="external-link">Boolean</a></span>&nbsp;<span class="element-name">getRequired</span>()</div>
-<div class="block">Return whether a file or directory matching this segment must be present.</div>
-<dl class="notes">
-<dt>Returns:</dt>
-<dd>boolean</dd>
-</dl>
-</section>
-</li>
-<li>
-<section class="detail" id="setRequired(java.lang.Boolean)">
-<h3>setRequired</h3>
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">setRequired</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Boolean.html" title="class or interface in java.lang" class="external-link">Boolean</a>&nbsp;required)</span></div>
-<div class="block">Set up whether a file or directory matching this segment must be present.</div>
-<dl class="notes">
-<dt>Parameters:</dt>
-<dd><code>required</code> - boolean</dd>
-</dl>
-</section>
-</li>
-<li>
 <section class="detail" id="getMultiple()">
 <h3>getMultiple</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Boolean.html" title="class or interface in java.lang" class="external-link">Boolean</a></span>&nbsp;<span class="element-name">getMultiple</span>()</div>
-<div class="block">Return whether more than one file or directory in the same parent directory may match this segment.</div>
+<div class="block">Return whether more than one file or directory in the same parent directory matches this segment.</div>
 <dl class="notes">
 <dt>Returns:</dt>
 <dd>boolean</dd>
@@ -352,7 +320,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="setMultiple(java.lang.Boolean)">
 <h3>setMultiple</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">setMultiple</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Boolean.html" title="class or interface in java.lang" class="external-link">Boolean</a>&nbsp;multiple)</span></div>
-<div class="block">Set up whether more than one file or directory in the same parent directory may match this segment.</div>
+<div class="block">Set up whether more than one file or directory in the same parent directory matches this segment.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>multiple</code> - boolean</dd>
