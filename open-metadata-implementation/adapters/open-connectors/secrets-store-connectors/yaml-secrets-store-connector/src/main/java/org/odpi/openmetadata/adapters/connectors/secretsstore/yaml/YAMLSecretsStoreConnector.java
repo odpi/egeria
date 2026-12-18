@@ -684,7 +684,8 @@ public class YAMLSecretsStoreConnector extends SecretsStoreConnector
      *     <li>Security roles (and groups) that are null mean "unchanged".  Otherwise, they are the complete
      *     list the user should have, in the form that getUser returns it - that is, including the roles and
      *     groups the user gains through nested lists.  A name that is new is added as a direct membership of
-     *     the named list; a name that is missing has its direct membership (or account value) removed.
+     *     the named list, unless the user gains it through another requested name (because that list is nested
+     *     inside it); a name that is missing has its direct membership (or account value) removed.
      *     Memberships the user gains through nested lists are left as they are: they are not copied into the
      *     account or made direct.</li>
      * </ul>
@@ -840,17 +841,6 @@ public class YAMLSecretsStoreConnector extends SecretsStoreConnector
         }
 
         /*
-         * Add the new ones as direct memberships.
-         */
-        for (String requestedValue : requested)
-        {
-            if (! currentValues.contains(requestedValue))
-            {
-                addDirectMembership(userId, requestedValue, listTypeName, namedLists);
-            }
-        }
-
-        /*
          * Values explicitly set up in the account are kept only while they are still requested.
          */
         Set<String> accountValues = new HashSet<>();
@@ -866,7 +856,87 @@ public class YAMLSecretsStoreConnector extends SecretsStoreConnector
             }
         }
 
-        return toList(accountValues);
+        List<String> keptAccountValues = toList(accountValues);
+
+        /*
+         * Add direct memberships for the requested values that the user does not yet have.  A value the user
+         * will gain through another requested value (because that list is nested inside it) is not added
+         * directly; otherwise removing the inner list later would leave the user in the outer one.
+         */
+        Set<String> added   = new HashSet<>();
+        Set<String> missing = this.getMissingValues(userId, keptAccountValues, requested, listTypeName, namedLists);
+
+        while (! missing.isEmpty())
+        {
+            String listName = this.getInnermostValue(missing, namedLists);
+
+            addDirectMembership(userId, listName, listTypeName, namedLists);
+            added.add(listName);
+
+            /*
+             * A value that is still missing after it was added is a list of another type.  It is not added
+             * again: validateMemberships rejects the request.
+             */
+            missing = this.getMissingValues(userId, keptAccountValues, requested, listTypeName, namedLists);
+            missing.removeAll(added);
+        }
+
+        return keptAccountValues;
+    }
+
+
+    /**
+     * Return the requested values that the user does not have with the current named lists.
+     *
+     * @param userId user
+     * @param accountValues values to store explicitly in the account
+     * @param requested requested values
+     * @param listTypeName type of list
+     * @param namedLists named lists, as changed so far
+     * @return requested values the user does not have
+     */
+    private Set<String> getMissingValues(String                 userId,
+                                         List<String>           accountValues,
+                                         Set<String>            requested,
+                                         String                 listTypeName,
+                                         Map<String, NamedList> namedLists)
+    {
+        Set<String> missing = new TreeSet<>(requested);
+
+        missing.removeAll(getEffectiveLists(userId, accountValues, listTypeName, namedLists));
+
+        return missing;
+    }
+
+
+    /**
+     * Choose the missing value to add as a direct membership next: one that is not an outer list of another
+     * missing value, since adding the inner list brings in the outer one.  If every value is an outer list of
+     * another (the lists are nested in a loop), the first one is chosen.
+     *
+     * @param missing requested values the user does not have, in name order
+     * @param namedLists named lists, as changed so far
+     * @return name of the list to add the user to
+     */
+    private String getInnermostValue(Set<String>            missing,
+                                     Map<String, NamedList> namedLists)
+    {
+        Set<String> outerLists = new HashSet<>();
+
+        for (String missingValue : missing)
+        {
+            outerLists.addAll(addParentLists(Set.of(missingValue), namedLists));
+        }
+
+        for (String missingValue : missing)
+        {
+            if (! outerLists.contains(missingValue))
+            {
+                return missingValue;
+            }
+        }
+
+        return missing.iterator().next();
     }
 
 

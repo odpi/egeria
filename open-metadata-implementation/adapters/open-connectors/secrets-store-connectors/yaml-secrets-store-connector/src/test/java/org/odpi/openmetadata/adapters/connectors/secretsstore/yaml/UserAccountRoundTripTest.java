@@ -45,13 +45,17 @@ public class UserAccountRoundTripTest
     private static final String ALL_STAFF  = "all-staff";
     private static final String ADMIN      = "re-admin";
     private static final String NEW_GROUP  = "engineering";
+    private static final String DATA_TEAM  = "data-team";
+    private static final String RESEARCH   = "research";
+    private static final String COMPANY    = "whole-company";
 
     private Path file;
 
 
     /**
      * alice is directly in curators and has the re-admin role.  curators is nested in all-staff, so alice
-     * inherits all-staff.
+     * inherits all-staff.  data-team is nested in research, which is nested in whole-company; alice is in
+     * none of them.
      */
     private static String secretsFile()
     {
@@ -68,6 +72,16 @@ public class UserAccountRoundTripTest
                "        listTypeName: " + OpenMetadataType.SECURITY_GROUP.typeName + "\n" +
                "        listMembers:\n" +
                "          - " + CURATORS + "\n" +
+               "      " + DATA_TEAM + ":\n" +
+               "        listTypeName: " + OpenMetadataType.SECURITY_GROUP.typeName + "\n" +
+               "      " + RESEARCH + ":\n" +
+               "        listTypeName: " + OpenMetadataType.SECURITY_GROUP.typeName + "\n" +
+               "        listMembers:\n" +
+               "          - " + DATA_TEAM + "\n" +
+               "      " + COMPANY + ":\n" +
+               "        listTypeName: " + OpenMetadataType.SECURITY_GROUP.typeName + "\n" +
+               "        listMembers:\n" +
+               "          - " + RESEARCH + "\n" +
                "      " + ADMIN + ":\n" +
                "        listTypeName: " + OpenMetadataType.SECURITY_ROLE.typeName + "\n" +
                "        userMembers:\n" +
@@ -254,6 +268,141 @@ public class UserAccountRoundTripTest
         assertEquals(error.getReportedErrorMessageId(), YAMLErrorCode.UNACHIEVABLE_LIST_MEMBERSHIP.getMessageDefinition().getMessageId());
         assertEquals(Files.readString(file), before, "the secrets file was changed");
         assertEquals(connector.getUser(USER).getUserName(), "Alice Anderson", "the cached account was changed");
+    }
+
+
+    /**
+     * Adding a group that is nested inside other groups means sending the outer groups too, since they are
+     * part of what getUser returns.  Only the inner group becomes a direct membership: the outer ones come
+     * through the nesting, so removing the inner group later removes them all.
+     */
+    @Test
+    public void testAddNestedGroupWithItsOuterGroupsIsOneDirectMembership() throws Exception
+    {
+        YAMLSecretsStoreConnector connector   = startedConnector();
+        UserAccount               userAccount = this.accountFromAPI(connector);
+        List<String>              groups      = new ArrayList<>(userAccount.getSecurityGroups());
+
+        groups.addAll(List.of(DATA_TEAM, RESEARCH, COMPANY));
+        userAccount.setSecurityGroups(groups);
+
+        connector.saveUser(USER, userAccount);
+
+        assertTrue(userMembers(DATA_TEAM).contains(USER), "the inner group was not added");
+        assertFalse(userMembers(RESEARCH).contains(USER), "the outer group was made a direct membership");
+        assertFalse(userMembers(COMPANY).contains(USER), "the outermost group was made a direct membership");
+        assertNull(savedCollection().getUsers().get(USER).getSecurityGroups(), "groups were copied into the stored account");
+        assertEquals(startedConnector().getUser(USER).getSecurityGroups(), List.of(ALL_STAFF, CURATORS, DATA_TEAM, RESEARCH, COMPANY));
+
+        /*
+         * Removing the inner group removes the outer ones with it.
+         */
+        YAMLSecretsStoreConnector nextConnector = startedConnector();
+        UserAccount               nextAccount   = this.accountFromAPI(nextConnector);
+
+        nextAccount.setSecurityGroups(List.of(ALL_STAFF, CURATORS));
+        nextConnector.saveUser(USER, nextAccount);
+
+        assertFalse(userMembers(DATA_TEAM).contains(USER), "the inner group was not removed");
+        assertEquals(startedConnector().getUser(USER).getSecurityGroups(), List.of(ALL_STAFF, CURATORS));
+    }
+
+
+    /**
+     * The groups are processed in any order: the outer group listed first must still not become direct.
+     */
+    @Test
+    public void testOuterGroupListedFirstIsStillNotDirect() throws Exception
+    {
+        YAMLSecretsStoreConnector connector   = startedConnector();
+        UserAccount               userAccount = this.accountFromAPI(connector);
+
+        userAccount.setSecurityGroups(List.of(COMPANY, RESEARCH, ALL_STAFF, CURATORS, DATA_TEAM));
+
+        connector.saveUser(USER, userAccount);
+
+        assertEquals(this.directGroups(), List.of(CURATORS, DATA_TEAM));
+    }
+
+
+    /**
+     * An outer group requested without its inner group is a direct membership, and the groups it is nested in
+     * are not.
+     */
+    @Test
+    public void testOuterGroupOnItsOwnIsDirect() throws Exception
+    {
+        YAMLSecretsStoreConnector connector   = startedConnector();
+        UserAccount               userAccount = this.accountFromAPI(connector);
+
+        userAccount.setSecurityGroups(List.of(ALL_STAFF, CURATORS, RESEARCH, COMPANY));
+
+        connector.saveUser(USER, userAccount);
+
+        assertEquals(this.directGroups(), List.of(CURATORS, RESEARCH));
+        assertEquals(startedConnector().getUser(USER).getSecurityGroups(), List.of(ALL_STAFF, CURATORS, RESEARCH, COMPANY));
+    }
+
+
+    /**
+     * Sending the inner group without its outer groups asks for fewer groups than the user would have, so it
+     * is rejected and nothing changes.
+     */
+    @Test
+    public void testNestedGroupWithoutItsOuterGroupsIsRejected() throws Exception
+    {
+        String before = Files.readString(file);
+
+        YAMLSecretsStoreConnector connector   = startedConnector();
+        UserAccount               userAccount = this.accountFromAPI(connector);
+
+        userAccount.setSecurityGroups(List.of(ALL_STAFF, CURATORS, DATA_TEAM));
+
+        ConnectorCheckedException error = expectThrows(ConnectorCheckedException.class, () -> connector.saveUser(USER, userAccount));
+
+        assertEquals(error.getReportedErrorMessageId(), YAMLErrorCode.UNACHIEVABLE_LIST_MEMBERSHIP.getMessageDefinition().getMessageId());
+        assertEquals(Files.readString(file), before, "the secrets file was changed");
+    }
+
+
+    /**
+     * A security role named as a group can never be achieved.  It is rejected rather than retried.
+     */
+    @Test(timeOut = 10000)
+    public void testRoleRequestedAsAGroupIsRejected() throws Exception
+    {
+        YAMLSecretsStoreConnector connector   = startedConnector();
+        UserAccount               userAccount = this.accountFromAPI(connector);
+
+        userAccount.setSecurityGroups(List.of(ALL_STAFF, CURATORS, ADMIN));
+
+        ConnectorCheckedException error = expectThrows(ConnectorCheckedException.class, () -> connector.saveUser(USER, userAccount));
+
+        assertEquals(error.getReportedErrorMessageId(), YAMLErrorCode.UNACHIEVABLE_LIST_MEMBERSHIP.getMessageDefinition().getMessageId());
+    }
+
+
+    /**
+     * Return the security groups that name the user directly in the saved file, in name order.
+     */
+    private List<String> directGroups() throws Exception
+    {
+        List<String> results = new ArrayList<>();
+
+        for (Map.Entry<String, NamedList> entry : savedCollection().getNamedLists().entrySet())
+        {
+            NamedList namedList = entry.getValue();
+
+            if ((OpenMetadataType.SECURITY_GROUP.typeName.equals(namedList.getListTypeName())) &&
+                    (namedList.getUserMembers() != null) && (namedList.getUserMembers().contains(USER)))
+            {
+                results.add(entry.getKey());
+            }
+        }
+
+        results.sort(null);
+
+        return results;
     }
 
 
