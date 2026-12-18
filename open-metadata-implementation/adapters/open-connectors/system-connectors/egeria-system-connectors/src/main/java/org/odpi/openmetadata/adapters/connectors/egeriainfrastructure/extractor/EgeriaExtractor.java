@@ -46,6 +46,8 @@ import org.odpi.openmetadata.serveroperations.properties.ServerServicesStatus;
 import org.odpi.openmetadata.serveroperations.properties.ServerStatus;
 
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Consumer;
 
 /**
  * EgeriaExtractor extracts information from the Egeria runtimes.  It covers both the OMAG Server Platform and the
@@ -69,6 +71,135 @@ public class EgeriaExtractor
     private final AuditLogServicesClient                auditLogServicesClient;
     private final MetadataHighwayServicesClient         metadataHighwayServicesClient;
     private final ServerOperationsClient                serverOperationsClient;
+
+    /*
+     * Clients for the other servers on the platform, which the platform report visits on every refresh.  They are
+     * kept for as long as their server is on the platform, rather than created for each visit, since every client
+     * creates its own REST connector.
+     */
+    private final ServerClientCache<IntegrationDaemon>             integrationDaemonClients      = new ServerClientCache<>(IntegrationDaemon::disconnect);
+    private final ServerClientCache<EngineHostClient>              engineHostClients             = new ServerClientCache<>(EngineHostClient::disconnect);
+    private final ServerClientCache<LocalRepositoryServicesClient> localRepositoryServicesClients = new ServerClientCache<>(LocalRepositoryServicesClient::disconnect);
+    private final ServerClientCache<MetadataHighwayServicesClient> metadataHighwayServicesClients = new ServerClientCache<>(MetadataHighwayServicesClient::disconnect);
+
+
+    /**
+     * Creates a client for a server.
+     *
+     * @param <T> type of client
+     */
+    private interface ServerClientFactory<T>
+    {
+        /**
+         * Create a client for the server.
+         *
+         * @param serverName name of the server
+         * @return new client
+         * @throws InvalidParameterException the client could not be created
+         */
+        T create(String serverName) throws InvalidParameterException;
+    }
+
+
+    /**
+     * The clients of one type for the servers on the platform, keyed by server name.  A client is created the
+     * first time its server is visited, and disconnected when its server leaves the platform or the extractor
+     * is disconnected.
+     *
+     * @param <T> type of client
+     */
+    private static class ServerClientCache<T>
+    {
+        private final Map<String, T> clients = new ConcurrentHashMap<>();
+        private final Consumer<T>    disconnector;
+
+        /**
+         * Constructor.
+         *
+         * @param disconnector releases a client
+         */
+        ServerClientCache(Consumer<T> disconnector)
+        {
+            this.disconnector = disconnector;
+        }
+
+        /**
+         * Return the client for the server, creating it if this is the first visit.
+         *
+         * @param serverName name of the server
+         * @param factory creates the client
+         * @return client
+         * @throws InvalidParameterException the client could not be created
+         */
+        T get(String                 serverName,
+              ServerClientFactory<T> factory) throws InvalidParameterException
+        {
+            T client = clients.get(serverName);
+
+            if (client == null)
+            {
+                T newClient = factory.create(serverName);
+
+                client = clients.putIfAbsent(serverName, newClient);
+
+                if (client == null)
+                {
+                    client = newClient;
+                }
+                else
+                {
+                    /*
+                     * Another thread created one first.
+                     */
+                    disconnector.accept(newClient);
+                }
+            }
+
+            return client;
+        }
+
+        /**
+         * Disconnect the clients of servers that are no longer on the platform.
+         *
+         * @param serverNames servers on the platform
+         */
+        void retain(Collection<String> serverNames)
+        {
+            for (String serverName : new ArrayList<>(clients.keySet()))
+            {
+                if (! serverNames.contains(serverName))
+                {
+                    release(serverName);
+                }
+            }
+        }
+
+        /**
+         * Disconnect all the clients.
+         */
+        void clear()
+        {
+            for (String serverName : new ArrayList<>(clients.keySet()))
+            {
+                release(serverName);
+            }
+        }
+
+        /**
+         * Disconnect the client of a server.
+         *
+         * @param serverName name of the server
+         */
+        private void release(String serverName)
+        {
+            T client = clients.remove(serverName);
+
+            if (client != null)
+            {
+                disconnector.accept(client);
+            }
+        }
+    }
 
 
     /**
@@ -115,6 +246,31 @@ public class EgeriaExtractor
             metadataHighwayServicesClient = null;
             auditLogServicesClient = null;
         }
+    }
+
+
+    /**
+     * Release all the clients.  The extractor must not be used afterwards.
+     */
+    public void disconnect()
+    {
+        platformServicesClient.disconnect();
+        platformConfigurationClient.disconnect();
+        configurationManagementClient.disconnect();
+        serverOperationsClient.disconnect();
+
+        if (serverOfInterest != null)
+        {
+            integrationDaemonClient.disconnect();
+            engineHostClient.disconnect();
+            metadataHighwayServicesClient.disconnect();
+            auditLogServicesClient.disconnect();
+        }
+
+        integrationDaemonClients.clear();
+        engineHostClients.clear();
+        localRepositoryServicesClients.clear();
+        metadataHighwayServicesClients.clear();
     }
 
 
@@ -184,8 +340,15 @@ public class EgeriaExtractor
                         serverDetailsMap.put(serverName, extractServerReport(serverName));
                     }
                 }
-            }
 
+                /*
+                 * Release the clients of servers that have left the platform.
+                 */
+                integrationDaemonClients.retain(knownServers);
+                engineHostClients.retain(knownServers);
+                localRepositoryServicesClients.retain(knownServers);
+                metadataHighwayServicesClients.retain(knownServers);
+            }
         }
 
         if (! serverDetailsMap.isEmpty())
@@ -962,7 +1125,7 @@ public class EgeriaExtractor
 
                 if (this.isServerRunning(serverName))
                 {
-                    IntegrationDaemon integrationDaemonClient = new IntegrationDaemon(serverName, platformURLRoot, secretsStoreConnectorMap, delegatingUserId, auditLog);
+                    IntegrationDaemon integrationDaemonClient = integrationDaemonClients.get(serverName, name -> new IntegrationDaemon(name, platformURLRoot, secretsStoreConnectorMap, delegatingUserId, auditLog));
 
                     IntegrationDaemonStatus integrationDaemonStatus = integrationDaemonClient.getIntegrationDaemonStatus();
 
@@ -1003,7 +1166,7 @@ public class EgeriaExtractor
 
                 if (this.isServerRunning(serverName))
                 {
-                    EngineHostClient engineHostClient = new EngineHostClient(serverName, platformURLRoot, secretsStoreConnectorMap, delegatingUserId, auditLog);
+                    EngineHostClient engineHostClient = engineHostClients.get(serverName, name -> new EngineHostClient(name, platformURLRoot, secretsStoreConnectorMap, delegatingUserId, auditLog));
 
                     engineHost.setGovernanceEngineSummaries(engineHostClient.getGovernanceEngineSummaries());
                 }
@@ -1033,7 +1196,7 @@ public class EgeriaExtractor
                     {
                         if (isServerRunning(serverName))
                         {
-                            LocalRepositoryServicesClient localRepositoryServicesClient = new LocalRepositoryServicesClient(serverName, platformURLRoot + "/servers/" + serverName, secretsStoreConnectorMap);
+                            LocalRepositoryServicesClient localRepositoryServicesClient = localRepositoryServicesClients.get(serverName, name -> new LocalRepositoryServicesClient(name, platformURLRoot + "/servers/" + name, secretsStoreConnectorMap));
 
                             metadataStoreProperties.setLocalMetadataCollectionId(localRepositoryServicesClient.getMetadataCollectionId(delegatingUserId));
                         }
@@ -1161,7 +1324,7 @@ public class EgeriaExtractor
         {
             try
             {
-                MetadataHighwayServicesClient metadataHighwayServicesClient = new MetadataHighwayServicesClient(serverName, platformURLRoot, secretsStoreConnectorMap, delegatingUserId, auditLog);
+                MetadataHighwayServicesClient metadataHighwayServicesClient = metadataHighwayServicesClients.get(serverName, name -> new MetadataHighwayServicesClient(name, platformURLRoot, secretsStoreConnectorMap, delegatingUserId, auditLog));
 
                 List<CohortDescription> cohortDescriptions = metadataHighwayServicesClient.getCohortDescriptions();
 

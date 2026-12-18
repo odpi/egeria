@@ -11,6 +11,7 @@ import org.slf4j.LoggerFactory;
 
 import java.io.PrintWriter;
 import java.io.StringWriter;
+import java.lang.ref.WeakReference;
 import java.util.*;
 
 /**
@@ -26,7 +27,13 @@ public class AuditLog extends MessageFormatter
     private final AuditLogDestination        destination;          /* Initialized in the constructor */
     private final AuditLogReportingComponent reportingComponent;   /* Initialized in the constructor */
 
-    protected List<AuditLog>            childAuditLogs         = new ArrayList<>();   /* Guarded by synchronizing on itself */
+    /*
+     * Children are held weakly.  A child is used by the component it was created for, and many components (for
+     * example the connectors inside every REST client) are dropped without being disconnected.  Holding their
+     * audit logs strongly kept every one of them for the life of the server.  A child stays in this audit log's
+     * report for as long as its component is reachable, or until it is released.
+     */
+    private final List<WeakReference<AuditLog>> childAuditLogs = new ArrayList<>();   /* Guarded by synchronizing on itself */
     protected AuditLogActivity          auditLogActivity       = new AuditLogActivity();
 
     /*
@@ -124,7 +131,8 @@ public class AuditLog extends MessageFormatter
 
             synchronized (childAuditLogs)
             {
-                childAuditLogs.add(childAuditLog);
+                childAuditLogs.removeIf(child -> child.get() == null);
+                childAuditLogs.add(new WeakReference<>(childAuditLog));
             }
         }
     }
@@ -143,7 +151,7 @@ public class AuditLog extends MessageFormatter
         {
             synchronized (childAuditLogs)
             {
-                childAuditLogs.removeIf(child -> child == childAuditLog);
+                childAuditLogs.removeIf(child -> (child.get() == null) || (child.get() == childAuditLog));
             }
 
             if (childAuditLog.parentAuditLog == this)
@@ -156,8 +164,8 @@ public class AuditLog extends MessageFormatter
 
     /**
      * Release this audit log from the audit log that created it.  This is called when the component using
-     * this audit log is shutting down.  Without it, the parent audit log keeps every child it has created
-     * for the life of the server.  It does nothing if this audit log has no parent or has already been released.
+     * this audit log is shutting down, so it leaves the parent's report straight away rather than when it is
+     * garbage collected.  It does nothing if this audit log has no parent or has already been released.
      */
     public void release()
     {
@@ -412,11 +420,19 @@ public class AuditLog extends MessageFormatter
 
         report.setReportingComponent(reportingComponent);
 
-        List<AuditLog> currentChildAuditLogs;
+        List<AuditLog> currentChildAuditLogs = new ArrayList<>();
 
         synchronized (childAuditLogs)
         {
-            currentChildAuditLogs = new ArrayList<>(childAuditLogs);
+            for (WeakReference<AuditLog> child : childAuditLogs)
+            {
+                AuditLog childAuditLog = child.get();
+
+                if (childAuditLog != null)
+                {
+                    currentChildAuditLogs.add(childAuditLog);
+                }
+            }
         }
 
         if (! currentChildAuditLogs.isEmpty())

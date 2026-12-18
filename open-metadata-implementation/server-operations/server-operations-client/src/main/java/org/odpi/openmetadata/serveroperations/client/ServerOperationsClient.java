@@ -295,4 +295,14 @@ public class ServerOperationsClient
 
         restClient.callVoidPostRESTCall(methodName, urlTemplate, openMetadataArchive, serverName, delegatingUserId);
     }
+
+
+    /**
+     * Release the client's REST connector, along with the audit logs and secrets store connectors it created.
+     * The client must not be used afterwards.
+     */
+    public void disconnect()
+    {
+        restClient.disconnect();
+    }
 }

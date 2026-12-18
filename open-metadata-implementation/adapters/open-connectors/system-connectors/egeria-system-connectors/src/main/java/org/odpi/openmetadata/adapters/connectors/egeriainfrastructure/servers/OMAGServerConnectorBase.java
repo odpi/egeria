@@ -175,6 +175,23 @@ public abstract class OMAGServerConnectorBase extends ConnectorBase implements A
     }
 
 
+    /**
+     * Release the clients that the connector uses to call the platform and its servers.
+     *
+     * @throws ConnectorCheckedException there is a problem within the connector.
+     */
+    @Override
+    public void disconnect() throws ConnectorCheckedException
+    {
+        if (extractor != null)
+        {
+            extractor.disconnect();
+        }
+
+        super.disconnect();
+    }
+
+
     /*
      *===========================================================================
      * Specialized methods

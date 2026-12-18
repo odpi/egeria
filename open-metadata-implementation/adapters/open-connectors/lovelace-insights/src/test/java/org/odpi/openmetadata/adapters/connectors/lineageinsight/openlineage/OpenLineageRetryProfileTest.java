@@ -181,6 +181,23 @@ public class OpenLineageRetryProfileTest
 
 
     /**
+     * A reader that works one job at a time records the retried runs for the whole window up front.  They are used
+     * in place of the runs in the history, which then holds no jobs.
+     */
+    @Test
+    public void testRecordedRetriedRunIds()
+    {
+        OpenLineageRunHistory summary = new OpenLineageRunHistory();
+
+        assertEquals(LovelaceOpenLineageRunProfilerService.getRetriedRunIds(summary), Set.of());
+
+        summary.recordRetriedRunIds(Set.of(RUN_2, RUN_3));
+
+        assertEquals(LovelaceOpenLineageRunProfilerService.getRetriedRunIds(summary), Set.of(RUN_2, RUN_3));
+    }
+
+
+    /**
      * A producer's own facets are ignored unless the reader is told their names.
      *
      * @throws Exception problem parsing an event
