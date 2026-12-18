@@ -200,12 +200,13 @@ Nothing about the schedule is stored.  It is worked out from the member's survey
 
 #### How survey reports are compared
 
-A survey "found no change" when it reported exactly the same annotations as the survey before it.  This works because an annotation that a later survey finds again is reused rather than recreated.  An annotation matches an earlier one when it is of the same type and all its properties are equal, apart from its qualified name, display name, description, effective dates and extended properties.  A resource profile log annotation - whose detail is written to a log file, a new one for each survey - also ignores which log files it refers to; each survey's log file is linked to the annotation instead.  So two surveys that found the same things report the same annotations, and anything they found differently produces a new annotation.
+A survey "found no change" when it made the same findings as the survey before it, and found the same thing for each of them.  An annotation records one finding.  A later survey that makes the finding again reuses the annotation and updates it, and the `ReportedAnnotation` relationship from its survey report is labelled with what it found: `new`, `changed` or `unchanged`.  The time of the measurement, the annotation's names and description, and its effective dates are not compared, so a survey that only measured the same values again is `unchanged`.
 
-Two reports are compared in two steps:
+Two reports are compared in three steps:
 
 1. **Count the annotations each report reported.**  The repository counts the `ReportedAnnotation` relationships without returning them, so this is cheap.  Different counts are a change.
 2. **If the counts are equal, compare the annotations' unique identifiers.**  Equal counts are not proof of no change: an annotation can drop out of one survey and come back in the next, reused from an earlier survey, leaving the counts equal and the sets different.  Any difference in either direction - a new annotation, or one the earlier report had that the later one does not - is a change.
+3. **If the annotations are the same, look at the labels of the later report's relationships.**  Any label other than `unchanged` is a change.  A report written before release 6.4 has no labels, so it is treated as having found a change, and the member is surveyed at the minimum interval until two labelled reports exist.
 
 The result for each pair of reports is cached for as long as the connector runs, since completed survey reports do not change.
 

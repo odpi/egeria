@@ -359,6 +359,29 @@ public class AttributedMetadataElement implements MetadataElement
     private List<RelatedMetadataElementSummary> providesAsOfTimeForMeasurements = null; // AsOfDataField (0582)
     private RelatedMetadataElementSummary       asOfDataField                   = null; // AsOfDataField (0582)
 
+    private List<RelatedMetadataElementSummary> declaredInLayoutSpecifications = null; // PathGrammar (0583)
+    private List<RelatedMetadataElementSummary> declaredPathSegments           = null; // PathGrammar (0583)
+    private List<RelatedMetadataElementSummary> allowedWithinFolders           = null; // AllowedPathSegment (0583)
+    private List<RelatedMetadataElementSummary> allowedPathSegments            = null; // AllowedPathSegment (0583)
+    private List<RelatedMetadataElementSummary> requiredWithinFolders          = null; // RequiredPathSegment (0583)
+    private List<RelatedMetadataElementSummary> requiredPathSegments           = null; // RequiredPathSegment (0583)
+    private List<RelatedMetadataElementSummary> uncheckedWithinFolders         = null; // UncheckedPathSegment (0583)
+    private List<RelatedMetadataElementSummary> uncheckedPathSegments          = null; // UncheckedPathSegment (0583)
+    private List<RelatedMetadataElementSummary> tokenInPathSegments            = null; // PathSegmentToken (0583)
+    private List<RelatedMetadataElementSummary> pathSegmentTokens              = null; // PathSegmentToken (0583)
+    private List<RelatedMetadataElementSummary> contentOfPathSegments          = null; // PathSegmentContent (0583)
+    private List<RelatedMetadataElementSummary> pathSegmentContents            = null; // PathSegmentContent (0583)
+    private List<RelatedMetadataElementSummary> valueOfDataFields              = null; // DataFieldValue (0583)
+    private List<RelatedMetadataElementSummary> dataFieldValues                = null; // DataFieldValue (0583)
+    private List<RelatedMetadataElementSummary> dataFolderLayoutExtensions     = null; // DataFolderLayoutExtension (0583)
+    private List<RelatedMetadataElementSummary> extendsDataFolderLayouts       = null; // DataFolderLayoutExtension (0583)
+    private List<RelatedMetadataElementSummary> layoutGovernanceDefinitions    = null; // DataFolderLayoutDefinition (0583)
+    private List<RelatedMetadataElementSummary> dataFolderLayoutDefinitions    = null; // DataFolderLayoutDefinition (0583)
+    private List<RelatedMetadataElementSummary> matchedToLayoutSpecifications  = null; // DirectorySchemaTypeDefinition (0583)
+    private List<RelatedMetadataElementSummary> matchingDirectorySchemaTypes   = null; // DirectorySchemaTypeDefinition (0583)
+    private List<RelatedMetadataElementSummary> matchedToSegmentSpecifications = null; // PathSegmentDefinition (0583)
+    private List<RelatedMetadataElementSummary> matchingPathSegments           = null; // PathSegmentDefinition (0583)
+
     private List<RelatedMetadataElementSummary> relatedDesignPatterns      = null; // RelatedDesignPattern (0595)
     private List<RelatedMetadataElementSummary> consumingDesignPatterns    = null; // NestedDesignPattern (0595)
     private List<RelatedMetadataElementSummary> consumedDesignPatterns     = null; // NestedDesignPattern (0595)
@@ -801,6 +824,29 @@ public class AttributedMetadataElement implements MetadataElement
             basisDataField                  = template.getBasisDataField();
             providesAsOfTimeForMeasurements = template.getProvidesAsOfTimeForMeasurements();
             asOfDataField                   = template.getAsOfDataField();
+
+            declaredInLayoutSpecifications = template.getDeclaredInLayoutSpecifications();
+            declaredPathSegments           = template.getDeclaredPathSegments();
+            allowedWithinFolders           = template.getAllowedWithinFolders();
+            allowedPathSegments            = template.getAllowedPathSegments();
+            requiredWithinFolders          = template.getRequiredWithinFolders();
+            requiredPathSegments           = template.getRequiredPathSegments();
+            uncheckedWithinFolders         = template.getUncheckedWithinFolders();
+            uncheckedPathSegments          = template.getUncheckedPathSegments();
+            tokenInPathSegments            = template.getTokenInPathSegments();
+            pathSegmentTokens              = template.getPathSegmentTokens();
+            contentOfPathSegments          = template.getContentOfPathSegments();
+            pathSegmentContents            = template.getPathSegmentContents();
+            valueOfDataFields              = template.getValueOfDataFields();
+            dataFieldValues                = template.getDataFieldValues();
+            dataFolderLayoutExtensions     = template.getDataFolderLayoutExtensions();
+            extendsDataFolderLayouts       = template.getExtendsDataFolderLayouts();
+            layoutGovernanceDefinitions    = template.getLayoutGovernanceDefinitions();
+            dataFolderLayoutDefinitions    = template.getDataFolderLayoutDefinitions();
+            matchedToLayoutSpecifications  = template.getMatchedToLayoutSpecifications();
+            matchingDirectorySchemaTypes   = template.getMatchingDirectorySchemaTypes();
+            matchedToSegmentSpecifications = template.getMatchedToSegmentSpecifications();
+            matchingPathSegments           = template.getMatchingPathSegments();
 
             relatedDesignPatterns    = template.getRelatedDesignPatterns();
             consumingDesignPatterns  = template.getConsumingDesignPatterns();
@@ -5806,6 +5852,490 @@ public class AttributedMetadataElement implements MetadataElement
 
 
     /**
+     * Return the data folder layout specifications that declare this path segment specification.
+     *
+     * @return list of related elements
+     */
+    public List<RelatedMetadataElementSummary> getDeclaredInLayoutSpecifications()
+    {
+        return declaredInLayoutSpecifications;
+    }
+
+
+    /**
+     * Set up the data folder layout specifications that declare this path segment specification.
+     *
+     * @param declaredInLayoutSpecifications list of related elements
+     */
+    public void setDeclaredInLayoutSpecifications(List<RelatedMetadataElementSummary> declaredInLayoutSpecifications)
+    {
+        this.declaredInLayoutSpecifications = declaredInLayoutSpecifications;
+    }
+
+
+    /**
+     * Return the path segment specifications declared by this data folder layout specification.
+     *
+     * @return list of related elements
+     */
+    public List<RelatedMetadataElementSummary> getDeclaredPathSegments()
+    {
+        return declaredPathSegments;
+    }
+
+
+    /**
+     * Set up the path segment specifications declared by this data folder layout specification.
+     *
+     * @param declaredPathSegments list of related elements
+     */
+    public void setDeclaredPathSegments(List<RelatedMetadataElementSummary> declaredPathSegments)
+    {
+        this.declaredPathSegments = declaredPathSegments;
+    }
+
+
+    /**
+     * Return the folders (a data folder layout specification or a directory path segment specification) that this path segment specification is allowed in.
+     *
+     * @return list of related elements
+     */
+    public List<RelatedMetadataElementSummary> getAllowedWithinFolders()
+    {
+        return allowedWithinFolders;
+    }
+
+
+    /**
+     * Set up the folders (a data folder layout specification or a directory path segment specification) that this path segment specification is allowed in.
+     *
+     * @param allowedWithinFolders list of related elements
+     */
+    public void setAllowedWithinFolders(List<RelatedMetadataElementSummary> allowedWithinFolders)
+    {
+        this.allowedWithinFolders = allowedWithinFolders;
+    }
+
+
+    /**
+     * Return the path segment specifications that are allowed directly inside this folder.
+     *
+     * @return list of related elements
+     */
+    public List<RelatedMetadataElementSummary> getAllowedPathSegments()
+    {
+        return allowedPathSegments;
+    }
+
+
+    /**
+     * Set up the path segment specifications that are allowed directly inside this folder.
+     *
+     * @param allowedPathSegments list of related elements
+     */
+    public void setAllowedPathSegments(List<RelatedMetadataElementSummary> allowedPathSegments)
+    {
+        this.allowedPathSegments = allowedPathSegments;
+    }
+
+
+    /**
+     * Return the folders (a data folder layout specification or a directory path segment specification) that this path segment specification is required in.
+     *
+     * @return list of related elements
+     */
+    public List<RelatedMetadataElementSummary> getRequiredWithinFolders()
+    {
+        return requiredWithinFolders;
+    }
+
+
+    /**
+     * Set up the folders (a data folder layout specification or a directory path segment specification) that this path segment specification is required in.
+     *
+     * @param requiredWithinFolders list of related elements
+     */
+    public void setRequiredWithinFolders(List<RelatedMetadataElementSummary> requiredWithinFolders)
+    {
+        this.requiredWithinFolders = requiredWithinFolders;
+    }
+
+
+    /**
+     * Return the path segment specifications that are required directly inside this folder.
+     *
+     * @return list of related elements
+     */
+    public List<RelatedMetadataElementSummary> getRequiredPathSegments()
+    {
+        return requiredPathSegments;
+    }
+
+
+    /**
+     * Set up the path segment specifications that are required directly inside this folder.
+     *
+     * @param requiredPathSegments list of related elements
+     */
+    public void setRequiredPathSegments(List<RelatedMetadataElementSummary> requiredPathSegments)
+    {
+        this.requiredPathSegments = requiredPathSegments;
+    }
+
+
+    /**
+     * Return the folders (a data folder layout specification or a directory path segment specification) that this path segment specification is not checked in.
+     *
+     * @return list of related elements
+     */
+    public List<RelatedMetadataElementSummary> getUncheckedWithinFolders()
+    {
+        return uncheckedWithinFolders;
+    }
+
+
+    /**
+     * Set up the folders (a data folder layout specification or a directory path segment specification) that this path segment specification is not checked in.
+     *
+     * @param uncheckedWithinFolders list of related elements
+     */
+    public void setUncheckedWithinFolders(List<RelatedMetadataElementSummary> uncheckedWithinFolders)
+    {
+        this.uncheckedWithinFolders = uncheckedWithinFolders;
+    }
+
+
+    /**
+     * Return the path segment specifications that are not checked when they are found directly inside this folder.
+     *
+     * @return list of related elements
+     */
+    public List<RelatedMetadataElementSummary> getUncheckedPathSegments()
+    {
+        return uncheckedPathSegments;
+    }
+
+
+    /**
+     * Set up the path segment specifications that are not checked when they are found directly inside this folder.
+     *
+     * @param uncheckedPathSegments list of related elements
+     */
+    public void setUncheckedPathSegments(List<RelatedMetadataElementSummary> uncheckedPathSegments)
+    {
+        this.uncheckedPathSegments = uncheckedPathSegments;
+    }
+
+
+    /**
+     * Return the path segment specifications that use this data field as a token in their name pattern.
+     *
+     * @return list of related elements
+     */
+    public List<RelatedMetadataElementSummary> getTokenInPathSegments()
+    {
+        return tokenInPathSegments;
+    }
+
+
+    /**
+     * Set up the path segment specifications that use this data field as a token in their name pattern.
+     *
+     * @param tokenInPathSegments list of related elements
+     */
+    public void setTokenInPathSegments(List<RelatedMetadataElementSummary> tokenInPathSegments)
+    {
+        this.tokenInPathSegments = tokenInPathSegments;
+    }
+
+
+    /**
+     * Return the data fields that describe the tokens in the name pattern of this path segment specification.
+     *
+     * @return list of related elements
+     */
+    public List<RelatedMetadataElementSummary> getPathSegmentTokens()
+    {
+        return pathSegmentTokens;
+    }
+
+
+    /**
+     * Set up the data fields that describe the tokens in the name pattern of this path segment specification.
+     *
+     * @param pathSegmentTokens list of related elements
+     */
+    public void setPathSegmentTokens(List<RelatedMetadataElementSummary> pathSegmentTokens)
+    {
+        this.pathSegmentTokens = pathSegmentTokens;
+    }
+
+
+    /**
+     * Return the path segment specifications that use this data field as a token in their name pattern.
+     *
+     * @return list of related elements
+     */
+    public List<RelatedMetadataElementSummary> getContentOfPathSegments()
+    {
+        return contentOfPathSegments;
+    }
+
+
+    /**
+     * Set up the path segment specifications that use this data field as a token in their name pattern.
+     *
+     * @param contentOfPathSegments list of related elements
+     */
+    public void setContentOfPathSegments(List<RelatedMetadataElementSummary> contentOfPathSegments)
+    {
+        this.contentOfPathSegments = contentOfPathSegments;
+    }
+
+
+    /**
+     * Return the data fields that describe the tokens in the name pattern of this path segment specification.
+     *
+     * @return list of related elements
+     */
+    public List<RelatedMetadataElementSummary> getPathSegmentContents()
+    {
+        return pathSegmentContents;
+    }
+
+
+    /**
+     * Set up the data fields that describe the tokens in the name pattern of this path segment specification.
+     *
+     * @param pathSegmentContents list of related elements
+     */
+    public void setPathSegmentContents(List<RelatedMetadataElementSummary> pathSegmentContents)
+    {
+        this.pathSegmentContents = pathSegmentContents;
+    }
+
+
+    /**
+     * Return the data fields that this data value is a value of.
+     *
+     * @return list of related elements
+     */
+    public List<RelatedMetadataElementSummary> getValueOfDataFields()
+    {
+        return valueOfDataFields;
+    }
+
+
+    /**
+     * Set up the data fields that this data value is a value of.
+     *
+     * @param valueOfDataFields list of related elements
+     */
+    public void setValueOfDataFields(List<RelatedMetadataElementSummary> valueOfDataFields)
+    {
+        this.valueOfDataFields = valueOfDataFields;
+    }
+
+
+    /**
+     * Return the data values that are values of this data field.
+     *
+     * @return list of related elements
+     */
+    public List<RelatedMetadataElementSummary> getDataFieldValues()
+    {
+        return dataFieldValues;
+    }
+
+
+    /**
+     * Set up the data values that are values of this data field.
+     *
+     * @param dataFieldValues list of related elements
+     */
+    public void setDataFieldValues(List<RelatedMetadataElementSummary> dataFieldValues)
+    {
+        this.dataFieldValues = dataFieldValues;
+    }
+
+
+    /**
+     * Return the data folder layout specifications that extend this one.
+     *
+     * @return list of related elements
+     */
+    public List<RelatedMetadataElementSummary> getDataFolderLayoutExtensions()
+    {
+        return dataFolderLayoutExtensions;
+    }
+
+
+    /**
+     * Set up the data folder layout specifications that extend this one.
+     *
+     * @param dataFolderLayoutExtensions list of related elements
+     */
+    public void setDataFolderLayoutExtensions(List<RelatedMetadataElementSummary> dataFolderLayoutExtensions)
+    {
+        this.dataFolderLayoutExtensions = dataFolderLayoutExtensions;
+    }
+
+
+    /**
+     * Return the data folder layout specifications that this one extends.
+     *
+     * @return list of related elements
+     */
+    public List<RelatedMetadataElementSummary> getExtendsDataFolderLayouts()
+    {
+        return extendsDataFolderLayouts;
+    }
+
+
+    /**
+     * Set up the data folder layout specifications that this one extends.
+     *
+     * @param extendsDataFolderLayouts list of related elements
+     */
+    public void setExtendsDataFolderLayouts(List<RelatedMetadataElementSummary> extendsDataFolderLayouts)
+    {
+        this.extendsDataFolderLayouts = extendsDataFolderLayouts;
+    }
+
+
+    /**
+     * Return the governance definitions that require this data folder layout specification.
+     *
+     * @return list of related elements
+     */
+    public List<RelatedMetadataElementSummary> getLayoutGovernanceDefinitions()
+    {
+        return layoutGovernanceDefinitions;
+    }
+
+
+    /**
+     * Set up the governance definitions that require this data folder layout specification.
+     *
+     * @param layoutGovernanceDefinitions list of related elements
+     */
+    public void setLayoutGovernanceDefinitions(List<RelatedMetadataElementSummary> layoutGovernanceDefinitions)
+    {
+        this.layoutGovernanceDefinitions = layoutGovernanceDefinitions;
+    }
+
+
+    /**
+     * Return the data folder layout specifications required by this governance definition.
+     *
+     * @return list of related elements
+     */
+    public List<RelatedMetadataElementSummary> getDataFolderLayoutDefinitions()
+    {
+        return dataFolderLayoutDefinitions;
+    }
+
+
+    /**
+     * Set up the data folder layout specifications required by this governance definition.
+     *
+     * @param dataFolderLayoutDefinitions list of related elements
+     */
+    public void setDataFolderLayoutDefinitions(List<RelatedMetadataElementSummary> dataFolderLayoutDefinitions)
+    {
+        this.dataFolderLayoutDefinitions = dataFolderLayoutDefinitions;
+    }
+
+
+    /**
+     * Return the data folder layout specifications that the path names in this directory schema type were matched against.
+     *
+     * @return list of related elements
+     */
+    public List<RelatedMetadataElementSummary> getMatchedToLayoutSpecifications()
+    {
+        return matchedToLayoutSpecifications;
+    }
+
+
+    /**
+     * Set up the data folder layout specifications that the path names in this directory schema type were matched against.
+     *
+     * @param matchedToLayoutSpecifications list of related elements
+     */
+    public void setMatchedToLayoutSpecifications(List<RelatedMetadataElementSummary> matchedToLayoutSpecifications)
+    {
+        this.matchedToLayoutSpecifications = matchedToLayoutSpecifications;
+    }
+
+
+    /**
+     * Return the directory schema types whose path names were matched against this data folder layout specification.
+     *
+     * @return list of related elements
+     */
+    public List<RelatedMetadataElementSummary> getMatchingDirectorySchemaTypes()
+    {
+        return matchingDirectorySchemaTypes;
+    }
+
+
+    /**
+     * Set up the directory schema types whose path names were matched against this data folder layout specification.
+     *
+     * @param matchingDirectorySchemaTypes list of related elements
+     */
+    public void setMatchingDirectorySchemaTypes(List<RelatedMetadataElementSummary> matchingDirectorySchemaTypes)
+    {
+        this.matchingDirectorySchemaTypes = matchingDirectorySchemaTypes;
+    }
+
+
+    /**
+     * Return the path segment specifications that the files or directories described by this path segment attribute match.
+     *
+     * @return list of related elements
+     */
+    public List<RelatedMetadataElementSummary> getMatchedToSegmentSpecifications()
+    {
+        return matchedToSegmentSpecifications;
+    }
+
+
+    /**
+     * Set up the path segment specifications that the files or directories described by this path segment attribute match.
+     *
+     * @param matchedToSegmentSpecifications list of related elements
+     */
+    public void setMatchedToSegmentSpecifications(List<RelatedMetadataElementSummary> matchedToSegmentSpecifications)
+    {
+        this.matchedToSegmentSpecifications = matchedToSegmentSpecifications;
+    }
+
+
+    /**
+     * Return the path segment attributes that describe files or directories that match this path segment specification.
+     *
+     * @return list of related elements
+     */
+    public List<RelatedMetadataElementSummary> getMatchingPathSegments()
+    {
+        return matchingPathSegments;
+    }
+
+
+    /**
+     * Set up the path segment attributes that describe files or directories that match this path segment specification.
+     *
+     * @param matchingPathSegments list of related elements
+     */
+    public void setMatchingPathSegments(List<RelatedMetadataElementSummary> matchingPathSegments)
+    {
+        this.matchingPathSegments = matchingPathSegments;
+    }
+
+
+    /**
      * Return another design pattern that operates in similar contexts.
      *
      * @return list of related elements
@@ -6933,6 +7463,28 @@ public class AttributedMetadataElement implements MetadataElement
                 ", basisDataField=" + basisDataField +
                 ", providesAsOfTimeForMeasurements=" + providesAsOfTimeForMeasurements +
                 ", asOfDataField=" + asOfDataField +
+                ", declaredInLayoutSpecifications=" + declaredInLayoutSpecifications +
+                ", declaredPathSegments=" + declaredPathSegments +
+                ", allowedWithinFolders=" + allowedWithinFolders +
+                ", allowedPathSegments=" + allowedPathSegments +
+                ", requiredWithinFolders=" + requiredWithinFolders +
+                ", requiredPathSegments=" + requiredPathSegments +
+                ", uncheckedWithinFolders=" + uncheckedWithinFolders +
+                ", uncheckedPathSegments=" + uncheckedPathSegments +
+                ", tokenInPathSegments=" + tokenInPathSegments +
+                ", pathSegmentTokens=" + pathSegmentTokens +
+                ", contentOfPathSegments=" + contentOfPathSegments +
+                ", pathSegmentContents=" + pathSegmentContents +
+                ", valueOfDataFields=" + valueOfDataFields +
+                ", dataFieldValues=" + dataFieldValues +
+                ", dataFolderLayoutExtensions=" + dataFolderLayoutExtensions +
+                ", extendsDataFolderLayouts=" + extendsDataFolderLayouts +
+                ", layoutGovernanceDefinitions=" + layoutGovernanceDefinitions +
+                ", dataFolderLayoutDefinitions=" + dataFolderLayoutDefinitions +
+                ", matchedToLayoutSpecifications=" + matchedToLayoutSpecifications +
+                ", matchingDirectorySchemaTypes=" + matchingDirectorySchemaTypes +
+                ", matchedToSegmentSpecifications=" + matchedToSegmentSpecifications +
+                ", matchingPathSegments=" + matchingPathSegments +
                 ", relatedDesignPatterns=" + relatedDesignPatterns +
                 ", consumingDesignPatterns=" + consumingDesignPatterns +
                 ", consumedDesignPatterns=" + consumedDesignPatterns +
@@ -6998,7 +7550,7 @@ public class AttributedMetadataElement implements MetadataElement
     {
         if (objectToCompare == null || getClass() != objectToCompare.getClass()) return false;
         AttributedMetadataElement that = (AttributedMetadataElement) objectToCompare;
-        return Objects.equals(elementHeader, that.elementHeader) && Objects.equals(sampleData, that.sampleData) && Objects.equals(sourcesOfSampleData, that.sourcesOfSampleData) && Objects.equals(templateCreatedElements, that.templateCreatedElements) && Objects.equals(sourcedFromTemplate, that.sourcedFromTemplate) && Objects.equals(templatesForCataloguing, that.templatesForCataloguing) && Objects.equals(templateUses, that.templateUses) && Objects.equals(actionSource, that.actionSource) && Objects.equals(requestedActions, that.requestedActions) && Objects.equals(actionCause, that.actionCause) && Objects.equals(relatedActions, that.relatedActions) && Objects.equals(actionTargets, that.actionTargets) && Objects.equals(actionsForTarget, that.actionsForTarget) && Objects.equals(searchKeywords, that.searchKeywords) && Objects.equals(keywordElements, that.keywordElements) && Objects.equals(externalReferences, that.externalReferences) && Objects.equals(referencingElements, that.referencingElements) && Objects.equals(alsoKnownAs, that.alsoKnownAs) && Objects.equals(equivalentElements, that.equivalentElements) && Objects.equals(resourceList, that.resourceList) && Objects.equals(resourceListUsers, that.resourceListUsers) && Objects.equals(providesMoreInformation, that.providesMoreInformation) && Objects.equals(describes, that.describes) && Objects.equals(propertyFacets, that.propertyFacets) && Objects.equals(facetedElements, that.facetedElements) && Objects.equals(memberOfCollections, that.memberOfCollections) && Objects.equals(collectionMembers, that.collectionMembers) && Objects.equals(knownLocations, that.knownLocations) && Objects.equals(localResources, that.localResources) && Objects.equals(peerLocations, that.peerLocations) && Objects.equals(groupingLocations, that.groupingLocations) && Objects.equals(nestedLocations, that.nestedLocations) && Objects.equals(serverEndpoints, that.serverEndpoints) && Objects.equals(serverForEndpoint, that.serverForEndpoint) && Objects.equals(hostedITAssets, that.hostedITAssets) && Objects.equals(deployedTo, that.deployedTo) && Objects.equals(storageVolumes, that.storageVolumes) && Objects.equals(providesStorageFor, that.providesStorageFor) && Objects.equals(managesStorageFor, that.managesStorageFor) && Objects.equals(storedOn, that.storedOn) && Objects.equals(installedOn, that.installedOn) && Objects.equals(operatingPlatforms, that.operatingPlatforms) && Objects.equals(includesSoftwarePackages, that.includesSoftwarePackages) && Objects.equals(packagedInOperatingPlatforms, that.packagedInOperatingPlatforms) && Objects.equals(dependsOnSoftwarePackages, that.dependsOnSoftwarePackages) && Objects.equals(runningWithAsset, that.runningWithAsset) && Objects.equals(managedHosts, that.managedHosts) && Objects.equals(hostCluster, that.hostCluster) && Objects.equals(resultsStoredIn, that.resultsStoredIn) && Objects.equals(populatedUsingQuery, that.populatedUsingQuery) && Objects.equals(usesResultsSets, that.usesResultsSets) && Objects.equals(usedInReports, that.usedInReports) && Objects.equals(consumedByCapabilities, that.consumedByCapabilities) && Objects.equals(capabilityConsumedAssets, that.capabilityConsumedAssets) && Objects.equals(capabilities, that.capabilities) && Objects.equals(hostedByDeployedITInfrastructure, that.hostedByDeployedITInfrastructure) && Objects.equals(cohortMembership, that.cohortMembership) && Objects.equals(registeredWithCohorts, that.registeredWithCohorts) && Objects.equals(visibleEndpoints, that.visibleEndpoints) && Objects.equals(visibleInNetworks, that.visibleInNetworks) && Objects.equals(userProfile, that.userProfile) && Objects.equals(userIdentities, that.userIdentities) && Objects.equals(contactDetails, that.contactDetails) && Objects.equals(contacts, that.contacts) && Objects.equals(myFollowers, that.myFollowers) && Objects.equals(myPeers, that.myPeers) && Objects.equals(superTeam, that.superTeam) && Objects.equals(subTeams, that.subTeams) && Objects.equals(profilesForAsset, that.profilesForAsset) && Objects.equals(assetsUsingProfile, that.assetsUsingProfile) && Objects.equals(performsRoles, that.performsRoles) && Objects.equals(rolePerformers, that.rolePerformers) && Objects.equals(relevantToScopes, that.relevantToScopes) && Objects.equals(scopedElements, that.scopedElements) && Objects.equals(assignmentScope, that.assignmentScope) && Objects.equals(assignedActors, that.assignedActors) && Objects.equals(contributionRecord, that.contributionRecord) && Objects.equals(contributorProfile, that.contributorProfile) && Objects.equals(dependentProjects, that.dependentProjects) && Objects.equals(dependsOnProjects, that.dependsOnProjects) && Objects.equals(managingProjects, that.managingProjects) && Objects.equals(managedProjects, that.managedProjects) && Objects.equals(likes, that.likes) && Objects.equals(likedElement, that.likedElement) && Objects.equals(informalTags, that.informalTags) && Objects.equals(taggedElements, that.taggedElements) && Objects.equals(reviews, that.reviews) && Objects.equals(reviewedElement, that.reviewedElement) && Objects.equals(comments, that.comments) && Objects.equals(commentedOnElement, that.commentedOnElement) && Objects.equals(answeredQuestions, that.answeredQuestions) && Objects.equals(acceptedAnswers, that.acceptedAnswers) && Objects.equals(crowdSourcingContributors, that.crowdSourcingContributors) && Objects.equals(crowdSourcedContributions, that.crowdSourcedContributions) && Objects.equals(noteLogSubjects, that.noteLogSubjects) && Objects.equals(noteLogs, that.noteLogs) && Objects.equals(presentInNoteLogs, that.presentInNoteLogs) && Objects.equals(noteLogEntries, that.noteLogEntries) && Objects.equals(connections, that.connections) && Objects.equals(connectorType, that.connectorType) && Objects.equals(endpoint, that.endpoint) && Objects.equals(connectedResources, that.connectedResources) && Objects.equals(embeddedConnections, that.embeddedConnections) && Objects.equals(parentConnections, that.parentConnections) && Objects.equals(supportedDataSets, that.supportedDataSets) && Objects.equals(dataSetContent, that.dataSetContent) && Objects.equals(apiEndpoints, that.apiEndpoints) && Objects.equals(supportedAPIs, that.supportedAPIs) && Objects.equals(parentProcesses, that.parentProcesses) && Objects.equals(childProcesses, that.childProcesses) && Objects.equals(ports, that.ports) && Objects.equals(portOwningProcesses, that.portOwningProcesses) && Objects.equals(portDelegatingFrom, that.portDelegatingFrom) && Objects.equals(portDelegatingTo, that.portDelegatingTo) && Objects.equals(homeFolder, that.homeFolder) && Objects.equals(nestedFiles, that.nestedFiles) && Objects.equals(linkedFiles, that.linkedFiles) && Objects.equals(linkedFolders, that.linkedFolders) && Objects.equals(parentFolder, that.parentFolder) && Objects.equals(nestedFolders, that.nestedFolders) && Objects.equals(linkedMediaFiles, that.linkedMediaFiles) && Objects.equals(associatedLogs, that.associatedLogs) && Objects.equals(associatedLogSubjects, that.associatedLogSubjects) && Objects.equals(archiveContents, that.archiveContents) && Objects.equals(packagedInArchiveFiles, that.packagedInArchiveFiles) && Objects.equals(reportOriginator, that.reportOriginator) && Objects.equals(generatedReports, that.generatedReports) && Objects.equals(reportSubjects, that.reportSubjects) && Objects.equals(reports, that.reports) && Objects.equals(priorReports, that.priorReports) && Objects.equals(followOnReports, that.followOnReports) && Objects.equals(relatedTerms, that.relatedTerms) && Objects.equals(usedInContexts, that.usedInContexts) && Objects.equals(contextRelevantTerms, that.contextRelevantTerms) && Objects.equals(meaningForDataElements, that.meaningForDataElements) && Objects.equals(meanings, that.meanings) && Objects.equals(semanticDefinitions, that.semanticDefinitions) && Objects.equals(semanticallyAssociatedDefinitions, that.semanticallyAssociatedDefinitions) && Objects.equals(supplementaryProperties, that.supplementaryProperties) && Objects.equals(supplementsElement, that.supplementsElement) && Objects.equals(governedBy, that.governedBy) && Objects.equals(governedElements, that.governedElements) && Objects.equals(peerGovernanceDefinitions, that.peerGovernanceDefinitions) && Objects.equals(supportedGovernanceDefinitions, that.supportedGovernanceDefinitions) && Objects.equals(supportingGovernanceDefinitions, that.supportingGovernanceDefinitions) && Objects.equals(configuredInSecurityCollections, that.configuredInSecurityCollections) && Objects.equals(userAccounts, that.userAccounts) && Objects.equals(definedInSecretsCollection, that.definedInSecretsCollection) && Objects.equals(securityAccessControls, that.securityAccessControls) && Objects.equals(listedInSecretsCollection, that.listedInSecretsCollection) && Objects.equals(securityLists, that.securityLists) && Objects.equals(usedInAccessControls, that.usedInAccessControls) && Objects.equals(associatedSecurityLists, that.associatedSecurityLists) && Objects.equals(inheritsFromZone, that.inheritsFromZone) && Objects.equals(controlsZones, that.controlsZones) && Objects.equals(broaderSubjectArea, that.broaderSubjectArea) && Objects.equals(nestedSubjectAreas, that.nestedSubjectAreas) && Objects.equals(metrics, that.metrics) && Objects.equals(measurements, that.measurements) && Objects.equals(monitoredThrough, that.monitoredThrough) && Objects.equals(monitoredResources, that.monitoredResources) && Objects.equals(interestingNotificationTypes, that.interestingNotificationTypes) && Objects.equals(subscribers, that.subscribers) && Objects.equals(excludedFromRequirements, that.excludedFromRequirements) && Objects.equals(exceptions, that.exceptions) && Objects.equals(calledFromGovernanceEngines, that.calledFromGovernanceEngines) && Objects.equals(supportedGovernanceServices, that.supportedGovernanceServices) && Objects.equals(associatedGovernanceActions, that.associatedGovernanceActions) && Objects.equals(predefinedTargetForAction, that.predefinedTargetForAction) && Objects.equals(triggeredFrom, that.triggeredFrom) && Objects.equals(firstStep, that.firstStep) && Objects.equals(dependedOnProcessSteps, that.dependedOnProcessSteps) && Objects.equals(followOnProcessSteps, that.followOnProcessSteps) && Objects.equals(supportsGovernanceActions, that.supportsGovernanceActions) && Objects.equals(governanceActionExecutor, that.governanceActionExecutor) && Objects.equals(includedInIntegrationGroups, that.includedInIntegrationGroups) && Objects.equals(supportedIntegrationConnectors, that.supportedIntegrationConnectors) && Objects.equals(refreshedByConnectors, that.refreshedByConnectors) && Objects.equals(catalogTargets, that.catalogTargets) && Objects.equals(peerDuplicateOrigin, that.peerDuplicateOrigin) && Objects.equals(peerDuplicatePartner, that.peerDuplicatePartner) && Objects.equals(consolidatedDuplicateOrigin, that.consolidatedDuplicateOrigin) && Objects.equals(consolidatedDuplicateResult, that.consolidatedDuplicateResult) && Objects.equals(impactedResources, that.impactedResources) && Objects.equals(incidentReports, that.incidentReports) && Objects.equals(licenses, that.licenses) && Objects.equals(licensedElements, that.licensedElements) && Objects.equals(certifications, that.certifications) && Objects.equals(certifiedElements, that.certifiedElements) && Objects.equals(schemaType, that.schemaType) && Objects.equals(describesStructure, that.describesStructure) && Objects.equals(parentSchemaElements, that.parentSchemaElements) && Objects.equals(schemaOptions, that.schemaOptions) && Objects.equals(schemaAttributes, that.schemaAttributes) && Objects.equals(externalSchemaType, that.externalSchemaType) && Objects.equals(mapFromElement, that.mapFromElement) && Objects.equals(mapToElement, that.mapToElement) && Objects.equals(queries, that.queries) && Objects.equals(containsOperations, that.containsOperations) && Objects.equals(apiHeader, that.apiHeader) && Objects.equals(apiRequest, that.apiRequest) && Objects.equals(apiResponse, that.apiResponse) && Objects.equals(databaseSchemaType, that.databaseSchemaType) && Objects.equals(containsDBSchemas, that.containsDBSchemas) && Objects.equals(linkedToPrimaryKey, that.linkedToPrimaryKey) && Objects.equals(foreignKeys, that.foreignKeys) && Objects.equals(vertices, that.vertices) && Objects.equals(edges, that.edges) && Objects.equals(describedByDataValueSpecifications, that.describedByDataValueSpecifications) && Objects.equals(dataValueSpecifications, that.dataValueSpecifications) && Objects.equals(assignedToDataValueSpecifications, that.assignedToDataValueSpecifications) && Objects.equals(assignedDataValueSpecifications, that.assignedDataValueSpecifications) && Objects.equals(superDataValueSpecification, that.superDataValueSpecification) && Objects.equals(subDataValueSpecifications, that.subDataValueSpecifications) && Objects.equals(madeOfDataClasses, that.madeOfDataClasses) && Objects.equals(partOfDataClasses, that.partOfDataClasses) && Objects.equals(validValues, that.validValues) && Objects.equals(validValueConsumers, that.validValueConsumers) && Objects.equals(referenceValues, that.referenceValues) && Objects.equals(assignedItems, that.assignedItems) && Objects.equals(matchingValues, that.matchingValues) && Objects.equals(consistentValues, that.consistentValues) && Objects.equals(associatedValues, that.associatedValues) && Objects.equals(validValueMembers, that.validValueMembers) && Objects.equals(memberOfValidValueSets, that.memberOfValidValueSets) && Objects.equals(validValueImplementations, that.validValueImplementations) && Objects.equals(canonicalValidValues, that.canonicalValidValues) && Objects.equals(specificationProperties, that.specificationProperties) && Objects.equals(specificationPropertyUsers, that.specificationPropertyUsers) && Objects.equals(dataStructureDefinition, that.dataStructureDefinition) && Objects.equals(usedInCertifications, that.usedInCertifications) && Objects.equals(dataDescription, that.dataDescription) && Objects.equals(describesDataFor, that.describesDataFor) && Objects.equals(containsDataFields, that.containsDataFields) && Objects.equals(partOfDataStructures, that.partOfDataStructures) && Objects.equals(parentDataFields, that.parentDataFields) && Objects.equals(nestedDataFields, that.nestedDataFields) && Objects.equals(linkedToDataFields, that.linkedToDataFields) && Objects.equals(linkedFromDataFields, that.linkedFromDataFields) && Objects.equals(derivedFromDataStructure, that.derivedFromDataStructure) && Objects.equals(equivalentSchemaTypes, that.equivalentSchemaTypes) && Objects.equals(derivedFromDataField, that.derivedFromDataField) && Objects.equals(equivalentSchemaAttributes, that.equivalentSchemaAttributes) && Objects.equals(derivedFromReportType, that.derivedFromReportType) && Objects.equals(reportTypeInstances, that.reportTypeInstances) && Objects.equals(providesBasisForMeasurements, that.providesBasisForMeasurements) && Objects.equals(basisDataField, that.basisDataField) && Objects.equals(providesAsOfTimeForMeasurements, that.providesAsOfTimeForMeasurements) && Objects.equals(asOfDataField, that.asOfDataField) && Objects.equals(relatedDesignPatterns, that.relatedDesignPatterns) && Objects.equals(consumingDesignPatterns, that.consumingDesignPatterns) && Objects.equals(consumedDesignPatterns, that.consumedDesignPatterns) && Objects.equals(generalizedDesignPattern, that.generalizedDesignPattern) && Objects.equals(specializedDesignPattern, that.specializedDesignPattern) && Objects.equals(fromSurveyReports, that.fromSurveyReports) && Objects.equals(reportedAnnotations, that.reportedAnnotations) && Objects.equals(previousAnnotations, that.previousAnnotations) && Objects.equals(annotationExtensions, that.annotationExtensions) && Objects.equals(annotationSubjects, that.annotationSubjects) && Objects.equals(associatedAnnotations, that.associatedAnnotations) && Objects.equals(annotationMatches, that.annotationMatches) && Objects.equals(matchedByAnnotations, that.matchedByAnnotations) && Objects.equals(resourceProfileAnnotations, that.resourceProfileAnnotations) && Objects.equals(resourceProfileData, that.resourceProfileData) && Objects.equals(identifiedByRequestForActions, that.identifiedByRequestForActions) && Objects.equals(requestForActionTargets, that.requestForActionTargets) && Objects.equals(usedByDigitalProducts, that.usedByDigitalProducts) && Objects.equals(usesDigitalProducts, that.usesDigitalProducts) && Objects.equals(agreementItems, that.agreementItems) && Objects.equals(agreementContents, that.agreementContents) && Objects.equals(agreementActors, that.agreementActors) && Objects.equals(involvedInAgreements, that.involvedInAgreements) && Objects.equals(contracts, that.contracts) && Objects.equals(agreementsForContract, that.agreementsForContract) && Objects.equals(digitalSubscribers, that.digitalSubscribers) && Objects.equals(digitalSubscriptions, that.digitalSubscriptions) && Objects.equals(consumingBusinessCapabilities, that.consumingBusinessCapabilities) && Objects.equals(usesDigitalServices, that.usesDigitalServices) && Objects.equals(supportsBusinessCapabilities, that.supportsBusinessCapabilities) && Objects.equals(dependsOnBusinessCapabilities, that.dependsOnBusinessCapabilities) && Objects.equals(supplyFrom, that.supplyFrom) && Objects.equals(supplyTo, that.supplyTo) && Objects.equals(usedInSolutionComponents, that.usedInSolutionComponents) && Objects.equals(nestedSolutionComponents, that.nestedSolutionComponents) && Objects.equals(interactingWithActors, that.interactingWithActors) && Objects.equals(interactingWithSolutionComponents, that.interactingWithSolutionComponents) && Objects.equals(solutionComponent, that.solutionComponent) && Objects.equals(solutionPorts, that.solutionPorts) && Objects.equals(wiredTo, that.wiredTo) && Objects.equals(alignsToPort, that.alignsToPort) && Objects.equals(delegationPorts, that.delegationPorts) && Objects.equals(derivedFrom, that.derivedFrom) && Objects.equals(implementedBy, that.implementedBy) && Objects.equals(usedInImplementationOf, that.usedInImplementationOf) && Objects.equals(implementationResources, that.implementationResources) && Objects.equals(describesDesignOf, that.describesDesignOf) && Objects.equals(solutionDesigns, that.solutionDesigns) && Objects.equals(lineageLinkage, that.lineageLinkage) && Objects.equals(otherRelatedElements, that.otherRelatedElements) && Objects.equals(relatedBy, that.relatedBy) && Objects.equals(associatedDecisions, that.associatedDecisions) && Objects.equals(decisionOutcomes, that.decisionOutcomes) && Objects.equals(inputsToDecision, that.inputsToDecision) && Objects.equals(assessmentDecisions, that.assessmentDecisions) && Objects.equals(workedOnByProjects, that.workedOnByProjects) && Objects.equals(projectTargets, that.projectTargets) && Objects.equals(dataValueUses, that.dataValueUses) && Objects.equals(processingVariables, that.processingVariables) && Objects.equals(parentDataValues, that.parentDataValues) && Objects.equals(embeddedDataValues, that.embeddedDataValues) && Objects.equals(providesDataValues, that.providesDataValues) && Objects.equals(dataValueSources, that.dataValueSources) && Objects.equals(processVariableTypeUses, that.processVariableTypeUses) && Objects.equals(processVariableTypes, that.processVariableTypes);
+        return Objects.equals(elementHeader, that.elementHeader) && Objects.equals(sampleData, that.sampleData) && Objects.equals(sourcesOfSampleData, that.sourcesOfSampleData) && Objects.equals(templateCreatedElements, that.templateCreatedElements) && Objects.equals(sourcedFromTemplate, that.sourcedFromTemplate) && Objects.equals(templatesForCataloguing, that.templatesForCataloguing) && Objects.equals(templateUses, that.templateUses) && Objects.equals(actionSource, that.actionSource) && Objects.equals(requestedActions, that.requestedActions) && Objects.equals(actionCause, that.actionCause) && Objects.equals(relatedActions, that.relatedActions) && Objects.equals(actionTargets, that.actionTargets) && Objects.equals(actionsForTarget, that.actionsForTarget) && Objects.equals(searchKeywords, that.searchKeywords) && Objects.equals(keywordElements, that.keywordElements) && Objects.equals(externalReferences, that.externalReferences) && Objects.equals(referencingElements, that.referencingElements) && Objects.equals(alsoKnownAs, that.alsoKnownAs) && Objects.equals(equivalentElements, that.equivalentElements) && Objects.equals(resourceList, that.resourceList) && Objects.equals(resourceListUsers, that.resourceListUsers) && Objects.equals(providesMoreInformation, that.providesMoreInformation) && Objects.equals(describes, that.describes) && Objects.equals(propertyFacets, that.propertyFacets) && Objects.equals(facetedElements, that.facetedElements) && Objects.equals(memberOfCollections, that.memberOfCollections) && Objects.equals(collectionMembers, that.collectionMembers) && Objects.equals(knownLocations, that.knownLocations) && Objects.equals(localResources, that.localResources) && Objects.equals(peerLocations, that.peerLocations) && Objects.equals(groupingLocations, that.groupingLocations) && Objects.equals(nestedLocations, that.nestedLocations) && Objects.equals(serverEndpoints, that.serverEndpoints) && Objects.equals(serverForEndpoint, that.serverForEndpoint) && Objects.equals(hostedITAssets, that.hostedITAssets) && Objects.equals(deployedTo, that.deployedTo) && Objects.equals(storageVolumes, that.storageVolumes) && Objects.equals(providesStorageFor, that.providesStorageFor) && Objects.equals(managesStorageFor, that.managesStorageFor) && Objects.equals(storedOn, that.storedOn) && Objects.equals(installedOn, that.installedOn) && Objects.equals(operatingPlatforms, that.operatingPlatforms) && Objects.equals(includesSoftwarePackages, that.includesSoftwarePackages) && Objects.equals(packagedInOperatingPlatforms, that.packagedInOperatingPlatforms) && Objects.equals(dependsOnSoftwarePackages, that.dependsOnSoftwarePackages) && Objects.equals(runningWithAsset, that.runningWithAsset) && Objects.equals(managedHosts, that.managedHosts) && Objects.equals(hostCluster, that.hostCluster) && Objects.equals(resultsStoredIn, that.resultsStoredIn) && Objects.equals(populatedUsingQuery, that.populatedUsingQuery) && Objects.equals(usesResultsSets, that.usesResultsSets) && Objects.equals(usedInReports, that.usedInReports) && Objects.equals(consumedByCapabilities, that.consumedByCapabilities) && Objects.equals(capabilityConsumedAssets, that.capabilityConsumedAssets) && Objects.equals(capabilities, that.capabilities) && Objects.equals(hostedByDeployedITInfrastructure, that.hostedByDeployedITInfrastructure) && Objects.equals(cohortMembership, that.cohortMembership) && Objects.equals(registeredWithCohorts, that.registeredWithCohorts) && Objects.equals(visibleEndpoints, that.visibleEndpoints) && Objects.equals(visibleInNetworks, that.visibleInNetworks) && Objects.equals(userProfile, that.userProfile) && Objects.equals(userIdentities, that.userIdentities) && Objects.equals(contactDetails, that.contactDetails) && Objects.equals(contacts, that.contacts) && Objects.equals(myFollowers, that.myFollowers) && Objects.equals(myPeers, that.myPeers) && Objects.equals(superTeam, that.superTeam) && Objects.equals(subTeams, that.subTeams) && Objects.equals(profilesForAsset, that.profilesForAsset) && Objects.equals(assetsUsingProfile, that.assetsUsingProfile) && Objects.equals(performsRoles, that.performsRoles) && Objects.equals(rolePerformers, that.rolePerformers) && Objects.equals(relevantToScopes, that.relevantToScopes) && Objects.equals(scopedElements, that.scopedElements) && Objects.equals(assignmentScope, that.assignmentScope) && Objects.equals(assignedActors, that.assignedActors) && Objects.equals(contributionRecord, that.contributionRecord) && Objects.equals(contributorProfile, that.contributorProfile) && Objects.equals(dependentProjects, that.dependentProjects) && Objects.equals(dependsOnProjects, that.dependsOnProjects) && Objects.equals(managingProjects, that.managingProjects) && Objects.equals(managedProjects, that.managedProjects) && Objects.equals(likes, that.likes) && Objects.equals(likedElement, that.likedElement) && Objects.equals(informalTags, that.informalTags) && Objects.equals(taggedElements, that.taggedElements) && Objects.equals(reviews, that.reviews) && Objects.equals(reviewedElement, that.reviewedElement) && Objects.equals(comments, that.comments) && Objects.equals(commentedOnElement, that.commentedOnElement) && Objects.equals(answeredQuestions, that.answeredQuestions) && Objects.equals(acceptedAnswers, that.acceptedAnswers) && Objects.equals(crowdSourcingContributors, that.crowdSourcingContributors) && Objects.equals(crowdSourcedContributions, that.crowdSourcedContributions) && Objects.equals(noteLogSubjects, that.noteLogSubjects) && Objects.equals(noteLogs, that.noteLogs) && Objects.equals(presentInNoteLogs, that.presentInNoteLogs) && Objects.equals(noteLogEntries, that.noteLogEntries) && Objects.equals(connections, that.connections) && Objects.equals(connectorType, that.connectorType) && Objects.equals(endpoint, that.endpoint) && Objects.equals(connectedResources, that.connectedResources) && Objects.equals(embeddedConnections, that.embeddedConnections) && Objects.equals(parentConnections, that.parentConnections) && Objects.equals(supportedDataSets, that.supportedDataSets) && Objects.equals(dataSetContent, that.dataSetContent) && Objects.equals(apiEndpoints, that.apiEndpoints) && Objects.equals(supportedAPIs, that.supportedAPIs) && Objects.equals(parentProcesses, that.parentProcesses) && Objects.equals(childProcesses, that.childProcesses) && Objects.equals(ports, that.ports) && Objects.equals(portOwningProcesses, that.portOwningProcesses) && Objects.equals(portDelegatingFrom, that.portDelegatingFrom) && Objects.equals(portDelegatingTo, that.portDelegatingTo) && Objects.equals(homeFolder, that.homeFolder) && Objects.equals(nestedFiles, that.nestedFiles) && Objects.equals(linkedFiles, that.linkedFiles) && Objects.equals(linkedFolders, that.linkedFolders) && Objects.equals(parentFolder, that.parentFolder) && Objects.equals(nestedFolders, that.nestedFolders) && Objects.equals(linkedMediaFiles, that.linkedMediaFiles) && Objects.equals(associatedLogs, that.associatedLogs) && Objects.equals(associatedLogSubjects, that.associatedLogSubjects) && Objects.equals(archiveContents, that.archiveContents) && Objects.equals(packagedInArchiveFiles, that.packagedInArchiveFiles) && Objects.equals(reportOriginator, that.reportOriginator) && Objects.equals(generatedReports, that.generatedReports) && Objects.equals(reportSubjects, that.reportSubjects) && Objects.equals(reports, that.reports) && Objects.equals(priorReports, that.priorReports) && Objects.equals(followOnReports, that.followOnReports) && Objects.equals(relatedTerms, that.relatedTerms) && Objects.equals(usedInContexts, that.usedInContexts) && Objects.equals(contextRelevantTerms, that.contextRelevantTerms) && Objects.equals(meaningForDataElements, that.meaningForDataElements) && Objects.equals(meanings, that.meanings) && Objects.equals(semanticDefinitions, that.semanticDefinitions) && Objects.equals(semanticallyAssociatedDefinitions, that.semanticallyAssociatedDefinitions) && Objects.equals(supplementaryProperties, that.supplementaryProperties) && Objects.equals(supplementsElement, that.supplementsElement) && Objects.equals(governedBy, that.governedBy) && Objects.equals(governedElements, that.governedElements) && Objects.equals(peerGovernanceDefinitions, that.peerGovernanceDefinitions) && Objects.equals(supportedGovernanceDefinitions, that.supportedGovernanceDefinitions) && Objects.equals(supportingGovernanceDefinitions, that.supportingGovernanceDefinitions) && Objects.equals(configuredInSecurityCollections, that.configuredInSecurityCollections) && Objects.equals(userAccounts, that.userAccounts) && Objects.equals(definedInSecretsCollection, that.definedInSecretsCollection) && Objects.equals(securityAccessControls, that.securityAccessControls) && Objects.equals(listedInSecretsCollection, that.listedInSecretsCollection) && Objects.equals(securityLists, that.securityLists) && Objects.equals(usedInAccessControls, that.usedInAccessControls) && Objects.equals(associatedSecurityLists, that.associatedSecurityLists) && Objects.equals(inheritsFromZone, that.inheritsFromZone) && Objects.equals(controlsZones, that.controlsZones) && Objects.equals(broaderSubjectArea, that.broaderSubjectArea) && Objects.equals(nestedSubjectAreas, that.nestedSubjectAreas) && Objects.equals(metrics, that.metrics) && Objects.equals(measurements, that.measurements) && Objects.equals(monitoredThrough, that.monitoredThrough) && Objects.equals(monitoredResources, that.monitoredResources) && Objects.equals(interestingNotificationTypes, that.interestingNotificationTypes) && Objects.equals(subscribers, that.subscribers) && Objects.equals(excludedFromRequirements, that.excludedFromRequirements) && Objects.equals(exceptions, that.exceptions) && Objects.equals(calledFromGovernanceEngines, that.calledFromGovernanceEngines) && Objects.equals(supportedGovernanceServices, that.supportedGovernanceServices) && Objects.equals(associatedGovernanceActions, that.associatedGovernanceActions) && Objects.equals(predefinedTargetForAction, that.predefinedTargetForAction) && Objects.equals(triggeredFrom, that.triggeredFrom) && Objects.equals(firstStep, that.firstStep) && Objects.equals(dependedOnProcessSteps, that.dependedOnProcessSteps) && Objects.equals(followOnProcessSteps, that.followOnProcessSteps) && Objects.equals(supportsGovernanceActions, that.supportsGovernanceActions) && Objects.equals(governanceActionExecutor, that.governanceActionExecutor) && Objects.equals(includedInIntegrationGroups, that.includedInIntegrationGroups) && Objects.equals(supportedIntegrationConnectors, that.supportedIntegrationConnectors) && Objects.equals(refreshedByConnectors, that.refreshedByConnectors) && Objects.equals(catalogTargets, that.catalogTargets) && Objects.equals(peerDuplicateOrigin, that.peerDuplicateOrigin) && Objects.equals(peerDuplicatePartner, that.peerDuplicatePartner) && Objects.equals(consolidatedDuplicateOrigin, that.consolidatedDuplicateOrigin) && Objects.equals(consolidatedDuplicateResult, that.consolidatedDuplicateResult) && Objects.equals(impactedResources, that.impactedResources) && Objects.equals(incidentReports, that.incidentReports) && Objects.equals(licenses, that.licenses) && Objects.equals(licensedElements, that.licensedElements) && Objects.equals(certifications, that.certifications) && Objects.equals(certifiedElements, that.certifiedElements) && Objects.equals(schemaType, that.schemaType) && Objects.equals(describesStructure, that.describesStructure) && Objects.equals(parentSchemaElements, that.parentSchemaElements) && Objects.equals(schemaOptions, that.schemaOptions) && Objects.equals(schemaAttributes, that.schemaAttributes) && Objects.equals(externalSchemaType, that.externalSchemaType) && Objects.equals(mapFromElement, that.mapFromElement) && Objects.equals(mapToElement, that.mapToElement) && Objects.equals(queries, that.queries) && Objects.equals(containsOperations, that.containsOperations) && Objects.equals(apiHeader, that.apiHeader) && Objects.equals(apiRequest, that.apiRequest) && Objects.equals(apiResponse, that.apiResponse) && Objects.equals(databaseSchemaType, that.databaseSchemaType) && Objects.equals(containsDBSchemas, that.containsDBSchemas) && Objects.equals(linkedToPrimaryKey, that.linkedToPrimaryKey) && Objects.equals(foreignKeys, that.foreignKeys) && Objects.equals(vertices, that.vertices) && Objects.equals(edges, that.edges) && Objects.equals(describedByDataValueSpecifications, that.describedByDataValueSpecifications) && Objects.equals(dataValueSpecifications, that.dataValueSpecifications) && Objects.equals(assignedToDataValueSpecifications, that.assignedToDataValueSpecifications) && Objects.equals(assignedDataValueSpecifications, that.assignedDataValueSpecifications) && Objects.equals(superDataValueSpecification, that.superDataValueSpecification) && Objects.equals(subDataValueSpecifications, that.subDataValueSpecifications) && Objects.equals(madeOfDataClasses, that.madeOfDataClasses) && Objects.equals(partOfDataClasses, that.partOfDataClasses) && Objects.equals(validValues, that.validValues) && Objects.equals(validValueConsumers, that.validValueConsumers) && Objects.equals(referenceValues, that.referenceValues) && Objects.equals(assignedItems, that.assignedItems) && Objects.equals(matchingValues, that.matchingValues) && Objects.equals(consistentValues, that.consistentValues) && Objects.equals(associatedValues, that.associatedValues) && Objects.equals(validValueMembers, that.validValueMembers) && Objects.equals(memberOfValidValueSets, that.memberOfValidValueSets) && Objects.equals(validValueImplementations, that.validValueImplementations) && Objects.equals(canonicalValidValues, that.canonicalValidValues) && Objects.equals(specificationProperties, that.specificationProperties) && Objects.equals(specificationPropertyUsers, that.specificationPropertyUsers) && Objects.equals(dataStructureDefinition, that.dataStructureDefinition) && Objects.equals(usedInCertifications, that.usedInCertifications) && Objects.equals(dataDescription, that.dataDescription) && Objects.equals(describesDataFor, that.describesDataFor) && Objects.equals(containsDataFields, that.containsDataFields) && Objects.equals(partOfDataStructures, that.partOfDataStructures) && Objects.equals(parentDataFields, that.parentDataFields) && Objects.equals(nestedDataFields, that.nestedDataFields) && Objects.equals(linkedToDataFields, that.linkedToDataFields) && Objects.equals(linkedFromDataFields, that.linkedFromDataFields) && Objects.equals(derivedFromDataStructure, that.derivedFromDataStructure) && Objects.equals(equivalentSchemaTypes, that.equivalentSchemaTypes) && Objects.equals(derivedFromDataField, that.derivedFromDataField) && Objects.equals(equivalentSchemaAttributes, that.equivalentSchemaAttributes) && Objects.equals(derivedFromReportType, that.derivedFromReportType) && Objects.equals(reportTypeInstances, that.reportTypeInstances) && Objects.equals(providesBasisForMeasurements, that.providesBasisForMeasurements) && Objects.equals(basisDataField, that.basisDataField) && Objects.equals(providesAsOfTimeForMeasurements, that.providesAsOfTimeForMeasurements) && Objects.equals(asOfDataField, that.asOfDataField) && Objects.equals(declaredInLayoutSpecifications, that.declaredInLayoutSpecifications) && Objects.equals(declaredPathSegments, that.declaredPathSegments) && Objects.equals(allowedWithinFolders, that.allowedWithinFolders) && Objects.equals(allowedPathSegments, that.allowedPathSegments) && Objects.equals(requiredWithinFolders, that.requiredWithinFolders) && Objects.equals(requiredPathSegments, that.requiredPathSegments) && Objects.equals(uncheckedWithinFolders, that.uncheckedWithinFolders) && Objects.equals(uncheckedPathSegments, that.uncheckedPathSegments) && Objects.equals(tokenInPathSegments, that.tokenInPathSegments) && Objects.equals(pathSegmentTokens, that.pathSegmentTokens) && Objects.equals(contentOfPathSegments, that.contentOfPathSegments) && Objects.equals(pathSegmentContents, that.pathSegmentContents) && Objects.equals(valueOfDataFields, that.valueOfDataFields) && Objects.equals(dataFieldValues, that.dataFieldValues) && Objects.equals(dataFolderLayoutExtensions, that.dataFolderLayoutExtensions) && Objects.equals(extendsDataFolderLayouts, that.extendsDataFolderLayouts) && Objects.equals(layoutGovernanceDefinitions, that.layoutGovernanceDefinitions) && Objects.equals(dataFolderLayoutDefinitions, that.dataFolderLayoutDefinitions) && Objects.equals(matchedToLayoutSpecifications, that.matchedToLayoutSpecifications) && Objects.equals(matchingDirectorySchemaTypes, that.matchingDirectorySchemaTypes) && Objects.equals(matchedToSegmentSpecifications, that.matchedToSegmentSpecifications) && Objects.equals(matchingPathSegments, that.matchingPathSegments) && Objects.equals(relatedDesignPatterns, that.relatedDesignPatterns) && Objects.equals(consumingDesignPatterns, that.consumingDesignPatterns) && Objects.equals(consumedDesignPatterns, that.consumedDesignPatterns) && Objects.equals(generalizedDesignPattern, that.generalizedDesignPattern) && Objects.equals(specializedDesignPattern, that.specializedDesignPattern) && Objects.equals(fromSurveyReports, that.fromSurveyReports) && Objects.equals(reportedAnnotations, that.reportedAnnotations) && Objects.equals(previousAnnotations, that.previousAnnotations) && Objects.equals(annotationExtensions, that.annotationExtensions) && Objects.equals(annotationSubjects, that.annotationSubjects) && Objects.equals(associatedAnnotations, that.associatedAnnotations) && Objects.equals(annotationMatches, that.annotationMatches) && Objects.equals(matchedByAnnotations, that.matchedByAnnotations) && Objects.equals(resourceProfileAnnotations, that.resourceProfileAnnotations) && Objects.equals(resourceProfileData, that.resourceProfileData) && Objects.equals(identifiedByRequestForActions, that.identifiedByRequestForActions) && Objects.equals(requestForActionTargets, that.requestForActionTargets) && Objects.equals(usedByDigitalProducts, that.usedByDigitalProducts) && Objects.equals(usesDigitalProducts, that.usesDigitalProducts) && Objects.equals(agreementItems, that.agreementItems) && Objects.equals(agreementContents, that.agreementContents) && Objects.equals(agreementActors, that.agreementActors) && Objects.equals(involvedInAgreements, that.involvedInAgreements) && Objects.equals(contracts, that.contracts) && Objects.equals(agreementsForContract, that.agreementsForContract) && Objects.equals(digitalSubscribers, that.digitalSubscribers) && Objects.equals(digitalSubscriptions, that.digitalSubscriptions) && Objects.equals(consumingBusinessCapabilities, that.consumingBusinessCapabilities) && Objects.equals(usesDigitalServices, that.usesDigitalServices) && Objects.equals(supportsBusinessCapabilities, that.supportsBusinessCapabilities) && Objects.equals(dependsOnBusinessCapabilities, that.dependsOnBusinessCapabilities) && Objects.equals(supplyFrom, that.supplyFrom) && Objects.equals(supplyTo, that.supplyTo) && Objects.equals(usedInSolutionComponents, that.usedInSolutionComponents) && Objects.equals(nestedSolutionComponents, that.nestedSolutionComponents) && Objects.equals(interactingWithActors, that.interactingWithActors) && Objects.equals(interactingWithSolutionComponents, that.interactingWithSolutionComponents) && Objects.equals(solutionComponent, that.solutionComponent) && Objects.equals(solutionPorts, that.solutionPorts) && Objects.equals(wiredTo, that.wiredTo) && Objects.equals(alignsToPort, that.alignsToPort) && Objects.equals(delegationPorts, that.delegationPorts) && Objects.equals(derivedFrom, that.derivedFrom) && Objects.equals(implementedBy, that.implementedBy) && Objects.equals(usedInImplementationOf, that.usedInImplementationOf) && Objects.equals(implementationResources, that.implementationResources) && Objects.equals(describesDesignOf, that.describesDesignOf) && Objects.equals(solutionDesigns, that.solutionDesigns) && Objects.equals(lineageLinkage, that.lineageLinkage) && Objects.equals(otherRelatedElements, that.otherRelatedElements) && Objects.equals(relatedBy, that.relatedBy) && Objects.equals(associatedDecisions, that.associatedDecisions) && Objects.equals(decisionOutcomes, that.decisionOutcomes) && Objects.equals(inputsToDecision, that.inputsToDecision) && Objects.equals(assessmentDecisions, that.assessmentDecisions) && Objects.equals(workedOnByProjects, that.workedOnByProjects) && Objects.equals(projectTargets, that.projectTargets) && Objects.equals(dataValueUses, that.dataValueUses) && Objects.equals(processingVariables, that.processingVariables) && Objects.equals(parentDataValues, that.parentDataValues) && Objects.equals(embeddedDataValues, that.embeddedDataValues) && Objects.equals(providesDataValues, that.providesDataValues) && Objects.equals(dataValueSources, that.dataValueSources) && Objects.equals(processVariableTypeUses, that.processVariableTypeUses) && Objects.equals(processVariableTypes, that.processVariableTypes);
     }
 
     /**
@@ -7009,6 +7561,6 @@ public class AttributedMetadataElement implements MetadataElement
     @Override
     public int hashCode()
     {
-        return Objects.hash(elementHeader, sampleData, sourcesOfSampleData, templateCreatedElements, sourcedFromTemplate, templatesForCataloguing, templateUses, actionSource, requestedActions, actionCause, relatedActions, actionTargets, actionsForTarget, searchKeywords, keywordElements, externalReferences, referencingElements, alsoKnownAs, equivalentElements, resourceList, resourceListUsers, providesMoreInformation, describes, propertyFacets, facetedElements, memberOfCollections, collectionMembers, knownLocations, localResources, peerLocations, groupingLocations, nestedLocations, serverEndpoints, serverForEndpoint, hostedITAssets, deployedTo, storageVolumes, providesStorageFor, managesStorageFor, storedOn, installedOn, operatingPlatforms, includesSoftwarePackages, packagedInOperatingPlatforms, dependsOnSoftwarePackages, runningWithAsset, managedHosts, hostCluster, resultsStoredIn, populatedUsingQuery, usesResultsSets, usedInReports, consumedByCapabilities, capabilityConsumedAssets, capabilities, hostedByDeployedITInfrastructure, cohortMembership, registeredWithCohorts, visibleEndpoints, visibleInNetworks, userProfile, userIdentities, contactDetails, contacts, myFollowers, myPeers, superTeam, subTeams, profilesForAsset, assetsUsingProfile, performsRoles, rolePerformers, relevantToScopes, scopedElements, assignmentScope, assignedActors, contributionRecord, contributorProfile, dependentProjects, dependsOnProjects, managingProjects, managedProjects, likes, likedElement, informalTags, taggedElements, reviews, reviewedElement, comments, commentedOnElement, answeredQuestions, acceptedAnswers, crowdSourcingContributors, crowdSourcedContributions, noteLogSubjects, noteLogs, presentInNoteLogs, noteLogEntries, connections, connectorType, endpoint, connectedResources, embeddedConnections, parentConnections, supportedDataSets, dataSetContent, apiEndpoints, supportedAPIs, parentProcesses, childProcesses, ports, portOwningProcesses, portDelegatingFrom, portDelegatingTo, homeFolder, nestedFiles, linkedFiles, linkedFolders, parentFolder, nestedFolders, linkedMediaFiles, associatedLogs, associatedLogSubjects, archiveContents, packagedInArchiveFiles, reportOriginator, generatedReports, reportSubjects, reports, priorReports, followOnReports, relatedTerms, usedInContexts, contextRelevantTerms, meaningForDataElements, meanings, semanticDefinitions, semanticallyAssociatedDefinitions, supplementaryProperties, supplementsElement, governedBy, governedElements, peerGovernanceDefinitions, supportedGovernanceDefinitions, supportingGovernanceDefinitions, configuredInSecurityCollections, userAccounts, definedInSecretsCollection, securityAccessControls, listedInSecretsCollection, securityLists, usedInAccessControls, associatedSecurityLists, inheritsFromZone, controlsZones, broaderSubjectArea, nestedSubjectAreas, metrics, measurements, monitoredThrough, monitoredResources, interestingNotificationTypes, subscribers, excludedFromRequirements, exceptions, calledFromGovernanceEngines, supportedGovernanceServices, associatedGovernanceActions, predefinedTargetForAction, triggeredFrom, firstStep, dependedOnProcessSteps, followOnProcessSteps, supportsGovernanceActions, governanceActionExecutor, includedInIntegrationGroups, supportedIntegrationConnectors, refreshedByConnectors, catalogTargets, peerDuplicateOrigin, peerDuplicatePartner, consolidatedDuplicateOrigin, consolidatedDuplicateResult, impactedResources, incidentReports, licenses, licensedElements, certifications, certifiedElements, schemaType, describesStructure, parentSchemaElements, schemaOptions, schemaAttributes, externalSchemaType, mapFromElement, mapToElement, queries, containsOperations, apiHeader, apiRequest, apiResponse, databaseSchemaType, containsDBSchemas, linkedToPrimaryKey, foreignKeys, vertices, edges, describedByDataValueSpecifications, dataValueSpecifications, assignedToDataValueSpecifications, assignedDataValueSpecifications, superDataValueSpecification, subDataValueSpecifications, madeOfDataClasses, partOfDataClasses, validValues, validValueConsumers, referenceValues, assignedItems, matchingValues, consistentValues, associatedValues, validValueMembers, memberOfValidValueSets, validValueImplementations, canonicalValidValues, specificationProperties, specificationPropertyUsers, dataStructureDefinition, usedInCertifications, dataDescription, describesDataFor, containsDataFields, partOfDataStructures, parentDataFields, nestedDataFields, linkedToDataFields, linkedFromDataFields, derivedFromDataStructure, equivalentSchemaTypes, derivedFromDataField, equivalentSchemaAttributes, derivedFromReportType, reportTypeInstances, providesBasisForMeasurements, basisDataField, providesAsOfTimeForMeasurements, asOfDataField, relatedDesignPatterns, consumingDesignPatterns, consumedDesignPatterns, generalizedDesignPattern, specializedDesignPattern, fromSurveyReports, reportedAnnotations, previousAnnotations, annotationExtensions, annotationSubjects, associatedAnnotations, annotationMatches, matchedByAnnotations, resourceProfileAnnotations, resourceProfileData, identifiedByRequestForActions, requestForActionTargets, usedByDigitalProducts, usesDigitalProducts, agreementItems, agreementContents, agreementActors, involvedInAgreements, contracts, agreementsForContract, digitalSubscribers, digitalSubscriptions, consumingBusinessCapabilities, usesDigitalServices, supportsBusinessCapabilities, dependsOnBusinessCapabilities, supplyFrom, supplyTo, usedInSolutionComponents, nestedSolutionComponents, interactingWithActors, interactingWithSolutionComponents, solutionComponent, solutionPorts, wiredTo, alignsToPort, delegationPorts, derivedFrom, implementedBy, usedInImplementationOf, implementationResources, describesDesignOf, solutionDesigns, lineageLinkage, otherRelatedElements, relatedBy, associatedDecisions, decisionOutcomes, inputsToDecision, assessmentDecisions, workedOnByProjects, projectTargets, dataValueUses, processingVariables, parentDataValues, embeddedDataValues, providesDataValues, dataValueSources, processVariableTypeUses, processVariableTypes);
+        return Objects.hash(elementHeader, sampleData, sourcesOfSampleData, templateCreatedElements, sourcedFromTemplate, templatesForCataloguing, templateUses, actionSource, requestedActions, actionCause, relatedActions, actionTargets, actionsForTarget, searchKeywords, keywordElements, externalReferences, referencingElements, alsoKnownAs, equivalentElements, resourceList, resourceListUsers, providesMoreInformation, describes, propertyFacets, facetedElements, memberOfCollections, collectionMembers, knownLocations, localResources, peerLocations, groupingLocations, nestedLocations, serverEndpoints, serverForEndpoint, hostedITAssets, deployedTo, storageVolumes, providesStorageFor, managesStorageFor, storedOn, installedOn, operatingPlatforms, includesSoftwarePackages, packagedInOperatingPlatforms, dependsOnSoftwarePackages, runningWithAsset, managedHosts, hostCluster, resultsStoredIn, populatedUsingQuery, usesResultsSets, usedInReports, consumedByCapabilities, capabilityConsumedAssets, capabilities, hostedByDeployedITInfrastructure, cohortMembership, registeredWithCohorts, visibleEndpoints, visibleInNetworks, userProfile, userIdentities, contactDetails, contacts, myFollowers, myPeers, superTeam, subTeams, profilesForAsset, assetsUsingProfile, performsRoles, rolePerformers, relevantToScopes, scopedElements, assignmentScope, assignedActors, contributionRecord, contributorProfile, dependentProjects, dependsOnProjects, managingProjects, managedProjects, likes, likedElement, informalTags, taggedElements, reviews, reviewedElement, comments, commentedOnElement, answeredQuestions, acceptedAnswers, crowdSourcingContributors, crowdSourcedContributions, noteLogSubjects, noteLogs, presentInNoteLogs, noteLogEntries, connections, connectorType, endpoint, connectedResources, embeddedConnections, parentConnections, supportedDataSets, dataSetContent, apiEndpoints, supportedAPIs, parentProcesses, childProcesses, ports, portOwningProcesses, portDelegatingFrom, portDelegatingTo, homeFolder, nestedFiles, linkedFiles, linkedFolders, parentFolder, nestedFolders, linkedMediaFiles, associatedLogs, associatedLogSubjects, archiveContents, packagedInArchiveFiles, reportOriginator, generatedReports, reportSubjects, reports, priorReports, followOnReports, relatedTerms, usedInContexts, contextRelevantTerms, meaningForDataElements, meanings, semanticDefinitions, semanticallyAssociatedDefinitions, supplementaryProperties, supplementsElement, governedBy, governedElements, peerGovernanceDefinitions, supportedGovernanceDefinitions, supportingGovernanceDefinitions, configuredInSecurityCollections, userAccounts, definedInSecretsCollection, securityAccessControls, listedInSecretsCollection, securityLists, usedInAccessControls, associatedSecurityLists, inheritsFromZone, controlsZones, broaderSubjectArea, nestedSubjectAreas, metrics, measurements, monitoredThrough, monitoredResources, interestingNotificationTypes, subscribers, excludedFromRequirements, exceptions, calledFromGovernanceEngines, supportedGovernanceServices, associatedGovernanceActions, predefinedTargetForAction, triggeredFrom, firstStep, dependedOnProcessSteps, followOnProcessSteps, supportsGovernanceActions, governanceActionExecutor, includedInIntegrationGroups, supportedIntegrationConnectors, refreshedByConnectors, catalogTargets, peerDuplicateOrigin, peerDuplicatePartner, consolidatedDuplicateOrigin, consolidatedDuplicateResult, impactedResources, incidentReports, licenses, licensedElements, certifications, certifiedElements, schemaType, describesStructure, parentSchemaElements, schemaOptions, schemaAttributes, externalSchemaType, mapFromElement, mapToElement, queries, containsOperations, apiHeader, apiRequest, apiResponse, databaseSchemaType, containsDBSchemas, linkedToPrimaryKey, foreignKeys, vertices, edges, describedByDataValueSpecifications, dataValueSpecifications, assignedToDataValueSpecifications, assignedDataValueSpecifications, superDataValueSpecification, subDataValueSpecifications, madeOfDataClasses, partOfDataClasses, validValues, validValueConsumers, referenceValues, assignedItems, matchingValues, consistentValues, associatedValues, validValueMembers, memberOfValidValueSets, validValueImplementations, canonicalValidValues, specificationProperties, specificationPropertyUsers, dataStructureDefinition, usedInCertifications, dataDescription, describesDataFor, containsDataFields, partOfDataStructures, parentDataFields, nestedDataFields, linkedToDataFields, linkedFromDataFields, derivedFromDataStructure, equivalentSchemaTypes, derivedFromDataField, equivalentSchemaAttributes, derivedFromReportType, reportTypeInstances, providesBasisForMeasurements, basisDataField, providesAsOfTimeForMeasurements, asOfDataField, declaredInLayoutSpecifications, declaredPathSegments, allowedWithinFolders, allowedPathSegments, requiredWithinFolders, requiredPathSegments, uncheckedWithinFolders, uncheckedPathSegments, tokenInPathSegments, pathSegmentTokens, contentOfPathSegments, pathSegmentContents, valueOfDataFields, dataFieldValues, dataFolderLayoutExtensions, extendsDataFolderLayouts, layoutGovernanceDefinitions, dataFolderLayoutDefinitions, matchedToLayoutSpecifications, matchingDirectorySchemaTypes, matchedToSegmentSpecifications, matchingPathSegments, relatedDesignPatterns, consumingDesignPatterns, consumedDesignPatterns, generalizedDesignPattern, specializedDesignPattern, fromSurveyReports, reportedAnnotations, previousAnnotations, annotationExtensions, annotationSubjects, associatedAnnotations, annotationMatches, matchedByAnnotations, resourceProfileAnnotations, resourceProfileData, identifiedByRequestForActions, requestForActionTargets, usedByDigitalProducts, usesDigitalProducts, agreementItems, agreementContents, agreementActors, involvedInAgreements, contracts, agreementsForContract, digitalSubscribers, digitalSubscriptions, consumingBusinessCapabilities, usesDigitalServices, supportsBusinessCapabilities, dependsOnBusinessCapabilities, supplyFrom, supplyTo, usedInSolutionComponents, nestedSolutionComponents, interactingWithActors, interactingWithSolutionComponents, solutionComponent, solutionPorts, wiredTo, alignsToPort, delegationPorts, derivedFrom, implementedBy, usedInImplementationOf, implementationResources, describesDesignOf, solutionDesigns, lineageLinkage, otherRelatedElements, relatedBy, associatedDecisions, decisionOutcomes, inputsToDecision, assessmentDecisions, workedOnByProjects, projectTargets, dataValueUses, processingVariables, parentDataValues, embeddedDataValues, providesDataValues, dataValueSources, processVariableTypeUses, processVariableTypes);
     }
 }

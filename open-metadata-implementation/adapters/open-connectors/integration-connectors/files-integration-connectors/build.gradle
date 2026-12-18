@@ -25,6 +25,7 @@ dependencies {
     testImplementation project(':open-metadata-implementation:frameworks:open-connector-framework')
     testImplementation project(':open-metadata-test:open-metadata-ut')
     testImplementation 'org.testng:testng'
+    testImplementation 'org.mockito:mockito-core'
     compileOnly 'com.fasterxml.jackson.core:jackson-annotations'
 }
 

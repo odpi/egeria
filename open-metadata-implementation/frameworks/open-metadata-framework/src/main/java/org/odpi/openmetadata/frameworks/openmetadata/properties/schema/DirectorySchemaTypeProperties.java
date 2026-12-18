@@ -12,8 +12,9 @@ import static com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE;
 import static com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.PUBLIC_ONLY;
 
 /**
- * DirectorySchemaTypeProperties describes the layout of the files and directories beneath a directory.  Each
- * expected file or directory is described by a PathSegmentAttribute.
+ * DirectorySchemaTypeProperties describes the path names of the files and directories found beneath a directory.
+ * Each name pattern that was found is described by a PathSegmentAttribute.  The layout that the directory is
+ * expected to follow is described by a DataFolderLayoutSpecification.
  */
 @JsonAutoDetect(getterVisibility=PUBLIC_ONLY, setterVisibility=PUBLIC_ONLY, fieldVisibility=NONE)
 @JsonInclude(JsonInclude.Include.NON_NULL)

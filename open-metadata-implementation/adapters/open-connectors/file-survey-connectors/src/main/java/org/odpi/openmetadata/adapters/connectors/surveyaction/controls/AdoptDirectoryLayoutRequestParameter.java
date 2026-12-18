@@ -26,9 +26,17 @@ public enum AdoptDirectoryLayoutRequestParameter
      * How violations of the layout are handled: enforced or advisory.
      */
     ENFORCEMENT_MODE ("enforcementMode",
-                      "If this is set, a LayoutStandardRule with this enforcement mode ('enforced' or 'advisory') is created for the layout and the directory is governed by it.  Other directories can then be linked to the same rule.  If it is not set, the layout is attached to the directory alone and is advisory.",
+                      "The enforcement mode ('enforced' or 'advisory') of the LayoutStandardRule that is created for the layout and governs the directory.  Other directories can then be linked to the same rule.  If it is not set, the rule is advisory.",
                       "string",
                       "enforced"),
+
+    /**
+     * The version of the layout.
+     */
+    VERSION_IDENTIFIER ("versionIdentifier",
+                        "The version identifier of the DataFolderLayoutSpecification that is created for the layout.  It is part of the unique name of the specification, and of its path segments, so that more than one version of a layout can be in use at one time.  If it is not set, the version identifier is 1.0.",
+                        "string",
+                        "1.0"),
 
     /**
      * The lowest homogeneity of a proposal that may be adopted.

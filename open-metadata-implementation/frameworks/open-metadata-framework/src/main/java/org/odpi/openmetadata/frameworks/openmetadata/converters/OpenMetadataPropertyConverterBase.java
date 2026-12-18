@@ -14279,6 +14279,314 @@ public class OpenMetadataPropertyConverterBase
 
 
     /**
+     * Extract and delete the appliesTo property from the supplied element properties.
+     *
+     * @param elementProperties properties from element
+     * @return value or null
+     */
+    protected List<String> removeAppliesTo(ElementProperties  elementProperties)
+    {
+        final String methodName = "removeAppliesTo";
+
+        if (elementProperties != null)
+        {
+            return propertyHelper.removeStringArrayProperty(localServiceName,
+                                                            OpenMetadataProperty.APPLIES_TO.name,
+                                                            elementProperties,
+                                                            methodName);
+        }
+
+        return null;
+    }
+
+
+    /**
+     * Extract and delete the forEachTokens property from the supplied element properties.
+     *
+     * @param elementProperties properties from element
+     * @return value or null
+     */
+    protected List<String> removeForEachTokens(ElementProperties  elementProperties)
+    {
+        final String methodName = "removeForEachTokens";
+
+        if (elementProperties != null)
+        {
+            return propertyHelper.removeStringArrayProperty(localServiceName,
+                                                            OpenMetadataProperty.FOR_EACH_TOKENS.name,
+                                                            elementProperties,
+                                                            methodName);
+        }
+
+        return null;
+    }
+
+
+    /**
+     * Extract and delete the whenPresent property from the supplied element properties.
+     *
+     * @param elementProperties properties from element
+     * @return value or null
+     */
+    protected String removeWhenPresent(ElementProperties  elementProperties)
+    {
+        final String methodName = "removeWhenPresent";
+
+        if (elementProperties != null)
+        {
+            return propertyHelper.removeStringProperty(localServiceName,
+                                                       OpenMetadataProperty.WHEN_PRESENT.name,
+                                                       elementProperties,
+                                                       methodName);
+        }
+
+        return null;
+    }
+
+
+    /**
+     * Extract and delete the whenAbsent property from the supplied element properties.
+     *
+     * @param elementProperties properties from element
+     * @return value or null
+     */
+    protected List<String> removeWhenAbsent(ElementProperties  elementProperties)
+    {
+        final String methodName = "removeWhenAbsent";
+
+        if (elementProperties != null)
+        {
+            return propertyHelper.removeStringArrayProperty(localServiceName,
+                                                            OpenMetadataProperty.WHEN_ABSENT.name,
+                                                            elementProperties,
+                                                            methodName);
+        }
+
+        return null;
+    }
+
+
+    /**
+     * Extract and delete the tokenName property from the supplied element properties.
+     *
+     * @param elementProperties properties from element
+     * @return value or null
+     */
+    protected String removeTokenName(ElementProperties  elementProperties)
+    {
+        final String methodName = "removeTokenName";
+
+        if (elementProperties != null)
+        {
+            return propertyHelper.removeStringProperty(localServiceName,
+                                                       OpenMetadataProperty.TOKEN_NAME.name,
+                                                       elementProperties,
+                                                       methodName);
+        }
+
+        return null;
+    }
+
+
+    /**
+     * Extract and delete the recordValue property from the supplied element properties.
+     *
+     * @param elementProperties properties from element
+     * @return value or null
+     */
+    protected Boolean removeRecordValue(ElementProperties  elementProperties)
+    {
+        final String methodName = "removeRecordValue";
+
+        if (elementProperties != null)
+        {
+            return propertyHelper.removeNullableBooleanProperty(localServiceName,
+                                                                OpenMetadataProperty.RECORD_VALUE.name,
+                                                                elementProperties,
+                                                                methodName);
+        }
+
+        return null;
+    }
+
+
+    /**
+     * Extract and delete the tokenSeparator property from the supplied element properties.
+     *
+     * @param elementProperties properties from element
+     * @return value or null
+     */
+    protected String removeTokenSeparator(ElementProperties  elementProperties)
+    {
+        final String methodName = "removeTokenSeparator";
+
+        if (elementProperties != null)
+        {
+            return propertyHelper.removeStringProperty(localServiceName,
+                                                       OpenMetadataProperty.TOKEN_SEPARATOR.name,
+                                                       elementProperties,
+                                                       methodName);
+        }
+
+        return null;
+    }
+
+
+    /**
+     * Extract and delete the keySeparator property from the supplied element properties.
+     *
+     * @param elementProperties properties from element
+     * @return value or null
+     */
+    protected String removeKeySeparator(ElementProperties  elementProperties)
+    {
+        final String methodName = "removeKeySeparator";
+
+        if (elementProperties != null)
+        {
+            return propertyHelper.removeStringProperty(localServiceName,
+                                                       OpenMetadataProperty.KEY_SEPARATOR.name,
+                                                       elementProperties,
+                                                       methodName);
+        }
+
+        return null;
+    }
+
+
+    /**
+     * Extract and delete the tokenKey property from the supplied element properties.
+     *
+     * @param elementProperties properties from element
+     * @return value or null
+     */
+    protected String removeTokenKey(ElementProperties  elementProperties)
+    {
+        final String methodName = "removeTokenKey";
+
+        if (elementProperties != null)
+        {
+            return propertyHelper.removeStringProperty(localServiceName,
+                                                       OpenMetadataProperty.TOKEN_KEY.name,
+                                                       elementProperties,
+                                                       methodName);
+        }
+
+        return null;
+    }
+
+
+    /**
+     * Extract and delete the optional property from the supplied element properties.
+     *
+     * @param elementProperties properties from element
+     * @return value or null
+     */
+    protected Boolean removeOptional(ElementProperties  elementProperties)
+    {
+        final String methodName = "removeOptional";
+
+        if (elementProperties != null)
+        {
+            return propertyHelper.removeNullableBooleanProperty(localServiceName,
+                                                                OpenMetadataProperty.OPTIONAL.name,
+                                                                elementProperties,
+                                                                methodName);
+        }
+
+        return null;
+    }
+
+
+    /**
+     * Extract and delete the whenTokenName property from the supplied element properties.
+     *
+     * @param elementProperties properties from element
+     * @return value or null
+     */
+    protected String removeWhenTokenName(ElementProperties  elementProperties)
+    {
+        final String methodName = "removeWhenTokenName";
+
+        if (elementProperties != null)
+        {
+            return propertyHelper.removeStringProperty(localServiceName,
+                                                       OpenMetadataProperty.WHEN_TOKEN_NAME.name,
+                                                       elementProperties,
+                                                       methodName);
+        }
+
+        return null;
+    }
+
+
+    /**
+     * Extract and delete the whenValues property from the supplied element properties.
+     *
+     * @param elementProperties properties from element
+     * @return value or null
+     */
+    protected List<String> removeWhenValues(ElementProperties  elementProperties)
+    {
+        final String methodName = "removeWhenValues";
+
+        if (elementProperties != null)
+        {
+            return propertyHelper.removeStringArrayProperty(localServiceName,
+                                                            OpenMetadataProperty.WHEN_VALUES.name,
+                                                            elementProperties,
+                                                            methodName);
+        }
+
+        return null;
+    }
+
+
+    /**
+     * Extract and delete the requiredWhenTokenName property from the supplied element properties.
+     *
+     * @param elementProperties properties from element
+     * @return value or null
+     */
+    protected String removeRequiredWhenTokenName(ElementProperties  elementProperties)
+    {
+        final String methodName = "removeRequiredWhenTokenName";
+
+        if (elementProperties != null)
+        {
+            return propertyHelper.removeStringProperty(localServiceName,
+                                                       OpenMetadataProperty.REQUIRED_WHEN_TOKEN_NAME.name,
+                                                       elementProperties,
+                                                       methodName);
+        }
+
+        return null;
+    }
+
+
+    /**
+     * Extract and delete the requiredWhenValues property from the supplied element properties.
+     *
+     * @param elementProperties properties from element
+     * @return value or null
+     */
+    protected List<String> removeRequiredWhenValues(ElementProperties  elementProperties)
+    {
+        final String methodName = "removeRequiredWhenValues";
+
+        if (elementProperties != null)
+        {
+            return propertyHelper.removeStringArrayProperty(localServiceName,
+                                                            OpenMetadataProperty.REQUIRED_WHEN_VALUES.name,
+                                                            elementProperties,
+                                                            methodName);
+        }
+
+        return null;
+    }
+
+
+    /**
      * Extract and delete the artifactRole property from the supplied element properties.
      *
      * @param elementProperties properties from element
@@ -18501,6 +18809,103 @@ public class OpenMetadataPropertyConverterBase
                 ((ReportTypeInstanceProperties)relationshipBeanProperties).setLabel(this.removeLabel(elementProperties));
                 ((ReportTypeInstanceProperties)relationshipBeanProperties).setDescription(this.removeDescription(elementProperties));
             }
+            else if (propertyHelper.isTypeOf(relationshipHeader, OpenMetadataType.PATH_GRAMMAR_RELATIONSHIP.typeName))
+            {
+                relationshipBeanProperties = new PathGrammarProperties();
+
+                ((PathGrammarProperties)relationshipBeanProperties).setLabel(this.removeLabel(elementProperties));
+                ((PathGrammarProperties)relationshipBeanProperties).setDescription(this.removeDescription(elementProperties));
+            }
+            else if (propertyHelper.isTypeOf(relationshipHeader, OpenMetadataType.ALLOWED_PATH_SEGMENT_RELATIONSHIP.typeName))
+            {
+                relationshipBeanProperties = new AllowedPathSegmentProperties();
+
+                ((AllowedPathSegmentProperties)relationshipBeanProperties).setLabel(this.removeLabel(elementProperties));
+                ((AllowedPathSegmentProperties)relationshipBeanProperties).setDescription(this.removeDescription(elementProperties));
+                ((AllowedPathSegmentProperties)relationshipBeanProperties).setMultiple(this.removeMultiple(elementProperties));
+                ((AllowedPathSegmentProperties)relationshipBeanProperties).setBasis(this.removeBasis(elementProperties));
+                ((AllowedPathSegmentProperties)relationshipBeanProperties).setConfidence(this.removeConfidence(elementProperties));
+            }
+            else if (propertyHelper.isTypeOf(relationshipHeader, OpenMetadataType.REQUIRED_PATH_SEGMENT_RELATIONSHIP.typeName))
+            {
+                relationshipBeanProperties = new RequiredPathSegmentProperties();
+
+                ((RequiredPathSegmentProperties)relationshipBeanProperties).setLabel(this.removeLabel(elementProperties));
+                ((RequiredPathSegmentProperties)relationshipBeanProperties).setDescription(this.removeDescription(elementProperties));
+                ((RequiredPathSegmentProperties)relationshipBeanProperties).setForEachTokens(this.removeForEachTokens(elementProperties));
+                ((RequiredPathSegmentProperties)relationshipBeanProperties).setWhenPresent(this.removeWhenPresent(elementProperties));
+                ((RequiredPathSegmentProperties)relationshipBeanProperties).setWhenAbsent(this.removeWhenAbsent(elementProperties));
+                ((RequiredPathSegmentProperties)relationshipBeanProperties).setCategory(this.removeCategory(elementProperties));
+                ((RequiredPathSegmentProperties)relationshipBeanProperties).setBasis(this.removeBasis(elementProperties));
+                ((RequiredPathSegmentProperties)relationshipBeanProperties).setConfidence(this.removeConfidence(elementProperties));
+            }
+            else if (propertyHelper.isTypeOf(relationshipHeader, OpenMetadataType.UNCHECKED_PATH_SEGMENT_RELATIONSHIP.typeName))
+            {
+                relationshipBeanProperties = new UncheckedPathSegmentProperties();
+
+                ((UncheckedPathSegmentProperties)relationshipBeanProperties).setLabel(this.removeLabel(elementProperties));
+                ((UncheckedPathSegmentProperties)relationshipBeanProperties).setDescription(this.removeDescription(elementProperties));
+                ((UncheckedPathSegmentProperties)relationshipBeanProperties).setBasis(this.removeBasis(elementProperties));
+                ((UncheckedPathSegmentProperties)relationshipBeanProperties).setConfidence(this.removeConfidence(elementProperties));
+            }
+            else if (propertyHelper.isTypeOf(relationshipHeader, OpenMetadataType.PATH_SEGMENT_TOKEN_RELATIONSHIP.typeName))
+            {
+                relationshipBeanProperties = new PathSegmentTokenProperties();
+
+                ((PathSegmentTokenProperties)relationshipBeanProperties).setLabel(this.removeLabel(elementProperties));
+                ((PathSegmentTokenProperties)relationshipBeanProperties).setDescription(this.removeDescription(elementProperties));
+                ((PathSegmentTokenProperties)relationshipBeanProperties).setTokenName(this.removeTokenName(elementProperties));
+                ((PathSegmentTokenProperties)relationshipBeanProperties).setPosition(this.removePosition(elementProperties));
+                ((PathSegmentTokenProperties)relationshipBeanProperties).setRecordValue(this.removeRecordValue(elementProperties));
+                ((PathSegmentTokenProperties)relationshipBeanProperties).setTokenKey(this.removeTokenKey(elementProperties));
+                ((PathSegmentTokenProperties)relationshipBeanProperties).setOptional(this.removeOptional(elementProperties));
+                ((PathSegmentTokenProperties)relationshipBeanProperties).setWhenTokenName(this.removeWhenTokenName(elementProperties));
+                ((PathSegmentTokenProperties)relationshipBeanProperties).setWhenValues(this.removeWhenValues(elementProperties));
+                ((PathSegmentTokenProperties)relationshipBeanProperties).setRequiredWhenTokenName(this.removeRequiredWhenTokenName(elementProperties));
+                ((PathSegmentTokenProperties)relationshipBeanProperties).setRequiredWhenValues(this.removeRequiredWhenValues(elementProperties));
+            }
+            else if (propertyHelper.isTypeOf(relationshipHeader, OpenMetadataType.PATH_SEGMENT_CONTENT_RELATIONSHIP.typeName))
+            {
+                relationshipBeanProperties = new PathSegmentContentProperties();
+
+                ((PathSegmentContentProperties)relationshipBeanProperties).setLabel(this.removeLabel(elementProperties));
+                ((PathSegmentContentProperties)relationshipBeanProperties).setDescription(this.removeDescription(elementProperties));
+            }
+            else if (propertyHelper.isTypeOf(relationshipHeader, OpenMetadataType.DATA_FIELD_VALUE_RELATIONSHIP.typeName))
+            {
+                relationshipBeanProperties = new DataFieldValueProperties();
+
+                ((DataFieldValueProperties)relationshipBeanProperties).setLabel(this.removeLabel(elementProperties));
+                ((DataFieldValueProperties)relationshipBeanProperties).setDescription(this.removeDescription(elementProperties));
+            }
+            else if (propertyHelper.isTypeOf(relationshipHeader, OpenMetadataType.DATA_FOLDER_LAYOUT_EXTENSION_RELATIONSHIP.typeName))
+            {
+                relationshipBeanProperties = new DataFolderLayoutExtensionProperties();
+
+                ((DataFolderLayoutExtensionProperties)relationshipBeanProperties).setLabel(this.removeLabel(elementProperties));
+                ((DataFolderLayoutExtensionProperties)relationshipBeanProperties).setDescription(this.removeDescription(elementProperties));
+            }
+            else if (propertyHelper.isTypeOf(relationshipHeader, OpenMetadataType.DATA_FOLDER_LAYOUT_DEFINITION_RELATIONSHIP.typeName))
+            {
+                relationshipBeanProperties = new DataFolderLayoutDefinitionProperties();
+
+                ((DataFolderLayoutDefinitionProperties)relationshipBeanProperties).setLabel(this.removeLabel(elementProperties));
+                ((DataFolderLayoutDefinitionProperties)relationshipBeanProperties).setDescription(this.removeDescription(elementProperties));
+            }
+            else if (propertyHelper.isTypeOf(relationshipHeader, OpenMetadataType.DIRECTORY_SCHEMA_TYPE_DEFINITION_RELATIONSHIP.typeName))
+            {
+                relationshipBeanProperties = new DirectorySchemaTypeDefinitionProperties();
+
+                ((DirectorySchemaTypeDefinitionProperties)relationshipBeanProperties).setLabel(this.removeLabel(elementProperties));
+                ((DirectorySchemaTypeDefinitionProperties)relationshipBeanProperties).setDescription(this.removeDescription(elementProperties));
+            }
+            else if (propertyHelper.isTypeOf(relationshipHeader, OpenMetadataType.PATH_SEGMENT_DEFINITION_RELATIONSHIP.typeName))
+            {
+                relationshipBeanProperties = new PathSegmentDefinitionProperties();
+
+                ((PathSegmentDefinitionProperties)relationshipBeanProperties).setLabel(this.removeLabel(elementProperties));
+                ((PathSegmentDefinitionProperties)relationshipBeanProperties).setDescription(this.removeDescription(elementProperties));
+            }
             else if (propertyHelper.isTypeOf(relationshipHeader, OpenMetadataType.BASIS_DATA_FIELD_RELATIONSHIP.typeName))
             {
                 relationshipBeanProperties = new BasisDataFieldProperties();
@@ -19399,6 +19804,22 @@ public class OpenMetadataPropertyConverterBase
                         ((DataValueSpecificationProperties) beanProperties).setAbsoluteUncertainty(this.removeAbsoluteUncertainty(elementProperties));
                         ((DataValueSpecificationProperties) beanProperties).setRelativeUncertainty(this.removeRelativeUncertainty(elementProperties));
                     }
+                    else if (propertyHelper.isTypeOf(openMetadataElement, OpenMetadataType.DATA_FOLDER_LAYOUT_SPECIFICATION.typeName))
+                    {
+                        beanProperties = new DataFolderLayoutSpecificationProperties();
+
+                        ((DataFolderLayoutSpecificationProperties)beanProperties).setAppliesTo(this.removeAppliesTo(elementProperties));
+                    }
+                    else if (propertyHelper.isTypeOf(openMetadataElement, OpenMetadataType.PATH_SEGMENT_SPECIFICATION.typeName))
+                    {
+                        beanProperties = new PathSegmentSpecificationProperties();
+
+                        ((PathSegmentSpecificationProperties)beanProperties).setSegmentType(this.removeSegmentType(elementProperties));
+                        ((PathSegmentSpecificationProperties)beanProperties).setNamePattern(this.removeNamePattern(elementProperties));
+                        ((PathSegmentSpecificationProperties)beanProperties).setTokenSeparator(this.removeTokenSeparator(elementProperties));
+                        ((PathSegmentSpecificationProperties)beanProperties).setKeySeparator(this.removeKeySeparator(elementProperties));
+                        ((PathSegmentSpecificationProperties)beanProperties).setArtifactRole(this.removeArtifactRole(elementProperties));
+                    }
                     else if (propertyHelper.isTypeOf(openMetadataElement, OpenMetadataType.DATA_STRUCTURE.typeName))
                     {
                         beanProperties = new DataStructureProperties();
@@ -20107,7 +20528,6 @@ public class OpenMetadataPropertyConverterBase
 
                                 ((PathSegmentAttributeProperties)beanProperties).setSegmentType(this.removeSegmentType(elementProperties));
                                 ((PathSegmentAttributeProperties)beanProperties).setNamePattern(this.removeNamePattern(elementProperties));
-                                ((PathSegmentAttributeProperties)beanProperties).setRequired(this.removeRequired(elementProperties));
                                 ((PathSegmentAttributeProperties)beanProperties).setMultiple(this.removeMultiple(elementProperties));
                                 ((PathSegmentAttributeProperties)beanProperties).setArtifactRole(this.removeArtifactRole(elementProperties));
                             }
@@ -20908,6 +21328,7 @@ public class OpenMetadataPropertyConverterBase
                     ((AssetProperties)beanProperties).setDeployedImplementationType(this.removeDeployedImplementationType(elementProperties));
                     ((AssetProperties)beanProperties).setNamespacePath(this.removeNamespacePath(elementProperties));
                     ((AssetProperties)beanProperties).setSource(this.removeSource(elementProperties));
+                    ((AssetProperties)beanProperties).setArtifactRole(this.removeArtifactRole(elementProperties));
                 }
                 else if (propertyHelper.isTypeOf(openMetadataElement, OpenMetadataType.COMMENT.typeName))
                 {

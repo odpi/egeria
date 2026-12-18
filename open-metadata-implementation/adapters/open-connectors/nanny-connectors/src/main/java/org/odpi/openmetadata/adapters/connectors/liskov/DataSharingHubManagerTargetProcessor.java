@@ -21,6 +21,8 @@ import org.odpi.openmetadata.frameworks.openmetadata.ffdc.PropertyServerExceptio
 import org.odpi.openmetadata.frameworks.openmetadata.ffdc.UserNotAuthorizedException;
 import org.odpi.openmetadata.frameworks.openmetadata.metadataelements.MetadataElementSummary;
 import org.odpi.openmetadata.frameworks.openmetadata.metadataelements.OpenMetadataRootElement;
+import org.odpi.openmetadata.frameworks.openmetadata.refdata.ReportedAnnotationOutcome;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.LabeledRelationshipProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.metadataelements.RelatedMetadataElementSummary;
 import org.odpi.openmetadata.frameworks.openmetadata.metadataelements.RelatedMetadataHierarchySummary;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.NewActionTarget;
@@ -2609,15 +2611,19 @@ public class DataSharingHubManagerTargetProcessor extends CatalogTargetProcessor
 
 
     /**
-     * Determine whether a survey found a change since the survey before it.  An annotation that a later survey
-     * finds again is reused rather than recreated, so two surveys that found the same things report exactly the
-     * same annotations.  A change is a new annotation, or an annotation the earlier survey reported that the later
-     * one did not.
-     * <br><br>
+     * Determine whether a survey found a change since the survey before it.  An annotation records a finding.
+     * A later survey that makes the same finding reuses the annotation, and the ReportedAnnotation relationship
+     * from its report is labelled with what it found: new, changed or unchanged
+     * (see {@link ReportedAnnotationOutcome}).  So a survey found a change if:
+     * <ul>
+     *     <li>it reported an annotation that the survey before it did not, or did not report one that the
+     *     survey before it did; or</li>
+     *     <li>one of the annotations that it reported is not labelled as unchanged.  A report written before
+     *     the labels were introduced has none, so it is treated as having found a change.</li>
+     * </ul>
      * The numbers of annotations are compared first, because the repository counts them without returning them.
-     * Different numbers are a change.  Equal numbers are not proof of no change - an annotation can drop out of
-     * one survey and come back in the next, reused from an earlier one - so only then are the annotations'
-     * unique identifiers retrieved and compared.
+     * Different numbers are a change.  Equal numbers are not proof of no change, so only then are the
+     * annotations retrieved and compared.
      *
      * @param newerSurveyReport report of the later survey
      * @param olderSurveyReport report of the survey before it
@@ -2649,7 +2655,10 @@ public class DataSharingHubManagerTargetProcessor extends CatalogTargetProcessor
             }
             else
             {
-                foundChange = ! getReportedAnnotationGUIDs(newerSurveyReportGUID).equals(getReportedAnnotationGUIDs(olderSurveyReportGUID));
+                List<OpenMetadataRootElement> newerAnnotations = getReportedAnnotations(newerSurveyReportGUID);
+
+                foundChange = (! getGUIDs(newerAnnotations).equals(getGUIDs(getReportedAnnotations(olderSurveyReportGUID)))) ||
+                              (! this.allUnchanged(newerAnnotations));
             }
 
             surveyReportComparisons.put(comparisonKey, foundChange);
@@ -2660,26 +2669,51 @@ public class DataSharingHubManagerTargetProcessor extends CatalogTargetProcessor
 
 
     /**
-     * Return the unique identifiers of the annotations reported by a survey report.
+     * Did the survey that reported these annotations find the same as the survey before it for every one of
+     * them?  The annotations are those retrieved from the survey's report, so each carries the ReportedAnnotation
+     * relationship that links it to the report.
      *
-     * @param surveyReportGUID unique identifier of the survey report
-     * @return set of annotation GUIDs - may be empty but not null
-     * @throws InvalidParameterException  the parameters are invalid
-     * @throws PropertyServerException    problem accessing the property server
-     * @throws UserNotAuthorizedException user is not authorized to issue this request
+     * @param reportedAnnotations annotations retrieved from a survey report
+     * @return true if every relationship is labelled unchanged
      */
-    private Set<String> getReportedAnnotationGUIDs(String surveyReportGUID) throws InvalidParameterException,
-                                                                                   PropertyServerException,
-                                                                                   UserNotAuthorizedException
+    private boolean allUnchanged(List<OpenMetadataRootElement> reportedAnnotations)
     {
-        Set<String> annotationGUIDs = new HashSet<>();
-
-        for (OpenMetadataRootElement annotation : getReportedAnnotations(surveyReportGUID))
+        for (OpenMetadataRootElement annotation : reportedAnnotations)
         {
-            annotationGUIDs.add(annotation.getElementHeader().getGUID());
+            String label = null;
+
+            if ((annotation.getRelatedBy() != null) &&
+                    (annotation.getRelatedBy().getRelationshipProperties() instanceof LabeledRelationshipProperties labeledRelationshipProperties))
+            {
+                label = labeledRelationshipProperties.getLabel();
+            }
+
+            if (! ReportedAnnotationOutcome.UNCHANGED.getName().equals(label))
+            {
+                return false;
+            }
         }
 
-        return annotationGUIDs;
+        return true;
+    }
+
+
+    /**
+     * Return the unique identifiers of a list of elements.
+     *
+     * @param elements elements
+     * @return set of GUIDs - may be empty but not null
+     */
+    private Set<String> getGUIDs(List<OpenMetadataRootElement> elements)
+    {
+        Set<String> guids = new HashSet<>();
+
+        for (OpenMetadataRootElement element : elements)
+        {
+            guids.add(element.getElementHeader().getGUID());
+        }
+
+        return guids;
     }
 
 

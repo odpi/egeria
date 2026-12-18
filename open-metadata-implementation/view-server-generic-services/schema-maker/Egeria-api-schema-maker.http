@@ -103,9 +103,10 @@ Content-Type: application/json
 
 ###
 # @name createDirectorySchemaType
-# Create a directory schema type.  It describes the expected layout of a directory.  It is linked to the
-# folder it describes with the Schema relationship (parentGUID is the folder, parentAtEnd1 is true), or to a
-# LayoutStandardRule with ImplementedBy when the layout is shared by many folders.
+# Create a directory schema type.  It records the path names found beneath a directory.  It is linked to the
+# folder it describes with the Schema relationship (parentGUID is the folder, parentAtEnd1 is true), and to the
+# DataFolderLayoutSpecification that it was matched against with DirectorySchemaTypeDefinition (see Data Designer).
+# The expected layout of a directory is described by the DataFolderLayoutSpecification, not by this schema type.
 #
 # Request body provides             properties for the schema type.
 #
@@ -489,11 +490,11 @@ Content-Type: application/json
 
 ###
 # @name createPathSegmentAttribute
-# Create a path segment attribute.  It describes one file or directory in a directory layout.  A top-level
-# segment is linked to its DirectorySchemaType with AttributeForSchema; a segment inside a directory segment is
-# linked to it with NestedSchemaAttribute (parentAtEnd1 is true in both cases).  The position property of the
-# relationship orders the segments.
-# segmentType is "directory" or "file".  namePattern is literal text with optional {name} or {name:regex} variables.
+# Create a path segment attribute.  It records the files or directories found in a directory that match one name
+# pattern.  A top-level segment is linked to its DirectorySchemaType with AttributeForSchema; a segment inside a
+# directory segment is linked to it with NestedSchemaAttribute (parentAtEnd1 is true in both cases).  It is linked
+# to the PathSegmentSpecification that it matches with PathSegmentDefinition (see Data Designer).
+# segmentType is "directory" or "file".  namePattern is the pattern that was matched, or the name that was found.
 #
 # Request body provides             properties for the schema attribute.
 #
@@ -559,7 +560,6 @@ Content-Type: application/json
     "namespacePath" : "add value here",
     "segmentType" : "directory",
     "namePattern" : "dp={dp:\\d{3}}",
-    "required" : true,
     "multiple" : true,
     "artifactRole" : "add value here"
   }

@@ -143,6 +143,31 @@ public class ArchiveVersionStabilizer
     public int addDeletedVersions(OpenMetadataArchive newArchive,
                                   OpenMetadataArchive previousArchive)
     {
+        return this.addDeletedVersions(newArchive, previousArchive, null);
+    }
+
+
+    /**
+     * Add a deleted version of each entity and relationship of the previous edition that is not in the new archive
+     * (see {@link #addDeletedVersions(OpenMetadataArchive, OpenMetadataArchive)}), unless it is now defined by
+     * another archive.
+     * <br>
+     * An element that has moved to another archive has not been removed.  A repository that loaded it from this
+     * archive would refuse the copy from its new archive, because the two copies have different home metadata
+     * collections, and then delete its own copy when it loaded the deleted version: the element would be gone.
+     * So no deleted version is written for such an element, and one written by an earlier edition is not carried
+     * forward.  The repository keeps the copy that it has.
+     *
+     * @param newArchive archive about to be written - updated in place
+     * @param previousArchive previous edition of the archive, or null if there is none
+     * @param definedElsewhere unique identifiers of the entities and relationships defined by other archives
+     *                         (may be null)
+     * @return number of deleted versions added, including those carried forward
+     */
+    public int addDeletedVersions(OpenMetadataArchive newArchive,
+                                  OpenMetadataArchive previousArchive,
+                                  Set<String>         definedElsewhere)
+    {
         if ((newArchive == null) || (previousArchive == null))
         {
             return 0;
@@ -169,8 +194,10 @@ public class ArchiveVersionStabilizer
 
         List<Relationship> relationships = this.getList(newStore.getRelationships());
 
-        int deletedCount = this.addDeletedVersions(entities, previousEntities, EntityDetail::new);
-        deletedCount += this.addDeletedVersions(relationships, this.getList(previousStore.getRelationships()), Relationship::new);
+        Set<String> keptGUIDs = (definedElsewhere == null) ? new HashSet<>() : definedElsewhere;
+
+        int deletedCount = this.addDeletedVersions(entities, previousEntities, EntityDetail::new, keptGUIDs);
+        deletedCount += this.addDeletedVersions(relationships, this.getList(previousStore.getRelationships()), Relationship::new, keptGUIDs);
 
         newStore.setEntities(entities);
         newStore.setRelationships(relationships);
@@ -234,17 +261,20 @@ public class ArchiveVersionStabilizer
 
     /**
      * Add to the new list a deleted version of each item of the previous list whose unique identifier is not in it.
-     * An item that is already deleted in the previous edition is carried forward as it is.
+     * An item that is already deleted in the previous edition is carried forward as it is.  Nothing is added for
+     * an item that is defined elsewhere.
      *
      * @param newItems items about to be written - updated in place
      * @param previousItems items from the previous edition
      * @param copier makes a copy of an item
+     * @param definedElsewhere unique identifiers of the items that other archives define
      * @param <T> type of item
      * @return number of deleted versions added
      */
     private <T extends InstanceHeader> int addDeletedVersions(List<T>          newItems,
                                                               List<T>          previousItems,
-                                                              UnaryOperator<T> copier)
+                                                              UnaryOperator<T> copier,
+                                                              Set<String>      definedElsewhere)
     {
         Set<String> newGUIDs = new HashSet<>();
 
@@ -257,7 +287,7 @@ public class ArchiveVersionStabilizer
 
         for (T previousItem : previousItems)
         {
-            if (! newGUIDs.contains(previousItem.getGUID()))
+            if ((! newGUIDs.contains(previousItem.getGUID())) && (! definedElsewhere.contains(previousItem.getGUID())))
             {
                 if (previousItem.getStatus() == InstanceStatus.DELETED)
                 {

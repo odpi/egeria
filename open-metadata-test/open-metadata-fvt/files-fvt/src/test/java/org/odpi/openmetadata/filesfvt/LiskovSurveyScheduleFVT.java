@@ -33,6 +33,7 @@ import org.odpi.openmetadata.frameworks.openmetadata.search.QueryOptions;
 import org.odpi.openmetadata.frameworks.openmetadata.search.SearchProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.search.TemplateOptions;
 import org.odpi.openmetadata.frameworks.openmetadata.types.OpenMetadataProperty;
+import org.odpi.openmetadata.frameworks.openmetadata.refdata.ReportedAnnotationOutcome;
 import org.odpi.openmetadata.frameworks.openmetadata.types.OpenMetadataType;
 import org.odpi.openmetadata.governanceservers.integrationdaemonservices.client.IntegrationDaemon;
 import org.odpi.openmetadata.governanceservers.integrationdaemonservices.properties.IntegrationConnectorReport;
@@ -156,7 +157,8 @@ public class LiskovSurveyScheduleFVT
 
             /*
              * 3. A day later the second survey runs.  The folder has not changed, so it must report exactly
-             *    the annotations the first survey reported - that is what the change detection relies on.
+             *    the annotations the first survey reported, each labelled as unchanged - that is what the
+             *    change detection relies on.
              */
             backdate(openMetadataStore, reports, 1);
             refreshLiskov();
@@ -174,6 +176,13 @@ public class LiskovSurveyScheduleFVT
                                  + ".  Only in the second survey: "
                                  + describeAnnotations(openMetadataStore, secondAnnotations, firstAnnotations)
                                  + ".  Every survey report of the folder: " + describeAllSurveyReports(openMetadataStore, folderAssetGUID));
+
+            assertEquals(Set.of(ReportedAnnotationOutcome.NEW.getName()),
+                         getReportedAnnotationLabels(openMetadataStore, reports.get(1).getElementGUID()),
+                         "The first survey of the folder made every one of its findings for the first time.");
+            assertEquals(Set.of(ReportedAnnotationOutcome.UNCHANGED.getName()),
+                         getReportedAnnotationLabels(openMetadataStore, reports.get(0).getElementGUID()),
+                         "The second survey of an unchanged folder should have found the same as the first for every annotation.");
 
             /*
              * 4. The second survey found no change, so the interval is now two days: a day later nothing happens.
@@ -205,9 +214,9 @@ public class LiskovSurveyScheduleFVT
 
             reports = waitForCompletedSurveys(openMetadataStore, folderAssetGUID, 4, "the survey three days after the second unchanged survey");
 
-            assertNotEquals(getReportedAnnotationGUIDs(openMetadataStore, reports.get(1).getElementGUID()),
-                            getReportedAnnotationGUIDs(openMetadataStore, reports.get(0).getElementGUID()),
-                            "A file was added to the folder, but the survey reported the same annotations as before.");
+            assertTrue(getReportedAnnotationLabels(openMetadataStore, reports.get(0).getElementGUID()).contains(ReportedAnnotationOutcome.CHANGED.getName()),
+                       "A file was added to the folder, but the survey did not report that any of its findings had changed: "
+                               + getReportedAnnotationLabels(openMetadataStore, reports.get(0).getElementGUID()));
 
             /*
              * 7. That survey found a change, so the interval is back to one day.
@@ -1748,5 +1757,45 @@ public class LiskovSurveyScheduleFVT
         }
 
         return annotationGUIDs;
+    }
+
+
+    /**
+     * Return the labels of the ReportedAnnotation relationships of a survey report.  Each says what the survey
+     * found for one annotation: new, changed or unchanged.
+     *
+     * @param openMetadataStore store to read through
+     * @param surveyReportGUID the survey report
+     * @return the different labels - a relationship with no label is returned as "none"
+     * @throws Exception problem reading them
+     */
+    private Set<String> getReportedAnnotationLabels(OpenMetadataStore openMetadataStore,
+                                                    String            surveyReportGUID) throws Exception
+    {
+        Set<String> labels = new HashSet<>();
+
+        RelatedMetadataElementList annotations = openMetadataStore.getRelatedMetadataElements(surveyReportGUID,
+                                                                                              1,
+                                                                                              OpenMetadataType.REPORTED_ANNOTATION_RELATIONSHIP.typeName,
+                                                                                              0,
+                                                                                              FilesFvtTestSupport.MAX_PAGE_SIZE);
+
+        if ((annotations != null) && (annotations.getElementList() != null))
+        {
+            for (RelatedMetadataElement annotation : annotations.getElementList())
+            {
+                if (annotation != null)
+                {
+                    String label = propertyHelper.getStringProperty("LiskovSurveyScheduleFVT",
+                                                                    OpenMetadataProperty.LABEL.name,
+                                                                    annotation.getRelationshipProperties(),
+                                                                    "getReportedAnnotationLabels");
+
+                    labels.add((label == null) ? "none" : label);
+                }
+            }
+        }
+
+        return labels;
     }
 }

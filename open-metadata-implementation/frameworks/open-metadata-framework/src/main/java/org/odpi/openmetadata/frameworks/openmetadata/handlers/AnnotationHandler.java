@@ -3,6 +3,7 @@
 
 package org.odpi.openmetadata.frameworks.openmetadata.handlers;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.odpi.openmetadata.frameworks.auditlog.AuditLog;
 import org.odpi.openmetadata.frameworks.openmetadata.builders.OpenMetadataClassificationBuilder;
 import org.odpi.openmetadata.frameworks.openmetadata.client.OpenMetadataClient;
@@ -23,6 +24,7 @@ import org.odpi.openmetadata.frameworks.openmetadata.properties.RelationshipProp
 import org.odpi.openmetadata.frameworks.openmetadata.properties.ReferenceableProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.surveyreports.*;
 import org.odpi.openmetadata.frameworks.openmetadata.refdata.MeasurementState;
+import org.odpi.openmetadata.frameworks.openmetadata.refdata.ReportedAnnotationOutcome;
 import org.odpi.openmetadata.frameworks.openmetadata.search.*;
 import org.odpi.openmetadata.frameworks.openmetadata.types.OpenMetadataProperty;
 import org.odpi.openmetadata.frameworks.openmetadata.types.OpenMetadataType;
@@ -596,7 +598,11 @@ public class AnnotationHandler extends OpenMetadataHandlerBase
             newElementOptions.setParentAtEnd1(true);
             newElementOptions.setParentRelationshipTypeName(OpenMetadataType.REPORTED_ANNOTATION_RELATIONSHIP.typeName);
 
-            String annotationGUID = this.createAnnotation(userId, newElementOptions, initialClassifications, annotationProperties, reportedAnnotationProperties);
+            String annotationGUID = this.createAnnotation(userId,
+                                                          newElementOptions,
+                                                          initialClassifications,
+                                                          annotationProperties,
+                                                          this.getReportedAnnotationProperties(reportedAnnotationProperties, ReportedAnnotationOutcome.NEW));
 
             if (annotationGUID != null)
             {
@@ -612,8 +618,12 @@ public class AnnotationHandler extends OpenMetadataHandlerBase
         String oldestAnnotationGUID = oldestAnnotation.getElementHeader().getGUID();
 
         /*
-         * The oldest annotation is updated with the new properties.
+         * The link to this report records whether the survey found the same thing as before.  This is worked
+         * out before the oldest annotation is updated with the new properties.
          */
+        ReportedAnnotationOutcome outcome = this.annotationChanged(annotationProperties, oldestAnnotation, mergeUpdate) ?
+                                                    ReportedAnnotationOutcome.CHANGED : ReportedAnnotationOutcome.UNCHANGED;
+
         this.updateMatchingAnnotation(userId, oldestAnnotation, annotationProperties, mergeUpdate, metadataSourceOptions);
 
         /*
@@ -627,7 +637,7 @@ public class AnnotationHandler extends OpenMetadataHandlerBase
         if (! oldestAnnotationReportGUIDs.contains(surveyReportGUID))
         {
             this.attachAnnotationToReport(userId, surveyReportGUID, oldestAnnotationGUID, new MakeAnchorOptions(metadataSourceOptions),
-                                          (reportedAnnotationProperties instanceof ReportedAnnotationProperties properties) ? properties : null);
+                                          this.getReportedAnnotationProperties(reportedAnnotationProperties, outcome));
             oldestAnnotationReportGUIDs.add(surveyReportGUID);
         }
 
@@ -682,6 +692,129 @@ public class AnnotationHandler extends OpenMetadataHandlerBase
         }
 
         return new AnnotationResult(oldestAnnotationGUID, false);
+    }
+
+
+    /**
+     * The properties that do not say what a survey found: those that identify the survey that first made the
+     * finding (the qualified name, display name and description), when the finding was last made, the effective
+     * dates and extended properties (an annotation read back from the repository carries them differently from
+     * one that has just been built) and a resource profile log annotation's log files (each survey writes a new
+     * one).
+     */
+    private static final Set<String> PROPERTIES_NOT_COMPARED = Set.of("class",
+                                                                      "typeName",
+                                                                      OpenMetadataProperty.QUALIFIED_NAME.name,
+                                                                      OpenMetadataProperty.DISPLAY_NAME.name,
+                                                                      OpenMetadataProperty.DESCRIPTION.name,
+                                                                      OpenMetadataProperty.MEASUREMENT_TIME.name,
+                                                                      "effectiveFrom",
+                                                                      "effectiveTo",
+                                                                      "extendedProperties",
+                                                                      "resourceProfileLogGUIDs");
+
+    private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
+
+
+    /**
+     * Return the properties for the ReportedAnnotation relationship between a survey report and an annotation.
+     * Its label records what the survey found, whatever label the caller supplied; the caller's other properties
+     * are kept.
+     *
+     * @param suppliedProperties properties supplied by the caller (may be null, and is not changed)
+     * @param outcome what the survey found
+     * @return properties for the relationship
+     */
+    private ReportedAnnotationProperties getReportedAnnotationProperties(RelationshipProperties    suppliedProperties,
+                                                                         ReportedAnnotationOutcome outcome)
+    {
+        ReportedAnnotationProperties properties;
+
+        if (suppliedProperties instanceof ReportedAnnotationProperties reportedAnnotationProperties)
+        {
+            properties = new ReportedAnnotationProperties(reportedAnnotationProperties);
+        }
+        else
+        {
+            properties = new ReportedAnnotationProperties();
+
+            if (suppliedProperties != null)
+            {
+                properties.setEffectiveFrom(suppliedProperties.getEffectiveFrom());
+                properties.setEffectiveTo(suppliedProperties.getEffectiveTo());
+            }
+        }
+
+        properties.setLabel(outcome.getName());
+
+        return properties;
+    }
+
+
+    /**
+     * Will updating an existing annotation with the properties of a new one change what it says was found?
+     * The properties that only say which survey made the finding, and when, are not compared.  With a merge
+     * update, a property that is not supplied keeps its value, so only the supplied properties are compared.
+     *
+     * @param annotationProperties properties of the new annotation
+     * @param existingAnnotation the existing annotation
+     * @param mergeUpdate are the supplied properties merged into the existing ones (true) or do they replace
+     *                    them (false)
+     * @return true if the finding is different, or it is not possible to tell
+     */
+    private boolean annotationChanged(AnnotationProperties    annotationProperties,
+                                      OpenMetadataRootElement existingAnnotation,
+                                      boolean                 mergeUpdate)
+    {
+        if (annotationProperties == null)
+        {
+            return false;
+        }
+
+        if (! (existingAnnotation.getProperties() instanceof AnnotationProperties existingProperties) ||
+                    (existingProperties.getClass() != annotationProperties.getClass()))
+        {
+            return true;
+        }
+
+        try
+        {
+            Map<?, ?> newValues      = OBJECT_MAPPER.convertValue(annotationProperties, Map.class);
+            Map<?, ?> existingValues = OBJECT_MAPPER.convertValue(existingProperties, Map.class);
+
+            Set<Object> propertyNames = new HashSet<>(newValues.keySet());
+
+            if (! mergeUpdate)
+            {
+                propertyNames.addAll(existingValues.keySet());
+            }
+
+            for (Object propertyName : propertyNames)
+            {
+                if (PROPERTIES_NOT_COMPARED.contains(propertyName))
+                {
+                    continue;
+                }
+
+                Object newValue = newValues.get(propertyName);
+
+                if ((mergeUpdate) && (newValue == null))
+                {
+                    continue;
+                }
+
+                if (! Objects.equals(newValue, existingValues.get(propertyName)))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+        catch (IllegalArgumentException notComparable)
+        {
+            return true;
+        }
     }
 
 

@@ -8,6 +8,7 @@ import org.odpi.openmetadata.commonservices.generichandlers.SoftwareCapabilityHa
 import org.odpi.openmetadata.commonservices.repositoryhandler.RepositoryHandler;
 import org.odpi.openmetadata.commonservices.repositoryhandler.RepositoryRelationshipsIterator;
 import org.odpi.openmetadata.frameworks.auditlog.AuditLog;
+import org.odpi.openmetadata.frameworkservices.gaf.ffdc.OpenGovernanceAuditCode;
 import org.odpi.openmetadata.frameworks.opengovernance.properties.GovernanceEngineElement;
 import org.odpi.openmetadata.frameworks.opengovernance.properties.GovernanceServiceElement;
 import org.odpi.openmetadata.frameworks.opengovernance.properties.RegisteredGovernanceServiceElement;
@@ -44,6 +45,7 @@ public class GovernanceEngineConfigurationHandler
     private final SoftwareCapabilityHandler<GovernanceEngineElement> governanceEngineHandler;
     private final AssetHandler<GovernanceServiceElement>             governanceServiceHandler;
     private final InvalidParameterHandler                            invalidParameterHandler;
+    private final AuditLog                                           auditLog;
 
 
     /**
@@ -73,6 +75,7 @@ public class GovernanceEngineConfigurationHandler
         this.invalidParameterHandler = invalidParameterHandler;
         this.repositoryHelper = repositoryHelper;
         this.repositoryHandler = repositoryHandler;
+        this.auditLog = auditLog;
 
         this.governanceEngineHandler = new SoftwareCapabilityHandler<>(new GovernanceEngineConverter<>(repositoryHelper, serviceName, serverName),
                                                                        GovernanceEngineElement.class,
@@ -297,7 +300,20 @@ public class GovernanceEngineConfigurationHandler
                     }
                     catch (Exception notKnown)
                     {
-                        /* ignore */
+                        /*
+                         * The service is left out so that the governance engine can use the services that can be
+                         * retrieved.  The failure is logged because the engine silently loses the request types
+                         * that call this service.
+                         */
+                        if (auditLog != null)
+                        {
+                            auditLog.logException(methodName,
+                                                  OpenGovernanceAuditCode.UNREADABLE_GOVERNANCE_SERVICE.getMessageDefinition(end2.getGUID(),
+                                                                                                                             governanceEngineGUID,
+                                                                                                                             notKnown.getClass().getName(),
+                                                                                                                             notKnown.getMessage()),
+                                                  notKnown);
+                        }
                     }
                 }
 

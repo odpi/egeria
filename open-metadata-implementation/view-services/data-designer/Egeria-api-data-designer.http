@@ -1889,3 +1889,804 @@ Content-Type: application/json
   "forLineage" : false,
   "forDuplicateProcessing" : false
 }
+
+
+#################################
+# Work with Folder Layouts
+# https://egeria-project.org/types/5/0583-Folder-Layout-Semantics/
+
+@dataFolderLayoutSpecificationGUID=add guid here
+@pathSegmentSpecificationGUID=add guid here
+@folderGUID=add guid here
+@dataValueGUID=add guid here
+@extensionSpecificationGUID=add guid here
+@baseSpecificationGUID=add guid here
+@governanceDefinitionGUID=add guid here
+@directorySchemaTypeGUID=add guid here
+@pathSegmentAttributeGUID=add guid here
+
+###
+# @name createDataFolderLayoutSpecification
+# Create a data folder layout specification.
+POST {{baseURL}}/servers/{{viewServer}}/api/open-metadata/data-designer/data-folder-layout-specifications
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "class" : "NewElementRequestBody",
+  "isOwnAnchor": true,
+  "anchorScopeGUIDs" : ["add guid here"],
+  "parentGUID": "add guid here",
+  "parentRelationshipTypeName": "add type name here",
+  "parentAtEnd1": true,
+  "properties": {
+    "class" : "DataFolderLayoutSpecificationProperties",
+    "qualifiedName": "add unique name here",
+    "displayName": "add short name here",
+    "description": "add description here",
+    "versionIdentifier": "add version",
+    "identifier" : "add value here",
+    "category" : "add value here",
+    "appliesTo" : [ "add value here" ],
+    "authors" : [ "add value here" ],
+    "contentStatus" : "DRAFT",
+    "additionalProperties": {
+      "property1" : "propertyValue1",
+      "property2" : "propertyValue2"
+    },
+    "effectiveFrom": "{{$isoTimestamp}}",
+    "effectiveTo": "{{$isoTimestamp}}"
+  },
+  "externalSourceGUID": "add guid here",
+  "externalSourceName": "add qualified name here",
+  "effectiveTime" : "{{$isoTimestamp}}",
+  "forLineage" : false,
+  "forDuplicateProcessing" : false
+}
+
+###
+# @name createDataFolderLayoutSpecificationFromTemplate
+# Create a new metadata element to represent a data folder layout specification using an existing metadata element as a template.
+POST {{baseURL}}/servers/{{viewServer}}/api/open-metadata/data-designer/data-folder-layout-specifications/from-template
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "class" : "TemplateRequestBody",
+  "isOwnAnchor": true,
+  "templateGUID": "add guid here",
+  "replacementProperties": {
+    "class": "ElementProperties",
+    "propertyValueMap" : {
+      "description" : {
+        "class": "PrimitiveTypePropertyValue",
+        "typeName": "string",
+        "primitiveValue" : "New description"
+      }
+    }
+  },
+  "placeholderPropertyValues":  {
+    "placeholder1" : "propertyValue1",
+    "placeholder2" : "propertyValue2"
+  },
+  "externalSourceGUID": "add guid here",
+  "externalSourceName": "add qualified name here",
+  "effectiveTime" : "{{$isoTimestamp}}",
+  "forLineage" : false,
+  "forDuplicateProcessing" : false
+}
+
+###
+# @name updateDataFolderLayoutSpecification
+# Update the properties of a data folder layout specification.
+POST {{baseURL}}/servers/{{viewServer}}/api/open-metadata/data-designer/data-folder-layout-specifications/{{dataFolderLayoutSpecificationGUID}}/update
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "class" : "UpdateElementRequestBody",
+  "mergeUpdate": true,
+  "properties": {
+    "class" : "DataFolderLayoutSpecificationProperties",
+    "displayName": "add short name here",
+    "description": "add description here",
+    "appliesTo" : [ "add value here" ],
+    "versionIdentifier": "add version"
+  },
+  "externalSourceGUID": "add guid here",
+  "externalSourceName": "add qualified name here",
+  "effectiveTime" : "{{$isoTimestamp}}",
+  "forLineage" : false,
+  "forDuplicateProcessing" : false
+}
+
+###
+# @name deleteDataFolderLayoutSpecification
+# Delete a data folder layout specification.
+POST {{baseURL}}/servers/{{viewServer}}/api/open-metadata/data-designer/data-folder-layout-specifications/{{dataFolderLayoutSpecificationGUID}}/delete
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "class" : "DeleteElementRequestBody",
+  "cascadedDelete" : false,
+  "deleteMethod" : "LOOK_FOR_LINEAGE",
+  "externalSourceGUID": "add guid here",
+  "externalSourceName": "add qualified name here",
+  "effectiveTime" : "{{$isoTimestamp}}",
+  "forLineage" : false,
+  "forDuplicateProcessing" : false
+}
+
+###
+# @name getDataFolderLayoutSpecificationsByName
+# Returns the list of data folder layout specifications with a particular name.
+POST {{baseURL}}/servers/{{viewServer}}/api/open-metadata/data-designer/data-folder-layout-specifications/by-name
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "class" : "FilterRequestBody",
+  "filter" : "add name here",
+  "startFrom": 0,
+  "pageSize": 10,
+  "effectiveTime" : "{{$isoTimestamp}}",
+  "forLineage" : false,
+  "forDuplicateProcessing" : false
+}
+
+###
+# @name findDataFolderLayoutSpecifications
+# Retrieve the list of data folder layout specifications that contain the search string.
+POST {{baseURL}}/servers/{{viewServer}}/api/open-metadata/data-designer/data-folder-layout-specifications/by-search-string
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "class" : "SearchStringRequestBody",
+  "searchString" : "add search string here",
+  "startsWith" : false,
+  "endsWith" : false,
+  "ignoreCase" : true,
+  "startFrom": 0,
+  "pageSize": 10,
+  "effectiveTime" : "{{$isoTimestamp}}",
+  "forLineage" : false,
+  "forDuplicateProcessing" : false
+}
+
+###
+# @name getDataFolderLayoutSpecificationByGUID
+# Return the properties of a specific data folder layout specification.
+POST {{baseURL}}/servers/{{viewServer}}/api/open-metadata/data-designer/data-folder-layout-specifications/{{dataFolderLayoutSpecificationGUID}}/retrieve
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "class" : "GetRequestBody",
+  "effectiveTime" : "{{$isoTimestamp}}",
+  "forLineage" : false,
+  "forDuplicateProcessing" : false
+}
+
+###
+# @name createPathSegmentSpecification
+# Create a path segment specification.
+POST {{baseURL}}/servers/{{viewServer}}/api/open-metadata/data-designer/path-segment-specifications
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "class" : "NewElementRequestBody",
+  "isOwnAnchor": true,
+  "anchorScopeGUIDs" : ["add guid here"],
+  "parentGUID": "add guid here",
+  "parentRelationshipTypeName": "add type name here",
+  "parentAtEnd1": true,
+  "properties": {
+    "class" : "PathSegmentSpecificationProperties",
+    "qualifiedName": "add unique name here",
+    "displayName": "add short name here",
+    "description": "add description here",
+    "versionIdentifier": "add version",
+    "identifier" : "add value here",
+    "category" : "add value here",
+    "segmentType" : "directory",
+    "namePattern" : "dp={n}_pressure={p}",
+    "tokenSeparator": "add separator here",
+    "keySeparator": "add separator here",
+    "artifactRole" : "add value here",
+    "authors" : [ "add value here" ],
+    "contentStatus" : "DRAFT",
+    "additionalProperties": {
+      "property1" : "propertyValue1",
+      "property2" : "propertyValue2"
+    },
+    "effectiveFrom": "{{$isoTimestamp}}",
+    "effectiveTo": "{{$isoTimestamp}}"
+  },
+  "externalSourceGUID": "add guid here",
+  "externalSourceName": "add qualified name here",
+  "effectiveTime" : "{{$isoTimestamp}}",
+  "forLineage" : false,
+  "forDuplicateProcessing" : false
+}
+
+###
+# @name createPathSegmentSpecificationFromTemplate
+# Create a new metadata element to represent a path segment specification using an existing metadata element as a template.
+POST {{baseURL}}/servers/{{viewServer}}/api/open-metadata/data-designer/path-segment-specifications/from-template
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "class" : "TemplateRequestBody",
+  "isOwnAnchor": true,
+  "templateGUID": "add guid here",
+  "replacementProperties": {
+    "class": "ElementProperties",
+    "propertyValueMap" : {
+      "description" : {
+        "class": "PrimitiveTypePropertyValue",
+        "typeName": "string",
+        "primitiveValue" : "New description"
+      }
+    }
+  },
+  "placeholderPropertyValues":  {
+    "placeholder1" : "propertyValue1",
+    "placeholder2" : "propertyValue2"
+  },
+  "externalSourceGUID": "add guid here",
+  "externalSourceName": "add qualified name here",
+  "effectiveTime" : "{{$isoTimestamp}}",
+  "forLineage" : false,
+  "forDuplicateProcessing" : false
+}
+
+###
+# @name updatePathSegmentSpecification
+# Update the properties of a path segment specification.
+POST {{baseURL}}/servers/{{viewServer}}/api/open-metadata/data-designer/path-segment-specifications/{{pathSegmentSpecificationGUID}}/update
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "class" : "UpdateElementRequestBody",
+  "mergeUpdate": true,
+  "properties": {
+    "class" : "PathSegmentSpecificationProperties",
+    "displayName": "add short name here",
+    "description": "add description here",
+    "segmentType" : "directory",
+    "namePattern" : "dp={n}_pressure={p}",
+    "tokenSeparator": "add separator here",
+    "keySeparator": "add separator here",
+    "artifactRole" : "add value here",
+    "versionIdentifier": "add version"
+  },
+  "externalSourceGUID": "add guid here",
+  "externalSourceName": "add qualified name here",
+  "effectiveTime" : "{{$isoTimestamp}}",
+  "forLineage" : false,
+  "forDuplicateProcessing" : false
+}
+
+###
+# @name deletePathSegmentSpecification
+# Delete a path segment specification.
+POST {{baseURL}}/servers/{{viewServer}}/api/open-metadata/data-designer/path-segment-specifications/{{pathSegmentSpecificationGUID}}/delete
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "class" : "DeleteElementRequestBody",
+  "cascadedDelete" : false,
+  "deleteMethod" : "LOOK_FOR_LINEAGE",
+  "externalSourceGUID": "add guid here",
+  "externalSourceName": "add qualified name here",
+  "effectiveTime" : "{{$isoTimestamp}}",
+  "forLineage" : false,
+  "forDuplicateProcessing" : false
+}
+
+###
+# @name getPathSegmentSpecificationsByName
+# Returns the list of path segment specifications with a particular name.
+POST {{baseURL}}/servers/{{viewServer}}/api/open-metadata/data-designer/path-segment-specifications/by-name
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "class" : "FilterRequestBody",
+  "filter" : "add name here",
+  "startFrom": 0,
+  "pageSize": 10,
+  "effectiveTime" : "{{$isoTimestamp}}",
+  "forLineage" : false,
+  "forDuplicateProcessing" : false
+}
+
+###
+# @name findPathSegmentSpecifications
+# Retrieve the list of path segment specifications that contain the search string.
+POST {{baseURL}}/servers/{{viewServer}}/api/open-metadata/data-designer/path-segment-specifications/by-search-string
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "class" : "SearchStringRequestBody",
+  "searchString" : "add search string here",
+  "startsWith" : false,
+  "endsWith" : false,
+  "ignoreCase" : true,
+  "startFrom": 0,
+  "pageSize": 10,
+  "effectiveTime" : "{{$isoTimestamp}}",
+  "forLineage" : false,
+  "forDuplicateProcessing" : false
+}
+
+###
+# @name getPathSegmentSpecificationByGUID
+# Return the properties of a specific path segment specification.
+POST {{baseURL}}/servers/{{viewServer}}/api/open-metadata/data-designer/path-segment-specifications/{{pathSegmentSpecificationGUID}}/retrieve
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "class" : "GetRequestBody",
+  "effectiveTime" : "{{$isoTimestamp}}",
+  "forLineage" : false,
+  "forDuplicateProcessing" : false
+}
+
+###
+# @name linkPathGrammar
+# Attach a data folder layout specification to a path segment specification that it declares.
+POST {{baseURL}}/servers/{{viewServer}}/api/open-metadata/data-designer/data-folder-layout-specifications/{{dataFolderLayoutSpecificationGUID}}/path-grammar/{{pathSegmentSpecificationGUID}}/attach
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "class" : "NewRelationshipRequestBody",
+  "properties": {
+    "class": "PathGrammarProperties",
+    "label": "add label",
+    "description": "add description",
+    "effectiveFrom": "{{$isoTimestamp}}",
+    "effectiveTo": "{{$isoTimestamp}}"
+  },
+  "externalSourceGUID": "add guid here",
+  "externalSourceName": "add qualified name here",
+  "effectiveTime" : "{{$isoTimestamp}}",
+  "forLineage" : false,
+  "forDuplicateProcessing" : false
+}
+
+###
+# @name detachPathGrammar
+# Detach a data folder layout specification from a path segment specification that it declares.
+POST {{baseURL}}/servers/{{viewServer}}/api/open-metadata/data-designer/data-folder-layout-specifications/{{dataFolderLayoutSpecificationGUID}}/path-grammar/{{pathSegmentSpecificationGUID}}/detach
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "class" : "DeleteRelationshipRequestBody",
+  "externalSourceGUID": "add guid here",
+  "externalSourceName": "add qualified name here",
+  "effectiveTime" : "{{$isoTimestamp}}",
+  "forLineage" : false,
+  "forDuplicateProcessing" : false
+}
+
+###
+# @name linkAllowedPathSegment
+# Attach a folder in a data folder layout to a path segment specification for the files or directories that are allowed directly inside it.
+POST {{baseURL}}/servers/{{viewServer}}/api/open-metadata/data-designer/data-folder-layouts/folders/{{folderGUID}}/allowed-path-segments/{{pathSegmentSpecificationGUID}}/attach
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "class" : "NewRelationshipRequestBody",
+  "properties": {
+    "class": "AllowedPathSegmentProperties",
+    "label": "add label",
+    "description": "add description",
+    "multiple": true,
+    "basis": "convention",
+    "confidence": 100,
+    "effectiveFrom": "{{$isoTimestamp}}",
+    "effectiveTo": "{{$isoTimestamp}}"
+  },
+  "externalSourceGUID": "add guid here",
+  "externalSourceName": "add qualified name here",
+  "effectiveTime" : "{{$isoTimestamp}}",
+  "forLineage" : false,
+  "forDuplicateProcessing" : false
+}
+
+###
+# @name detachAllowedPathSegment
+# Detach a folder in a data folder layout from a path segment specification that is allowed directly inside it.
+POST {{baseURL}}/servers/{{viewServer}}/api/open-metadata/data-designer/data-folder-layouts/folders/{{folderGUID}}/allowed-path-segments/{{pathSegmentSpecificationGUID}}/detach
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "class" : "DeleteRelationshipRequestBody",
+  "externalSourceGUID": "add guid here",
+  "externalSourceName": "add qualified name here",
+  "effectiveTime" : "{{$isoTimestamp}}",
+  "forLineage" : false,
+  "forDuplicateProcessing" : false
+}
+
+###
+# @name linkRequiredPathSegment
+# Attach a folder in a data folder layout to a path segment specification for the files or directories that must be present directly inside it.
+POST {{baseURL}}/servers/{{viewServer}}/api/open-metadata/data-designer/data-folder-layouts/folders/{{folderGUID}}/required-path-segments/{{pathSegmentSpecificationGUID}}/attach
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "class" : "NewRelationshipRequestBody",
+  "properties": {
+    "class": "RequiredPathSegmentProperties",
+    "label": "add label",
+    "description": "add description",
+    "forEachTokens": [ "add token name here" ],
+    "whenPresent": "add name here",
+    "whenAbsent": [ "add name here" ],
+    "category": "standard",
+    "basis": "convention",
+    "confidence": 100,
+    "effectiveFrom": "{{$isoTimestamp}}",
+    "effectiveTo": "{{$isoTimestamp}}"
+  },
+  "externalSourceGUID": "add guid here",
+  "externalSourceName": "add qualified name here",
+  "effectiveTime" : "{{$isoTimestamp}}",
+  "forLineage" : false,
+  "forDuplicateProcessing" : false
+}
+
+###
+# @name detachRequiredPathSegment
+# Detach a folder in a data folder layout from a path segment specification that is required directly inside it.
+POST {{baseURL}}/servers/{{viewServer}}/api/open-metadata/data-designer/data-folder-layouts/folders/{{folderGUID}}/required-path-segments/{{pathSegmentSpecificationGUID}}/detach
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "class" : "DeleteRelationshipRequestBody",
+  "externalSourceGUID": "add guid here",
+  "externalSourceName": "add qualified name here",
+  "effectiveTime" : "{{$isoTimestamp}}",
+  "forLineage" : false,
+  "forDuplicateProcessing" : false
+}
+
+###
+# @name linkUncheckedPathSegment
+# Attach a folder in a data folder layout to a path segment specification for the files or directories that may be present directly inside it and are not checked.
+POST {{baseURL}}/servers/{{viewServer}}/api/open-metadata/data-designer/data-folder-layouts/folders/{{folderGUID}}/unchecked-path-segments/{{pathSegmentSpecificationGUID}}/attach
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "class" : "NewRelationshipRequestBody",
+  "properties": {
+    "class": "UncheckedPathSegmentProperties",
+    "label": "add label",
+    "description": "add description",
+    "basis": "convention",
+    "confidence": 100,
+    "effectiveFrom": "{{$isoTimestamp}}",
+    "effectiveTo": "{{$isoTimestamp}}"
+  },
+  "externalSourceGUID": "add guid here",
+  "externalSourceName": "add qualified name here",
+  "effectiveTime" : "{{$isoTimestamp}}",
+  "forLineage" : false,
+  "forDuplicateProcessing" : false
+}
+
+###
+# @name detachUncheckedPathSegment
+# Detach a folder in a data folder layout from a path segment specification that is not checked inside it.
+POST {{baseURL}}/servers/{{viewServer}}/api/open-metadata/data-designer/data-folder-layouts/folders/{{folderGUID}}/unchecked-path-segments/{{pathSegmentSpecificationGUID}}/detach
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "class" : "DeleteRelationshipRequestBody",
+  "externalSourceGUID": "add guid here",
+  "externalSourceName": "add qualified name here",
+  "effectiveTime" : "{{$isoTimestamp}}",
+  "forLineage" : false,
+  "forDuplicateProcessing" : false
+}
+
+###
+# @name linkPathSegmentToken
+# Attach a path segment specification to the data field that describes one of the tokens in its name pattern.
+POST {{baseURL}}/servers/{{viewServer}}/api/open-metadata/data-designer/path-segment-specifications/{{pathSegmentSpecificationGUID}}/path-segment-tokens/{{dataFieldGUID}}/attach
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "class" : "NewRelationshipRequestBody",
+  "properties": {
+    "class": "PathSegmentTokenProperties",
+    "label": "add label",
+    "description": "add description",
+    "tokenName": "add token name here",
+    "position": 1,
+    "recordValue": false,
+    "tokenKey": "add key here",
+    "optional": false,
+    "whenTokenName": "add token name here",
+    "whenValues": ["add value here"],
+    "requiredWhenTokenName": "add token name here",
+    "requiredWhenValues": ["add value here"],
+    "effectiveFrom": "{{$isoTimestamp}}",
+    "effectiveTo": "{{$isoTimestamp}}"
+  },
+  "externalSourceGUID": "add guid here",
+  "externalSourceName": "add qualified name here",
+  "effectiveTime" : "{{$isoTimestamp}}",
+  "forLineage" : false,
+  "forDuplicateProcessing" : false
+}
+
+###
+# @name detachPathSegmentToken
+# Detach a path segment specification from a data field that describes one of the tokens in its name pattern.
+POST {{baseURL}}/servers/{{viewServer}}/api/open-metadata/data-designer/path-segment-specifications/{{pathSegmentSpecificationGUID}}/path-segment-tokens/{{dataFieldGUID}}/detach
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "class" : "DeleteRelationshipRequestBody",
+  "externalSourceGUID": "add guid here",
+  "externalSourceName": "add qualified name here",
+  "effectiveTime" : "{{$isoTimestamp}}",
+  "forLineage" : false,
+  "forDuplicateProcessing" : false
+}
+
+
+###
+# @name linkPathSegmentContent
+# Attach a path segment specification for a file to the data structure that describes the fields that the content of the file must have.
+POST {{baseURL}}/servers/{{viewServer}}/api/open-metadata/data-designer/path-segment-specifications/{{pathSegmentSpecificationGUID}}/path-segment-contents/{{dataStructureGUID}}/attach
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "class" : "NewRelationshipRequestBody",
+  "properties": {
+    "class": "PathSegmentContentProperties",
+    "label": "add label",
+    "description": "add description",
+    "effectiveFrom": "{{$isoTimestamp}}",
+    "effectiveTo": "{{$isoTimestamp}}"
+  },
+  "externalSourceGUID": "add guid here",
+  "externalSourceName": "add qualified name here",
+  "effectiveTime" : "{{$isoTimestamp}}",
+  "forLineage" : false,
+  "forDuplicateProcessing" : false
+}
+
+###
+# @name detachPathSegmentContent
+# Detach a path segment specification for a file from a data structure that describes the fields that the content of the file must have.
+POST {{baseURL}}/servers/{{viewServer}}/api/open-metadata/data-designer/path-segment-specifications/{{pathSegmentSpecificationGUID}}/path-segment-contents/{{dataStructureGUID}}/detach
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "class" : "DeleteRelationshipRequestBody",
+  "externalSourceGUID": "add guid here",
+  "externalSourceName": "add qualified name here",
+  "effectiveTime" : "{{$isoTimestamp}}",
+  "forLineage" : false,
+  "forDuplicateProcessing" : false
+}
+
+###
+# @name linkDataFieldValue
+# Attach a data field to a data value that is a value of the data field.
+POST {{baseURL}}/servers/{{viewServer}}/api/open-metadata/data-designer/data-fields/{{dataFieldGUID}}/data-field-values/{{dataValueGUID}}/attach
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "class" : "NewRelationshipRequestBody",
+  "properties": {
+    "class": "DataFieldValueProperties",
+    "label": "add label",
+    "description": "add description",
+    "effectiveFrom": "{{$isoTimestamp}}",
+    "effectiveTo": "{{$isoTimestamp}}"
+  },
+  "externalSourceGUID": "add guid here",
+  "externalSourceName": "add qualified name here",
+  "effectiveTime" : "{{$isoTimestamp}}",
+  "forLineage" : false,
+  "forDuplicateProcessing" : false
+}
+
+###
+# @name detachDataFieldValue
+# Detach a data field from a data value that is a value of the data field.
+POST {{baseURL}}/servers/{{viewServer}}/api/open-metadata/data-designer/data-fields/{{dataFieldGUID}}/data-field-values/{{dataValueGUID}}/detach
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "class" : "DeleteRelationshipRequestBody",
+  "externalSourceGUID": "add guid here",
+  "externalSourceName": "add qualified name here",
+  "effectiveTime" : "{{$isoTimestamp}}",
+  "forLineage" : false,
+  "forDuplicateProcessing" : false
+}
+
+###
+# @name linkDataFolderLayoutExtension
+# Attach a data folder layout specification to a data folder layout specification that it extends.
+POST {{baseURL}}/servers/{{viewServer}}/api/open-metadata/data-designer/data-folder-layout-specifications/{{extensionSpecificationGUID}}/extended-data-folder-layouts/{{baseSpecificationGUID}}/attach
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "class" : "NewRelationshipRequestBody",
+  "properties": {
+    "class": "DataFolderLayoutExtensionProperties",
+    "label": "add label",
+    "description": "add description",
+    "effectiveFrom": "{{$isoTimestamp}}",
+    "effectiveTo": "{{$isoTimestamp}}"
+  },
+  "externalSourceGUID": "add guid here",
+  "externalSourceName": "add qualified name here",
+  "effectiveTime" : "{{$isoTimestamp}}",
+  "forLineage" : false,
+  "forDuplicateProcessing" : false
+}
+
+###
+# @name detachDataFolderLayoutExtension
+# Detach a data folder layout specification from a data folder layout specification that it extends.
+POST {{baseURL}}/servers/{{viewServer}}/api/open-metadata/data-designer/data-folder-layout-specifications/{{extensionSpecificationGUID}}/extended-data-folder-layouts/{{baseSpecificationGUID}}/detach
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "class" : "DeleteRelationshipRequestBody",
+  "externalSourceGUID": "add guid here",
+  "externalSourceName": "add qualified name here",
+  "effectiveTime" : "{{$isoTimestamp}}",
+  "forLineage" : false,
+  "forDuplicateProcessing" : false
+}
+
+###
+# @name linkDataFolderLayoutDefinition
+# Attach a governance definition, such as a layout standard rule, to the data folder layout specification that it requires.
+POST {{baseURL}}/servers/{{viewServer}}/api/open-metadata/data-designer/governance-definitions/{{governanceDefinitionGUID}}/data-folder-layout-definitions/{{dataFolderLayoutSpecificationGUID}}/attach
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "class" : "NewRelationshipRequestBody",
+  "properties": {
+    "class": "DataFolderLayoutDefinitionProperties",
+    "label": "add label",
+    "description": "add description",
+    "effectiveFrom": "{{$isoTimestamp}}",
+    "effectiveTo": "{{$isoTimestamp}}"
+  },
+  "externalSourceGUID": "add guid here",
+  "externalSourceName": "add qualified name here",
+  "effectiveTime" : "{{$isoTimestamp}}",
+  "forLineage" : false,
+  "forDuplicateProcessing" : false
+}
+
+###
+# @name detachDataFolderLayoutDefinition
+# Detach a governance definition from a data folder layout specification that it requires.
+POST {{baseURL}}/servers/{{viewServer}}/api/open-metadata/data-designer/governance-definitions/{{governanceDefinitionGUID}}/data-folder-layout-definitions/{{dataFolderLayoutSpecificationGUID}}/detach
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "class" : "DeleteRelationshipRequestBody",
+  "externalSourceGUID": "add guid here",
+  "externalSourceName": "add qualified name here",
+  "effectiveTime" : "{{$isoTimestamp}}",
+  "forLineage" : false,
+  "forDuplicateProcessing" : false
+}
+
+###
+# @name linkDirectorySchemaTypeDefinition
+# Attach a data folder layout specification to a directory schema type whose path names were matched against it.
+POST {{baseURL}}/servers/{{viewServer}}/api/open-metadata/data-designer/data-folder-layout-specifications/{{dataFolderLayoutSpecificationGUID}}/directory-schema-type-definitions/{{directorySchemaTypeGUID}}/attach
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "class" : "NewRelationshipRequestBody",
+  "properties": {
+    "class": "DirectorySchemaTypeDefinitionProperties",
+    "label": "add label",
+    "description": "add description",
+    "effectiveFrom": "{{$isoTimestamp}}",
+    "effectiveTo": "{{$isoTimestamp}}"
+  },
+  "externalSourceGUID": "add guid here",
+  "externalSourceName": "add qualified name here",
+  "effectiveTime" : "{{$isoTimestamp}}",
+  "forLineage" : false,
+  "forDuplicateProcessing" : false
+}
+
+###
+# @name detachDirectorySchemaTypeDefinition
+# Detach a data folder layout specification from a directory schema type whose path names were matched against it.
+POST {{baseURL}}/servers/{{viewServer}}/api/open-metadata/data-designer/data-folder-layout-specifications/{{dataFolderLayoutSpecificationGUID}}/directory-schema-type-definitions/{{directorySchemaTypeGUID}}/detach
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "class" : "DeleteRelationshipRequestBody",
+  "externalSourceGUID": "add guid here",
+  "externalSourceName": "add qualified name here",
+  "effectiveTime" : "{{$isoTimestamp}}",
+  "forLineage" : false,
+  "forDuplicateProcessing" : false
+}
+
+###
+# @name linkPathSegmentDefinition
+# Attach a path segment specification to a path segment attribute that describes files or directories that match it.
+POST {{baseURL}}/servers/{{viewServer}}/api/open-metadata/data-designer/path-segment-specifications/{{pathSegmentSpecificationGUID}}/path-segment-definitions/{{pathSegmentAttributeGUID}}/attach
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "class" : "NewRelationshipRequestBody",
+  "properties": {
+    "class": "PathSegmentDefinitionProperties",
+    "label": "add label",
+    "description": "add description",
+    "effectiveFrom": "{{$isoTimestamp}}",
+    "effectiveTo": "{{$isoTimestamp}}"
+  },
+  "externalSourceGUID": "add guid here",
+  "externalSourceName": "add qualified name here",
+  "effectiveTime" : "{{$isoTimestamp}}",
+  "forLineage" : false,
+  "forDuplicateProcessing" : false
+}
+
+###
+# @name detachPathSegmentDefinition
+# Detach a path segment specification from a path segment attribute that describes files or directories that match it.
+POST {{baseURL}}/servers/{{viewServer}}/api/open-metadata/data-designer/path-segment-specifications/{{pathSegmentSpecificationGUID}}/path-segment-definitions/{{pathSegmentAttributeGUID}}/detach
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "class" : "DeleteRelationshipRequestBody",
+  "externalSourceGUID": "add guid here",
+  "externalSourceName": "add qualified name here",
+  "effectiveTime" : "{{$isoTimestamp}}",
+  "forLineage" : false,
+  "forDuplicateProcessing" : false
+}

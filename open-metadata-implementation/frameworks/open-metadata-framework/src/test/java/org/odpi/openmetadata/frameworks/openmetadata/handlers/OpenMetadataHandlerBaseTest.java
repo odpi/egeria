@@ -5,6 +5,7 @@ package org.odpi.openmetadata.frameworks.openmetadata.handlers;
 import org.mockito.ArgumentCaptor;
 import org.odpi.openmetadata.frameworks.openmetadata.client.OpenMetadataClient;
 import org.odpi.openmetadata.frameworks.openmetadata.ffdc.InvalidParameterException;
+import org.odpi.openmetadata.frameworks.openmetadata.metadataelements.OpenMetadataRootElement;
 import org.odpi.openmetadata.frameworks.openmetadata.metadataelements.ElementHeader;
 import org.odpi.openmetadata.frameworks.openmetadata.metadataelements.ElementType;
 import org.odpi.openmetadata.frameworks.openmetadata.metadataelements.MetadataElementSummary;
@@ -478,6 +479,94 @@ public class OpenMetadataHandlerBaseTest
 
         assertNull(component.getNestedElements(), "nothing is below the component");
         assertEquals(component.getSideLinks().size(), 2, "both collection memberships are side links; the parent component is not");
+    }
+
+
+    /**
+     * The path segments of a layout specification are followed down the hierarchy of folders, through the
+     * allowed, required and unchecked relationships, as far as the graph query depth allows.  The data field
+     * for a token in a path segment's name is a side link.  The specification that declares a path segment
+     * is not part of the hierarchy.
+     *
+     * @throws Exception not expected
+     */
+    @Test
+    public void thePathSegmentsOfALayoutSpecificationAreFollowedDownTheFolders() throws Exception
+    {
+        final String specificationGUID = "specification-guid";
+        final String campaignGUID      = "campaign-segment-guid";
+        final String designPointGUID   = "design-point-segment-guid";
+        final String deckGUID          = "deck-segment-guid";
+
+        /*
+         * The campaign directory allows design point directories and has a token for the campaign number.
+         */
+        when(openMetadataClient.getRelatedMetadataElements(anyString(), eq(campaignGUID), anyInt(), any(), any()))
+                .thenReturn(related(relationship("specification-allows-campaign", OpenMetadataType.ALLOWED_PATH_SEGMENT_RELATIONSHIP.typeName, specificationGUID, OpenMetadataType.DATA_FOLDER_LAYOUT_SPECIFICATION.typeName, true),
+                                    relationship("specification-declares-campaign", OpenMetadataType.PATH_GRAMMAR_RELATIONSHIP.typeName, specificationGUID, OpenMetadataType.DATA_FOLDER_LAYOUT_SPECIFICATION.typeName, true),
+                                    relationship("campaign-allows-design-point", OpenMetadataType.ALLOWED_PATH_SEGMENT_RELATIONSHIP.typeName, designPointGUID, OpenMetadataType.PATH_SEGMENT_SPECIFICATION.typeName, false),
+                                    relationship("campaign-token", OpenMetadataType.PATH_SEGMENT_TOKEN_RELATIONSHIP.typeName, "campaign-number-field-guid", OpenMetadataType.DATA_FIELD.typeName, false)));
+
+        /*
+         * The design point directory requires a deck.
+         */
+        when(openMetadataClient.getRelatedMetadataElements(anyString(), eq(designPointGUID), anyInt(), any(), any()))
+                .thenReturn(related(relationship("campaign-allows-design-point", OpenMetadataType.ALLOWED_PATH_SEGMENT_RELATIONSHIP.typeName, campaignGUID, OpenMetadataType.PATH_SEGMENT_SPECIFICATION.typeName, true),
+                                    relationship("design-point-requires-deck", OpenMetadataType.REQUIRED_PATH_SEGMENT_RELATIONSHIP.typeName, deckGUID, OpenMetadataType.PATH_SEGMENT_SPECIFICATION.typeName, false)));
+
+        ElementHeader specificationHeader = new ElementHeader();
+        specificationHeader.setGUID(specificationGUID);
+        specificationHeader.setType(type(OpenMetadataType.DATA_FOLDER_LAYOUT_SPECIFICATION.typeName));
+
+        OpenMetadataRootElement specification = new OpenMetadataRootElement();
+        specification.setElementHeader(specificationHeader);
+        specification.setAllowedPathSegments(List.of(campaignSegment(campaignGUID)));
+
+        QueryOptions queryOptions = new QueryOptions();
+        queryOptions.setGraphQueryDepth(5);
+
+        OpenMetadataRootElement result = handler.populateRootElement(USER_ID, specification, queryOptions);
+
+        assertEquals(result.getAllowedPathSegments().size(), 1);
+
+        RelatedMetadataHierarchySummary campaign = (RelatedMetadataHierarchySummary) result.getAllowedPathSegments().get(0);
+
+        assertNotNull(campaign.getNestedElements(), "the path segments allowed in the campaign directory were not followed");
+        assertEquals(campaign.getNestedElements().size(), 1, "the specification is above the campaign directory, not nested in it");
+        assertEquals(campaign.getSideLinks().size(), 1, "the data field for the token is a side link");
+        assertEquals(campaign.getSideLinks().get(0).getRelationshipHeader().getGUID(), "campaign-token");
+
+        RelatedMetadataHierarchySummary designPoint = (RelatedMetadataHierarchySummary) campaign.getNestedElements().get(0);
+
+        assertEquals(designPoint.getRelatedElement().getElementHeader().getGUID(), designPointGUID);
+        assertNotNull(designPoint.getNestedElements(), "the path segments required in the design point directory were not followed");
+        assertEquals(designPoint.getNestedElements().size(), 1);
+        assertEquals(designPoint.getNestedElements().get(0).getRelatedElement().getElementHeader().getGUID(), deckGUID);
+
+        /*
+         * The graph query depth limits how far down the folders the path segments are followed.
+         */
+        specification.setAllowedPathSegments(List.of(campaignSegment(campaignGUID)));
+        queryOptions.setGraphQueryDepth(2);
+
+        result = handler.populateRootElement(USER_ID, specification, queryOptions);
+
+        campaign = (RelatedMetadataHierarchySummary) result.getAllowedPathSegments().get(0);
+
+        assertEquals(campaign.getNestedElements().size(), 1);
+        assertFalse(campaign.getNestedElements().get(0) instanceof RelatedMetadataHierarchySummary hierarchy && hierarchy.getNestedElements() != null,
+                    "the design point directory is at the limit of the graph query depth");
+    }
+
+
+    private RelatedMetadataElementSummary campaignSegment(String campaignGUID)
+    {
+        RelatedMetadataElementSummary campaignSegment = member("specification-allows-campaign", campaignGUID);
+
+        campaignSegment.getRelationshipHeader().setType(type(OpenMetadataType.ALLOWED_PATH_SEGMENT_RELATIONSHIP.typeName));
+        campaignSegment.getRelatedElement().getElementHeader().setType(type(OpenMetadataType.PATH_SEGMENT_SPECIFICATION.typeName));
+
+        return campaignSegment;
     }
 
 

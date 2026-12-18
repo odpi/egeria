@@ -11,6 +11,7 @@ import org.odpi.openmetadata.frameworks.openmetadata.ffdc.InvalidParameterExcept
 import org.odpi.openmetadata.frameworks.openmetadata.ffdc.PropertyServerException;
 import org.odpi.openmetadata.frameworks.openmetadata.ffdc.UserNotAuthorizedException;
 import org.odpi.openmetadata.frameworks.openmetadata.metadataelements.OpenMetadataRootElement;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.assets.AssetProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.ClassificationProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.assets.DataAssetEncodingProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.connections.ConnectionProperties;
@@ -21,6 +22,7 @@ import org.odpi.openmetadata.frameworks.openmetadata.controls.PlaceholderPropert
 import org.odpi.openmetadata.frameworks.openmetadata.properties.NewActionTarget;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.assets.filesandfolders.DataFileCollectionProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.assets.filesandfolders.DataFileProperties;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.assets.filesandfolders.FileFolderProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.refdata.DeployedImplementationType;
 import org.odpi.openmetadata.adapters.connectors.integration.basicfiles.ffdc.BasicFilesIntegrationConnectorsAuditCode;
 import org.odpi.openmetadata.frameworks.auditlog.AuditLog;
@@ -74,6 +76,19 @@ public class DataFilesMonitorForTarget extends DirectoryToMonitor
     private ContentRelevanceClassifier contentRelevanceClassifier = null;
 
     /**
+     * Matches the files and directories against the layout specifications that govern the monitored directory.
+     * It is set up at the start of each refresh, so that a change to the specifications is picked up, and is null
+     * if the directory is not governed by a layout specification.
+     */
+    private FolderLayoutRecorder folderLayoutRecorder = null;
+
+    /**
+     * The artifact role of the path segment specification that the file being catalogued matches.  It is set up
+     * by catalogDirectory, which is synchronized, and used when the file's element is created.
+     */
+    private String observedArtifactRole = null;
+
+    /**
      * False if the compound asset rules could not be set up.  Nothing is catalogued until they are, so that
      * the files of a compound asset are not catalogued individually by mistake.
      */
@@ -90,6 +105,11 @@ public class DataFilesMonitorForTarget extends DirectoryToMonitor
     static final String TOTAL_FILE_SIZE_PROPERTY            = "totalFileSize";
     static final String LAST_FILE_MODIFICATION_PROPERTY     = "lastFileModificationTime";
     static final String MEMBER_FILES_PROPERTY               = "memberFiles";
+
+    /**
+     * Name of the additional property that holds the artifact role of a file, from the path segment specification
+     * that the file matches.
+     */
 
     /**
      * Construct the monitor for a specific catalog target.
@@ -153,8 +173,261 @@ public class DataFilesMonitorForTarget extends DirectoryToMonitor
 
         if (compoundAssetRulesReady)
         {
+            this.setUpFolderLayoutRecorder(methodName);
+
             catalogDirectory(directoryFile, methodName);
+
+            this.recordFolderLayout(methodName);
         }
+    }
+
+
+    /**
+     * Set up the recorder that matches the files and directories against the layout specifications that govern
+     * the monitored directory, unless the folderLayoutMatching configuration property turns it off.  A failure to
+     * read the layout specifications does not stop the files from being catalogued.
+     *
+     * @param methodName calling method
+     */
+    private synchronized void setUpFolderLayoutRecorder(String methodName)
+    {
+        folderLayoutRecorder = null;
+        observedArtifactRole = null;
+
+        if (! matchFolderLayouts)
+        {
+            return;
+        }
+
+        try
+        {
+            if (dataFolderGUID == null)
+            {
+                this.getDataFolderElement();
+            }
+
+            if (dataFolderGUID == null)
+            {
+                /*
+                 * A directory that is not catalogued cannot be governed by a layout specification.
+                 */
+                return;
+            }
+
+            FolderLayoutRecorder recorder = new FolderLayoutRecorder(integrationConnector.integrationContext,
+                                                                     connectorName,
+                                                                     directoryFile,
+                                                                     dataFolderGUID);
+
+            List<String> specificationNames = recorder.loadLayouts();
+
+            if (recorder.hasLayouts())
+            {
+                folderLayoutRecorder = recorder;
+
+                logRecord(methodName,
+                          BasicFilesIntegrationConnectorsAuditCode.FOLDER_LAYOUTS_IN_USE.getMessageDefinition(connectorName,
+                                                                                                              directoryFile.getAbsolutePath(),
+                                                                                                              Integer.toString(specificationNames.size()),
+                                                                                                              String.join(", ", specificationNames)));
+            }
+        }
+        catch (Exception error)
+        {
+            logExceptionRecord(methodName,
+                               BasicFilesIntegrationConnectorsAuditCode.FOLDER_LAYOUTS_NOT_SET_UP.getMessageDefinition(connectorName,
+                                                                                                                       directoryFile.getAbsolutePath(),
+                                                                                                                       error.getClass().getName(),
+                                                                                                                       error.getMessage()),
+                               error);
+        }
+    }
+
+
+    /**
+     * Match a file or directory against the layout specifications that govern the monitored directory.
+     *
+     * @param file the file or directory
+     * @param methodName calling method
+     * @return the artifact role of the path segment specification that it matches, or null
+     */
+    private String observeFolderLayout(File   file,
+                                       String methodName)
+    {
+        if (folderLayoutRecorder != null)
+        {
+            try
+            {
+                return folderLayoutRecorder.observe(file);
+            }
+            catch (Exception error)
+            {
+                this.logFolderLayoutNotRecorded(file, error, methodName);
+            }
+        }
+
+        return null;
+    }
+
+
+    /**
+     * Record the values of the tokens in the path of a catalogued file or compound asset.
+     *
+     * @param file the file, or the directory of the compound asset
+     * @param elementGUID unique identifier of its catalog entry (null if it is not catalogued)
+     * @param methodName calling method
+     */
+    private void recordTokenValues(File   file,
+                                   String elementGUID,
+                                   String methodName)
+    {
+        if ((folderLayoutRecorder != null) && (elementGUID != null) && (file != null))
+        {
+            try
+            {
+                folderLayoutRecorder.recordTokenValues(file, elementGUID);
+            }
+            catch (Exception error)
+            {
+                this.logFolderLayoutNotRecorded(file, error, methodName);
+            }
+        }
+    }
+
+
+    /**
+     * Remember the catalog entry of a file, directory or compound asset so that it is linked to the path
+     * segment for its path when the path names are recorded.
+     *
+     * @param file the file or directory
+     * @param elementGUID unique identifier of its catalog entry (null if it is not catalogued)
+     * @param methodName calling method
+     */
+    private void rememberCatalogEntry(File   file,
+                                      String elementGUID,
+                                      String methodName)
+    {
+        if ((folderLayoutRecorder != null) && (elementGUID != null) && (file != null))
+        {
+            try
+            {
+                folderLayoutRecorder.rememberCatalogEntry(file, elementGUID);
+            }
+            catch (Exception error)
+            {
+                this.logFolderLayoutNotRecorded(file, error, methodName);
+            }
+        }
+    }
+
+
+    /**
+     * Give the folder that is catalogued for a directory the artifact role from the layout, and remember the
+     * folder so that it is linked to the path segment for its path when the path names are recorded.  Nothing
+     * happens if the directory is not catalogued.
+     *
+     * @param directory the directory
+     * @param artifactRole the artifact role of the path segment specification that it matches, or null
+     * @param methodName calling method
+     */
+    private void recordFolderLayoutForDirectory(File   directory,
+                                                String artifactRole,
+                                                String methodName)
+    {
+        if ((folderLayoutRecorder != null) && (folderLayoutRecorder.hasLayouts()) && (integrationConnector.isActive()))
+        {
+            try
+            {
+                FileClassifier fileClassifier = integrationConnector.integrationContext.getFileClassifier(fileSystemName,
+                                                                                                          canonicalMountPoint,
+                                                                                                          localMountPoint);
+
+                ParentFolder folder = integrationConnector.getFolderAtOrAbove(directory, fileClassifier, parentFolders);
+
+                if ((folder == null) || (folder.getGUID() == null) || (! folder.isDirectParent()))
+                {
+                    return;
+                }
+
+                folderLayoutRecorder.rememberCatalogEntry(directory, folder.getGUID());
+
+                if (artifactRole != null)
+                {
+                    OpenMetadataRootElement folderElement = integrationConnector.getFolderElement(folder.getGUID());
+
+                    if ((folderElement != null) &&
+                        (folderElement.getProperties() instanceof AssetProperties folderProperties) &&
+                        (! artifactRole.equals(folderProperties.getArtifactRole())))
+                    {
+                        AssetClient folderClient = integrationConnector.integrationContext.getAssetClient(OpenMetadataType.FILE_FOLDER.typeName);
+
+                        FileFolderProperties properties = new FileFolderProperties();
+
+                        properties.setArtifactRole(artifactRole);
+
+                        folderClient.updateAsset(folder.getGUID(), folderClient.getUpdateOptions(true), properties);
+                    }
+                }
+            }
+            catch (Exception error)
+            {
+                this.logFolderLayoutNotRecorded(directory, error, methodName);
+            }
+        }
+    }
+
+
+    /**
+     * Record the path names found by the refresh in the DirectorySchemaType of the monitored directory.  Nothing
+     * is recorded if the connector stopped part way through the directory.
+     *
+     * @param methodName calling method
+     */
+    private synchronized void recordFolderLayout(String methodName)
+    {
+        if ((folderLayoutRecorder != null) && (integrationConnector.isActive()))
+        {
+            try
+            {
+                String schemaTypeGUID = folderLayoutRecorder.recordObservedPaths();
+
+                if (schemaTypeGUID != null)
+                {
+                    logRecord(methodName,
+                              BasicFilesIntegrationConnectorsAuditCode.FOLDER_LAYOUT_RECORDED.getMessageDefinition(connectorName,
+                                                                                                                   directoryFile.getAbsolutePath(),
+                                                                                                                   schemaTypeGUID,
+                                                                                                                   Integer.toString(folderLayoutRecorder.getNewSegmentCount()),
+                                                                                                                   Integer.toString(folderLayoutRecorder.getNewDataValueCount()),
+                                                                                                                   Integer.toString(folderLayoutRecorder.getRemovedSegmentCount()),
+                                                                                                                   Integer.toString(folderLayoutRecorder.getNewPathLinkCount())));
+                }
+            }
+            catch (Exception error)
+            {
+                this.logFolderLayoutNotRecorded(directoryFile, error, methodName);
+            }
+        }
+    }
+
+
+    /**
+     * Log that what was found for a file or directory could not be recorded.
+     *
+     * @param file the file or directory
+     * @param error the exception
+     * @param methodName calling method
+     */
+    private void logFolderLayoutNotRecorded(File      file,
+                                            Exception error,
+                                            String    methodName)
+    {
+        logExceptionRecord(methodName,
+                           BasicFilesIntegrationConnectorsAuditCode.FOLDER_LAYOUT_NOT_RECORDED.getMessageDefinition(connectorName,
+                                                                                                                    file.getAbsolutePath(),
+                                                                                                                    error.getClass().getName(),
+                                                                                                                    error.getMessage()),
+                           error);
     }
 
 
@@ -460,6 +733,25 @@ public class DataFilesMonitorForTarget extends DirectoryToMonitor
         if (filesArray != null)
         {
             /*
+             * Every file and directory takes part in the layout of the monitored directory, including
+             * those that are catalogued as part of a compound asset.
+             */
+            Map<File, String> artifactRoles = new HashMap<>();
+
+            for (File file : filesArray)
+            {
+                if ((file != null) && (integrationConnector.isActive()))
+                {
+                    String artifactRole = this.observeFolderLayout(file, methodName);
+
+                    if (artifactRole != null)
+                    {
+                        artifactRoles.put(file, artifactRole);
+                    }
+                }
+            }
+
+            /*
              * Files in this directory that together form a compound asset are catalogued once, as a group.
              */
             Set<File> groupedFiles = new HashSet<>();
@@ -468,8 +760,29 @@ public class DataFilesMonitorForTarget extends DirectoryToMonitor
             {
                 for (CompoundAsset compoundAsset : compoundAssetDetector.matchSiblingFiles(directory))
                 {
-                    this.catalogCompoundAsset(compoundAsset, methodName);
+                    observedArtifactRole = FolderLayoutRecorder.getSharedArtifactRole(compoundAsset.getMemberFiles(), artifactRoles);
+
+                    String compoundAssetGUID = this.catalogCompoundAsset(compoundAsset, methodName);
+
+                    observedArtifactRole = null;
+
                     groupedFiles.addAll(compoundAsset.getMemberFiles());
+
+                    /*
+                     * The files of the group are all in this directory, so the tokens in its path apply to them all.
+                     */
+                    if (! compoundAsset.getMemberFiles().isEmpty())
+                    {
+                        this.recordTokenValues(compoundAsset.getMemberFiles().get(0).getParentFile(), compoundAssetGUID, methodName);
+                    }
+
+                    /*
+                     * The group is linked to the path segment of each of its files.
+                     */
+                    for (File memberFile : compoundAsset.getMemberFiles())
+                    {
+                        this.rememberCatalogEntry(memberFile, compoundAssetGUID, methodName);
+                    }
                 }
             }
 
@@ -489,16 +802,35 @@ public class DataFilesMonitorForTarget extends DirectoryToMonitor
                                  * The directory is a single data set.  It is catalogued as one element and
                                  * the files inside it are not catalogued.
                                  */
-                                this.catalogCompoundAsset(compoundAsset, methodName);
+                                observedArtifactRole = artifactRoles.get(file);
+
+                                String compoundAssetGUID = this.catalogCompoundAsset(compoundAsset, methodName);
+
+                                observedArtifactRole = null;
+
+                                this.recordTokenValues(file, compoundAssetGUID, methodName);
+                                this.rememberCatalogEntry(file, compoundAssetGUID, methodName);
                             }
                             else
                             {
                                 this.catalogDirectory(file, localMethodName);
+
+                                /*
+                                 * The directory has a folder if files were catalogued in it, or beneath it.
+                                 */
+                                this.recordFolderLayoutForDirectory(file, artifactRoles.get(file), methodName);
                             }
                         }
                         else
                         {
-                            this.catalogFile(file, methodName);
+                            observedArtifactRole = artifactRoles.get(file);
+
+                            String fileGUID = this.catalogFile(file, methodName);
+
+                            observedArtifactRole = null;
+
+                            this.recordTokenValues(file, fileGUID, methodName);
+                            this.rememberCatalogEntry(file, fileGUID, methodName);
                         }
                     }
                 }
@@ -597,6 +929,7 @@ public class DataFilesMonitorForTarget extends DirectoryToMonitor
                     properties.setResourceName(pathName);
                     properties.setNamespacePath(openLineageNamespace);
                     properties.setContentStatus(ContentStatus.ACTIVE);
+                    properties.setArtifactRole(observedArtifactRole);
                     properties.setAdditionalProperties(additionalProperties);
 
                     if (compoundAsset.getRule().getDisplayName() != null)
@@ -672,11 +1005,13 @@ public class DataFilesMonitorForTarget extends DirectoryToMonitor
                                                                    methodName);
 
                     if ((cataloguedElement.getProperties() instanceof DataFileCollectionProperties collectionProperties) &&
-                        (! additionalProperties.equals(collectionProperties.getAdditionalProperties())))
+                        ((! additionalProperties.equals(collectionProperties.getAdditionalProperties())) ||
+                         (isArtifactRoleChanged(collectionProperties))))
                     {
                         DataFileCollectionProperties properties = new DataFileCollectionProperties();
 
                         properties.setAdditionalProperties(additionalProperties);
+                        properties.setArtifactRole(observedArtifactRole);
 
                         if (collectionClient.updateAsset(collectionGUID, collectionClient.getUpdateOptions(true), properties))
                         {
@@ -703,6 +1038,20 @@ public class DataFilesMonitorForTarget extends DirectoryToMonitor
         }
 
         return null;
+    }
+
+
+    /**
+     * Has the layout of the folder given the file or directory a different artifact role to the one that is
+     * catalogued?  A role that is already catalogued is left alone when the layout does not supply one because
+     * it may have been set up by someone else.
+     *
+     * @param cataloguedProperties properties from the catalogued element
+     * @return boolean
+     */
+    private boolean isArtifactRoleChanged(AssetProperties cataloguedProperties)
+    {
+        return (observedArtifactRole != null) && (! observedArtifactRole.equals(cataloguedProperties.getArtifactRole()));
     }
 
 
@@ -790,6 +1139,7 @@ public class DataFilesMonitorForTarget extends DirectoryToMonitor
                             additionalProperties.put("isHidden", Boolean.toString(fileClassification.isHidden()));
 
                             properties.setAdditionalProperties(additionalProperties);
+                            properties.setArtifactRole(observedArtifactRole);
 
                             newFileZones = integrationConnector.getNewElementZones(methodName,
                                                                                    fileClassification.getCanonicalPathName(),
@@ -866,27 +1216,36 @@ public class DataFilesMonitorForTarget extends DirectoryToMonitor
                         /*
                          * A placeholder can only supply a string, so the times that the file system records for
                          * the file are passed as replacement properties.  Without them, a file catalogued from
-                         * a template has no storeCreateTime or storeUpdateTime.
+                         * a template has no storeCreateTime or storeUpdateTime.  The artifact role from the
+                         * folder's layout is passed in the same way because the templates have no placeholder
+                         * for it.
                          */
-                        ElementProperties storeTimes = null;
+                        ElementProperties replacementProperties = null;
+
+                        if (observedArtifactRole != null)
+                        {
+                            replacementProperties = propertyHelper.addStringProperty(replacementProperties,
+                                                                          OpenMetadataProperty.ARTIFACT_ROLE.name,
+                                                                          observedArtifactRole);
+                        }
 
                         if (fileClassification.getCreationTime() != null)
                         {
-                            storeTimes = propertyHelper.addDateProperty(storeTimes,
+                            replacementProperties = propertyHelper.addDateProperty(replacementProperties,
                                                                         OpenMetadataProperty.STORE_CREATE_TIME.name,
                                                                         fileClassification.getCreationTime());
                         }
 
                         if (fileClassification.getLastModifiedTime() != null)
                         {
-                            storeTimes = propertyHelper.addDateProperty(storeTimes,
+                            replacementProperties = propertyHelper.addDateProperty(replacementProperties,
                                                                         OpenMetadataProperty.STORE_UPDATE_TIME.name,
                                                                         fileClassification.getLastModifiedTime());
                         }
 
                         String newFileGUID = this.addDataFileViaTemplate(fileClassification.getAssetTypeName(),
                                                                          fileTemplateGUID,
-                                                                         storeTimes,
+                                                                         replacementProperties,
                                                                          placeholderProperties);
 
                         if (newFileGUID != null)
@@ -972,10 +1331,26 @@ public class DataFilesMonitorForTarget extends DirectoryToMonitor
 
                     Date fileLastModifiedDate = new Date(file.lastModified());
 
+                    boolean updateNeeded = false;
+
                     if ((dataFileProperties.getStoreUpdateTime() == null) || (fileLastModifiedDate.after(dataFileProperties.getStoreUpdateTime())))
                     {
                         properties.setStoreUpdateTime(fileLastModifiedDate);
+                        updateNeeded = true;
+                    }
 
+                    /*
+                     * The file may have been catalogued before the layout was attached to the folder, or the
+                     * layout may have changed.
+                     */
+                    if (this.isArtifactRoleChanged(dataFileProperties))
+                    {
+                        properties.setArtifactRole(observedArtifactRole);
+                        updateNeeded = true;
+                    }
+
+                    if (updateNeeded)
+                    {
                         if (fileClient.updateAsset(cataloguedElement.getElementHeader().getGUID(), fileClient.getUpdateOptions(true), properties))
                         {
                             logRecord(methodName,

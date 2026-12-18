@@ -26,8 +26,13 @@ public class AuditLog extends MessageFormatter
     private final AuditLogDestination        destination;          /* Initialized in the constructor */
     private final AuditLogReportingComponent reportingComponent;   /* Initialized in the constructor */
 
-    protected List<AuditLog>            childAuditLogs         = new ArrayList<>();
+    protected List<AuditLog>            childAuditLogs         = new ArrayList<>();   /* Guarded by synchronizing on itself */
     protected AuditLogActivity          auditLogActivity       = new AuditLogActivity();
+
+    /*
+     * The audit log that created this one with createNewAuditLog(), so release() can remove it from its parent.
+     */
+    private volatile AuditLog parentAuditLog = null;
 
 
     /**
@@ -99,11 +104,69 @@ public class AuditLog extends MessageFormatter
                                               componentWikiURL);
 
         log.debug("New audit log for component {}", componentName);
-        childAuditLogs.add(childAuditLog);
-        log.debug("Current Tree {}", childAuditLogs.toString());
-
+        addChildAuditLog(childAuditLog);
 
         return childAuditLog;
+    }
+
+
+    /**
+     * Add an audit log created by this audit log to its list of children, so that it is included in this
+     * audit log's report.
+     *
+     * @param childAuditLog new child audit log
+     */
+    protected void addChildAuditLog(AuditLog childAuditLog)
+    {
+        if (childAuditLog != null)
+        {
+            childAuditLog.parentAuditLog = this;
+
+            synchronized (childAuditLogs)
+            {
+                childAuditLogs.add(childAuditLog);
+            }
+        }
+    }
+
+
+    /**
+     * Remove a child audit log from this audit log.  Its activity is no longer included in this audit log's report,
+     * and it can be garbage collected once its component no longer uses it.  Records logged through the child
+     * audit log after it is released still go to the destination.
+     *
+     * @param childAuditLog child audit log to release
+     */
+    public void releaseChildAuditLog(AuditLog childAuditLog)
+    {
+        if (childAuditLog != null)
+        {
+            synchronized (childAuditLogs)
+            {
+                childAuditLogs.removeIf(child -> child == childAuditLog);
+            }
+
+            if (childAuditLog.parentAuditLog == this)
+            {
+                childAuditLog.parentAuditLog = null;
+            }
+        }
+    }
+
+
+    /**
+     * Release this audit log from the audit log that created it.  This is called when the component using
+     * this audit log is shutting down.  Without it, the parent audit log keeps every child it has created
+     * for the life of the server.  It does nothing if this audit log has no parent or has already been released.
+     */
+    public void release()
+    {
+        AuditLog parent = parentAuditLog;
+
+        if (parent != null)
+        {
+            parent.releaseChildAuditLog(this);
+        }
     }
 
 
@@ -349,11 +412,18 @@ public class AuditLog extends MessageFormatter
 
         report.setReportingComponent(reportingComponent);
 
-        if (! childAuditLogs.isEmpty())
+        List<AuditLog> currentChildAuditLogs;
+
+        synchronized (childAuditLogs)
+        {
+            currentChildAuditLogs = new ArrayList<>(childAuditLogs);
+        }
+
+        if (! currentChildAuditLogs.isEmpty())
         {
             List<AuditLogReport>  nestedReports = new ArrayList<>();
 
-            for (AuditLog auditLog : childAuditLogs)
+            for (AuditLog auditLog : currentChildAuditLogs)
             {
                 if (auditLog != null)
                 {

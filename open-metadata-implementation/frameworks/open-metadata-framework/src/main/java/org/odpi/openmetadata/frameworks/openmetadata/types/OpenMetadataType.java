@@ -103,7 +103,7 @@ public enum OpenMetadataType
     /* Area 0 - Basic definitions and Infrastructure                                                                               */
     /* ============================================================================================================================*/
 
-    /* Model 0010 Basic Model */
+    /* Model 0010 Base Model */
 
     /**
      * Common root for all open metadata entity types.
@@ -213,7 +213,6 @@ public enum OpenMetadataType
                   "An open metadata entity that has a unique identifier.",
                   ReferenceableProperties.class),
 
-
     /**
      * An open metadata entity that has lifecycle states to support an authoring workflow..
      */
@@ -275,6 +274,8 @@ public enum OpenMetadataType
                              SampleDataProperties.class,
                              OpenMetadataRelationshipPurpose.ASSOCIATION),
 
+    /* Model 0011 Templates */
+
     /**
      * Marks the referenceable as a template for creating new objects.
      */
@@ -319,6 +320,8 @@ public enum OpenMetadataType
                               SourcedFromProperties.class,
                               OpenMetadataRelationshipPurpose.ACTIVITY),
 
+    /* Model 0012 Search Keywords */
+
     /**
      * A shareable keyword to help locating relevant assets.
      */
@@ -339,6 +342,8 @@ public enum OpenMetadataType
                                      "Provides a link to a keyword that helps to identify specific elements in a search.",
                                      SearchKeywordLinkProperties.class,
                                      OpenMetadataRelationshipPurpose.ATTACHMENT),
+
+    /* Model 0013 Actions */
 
     /**
      * An action that has been identified to support the development, improvement, or remedy of an object or situation.
@@ -382,6 +387,8 @@ public enum OpenMetadataType
                                "Associates an action with one or more elements to work on.",
                                ActionTargetProperties.class,
                                OpenMetadataRelationshipPurpose.ACTIVITY),
+
+    /* Model 0014 External References */
 
     /**
      * Link to external information.
@@ -434,7 +441,6 @@ public enum OpenMetadataType
                          "A link to a data set on an external site.",
                          ExternalDataSourceProperties.class),
 
-
     /**
      * A link to a model on an external site.
      */
@@ -444,6 +450,8 @@ public enum OpenMetadataType
                           "ffa65091-ebc3-4722-b1bb-f038bff0def6",
                           "A link to a data set on an external site.",
                           ExternalModelSourceProperties.class),
+
+    /* Model 0015 Linked Media Types */
 
     /**
      * Images, video, or sound media.
@@ -466,6 +474,8 @@ public enum OpenMetadataType
                                  MediaReferenceProperties.class,
                                  OpenMetadataRelationshipPurpose.ASSIGNMENT),
 
+    /* Model 0016 Cited Documents */
+
     /**
      * Images, video, or sound media.
      */
@@ -487,6 +497,8 @@ public enum OpenMetadataType
                                      CitedDocumentLinkProperties.class,
                                      OpenMetadataRelationshipPurpose.ASSIGNMENT),
 
+    /* Model 0017 External Identifiers */
+
     /**
      * Alternative identifier used in another system.
      */
@@ -507,6 +519,8 @@ public enum OpenMetadataType
                                   "Link between an external identifier and an asset or related item.",
                                   ExternalIdLinkProperties.class,
                                   OpenMetadataRelationshipPurpose.ASSIGNMENT),
+
+    /* Model 0018 Decisions */
 
     /**
      * Documents a decision that has been made.
@@ -540,6 +554,8 @@ public enum OpenMetadataType
                             AssessmentProperties.class,
                             OpenMetadataRelationshipPurpose.ASSIGNMENT),
 
+    /* Model 0019 More Information */
+
     /**
      * Link to indicate that a referenceable provides additional information about another referenceable.
      */
@@ -562,6 +578,8 @@ public enum OpenMetadataType
                                ResourceListProperties.class,
                                OpenMetadataRelationshipPurpose.ASSIGNMENT),
 
+    /* Model 0020 Property Facets */
+
     /**
      * Additional properties that support a particular vendor or service.
      */
@@ -571,7 +589,6 @@ public enum OpenMetadataType
                    "ff8c80af-5eb2-43a4-ae1c-1920d4a1a619",
                    "Additional properties that support a particular vendor or service.",
                    PropertyFacetProperties.class),
-
 
     /**
      * Link between a property facet and the element it relates to.
@@ -584,6 +601,8 @@ public enum OpenMetadataType
                                      ReferenceableFacetProperties.class,
                                      OpenMetadataRelationshipPurpose.ATTACHMENT),
 
+    /* Model 0021 Collections */
+
     /**
      * A group of related items.
      */
@@ -593,7 +612,6 @@ public enum OpenMetadataType
                "b5ff9f14-e7eb-465b-8803-b1ba6ea3a8afe",
                "A group of related items.",
                CollectionProperties.class),
-
 
     /**
      * Identifies a member of a collection.
@@ -687,7 +705,6 @@ public enum OpenMetadataType
                                    CollectionKindProperties.class,
                                    OpenMetadataClassificationPurpose.CATEGORY),
 
-
     /**
      * Defines a list of activities such as ToDos, Tasks, etc...
      */
@@ -718,6 +735,7 @@ public enum OpenMetadataType
                          "Defines a set of elements that are grouped under a particular namespace.",
                          NamespaceProperties.class),
 
+    /* Model 0022 Translations */
 
     /**
      * A collection of translated properties.
@@ -739,6 +757,8 @@ public enum OpenMetadataType
                                   "Links an entity to a collection of translated properties.",
                                   TranslationLinkProperties.class,
                                   OpenMetadataRelationshipPurpose.ATTACHMENT),
+
+    /* Model 0025 Locations */
 
     /**
      * A physical place, digital location or area.
@@ -827,6 +847,8 @@ public enum OpenMetadataType
                                    AdjacentLocationProperties.class,
                                    OpenMetadataRelationshipPurpose.PEER),
 
+    /* Model 0026 Endpoints */
+
     /**
      * Defines an endpoint associated with a server.
      */
@@ -848,6 +870,7 @@ public enum OpenMetadataType
              "Description of the network address and related information needed to call a software service.",
              EndpointProperties.class),
 
+    /* Model 0030 Operating Platforms */
 
     /**
      * Hardware and base software that supports an IT system.
@@ -923,6 +946,8 @@ public enum OpenMetadataType
                                              SoftwarePackageManifestProperties.class,
                                              OpenMetadataClassificationPurpose.CATEGORY),
 
+    /* Model 0035 Complex Hosts */
+
     /**
      * Named IT infrastructure system that supports multiple software platforms and servers.
      */
@@ -932,7 +957,6 @@ public enum OpenMetadataType
          "2f97b8f6-a136-4e30-8fc2-4fc129a4f272",
          "Named IT infrastructure system that supports multiple software platforms and servers.",
          HostProperties.class),
-
 
     /**
      * Identifies an IT Infrastructure asset that is deployed to a specific destination.
@@ -986,7 +1010,6 @@ public enum OpenMetadataType
                     "A virtual machine that uses a hypervisor to virtualize hardware.",
                     VirtualMachineProperties.class),
 
-
     /**
      * Container-based virtual host that mimics a cut-down operating system.
      */
@@ -996,6 +1019,8 @@ public enum OpenMetadataType
                       "af2ae526-9f7b-4244-9bfc-819b7a902cb6",
                       "Container-based virtual host that mimics a cut-down operating system.",
                       VirtualContainerProperties.class),
+
+    /* Model 0036 Storage */
 
     /**
      * A persistent storage volume.
@@ -1018,6 +1043,8 @@ public enum OpenMetadataType
                                   AttachedStorageProperties.class,
                                   OpenMetadataRelationshipPurpose.DEPLOYMENT),
 
+    /* Model 0037 Software Server Platforms */
+
     /**
      * Software services packaged as an operating system process to support a runtime environment for a virtual software server.
      */
@@ -1027,6 +1054,8 @@ public enum OpenMetadataType
                              "a69951e5-feab-4964-a23f-02d40a8f8938",
                              "Software services packaged as an operating system process to support a runtime environment for a virtual software server.",
                              SoftwareServerPlatformProperties.class),
+
+    /* Model 0040 Software Servers */
 
     /**
      * Software services to support a runtime environment for applications and data stores.
@@ -1038,6 +1067,8 @@ public enum OpenMetadataType
                     "Software services to support a runtime environment for applications and data stores.",
                     SoftwareServerProperties.class),
 
+    /* Model 0042 Software Capabilities */
+
     /**
      * A software implemented function such as a software service or engine.
      */
@@ -1047,7 +1078,6 @@ public enum OpenMetadataType
                         "7fb02c7c-4a41-455b-ab7e-73e0afe7789f",
                         "A software implemented function such as a software service or engine.",
                         SoftwareCapabilityProperties.class),
-
 
     /**
      * Identifies a software capability that is deployed to an instance of IT infrastructure.
@@ -1060,6 +1090,8 @@ public enum OpenMetadataType
                                                SupportedSoftwareCapabilityProperties.class,
                                                OpenMetadataRelationshipPurpose.DEPLOYMENT),
 
+    /* Model 0045 Servers and Assets */
+
     /**
      * Defines that a server capability is associated with an asset.
      */
@@ -1070,6 +1102,8 @@ public enum OpenMetadataType
                                       "Defines that a server capability is associated with an asset.",
                                       CapabilityAssetUseProperties.class,
                                       OpenMetadataRelationshipPurpose.DEPLOYMENT),
+
+    /* Model 0050 Applications and Processes */
 
     /**
      * A server capability supporting a specific business function.
@@ -1181,6 +1215,8 @@ public enum OpenMetadataType
                       "A capability that manages collections of descriptions about people, places, digital assets, things, ...",
                       InventoryCatalogProperties.class),
 
+    /* Model 0055 Data Processing Engines */
+
     /**
      * A programmable engine for running automated processes.
      */
@@ -1190,7 +1226,6 @@ public enum OpenMetadataType
            "8742ae9e-6ce4-48f1-baaf-8c7cae123092",
            "A programmable engine for running automated processes.",
            EngineProperties.class),
-
 
     /**
      * An engine capable of running a mixture of human and automated tasks as part of a workflow process.
@@ -1242,6 +1277,7 @@ public enum OpenMetadataType
                                "An engine capable of creating new data sets by dynamically combining data from one or more data stores or data sets.",
                                DataVirtualizationEngineProperties.class),
 
+    /* Model 0056 Resource Managers */
 
     /**
      * Defines a manager of resources.  Typically, a software capability or an asset.
@@ -1252,7 +1288,6 @@ public enum OpenMetadataType
                      "5116814c-5745-4b53-9a44-b68e4a07b045",
                      "Defines a manager of resources.  Typically, a software capability or an asset.",
                      ResourceManagerProperties.class),
-
 
     /**
      * Defines a software source code library that provides version control.
@@ -1354,6 +1389,8 @@ public enum OpenMetadataType
                                "Identifies a software capability as a manager of controlled documents and related media.",
                                ContentCollectionManagerProperties.class),
 
+    /* Model 0057 Software Services */
+
     /**
      * Defines a capability that provides externally callable functions to other services.
      */
@@ -1363,7 +1400,6 @@ public enum OpenMetadataType
                      "b3c83676-88a3-49a5-84d0-15c735dfcd91",
                      "Defines a capability that provides externally callable functions to other services.",
                      SoftwareServiceProperties.class),
-
 
     /**
      * A capability enabling a server to access an open metadata repository cohort.
@@ -1395,6 +1431,8 @@ public enum OpenMetadataType
                                       "A metadata repository's registration with an open metadata cohort.",
                                       MetadataCohortPeerProperties.class,
                                       OpenMetadataRelationshipPurpose.DEPLOYMENT),
+
+    /* Model 0070 Networks and Gateways */
 
     /**
      * Interconnectivity for systems.
@@ -1438,6 +1476,8 @@ public enum OpenMetadataType
                      VisibleEndpointProperties.class,
                      OpenMetadataRelationshipPurpose.DEPLOYMENT),
 
+    /* Model 0090 Cloud Platforms and Services */
+
     /**
      * A host supporting cloud services.
      */
@@ -1448,7 +1488,6 @@ public enum OpenMetadataType
                                   "A host supporting cloud services.",
                                   CloudProviderProperties.class,
                                   OpenMetadataClassificationPurpose.CATEGORY),
-
 
     /**
      * A software server platform supporting cloud services.
@@ -1472,7 +1511,6 @@ public enum OpenMetadataType
                                 CloudTenantProperties.class,
                                 OpenMetadataClassificationPurpose.CATEGORY),
 
-
     /**
      * A service running on a cloud platform.
      */
@@ -1484,10 +1522,7 @@ public enum OpenMetadataType
                                  CloudServiceProperties.class,
                                  OpenMetadataClassificationPurpose.CATEGORY),
 
-
-    /* ============================================================================================================================*/
-    /* Area 1 - Collaboration                                                                                                      */
-    /* ============================================================================================================================*/
+    /* Model 0110 Actors */
 
     /**
      * The representation of a person or group of people that are identified to perform an action or take on a responsibility.
@@ -1498,7 +1533,6 @@ public enum OpenMetadataType
           "93583bce-636d-4981-90db-729aafa6a76f",
           "The representation of a person or group of people that are identified to perform an action or take on a responsibility.",
           ActorProperties.class),
-
 
     /**
      * Description of a person, team or automated process that is working with data.
@@ -1531,6 +1565,8 @@ public enum OpenMetadataType
                                   ProfileIdentityProperties.class,
                                   OpenMetadataRelationshipPurpose.ASSIGNMENT),
 
+    /* Model 0111 Contact Details */
+
     /**
      * Information on how to send a message to an individual or automated process.
      */
@@ -1552,6 +1588,8 @@ public enum OpenMetadataType
                                  ContactThroughProperties.class,
                                  OpenMetadataRelationshipPurpose.ATTACHMENT),
 
+    /* Model 0112 People */
+
     /**
      * An individual.
      */
@@ -1572,6 +1610,8 @@ public enum OpenMetadataType
                       "Relationship identifying a person's peer network.",
                       PeerProperties.class,
                       OpenMetadataRelationshipPurpose.PEER),
+
+    /* Model 0115 Teams */
 
     /**
      * Group of people working together.
@@ -1604,6 +1644,25 @@ public enum OpenMetadataType
                                 TeamStructureProperties.class,
                                 OpenMetadataRelationshipPurpose.MEMBERSHIP),
 
+    /**
+     * Person assigned to a team.
+     */
+    TEAM_MEMBER("46db26d5-abb2-538b-bc15-d62d373c5db6",
+                "TeamMember",
+                OpenMetadataWikiPages.MODEL_0115_TEAMS,
+                "69b06feb-3880-4796-ae15-f85fcce35900",
+                "Person assigned to a team."),
+
+    /**
+     * Person leading a team.
+     */
+    TEAM_LEADER("36db26d5-abb2-439b-bc15-d62d373c5db6",
+                "TeamLeader",
+                OpenMetadataWikiPages.MODEL_0115_TEAMS,
+                "021c3a71-c912-49e1-a099-1866746e4825",
+                "Person leading a team."),
+
+    /* Model 0117 IT Profiles */
 
     /**
      * Descriptive details about a processing engine or other IT infrastructure.
@@ -1625,6 +1684,8 @@ public enum OpenMetadataType
                                            "Link between an ITProfile and the asset for the piece of infrastructure it describes.",
                                            ITInfrastructureProfileProperties.class,
                                            OpenMetadataRelationshipPurpose.ASSIGNMENT),
+
+    /* Model 0118 Actor Roles */
 
     /**
      * A collection of related responsibilities.
@@ -1688,7 +1749,6 @@ public enum OpenMetadataType
                     "A role performed by some software automation.",
                     ITProfileRoleProperties.class),
 
-
     /**
      * Relationship identifying a software automation executable's roles.
      */
@@ -1700,24 +1760,7 @@ public enum OpenMetadataType
                                              ITProfileRoleAppointmentProperties.class,
                                              OpenMetadataRelationshipPurpose.ASSIGNMENT),
 
-
-    /**
-     * Person assigned to a team.
-     */
-    TEAM_MEMBER("46db26d5-abb2-538b-bc15-d62d373c5db6",
-                "TeamMember",
-                OpenMetadataWikiPages.MODEL_0119_TEAM_ROLES,
-                "69b06feb-3880-4796-ae15-f85fcce35900",
-                "Person assigned to a team."),
-
-    /**
-     * Person leading a team.
-     */
-    TEAM_LEADER("36db26d5-abb2-439b-bc15-d62d373c5db6",
-                "TeamLeader",
-                OpenMetadataWikiPages.MODEL_0119_TEAM_ROLES,
-                "021c3a71-c912-49e1-a099-1866746e4825",
-                "Person leading a team."),
+    /* Model 0120 Assignment Scopes */
 
     /**
      * Links a profile, role, or project to the elements that they are responsible for managing.
@@ -1741,6 +1784,7 @@ public enum OpenMetadataType
                            ScopedByProperties.class,
                            OpenMetadataRelationshipPurpose.ASSIGNMENT),
 
+    /* Model 0125 Contribution */
 
     /**
      * Relationship identifying an actor's contribution record.
@@ -1763,6 +1807,7 @@ public enum OpenMetadataType
                         "A record of the contribution of an actor profile.",
                         ContributionRecordProperties.class),
 
+    /* Model 0130 Projects */
 
     /**
      * An organized activity, typically to achieve a well-defined goal.
@@ -1904,6 +1949,8 @@ public enum OpenMetadataType
                                  InvestigationProperties.class,
                                  OpenMetadataClassificationPurpose.CATEGORY),
 
+    /* Model 0135 Actions For People */
+
     /**
      * Two or more people come together to discuss a topic, agree and action or exchange information.
      */
@@ -1923,7 +1970,6 @@ public enum OpenMetadataType
           "12780d85-66e8-45b3-9d0e-ef4bebbf1ed9",
           "A request for an individual to perform an action.",
           ToDoProperties.class),
-
 
     /**
      * A review of the suitability, quality or correctness of the elements linked as action targets.
@@ -1945,7 +1991,6 @@ public enum OpenMetadataType
                  "Information for an actor.",
                  NotificationProperties.class),
 
-
     /**
      * Details of an activity performed by an actor.
      */
@@ -1955,7 +2000,6 @@ public enum OpenMetadataType
                    "e459f3ba-2a7d-4bf3-9073-7c7088d417ad",
                    "Details of an activity performed by an actor.",
                    ActivityEntryProperties.class),
-
 
     /**
      * Entry in a blog published by an actor.
@@ -1967,7 +2011,6 @@ public enum OpenMetadataType
                "Entry in a blog published by an actor.",
                BlogEntryProperties.class),
 
-
     /**
      * Private journal entry by an actor.
      */
@@ -1978,6 +2021,7 @@ public enum OpenMetadataType
                   "Private journal entry by an actor.",
                   JournalEntryProperties.class),
 
+    /* Model 0140 Communities */
 
     /**
      * A group of people with a common interest or skill.
@@ -1997,6 +2041,8 @@ public enum OpenMetadataType
                      OpenMetadataWikiPages.MODEL_0140_COMMUNITIES,
                      "38833f01-dbad-4cf7-b825-54a9a97d6d78",
                      "A person who has joined a community."),
+
+    /* Model 0145 Perspectives */
 
     /**
      * A context for an actor and how they are likely to process information based on their skills, current context, and background.
@@ -2039,6 +2085,7 @@ public enum OpenMetadataType
                                       AssociatedSkillSetProperties.class,
                                       OpenMetadataRelationshipPurpose.ASSIGNMENT),
 
+    /* Model 0150 Feedback */
 
     /**
      * Quantitative feedback related to an item.
@@ -2135,6 +2182,8 @@ public enum OpenMetadataType
                               AttachedTagProperties.class,
                               OpenMetadataRelationshipPurpose.ATTACHMENT),
 
+    /* Model 0155 Crowd Sourcing */
+
     /**
      * Person contributing new content.
      */
@@ -2154,6 +2203,8 @@ public enum OpenMetadataType
                                              "Defines one of the actors contributing content to a new description or asset.",
                                              CrowdSourcingContributionProperties.class,
                                              OpenMetadataRelationshipPurpose.ACTIVITY),
+
+    /* Model 0160 Notes */
 
     /**
      * An ordered list of related notes.
@@ -2206,10 +2257,7 @@ public enum OpenMetadataType
                     "58213b72-68b7-4259-938c-f0f5c59396b0",
                     "A person adding notes to a note log."),
 
-
-    /* ============================================================================================================================*/
-    /* Area 2 - Assets                                                                                                             */
-    /* ============================================================================================================================*/
+    /* Model 0201 Connectors and Connections */
 
     CONNECTION("114e9f8f-5ff3-4c32-bd37-a7eb42712253",
                "Connection",
@@ -2249,6 +2297,8 @@ public enum OpenMetadataType
                                            "A link between a connection and the connector type that should be used.",
                                            ConnectionConnectorTypeProperties.class,
                                            OpenMetadataRelationshipPurpose.DEFINITION),
+
+    /* Model 0205 Connection Linkage */
 
     /**
      * A connector for a virtual resource that needs to retrieve data from multiple places.
@@ -2292,6 +2342,8 @@ public enum OpenMetadataType
                                   "Link between an asset and the connection to its digital resource.",
                                   AssetConnectionProperties.class,
                                   OpenMetadataRelationshipPurpose.STRUCTURAL),
+
+    /* Model 0208 Data Values */
 
     /**
      * Describes a particular data value, which may be a primitive value or a complex value such as an array, map, nested structure, multidimensional cube, or graph.
@@ -2346,6 +2398,8 @@ public enum OpenMetadataType
                                      EmbeddedDataValueProperties.class,
                                      OpenMetadataRelationshipPurpose.STRUCTURAL),
 
+    /* Model 0210 Data Stores */
+
     /**
      * Collection of related data, not necessarily stored together.
      */
@@ -2365,7 +2419,6 @@ public enum OpenMetadataType
                "186e8199-1987-4578-9799-c13a8eaa08b6",
                "A physical store of data.",
                DataStoreProperties.class),
-
 
     /**
      * Links a data store to a persistent storage volume.
@@ -2388,17 +2441,6 @@ public enum OpenMetadataType
                               "Identifies the scope of the data stored in the digital resource(s).",
                               DataScopeProperties.class,
                               OpenMetadataClassificationPurpose.GOVERNANCE),
-
-    /**
-     * Statistics about the runs of a process, maintained as its runs are observed.
-     */
-    RUN_METRICS_CLASSIFICATION("93cb37c2-df62-44d9-a142-7c41bee70798",
-                               "RunMetrics",
-                               OpenMetadataWikiPages.MODEL_0215_SOFTWARE_COMPONENTS,
-                               "3b73ed6a-944f-4603-85ca-7319100ba2ff",
-                               "Statistics about the runs of a process, maintained as its runs are observed: how many times it has run, when, for how long and how much data it handled.",
-                               RunMetricsProperties.class,
-                               OpenMetadataClassificationPurpose.ANALYTICAL),
 
     /**
      * Description for how data is organized and represented in a data asset.
@@ -2432,6 +2474,8 @@ public enum OpenMetadataType
                                   DataSetContentProperties.class,
                                   OpenMetadataRelationshipPurpose.DESIGN_LINEAGE),
 
+    /* Model 0211 Tabular Data Sets */
+
     /**
      * Collection of related data, not necessarily stored together.
      */
@@ -2442,7 +2486,6 @@ public enum OpenMetadataType
                      "A collection of data organized as tabular data.",
                      TabularDataSetProperties.class),
 
-
     /**
      * Collection of related tabular data sets, not necessarily stored together.
      */
@@ -2452,6 +2495,8 @@ public enum OpenMetadataType
                                 "67eadc07-e623-43bc-802e-fd465a3e12ac",
                                 "Collection of related tabular data sets, not necessarily stored together.",
                                 TabularDataSetCollectionProperties.class),
+
+    /* Model 0212 Deployed APIs */
 
     /**
      * A callable interface running at an endpoint.
@@ -2506,6 +2551,19 @@ public enum OpenMetadataType
                                        "Identifies an API that sends out events to other listening components.",
                                        PublisherInterfaceProperties.class,
                                        OpenMetadataClassificationPurpose.CATEGORY),
+
+    /* Model 0215 Software Components */
+
+    /**
+     * Statistics about the runs of a process, maintained as its runs are observed.
+     */
+    RUN_METRICS_CLASSIFICATION("93cb37c2-df62-44d9-a142-7c41bee70798",
+                               "RunMetrics",
+                               OpenMetadataWikiPages.MODEL_0215_SOFTWARE_COMPONENTS,
+                               "3b73ed6a-944f-4603-85ca-7319100ba2ff",
+                               "Statistics about the runs of a process, maintained as its runs are observed: how many times it has run, when, for how long and how much data it handled.",
+                               RunMetricsProperties.class,
+                               OpenMetadataClassificationPurpose.ANALYTICAL),
 
     /**
      * A packaged and deployed software component supporting a well-defined function.
@@ -2568,6 +2626,8 @@ public enum OpenMetadataType
                                    ProcessHierarchyProperties.class,
                                    OpenMetadataRelationshipPurpose.STRUCTURAL),
 
+    /* Model 0217 Ports */
+
     /**
      * An interface where data flows in and/or out of a process.
      */
@@ -2619,6 +2679,8 @@ public enum OpenMetadataType
                                  "A relationship between a parent (composed) process port and a port from a more granular process.  The relationship shows where data passed to the parent process is directed.",
                                  PortDelegationProperties.class,
                                  OpenMetadataRelationshipPurpose.STRUCTURAL),
+
+    /* Model 0220 Files and Folders */
 
     /**
      * A description of a folder (directory) in a file system.
@@ -2753,6 +2815,8 @@ public enum OpenMetadataType
                          "A data set that consists of a collection files (do not need to be co-located).",
                          DataFileCollectionProperties.class),
 
+    /* Model 0221 Document Stores */
+
     /**
      * A group of related media files.
      */
@@ -2854,6 +2918,7 @@ public enum OpenMetadataType
                 "A file containing an image described using mathematical formulas.",
                 VectorFileProperties.class),
 
+    /* Model 0222 Graph Stores */
 
     /**
      * Identifies a data store as one that contains one or more graphs.
@@ -2865,6 +2930,8 @@ public enum OpenMetadataType
                 "Identifies a data store as one that contains one or more graphs.",
                 GraphStoreProperties.class),
 
+    /* Model 0223 Events and Logs */
+
     /**
      * A location for storing and distributing related events.
      */
@@ -2874,7 +2941,6 @@ public enum OpenMetadataType
           "a724d481-625b-4855-bc29-76f90983311f",
           "A location for storing and distributing related events.",
           TopicProperties.class),
-
 
     /**
      * "Identifies a data file as one containing log records."
@@ -2896,6 +2962,8 @@ public enum OpenMetadataType
                                 "Defines destination information for the log of activity associated with an element.",
                                 AssociatedLogProperties.class,
                                 OpenMetadataRelationshipPurpose.ASSIGNMENT),
+
+    /* Model 0224 Databases */
 
     /**
      * A data store.
@@ -2927,6 +2995,8 @@ public enum OpenMetadataType
                              "A collection of database tables and views running in a database server.",
                              DeployedDatabaseSchemaProperties.class),
 
+    /* Model 0225 Metadata Repositories */
+
     /**
      * A data store containing metadata.
      */
@@ -2957,6 +3027,8 @@ public enum OpenMetadataType
                         "A data set containing metadata.",
                         MetadataCollectionProperties.class),
 
+    /* Model 0226 Archive Files */
+
     /**
      * A file containing compressed files.  These files may be organized into a directory (folder) structure.
      */
@@ -2977,6 +3049,8 @@ public enum OpenMetadataType
                                   "Links an archive to a collection that has a description of the archive's contents as its members.",
                                   ArchiveContentsProperties.class,
                                   OpenMetadataRelationshipPurpose.STRUCTURAL),
+
+    /* Model 0227 Keystores */
 
     /**
      * An encrypted data store containing authentication and related security information.
@@ -3009,6 +3083,8 @@ public enum OpenMetadataType
                                         UserAccountProfileProperties.class,
                                         OpenMetadataClassificationPurpose.ANALYTICAL),
 
+    /* Model 0230 Code Tables */
+
     /**
      * A data set containing code values and their translations.
      */
@@ -3029,6 +3105,8 @@ public enum OpenMetadataType
                                  "A data set containing mappings between code values from different data sets.",
                                  ReferenceCodeMappingTableProperties.class),
 
+    /* Model 0235 Information View */
+
     /**
      * An asset supported by data virtualization technology.
      */
@@ -3038,7 +3116,6 @@ public enum OpenMetadataType
                      "c0709c9e-8ff8-4af3-8b5d-85d89355bf64",
                      "An asset supported by data virtualization technology.",
                      InformationViewProperties.class),
-
 
     /**
      * A virtual asset that can be called as a table through a SQL-like API.
@@ -3050,15 +3127,7 @@ public enum OpenMetadataType
                              "A virtual asset that can be called as a table through a SQL-like API.",
                              VirtualRelationalTableProperties.class),
 
-    /**
-     * A template for generating a report.
-     */
-    REPORT_TYPE("ed53a480-e6d4-44f1-aac7-3fac60bbb00e",
-                "ReportType",
-                OpenMetadataWikiPages.MODEL_0582_REPORT_SPECIFICATIONS,
-                "b7ba1739-bf1d-4c12-aa3f-dd5ef8dc7674",
-                "A template for generating a report.",
-                ReportTypeProperties.class),
+    /* Model 0239 Reports */
 
     /**
      * A collection of data items that describe a situation.  This is an instance of a report.
@@ -3069,27 +3138,6 @@ public enum OpenMetadataType
            "c01207de-0f57-491a-9377-84b80317c81e",
            "A collection of data items that describe a situation.  This is an instance of a report.",
            ReportProperties.class),
-
-    /**
-     * A report type for reports about open lineage and related data.
-     */
-    REPORT_SPEC("6181f932-3606-4486-9c3f-51a3d75ca3c8",
-                "ReportSpec",
-                OpenMetadataWikiPages.MODEL_0582_REPORT_SPECIFICATIONS,
-                "4bc9e8e6-c0e5-4b31-8136-ee995c199939",
-                "A report type for reports about open lineage and related data.",
-                ReportSpecProperties.class),
-
-    /**
-     * Links a report type to a report that was generated using this type.
-     */
-    REPORT_TYPE_INSTANCE_RELATIONSHIP("e2c1f80e-4093-4993-824d-24b5d10c27cc",
-                                      "ReportTypeInstance",
-                                      OpenMetadataWikiPages.MODEL_0582_REPORT_SPECIFICATIONS,
-                                      "9700165d-8dc9-4645-b474-21918a6067ec",
-                                      "Links a report type to a report that was generated using this type.",
-                                      ReportTypeInstanceProperties.class,
-                                      OpenMetadataRelationshipPurpose.DEFINITION),
 
     /**
      * A collection of reports with the layout information needed to display them together.
@@ -3143,6 +3191,8 @@ public enum OpenMetadataType
          "18ae6f80-98de-4f05-8684-426a90523834",
          "A structure used to request new data.",
          FormProperties.class),
+
+    /* Model 0265 Analytics Assets */
 
     /**
      * A packaged and deployed analytics model.
@@ -3217,6 +3267,8 @@ public enum OpenMetadataType
                                 "Whether the content described by an element can be produced again from its inputs, which process produces it, how many of that process's inputs were found to be present, and an indication of what it costs to run.",
                                 DerivedDataProperties.class,
                                 OpenMetadataClassificationPurpose.DESCRIPTIVE),
+
+    /* Model 0280 Software Development Assets */
 
     /**
      * A text file containing a program written in a language that needs to be complied into an executable form before it can run.
@@ -3322,6 +3374,8 @@ public enum OpenMetadataType
                                         ReusableTechniqueUseProperties.class,
                                         OpenMetadataRelationshipPurpose.DEFINITION),
 
+    /* Model 0281 Software Modules */
+
     /**
      * A collection of artifacts that together can be used to create a runnable software component.
      */
@@ -3341,6 +3395,8 @@ public enum OpenMetadataType
                     "5df5953b-d43d-4979-bac2-fb77cf5ef7b8",
                     "A collection of software components that together can be used to create a useful, and potentially reusable, software component.",
                     SoftwareModuleProperties.class),
+
+    /* Model 0282 Released Software Components */
 
     /**
      * A software component that is released and available for use.
@@ -3374,10 +3430,7 @@ public enum OpenMetadataType
                                  SoftwareSourceProperties.class,
                                  OpenMetadataRelationshipPurpose.DEFINITION),
 
-
-    /* ============================================================================================================================*/
-    /* Area 3 - Glossary                                                                                                           */
-    /* ============================================================================================================================*/
+    /* Model 0310 Glossary */
 
     /**
      * A collection of related glossary terms.
@@ -3388,7 +3441,6 @@ public enum OpenMetadataType
              "a4b5347b-f9af-4669-bcc9-67eeb70fa6ed",
              "A collection of related glossary terms.",
              GlossaryProperties.class),
-
 
     /**
      * Identifies a glossary organized as a taxonomy.
@@ -3412,6 +3464,8 @@ public enum OpenMetadataType
                                         CanonicalVocabularyProperties.class,
                                         OpenMetadataClassificationPurpose.CATEGORY),
 
+    /* Model 0330 Terms */
+
     /**
      * A semantic description of something, such as a concept, object, asset, technology, role or group.
      */
@@ -3421,6 +3475,8 @@ public enum OpenMetadataType
                   "a1286149-2dae-414b-8913-462da900d395",
                   "A semantic description of something, such as a concept, object, asset, technology, role or group.",
                   GlossaryTermProperties.class),
+
+    /* Model 0340 Dictionary */
 
     /**
      * Identifies that this glossary term describes an activity.
@@ -3465,6 +3521,8 @@ public enum OpenMetadataType
                             "Identifies that this glossary term describes a question that a particular actor might ask.",
                             QuestionProperties.class,
                             OpenMetadataClassificationPurpose.CATEGORY),
+
+    /* Model 0350 Related Terms */
 
     /**
      * Link between similar glossary terms.
@@ -3554,6 +3612,8 @@ public enum OpenMetadataType
                            FollowOnProperties.class,
                            OpenMetadataRelationshipPurpose.ASSOCIATION),
 
+    /* Model 0360 Contexts */
+
     /**
      * Link between glossary terms where on describes the context where the other one is valid to use.
      */
@@ -3576,6 +3636,8 @@ public enum OpenMetadataType
                                       ContextDefinitionProperties.class,
                                       OpenMetadataClassificationPurpose.CATEGORY),
 
+    /* Model 0370 Semantic Assignment */
+
     /**
      * Links a glossary term to another element such as an asset or schema element to indicate that the data stored in the corresponding part of the digital resource has this meaning.
      */
@@ -3597,6 +3659,8 @@ public enum OpenMetadataType
                                      "Provides the semantic meaning of a definition by linking it to an appropriate glossary term.",
                                      SemanticDefinitionProperties.class,
                                      OpenMetadataRelationshipPurpose.DEFINITION),
+
+    /* Model 0385 Controlled Glossary Development */
 
     /**
      * A glossary holding copies of elements that are being edited.  The content is typically sourced from another collection.
@@ -3631,6 +3695,8 @@ public enum OpenMetadataType
                                       ScopingCollectionProperties.class,
                                       OpenMetadataClassificationPurpose.CATEGORY),
 
+    /* Model 0390 Glossary Projects */
+
     /**
      * Identifies a project that is defining new glossary terms and categories or maintaining an existing glossary.
      */
@@ -3641,6 +3707,8 @@ public enum OpenMetadataType
                                     "Identifies a project that is defining new glossary terms and categories or maintaining an existing glossary.",
                                     GlossaryProjectProperties.class,
                                     OpenMetadataClassificationPurpose.CATEGORY),
+
+    /* Model 0395 Supplementary Properties */
 
     /**
      * Identifies a glossary term that is being used to supplement asset descriptions.
@@ -3664,10 +3732,7 @@ public enum OpenMetadataType
                                           SupplementaryPropertiesProperties.class,
                                           OpenMetadataRelationshipPurpose.ATTACHMENT),
 
-
-    /* ============================================================================================================================*/
-    /* Area 4 - Governance                                                                                                         */
-    /* ============================================================================================================================*/
+    /* Model 0401 Governance Definitions */
 
     /**
      * Defines an aspect of the governance program.
@@ -3679,7 +3744,6 @@ public enum OpenMetadataType
                           "Defines an aspect of the governance program.",
                           GovernanceDefinitionProperties.class),
 
-
     /**
      * Shows the resources that are governed by a specific governance definition.
      */
@@ -3690,6 +3754,8 @@ public enum OpenMetadataType
                              "Shows the resources that are governed by a specific governance definition.",
                              GovernedByProperties.class,
                              OpenMetadataRelationshipPurpose.ASSIGNMENT),
+
+    /* Model 0405 Governance Drivers */
 
     /**
      * Defines a reason for having the governance program.
@@ -3774,6 +3840,8 @@ public enum OpenMetadataType
            "A description of a specific threat.",
            ThreatProperties.class),
 
+    /* Model 0415 Governance Responses */
+
     /**
      * Defines a goal or outcome expected from the organization.
      */
@@ -3814,7 +3882,6 @@ public enum OpenMetadataType
                         "Defines a preferred approach to managing or using data.",
                         GovernanceApproachProperties.class),
 
-
     /**
      * Defines a preferred approach to managing or using data.
      */
@@ -3847,6 +3914,8 @@ public enum OpenMetadataType
                                      GovernanceResponseProperties.class,
                                      OpenMetadataRelationshipPurpose.ASSOCIATION),
 
+    /* Model 0417 Governance Projects */
+
     /**
      * Identifies that a project is rolling out new capability to support the governance program.
      */
@@ -3858,6 +3927,8 @@ public enum OpenMetadataType
                                       GovernanceProjectProperties.class,
                                       OpenMetadataClassificationPurpose.CATEGORY),
 
+    /* Model 0420 Governance Controls */
+
     /**
      * An implementation of a governance capability.
      */
@@ -3867,37 +3938,6 @@ public enum OpenMetadataType
                        "e4de161c-7403-424a-a618-5f06bbf08a2c",
                        "An implementation of a governance capability.",
                        GovernanceControlProperties.class),
-
-    /**
-     * Describes a responsibility of a person, team or organization that supports the implementation of a governance driver.
-     */
-    GOVERNANCE_RESPONSIBILITY("89a76b24-deb8-45bf-9304-a578a610326f",
-                              "GovernanceResponsibility",
-                              OpenMetadataWikiPages.MODEL_0440_ORG_CONTROLS,
-                              "c6e947b0-13a6-4e2e-a410-17c0794db5a8",
-                              "Describes a responsibility of a person, team or organization that supports the implementation of a governance driver.",
-                              GovernanceResponsibilityProperties.class),
-
-    /**
-     * Describes a set of tasks that a person, team or organization performs to support the implementation of a governance driver.
-     */
-    GOVERNANCE_PROCEDURE("69055d10-51dc-4c2b-b21f-d76fad3f8ef3",
-                         "GovernanceProcedure",
-                         OpenMetadataWikiPages.MODEL_0440_ORG_CONTROLS,
-                         "09d402ba-d4bc-40f2-bdff-eba8ed7f79f1",
-                         "Describes a set of tasks that a person, team or organization performs to support the implementation of a governance driver.",
-                         GovernanceProcedureProperties.class),
-
-    /**
-     * Describes a set of tasks that a person, team or organization performs to support the implementation of a governance driver.
-     */
-    METHODOLOGY("173a4c2f-016b-4dd2-950a-6ab25bb48887",
-                "Methodology",
-                OpenMetadataWikiPages.MODEL_0440_ORG_CONTROLS,
-                "94a9c08c-f636-4ef0-baec-2c4920da6a60",
-                "Describes a system of ways of doing, teaching, or studying something.",
-                MethodologyProperties.class),
-
 
     /**
      * A link between a governance control and the governance policy it is supporting.
@@ -3921,6 +3961,8 @@ public enum OpenMetadataType
                                          GovernanceControlLinkProperties.class,
                                          OpenMetadataRelationshipPurpose.PEER),
 
+    /* Model 0422 Governed Data Classifications */
+
     /**
      * Defines the level of confidentiality of related data items.
      */
@@ -3931,7 +3973,6 @@ public enum OpenMetadataType
                                    "Defines the level of confidentiality of related data items.",
                                    ConfidentialityProperties.class,
                                    OpenMetadataClassificationPurpose.GOVERNANCE),
-
 
     /**
      * Defines the level of confidence that should be placed in the accuracy of related data items.
@@ -3976,6 +4017,8 @@ public enum OpenMetadataType
                           "Defines the severity of a situation described in the attached entity.",
                           ImpactProperties.class,
                           OpenMetadataClassificationPurpose.GOVERNANCE),
+
+    /* Model 0423 Security Definitions */
 
     /**
      * A collection of users.
@@ -4094,6 +4137,29 @@ public enum OpenMetadataType
                               OpenMetadataRelationshipPurpose.ASSIGNMENT),
 
     /**
+     * A statement of which controls from a standard apply to an organization, why, and how far each one has been implemented.
+     */
+    STATEMENT_OF_APPLICABILITY("57f60046-aa59-4f0e-bc09-08714d40d4f5",
+                               "StatementOfApplicability",
+                               OpenMetadataWikiPages.MODEL_0423_SECURITY_DEFINITIONS,
+                               "aab8ed40-0220-441f-b2e5-5a683e368579",
+                               "A statement of which controls from a standard apply to an organization, why, and how far each one has been implemented.",
+                               StatementOfApplicabilityProperties.class),
+
+    /**
+     * Records whether a control from a standard applies within the scope of a statement of applicability, and how far it has been implemented.
+     */
+    CONTROL_APPLICABILITY_RELATIONSHIP("92562d3e-1838-4a86-9295-8b39d80c3773",
+                                       "ControlApplicability",
+                                       OpenMetadataWikiPages.MODEL_0423_SECURITY_DEFINITIONS,
+                                       "fb68b45d-0c3e-4222-ac08-4cbc94232519",
+                                       "Records whether a control from a standard applies within the scope of a statement of applicability, and how far it has been implemented.",
+                                       ControlApplicabilityProperties.class,
+                                       OpenMetadataRelationshipPurpose.ASSOCIATION),
+
+    /* Model 0424 Governance Zones */
+
+    /**
      * Defines the element's membership of the governance zones.
      */
     ZONE_MEMBERSHIP_CLASSIFICATION("52993f4b-d853-47ae-a2e6-f22b96863533",
@@ -4136,6 +4202,8 @@ public enum OpenMetadataType
                                 ZoneHierarchyProperties.class,
                                 OpenMetadataRelationshipPurpose.MEMBERSHIP),
 
+    /* Model 0425 Subject Areas */
+
     /**
      * Defines a collection of glossary elements that are related to a topic.
      */
@@ -4157,15 +4225,7 @@ public enum OpenMetadataType
                                         SubjectAreaHierarchyProperties.class,
                                         OpenMetadataRelationshipPurpose.MEMBERSHIP),
 
-    /**
-     * Technical control expressed as a logic expression.
-     */
-    GOVERNANCE_RULE("8f954380-12ce-4a2d-97c6-9ebe250fecf8",
-                    "GovernanceRule",
-                    OpenMetadataWikiPages.MODEL_0450_GOVERNANCE_ROLLOUT,
-                    "d9ed4134-cad6-4d47-9613-68325fca3430",
-                    "Technical control expressed as a logic expression.",
-                    GovernanceRuleProperties.class),
+    /* Model 0430 Development Controls */
 
     /**
      * Identifies the scope of data for a particular type of processing. The attributes of this governance definition identify the scope of the data in space and time.
@@ -4197,59 +4257,7 @@ public enum OpenMetadataType
                       ".",
                       ResearchQuestionProperties.class),
 
-
-    /**
-     * The set of behaviour-related objectives that an asset or capability seeks to achieve.
-     */
-    SERVICE_LEVEL_OBJECTIVE("22c4e433-1b87-4446-840a-03f83d2dc113",
-                            "ServiceLevelObjective",
-                            OpenMetadataWikiPages.MODEL_0440_ORG_CONTROLS,
-                            "6eac0c8f-1265-43b2-8307-c270053bc800",
-                            "The set of behaviour-related objectives that an asset or capability seeks to achieve.",
-                            ServiceLevelObjectiveProperties.class),
-
-    /**
-     * Technical control expressed as one or more actions.
-     */
-    GOVERNANCE_ACTION("b68b5d9d-6b79-4f3a-887f-ec0f81c54aea",
-                      "GovernanceAction",
-                      OpenMetadataWikiPages.MODEL_0462_GOVERNANCE_ACTION_PROCESSES,
-                      "2e184032-436b-48ff-b5a2-93cc1bec250b",
-                      "Technical control expressed as one or more actions.",
-                      GovernanceActionProperties.class),
-
-    /**
-     * A definition of a situation that should be detected and acted upon.
-     */
-    NOTIFICATION_TYPE("7eac2b07-9942-4d9b-9c5c-899289b0b1a5",
-                      "NotificationType",
-                      OpenMetadataWikiPages.MODEL_0451_NOTIFICATIONS,
-                      "44440e36-3fc0-4b27-81a7-2baa89eb93a3",
-                      "A definition of a situation that should be detected and acted upon.",
-                      NotificationTypeProperties.class),
-
-    /**
-     * An element that will act on the instance of notification.
-     */
-    NOTIFICATION_SUBSCRIBER_RELATIONSHIP("9ba4b190-43ff-484e-b5f5-322dce3760d6",
-                                         "NotificationSubscriber",
-                                         OpenMetadataWikiPages.MODEL_0451_NOTIFICATIONS,
-                                         "8ca8e5e9-0e09-4448-a739-fc5c8430a087",
-                                         "An element that will act on the instance of notification.",
-                                         NotificationSubscriberProperties.class,
-                                         OpenMetadataRelationshipPurpose.ACTION),
-
-    /**
-     * An element that needs to be monitored to support a notification type.
-     */
-    MONITORED_RESOURCE_RELATIONSHIP("5c3b0f7a-60ab-431b-a041-52094aaf63d4",
-                                    "MonitoredResource",
-                                    OpenMetadataWikiPages.MODEL_0451_NOTIFICATIONS,
-                                    "605fdf3c-655a-499a-a495-8fe39aa93b67",
-                                    "An element that needs to be monitored to support a notification type.",
-                                    MonitoredResourceProperties.class,
-                                    OpenMetadataRelationshipPurpose.ACTION),
-
+    /* Model 0435 Policy Management Capabilities */
 
     /**
      * Describes the capability where policies are managed.
@@ -4261,6 +4269,7 @@ public enum OpenMetadataType
                                            "Describes the capability where policies are managed.",
                                            PolicyManagementPointProperties.class,
                                            OpenMetadataClassificationPurpose.GOVERNANCE_IMPLEMENTATION),
+
     /**
      * Describes the capability where policies are maintained.
      */
@@ -4316,6 +4325,8 @@ public enum OpenMetadataType
                                           PolicyRetrievalPointProperties.class,
                                           OpenMetadataClassificationPurpose.GOVERNANCE_IMPLEMENTATION),
 
+    /* Model 0438 Naming Standards */
+
     /**
      * Describes a parsing rule used to create compliant names.
      */
@@ -4335,16 +4346,6 @@ public enum OpenMetadataType
                          "6091f501-63ca-4d5f-89e7-d82a567a71e2",
                          "A rule that requires the files and directories beneath a directory to follow a defined layout.",
                          LayoutStandardRuleProperties.class),
-
-    /**
-     * A rule that checks the quality of data, for example that a data field has no null values or that a data set has an expected number of rows.
-     */
-    DATA_QUALITY_RULE("b0546c6b-c364-47d7-9efa-4b07d542594a",
-                      "DataQualityRule",
-                      OpenMetadataWikiPages.MODEL_0450_GOVERNANCE_ROLLOUT,
-                      "dc0bb1c0-0a9f-4f0f-946b-905d56032ead",
-                      "A rule that checks the quality of data, for example that a data field has no null values or that a data set has an expected number of rows.",
-                      DataQualityRuleProperties.class),
 
     /**
      * Describes a collection of related naming standard rules.
@@ -4400,6 +4401,47 @@ public enum OpenMetadataType
                                                NamingStandardsVocabularyProperties.class,
                                                OpenMetadataClassificationPurpose.CATEGORY),
 
+    /* Model 0440 Organizational Controls */
+
+    /**
+     * Describes a responsibility of a person, team or organization that supports the implementation of a governance driver.
+     */
+    GOVERNANCE_RESPONSIBILITY("89a76b24-deb8-45bf-9304-a578a610326f",
+                              "GovernanceResponsibility",
+                              OpenMetadataWikiPages.MODEL_0440_ORG_CONTROLS,
+                              "c6e947b0-13a6-4e2e-a410-17c0794db5a8",
+                              "Describes a responsibility of a person, team or organization that supports the implementation of a governance driver.",
+                              GovernanceResponsibilityProperties.class),
+
+    /**
+     * Describes a set of tasks that a person, team or organization performs to support the implementation of a governance driver.
+     */
+    GOVERNANCE_PROCEDURE("69055d10-51dc-4c2b-b21f-d76fad3f8ef3",
+                         "GovernanceProcedure",
+                         OpenMetadataWikiPages.MODEL_0440_ORG_CONTROLS,
+                         "09d402ba-d4bc-40f2-bdff-eba8ed7f79f1",
+                         "Describes a set of tasks that a person, team or organization performs to support the implementation of a governance driver.",
+                         GovernanceProcedureProperties.class),
+
+    /**
+     * Describes a set of tasks that a person, team or organization performs to support the implementation of a governance driver.
+     */
+    METHODOLOGY("173a4c2f-016b-4dd2-950a-6ab25bb48887",
+                "Methodology",
+                OpenMetadataWikiPages.MODEL_0440_ORG_CONTROLS,
+                "94a9c08c-f636-4ef0-baec-2c4920da6a60",
+                "Describes a system of ways of doing, teaching, or studying something.",
+                MethodologyProperties.class),
+
+    /**
+     * The set of behaviour-related objectives that an asset or capability seeks to achieve.
+     */
+    SERVICE_LEVEL_OBJECTIVE("22c4e433-1b87-4446-840a-03f83d2dc113",
+                            "ServiceLevelObjective",
+                            OpenMetadataWikiPages.MODEL_0440_ORG_CONTROLS,
+                            "6eac0c8f-1265-43b2-8307-c270053bc800",
+                            "The set of behaviour-related objectives that an asset or capability seeks to achieve.",
+                            ServiceLevelObjectiveProperties.class),
 
     /**
      * The set of entitlements, restrictions, and obligations associated with an agreement, license etc.
@@ -4431,15 +4473,7 @@ public enum OpenMetadataType
                        "A specific type of certification required by a regulation or governance process.",
                        CertificationTypeProperties.class),
 
-    /**
-     * A statement of which controls from a standard apply to an organization, why, and how far each one has been implemented.
-     */
-    STATEMENT_OF_APPLICABILITY("57f60046-aa59-4f0e-bc09-08714d40d4f5",
-                               "StatementOfApplicability",
-                               OpenMetadataWikiPages.MODEL_0423_SECURITY_DEFINITIONS,
-                               "aab8ed40-0220-441f-b2e5-5a683e368579",
-                               "A statement of which controls from a standard apply to an organization, why, and how far each one has been implemented.",
-                               StatementOfApplicabilityProperties.class),
+    /* Model 0445 Governance Roles */
 
     /**
      * Who is responsible for making decisions on the management and governance of this element.
@@ -4543,6 +4577,28 @@ public enum OpenMetadataType
                     "13a43ee5-acad-4e67-a4d2-4f4d87e1abea",
                     "An ownership role for a particular type of data value.  This may be stored as data fields in multiple assets and this person typically owns the end-to-end validation of the values as they move from asset to asset."),
 
+    /* Model 0450 Governance Rollout */
+
+    /**
+     * Technical control expressed as a logic expression.
+     */
+    GOVERNANCE_RULE("8f954380-12ce-4a2d-97c6-9ebe250fecf8",
+                    "GovernanceRule",
+                    OpenMetadataWikiPages.MODEL_0450_GOVERNANCE_ROLLOUT,
+                    "d9ed4134-cad6-4d47-9613-68325fca3430",
+                    "Technical control expressed as a logic expression.",
+                    GovernanceRuleProperties.class),
+
+    /**
+     * A rule that checks the quality of data, for example that a data field has no null values or that a data set has an expected number of rows.
+     */
+    DATA_QUALITY_RULE("b0546c6b-c364-47d7-9efa-4b07d542594a",
+                      "DataQualityRule",
+                      OpenMetadataWikiPages.MODEL_0450_GOVERNANCE_ROLLOUT,
+                      "dc0bb1c0-0a9f-4f0f-946b-905d56032ead",
+                      "A rule that checks the quality of data, for example that a data field has no null values or that a data set has an expected number of rows.",
+                      DataQualityRuleProperties.class),
+
     /**
      * A definition for how the effectiveness of the governance program is measured.
      */
@@ -4586,6 +4642,42 @@ public enum OpenMetadataType
                                            GovernanceExpectationsProperties.class,
                                            OpenMetadataClassificationPurpose.GOVERNANCE),
 
+    /* Model 0451 Notifications */
+
+    /**
+     * A definition of a situation that should be detected and acted upon.
+     */
+    NOTIFICATION_TYPE("7eac2b07-9942-4d9b-9c5c-899289b0b1a5",
+                      "NotificationType",
+                      OpenMetadataWikiPages.MODEL_0451_NOTIFICATIONS,
+                      "44440e36-3fc0-4b27-81a7-2baa89eb93a3",
+                      "A definition of a situation that should be detected and acted upon.",
+                      NotificationTypeProperties.class),
+
+    /**
+     * An element that will act on the instance of notification.
+     */
+    NOTIFICATION_SUBSCRIBER_RELATIONSHIP("9ba4b190-43ff-484e-b5f5-322dce3760d6",
+                                         "NotificationSubscriber",
+                                         OpenMetadataWikiPages.MODEL_0451_NOTIFICATIONS,
+                                         "8ca8e5e9-0e09-4448-a739-fc5c8430a087",
+                                         "An element that will act on the instance of notification.",
+                                         NotificationSubscriberProperties.class,
+                                         OpenMetadataRelationshipPurpose.ACTION),
+
+    /**
+     * An element that needs to be monitored to support a notification type.
+     */
+    MONITORED_RESOURCE_RELATIONSHIP("5c3b0f7a-60ab-431b-a041-52094aaf63d4",
+                                    "MonitoredResource",
+                                    OpenMetadataWikiPages.MODEL_0451_NOTIFICATIONS,
+                                    "605fdf3c-655a-499a-a495-8fe39aa93b67",
+                                    "An element that needs to be monitored to support a notification type.",
+                                    MonitoredResourceProperties.class,
+                                    OpenMetadataRelationshipPurpose.ACTION),
+
+    /* Model 0455 Exception Management */
+
     /**
      * An expected type of exception (non-compliance with a policy) identified in the governance program.  A linked element may be given exemption from a policy, or it is in a state of non-compliance that will be corrected at a future date.
      */
@@ -4595,7 +4687,6 @@ public enum OpenMetadataType
                    "d4fed87c-9abd-493e-811d-b761fb6fc11f",
                    "An expected type of exception (non-compliance with a policy) identified in the governance program. A linked element may be given exemption from a policy, or it is in a state of non-compliance that will be corrected at a future date",
                    ExceptionTypeProperties.class),
-
 
     /**
      * A relationship between an element and an appropriate exception type to show that the element is known to be non-compliant with the associated policy.  The properties of the relationship describe that actions being taken to resolve the exception, or acknowledge an exemption.
@@ -4618,7 +4709,6 @@ public enum OpenMetadataType
                                      "An asset containing details of exceptions found in data that need to be resolved.",
                                      ExceptionBacklogProperties.class,
                                      OpenMetadataClassificationPurpose.CATEGORY),
-
 
     /**
      * An asset holding related audit log records.
@@ -4675,6 +4765,8 @@ public enum OpenMetadataType
                                 SecurityLogProperties.class,
                                 OpenMetadataClassificationPurpose.CATEGORY),
 
+    /* Model 0457 Connector Activity Reports */
+
     /**
      * Details of the metadata changes made by the execution of the refresh() method by an integration connector or governance service.
      */
@@ -4684,6 +4776,8 @@ public enum OpenMetadataType
                               "56c76116-1b1c-447c-b74d-ff860a2e41c6",
                               "Details of the metadata changes made by the execution of the refresh() method by an integration connector/governance service.",
                               ConnectorActivityReportProperties.class),
+
+    /* Model 0460 Governance Execution Points */
 
     /**
      * A task that is execution the requirement described in a governance definition.
@@ -4695,7 +4789,6 @@ public enum OpenMetadataType
                                    "A task that is execution the requirement described in a governance definition.",
                                    ExecutionPointProperties.class,
                                    OpenMetadataClassificationPurpose.GOVERNANCE_IMPLEMENTATION),
-
 
     /**
      * A task in a process where a person must make a decision on the right action to take.
@@ -4729,6 +4822,8 @@ public enum OpenMetadataType
                                      "A rule that ensures a required condition is true.",
                                      EnforcementPointProperties.class,
                                      OpenMetadataClassificationPurpose.GOVERNANCE_IMPLEMENTATION),
+
+    /* Model 0461 Governance Engines */
 
     /**
      * A collection of related governance services of the same type.
@@ -4789,7 +4884,6 @@ public enum OpenMetadataType
                           "16009219-1913-466c-994b-853e0c5c961b",
                           "A governance service for managing the surveying of real-world resources and capturing the results in survey report attached to the associated asset.",
                           SurveyActionServiceProperties.class),
-
 
     /**
      * A governance engine for managing the monitoring of resources and situations/events and then notifying subscribers when they occur.
@@ -4861,6 +4955,18 @@ public enum OpenMetadataType
                                               "Link between a governance engine and one of its services.",
                                               SupportedGovernanceServiceProperties.class,
                                               OpenMetadataRelationshipPurpose.MEMBERSHIP),
+
+    /* Model 0462 Governance Action Processes */
+
+    /**
+     * Technical control expressed as one or more actions.
+     */
+    GOVERNANCE_ACTION("b68b5d9d-6b79-4f3a-887f-ec0f81c54aea",
+                      "GovernanceAction",
+                      OpenMetadataWikiPages.MODEL_0462_GOVERNANCE_ACTION_PROCESSES,
+                      "2e184032-436b-48ff-b5a2-93cc1bec250b",
+                      "Technical control expressed as one or more actions.",
+                      GovernanceActionProperties.class),
 
     /**
      * A process implemented by chained engine actions that call governance services.
@@ -4995,7 +5101,6 @@ public enum OpenMetadataType
                                             GovernanceActionExecutorProperties.class,
                                             OpenMetadataRelationshipPurpose.ACTION),
 
-
     /**
      * The element(s) that form the initial list of targets for action that are passed to the engine action as part of a request to run this governance action.  Additional targets for action can be supplied by the caller.
      */
@@ -5017,6 +5122,8 @@ public enum OpenMetadataType
                                        "Represents a single run of a governance action process.  It is linked to the parent governance action process using the GovernedBy relationship.",
                                        GovernanceActionProcessInstanceProperties.class),
 
+    /* Model 0463 Engine Actions */
+
     /**
      * An engine action that has been created to support the active governance of the open metadata ecosystem and/or digital landscape.
      */
@@ -5026,6 +5133,8 @@ public enum OpenMetadataType
                   "c002430c-ca96-4680-b930-1fc258747c39",
                   "An engine action that has been created to support the active governance of the open metadata ecosystem and/or digital landscape.",
                   EngineActionProperties.class),
+
+    /* Model 0464 Dynamic Integration Groups */
 
     /**
      * A collection of integration connectors to run together.
@@ -5068,6 +5177,8 @@ public enum OpenMetadataType
                                 "Identifies an element that an integration connector is to work with.",
                                 CatalogTargetProperties.class,
                                 OpenMetadataRelationshipPurpose.ACTION),
+
+    /* Model 0465 Duplicate Processing */
 
     /**
      * Defines that duplicate resolution processing is required.
@@ -5113,6 +5224,7 @@ public enum OpenMetadataType
                                 ConsolidatedDuplicateLinkProperties.class,
                                 OpenMetadataRelationshipPurpose.ASSOCIATION),
 
+    /* Model 0470 Incident Reporting */
 
     /**
      * A description of an adverse situation or activity.
@@ -5134,6 +5246,8 @@ public enum OpenMetadataType
                                    "Link between an impacted referenceable and an incident report.",
                                    ImpactedResourceProperties.class,
                                    OpenMetadataRelationshipPurpose.ACTIVITY),
+
+    /* Model 0475 Context Events */
 
     /**
      * A description of an event that impacts users, data, services, etcetera.  It is used to describe what was happening during a named time period.
@@ -5210,6 +5324,8 @@ public enum OpenMetadataType
                                                     ContextEventForTimelineEffectsProperties.class,
                                                     OpenMetadataRelationshipPurpose.ACTIVITY),
 
+    /* Model 0481 Licenses */
+
     /**
      * Link between a resource description and its license.
      */
@@ -5220,6 +5336,8 @@ public enum OpenMetadataType
                          "Link between a resource description and its license.",
                          LicenseProperties.class,
                          OpenMetadataRelationshipPurpose.ASSIGNMENT),
+
+    /* Model 0482 Certifications */
 
     /**
      * An awarded certification of a specific type.
@@ -5233,17 +5351,6 @@ public enum OpenMetadataType
                                OpenMetadataRelationshipPurpose.ASSIGNMENT),
 
     /**
-     * Records whether a control from a standard applies within the scope of a statement of applicability, and how far it has been implemented.
-     */
-    CONTROL_APPLICABILITY_RELATIONSHIP("92562d3e-1838-4a86-9295-8b39d80c3773",
-                                       "ControlApplicability",
-                                       OpenMetadataWikiPages.MODEL_0423_SECURITY_DEFINITIONS,
-                                       "fb68b45d-0c3e-4222-ac08-4cbc94232519",
-                                       "Records whether a control from a standard applies within the scope of a statement of applicability, and how far it has been implemented.",
-                                       ControlApplicabilityProperties.class,
-                                       OpenMetadataRelationshipPurpose.ASSOCIATION),
-
-    /**
      * Identifies a certification required by a regulation.
      */
     REGULATION_CERTIFICATION_TYPE("be12ff15-0721-4a7e-8c98-334eaa884bdf",
@@ -5254,6 +5361,7 @@ public enum OpenMetadataType
                                   RegulationCertificationTypeProperties.class,
                                   OpenMetadataRelationshipPurpose.DEFINITION),
 
+    /* Model 0485 Data Processing Purposes */
 
     /**
      * A detailed description of the effect of some data processing.
@@ -5340,10 +5448,7 @@ public enum OpenMetadataType
                                         DataProcessingTargetProperties.class,
                                         OpenMetadataRelationshipPurpose.ASSOCIATION),
 
-
-    /* ============================================================================================================================*/
-    /* Area 5 - Schemas                                                                                                            */
-    /* ============================================================================================================================*/
+    /* Model 0501 Schema Elements */
 
     /**
      * An element that is part of a schema definition.
@@ -5427,6 +5532,18 @@ public enum OpenMetadataType
                                     OpenMetadataRelationshipPurpose.STRUCTURAL),
 
     /**
+     * A schema type that has a list of attributes, typically of different types.
+     */
+    STRUCT_SCHEMA_TYPE("a13b409f-fd67-4506-8d94-14dfafd250a4",
+                       "StructSchemaType",
+                       OpenMetadataWikiPages.MODEL_0501_SCHEMA_ELEMENTS,
+                       "26d86816-e8b0-4a17-9250-fed94f47ea5b",
+                       "A schema type that has a list of attributes, typically of different types.",
+                       StructSchemaTypeProperties.class),
+
+    /* Model 0503 Asset Schema */
+
+    /**
      * The structure of the data stored in a digital resource described by the attached asset/port.
      */
     SCHEMA_RELATIONSHIP("815b004d-73c6-4728-9dd9-536f4fe803cd",
@@ -5436,6 +5553,8 @@ public enum OpenMetadataType
                         "The structure of the data stored in a digital resource described by the attached asset or port.",
                         SchemaProperties.class,
                         OpenMetadataRelationshipPurpose.STRUCTURAL),
+
+    /* Model 0504 Implementation Snippets */
 
     /**
      * A concrete implementation example for a schema element.
@@ -5447,6 +5566,7 @@ public enum OpenMetadataType
                            "A concrete implementation example for a schema element.",
                            ImplementationSnippetProperties.class),
 
+    /* Model 0505 Schema Attributes */
 
     /**
      * A schema type that has a complex structure of nested attributes and types.
@@ -5457,27 +5577,6 @@ public enum OpenMetadataType
                         "d4d92678-4b22-410b-8563-5d2b0d107c6b",
                         "A schema type that has a complex structure of nested attributes and types.",
                         ComplexSchemaTypeProperties.class),
-
-    /**
-     * A schema type that has a list of attributes, typically of different types.
-     */
-    STRUCT_SCHEMA_TYPE("a13b409f-fd67-4506-8d94-14dfafd250a4",
-                       "StructSchemaType",
-                       OpenMetadataWikiPages.MODEL_0501_SCHEMA_ELEMENTS,
-                       "26d86816-e8b0-4a17-9250-fed94f47ea5b",
-                       "A schema type that has a list of attributes, typically of different types.",
-                       StructSchemaTypeProperties.class),
-
-    /**
-     * A schema type that describes the layout of the files and directories beneath a directory.
-     */
-    DIRECTORY_SCHEMA_TYPE("1a202572-ce39-43bf-b06f-64f27905614c",
-                          "DirectorySchemaType",
-                          OpenMetadataWikiPages.MODEL_0538_DIRECTORY_SCHEMAS,
-                          "5a7570d4-3477-48f6-8051-6f2f9287c5e7",
-                          "A schema type that describes the layout of the files and directories beneath a directory.",
-                          DirectorySchemaTypeProperties.class),
-
 
     /**
      * Link between a complex schema type and its attributes.
@@ -5511,7 +5610,6 @@ public enum OpenMetadataType
                                            TypeEmbeddedAttributeProperties.class,
                                            OpenMetadataClassificationPurpose.DESCRIPTIVE),
 
-
     /**
      * The direct parent-child relationship between attributes with an embedded type.
      */
@@ -5522,6 +5620,8 @@ public enum OpenMetadataType
                                          "The direct parent-child relationship between attributes with an embedded type.",
                                          NestedSchemaAttributeProperties.class,
                                          OpenMetadataRelationshipPurpose.STRUCTURAL),
+
+    /* Model 0507 External Schema Type */
 
     /**
      * The schema type is defined using an external schema.
@@ -5543,6 +5643,8 @@ public enum OpenMetadataType
                                              "Links to a reusable schema type that is external to this schema.",
                                              LinkedExternalSchemaTypeProperties.class,
                                              OpenMetadataRelationshipPurpose.STRUCTURAL),
+
+    /* Model 0511 Map Schema Elements */
 
     /**
      * A schema type for a map between a key and value.
@@ -5576,6 +5678,7 @@ public enum OpenMetadataType
                                      MapToElementTypeProperties.class,
                                      OpenMetadataRelationshipPurpose.STRUCTURAL),
 
+    /* Model 0512 Derived Schema Elements */
 
     /**
      * A field within a schema that is calculated via the formula and query targets rather than stored.
@@ -5599,6 +5702,8 @@ public enum OpenMetadataType
                                                   DerivedSchemaTypeQueryTargetProperties.class,
                                                   OpenMetadataRelationshipPurpose.DESIGN_LINEAGE),
 
+    /* Model 0520 Process Schemas */
+
     /**
      * Describes a type of data value that is used to initialize/configure an element such as a process.
      */
@@ -5609,6 +5714,8 @@ public enum OpenMetadataType
                                          "Describes a type of data value that is used to initialize/configure an element such as a process.",
                                          SupportedVariableTypeProperties.class,
                                          OpenMetadataRelationshipPurpose.DEFINITION),
+
+    /* Model 0530 Tabular Schemas */
 
     /**
      * The root of a complex schema - normally attaches to an asset or port.
@@ -5650,15 +5757,7 @@ public enum OpenMetadataType
                         "A column in a tabular file.",
                         TabularFileColumnProperties.class),
 
-    /**
-     * A schema attribute that describes a file or directory expected at one level of a directory layout.
-     */
-    PATH_SEGMENT_ATTRIBUTE("0a0e8be7-335a-4b62-83e6-dff30b6117e2",
-                           "PathSegmentAttribute",
-                           OpenMetadataWikiPages.MODEL_0538_DIRECTORY_SCHEMAS,
-                           "d4e24b9d-e953-45c6-8928-c0edca25f611",
-                           "A schema attribute that describes a file or directory expected at one level of a directory layout.",
-                           PathSegmentAttributeProperties.class),
+    /* Model 0531 Document Schemas */
 
     /**
      * A schema type for a document.
@@ -5680,6 +5779,8 @@ public enum OpenMetadataType
                               "A schema attribute for a structured document.",
                               DocumentSchemaAttributeProperties.class),
 
+    /* Model 0532 Object Schemas */
+
     /**
      * A schema root for an object.
      */
@@ -5699,6 +5800,8 @@ public enum OpenMetadataType
                      "4c55dd4f-d28d-4074-b946-5776b966cc18",
                      "An attribute in an object schema type.",
                      ObjectAttributeProperties.class),
+
+    /* Model 0533 Graph Schemas */
 
     /**
      * A schema type for a graph data structure.
@@ -5740,6 +5843,8 @@ public enum OpenMetadataType
                                  "A link between a graph edge and a vertex.   Each edge should have two of these relationships.",
                                  GraphEdgeLinkProperties.class,
                                  OpenMetadataRelationshipPurpose.ASSOCIATION),
+
+    /* Model 0534 Relational Schemas */
 
     /**
      * A schema type for a relational database.
@@ -5824,6 +5929,8 @@ public enum OpenMetadataType
                              ForeignKeyProperties.class,
                              OpenMetadataRelationshipPurpose.ASSOCIATION),
 
+    /* Model 0535 Event Schemas */
+
     /**
      * A collection of related event types.
      */
@@ -5844,7 +5951,6 @@ public enum OpenMetadataType
                "A description of an event (message)",
                EventTypeProperties.class),
 
-
     /**
      * A list of event types that flow on a topic.
      */
@@ -5864,6 +5970,8 @@ public enum OpenMetadataType
                            "2c666443-3bab-4651-ae14-e75ebe784bf1",
                            "A data field in an event type.",
                            EventSchemaAttributeProperties.class),
+
+    /* Model 0536 API Schemas */
 
     /**
      * Description of an API.
@@ -5949,6 +6057,8 @@ public enum OpenMetadataType
                               APIResponseProperties.class,
                               OpenMetadataRelationshipPurpose.STRUCTURAL),
 
+    /* Model 0537 Display Schemas */
+
     /**
      * A structure describing data that is to be displayed.
      */
@@ -6009,6 +6119,30 @@ public enum OpenMetadataType
                      "A data field that is returned by a query.",
                      QueryDataFieldProperties.class),
 
+    /* Model 0538 Directory Schemas */
+
+    /**
+     * A schema type that describes the path names of the files and directories found beneath a directory.
+     */
+    DIRECTORY_SCHEMA_TYPE("1a202572-ce39-43bf-b06f-64f27905614c",
+                          "DirectorySchemaType",
+                          OpenMetadataWikiPages.MODEL_0538_DIRECTORY_SCHEMAS,
+                          "5a7570d4-3477-48f6-8051-6f2f9287c5e7",
+                          "A schema type that describes the path names of the files and directories found beneath a directory.",
+                          DirectorySchemaTypeProperties.class),
+
+    /**
+     * A schema attribute that describes the files or directories of one kind found at one place beneath a directory.
+     */
+    PATH_SEGMENT_ATTRIBUTE("0a0e8be7-335a-4b62-83e6-dff30b6117e2",
+                           "PathSegmentAttribute",
+                           OpenMetadataWikiPages.MODEL_0538_DIRECTORY_SCHEMAS,
+                           "d4e24b9d-e953-45c6-8928-c0edca25f611",
+                           "A schema attribute that describes the files or directories of one kind found at one place beneath a directory.",
+                           PathSegmentAttributeProperties.class),
+
+    /* Model 0540 Data Value Specifications */
+
     /**
      * A specification for a data value.
      */
@@ -6018,38 +6152,6 @@ public enum OpenMetadataType
                              "9cbe6b63-b160-4d5e-a54d-ffcebf4fe44c",
                              "A specification for a data value.",
                              DataValueSpecificationProperties.class),
-
-    /**
-     * The description of a measurement that is part of a report.
-     */
-    MEASUREMENT_SPECIFICATION("633dc34e-27da-406d-8cd9-145224c7dea3",
-                              "MeasurementSpecification",
-                              OpenMetadataWikiPages.MODEL_0582_REPORT_SPECIFICATIONS,
-                              "be819891-dec3-4cb4-b7ad-5783c0459fc5",
-                              "The description of a measurement that is part of a report.",
-                              MeasurementSpecificationProperties.class),
-
-    /**
-     * Links a measurement specification to the data field that describes the basis for the measurement.
-     */
-    BASIS_DATA_FIELD_RELATIONSHIP("8e12a8b9-014f-4072-a593-75e1493d2f47",
-                                  "BasisDataField",
-                                  OpenMetadataWikiPages.MODEL_0582_REPORT_SPECIFICATIONS,
-                                  "830095b1-4070-4af8-bc6d-380bd4c594fa",
-                                  "Links a measurement specification to the data field that describes the basis for the measurement.  For example, the denominator for a percentage or the total a share is taken from.",
-                                  BasisDataFieldProperties.class,
-                                  OpenMetadataRelationshipPurpose.DEFINITION),
-
-    /**
-     * Links a measurement specification to the data field that describes the time of the measurement.
-     */
-    AS_OF_DATA_FIELD_RELATIONSHIP("111165e5-b8e2-49fa-aa17-98a83eecf2e5",
-                                  "AsOfDataField",
-                                  OpenMetadataWikiPages.MODEL_0582_REPORT_SPECIFICATIONS,
-                                  "44f49651-4cf1-4ae0-a67c-78d464df1690",
-                                  "Links a measurement specification to the data field that describes the time of the measurement.",
-                                  AsOfDataFieldProperties.class,
-                                  OpenMetadataRelationshipPurpose.DEFINITION),
 
     /**
      * Links a data class to an asset or schema element to define its logical data type.
@@ -6084,6 +6186,8 @@ public enum OpenMetadataType
                                       DataValueHierarchyProperties.class,
                                       OpenMetadataRelationshipPurpose.MEMBERSHIP),
 
+    /* Model 0541 Data Classes and Data Grains */
+
     /**
      * A logical data type specification.
      */
@@ -6114,6 +6218,8 @@ public enum OpenMetadataType
                "dd7027ec-04da-4d59-9d9b-679507255e0f",
                "A characterization of the granularity of data - usually expressed per row/object in a data source.",
                DataGrainProperties.class),
+
+    /* Model 0545 Reference Data */
 
     /**
      * A single valid value for a referenceable.
@@ -6208,7 +6314,6 @@ public enum OpenMetadataType
                                             ReferenceValueAssignmentProperties.class,
                                             OpenMetadataRelationshipPurpose.ASSIGNMENT),
 
-
     /**
      * A link between a valid value representing a specification property and the element representing the implementation.
      */
@@ -6275,6 +6380,7 @@ public enum OpenMetadataType
                                       ValidValuesMappingProperties.class,
                                       OpenMetadataRelationshipPurpose.ASSOCIATION),
 
+    /* Model 0550 Instance Metadata */
 
     /**
      * Defines a data field that contains metadata for the row/record/object.
@@ -6286,6 +6392,8 @@ public enum OpenMetadataType
                                      "Defines a data field that contains metadata for the row/record/object.",
                                      InstanceMetadataProperties.class,
                                      OpenMetadataClassificationPurpose.DESCRIPTIVE),
+
+    /* Model 0565 Design Models */
 
     /**
      * An abstract, but well-formed representation of a concept, activity, architecture or other design element.
@@ -6317,6 +6425,8 @@ public enum OpenMetadataType
                           "A collection of design model boundaries and design model elements that organizes a design model into a hierarchical structure.",
                           DesignModelBoundaryProperties.class),
 
+    /* Model 0570 Metamodels */
+
     /**
      * Identifies the element from a metadata model that this element embodies.
      */
@@ -6327,6 +6437,8 @@ public enum OpenMetadataType
                                       "Identifies the element from a metadata model that this element embodies.",
                                       MetamodelInstanceProperties.class,
                                       OpenMetadataClassificationPurpose.MANAGEMENT),
+
+    /* Model 0571 Concept Models */
 
     /**
      * An abstract, but well-formed representation of a concept.
@@ -6400,7 +6512,6 @@ public enum OpenMetadataType
                               "A relationship between concept beads.",
                               ConceptBeadRelationshipProperties.class),
 
-
     /**
      * Creates an inheritance relationship between 2 concept beads.
      */
@@ -6422,7 +6533,6 @@ public enum OpenMetadataType
                                        "Links a concept bead to another concept bean that describes its type - this is where the type is complex, such as Address.",
                                        TypedByConceptBeadProperties.class,
                                        OpenMetadataRelationshipPurpose.DEFINITION),
-
 
     /**
      * Links a concept bead to another concept bead that provides attributes that are only valid in certain situations.
@@ -6446,6 +6556,8 @@ public enum OpenMetadataType
                                 ConceptDesignProperties.class,
                                 OpenMetadataRelationshipPurpose.DEFINITION),
 
+    /* Model 0580 Data Dictionaries */
+
     /**
      * This is a collection that describes the data requirements for a project or initiative.
      */
@@ -6455,7 +6567,6 @@ public enum OpenMetadataType
                          "3d80f3ea-86d9-4a76-9531-d0ffd0650116",
                          "This is a collection that describes the data requirements for a project or initiative.",
                          DataSpecProperties.class),
-
 
     /**
      * This is an organized collection of defined data fields that can be used in a data specification to describe some desired data.
@@ -6498,7 +6609,6 @@ public enum OpenMetadataType
                "A description of a data field.",
                DataFieldProperties.class),
 
-
     /**
      * Identifies a data item that describes an attribute that can be used to identify an instance.
      */
@@ -6509,7 +6619,6 @@ public enum OpenMetadataType
                                      "Identifies a data item that describes an attribute that can be used to identify an instance.",
                                      ObjectIdentifierProperties.class,
                                      OpenMetadataClassificationPurpose.DESCRIPTIVE),
-
 
     /**
      * Represents an association between a data structure and one of its data fields.
@@ -6532,6 +6641,8 @@ public enum OpenMetadataType
                                            "Represents an association between a data structure that describes a data source and a certification type that indicates that certified elements conform to the data structure and associated definitions (such as glossary term and data class).",
                                            DataStructureDefinitionProperties.class,
                                            OpenMetadataRelationshipPurpose.DEFINITION),
+
+    /* Model 0581 Data Field Implementation */
 
     /**
      * Represents an association between two data fields in a schema.  This may describe a full relationship in the schema (for example, in a relational schema) or a relationship end (for example, in a graph schema).
@@ -6577,6 +6688,215 @@ public enum OpenMetadataType
                                         SchemaTypeDefinitionProperties.class,
                                         OpenMetadataRelationshipPurpose.DEFINITION),
 
+    /**
+     * Links a data field to a data value that is a value of the data field.
+     */
+    DATA_FIELD_VALUE_RELATIONSHIP("be066448-e8cc-4d1a-a370-b22639130faf",
+                                  "DataFieldValue",
+                                  OpenMetadataWikiPages.MODEL_0581_DATA_FIELD_IMPLEMENTATION,
+                                  "a5ecbe03-dc97-4494-ab96-2ca4d73eef57",
+                                  "Links a data field to a data value that is a value of the data field.",
+                                  DataFieldValueProperties.class,
+                                  OpenMetadataRelationshipPurpose.ASSOCIATION),
+
+    /* Model 0582 Report Specifications */
+
+    /**
+     * A template for generating a report.
+     */
+    REPORT_TYPE("ed53a480-e6d4-44f1-aac7-3fac60bbb00e",
+                "ReportType",
+                OpenMetadataWikiPages.MODEL_0582_REPORT_SPECIFICATIONS,
+                "b7ba1739-bf1d-4c12-aa3f-dd5ef8dc7674",
+                "A template for generating a report.",
+                ReportTypeProperties.class),
+
+    /**
+     * A report type for reports about open lineage and related data.
+     */
+    REPORT_SPEC("6181f932-3606-4486-9c3f-51a3d75ca3c8",
+                "ReportSpec",
+                OpenMetadataWikiPages.MODEL_0582_REPORT_SPECIFICATIONS,
+                "4bc9e8e6-c0e5-4b31-8136-ee995c199939",
+                "A report type for reports about open lineage and related data.",
+                ReportSpecProperties.class),
+
+    /**
+     * Links a report type to a report that was generated using this type.
+     */
+    REPORT_TYPE_INSTANCE_RELATIONSHIP("e2c1f80e-4093-4993-824d-24b5d10c27cc",
+                                      "ReportTypeInstance",
+                                      OpenMetadataWikiPages.MODEL_0582_REPORT_SPECIFICATIONS,
+                                      "9700165d-8dc9-4645-b474-21918a6067ec",
+                                      "Links a report type to a report that was generated using this type.",
+                                      ReportTypeInstanceProperties.class,
+                                      OpenMetadataRelationshipPurpose.DEFINITION),
+
+    /**
+     * The description of a measurement that is part of a report.
+     */
+    MEASUREMENT_SPECIFICATION("633dc34e-27da-406d-8cd9-145224c7dea3",
+                              "MeasurementSpecification",
+                              OpenMetadataWikiPages.MODEL_0582_REPORT_SPECIFICATIONS,
+                              "be819891-dec3-4cb4-b7ad-5783c0459fc5",
+                              "The description of a measurement that is part of a report.",
+                              MeasurementSpecificationProperties.class),
+
+    /**
+     * Links a measurement specification to the data field that describes the basis for the measurement.
+     */
+    BASIS_DATA_FIELD_RELATIONSHIP("8e12a8b9-014f-4072-a593-75e1493d2f47",
+                                  "BasisDataField",
+                                  OpenMetadataWikiPages.MODEL_0582_REPORT_SPECIFICATIONS,
+                                  "830095b1-4070-4af8-bc6d-380bd4c594fa",
+                                  "Links a measurement specification to the data field that describes the basis for the measurement.  For example, the denominator for a percentage or the total a share is taken from.",
+                                  BasisDataFieldProperties.class,
+                                  OpenMetadataRelationshipPurpose.DEFINITION),
+
+    /**
+     * Links a measurement specification to the data field that describes the time of the measurement.
+     */
+    AS_OF_DATA_FIELD_RELATIONSHIP("111165e5-b8e2-49fa-aa17-98a83eecf2e5",
+                                  "AsOfDataField",
+                                  OpenMetadataWikiPages.MODEL_0582_REPORT_SPECIFICATIONS,
+                                  "44f49651-4cf1-4ae0-a67c-78d464df1690",
+                                  "Links a measurement specification to the data field that describes the time of the measurement.",
+                                  AsOfDataFieldProperties.class,
+                                  OpenMetadataRelationshipPurpose.DEFINITION),
+
+    /* Model 0583 Folder Layout Semantics */
+
+    /**
+     * A specification of a standard layout for the files and directories beneath a data folder.
+     */
+    DATA_FOLDER_LAYOUT_SPECIFICATION("76283882-7123-4035-bfae-6d0fbdf51b8c",
+                                     "DataFolderLayoutSpecification",
+                                     OpenMetadataWikiPages.MODEL_0583_FOLDER_LAYOUT_SEMANTICS,
+                                     "ce902273-69bc-4a2b-a062-c76722284fef",
+                                     "A specification of a standard layout for the files and directories beneath a data folder.",
+                                     DataFolderLayoutSpecificationProperties.class),
+
+    /**
+     * A specification of the name of one kind of file or directory in a data folder layout.
+     */
+    PATH_SEGMENT_SPECIFICATION("16407f2c-695e-4a4c-bad1-1d689418d6cf",
+                               "PathSegmentSpecification",
+                               OpenMetadataWikiPages.MODEL_0583_FOLDER_LAYOUT_SEMANTICS,
+                               "f86b4294-0ccb-4e65-a16d-b943f4354f28",
+                               "A specification of the name of one kind of file or directory in a data folder layout.",
+                               PathSegmentSpecificationProperties.class),
+
+    /**
+     * Links a data folder layout specification to a path segment specification that it declares.
+     */
+    PATH_GRAMMAR_RELATIONSHIP("255bed78-d7e9-49c1-a9ce-290c65dce440",
+                              "PathGrammar",
+                              OpenMetadataWikiPages.MODEL_0583_FOLDER_LAYOUT_SEMANTICS,
+                              "5b72d638-9b36-47d7-b9e2-5c5c0b8a3aa5",
+                              "Links a data folder layout specification to a path segment specification that it declares.",
+                              PathGrammarProperties.class,
+                              OpenMetadataRelationshipPurpose.STRUCTURAL),
+
+    /**
+     * Links a folder in a data folder layout to a path segment specification for the files or directories that are allowed directly inside it.
+     */
+    ALLOWED_PATH_SEGMENT_RELATIONSHIP("7f4da0e2-4bca-4448-a211-50f8ba13ab91",
+                                      "AllowedPathSegment",
+                                      OpenMetadataWikiPages.MODEL_0583_FOLDER_LAYOUT_SEMANTICS,
+                                      "b349e93f-bf4e-4082-b8e2-90fea9c8f8c8",
+                                      "Links a folder in a data folder layout to a path segment specification for the files or directories that are allowed directly inside it.",
+                                      AllowedPathSegmentProperties.class,
+                                      OpenMetadataRelationshipPurpose.STRUCTURAL),
+
+    /**
+     * Links a folder in a data folder layout to a path segment specification for the files or directories that must be present directly inside it.
+     */
+    REQUIRED_PATH_SEGMENT_RELATIONSHIP("b0ff0276-bb47-4b1e-a3f5-3a97dacb7ebd",
+                                       "RequiredPathSegment",
+                                       OpenMetadataWikiPages.MODEL_0583_FOLDER_LAYOUT_SEMANTICS,
+                                       "57170ca7-49a3-4d53-a528-6fa3db1d8521",
+                                       "Links a folder in a data folder layout to a path segment specification for the files or directories that must be present directly inside it.",
+                                       RequiredPathSegmentProperties.class,
+                                       OpenMetadataRelationshipPurpose.STRUCTURAL),
+
+    /**
+     * Links a folder in a data folder layout to a path segment specification for the files or directories that may be present directly inside it and are not checked.
+     */
+    UNCHECKED_PATH_SEGMENT_RELATIONSHIP("00023cda-94fd-4b45-9ba0-54ec8040048a",
+                                        "UncheckedPathSegment",
+                                        OpenMetadataWikiPages.MODEL_0583_FOLDER_LAYOUT_SEMANTICS,
+                                        "0b06e73c-1e6c-4da9-b8ba-ea874d1e0478",
+                                        "Links a folder in a data folder layout to a path segment specification for the files or directories that may be present directly inside it and are not checked.",
+                                        UncheckedPathSegmentProperties.class,
+                                        OpenMetadataRelationshipPurpose.STRUCTURAL),
+
+    /**
+     * Links a path segment specification to the data field that describes one of the tokens in its name pattern.
+     */
+    PATH_SEGMENT_TOKEN_RELATIONSHIP("25726f84-0e09-4f32-b798-1ef893a0ba1e",
+                                    "PathSegmentToken",
+                                    OpenMetadataWikiPages.MODEL_0583_FOLDER_LAYOUT_SEMANTICS,
+                                    "411e7995-c432-4d2c-b2e2-ad95e0830d5a",
+                                    "Links a path segment specification to the data field that describes one of the tokens in its name pattern.",
+                                    PathSegmentTokenProperties.class,
+                                    OpenMetadataRelationshipPurpose.DEFINITION),
+
+    /**
+     * Links a path segment specification for a file to the data structure that describes the fields that the content of the file must have.
+     */
+    PATH_SEGMENT_CONTENT_RELATIONSHIP("d3b0a7c5-4e19-4f6a-9c82-5a7e1f0b6d34",
+                                      "PathSegmentContent",
+                                      OpenMetadataWikiPages.MODEL_0583_FOLDER_LAYOUT_SEMANTICS,
+                                      "6c8f2e1a-9b47-4d03-a5f6-e0d3c7b291a8",
+                                      "Links a path segment specification for a file to the data structure that describes the fields that the content of the file must have.",
+                                      PathSegmentContentProperties.class,
+                                      OpenMetadataRelationshipPurpose.DEFINITION),
+
+    /**
+     * Links a data folder layout specification to a data folder layout specification that it extends.
+     */
+    DATA_FOLDER_LAYOUT_EXTENSION_RELATIONSHIP("b7565904-78fd-4d40-aed2-b281292c98ca",
+                                              "DataFolderLayoutExtension",
+                                              OpenMetadataWikiPages.MODEL_0583_FOLDER_LAYOUT_SEMANTICS,
+                                              "9e511d36-9e3a-4c3b-8461-bbb8fed62fe6",
+                                              "Links a data folder layout specification to a data folder layout specification that it extends.",
+                                              DataFolderLayoutExtensionProperties.class,
+                                              OpenMetadataRelationshipPurpose.STRUCTURAL),
+
+    /**
+     * Links a governance definition, such as a layout standard rule, to the data folder layout specification that it requires.
+     */
+    DATA_FOLDER_LAYOUT_DEFINITION_RELATIONSHIP("8ffec726-42fa-4dce-8fcf-6cef8dc42b0c",
+                                               "DataFolderLayoutDefinition",
+                                               OpenMetadataWikiPages.MODEL_0583_FOLDER_LAYOUT_SEMANTICS,
+                                               "ad2e1652-1287-49af-988c-b54c50da9f8a",
+                                               "Links a governance definition, such as a layout standard rule, to the data folder layout specification that it requires.",
+                                               DataFolderLayoutDefinitionProperties.class,
+                                               OpenMetadataRelationshipPurpose.DEFINITION),
+
+    /**
+     * Links a data folder layout specification to a directory schema type whose path names were matched against it.
+     */
+    DIRECTORY_SCHEMA_TYPE_DEFINITION_RELATIONSHIP("c4089a04-9175-4718-abbe-cf3263bce60c",
+                                                  "DirectorySchemaTypeDefinition",
+                                                  OpenMetadataWikiPages.MODEL_0583_FOLDER_LAYOUT_SEMANTICS,
+                                                  "b1858e94-72c7-40e2-ae26-35ba23c95188",
+                                                  "Links a data folder layout specification to a directory schema type whose path names were matched against it.",
+                                                  DirectorySchemaTypeDefinitionProperties.class,
+                                                  OpenMetadataRelationshipPurpose.DEFINITION),
+
+    /**
+     * Links a path segment specification to a path segment attribute that describes files or directories that match it.
+     */
+    PATH_SEGMENT_DEFINITION_RELATIONSHIP("920e45cb-f895-4805-90a9-2d86d654c960",
+                                         "PathSegmentDefinition",
+                                         OpenMetadataWikiPages.MODEL_0583_FOLDER_LAYOUT_SEMANTICS,
+                                         "f7a705f1-b2d5-4db6-8edd-ed1a90265f3e",
+                                         "Links a path segment specification to a path segment attribute that describes files or directories that match it.",
+                                         PathSegmentDefinitionProperties.class,
+                                         OpenMetadataRelationshipPurpose.DEFINITION),
+
+    /* Model 0595 Design Patterns */
 
     /**
      * A description of a common solution with details of the problems it solves and its pros and cons.
@@ -6621,10 +6941,7 @@ public enum OpenMetadataType
                                         SpecializedDesignPatternProperties.class,
                                             OpenMetadataRelationshipPurpose.DEFINITION),
 
-
-    /* ============================================================================================================================*/
-    /* Area 6 - Metadata Surveys                                                                                                   */
-    /* ============================================================================================================================*/
+    /* Model 0603 Survey Reports */
 
     /**
      * A set of results describing the analysis from the execution of a survey action service.
@@ -6635,6 +6952,8 @@ public enum OpenMetadataType
                   "97b45655-4393-499b-a997-589015342284",
                   "A set of results describing the analysis from the execution of a survey action service.",
                   SurveyReportProperties.class),
+
+    /* Model 0610 Annotations */
 
     /**
      * Link between a SurveyReport and an Annotation generated from the same run of a survey action service.
@@ -6668,7 +6987,6 @@ public enum OpenMetadataType
                "A set of results from specific analysis of a resource by a survey action service.",
                AnnotationProperties.class),
 
-
     /**
      * A collection of properties about a data field, or number of data fields, in an Asset.
      */
@@ -6701,6 +7019,8 @@ public enum OpenMetadataType
                                       AnnotationExtensionProperties.class,
                                       OpenMetadataRelationshipPurpose.ATTACHMENT),
 
+    /* Model 0612 Annotation Reviews */
+
     /**
      * The results of a stewardship review of an annotation.
      */
@@ -6711,6 +7031,7 @@ public enum OpenMetadataType
                       "The results of a stewardship review of an annotation.",
                       AnnotationReviewProperties.class),
 
+    /* Model 0615 Schema Extraction */
 
     /**
      * A description of the internal structure of an Asset.
@@ -6732,15 +7053,7 @@ public enum OpenMetadataType
                                    "A description of the layout of the files and directories found beneath a directory, and how well they conform to its layout standard.",
                                    DirectoryStructureAnnotationProperties.class),
 
-    /**
-     * Attached data field level annotations.
-     */
-    CLASSIFICATION_ANNOTATION("23e8287f-5c7e-4e03-8bd3-471fc7fc029c",
-                              "ClassificationAnnotation",
-                              OpenMetadataWikiPages.MODEL_0635_CLASSIFICATION_DISCOVERY,
-                              "6a2b2805-5e59-48d9-af11-92472a3650d4",
-                              "Attached data field level annotations.",
-                              ClassificationAnnotationProperties.class),
+    /* Model 0620 Resource Profiling */
 
     /**
      * A collection of properties that characterize an aspect of a resource.
@@ -6773,6 +7086,19 @@ public enum OpenMetadataType
                            FingerprintAnnotationProperties.class),
 
     /**
+     * Link to the external data resource containing the surveyed resource's profile data.
+     */
+    RESOURCE_PROFILE_DATA_RELATIONSHIP("2ebf2c09-b272-42a1-8fc0-e3eb44df296d",
+                                       "ResourceProfileData",
+                                       OpenMetadataWikiPages.MODEL_0620_RESOURCE_PROFILING,
+                                       "11050162-ed05-4e5a-8a72-872c50001b5b",
+                                       "Link to the external data resource containing the surveyed resource's profile data.",
+                                       ResourceProfileDataProperties.class,
+                                       OpenMetadataRelationshipPurpose.ASSOCIATION),
+
+    /* Model 0625 Data Class Discovery */
+
+    /**
      * An assessment of the match between a data class and the values stored in a data field, or multiple data fields, in a resource.
      */
     DATA_CLASS_ANNOTATION("0c8a3673-04ef-406f-899d-e88de67f6176",
@@ -6781,6 +7107,8 @@ public enum OpenMetadataType
                           "d0c467cf-6be0-4bf0-9260-6a5aeeee1e52",
                           "An assessment of the match between a data class and the values stored in a data field, or multiple data fields, in a resource.",
                           DataClassAnnotationProperties.class),
+
+    /* Model 0626 Data Grain Discovery */
 
     /**
      * An assessment of the match between a data grain and the values stored in a data row or object of a resource.
@@ -6792,6 +7120,8 @@ public enum OpenMetadataType
                           "An assessment of the match between a data grain and the values stored in a data row or object of a resource.",
                           DataGrainAnnotationProperties.class),
 
+    /* Model 0630 Semantic Discovery */
+
     /**
      * A recommendation of likely mappings to Glossary Terms for all or part of an Asset.
      */
@@ -6801,6 +7131,20 @@ public enum OpenMetadataType
                         "231f71f9-300c-453b-aa65-02a155ec5804",
                         "A recommendation of likely mappings to Glossary Terms for all or part of an Asset.",
                         SemanticAnnotationProperties.class),
+
+    /* Model 0635 Classification Discovery */
+
+    /**
+     * Attached data field level annotations.
+     */
+    CLASSIFICATION_ANNOTATION("23e8287f-5c7e-4e03-8bd3-471fc7fc029c",
+                              "ClassificationAnnotation",
+                              OpenMetadataWikiPages.MODEL_0635_CLASSIFICATION_DISCOVERY,
+                              "6a2b2805-5e59-48d9-af11-92472a3650d4",
+                              "Attached data field level annotations.",
+                              ClassificationAnnotationProperties.class),
+
+    /* Model 0640 Quality Scores */
 
     /**
      * A calculation of the level of quality found in the values associated with a resource.
@@ -6812,6 +7156,8 @@ public enum OpenMetadataType
                        "A calculation of the level of quality found in the values associated with a resource.",
                        QualityAnnotationProperties.class),
 
+    /* Model 0650 Relationship Discovery */
+
     /**
      * A recommendation of the relationships that could be added to all or part of an asset.
      */
@@ -6821,6 +7167,8 @@ public enum OpenMetadataType
                                    "b38ac277-4279-4c6a-bfd6-12b3aeaa0a1e",
                                    "A recommendation of the relationships that could be added to all or part of an Asset.",
                                    RelationshipAdviceAnnotationProperties.class),
+
+    /* Model 0660 Resource Measures */
 
     /**
      * A summary set of measurements for a resource.
@@ -6842,15 +7190,7 @@ public enum OpenMetadataType
                                         "A set of summary properties about the physical status of a resource.",
                                         ResourcePhysicalStatusAnnotationProperties.class),
 
-    /**
-     * A set of properties describing the level of activity around a code repository like GitHub.
-     */
-    CONTRIBUTOR_ANALYSIS_ANNOTATION("9cd23886-02e3-4e8d-bf45-0d72e2dd944d",
-                                    "ContributorAnalysisAnnotation",
-                                    OpenMetadataWikiPages.MODEL_0680_CODE_ANALYSIS,
-                                    "0cd374d8-ae62-4172-b790-9844a6906f49",
-                                    "A set of properties describing the level of activity around a code repository like GitHub.",
-                                    ContributorAnalysisAnnotationProperties.class),
+    /* Model 0665 Security Annotations */
 
     /**
      * A weakness found in a resource by a security test, such as a vulnerability scan or a penetration test.
@@ -6892,6 +7232,18 @@ public enum OpenMetadataType
                                 "A summary of the findings and coverage of one run of a security test.",
                                 SecurityPostureAnnotationProperties.class),
 
+    /* Model 0680 Code Analysis */
+
+    /**
+     * A set of properties describing the level of activity around a code repository like GitHub.
+     */
+    CONTRIBUTOR_ANALYSIS_ANNOTATION("9cd23886-02e3-4e8d-bf45-0d72e2dd944d",
+                                    "ContributorAnalysisAnnotation",
+                                    OpenMetadataWikiPages.MODEL_0680_CODE_ANALYSIS,
+                                    "0cd374d8-ae62-4172-b790-9844a6906f49",
+                                    "A set of properties describing the level of activity around a code repository like GitHub.",
+                                    ContributorAnalysisAnnotationProperties.class),
+
     /**
      * A set of properties describing the content of the code in a code repository like GitHub.
      */
@@ -6901,6 +7253,8 @@ public enum OpenMetadataType
                              "cfd02960-9d5e-4d57-938a-8a7a393698da",
                              "A set of properties describing the content of the code in a code repository like GitHub.",
                              CodeAnalysisAnnotationProperties.class),
+
+    /* Model 0690 Request For Action */
 
     /**
      * A request for a stewardship action to be initiated against an element.
@@ -6933,21 +7287,7 @@ public enum OpenMetadataType
                                            RequestForActionTargetProperties.class,
                                            OpenMetadataRelationshipPurpose.ACTION),
 
-    /**
-     * Link to the external data resource containing the surveyed resource's profile data.
-     */
-    RESOURCE_PROFILE_DATA_RELATIONSHIP("2ebf2c09-b272-42a1-8fc0-e3eb44df296d",
-                                       "ResourceProfileData",
-                                       OpenMetadataWikiPages.MODEL_0620_RESOURCE_PROFILING,
-                                       "11050162-ed05-4e5a-8a72-872c50001b5b",
-                                       "Link to the external data resource containing the surveyed resource's profile data.",
-                                       ResourceProfileDataProperties.class,
-                                       OpenMetadataRelationshipPurpose.ASSOCIATION),
-
-
-    /* ============================================================================================================================*/
-    /* Area 7 - Lineage and Usage                                                                                                  */
-    /* ============================================================================================================================*/
+    /* Model 0705 Data Sharing */
 
     /**
      * The DataSharingHub entity describes a collection of data assets that are available for sharing, as long as the requester satisfies the requirements laid down by the data owner.
@@ -6968,6 +7308,8 @@ public enum OpenMetadataType
                          "e1134630-341a-4c82-9136-01fbe5d90b9c",
                          "The DataSharingRequest entity describes a request for data sharing.  It is used to track the status of the request and gather the details of the request (such as the requested data specification) and the data sharing agreement and related resources.",
                          DataSharingRequestProperties.class),
+
+    /* Model 0710 Digital Products */
 
     /**
      * Relationship identifying dependencies between digital products.
@@ -6990,7 +7332,6 @@ public enum OpenMetadataType
                     "A digital product is a collection of digital resources that have been designed to meet a specific consumer need.",
                     DigitalProductProperties.class),
 
-
     /**
      * A collection of digital products designed to be used together.
      */
@@ -7001,7 +7342,6 @@ public enum OpenMetadataType
                            "A collection of digital products designed to be used together.",
                            DigitalProductFamilyProperties.class),
 
-
     /**
      * Role responsible for managing a digital product.
      */
@@ -7010,7 +7350,6 @@ public enum OpenMetadataType
                             OpenMetadataWikiPages.MODEL_0710_DIGITAL_PRODUCT,
                             "6057d7a8-4b7f-4d37-95dd-513c131c7381",
                             "Role responsible for managing a digital product."),
-
 
     /**
      * A collection of digital products.
@@ -7022,6 +7361,7 @@ public enum OpenMetadataType
                             "A collection of digital products.",
                             DigitalProductCatalogProperties.class),
 
+    /* Model 0711 Agreements */
 
     /**
      * An agreement between parties.
@@ -7032,7 +7372,6 @@ public enum OpenMetadataType
               "58fe2ef2-bbab-4bb1-8327-8325fb4f213c",
               "An agreement between parties.",
               AgreementProperties.class),
-
 
     /**
      * Defines an agreement concerned with the sharing of data between parties.
@@ -7078,6 +7417,8 @@ public enum OpenMetadataType
                                ContractLinkProperties.class,
                                OpenMetadataRelationshipPurpose.ASSIGNMENT),
 
+    /* Model 0712 Digital Subscription */
+
     /**
      * A specialized agreement that represents a subscription to a digital service such as a digital product.
      */
@@ -7099,6 +7440,7 @@ public enum OpenMetadataType
                                     DigitalSubscriberProperties.class,
                                     OpenMetadataRelationshipPurpose.ASSIGNMENT),
 
+    /* Model 0715 Digital Business */
 
     /**
      * Relationship identifying the digital services supporting each business capability.
@@ -7111,7 +7453,6 @@ public enum OpenMetadataType
                                  DigitalSupportProperties.class,
                                  OpenMetadataRelationshipPurpose.DEFINITION),
 
-
     /**
      * Describes a function, capability, or skill set.
      */
@@ -7121,7 +7462,6 @@ public enum OpenMetadataType
                         "102f73be-7baf-4a10-997e-41e6eb42d66b",
                         "Describes a function, capability, or skill set.",
                         BusinessCapabilityProperties.class),
-
 
     /**
      * Describes the accounting codes associated with an element.  These codes are used to track the financial aspects of the element. Some organization have complex accounting structures and so the *AccountingCodes* classification has multiple options for expressing one or more codes.
@@ -7145,6 +7485,8 @@ public enum OpenMetadataType
                                                 BusinessCapabilityDependencyProperties.class,
                                                 OpenMetadataRelationshipPurpose.ASSOCIATION),
 
+    /* Model 0720 Information Supply Chains */
+
     /**
      * A description of a managed flow of information between multiple systems.
      */
@@ -7154,7 +7496,6 @@ public enum OpenMetadataType
                              "aebbe57c-ebe6-48ff-bfd1-ce76f16f86b2",
                              "A description of a managed flow of information between multiple systems.",
                              InformationSupplyChainProperties.class),
-
 
     /**
      * Relationship identifying the flow between segments in an information supply chain.
@@ -7166,6 +7507,8 @@ public enum OpenMetadataType
                                                "Relationship identifying the flow between segments in an information supply chain.",
                                                InformationSupplyChainLinkProperties.class,
                                                OpenMetadataRelationshipPurpose.DESIGN_LINEAGE),
+
+    /* Model 0725 Smart Collections */
 
     /**
      * Defines that a collection is a set of results from an activity, query, ...
@@ -7209,6 +7552,8 @@ public enum OpenMetadataType
                                ReportRunOfProperties.class,
                                OpenMetadataRelationshipPurpose.ACTIVITY),
 
+    /* Model 0730 Solution Components */
+
     /**
      * Description of a well-defined capability within a solution.
      */
@@ -7240,7 +7585,6 @@ public enum OpenMetadataType
                         "An actor role that is designed for interacting with a solution.",
                         SolutionActorRoleProperties.class),
 
-
     /**
      * An actor that is interacting with the solution component.
      */
@@ -7252,6 +7596,7 @@ public enum OpenMetadataType
                                           SolutionComponentActorProperties.class,
                                           OpenMetadataRelationshipPurpose.ASSIGNMENT),
 
+    /* Model 0735 Solution Ports and Wires */
 
     /**
      * Connection between two solution components/ports that shows how data flows.
@@ -7296,6 +7641,8 @@ public enum OpenMetadataType
                                           SolutionPortDelegationProperties.class,
                                           OpenMetadataRelationshipPurpose.STRUCTURAL),
 
+    /* Model 0737 Solution Implementation */
+
     /**
      * Identifies a useful component for creating an implementation of the parent.
      */
@@ -7307,7 +7654,6 @@ public enum OpenMetadataType
                                          ImplementationResourceProperties.class,
                                          OpenMetadataRelationshipPurpose.ASSIGNMENT),
 
-
     /**
      * Identifies a step in the refinement of digital components and artifacts from design to concrete implementation.
      */
@@ -7318,6 +7664,8 @@ public enum OpenMetadataType
                                 "Identifies a step in the refinement of digital components and artifacts from design to concrete implementation.",
                                 ImplementedByProperties.class,
                                 OpenMetadataRelationshipPurpose.DEFINITION),
+
+    /* Model 0740 Solution Blueprints */
 
     /**
      * Collection of solution components that make up a solution for digital services such as digital products.
@@ -7350,6 +7698,7 @@ public enum OpenMetadataType
                                  SolutionDesignProperties.class,
                                  OpenMetadataRelationshipPurpose.DEFINITION),
 
+    /* Model 0750 Data Passing */
 
     /**
      * Shows that data flows in one direction from one element to another.
@@ -7384,6 +7733,8 @@ public enum OpenMetadataType
                               ProcessCallProperties.class,
                               OpenMetadataRelationshipPurpose.DESIGN_LINEAGE),
 
+    /* Model 0755 Ultimate Source Destination */
+
     /**
      * Links a node in the lineage graph to its ultimate source - ie the node at the start of the lineage data flow.
      */
@@ -7406,7 +7757,6 @@ public enum OpenMetadataType
                                       UltimateDestinationProperties.class,
                                       OpenMetadataRelationshipPurpose.DESIGN_LINEAGE),
 
-
     /**
      * Describes the origin of a digital resource, or a collection of digital resources.
      */
@@ -7418,6 +7768,7 @@ public enum OpenMetadataType
                                            DigitalResourceOriginProperties.class,
                                            OpenMetadataClassificationPurpose.GOVERNANCE),
 
+    /* Model 0760 Business Lineage */
 
     /**
      * A referenceable item that is meaningful to business users.
@@ -7429,6 +7780,8 @@ public enum OpenMetadataType
                                         "A referenceable item that is meaningful to business users.",
                                         BusinessSignificantProperties.class,
                                         OpenMetadataClassificationPurpose.GOVERNANCE),
+
+    /* Model 0770 Lineage Mapping */
 
     /**
      * A lineage stitching link between two equivalent elements.
@@ -7452,6 +7805,8 @@ public enum OpenMetadataType
                               DataMappingProperties.class,
                               OpenMetadataRelationshipPurpose.DESIGN_LINEAGE),
 
+    /* Model 0790 Incomplete */
+
     /**
      * Accompanies a partial, incomplete Referenceable.
      */
@@ -7462,6 +7817,8 @@ public enum OpenMetadataType
                               "Accompanies a partial, incomplete Referenceable.",
                               IncompleteProperties.class,
                               OpenMetadataClassificationPurpose.MANAGEMENT),
+
+    /* Model 0795 Usage Activity */
 
     /**
      * Describes the usage activity around an anchor element and its anchored elements.

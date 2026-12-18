@@ -541,7 +541,8 @@ Content-Type: application/json
 ###
 # @name createLayoutStandardRule (with parent)
 # Create an anchored governance definition linked to a parent of type LayoutStandardRule.
-# The rule is linked to its DirectorySchemaType with ImplementedBy and to each folder it governs with GovernedBy.
+# The rule is linked to each DataFolderLayoutSpecification it requires with DataFolderLayoutDefinition (see Data Designer)
+# and to each folder it governs with GovernedBy.
 # enforcementMode is "enforced" (the default) or "advisory".
 POST {{baseURL}}/servers/{{viewServer}}/api/open-metadata/governance-officer/governance-definitions
 Authorization: Bearer {{token}}

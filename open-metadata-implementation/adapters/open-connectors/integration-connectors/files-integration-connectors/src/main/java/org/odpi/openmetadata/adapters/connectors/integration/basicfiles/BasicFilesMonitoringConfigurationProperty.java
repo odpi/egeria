@@ -55,6 +55,15 @@ public enum BasicFilesMonitoringConfigurationProperty
                                   "NONE"),
 
     /**
+     * Controls whether the connector matches the files and directories that it finds against the layout
+     * specifications that govern the monitored directory.
+     */
+    FOLDER_LAYOUT_MATCHING ("folderLayoutMatching",
+                            "Controls whether the connector matches the files and directories that it finds against the layout specifications that govern the monitored directory.  The default value is 'SPECIFICATIONS': the connector reads the DataFolderLayoutSpecification of each governance definition (typically a LayoutStandardRule) that governs the directory's FileFolder.  It records the path names that it finds in the DirectorySchemaType attached to the FileFolder, with each PathSegmentAttribute linked to the PathSegmentSpecification that it matches, and it records the values of the tokens that the specification asks for as LiteralDataValues linked to the catalogued files.  It does not report violations - that is done by the folder survey.  If it is set to 'NONE' then the connector does not use the layout specifications.",
+                            "string",
+                            "NONE"),
+
+    /**
      * Additional rules for working out the content relevance of a file.
      */
     CONTENT_RELEVANCE_RULES ("contentRelevanceRules",
