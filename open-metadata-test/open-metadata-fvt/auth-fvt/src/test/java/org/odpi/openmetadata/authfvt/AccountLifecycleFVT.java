@@ -43,6 +43,7 @@ public class AccountLifecycleFVT
     private static final String CURATORS  = "fvt-curators";
     private static final String ALL_STAFF = "fvt-all-staff";
     private static final String RE_ADMIN  = "fvt-re-admin";
+    private static final String DATA_TEAM = "fvt-data-team";
 
 
     /**
@@ -266,6 +267,78 @@ public class AccountLifecycleFVT
 
         assertEquals(List.of(ALL_STAFF, CURATORS), textValues(readBack.path("securityGroups")));
         assertEquals(List.of(RE_ADMIN), textValues(readBack.path("securityRoles")));
+    }
+
+
+    /**
+     * Add a group that is nested inside other groups through get, change, set.  The outer groups have to be
+     * sent too, because they are part of the account the user is read back with, but only the inner group
+     * becomes a direct membership.  So setting the groups back to none takes the user out of all of them.
+     *
+     * @throws Exception unexpected failure in the test
+     */
+    @Test
+    void setNestedGroupWithItsOuterGroupsAddsOneDirectMembership() throws Exception
+    {
+        final String user = "fvtnested";
+
+        String adminToken = AuthFvtTestSupport.logon(ADMIN_USER, PASSWORD);
+
+        assertTrue(this.getAccountValues(user, "securityGroups", adminToken).isEmpty());
+
+        HttpResponse<String> add = this.setSecurityGroups(user, List.of(DATA_TEAM, CURATORS, ALL_STAFF), adminToken);
+
+        assertEquals(200, AuthFvtTestSupport.reportedHTTPCode(add), "Setting the nested group should succeed.  Body: " + add.body());
+        assertTrue(AuthFvtTestSupport.readNamedListUserMembers(DATA_TEAM).contains(user),
+                   "The inner group should be stored as a direct membership");
+        assertFalse(AuthFvtTestSupport.readNamedListUserMembers(CURATORS).contains(user),
+                    "The outer group should not have been made a direct membership");
+        assertFalse(AuthFvtTestSupport.readNamedListUserMembers(ALL_STAFF).contains(user),
+                    "The outermost group should not have been made a direct membership");
+        assertEquals(List.of(ALL_STAFF, CURATORS, DATA_TEAM), this.getAccountValues(user, "securityGroups", adminToken));
+
+        HttpResponse<String> remove = this.setSecurityGroups(user, List.of(), adminToken);
+
+        assertEquals(200, AuthFvtTestSupport.reportedHTTPCode(remove), "Removing the groups should succeed.  Body: " + remove.body());
+        assertFalse(AuthFvtTestSupport.readNamedListUserMembers(DATA_TEAM).contains(user));
+        assertTrue(this.getAccountValues(user, "securityGroups", adminToken).isEmpty(),
+                   "Removing the inner group should leave the user in none of the groups");
+
+        HttpResponse<String> logon = AuthFvtTestSupport.requestToken(user, PASSWORD, null);
+
+        assertEquals(200, logon.statusCode(), "The user should still be able to log on with their password.  Body: " + logon.body());
+    }
+
+
+    /**
+     * Retrieve an account through the API, replace its security groups and set it back.
+     *
+     * @param user account user id
+     * @param groups groups the user should have, including those gained through nested groups
+     * @param adminToken token of a platform operator
+     * @return response to the set request
+     * @throws Exception the request failed
+     */
+    private HttpResponse<String> setSecurityGroups(String       user,
+                                                   List<String> groups,
+                                                   String       adminToken) throws Exception
+    {
+        HttpResponse<String> get = AuthFvtTestSupport.get(ACCOUNTS_PATH + "/" + user, adminToken);
+
+        assertEquals(200, AuthFvtTestSupport.reportedHTTPCode(get), "Retrieving the account should succeed.  Body: " + get.body());
+
+        ObjectNode userAccount = (ObjectNode) AuthFvtTestSupport.parse(get.body()).path("userAccount");
+        ArrayNode  groupArray  = userAccount.putArray("securityGroups");
+
+        for (String group : groups)
+        {
+            groupArray.add(group);
+        }
+
+        ObjectNode requestBody = userAccount.objectNode();
+        requestBody.set("userAccount", userAccount);
+
+        return AuthFvtTestSupport.post(ACCOUNTS_PATH, adminToken, requestBody.toString());
     }
 
 

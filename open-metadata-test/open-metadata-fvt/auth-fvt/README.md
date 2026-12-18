@@ -82,6 +82,8 @@ supplying the third field to `POST /api/token` changes the password and returns 
 * account management itself requires a token
 * get, change and set of an account keeps the user's password, does not turn an inherited group into a
   direct membership, and stores a new role as a direct membership of its list
+* setting a group that is nested inside other groups (sent together with those outer groups) makes only the
+  nested group a direct membership, so setting the groups back to none removes the user from all of them
 * one user can be added to, and removed from, one security list (role or group) without changing the rest
   of their account; removing a direct group also removes the groups inherited through it
 * removing a membership the user only inherits through a nested list is refused with a 400 and leaves the
