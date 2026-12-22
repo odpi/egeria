@@ -49,6 +49,7 @@ public class DataEngineerResource
      *
      * @param serverName     name of called server
      * @param tabularDataSetGUID     unique identifier of tabular dat set asset
+     * @param connectionName name of the connection to use if the asset has more than one (optional - see ResourceConnection)
      * @param startFromRow    cursor position in the data set
      * @param maxRowCount maximum number of rows to return.  0 means no rows.
      *
@@ -67,10 +68,11 @@ public class DataEngineerResource
 
     public TabularDataSetReportResponse getTabularDataSetReport(@PathVariable String serverName,
                                                                 @PathVariable String tabularDataSetGUID,
+                                                                @RequestParam(required = false) String connectionName,
                                                                 @RequestParam(required = false, defaultValue = "0") int startFromRow,
                                                                 @RequestParam(required = false, defaultValue = "0") int maxRowCount)
     {
-        return restAPI.getTabularDataSetReport(serverName, tabularDataSetGUID, startFromRow, maxRowCount);
+        return restAPI.getTabularDataSetReport(serverName, tabularDataSetGUID, connectionName, startFromRow, maxRowCount);
     }
 
 

@@ -9,11 +9,13 @@ import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestMethodOrder;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.odpi.openmetadata.frameworks.opengovernance.properties.ActionTargetElement;
 import org.odpi.openmetadata.frameworks.opengovernance.properties.EngineActionElement;
 import org.odpi.openmetadata.frameworks.opengovernance.properties.RelatedEngineActionElement;
 import org.odpi.openmetadata.frameworks.openmetadata.connectorcontext.OpenMetadataStore;
 import org.odpi.openmetadata.frameworks.openmetadata.enums.ActivityStatus;
 import org.odpi.openmetadata.frameworks.openmetadata.ffdc.InvalidParameterException;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.NewActionTarget;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.OpenMetadataElement;
 import org.odpi.openmetadata.frameworks.openmetadata.refdata.CompletionStatus;
 import org.odpi.openmetadata.frameworks.openmetadata.search.ElementProperties;
@@ -401,6 +403,35 @@ public class ExternalGovernanceEngineFVT
         /*
          * Step two would wait for ever; this run is finished with.
          */
+        automatedCurationClient.cancelGovernanceActionProcess(processInstanceGUID);
+    }
+
+
+    @Test
+    @Order(20)
+    @DisplayName("An action target's connection name is passed to each step of a process")
+    void connectionNameIsPassedToTheNextStep() throws Exception
+    {
+        /*
+         * The engine's own element is a convenient action target - nothing opens it.
+         */
+        NewActionTarget actionTarget = FilesFvtTestSupport.newActionTarget("target", governanceEngineGUID);
+
+        actionTarget.setConnectionName("reader");
+
+        String processInstanceGUID = automatedCurationClient.initiateGovernanceActionProcess(PROCESS_QUALIFIED_NAME, null, List.of(actionTarget));
+        String stepOneActionGUID   = new EngineActionWaiter().getFirstEngineAction(processInstanceGUID, "the external engine process");
+        String stepTwoActionGUID   = completeStepOne(stepOneActionGUID);
+
+        for (String engineActionGUID : List.of(stepOneActionGUID, stepTwoActionGUID))
+        {
+            List<ActionTargetElement> actionTargets = getEngineAction(engineActionGUID).getActionTargetElements();
+
+            assertNotNull(actionTargets, "Engine action " + engineActionGUID + " has no action targets");
+            assertEquals(1, actionTargets.size(), "Engine action " + engineActionGUID + " has action targets " + actionTargets);
+            assertEquals("reader", actionTargets.get(0).getConnectionName(), "Engine action " + engineActionGUID + " has lost the connection name");
+        }
+
         automatedCurationClient.cancelGovernanceActionProcess(processInstanceGUID);
     }
 

@@ -211,6 +211,7 @@ public class ConnectedAssetClientBase extends ConnectedAssetClient
      * @param restClient client that calls REST APIs
      * @param userId       userId of the user making the request.
      * @param assetGUID   the unique id for the asset within the metadata repository.
+     * @param connectionName optional name of the requested connection, used if the asset has more than one
      *
      * @return connection
      *
@@ -220,12 +221,25 @@ public class ConnectedAssetClientBase extends ConnectedAssetClient
      */
     public Connection getConnectionForAsset(OCFRESTClient  restClient,
                                             String         userId,
-                                            String         assetGUID) throws InvalidParameterException,
-                                                                             PropertyServerException,
-                                                                             UserNotAuthorizedException
+                                            String         assetGUID,
+                                            String         connectionName) throws InvalidParameterException,
+                                                                                  PropertyServerException,
+                                                                                  UserNotAuthorizedException
     {
         final String   methodName = "getConnectionForAsset";
         final String   urlTemplate = "/servers/{0}/open-metadata/access-services/connected-asset/users/{1}/assets/{2}/connection";
+
+        if ((connectionName != null) && (! connectionName.isBlank()))
+        {
+            OCFConnectionResponse restResult = restClient.callOCFConnectionGetRESTCall(methodName,
+                                                                                       serverPlatformURLRoot + urlTemplate + "?connectionName={3}",
+                                                                                       serverName,
+                                                                                       userId,
+                                                                                       assetGUID,
+                                                                                       connectionName);
+
+            return restResult.getConnection();
+        }
 
         OCFConnectionResponse restResult = restClient.callOCFConnectionGetRESTCall(methodName,
                                                                                    serverPlatformURLRoot + urlTemplate,
@@ -308,7 +322,7 @@ public class ConnectedAssetClientBase extends ConnectedAssetClient
                                                                      PropertyServerException,
                                                                      UserNotAuthorizedException
     {
-        return this.getConnectorForAsset(userId, assetGUID, null);
+        return this.getConnectorForAsset(userId, assetGUID, null, null);
     }
 
 
@@ -337,13 +351,44 @@ public class ConnectedAssetClientBase extends ConnectedAssetClient
                                                                     PropertyServerException,
                                                                     UserNotAuthorizedException
     {
+        return this.getConnectorForAsset(userId, assetGUID, null, auditLog);
+    }
+
+
+    /**
+     * Returns the connector corresponding to the supplied asset GUID.
+     *
+     * @param userId       userId of the user making the request.
+     * @param assetGUID   the unique id for the asset within the metadata repository.
+     * @param connectionName optional name of the requested connection, used if the asset has more than one
+     * @param auditLog    optional logging destination
+     *
+     * @return    connector instance - or null if there is no connection
+     *
+     * @throws InvalidParameterException one of the parameters is null or invalid.
+     * @throws ConnectionCheckedException there are errors in the configuration of the connection which is preventing
+     *                                      the creation of a connector.
+     * @throws ConnectorCheckedException there are errors in the initialization of the connector.
+     * @throws PropertyServerException a problem retrieving information from the property server(s).
+     * @throws UserNotAuthorizedException the requesting user is not authorized to issue this request.
+     */
+    @Override
+    public Connector getConnectorForAsset(String   userId,
+                                          String   assetGUID,
+                                          String   connectionName,
+                                          AuditLog auditLog) throws InvalidParameterException,
+                                                                    ConnectionCheckedException,
+                                                                    ConnectorCheckedException,
+                                                                    PropertyServerException,
+                                                                    UserNotAuthorizedException
+    {
         final  String  methodName = "getConnectorForAsset";
         final  String  guidParameter = "assetGUID";
 
         invalidParameterHandler.validateUserId(userId, methodName);
         invalidParameterHandler.validateGUID(assetGUID, guidParameter, methodName);
 
-        Connection connection = this.getConnectionForAsset(ocfRESTClient, userId, assetGUID);
+        Connection connection = this.getConnectionForAsset(ocfRESTClient, userId, assetGUID, connectionName);
 
         if (connection != null)
         {

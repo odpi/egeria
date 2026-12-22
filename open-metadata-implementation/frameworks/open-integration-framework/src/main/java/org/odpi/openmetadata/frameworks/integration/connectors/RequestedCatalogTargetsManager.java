@@ -569,7 +569,9 @@ public class RequestedCatalogTargetsManager implements CatalogTargetChangeListen
 
         if (propertyHelper.isTypeOf(retrievedCatalogTarget.getCatalogTargetElement().getElementHeader(), OpenMetadataType.ASSET.typeName))
         {
-            connectorToTarget = integrationContext.getConnectedAssetContext().getConnectorForAsset(retrievedCatalogTarget.getCatalogTargetElement().getElementHeader().getGUID(), auditLog);
+            connectorToTarget = integrationContext.getConnectedAssetContext().getConnectorForAsset(retrievedCatalogTarget.getCatalogTargetElement().getElementHeader().getGUID(),
+                                                                                                          retrievedCatalogTarget.getConnectionName(),
+                                                                                                          auditLog);
 
             this.supplyStableReaderId(connectorToTarget,
                                       integrationContext.getIntegrationConnectorGUID(),

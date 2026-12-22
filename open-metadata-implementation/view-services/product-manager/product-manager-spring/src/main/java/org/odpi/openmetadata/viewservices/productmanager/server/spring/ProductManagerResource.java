@@ -380,6 +380,7 @@ public class ProductManagerResource
      *
      * @param serverName name of called server
      * @param serverGUID unique identifier of the integration daemon's software server asset
+     * @param connectionName name of the connection to use if the asset has more than one (optional - see ResourceConnection)
      * @param document data contract to publish
      * @return void or
      *  InvalidParameterException  one of the parameters is null or invalid.
@@ -397,9 +398,10 @@ public class ProductManagerResource
 
     public VoidResponse publishDataContract(@PathVariable String serverName,
                                             @PathVariable String serverGUID,
+                                            @RequestParam(required = false) String connectionName,
                                             @RequestBody  String document)
     {
-        return restAPI.publishDataContract(serverName, serverGUID, document);
+        return restAPI.publishDataContract(serverName, serverGUID, connectionName, document);
     }
 
 
@@ -409,6 +411,7 @@ public class ProductManagerResource
      *
      * @param serverName name of called server
      * @param serverGUID unique identifier of the integration daemon's software server asset
+     * @param connectionName name of the connection to use if the asset has more than one (optional - see ResourceConnection)
      * @param dataContract data contract to publish
      * @return void or
      *  InvalidParameterException  one of the parameters is null or invalid.
@@ -426,9 +429,10 @@ public class ProductManagerResource
 
     public VoidResponse publishDataContract(@PathVariable String       serverName,
                                             @PathVariable String       serverGUID,
+                                            @RequestParam(required = false) String connectionName,
                                             @RequestBody  DataContract dataContract)
     {
-        return restAPI.publishDataContract(serverName, serverGUID, dataContract);
+        return restAPI.publishDataContract(serverName, serverGUID, connectionName, dataContract);
     }
 
 
@@ -438,6 +442,7 @@ public class ProductManagerResource
      *
      * @param serverName name of called server
      * @param serverGUID unique identifier of the integration daemon's software server asset
+     * @param connectionName name of the connection to use if the asset has more than one (optional - see ResourceConnection)
      * @param document data product to publish
      * @return void or
      *  InvalidParameterException  one of the parameters is null or invalid.
@@ -455,9 +460,10 @@ public class ProductManagerResource
 
     public VoidResponse publishDataProduct(@PathVariable String serverName,
                                            @PathVariable String serverGUID,
+                                           @RequestParam(required = false) String connectionName,
                                            @RequestBody  String document)
     {
-        return restAPI.publishDataProduct(serverName, serverGUID, document);
+        return restAPI.publishDataProduct(serverName, serverGUID, connectionName, document);
     }
 
 
@@ -467,6 +473,7 @@ public class ProductManagerResource
      *
      * @param serverName name of called server
      * @param serverGUID unique identifier of the integration daemon's software server asset
+     * @param connectionName name of the connection to use if the asset has more than one (optional - see ResourceConnection)
      * @param dataProduct data product to publish
      * @return void or
      *  InvalidParameterException  one of the parameters is null or invalid.
@@ -484,9 +491,10 @@ public class ProductManagerResource
 
     public VoidResponse publishDataProduct(@PathVariable String      serverName,
                                            @PathVariable String      serverGUID,
+                                           @RequestParam(required = false) String connectionName,
                                            @RequestBody  DataProduct dataProduct)
     {
-        return restAPI.publishDataProduct(serverName, serverGUID, dataProduct);
+        return restAPI.publishDataProduct(serverName, serverGUID, connectionName, dataProduct);
     }
 
 

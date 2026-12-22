@@ -44,6 +44,12 @@ grouped by controller. Add `-PviewServicesFvtStrictCoverage` to fail the run whe
 The first command needs nothing else running. The second uses the PostgreSQL server named in
 `src/test/resources/application.properties` (by default `egeria-shared-postgres` on port 5442).
 
+## Requests with a connectionName parameter
+
+`ViewServiceConnectionNameFVT` finds every request that has a `connectionName` parameter and checks that it opens
+the named connection. A new request with this parameter is tested automatically; if it needs a request body or a
+new type of asset, add it to that class.
+
 ## Requests that need other servers
 
 This suite runs no engine host or integration daemon. Some requests reach those servers directly. For those,

@@ -508,6 +508,7 @@ Content-Type: application/json
     "class": "ResourceConnectionProperties",
     "label": "add label here",
     "description": "add description here",
+    "connectionName": "add optional name used to choose this connection when the element has more than one",
     "effectiveFrom": "{{$isoTimestamp}}",
     "effectiveTo": "{{$isoTimestamp}}",
     "typeName": "ResourceConnection",

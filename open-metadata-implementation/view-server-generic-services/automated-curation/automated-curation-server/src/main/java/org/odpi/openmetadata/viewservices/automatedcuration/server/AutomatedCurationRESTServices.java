@@ -500,6 +500,7 @@ public class AutomatedCurationRESTServices extends TokenController
      *
      * @param serverName       name of called server
      * @param secretsStoreGUID unique identifier of secret store asset
+     * @param connectionName name of the connection to use if the asset has more than one (optional - see ResourceConnection)
      * @param urlMarker        view service URL marker
      * @param requestBody      details of the secrets collection
      * @return a list of projects
@@ -510,6 +511,7 @@ public class AutomatedCurationRESTServices extends TokenController
     public VoidResponse saveClientSideSecret(String                       serverName,
                                              String                       urlMarker,
                                              String                       secretsStoreGUID,
+                                             String                       connectionName,
                                              SecretsCollectionRequestBody requestBody)
     {
         final String methodName    = "saveClientSideSecret";
@@ -530,7 +532,7 @@ public class AutomatedCurationRESTServices extends TokenController
 
             ConnectedAssetClient connectedAssetClient = instanceHandler.getConnectedAssetClient(userId, serverName, urlMarker, methodName);
 
-            Connector connector = connectedAssetClient.getConnectorForAsset(userId, secretsStoreGUID, auditLog);
+            Connector connector = connectedAssetClient.getConnectorForAsset(userId, secretsStoreGUID, connectionName, auditLog);
 
             if (requestBody != null)
             {
@@ -573,6 +575,7 @@ public class AutomatedCurationRESTServices extends TokenController
      *
      * @param serverName       name of called server
      * @param secretsStoreGUID unique identifier of secret store asset
+     * @param connectionName name of the connection to use if the asset has more than one (optional - see ResourceConnection)
      * @param urlMarker        view service URL marker
      * @param requestBody      name of the secrets collection
      *
@@ -584,6 +587,7 @@ public class AutomatedCurationRESTServices extends TokenController
     public VoidResponse deleteClientSideSecret(String          serverName,
                                                String          urlMarker,
                                                String          secretsStoreGUID,
+                                               String          connectionName,
                                                NameRequestBody requestBody)
     {
         final String methodName    = "deleteClientSideSecret";
@@ -604,7 +608,7 @@ public class AutomatedCurationRESTServices extends TokenController
 
             ConnectedAssetClient connectedAssetClient = instanceHandler.getConnectedAssetClient(userId, serverName, urlMarker, methodName);
 
-            Connector connector = connectedAssetClient.getConnectorForAsset(userId, secretsStoreGUID, auditLog);
+            Connector connector = connectedAssetClient.getConnectorForAsset(userId, secretsStoreGUID, connectionName, auditLog);
 
             if (requestBody != null)
             {

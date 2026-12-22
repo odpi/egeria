@@ -28,6 +28,7 @@ import org.odpi.openmetadata.frameworks.openmetadata.properties.collections.Coll
 import org.odpi.openmetadata.frameworks.openmetadata.properties.collections.ReportRunOfProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.communities.CrowdSourcingContributionProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.connections.EmbeddedConnectionProperties;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.connections.ResourceConnectionProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.contextevents.ContextEventImpactProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.contextevents.RelatedContextEventProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.datadictionaries.DataValueAssignmentProperties;
@@ -189,7 +190,13 @@ public class OpenMetadataRelationshipBuilder
                                                                      OpenMetadataProperty.DESCRIPTION.name,
                                                                      labeledRelationshipProperties.getDescription());
 
-                if (properties instanceof StampedRelationshipProperties stampedRelationshipProperties)
+                if (properties instanceof ResourceConnectionProperties resourceConnectionProperties)
+                {
+                    elementProperties = propertyHelper.addStringProperty(elementProperties,
+                                                                         OpenMetadataProperty.CONNECTION_NAME.name,
+                                                                         resourceConnectionProperties.getConnectionName());
+                }
+                else if (properties instanceof StampedRelationshipProperties stampedRelationshipProperties)
                 {
                     elementProperties = propertyHelper.addStringProperty(elementProperties,
                                                                          OpenMetadataProperty.FINGERPRINT.name,
@@ -963,6 +970,10 @@ public class OpenMetadataRelationshipBuilder
                 elementProperties = propertyHelper.addStringProperty(elementProperties,
                                                                      OpenMetadataProperty.ACTION_TARGET_NAME.name,
                                                                      actionTargetProperties.getActionTargetName());
+
+                elementProperties = propertyHelper.addStringProperty(elementProperties,
+                                                                     OpenMetadataProperty.CONNECTION_NAME.name,
+                                                                     actionTargetProperties.getConnectionName());
 
                 elementProperties = propertyHelper.addDateProperty(elementProperties,
                                                                    OpenMetadataProperty.START_TIME.name,

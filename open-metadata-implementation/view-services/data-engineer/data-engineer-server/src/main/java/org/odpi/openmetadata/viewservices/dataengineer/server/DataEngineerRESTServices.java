@@ -54,6 +54,7 @@ public class DataEngineerRESTServices extends TokenController
      *
      * @param serverName     name of called server
      * @param tabularDataSetGUID     unique identifier of tabular dat set asset
+     * @param connectionName name of the connection to use if the asset has more than one (optional - see ResourceConnection)
      * @param startFromRow    cursor position in the data set
      * @param maxRowCount maximum number of rows to return.  0 means no rows.
      *
@@ -64,6 +65,7 @@ public class DataEngineerRESTServices extends TokenController
      */
     public TabularDataSetReportResponse getTabularDataSetReport(String serverName,
                                                                 String tabularDataSetGUID,
+                                                                String connectionName,
                                                                 int    startFromRow,
                                                                 int    maxRowCount)
     {
@@ -84,7 +86,7 @@ public class DataEngineerRESTServices extends TokenController
 
             ConnectedAssetClient connectedAssetClient = instanceHandler.getConnectedAssetClient(userId, serverName, methodName);
 
-            Connector connector = connectedAssetClient.getConnectorForAsset(userId, tabularDataSetGUID, auditLog);
+            Connector connector = connectedAssetClient.getConnectorForAsset(userId, tabularDataSetGUID, connectionName, auditLog);
 
             if (connector instanceof OpenMetadataDataSetConnectorBase openMetadataDataSetConnectorBase)
             {

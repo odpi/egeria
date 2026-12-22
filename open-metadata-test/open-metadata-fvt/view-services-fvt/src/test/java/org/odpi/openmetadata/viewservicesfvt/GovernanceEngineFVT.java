@@ -122,6 +122,8 @@ public class GovernanceEngineFVT
 
         ActionTargetElement actionTarget = actionTarget(claimed);
 
+        assertEquals(AutomatedCurationFVT.CONNECTION_NAME, actionTarget.getConnectionName(), "the engine is not told which connection to use");
+
         Date completionDate = new Date();
 
         ActionTargetStatusRequestBody targetRequestBody = new ActionTargetStatusRequestBody();
@@ -138,6 +140,7 @@ public class GovernanceEngineFVT
 
         assertEquals(ActivityStatus.COMPLETED, updatedTarget.getStatus());
         assertEquals("Target audited", updatedTarget.getCompletionMessage());
+        assertEquals(AutomatedCurationFVT.CONNECTION_NAME, updatedTarget.getConnectionName(), "the status update lost the connection name");
     }
 
 

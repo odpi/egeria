@@ -159,8 +159,9 @@ keeps it correct, using an archive of elements whose Anchors zones are out of da
 * a caller can only resynchronize an element it can read
 
 Not covered: `OpenMetadataRepositorySecurity` (the shipped connector permits every repository operation,
-so there is no decision to test), `OpenMetadataEventsSecurity` (needs a cohort), `selectConnection` (needs
-an asset with several connections), and the anchor-based methods (every element here is its own anchor).
+so there is no decision to test), `OpenMetadataEventsSecurity` (needs a cohort), `selectConnection` (see
+`SelectConnectionTest` in the open metadata access security connector's module, and `NamedConnectionFVT` in
+`view-services-fvt` for a server without a security connector), and the anchor-based methods (every element here is its own anchor).
 
 ## What it has found
 

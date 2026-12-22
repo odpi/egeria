@@ -76,12 +76,14 @@ public class ConnectionHandler<B> extends ReferenceableHandler<B>
 
 
     /**
-     * Retrieve the list of connection objects attached to the requested asset object.
-     * This includes the endpoint and connector type.
+     * Retrieve one of the connection objects attached to the requested asset object.
+     * This includes the endpoint and connector type.  If the asset has more than one connection, the security
+     * verifier chooses between them, using the connection name if one is supplied.
      *
      * @param userId calling user
      * @param assetGUID unique identifier of the asset object
      * @param assetGUIDParameterName parameter name supplying assetGUID
+     * @param connectionName optional name of the requested connection, used if the asset has more than one
      * @param forLineage return elements marked with the Memento classification?
      * @param forDuplicateProcessing do not merge elements marked as duplicates?
      * @param effectiveTime the time that the retrieved elements must be effective for
@@ -95,6 +97,7 @@ public class ConnectionHandler<B> extends ReferenceableHandler<B>
     public B getConnectionForAsset(String       userId,
                                    String       assetGUID,
                                    String       assetGUIDParameterName,
+                                   String       connectionName,
                                    boolean      forLineage,
                                    boolean      forDuplicateProcessing,
                                    Date         effectiveTime,
@@ -149,7 +152,39 @@ public class ConnectionHandler<B> extends ReferenceableHandler<B>
         }
         else
         {
-            selectedEntity = securityVerifier.selectConnection(userId, assetEntity, connectionEntities, repositoryHelper, serviceName, methodName);
+            List<Relationship> connectionRelationships = null;
+
+            if (connectionEntities.size() > 1)
+            {
+                /*
+                 * There is a choice to be made.  The names of the connections are in their relationships to the asset.
+                 */
+                connectionRelationships = repositoryHandler.getRelationshipsByType(userId,
+                                                                                   assetEntity,
+                                                                                   OpenMetadataType.ASSET.typeName,
+                                                                                   OpenMetadataType.RESOURCE_CONNECTION_RELATIONSHIP.typeGUID,
+                                                                                   OpenMetadataType.RESOURCE_CONNECTION_RELATIONSHIP.typeName,
+                                                                                   2,
+                                                                                   null,
+                                                                                   null,
+                                                                                   SequencingOrder.CREATION_DATE_RECENT,
+                                                                                   null,
+                                                                                   forLineage,
+                                                                                   forDuplicateProcessing,
+                                                                                   0,
+                                                                                   invalidParameterHandler.getMaxPagingSize(),
+                                                                                   effectiveTime,
+                                                                                   methodName);
+            }
+
+            selectedEntity = securityVerifier.selectConnection(userId,
+                                                               assetEntity,
+                                                               connectionName,
+                                                               connectionEntities,
+                                                               connectionRelationships,
+                                                               repositoryHelper,
+                                                               serviceName,
+                                                               methodName);
         }
 
         return getFullConnection(userId, selectedEntity, forLineage, forDuplicateProcessing, effectiveTime, methodName);

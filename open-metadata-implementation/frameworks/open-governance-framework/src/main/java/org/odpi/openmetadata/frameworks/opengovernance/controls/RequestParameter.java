@@ -41,6 +41,8 @@ public enum RequestParameter
 
     ACCEPTABLE_TYPE_NAMES ("acceptableTypeNames", "The list of names of the open metadata types that an element is allowed to be.  An element is acceptable if its type, or one of its super types, is in the list.", "array<string>", "Asset,GlossaryTerm"),
     CANDIDATE_TYPE_NAMES ("candidateTypeNames", "The ordered list of names of the open metadata types to choose from when describing an element's type.  The first type in the list that the element's type, or one of its super types, matches is chosen.", "array<string>", "DataFile,Asset"),
+
+    CONNECTION_NAME ("connectionName", "Name of the connection to use when the governance service opens the connector to an asset that has more than one connection.  It overrides the connectionName set on the action target.  If it does not match the name of a connection that the governance service may use, any connection that it may use is selected.", "string", "readOnly"),
     ;
 
     public final String           name;

@@ -755,6 +755,7 @@ public class AssetHandler extends OpenMetadataHandlerBase
                         ActionTargetProperties actionTargetProperties = new ActionTargetProperties();
 
                         actionTargetProperties.setActionTargetName(newActionTarget.getActionTargetName());
+                        actionTargetProperties.setConnectionName(newActionTarget.getConnectionName());
 
                         openMetadataClient.createRelatedElementsInStore(userId,
                                                                         OpenMetadataType.ACTION_TARGET_RELATIONSHIP.typeName,
@@ -949,6 +950,10 @@ public class AssetHandler extends OpenMetadataHandlerBase
                                                                                                     OpenMetadataProperty.ACTION_TARGET_NAME.name,
                                                                                                     actionTarget.getActionTargetName());
 
+                        relationshipProperties = propertyHelper.addStringProperty(relationshipProperties,
+                                                                                  OpenMetadataProperty.CONNECTION_NAME.name,
+                                                                                  actionTarget.getConnectionName());
+
                         openMetadataClient.createRelatedElementsInStore(userId,
                                                                         OpenMetadataType.ACTION_TARGET_RELATIONSHIP.typeName,
                                                                         actionGUID,
@@ -1081,6 +1086,10 @@ public class AssetHandler extends OpenMetadataHandlerBase
                         ElementProperties relationshipProperties = propertyHelper.addStringProperty(null,
                                                                                                     OpenMetadataProperty.ACTION_TARGET_NAME.name,
                                                                                                     actionTarget.getActionTargetName());
+
+                        relationshipProperties = propertyHelper.addStringProperty(relationshipProperties,
+                                                                                  OpenMetadataProperty.CONNECTION_NAME.name,
+                                                                                  actionTarget.getConnectionName());
 
                         openMetadataClient.createRelatedElementsInStore(userId,
                                                                         OpenMetadataType.ACTION_TARGET_RELATIONSHIP.typeName,

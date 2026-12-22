@@ -15,6 +15,7 @@ import org.odpi.openmetadata.frameworks.openmetadata.ffdc.UserNotAuthorizedExcep
 import org.odpi.openmetadata.frameworks.openmetadata.client.OpenMetadataClient;
 import org.odpi.openmetadata.frameworks.openmetadata.connectorcontext.DefaultZoneOpenMetadataClient;
 import org.odpi.openmetadata.frameworks.opengovernance.controls.ActionTarget;
+import org.odpi.openmetadata.frameworks.opengovernance.controls.ActionTargetConnectionName;
 import org.odpi.openmetadata.frameworks.opengovernance.properties.ActionTargetElement;
 import org.odpi.openmetadata.frameworks.opengovernance.properties.RequestSourceElement;
 import org.odpi.openmetadata.frameworks.openmetadata.handlers.AnnotationHandler;
@@ -324,6 +325,9 @@ public class SurveyActionEngineHandler extends GovernanceEngineHandler
 
         SurveyAssetStore assetStore = new SurveyAssetStore(assetGUID,
                                                            engineUserId,
+                                                           ActionTargetConnectionName.getConnectionName(assetGUID,
+                                                                                                        analysisParameters,
+                                                                                                        actionTargetElements),
                                                            connectedAssetClient,
                                                            new AssetHandler(serverName,
                                                                             auditLog,

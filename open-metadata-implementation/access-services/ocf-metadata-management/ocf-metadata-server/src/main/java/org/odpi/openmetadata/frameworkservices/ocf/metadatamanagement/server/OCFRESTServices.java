@@ -150,6 +150,7 @@ public class OCFRESTServices
      * @param serverName  name of the server instances for this request
      * @param userId      userId of the user making the request.
      * @param assetGUID   the unique id for the asset within the metadata repository.
+     * @param connectionName optional name of the requested connection, used if the asset has more than one
      *
      * @return connection object or
      * InvalidParameterException one of the parameters is null or invalid or
@@ -159,7 +160,8 @@ public class OCFRESTServices
      */
     public OCFConnectionResponse getConnectionForAsset(String   serverName,
                                                        String   userId,
-                                                       String   assetGUID)
+                                                       String   assetGUID,
+                                                       String   connectionName)
     {
         final String assetGUIDParameterName = "assetGUID";
         final String methodName = "getConnectionForAsset";
@@ -177,6 +179,7 @@ public class OCFRESTServices
             response.setConnection(handler.getConnectionForAsset(userId,
                                                                  assetGUID,
                                                                  assetGUIDParameterName,
+                                                                 connectionName,
                                                                  false,
                                                                  false,
                                                                  new Date(),
