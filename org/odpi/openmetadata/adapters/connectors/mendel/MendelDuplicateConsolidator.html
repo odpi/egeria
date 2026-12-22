@@ -99,6 +99,8 @@ loadScripts(document, 'script');</script>
  <ul>
      <li>The properties come from the latest version of the cluster's members.  A property that only an earlier
      version supplies is added, so nothing that a member knows about is lost.</li>
+     <li>The type is the type of the latest member, unless another member has a more specific version of that
+     type - such as a data folder where the latest member is a file folder.</li>
      <li>The qualified name is derived rather than inherited - the original with the ISO-8601 time of the
      merge appended - because a qualified name is unique and the members still hold theirs.</li>
      <li>The classifications of all of the members are combined.  Where more than one member carries the same
