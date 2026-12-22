@@ -227,7 +227,7 @@ Review the two values.  If the discarded value is the correct one, correct the m
 
 **System action**
 
-The consolidated element takes its type from the most recently updated member of the cluster.  A property that only an earlier member's type defines has nowhere to go on the consolidated element, and storing it anyway would have the repository reject the consolidation.  The property is still held by the member that supplied it, which is unchanged by the consolidation.
+The consolidated element takes its type from the most recently updated member of the cluster, or from a member with a more specific version of that type.  A property that only another member's type defines has nowhere to go on the consolidated element, and storing it anyway would have the repository reject the consolidation.  The property is still held by the member that supplied it, which is unchanged by the consolidation.
 
 **User action**
 
@@ -290,7 +290,7 @@ Review the two sets of classification properties.  If the discarded classificati
 
 **System action**
 
-The consolidated element takes its type from the most recently updated member of the cluster, and a classification is only valid for the types that its definition names.  Attaching it anyway would have the repository reject the consolidation.  The classification is still attached to the member that supplied it, which is unchanged by the consolidation.
+The consolidated element takes its type from the most recently updated member of the cluster, or from a member with a more specific version of that type, and a classification is only valid for the types that its definition names.  Attaching it anyway would have the repository reject the consolidation.  The classification is still attached to the member that supplied it, which is unchanged by the consolidation.
 
 **User action**
 

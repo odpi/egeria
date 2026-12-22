@@ -35,7 +35,7 @@ import java.util.List;
  * the content-pack-duplicate-report utility measures that population), but small, deterministic and self-contained, so the assertions in this
  * suite can be exact.
  * <p>
- * The archive contains five sets, each exercising a different part of duplicate management.  Every element it
+ * The archive contains a number of sets, each exercising a different part of duplicate management.  Every element it
  * creates has a qualified name starting with {@link DuplicateFvtTestSupport#QUALIFIED_NAME_PREFIX}, so the
  * suite's debris can always be found and purged.
  * <ul>
@@ -59,6 +59,10 @@ import java.util.List;
  *     with no live peer link - the case where the KnownDuplicate classification has to stay put.</li>
  *     <li><b>Set 5 - retired</b>: two elements classified as KnownDuplicate whose only link has been
  *     DEPRECATED by a steward.  Mendel removes the classifications.</li>
+ *     <li><b>Set 12 - folder and volume</b>: a folder and a data folder with the same path name and a
+ *     DISCOVERED link.  Mendel validates them.</li>
+ *     <li><b>Set 13 - folder and volume cluster</b>: two folders and a data folder, already validated.  Mendel
+ *     consolidates them into a data folder.</li>
  * </ul>
  */
 class DuplicateArchiveWriter extends OMRSArchiveWriter
@@ -142,6 +146,8 @@ class DuplicateArchiveWriter extends OMRSArchiveWriter
         this.addConsolidatedRetirementCluster();
         this.addPathNameMatchPair();
         this.addPathNameClashPair();
+        this.addVolumeMatchPair();
+        this.addVolumeCluster();
 
         File parentDirectory = archiveFile.getParentFile();
 
@@ -329,7 +335,49 @@ class DuplicateArchiveWriter extends OMRSArchiveWriter
 
 
     /**
-     * Add a file or a folder to the archive.
+     * Set 12 - a folder and a data folder that have the same path name, linked as discovered duplicates.  A
+     * Unity Catalog volume is catalogued as a data folder, which is a type of folder, so Mendel validates these
+     * in the same way as two folders.  The Confidentiality classification is only on the folder, so that a test
+     * can tell whether a request for the volume has been given the combined view.
+     */
+    private void addVolumeMatchPair()
+    {
+        EntityDetail elementOne = this.addFileSystemElement(OpenMetadataType.FILE_FOLDER.typeName, DuplicateFvtTestSupport.VOLUME_MATCH_GUID_ONE, DuplicateFvtTestSupport.VOLUME_MATCH_QUALIFIED_NAME_ONE, "Volume match 1", DuplicateFvtTestSupport.VOLUME_MATCH_PATH_NAME, List.of(this.getConfidentialityClassification()));
+        EntityDetail elementTwo = this.addFileSystemElement(OpenMetadataType.DATA_FOLDER.typeName, DuplicateFvtTestSupport.VOLUME_MATCH_GUID_TWO, DuplicateFvtTestSupport.VOLUME_MATCH_QUALIFIED_NAME_TWO, "Volume match 2", DuplicateFvtTestSupport.VOLUME_MATCH_PATH_NAME, null);
+
+        this.addDuplicateLink(DuplicateFvtTestSupport.VOLUME_MATCH_LINK_GUID, elementOne, elementTwo, StatusIdentifier.DISCOVERED.getOrdinal());
+    }
+
+
+    /**
+     * Set 13 - two folders and a data folder that have already been confirmed as the same thing, so that the
+     * first refresh consolidates them.  The consolidated element has to be a data folder, or the volume is no
+     * longer found by a request for data folders.
+     */
+    private void addVolumeCluster()
+    {
+        EntityDetail elementOne   = this.addFileSystemElement(OpenMetadataType.FILE_FOLDER.typeName, DuplicateFvtTestSupport.VOLUME_CLUSTER_GUID_ONE, DuplicateFvtTestSupport.VOLUME_CLUSTER_QUALIFIED_NAME + ":one", "Volume cluster member 1", DuplicateFvtTestSupport.VOLUME_CLUSTER_PATH_NAME, List.of(this.getKnownDuplicateClassification()));
+        EntityDetail elementTwo   = this.addFileSystemElement(OpenMetadataType.FILE_FOLDER.typeName, DuplicateFvtTestSupport.VOLUME_CLUSTER_GUID_TWO, DuplicateFvtTestSupport.VOLUME_CLUSTER_QUALIFIED_NAME + ":two", "Volume cluster member 2", DuplicateFvtTestSupport.VOLUME_CLUSTER_PATH_NAME, List.of(this.getKnownDuplicateClassification()));
+        EntityDetail elementThree = this.addFileSystemElement(OpenMetadataType.DATA_FOLDER.typeName, DuplicateFvtTestSupport.VOLUME_CLUSTER_GUID_THREE, DuplicateFvtTestSupport.VOLUME_CLUSTER_QUALIFIED_NAME + ":three", "Volume cluster member 3", DuplicateFvtTestSupport.VOLUME_CLUSTER_PATH_NAME, List.of(this.getKnownDuplicateClassification()));
+
+        this.addDuplicateLink(DuplicateFvtTestSupport.VOLUME_CLUSTER_LINK_GUID_ONE, elementOne, elementTwo, StatusIdentifier.VALIDATED.getOrdinal());
+        this.addDuplicateLink(DuplicateFvtTestSupport.VOLUME_CLUSTER_LINK_GUID_TWO, elementTwo, elementThree, StatusIdentifier.VALIDATED.getOrdinal());
+    }
+
+
+    /**
+     * Build the classification that marks an element as a member of a set of duplicates.
+     *
+     * @return classification ready to attach to an entity
+     */
+    private Classification getKnownDuplicateClassification()
+    {
+        return archiveHelper.getClassification(OpenMetadataType.KNOWN_DUPLICATE_CLASSIFICATION.typeName, null, InstanceStatus.ACTIVE);
+    }
+
+
+    /**
+     * Add an unclassified file or folder to the archive.
      *
      * @param typeName open metadata type of the element
      * @param guid unique identifier
@@ -344,12 +392,34 @@ class DuplicateArchiveWriter extends OMRSArchiveWriter
                                               String displayName,
                                               String pathName)
     {
+        return this.addFileSystemElement(typeName, guid, qualifiedName, displayName, pathName, null);
+    }
+
+
+    /**
+     * Add a file or a folder to the archive.
+     *
+     * @param typeName open metadata type of the element
+     * @param guid unique identifier
+     * @param qualifiedName unique name
+     * @param displayName display name
+     * @param pathName path name in the file system
+     * @param classifications classifications to attach, or null for none
+     * @return the entity
+     */
+    private EntityDetail addFileSystemElement(String               typeName,
+                                              String               guid,
+                                              String               qualifiedName,
+                                              String               displayName,
+                                              String               pathName,
+                                              List<Classification> classifications)
+    {
         InstanceProperties properties = this.addStringProperty(null, OpenMetadataProperty.QUALIFIED_NAME.name, qualifiedName);
 
         properties = this.addStringProperty(properties, OpenMetadataProperty.DISPLAY_NAME.name, displayName);
         properties = this.addStringProperty(properties, OpenMetadataProperty.PATH_NAME.name, pathName);
 
-        EntityDetail entity = archiveHelper.getEntityDetail(typeName, guid, properties, InstanceStatus.ACTIVE, null);
+        EntityDetail entity = archiveHelper.getEntityDetail(typeName, guid, properties, InstanceStatus.ACTIVE, classifications);
 
         archiveBuilder.addEntity(entity);
 
