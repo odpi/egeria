@@ -25,7 +25,7 @@ import org.odpi.openmetadata.frameworks.openmetadata.ffdc.PropertyServerExceptio
 import org.odpi.openmetadata.frameworks.openmetadata.ffdc.UserNotAuthorizedException;
 import org.odpi.openmetadata.frameworks.openmetadata.mapper.PropertyFacetValidValues;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.RelationshipBeanProperties;
-import org.odpi.openmetadata.frameworks.openmetadata.properties.assets.filesandfolders.DataFileCollectionProperties;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.assets.filesandfolders.DataFolderProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.search.ElementProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.search.TemplateOptions;
 import org.odpi.openmetadata.frameworks.openmetadata.search.UpdateOptions;
@@ -169,16 +169,16 @@ public class OSSUnityCatalogInsideCatalogSyncVolumes extends OSSUnityCatalogInsi
         {
             MemberElement nextElement = volumeIterator.getNextMember();
 
-            if ((nextElement != null) && (nextElement.getElement() != null) && (nextElement.getElement().getProperties() instanceof DataFileCollectionProperties dataFileCollectionProperties))
+            if ((nextElement != null) && (nextElement.getElement() != null) && (nextElement.getElement().getProperties() instanceof DataFolderProperties dataFolderProperties))
             {
                 /*
                  * Check that this is a Volume and not part of a table.
                  */
-                if (UnityCatalogDeployedImplementationType.OSS_UC_VOLUME.getDeployedImplementationType().equals(dataFileCollectionProperties.getDeployedImplementationType()))
+                if (UnityCatalogDeployedImplementationType.OSS_UC_VOLUME.getDeployedImplementationType().equals(dataFolderProperties.getDeployedImplementationType()))
                 {
                     VolumeInfo volumeInfo = null;
 
-                    String volumeFullName = dataFileCollectionProperties.getResourceName();
+                    String volumeFullName = dataFolderProperties.getResourceName();
 
                     if ((volumeFullName != null) && (shouldBeCatalogued(getShortName(volumeFullName))))
                     {

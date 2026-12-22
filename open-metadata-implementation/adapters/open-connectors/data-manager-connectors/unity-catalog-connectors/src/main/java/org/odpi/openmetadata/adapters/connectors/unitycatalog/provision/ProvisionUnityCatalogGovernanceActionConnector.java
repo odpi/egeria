@@ -7,22 +7,28 @@ import org.odpi.openmetadata.adapters.connectors.controls.UnityCatalogDeployedIm
 import org.odpi.openmetadata.adapters.connectors.unitycatalog.controls.UnityCatalogPlaceholderProperty;
 import org.odpi.openmetadata.adapters.connectors.unitycatalog.controls.UnityCatalogTemplateType;
 import org.odpi.openmetadata.frameworks.opengovernance.GeneralGovernanceActionService;
+import org.odpi.openmetadata.frameworks.openmetadata.connectorcontext.OpenMetadataStore;
 import org.odpi.openmetadata.frameworks.openmetadata.controls.PlaceholderProperty;
 import org.odpi.openmetadata.adapters.connectors.unitycatalog.ffdc.UCErrorCode;
 import org.odpi.openmetadata.frameworks.auditlog.messagesets.AuditLogMessageDefinition;
 import org.odpi.openmetadata.frameworks.connectors.ffdc.ConnectorCheckedException;
-import org.odpi.openmetadata.frameworks.openmetadata.enums.CapabilityAssetUseType;
 import org.odpi.openmetadata.frameworks.openmetadata.ffdc.InvalidParameterException;
 import org.odpi.openmetadata.frameworks.openmetadata.ffdc.PropertyServerException;
 import org.odpi.openmetadata.frameworks.openmetadata.ffdc.UserNotAuthorizedException;
 import org.odpi.openmetadata.frameworks.opengovernance.controls.ActionTarget;
 import org.odpi.openmetadata.adapters.connectors.unitycatalog.ffdc.UCAuditCode;
 import org.odpi.openmetadata.frameworks.openmetadata.refdata.CompletionStatus;
+import org.odpi.openmetadata.frameworks.openmetadata.refdata.ResourceUse;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.AttachedClassification;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.NewActionTarget;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.OpenMetadataElement;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.RelatedMetadataElement;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.RelatedMetadataElementList;
+import org.odpi.openmetadata.frameworks.openmetadata.search.ElementProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.search.MakeAnchorOptions;
 import org.odpi.openmetadata.frameworks.openmetadata.specificationproperties.PlaceholderPropertyType;
 import org.odpi.openmetadata.frameworks.openmetadata.search.MetadataSourceOptions;
+import org.odpi.openmetadata.frameworks.openmetadata.search.NewElementOptions;
 import org.odpi.openmetadata.frameworks.openmetadata.search.NewElementProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.search.TemplateOptions;
 import org.odpi.openmetadata.frameworks.openmetadata.types.OpenMetadataProperty;
@@ -228,7 +234,9 @@ public class ProvisionUnityCatalogGovernanceActionConnector extends GeneralGover
 
 
     /**
-     * Create a new Unity Catalog Catalog element,
+     * Create a new Unity Catalog Catalog element.  The catalog is anchored to the server, but it is linked to the
+     * server's data access manager because that is where the server synchronizer looks for catalogs to create
+     * in Unity Catalog.
      *
      * @param templateGUID unique identifier of the template
      * @return unique identifier of the new element
@@ -240,7 +248,9 @@ public class ProvisionUnityCatalogGovernanceActionConnector extends GeneralGover
                                                                 PropertyServerException,
                                                                 UserNotAuthorizedException
     {
-        String serverGUID = this.getServerAnchorGUID(getProperty(UnityCatalogPlaceholderProperty.SERVER_QUALIFIED_NAME.getName(), null));
+        String serverQualifiedName   = getProperty(UnityCatalogPlaceholderProperty.SERVER_QUALIFIED_NAME.getName(), null);
+        String serverGUID            = this.getServerAnchorGUID(serverQualifiedName);
+        String dataAccessManagerGUID = this.getDataAccessManagerGUID(serverGUID, serverQualifiedName);
 
         return governanceContext.getOpenMetadataStore().getMetadataElementFromTemplate(UnityCatalogDeployedImplementationType.OSS_UC_CATALOG.getAssociatedTypeName(),
                                                                                        serverGUID,
@@ -252,9 +262,11 @@ public class ProvisionUnityCatalogGovernanceActionConnector extends GeneralGover
                                                                                        null,
                                                                                        null,
                                                                                        governanceContext.getRequestParameters(),
-                                                                                       serverGUID,
-                                                                                       OpenMetadataType.SUPPORTED_SOFTWARE_CAPABILITY_RELATIONSHIP.typeName,
-                                                                                       null,
+                                                                                       dataAccessManagerGUID,
+                                                                                       OpenMetadataType.RESOURCE_LIST_RELATIONSHIP.typeName,
+                                                                                       propertyHelper.addStringProperty(null,
+                                                                                                                        OpenMetadataProperty.RESOURCE_USE.name,
+                                                                                                                        ResourceUse.CATALOG_RESOURCE.getResourceUse()),
                                                                                        true);
     }
 
@@ -275,12 +287,10 @@ public class ProvisionUnityCatalogGovernanceActionConnector extends GeneralGover
         String serverNetworkAddress = super.getProperty(PlaceholderProperty.SERVER_NETWORK_ADDRESS.getName(), null);
         String catalogName = super.getProperty(UnityCatalogPlaceholderProperty.CATALOG_NAME.getName(), null);
         String catalogGUID = this.getCatalogAnchorGUID(serverNetworkAddress, catalogName);
-        String catalogQualifiedName = this.getCatalogQualifiedName(catalogGUID);
 
         MetadataSourceOptions metadataSourceOptions = governanceContext.getOpenMetadataStore().getMetadataSourceOptions();
 
-        metadataSourceOptions.setExternalSourceGUID(catalogGUID);
-        metadataSourceOptions.setExternalSourceName(catalogQualifiedName);
+        this.setOwner(metadataSourceOptions, catalogGUID);
 
         TemplateOptions templateOptions = new TemplateOptions(metadataSourceOptions);
 
@@ -288,8 +298,8 @@ public class ProvisionUnityCatalogGovernanceActionConnector extends GeneralGover
         templateOptions.setIsOwnAnchor(false);
         templateOptions.setAnchorScopeGUIDs(Collections.singletonList(catalogGUID));
         templateOptions.setParentGUID(catalogGUID);
-        templateOptions.setParentAtEnd1(false);
-        templateOptions.setParentRelationshipTypeName(OpenMetadataType.DATA_SET_CONTENT_RELATIONSHIP.typeName);
+        templateOptions.setParentAtEnd1(true);
+        templateOptions.setParentRelationshipTypeName(OpenMetadataType.COLLECTION_MEMBERSHIP_RELATIONSHIP.typeName);
 
         return governanceContext.getOpenMetadataStore().createMetadataElementFromTemplate(UnityCatalogDeployedImplementationType.OSS_UC_SCHEMA.getAssociatedTypeName(),
                                                                                           templateOptions,
@@ -297,10 +307,7 @@ public class ProvisionUnityCatalogGovernanceActionConnector extends GeneralGover
                                                                                           null,
                                                                                           null,
                                                                                           governanceContext.getRequestParameters(),
-                                                                                          new NewElementProperties(propertyHelper.addEnumProperty(null,
-                                                                                                                                                  OpenMetadataProperty.USE_TYPE.name,
-                                                                                                                                                  CapabilityAssetUseType.getOpenTypeName(),
-                                                                                                                                                  CapabilityAssetUseType.OWNS.name())));
+                                                                                          null);
     }
 
 
@@ -323,15 +330,13 @@ public class ProvisionUnityCatalogGovernanceActionConnector extends GeneralGover
         String serverNetworkAddress = super.getProperty(PlaceholderProperty.SERVER_NETWORK_ADDRESS.getName(), null);
         String catalogName = super.getProperty(UnityCatalogPlaceholderProperty.CATALOG_NAME.getName(), null);
         String catalogGUID = this.getCatalogAnchorGUID(serverNetworkAddress, catalogName);
-        String catalogQualifiedName = this.getCatalogQualifiedName(catalogGUID);
         String schemaGUID = this.getSchemaParentGUID(serverNetworkAddress,
                                                      catalogName,
                                                      super.getProperty(UnityCatalogPlaceholderProperty.SCHEMA_NAME.getName(), null));
 
         MakeAnchorOptions makeAnchorOptions = new MakeAnchorOptions(governanceContext.getOpenMetadataStore().getMetadataSourceOptions());
 
-        makeAnchorOptions.setExternalSourceGUID(catalogGUID);
-        makeAnchorOptions.setExternalSourceName(catalogQualifiedName);
+        this.setOwner(makeAnchorOptions, catalogGUID);
 
         TemplateOptions templateOptions = new TemplateOptions(makeAnchorOptions);
 
@@ -452,6 +457,57 @@ public class ProvisionUnityCatalogGovernanceActionConnector extends GeneralGover
 
 
     /**
+     * Return the GUID of the server's data access manager.  This is the software capability that the server
+     * synchronizer links catalogs to.  The synchronizer creates it when it first works with the server, so it is
+     * missing if the catalog is provisioned before then.  In that case it is created here, in the same way, and
+     * the synchronizer picks it up when it starts.
+     *
+     * @param serverGUID unique identifier of the server
+     * @param serverQualifiedName unique name of the server
+     * @return unique identifier of the data access manager
+     * @throws InvalidParameterException bad name
+     * @throws PropertyServerException access server in trouble
+     * @throws UserNotAuthorizedException security problem
+     */
+    private String getDataAccessManagerGUID(String serverGUID,
+                                            String serverQualifiedName) throws InvalidParameterException, PropertyServerException, UserNotAuthorizedException
+    {
+        OpenMetadataStore openMetadataStore = governanceContext.getOpenMetadataStore();
+
+        OpenMetadataElement dataAccessManager = this.getRelatedElement(serverGUID,
+                                                                       OpenMetadataType.SUPPORTED_SOFTWARE_CAPABILITY_RELATIONSHIP.typeName,
+                                                                       OpenMetadataType.DATA_ACCESS_MANAGER.typeName);
+
+        if (dataAccessManager != null)
+        {
+            return dataAccessManager.getElementGUID();
+        }
+
+        NewElementOptions newElementOptions = new NewElementOptions(openMetadataStore.getMetadataSourceOptions());
+
+        newElementOptions.setIsOwnAnchor(false);
+        newElementOptions.setAnchorGUID(serverGUID);
+        newElementOptions.setParentGUID(serverGUID);
+        newElementOptions.setParentAtEnd1(true);
+        newElementOptions.setParentRelationshipTypeName(OpenMetadataType.SUPPORTED_SOFTWARE_CAPABILITY_RELATIONSHIP.typeName);
+
+        ElementProperties elementProperties = propertyHelper.addStringProperty(null,
+                                                                               OpenMetadataProperty.QUALIFIED_NAME.name,
+                                                                               serverQualifiedName + "_" + OpenMetadataType.DATA_ACCESS_MANAGER.typeName);
+
+        elementProperties = propertyHelper.addStringProperty(elementProperties,
+                                                             OpenMetadataProperty.DISPLAY_NAME.name,
+                                                             "Asset Manager for " + serverQualifiedName);
+
+        return openMetadataStore.createMetadataElementInStore(OpenMetadataType.DATA_ACCESS_MANAGER.typeName,
+                                                              newElementOptions,
+                                                              null,
+                                                              new NewElementProperties(elementProperties),
+                                                              null);
+    }
+
+
+    /**
      * Retrieve the unique identifier of the associated catalog.
      *
      * @param serverNetworkAddress location of the server
@@ -490,23 +546,110 @@ public class ProvisionUnityCatalogGovernanceActionConnector extends GeneralGover
 
 
     /**
-     * Retrieve the qualified name of the associated catalog.
+     * Set up the owner of the elements created inside a catalog.  This is the metadata collection of the catalog's
+     * server, because that is the owner the synchronizers use, and an element can only be changed by its owner.
+     * The server synchronizer creates the metadata collection when it first works with the server.  Before then
+     * there is no owner to set, and the new element belongs to the local cohort, which the synchronizers can
+     * also change.
      *
-     * @param catalogGUID unique identifier of the catalog
-     * @return string guid
+     * @param metadataSourceOptions options to update
+     * @param catalogGUID unique identifier of the catalog - it is anchored to its server
      * @throws InvalidParameterException bad name
      * @throws PropertyServerException access server in trouble
      * @throws UserNotAuthorizedException security problem
      */
-    private String getCatalogQualifiedName(String catalogGUID) throws InvalidParameterException, PropertyServerException, UserNotAuthorizedException
+    private void setOwner(MetadataSourceOptions metadataSourceOptions,
+                          String                catalogGUID) throws InvalidParameterException, PropertyServerException, UserNotAuthorizedException
     {
-        final String methodName = "getCatalogQualifiedName";
+        final String methodName = "setOwner";
 
-        OpenMetadataElement metadataElement = governanceContext.getOpenMetadataStore().getMetadataElementByGUID(catalogGUID);
+        OpenMetadataElement    catalog = governanceContext.getOpenMetadataStore().getMetadataElementByGUID(catalogGUID);
+        AttachedClassification anchors = propertyHelper.getClassification(catalog, OpenMetadataType.ANCHORS_CLASSIFICATION.typeName);
 
-        return propertyHelper.getStringProperty(governanceServiceName,
-                                                OpenMetadataProperty.QUALIFIED_NAME.name,
-                                                metadataElement.getElementProperties(),
-                                                methodName);
+        if (anchors == null)
+        {
+            return;
+        }
+
+        String serverGUID = propertyHelper.getStringProperty(governanceServiceName,
+                                                             OpenMetadataProperty.ANCHOR_GUID.name,
+                                                             anchors.getClassificationProperties(),
+                                                             methodName);
+
+        if (serverGUID == null)
+        {
+            return;
+        }
+
+        OpenMetadataElement inventoryCatalog = this.getRelatedElement(serverGUID,
+                                                                      OpenMetadataType.SUPPORTED_SOFTWARE_CAPABILITY_RELATIONSHIP.typeName,
+                                                                      OpenMetadataType.INVENTORY_CATALOG.typeName);
+
+        if (inventoryCatalog == null)
+        {
+            return;
+        }
+
+        OpenMetadataElement metadataCollection = this.getRelatedElement(inventoryCatalog.getElementGUID(),
+                                                                        OpenMetadataType.CAPABILITY_ASSET_USE_RELATIONSHIP.typeName,
+                                                                        OpenMetadataType.METADATA_COLLECTION.typeName);
+
+        if (metadataCollection != null)
+        {
+            metadataSourceOptions.setExternalSourceGUID(propertyHelper.getStringProperty(governanceServiceName,
+                                                                                         OpenMetadataProperty.MANAGED_METADATA_COLLECTION_ID.name,
+                                                                                         metadataCollection.getElementProperties(),
+                                                                                         methodName));
+            metadataSourceOptions.setExternalSourceName(propertyHelper.getStringProperty(governanceServiceName,
+                                                                                         OpenMetadataProperty.QUALIFIED_NAME.name,
+                                                                                         metadataCollection.getElementProperties(),
+                                                                                         methodName));
+        }
+    }
+
+
+    /**
+     * Return the first element of the requested type that is at end 2 of a relationship from the starting element.
+     *
+     * @param startingGUID unique identifier of the element at end 1
+     * @param relationshipTypeName type of relationship to follow
+     * @param elementTypeName type of element to look for
+     * @return matching element or null
+     * @throws InvalidParameterException bad name
+     * @throws PropertyServerException access server in trouble
+     * @throws UserNotAuthorizedException security problem
+     */
+    private OpenMetadataElement getRelatedElement(String startingGUID,
+                                                  String relationshipTypeName,
+                                                  String elementTypeName) throws InvalidParameterException, PropertyServerException, UserNotAuthorizedException
+    {
+        OpenMetadataStore openMetadataStore = governanceContext.getOpenMetadataStore();
+
+        int pageSize  = governanceContext.getMaxPageSize();
+        int startFrom = 0;
+
+        RelatedMetadataElementList relatedElements = openMetadataStore.getRelatedMetadataElements(startingGUID, 1, relationshipTypeName, startFrom, pageSize);
+
+        while ((relatedElements != null) && (relatedElements.getElementList() != null))
+        {
+            for (RelatedMetadataElement relatedElement : relatedElements.getElementList())
+            {
+                if ((relatedElement != null) && (propertyHelper.isTypeOf(relatedElement.getElement(), elementTypeName)))
+                {
+                    return relatedElement.getElement();
+                }
+            }
+
+            if (pageSize == 0)
+            {
+                break;
+            }
+
+            startFrom = startFrom + pageSize;
+
+            relatedElements = openMetadataStore.getRelatedMetadataElements(startingGUID, 1, relationshipTypeName, startFrom, pageSize);
+        }
+
+        return null;
     }
 }

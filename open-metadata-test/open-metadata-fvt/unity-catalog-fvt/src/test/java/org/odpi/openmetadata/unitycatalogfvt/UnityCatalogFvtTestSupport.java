@@ -420,6 +420,36 @@ final class UnityCatalogFvtTestSupport
 
 
     /**
+     * Read one resource from the writable server.
+     *
+     * @param path path of the resource below the Unity Catalog API root
+     * @return the resource, or null if the server does not have it
+     * @throws Exception the server could not be reached, or it failed for another reason
+     */
+    static JsonNode getWritableResource(String path) throws Exception
+    {
+        HttpRequest request = HttpRequest.newBuilder(URI.create(writableAPIRoot() + path))
+                                         .timeout(Duration.ofSeconds(30))
+                                         .GET()
+                                         .build();
+
+        HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+
+        if (response.statusCode() == 404)
+        {
+            return null;
+        }
+
+        if (response.statusCode() != 200)
+        {
+            throw new IllegalStateException("GET " + writableAPIRoot() + path + " returned HTTP " + response.statusCode() + ": " + response.body());
+        }
+
+        return objectMapper.readTree(response.body());
+    }
+
+
+    /**
      * Delete a catalog on the writable server, with everything in it, if it exists.  Only catalogs carrying
      * this suite's prefix may be deleted - anything else on the server is not this suite's to remove.
      *
@@ -583,6 +613,22 @@ final class UnityCatalogFvtTestSupport
         body.put("storage_location", "/tmp/" + catalogName + "/" + schemaName + "/" + volumeName);
 
         callWritableServer("POST", "/volumes", objectMapper.writeValueAsString(body));
+    }
+
+
+    /**
+     * Delete a volume on the writable server.
+     *
+     * @param catalogName catalog holding it
+     * @param schemaName schema holding it
+     * @param volumeName name of the volume
+     * @throws Exception the request failed
+     */
+    static void deleteWritableVolume(String catalogName,
+                                     String schemaName,
+                                     String volumeName) throws Exception
+    {
+        callWritableServer("DELETE", "/volumes/" + catalogName + "." + schemaName + "." + volumeName, null);
     }
 
 

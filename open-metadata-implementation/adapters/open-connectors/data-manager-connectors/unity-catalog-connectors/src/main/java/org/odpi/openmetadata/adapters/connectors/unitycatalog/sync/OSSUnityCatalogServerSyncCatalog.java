@@ -469,6 +469,87 @@ public class OSSUnityCatalogServerSyncCatalog extends OSSUnityCatalogInsideCatal
 
 
     /**
+     * Extract the name of a catalog from its element in open metadata.  A catalog is a namespace (a type of
+     * collection) and not an asset, unlike the elements inside it.
+     *
+     * @param memberElement element from Egeria
+     * @return name for UC
+     * @throws ConnectorCheckedException logic error in properties
+     */
+    @Override
+    protected String getUCNameFromMember(MemberElement memberElement) throws ConnectorCheckedException
+    {
+        final String methodName = "getUCNameFromMember";
+
+        if ((memberElement.getElement() != null) && (memberElement.getElement().getProperties() instanceof CollectionProperties collectionProperties))
+        {
+            return collectionProperties.getDisplayName();
+        }
+
+        this.throwBadBeanClass(OpenMetadataType.NAMESPACE_COLLECTION,
+                               methodName,
+                               memberElement.getElement());
+
+        // unreachable
+        return null;
+    }
+
+
+    /**
+     * Extract the comment of a catalog from its element in open metadata.  A catalog is a namespace (a type of
+     * collection) and not an asset, unlike the elements inside it.
+     *
+     * @param memberElement element from Egeria
+     * @return comment for UC
+     * @throws ConnectorCheckedException logic error in properties
+     */
+    @Override
+    protected String getUCCommentFomMember(MemberElement memberElement) throws ConnectorCheckedException
+    {
+        final String methodName = "getUCCommentFomMember";
+
+        if ((memberElement.getElement() != null) && (memberElement.getElement().getProperties() instanceof CollectionProperties collectionProperties))
+        {
+            return collectionProperties.getDescription();
+        }
+
+        this.throwBadBeanClass(OpenMetadataType.NAMESPACE_COLLECTION,
+                               methodName,
+                               memberElement.getElement());
+
+        // unreachable
+        return null;
+    }
+
+
+    /**
+     * Extract the properties of a catalog from its element in open metadata.  A catalog is a namespace (a type of
+     * collection) and not an asset, unlike the elements inside it.
+     *
+     * @param memberElement element from Egeria
+     * @return properties for UC
+     * @throws ConnectorCheckedException logic error in properties
+     */
+    @Override
+    protected Map<String, String> getUCPropertiesFromMember(MemberElement memberElement) throws ConnectorCheckedException
+    {
+        final String methodName = "getUCPropertiesFromMember";
+
+        if ((memberElement.getElement() != null) && (memberElement.getElement().getProperties() instanceof CollectionProperties collectionProperties))
+        {
+            return collectionProperties.getAdditionalProperties();
+        }
+
+        this.throwBadBeanClass(OpenMetadataType.NAMESPACE_COLLECTION,
+                               methodName,
+                               memberElement.getElement());
+
+        // unreachable
+        return null;
+    }
+
+
+    /**
      * Update the catalog in UC.
      *
      * @param catalogInfo existing catalog in UC
