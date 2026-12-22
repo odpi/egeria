@@ -7,9 +7,6 @@ import org.odpi.openmetadata.adapters.connectors.datastore.basicfile.BasicFolder
 import org.odpi.openmetadata.adapters.connectors.surveyaction.controls.FolderRequestParameter;
 import org.odpi.openmetadata.adapters.connectors.surveyaction.surveyfolder.layout.DirectoryLayout;
 import org.odpi.openmetadata.adapters.connectors.surveyaction.surveyfolder.layout.LayoutInference;
-import org.odpi.openmetadata.adapters.connectors.surveyaction.surveyfolder.layout.LayoutValidation;
-import org.odpi.openmetadata.adapters.connectors.surveyaction.surveyfolder.layout.PathViolation;
-import org.odpi.openmetadata.adapters.connectors.surveyaction.surveyfolder.layout.PathViolationType;
 import org.odpi.openmetadata.adapters.connectors.surveyaction.surveyfolder.layout.ProposedLayout;
 import org.odpi.openmetadata.frameworks.openmetadata.connectorcontext.OpenMetadataStore;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.assets.DataStoreProperties;
@@ -29,6 +26,12 @@ import org.odpi.openmetadata.frameworks.auditlog.AuditLog;
 import org.odpi.openmetadata.frameworks.auditlog.AuditLoggingBase;
 import org.odpi.openmetadata.frameworks.connectors.ffdc.ConnectorCheckedException;
 import org.odpi.openmetadata.frameworks.openmetadata.ffdc.InvalidParameterException;
+import org.odpi.openmetadata.frameworks.openmetadata.folderlayout.FolderLayoutReader;
+import org.odpi.openmetadata.frameworks.openmetadata.folderlayout.FolderLayoutValidator;
+import org.odpi.openmetadata.frameworks.openmetadata.folderlayout.GovernedFolderLayout;
+import org.odpi.openmetadata.frameworks.openmetadata.folderlayout.LayoutValidation;
+import org.odpi.openmetadata.frameworks.openmetadata.folderlayout.PathViolation;
+import org.odpi.openmetadata.frameworks.openmetadata.folderlayout.PathViolationType;
 import org.odpi.openmetadata.frameworks.openmetadata.ffdc.PropertyServerException;
 import org.odpi.openmetadata.frameworks.openmetadata.ffdc.UserNotAuthorizedException;
 import org.odpi.openmetadata.frameworks.openmetadata.fileclassifier.CompoundAsset;
@@ -62,11 +65,11 @@ import java.util.*;
  * The service also analyses the layout of the files and directories beneath the folder.  This is controlled by the
  * layoutAnalysis request parameter.
  * <ul>
- *     <li>The default value is 'VALIDATE' which checks the folder against each of its layout standards (a
- *     DirectorySchemaType attached to the folder, or shared through a LayoutStandardRule).  A folder governed by
- *     several LayoutStandardRules is checked against every one of them.  So is each catalogued directory nested
- *     beneath the folder (linked through FolderHierarchy) that has layout standards of its own - the results
- *     for a nested directory are associated with its FileFolder.</li>
+ *     <li>The default value is 'VALIDATE' which checks the folder against each of its layout standards: the
+ *     DataFolderLayoutSpecification of each governance definition (typically a LayoutStandardRule) that governs
+ *     the folder.  A folder governed by several is checked against every one of them.  So is each catalogued
+ *     directory nested beneath the folder (linked through FolderHierarchy) that has layout standards of its own -
+ *     the results for a nested directory are associated with its FileFolder.</li>
  *     <li>If it is set to 'VALIDATE_OR_PROPOSE' then a folder with no layout standard has a layout proposed for it.</li>
  *     <li>If it is set to 'NONE' the layout is not analysed.</li>
  * </ul>
@@ -914,7 +917,7 @@ public class FolderSurveyService extends SurveyActionServiceConnector
 
         String               folderGUID     = assetElement.getElementHeader().getGUID();
         String               folderPathName = (canonicalRootPathName != null) ? canonicalRootPathName : rootFolder.getCanonicalPath();
-        LayoutStandardReader reader         = new LayoutStandardReader(openMetadataStore, surveyActionServiceName);
+        FolderLayoutReader   reader         = new FolderLayoutReader(openMetadataStore, surveyActionServiceName);
 
         boolean validated = this.analyseFolderLayout(reader,
                                                      folderGUID,
@@ -944,10 +947,10 @@ public class FolderSurveyService extends SurveyActionServiceConnector
 
 
     /**
-     * Check a folder against each of its layout standards.  A problem reading the layout standards is logged and
-     * the folder is not checked, so the rest of the survey goes on.
+     * Check a folder against each of the layout specifications that govern it.  A problem reading the layout
+     * specifications is logged and the folder is not checked, so the rest of the survey goes on.
      *
-     * @param reader reads the layout standards
+     * @param reader reads the layout specifications
      * @param folderGUID unique identifier of the folder's FileFolder
      * @param directory the folder
      * @param folderPathName path name of the folder
@@ -958,22 +961,22 @@ public class FolderSurveyService extends SurveyActionServiceConnector
      * @return true if the folder was checked against at least one layout
      * @throws UserNotAuthorizedException the service was disconnected
      */
-    private boolean analyseFolderLayout(LayoutStandardReader reader,
-                                        String               folderGUID,
-                                        File                 directory,
-                                        String               folderPathName,
-                                        String               associatedElementGUID,
-                                        String               relativePath,
-                                        String               actionTargetName,
-                                        LayoutAnalysis       layoutAnalysis) throws UserNotAuthorizedException
+    private boolean analyseFolderLayout(FolderLayoutReader reader,
+                                        String             folderGUID,
+                                        File               directory,
+                                        String             folderPathName,
+                                        String             associatedElementGUID,
+                                        String             relativePath,
+                                        String             actionTargetName,
+                                        LayoutAnalysis     layoutAnalysis) throws UserNotAuthorizedException
     {
         final String methodName = "analyseFolderLayout";
 
-        List<LayoutStandard> layoutStandards;
+        List<GovernedFolderLayout> governedLayouts;
 
         try
         {
-            layoutStandards = reader.getLayoutStandards(folderGUID);
+            governedLayouts = reader.getGovernedLayouts(folderGUID);
         }
         catch (IllegalArgumentException error)
         {
@@ -996,11 +999,26 @@ public class FolderSurveyService extends SurveyActionServiceConnector
 
         boolean validated = false;
 
-        for (LayoutStandard layoutStandard : layoutStandards)
+        for (GovernedFolderLayout governedLayout : governedLayouts)
         {
-            if (! layoutStandard.layout().isEmpty())
+            if (! governedLayout.specification().isEmpty())
             {
-                this.validateLayout(layoutStandard,
+                /*
+                 * A governance definition normally has one layout specification.  If it has more, the
+                 * specification is needed to tell their annotations apart.
+                 */
+                int specificationCount = 0;
+
+                for (GovernedFolderLayout otherLayout : governedLayouts)
+                {
+                    if (otherLayout.ruleGUID().equals(governedLayout.ruleGUID()))
+                    {
+                        specificationCount++;
+                    }
+                }
+
+                this.validateLayout(governedLayout,
+                                    getGovernedLayoutSubject(governedLayout, specificationCount > 1),
                                     folderGUID,
                                     directory,
                                     folderPathName,
@@ -1017,12 +1035,12 @@ public class FolderSurveyService extends SurveyActionServiceConnector
 
 
     /**
-     * Check each catalogued directory nested beneath a folder against its own layout standards, at every depth.
+     * Check each catalogued directory nested beneath a folder against its own layout specifications, at every depth.
      * The nested directories are the FileFolders linked to the folder's FileFolder through FolderHierarchy that
-     * are found on disk under the same name.  A directory that is not catalogued cannot have a layout standard
-     * of its own, so it is not checked separately (the layout standards of the folders above it still cover it).
+     * are found on disk under the same name.  A directory that is not catalogued cannot be governed by a layout
+     * of its own, so it is not checked separately (the layouts of the folders above it still cover it).
      *
-     * @param reader reads the layout standards and the nested folders
+     * @param reader reads the layout specifications and the nested folders
      * @param parentGUID unique identifier of the parent folder's FileFolder
      * @param parentDirectory the parent folder
      * @param parentPathName path name of the parent folder
@@ -1031,17 +1049,17 @@ public class FolderSurveyService extends SurveyActionServiceConnector
      * @param layoutAnalysis receives the annotations
      * @throws UserNotAuthorizedException the service was disconnected
      */
-    private void analyseNestedFolderLayouts(LayoutStandardReader reader,
-                                            String               parentGUID,
-                                            File                 parentDirectory,
-                                            String               parentPathName,
-                                            String               parentRelativePath,
-                                            Set<String>          visitedFolderGUIDs,
-                                            LayoutAnalysis       layoutAnalysis) throws UserNotAuthorizedException
+    private void analyseNestedFolderLayouts(FolderLayoutReader reader,
+                                            String             parentGUID,
+                                            File               parentDirectory,
+                                            String             parentPathName,
+                                            String             parentRelativePath,
+                                            Set<String>        visitedFolderGUIDs,
+                                            LayoutAnalysis     layoutAnalysis) throws UserNotAuthorizedException
     {
         final String methodName = "analyseNestedFolderLayouts";
 
-        List<LayoutStandardReader.NestedFolder> nestedFolders;
+        List<FolderLayoutReader.NestedFolder> nestedFolders;
 
         try
         {
@@ -1058,7 +1076,7 @@ public class FolderSurveyService extends SurveyActionServiceConnector
             return;
         }
 
-        for (LayoutStandardReader.NestedFolder nestedFolder : nestedFolders)
+        for (FolderLayoutReader.NestedFolder nestedFolder : nestedFolders)
         {
             File directory = new File(parentDirectory, nestedFolder.name());
 
@@ -1085,14 +1103,15 @@ public class FolderSurveyService extends SurveyActionServiceConnector
 
 
     /**
-     * Check a folder against one of its layout standards.  The conformance score is recorded in a
-     * DirectoryStructureAnnotation.  If the layout standard is enforced, each violation is also recorded as
-     * a PathViolationAnnotation.  A folder may have several layout standards, so the subject of each annotation
-     * names the LayoutStandardRule (or the DirectorySchemaType of a layout with no rule) - this keeps the
+     * Check a folder against one of the layout specifications that govern it.  The conformance score is recorded
+     * in a DirectoryStructureAnnotation.  If the layout is enforced, each violation is also recorded as a
+     * PathViolationAnnotation.  A folder may be governed by several layouts, so the subject of each annotation
+     * names the governance definition (typically a LayoutStandardRule) that requires the layout - this keeps the
      * annotations for different rules apart when the next survey matches them.  The annotations for a nested
      * folder are associated with its FileFolder, which keeps them apart from those of the other folders.
      *
-     * @param layoutStandard one of the layout standards for the folder
+     * @param governedLayout one of the layouts that govern the folder
+     * @param layoutSubject the name that identifies the layout in the subject of its annotations
      * @param folderGUID unique identifier of the folder's FileFolder
      * @param directory the folder
      * @param folderPathName path name of the folder
@@ -1102,24 +1121,25 @@ public class FolderSurveyService extends SurveyActionServiceConnector
      * @param layoutAnalysis receives the annotations
      * @throws UserNotAuthorizedException the service was disconnected
      */
-    private void validateLayout(LayoutStandard layoutStandard,
-                                String         folderGUID,
-                                File           directory,
-                                String         folderPathName,
-                                String         associatedElementGUID,
-                                String         relativePath,
-                                String         actionTargetName,
-                                LayoutAnalysis layoutAnalysis) throws UserNotAuthorizedException
+    private void validateLayout(GovernedFolderLayout governedLayout,
+                                String               layoutSubject,
+                                String               folderGUID,
+                                File                 directory,
+                                String               folderPathName,
+                                String               associatedElementGUID,
+                                String               relativePath,
+                                String               actionTargetName,
+                                LayoutAnalysis       layoutAnalysis) throws UserNotAuthorizedException
     {
         final String methodName = "validateLayout";
 
         logRecord(methodName, SurveyServiceAuditCode.VALIDATING_LAYOUT.getMessageDefinition(surveyActionServiceName,
                                                                                             folderPathName,
-                                                                                            layoutStandard.schemaTypeQualifiedName(),
-                                                                                            (layoutStandard.ruleQualifiedName() == null) ? "<none>" : layoutStandard.ruleQualifiedName(),
-                                                                                            layoutStandard.getEffectiveEnforcementMode()));
+                                                                                            governedLayout.specification().getQualifiedName(),
+                                                                                            (governedLayout.ruleQualifiedName() == null) ? governedLayout.ruleGUID() : governedLayout.ruleQualifiedName(),
+                                                                                            governedLayout.getEffectiveEnforcementMode()));
 
-        LayoutValidation    validation    = layoutStandard.layout().validate(directory);
+        LayoutValidation    validation    = new FolderLayoutValidator(governedLayout.specification(), true).validate(directory);
         List<PathViolation> violations    = validation.getViolations();
         int                 maxViolations = this.getMaxPathViolations();
 
@@ -1133,26 +1153,25 @@ public class FolderSurveyService extends SurveyActionServiceConnector
 
         /*
          * The qualified name of an annotation is unique, and the timestamp in it is not enough to keep apart the
-         * annotations of several layout standards, written in the same millisecond.  So the name includes the
+         * annotations of several layouts, written in the same millisecond.  So the name includes the
          * subject, and the folder for a nested folder (the subject alone may be repeated by the same rule
          * governing more than one folder).
          */
-        String conformanceSubject = getLayoutStandardSubject(layoutStandard);
+        setUpAnnotation(structureAnnotation, SurveyFolderAnnotationType.DIRECTORY_LAYOUT_CONFORMANCE, getAnnotationNameQualifier(relativePath, layoutSubject));
 
-        setUpAnnotation(structureAnnotation, SurveyFolderAnnotationType.DIRECTORY_LAYOUT_CONFORMANCE, getAnnotationNameQualifier(relativePath, conformanceSubject));
-
-        structureAnnotation.setAnnotationSubject(conformanceSubject);
+        structureAnnotation.setAnnotationSubject(layoutSubject);
 
         structureAnnotation.setConformanceScore(validation.getConformanceScore());
         structureAnnotation.setConfidence(100);
-        structureAnnotation.setExpression(layoutStandard.layout().toTemplate());
+        structureAnnotation.setExpression(governedLayout.specification().toTemplate());
 
         StringBuilder jsonProperties = new StringBuilder();
 
-        jsonProperties.append("{\"layoutStandard\":").append(jsonString(layoutStandard.schemaTypeQualifiedName()));
-        jsonProperties.append(",\"rule\":").append(jsonString(layoutStandard.ruleQualifiedName()));
-        jsonProperties.append(",\"enforcementMode\":").append(jsonString(layoutStandard.getEffectiveEnforcementMode()));
+        jsonProperties.append("{\"layoutSpecification\":").append(jsonString(governedLayout.specification().getQualifiedName()));
+        jsonProperties.append(",\"rule\":").append(jsonString(governedLayout.ruleQualifiedName()));
+        jsonProperties.append(",\"enforcementMode\":").append(jsonString(governedLayout.getEffectiveEnforcementMode()));
         jsonProperties.append(",\"checkedCount\":").append(validation.getCheckedCount());
+        jsonProperties.append(",\"uncheckedCount\":").append(validation.getUncheckedCount());
         jsonProperties.append(",\"violationCount\":").append(violations.size());
         jsonProperties.append(",\"violations\":[");
 
@@ -1167,7 +1186,8 @@ public class FolderSurveyService extends SurveyActionServiceConnector
 
             jsonProperties.append("{\"violationType\":").append(jsonString(violation.violationType().name()));
             jsonProperties.append(",\"offendingPath\":").append(jsonString(violation.offendingPath()));
-            jsonProperties.append(",\"expectedPattern\":").append(jsonString(violation.expectedPattern())).append("}");
+            jsonProperties.append(",\"expectedPattern\":").append(jsonString(violation.expectedPattern()));
+            jsonProperties.append(",\"ruleId\":").append(jsonString(violation.ruleId())).append("}");
         }
 
         jsonProperties.append("]}");
@@ -1180,7 +1200,7 @@ public class FolderSurveyService extends SurveyActionServiceConnector
 
         layoutAnalysis.profileAnnotations.add(conformanceAnnotation);
 
-        if (! layoutStandard.isEnforced())
+        if (! governedLayout.isEnforced())
         {
             return;
         }
@@ -1203,11 +1223,15 @@ public class FolderSurveyService extends SurveyActionServiceConnector
              * The subject is the canonical path name of the offending file or directory, so the same violation
              * found by the next survey updates this annotation.  The offending path of a missing file or directory
              * is the directory where it is missing.  Two files can be missing from the same directory, so the
-             * expected pattern is part of the subject of that kind of violation.  The same path may break more
-             * than one rule, so the subject starts with the rule.
+             * expected pattern is part of the subject of that kind of violation.  A file may have several fields
+             * that are missing or not valid, so the description of the field is part of the subject of those.
+             * The same path may break more than one rule, so the subject starts with the rule.
              */
-            String violationSubject = getLayoutStandardSubject(layoutStandard) + "::" +
-                    ((violation.violationType() == PathViolationType.MISSING_REQUIRED) ? offendingPath + "::" + violation.expectedPattern() : offendingPath);
+            boolean subjectNeedsPattern = (violation.violationType() == PathViolationType.MISSING_REQUIRED) ||
+                                          (violation.violationType() == PathViolationType.MISSING_CONTENT_FIELD) ||
+                                          (violation.violationType() == PathViolationType.INVALID_CONTENT_VALUE);
+
+            String violationSubject = layoutSubject + "::" + (subjectNeedsPattern ? offendingPath + "::" + violation.expectedPattern() : offendingPath);
 
             setUpAnnotation(pathViolation,
                             getPathViolationAnnotationType(violation.violationType()),
@@ -1216,7 +1240,7 @@ public class FolderSurveyService extends SurveyActionServiceConnector
             pathViolation.setAnnotationSubject(violationSubject);
 
             pathViolation.setSummary(violation.getDescription());
-            pathViolation.setRuleViolated(layoutStandard.ruleQualifiedName());
+            pathViolation.setRuleViolated(governedLayout.ruleQualifiedName());
             pathViolation.setOffendingPath(offendingPath);
             pathViolation.setExpectedPattern(violation.expectedPattern());
             pathViolation.setActionSourceName(surveyActionServiceName);
@@ -1226,7 +1250,12 @@ public class FolderSurveyService extends SurveyActionServiceConnector
 
             actionProperties.put("violationType", violation.violationType().name());
             actionProperties.put("relativePath", violation.offendingPath());
-            actionProperties.put("layoutStandard", layoutStandard.schemaTypeQualifiedName());
+            actionProperties.put("layoutSpecification", governedLayout.specification().getQualifiedName());
+
+            if (violation.ruleId() != null)
+            {
+                actionProperties.put("ruleId", violation.ruleId());
+            }
 
             pathViolation.setActionProperties(actionProperties);
 
@@ -1245,22 +1274,28 @@ public class FolderSurveyService extends SurveyActionServiceConnector
 
 
     /**
-     * Return the name that identifies a layout standard in the subject of its annotations: the qualified name of
-     * its LayoutStandardRule, or of its DirectorySchemaType if it has no rule.  Only the layout attached to a folder
-     * has no rule, and a folder has one rule-less layout at most, so the name is unique among the folder's layout
-     * standards.
+     * Return the name that identifies a layout in the subject of its annotations: the qualified name of the
+     * governance definition that requires it (its unique identifier if it has no qualified name).  If the
+     * governance definition has more than one layout specification, the qualified name of the specification
+     * follows.
      *
-     * @param layoutStandard the layout standard
+     * @param governedLayout the layout
+     * @param includeSpecification does the governance definition have more than one layout specification?
      * @return name
      */
-    static String getLayoutStandardSubject(LayoutStandard layoutStandard)
+    static String getGovernedLayoutSubject(GovernedFolderLayout governedLayout,
+                                           boolean              includeSpecification)
     {
-        if (layoutStandard.ruleGUID() == null)
+        String subject = (governedLayout.ruleQualifiedName() != null) ? governedLayout.ruleQualifiedName() : governedLayout.ruleGUID();
+
+        if (includeSpecification)
         {
-            return layoutStandard.schemaTypeQualifiedName();
+            String specificationName = governedLayout.specification().getQualifiedName();
+
+            subject = subject + "::" + ((specificationName != null) ? specificationName : governedLayout.specification().getGUID());
         }
 
-        return (layoutStandard.ruleQualifiedName() != null) ? layoutStandard.ruleQualifiedName() : layoutStandard.ruleGUID();
+        return subject;
     }
 
 
@@ -1292,13 +1327,17 @@ public class FolderSurveyService extends SurveyActionServiceConnector
             case MISSING_REQUIRED     -> SurveyFolderAnnotationType.MISSING_REQUIRED_PATH;
             case UNEXPECTED_FILE      -> SurveyFolderAnnotationType.UNEXPECTED_FILE;
             case UNEXPECTED_DIRECTORY -> SurveyFolderAnnotationType.UNEXPECTED_DIRECTORY;
+            case MISNAMED             -> SurveyFolderAnnotationType.MISNAMED_PATH;
             case TOO_MANY             -> SurveyFolderAnnotationType.TOO_MANY_PATH_MATCHES;
+            case MISSING_CONTENT_FIELD -> SurveyFolderAnnotationType.MISSING_FILE_FIELD;
+            case INVALID_CONTENT_VALUE -> SurveyFolderAnnotationType.INVALID_FILE_FIELD;
+            case UNREADABLE_CONTENT    -> SurveyFolderAnnotationType.UNREADABLE_FILE_CONTENT;
         };
     }
 
 
     /**
-     * Propose a layout for the surveyed folder, which has no layout standard.  The proposal is recorded in a
+     * Propose a layout for the surveyed folder, which is not governed by a layout.  The proposal is recorded in a
      * DirectoryStructureAnnotation for a steward to review.
      *
      * @param folderPathName path name of the surveyed folder

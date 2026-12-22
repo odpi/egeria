@@ -35,15 +35,15 @@ public enum AdoptDirectoryLayoutActionTarget
      * The new layout.
      */
     DIRECTORY_LAYOUT("directoryLayout",
-                     "The DirectorySchemaType created for the adopted layout.",
-                     OpenMetadataType.DIRECTORY_SCHEMA_TYPE.typeName,
+                     "The DataFolderLayoutSpecification created for the adopted layout.",
+                     OpenMetadataType.DATA_FOLDER_LAYOUT_SPECIFICATION.typeName,
                      true),
 
     /**
      * The new rule.
      */
     LAYOUT_STANDARD_RULE("layoutStandardRule",
-                         "The LayoutStandardRule created for the adopted layout.  It is only produced when the enforcementMode request parameter is set.",
+                         "The LayoutStandardRule created for the adopted layout.  It governs the directory.",
                          OpenMetadataType.LAYOUT_STANDARD_RULE.typeName,
                          true),
     ;

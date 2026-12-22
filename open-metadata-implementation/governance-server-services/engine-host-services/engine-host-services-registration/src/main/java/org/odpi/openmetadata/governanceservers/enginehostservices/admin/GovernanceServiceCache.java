@@ -37,6 +37,7 @@ public class GovernanceServiceCache
     private final AuditLog            auditLog;
 
     private Connector                 nextGovernanceService;
+    private boolean                   released = false;
 
 
     /**
@@ -97,7 +98,7 @@ public class GovernanceServiceCache
                 this.deleteMethod = supportedGovernanceServiceProperties.getDeleteMethod();
             }
 
-            getNextGovernanceService(); /* validate that the connection works */
+            nextGovernanceService = createGovernanceService(); /* validate that the connection works */
         }
         else
         {
@@ -216,11 +217,67 @@ public class GovernanceServiceCache
     {
         Connector  returnValue = nextGovernanceService;
 
+        if (returnValue == null)
+        {
+            returnValue = createGovernanceService();
+        }
+
+        /*
+         * Once released, this cache is no longer in the lookup table, so a caller that picked it up just before
+         * the refresh gets its instance, but no spare is created that nothing would ever disconnect.
+         */
+        nextGovernanceService = released ? null : createGovernanceService();
+
+        return returnValue;
+    }
+
+
+    /**
+     * Called when this cache is replaced or removed from the governance engine's lookup table.  The governance
+     * service instance created ahead of time is never started, so it is disconnected here.  Without this, it
+     * is dropped with its connector-instance audit log still attached to the engine's audit log.
+     */
+    synchronized void release()
+    {
+        released = true;
+
+        Connector unusedGovernanceService = nextGovernanceService;
+
+        nextGovernanceService = null;
+
+        if (unusedGovernanceService != null)
+        {
+            try
+            {
+                unusedGovernanceService.disconnect();
+            }
+            catch (Exception error)
+            {
+                /*
+                 * The instance was never started, so a service whose disconnect() expects started state
+                 * may fail here.  The governance service base classes check for this, so the failure is
+                 * ignored rather than stopping the refresh of the engine's configuration.
+                 */
+            }
+        }
+    }
+
+
+    /**
+     * Create a new governance service connector instance from the registered connection.
+     *
+     * @return connector
+     * @throws InvalidParameterException bad connection
+     * @throws PropertyServerException problem with the governance service connector
+     */
+    private Connector createGovernanceService() throws InvalidParameterException,
+                                                       PropertyServerException
+    {
         try
         {
             ConnectorBroker connectorBroker = new ConnectorBroker(auditLog);
 
-            nextGovernanceService = connectorBroker.getConnector(serviceConnection);
+            return connectorBroker.getConnector(serviceConnection);
         }
         catch (ConnectionCheckedException error)
         {
@@ -230,7 +287,5 @@ public class GovernanceServiceCache
         {
             throw new PropertyServerException(error);
         }
-
-        return returnValue;
     }
 }

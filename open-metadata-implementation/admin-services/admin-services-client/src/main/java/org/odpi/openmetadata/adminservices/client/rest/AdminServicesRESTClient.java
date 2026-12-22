@@ -781,4 +781,23 @@ public class AdminServicesRESTClient
 
         return null;
     }
+
+
+    /**
+     * Release the client's REST connector, along with the audit logs and secrets store connectors it created.
+     * The client must not be used afterwards.
+     */
+    public void disconnect()
+    {
+        try
+        {
+            clientConnector.disconnect();
+        }
+        catch (Exception error)
+        {
+            /*
+             * Nothing to recover: the connector is being discarded.
+             */
+        }
+    }
 }

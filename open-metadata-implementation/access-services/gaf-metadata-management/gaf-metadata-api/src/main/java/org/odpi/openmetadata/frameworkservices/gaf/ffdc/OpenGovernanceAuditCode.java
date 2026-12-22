@@ -125,6 +125,20 @@ public enum OpenGovernanceAuditCode implements AuditLogMessageSet
                                 "Review the error messages and resolve the cause of the problem if needed.",
                                 "https://egeria-project.org/services/gaf-metadata-management/"),
 
+    /**
+     * OPEN-GOVERNANCE-0022 - The governance service {0} registered with governance engine {1} cannot be retrieved, so its
+     * request types are not available to the engine.  The exception was {2} with error message {3}
+     */
+    UNREADABLE_GOVERNANCE_SERVICE("OPEN-GOVERNANCE-0022",
+                                  AuditLogRecordSeverityLevel.ERROR,
+                                  "The governance service {0} registered with governance engine {1} cannot be retrieved, so its request types are not available to the engine.  The exception was {2} with error message {3}",
+                                  "The governance service is left out of the list of services registered with the governance engine.  " +
+                                          "The governance engine does not support the request types that call this service, and an engine action that uses one of them is not run.",
+                                  "Use the error message to find out which element could not be retrieved.  It may be the governance service, or the connection, connector type or endpoint linked to it.  " +
+                                          "A typical cause is that one of these elements has been deleted, or is in a zone that the engine host's userId is not permitted to read.  " +
+                                          "Once the element is restored, the governance engine picks up the service the next time its configuration is refreshed.",
+                                  "https://egeria-project.org/services/gaf-metadata-management/"),
+
     ;
 
 

@@ -31,7 +31,7 @@ The SurveyServiceAuditCode is used to define the message content for the OMRS Au
 | [SURVEY-ACTION-SERVICE-0010](#survey-action-service-0010) | INFO | The survey action service {0} has checked directory {1} against its layout: {2} checks were made, {3} violations were found and the conformance score is {4} |
 | [SURVEY-ACTION-SERVICE-0011](#survey-action-service-0011) | INFO | The survey action service {0} has proposed a layout for directory {1}: {2} of {3} sibling directories share the most common structure, giving a homogeneity of {4} and a confidence of {5} |
 | [SURVEY-ACTION-SERVICE-0012](#survey-action-service-0012) | INFO | The survey action service {0} found {1} layout violations in directory {2}; path violation annotations are created for the first {3} only |
-| [SURVEY-ACTION-SERVICE-0013](#survey-action-service-0013) | ERROR | The survey action service {0} is not able to use the layout {1} attached to directory {2}; the problem is: {3} |
+| [SURVEY-ACTION-SERVICE-0013](#survey-action-service-0013) | ERROR | The survey action service {0} is not able to use a layout that governs directory {2} ({1}); the problem is: {3} |
 | [SURVEY-ACTION-SERVICE-0014](#survey-action-service-0014) | EXCEPTION | The survey action service {0} was not able to retrieve the layout standard for directory {1}; the exception was {2} with message: {3} |
 | [SURVEY-ACTION-SERVICE-0015](#survey-action-service-0015) | INFO | The governance action service {0} has adopted layout {1} as the layout standard for directory {2}; the rule is {3} and the enforcement mode is {4} |
 | [SURVEY-ACTION-SERVICE-0016](#survey-action-service-0016) | INFO | The governance action service {0} has not adopted a layout for element {1}; the guard is {2} and the reason is: {3} |
@@ -267,7 +267,7 @@ The proposed layout is recorded in a directory structure annotation.  Nothing is
 
 **User action**
 
-Review the proposed layout in the survey report.  To adopt it, set it up as a DirectorySchemaType attached to the directory.
+Review the proposed layout in the survey report.  To adopt it, run the Adopt Directory Layout governance action, which stores it as a DataFolderLayoutSpecification and creates the LayoutStandardRule that governs the directory.
 
 
 ----
@@ -296,7 +296,7 @@ Correct the violations and rerun the survey to see the others, or increase the m
 
 ### SURVEY-ACTION-SERVICE-0013
 
-> The survey action service {0} is not able to use the layout {1} attached to directory {2}; the problem is: {3}
+> The survey action service {0} is not able to use a layout that governs directory {2} ({1}); the problem is: {3}
 
 |  |  |
 |---|---|
@@ -311,7 +311,7 @@ The survey continues without checking the layout of the directory.
 
 **User action**
 
-Correct the name pattern of the path segment named in the message and rerun the survey.
+Correct the name pattern of the path segment specification named in the message and rerun the survey.
 
 
 ----
@@ -351,7 +351,7 @@ Use the details from the exception to determine why the layout standard could no
 
 **System action**
 
-The layout is stored as a DirectorySchemaType.  Either it is attached to the directory, or it is attached to a new LayoutStandardRule that governs the directory.
+The layout is stored as a DataFolderLayoutSpecification.  It is linked to a new LayoutStandardRule that governs the directory.
 
 **User action**
 

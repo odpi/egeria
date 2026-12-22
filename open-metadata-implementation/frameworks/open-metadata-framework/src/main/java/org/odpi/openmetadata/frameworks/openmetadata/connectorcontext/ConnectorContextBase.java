@@ -94,6 +94,7 @@ public class ConnectorContextBase
     private final   ContributionRecordClient       contributionRecordClient;
     private final   DataValueSpecificationClient   dataValueSpecificationClient;
     private final   DataFieldClient                dataFieldClient;
+    private final   FolderLayoutClient             folderLayoutClient;
     private final   DataStructureClient            dataStructureClient;
     private final   DataValueClient                dataValueClient;
     private final   DecisionClient                 decisionClient;
@@ -388,6 +389,17 @@ public class ConnectorContextBase
                                                    this.openMetadataClient,
                                                    auditLog,
                                                    maxPageSize);
+
+        this.folderLayoutClient = new FolderLayoutClient(this,
+                                                         localServerName,
+                                                         localServiceName,
+                                                         connectorUserId,
+                                                         connectorGUID,
+                                                         externalSourceGUID,
+                                                         externalSourceName,
+                                                         this.openMetadataClient,
+                                                         auditLog,
+                                                         maxPageSize);
 
         this.dataStructureClient = new DataStructureClient(this,
                                                            localServerName,
@@ -1203,6 +1215,18 @@ public class ConnectorContextBase
     public DataFieldClient getDataFieldClient()
     {
         return dataFieldClient;
+    }
+
+
+    /**
+     * Return the client for managing the specification of a standard layout for the files and directories
+     * beneath a data folder.
+     *
+     * @return connector context client
+     */
+    public FolderLayoutClient getFolderLayoutClient()
+    {
+        return folderLayoutClient;
     }
 
 

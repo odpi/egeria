@@ -252,8 +252,8 @@ public class CompoundAssetFVT
 
             assertEquals(Integer.toString(CASE_FILES + 1),
                          getResourceProperties(thirdCompoundAssets.get(CASE_PATH)).get(FileDirectoryMetric.FILE_COUNT.getDisplayName()));
-            assertNotEquals(compoundAssets.get(CASE_PATH).getElementGUID(), thirdCompoundAssets.get(CASE_PATH).getElementGUID(),
-                            "The case has changed, so it has a new annotation.");
+            assertEquals(compoundAssets.get(CASE_PATH).getElementGUID(), thirdCompoundAssets.get(CASE_PATH).getElementGUID(),
+                         "The case has changed, so the annotation that describes it is updated.");
             assertEquals(compoundAssets.get(ZARR_PATH).getElementGUID(), thirdCompoundAssets.get(ZARR_PATH).getElementGUID(),
                          "The Zarr store has not changed, so its annotation is reused.");
 

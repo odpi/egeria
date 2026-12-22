@@ -14,6 +14,7 @@ import org.testng.annotations.Test;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Set;
 
 import static org.testng.Assert.assertEquals;
 import static org.testng.Assert.assertNull;
@@ -186,6 +187,71 @@ public class ArchiveVersionStabilizerTest
          * The previous edition is not changed.
          */
         assertEquals(previous.getArchiveInstanceStore().getEntities().get(1).getStatus(), InstanceStatus.ACTIVE);
+    }
+
+
+    /**
+     * An entity that has moved to another archive is not written in deleted status by the archive that it left.
+     * A repository refuses the copy from the new archive, because its home metadata collection is different, so
+     * a deleted version from the old archive would remove the element altogether.
+     */
+    @Test
+    public void testElementDefinedElsewhereIsNotDeleted() throws Exception
+    {
+        OpenMetadataArchive previous = this.readBack(this.getArchive(PREVIOUS_VERSION, "Unchanged description", 5L));
+        OpenMetadataArchive rebuilt  = this.getArchive(NEW_VERSION, "Unchanged description", 5L);
+
+        this.removeSecondEntityAndRelationship(rebuilt);
+
+        ArchiveVersionStabilizer stabilizer = new ArchiveVersionStabilizer();
+
+        stabilizer.stabilizeVersions(rebuilt, previous);
+
+        assertEquals(stabilizer.addDeletedVersions(rebuilt, previous, Set.of("second-guid")), 1);
+
+        List<EntityDetail> entities = rebuilt.getArchiveInstanceStore().getEntities();
+
+        assertEquals(entities.size(), 1, "The entity that another archive defines is left out");
+        assertEquals(entities.get(0).getStatus(), InstanceStatus.ACTIVE);
+
+        Relationship relationship = rebuilt.getArchiveInstanceStore().getRelationships().get(0);
+
+        assertEquals(relationship.getGUID(), "relationship-guid");
+        assertEquals(relationship.getStatus(), InstanceStatus.DELETED, "The relationship is not defined elsewhere, so it is deleted");
+    }
+
+
+    /**
+     * A deleted version written by an earlier edition is dropped once another archive defines the element, so the
+     * archive stops deleting an element that was moved before the writer knew to check.
+     */
+    @Test
+    public void testDeletedVersionIsDroppedOnceDefinedElsewhere() throws Exception
+    {
+        OpenMetadataArchive first  = this.readBack(this.getArchive(PREVIOUS_VERSION, "Unchanged description", 5L));
+        OpenMetadataArchive second = this.getArchive(NEW_VERSION, "Unchanged description", 5L);
+
+        this.removeSecondEntityAndRelationship(second);
+
+        ArchiveVersionStabilizer stabilizer = new ArchiveVersionStabilizer();
+
+        stabilizer.stabilizeVersions(second, first);
+        assertEquals(stabilizer.addDeletedVersions(second, first), 2);
+
+        OpenMetadataArchive previous = this.readBack(second);
+        OpenMetadataArchive third    = this.getArchive(NEW_VERSION + 1000, "Unchanged description", 5L);
+
+        this.removeSecondEntityAndRelationship(third);
+
+        stabilizer.stabilizeVersions(third, previous);
+
+        assertEquals(stabilizer.addDeletedVersions(third, previous, Set.of("second-guid")), 1);
+
+        List<EntityDetail> entities = third.getArchiveInstanceStore().getEntities();
+
+        assertEquals(entities.size(), 1);
+        assertEquals(entities.get(0).getStatus(), InstanceStatus.ACTIVE);
+        assertEquals(third.getArchiveInstanceStore().getRelationships().size(), 1, "The deleted relationship is still carried forward");
     }
 
 

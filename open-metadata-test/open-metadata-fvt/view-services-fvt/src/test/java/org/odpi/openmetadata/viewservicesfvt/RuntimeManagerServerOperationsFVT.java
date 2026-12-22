@@ -18,9 +18,12 @@ import org.springframework.web.client.RestTemplate;
 
 import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
+import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.Map;
 import java.util.UUID;
+import java.util.zip.GZIPInputStream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -302,7 +305,16 @@ public class RuntimeManagerServerOperationsFVT
      */
     private static JsonNode archiveDefining(String typeName) throws IOException
     {
-        ObjectNode archive     = (ObjectNode) objectMapper.readTree(contentPack("CocoTypesArchive.omarchive"));
+        ObjectNode archive;
+
+        /*
+         * The content packs are compressed.
+         */
+        try (InputStream archiveStream = new GZIPInputStream(Files.newInputStream(contentPack("CocoTypesArchive.omarchive").toPath())))
+        {
+            archive = (ObjectNode) objectMapper.readTree(archiveStream);
+        }
+
         String     archiveGUID = UUID.randomUUID().toString();
 
         ObjectNode archiveProperties = (ObjectNode) archive.path("archiveProperties");

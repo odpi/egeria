@@ -109,11 +109,6 @@ public class OpenMetadataWikiPages
     public static final String MODEL_0040_SOFTWARE_SERVERS             = "https://egeria-project.org/types/0/0040-Software-Servers/";
 
     /**
-     * <a href="https://egeria-project.org/types/0/">...</a>
-     */
-    public static final String MODEL_0041_SERVER_PURPOSES              = "https://egeria-project.org/types/0/";
-
-    /**
      * <a href="https://egeria-project.org/types/0/0042-Software-Capabilities/">...</a>
      */
     public static final String MODEL_0042_SOFTWARE_CAPABILITIES        = "https://egeria-project.org/types/0/0042-Software-Capabilities/";
@@ -182,11 +177,6 @@ public class OpenMetadataWikiPages
      * <a href="https://egeria-project.org/types/1/0118-Actor-Roles/">...</a>
      */
     public static final String MODEL_0118_ACTOR_ROLES                       = "https://egeria-project.org/types/1/0118-Actor-Roles/";
-
-    /**
-     * <a href="https://egeria-project.org/types/1/">...</a>
-     */
-    public static final String MODEL_0119_TEAM_ROLES                        = "https://egeria-project.org/types/1/";
 
     /**
      * <a href="https://egeria-project.org/types/1/0120-Assignment-Scopes/">...</a>
@@ -422,11 +412,6 @@ public class OpenMetadataWikiPages
      * <a href="https://egeria-project.org/types/4/0420-Governance-Controls/">...</a>
      */
     public static final String MODEL_0420_GOVERNANCE_CONTROLS          = "https://egeria-project.org/types/4/0420-Governance-Controls/";
-
-    /**
-     * <a href="https://egeria-project.org/types/4/">...</a>
-     */
-    public static final String MODEL_0421_GOVERNANCE_CLASSIFICATION    = "https://egeria-project.org/types/4/";
 
     /**
      * <a href="https://egeria-project.org/types/4/0422-Governed-Data-Classifications/">...</a>
@@ -689,6 +674,11 @@ public class OpenMetadataWikiPages
      * <a href="https://egeria-project.org/types/5/0582-Report-Specifications/">...</a>
      */
     public static final String MODEL_0582_REPORT_SPECIFICATIONS    = "https://egeria-project.org/types/5/0582-Report-Specifications/";
+
+    /**
+     * <a href="https://egeria-project.org/types/5/0583-Folder-Layout-Semantics/">...</a>
+     */
+    public static final String MODEL_0583_FOLDER_LAYOUT_SEMANTICS    = "https://egeria-project.org/types/5/0583-Folder-Layout-Semantics/";
 
     /**
      * <a href="https://egeria-project.org/types/5/0595-Design-Patterns/">...</a>

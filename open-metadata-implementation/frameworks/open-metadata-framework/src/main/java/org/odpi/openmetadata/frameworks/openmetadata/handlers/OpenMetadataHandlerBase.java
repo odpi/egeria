@@ -1906,6 +1906,46 @@ public class OpenMetadataHandlerBase
                                                                             1));
             }
 
+            if ((propertyHelper.isTypeOf(rootElement.getElementHeader(), OpenMetadataType.DATA_FOLDER_LAYOUT_SPECIFICATION.typeName)) ||
+                (propertyHelper.isTypeOf(rootElement.getElementHeader(), OpenMetadataType.PATH_SEGMENT_SPECIFICATION.typeName)))
+            {
+                /*
+                 * A layout specification stands for the top-level folder of the layout.  The path segments
+                 * that are allowed, required and unchecked in a folder may be directories with path segments
+                 * of their own, so all three relationships are followed down the hierarchy of folders.  The
+                 * data fields for the tokens in the name of each path segment are returned as side links.
+                 * The same is done for a path segment that is retrieved on its own.
+                 */
+                List<String> folderRelationshipNames = List.of(OpenMetadataType.ALLOWED_PATH_SEGMENT_RELATIONSHIP.typeName,
+                                                               OpenMetadataType.REQUIRED_PATH_SEGMENT_RELATIONSHIP.typeName,
+                                                               OpenMetadataType.UNCHECKED_PATH_SEGMENT_RELATIONSHIP.typeName);
+                List<String> tokenRelationshipNames  = List.of(OpenMetadataType.PATH_SEGMENT_TOKEN_RELATIONSHIP.typeName);
+
+                rootElement.setAllowedPathSegments(this.getMixedElementHierarchies(userId,
+                                                                                   rootElement.getAllowedPathSegments(),
+                                                                                   1,
+                                                                                   folderRelationshipNames,
+                                                                                   tokenRelationshipNames,
+                                                                                   queryOptions,
+                                                                                   1));
+
+                rootElement.setRequiredPathSegments(this.getMixedElementHierarchies(userId,
+                                                                                    rootElement.getRequiredPathSegments(),
+                                                                                    1,
+                                                                                    folderRelationshipNames,
+                                                                                    tokenRelationshipNames,
+                                                                                    queryOptions,
+                                                                                    1));
+
+                rootElement.setUncheckedPathSegments(this.getMixedElementHierarchies(userId,
+                                                                                     rootElement.getUncheckedPathSegments(),
+                                                                                     1,
+                                                                                     folderRelationshipNames,
+                                                                                     tokenRelationshipNames,
+                                                                                     queryOptions,
+                                                                                     1));
+            }
+
 
             if (rootElement.getRelatedBy() != null)
             {

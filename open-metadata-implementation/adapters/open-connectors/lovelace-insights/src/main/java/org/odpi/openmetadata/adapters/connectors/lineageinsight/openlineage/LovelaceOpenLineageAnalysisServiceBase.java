@@ -31,6 +31,7 @@ import org.odpi.openmetadata.frameworks.openmetadata.types.OpenMetadataProperty;
 import org.odpi.openmetadata.frameworks.openmetadata.search.GetOptions;
 import org.odpi.openmetadata.frameworks.openmetadata.types.OpenMetadataType;
 
+import javax.sql.DataSource;
 import java.io.File;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -106,6 +107,44 @@ public abstract class LovelaceOpenLineageAnalysisServiceBase extends GeneralGove
     protected Set<OpenLineageRunHistory.Content> getRequiredContent()
     {
         return EnumSet.allOf(OpenLineageRunHistory.Content.class);
+    }
+
+
+    /**
+     * Read a log store held in a database and run the analysis.  The default reads the parts of the history that
+     * the analysis needs (see getRequiredContent) and passes them to analyse().  A service whose analysis works on
+     * one job at a time can override this so that it does not hold every run in the window at once.
+     *
+     * @param dataSource source of database connections
+     * @param databaseSchema schema that holds the log store
+     * @return number of elements updated
+     * @throws Exception problem reading the log store or updating the elements
+     */
+    protected int analyseDatabaseLogStore(DataSource dataSource,
+                                          String     databaseSchema) throws Exception
+    {
+        OpenLineageRunHistory history = new OpenLineageDatabaseLogStoreReader().read(dataSource, databaseSchema, windowStart, windowEnd, getRequiredContent());
+
+        logEventsRead(history);
+
+        return analyse(history);
+    }
+
+
+    /**
+     * Log how much of the log store the analysis covers.
+     *
+     * @param history history, or the summary of one, for the analysis window
+     */
+    protected void logEventsRead(OpenLineageRunHistory history)
+    {
+        final String methodName = "logEventsRead";
+
+        logRecord(methodName, LovelaceInsightAuditCode.OPEN_LINEAGE_EVENTS_READ.getMessageDefinition(governanceServiceName,
+                                                                                                    Integer.toString(history.getEventCount()),
+                                                                                                    Integer.toString(history.getJobCount()),
+                                                                                                    Integer.toString(history.getDataSetCount()),
+                                                                                                    Integer.toString(history.getUnreadableEvents())));
     }
 
 
@@ -230,7 +269,7 @@ public abstract class LovelaceOpenLineageAnalysisServiceBase extends GeneralGove
                 }
             }
 
-            OpenLineageRunHistory history;
+            int elementsUpdated;
 
             if (databaseLogStore != null)
             {
@@ -239,7 +278,7 @@ public abstract class LovelaceOpenLineageAnalysisServiceBase extends GeneralGove
                                                                                                                  formatDate(windowStart),
                                                                                                                  formatDate(windowEnd)));
 
-                history = new OpenLineageDatabaseLogStoreReader().read(databaseLogStore.getDataSource(), databaseSchema, windowStart, windowEnd, getRequiredContent());
+                elementsUpdated = analyseDatabaseLogStore(databaseLogStore.getDataSource(), databaseSchema);
             }
             else
             {
@@ -276,16 +315,12 @@ public abstract class LovelaceOpenLineageAnalysisServiceBase extends GeneralGove
                                                             OpenLineageEgeriaFacetReader.parseFacetNames(requestParameters.get(OpenLineageAnalysisRequestParameter.PARAMETRIC_SWEEP_FACET_NAMES.getName())));
                 }
 
-                history = logStoreReader.read(logStoreDirectory, windowStart, windowEnd);
+                OpenLineageRunHistory history = logStoreReader.read(logStoreDirectory, windowStart, windowEnd);
+
+                logEventsRead(history);
+
+                elementsUpdated = analyse(history);
             }
-
-            logRecord(methodName, LovelaceInsightAuditCode.OPEN_LINEAGE_EVENTS_READ.getMessageDefinition(governanceServiceName,
-                                                                                                        Integer.toString(history.getEventCount()),
-                                                                                                        Integer.toString(history.getJobCount()),
-                                                                                                        Integer.toString(history.getDataSetCount()),
-                                                                                                        Integer.toString(history.getUnreadableEvents())));
-
-            int elementsUpdated = analyse(history);
 
             AuditLogMessageDefinition messageDefinition = LovelaceInsightAuditCode.OPEN_LINEAGE_ANALYSIS_COMPLETED.getMessageDefinition(governanceServiceName,
                                                                                                                                          Integer.toString(elementsUpdated),

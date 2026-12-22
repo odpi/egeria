@@ -140,6 +140,12 @@ public abstract class DirectoryToMonitor extends AuditLoggingBase implements Fil
     protected boolean assignContentRelevance = true;
 
     /**
+     * Are the files and directories matched against the layout specifications that govern the directory?  From
+     * the folderLayoutMatching configuration property.
+     */
+    protected boolean matchFolderLayouts = true;
+
+    /**
      * Additional rules for working out content relevance, from the contentRelevanceRules configuration property.
      */
     protected String  contentRelevanceRules = null;
@@ -244,6 +250,11 @@ public abstract class DirectoryToMonitor extends AuditLoggingBase implements Fil
             if (configurationProperties.get(BasicFilesMonitoringConfigurationProperty.CONTENT_RELEVANCE_ASSIGNMENT.getName()) != null)
             {
                 assignContentRelevance = ! "NONE".equalsIgnoreCase(configurationProperties.get(BasicFilesMonitoringConfigurationProperty.CONTENT_RELEVANCE_ASSIGNMENT.getName()).toString().trim());
+            }
+
+            if (configurationProperties.get(BasicFilesMonitoringConfigurationProperty.FOLDER_LAYOUT_MATCHING.getName()) != null)
+            {
+                matchFolderLayouts = ! "NONE".equalsIgnoreCase(configurationProperties.get(BasicFilesMonitoringConfigurationProperty.FOLDER_LAYOUT_MATCHING.getName()).toString().trim());
             }
 
             if (configurationProperties.get(BasicFilesMonitoringConfigurationProperty.CONTENT_RELEVANCE_RULES.getName()) != null)

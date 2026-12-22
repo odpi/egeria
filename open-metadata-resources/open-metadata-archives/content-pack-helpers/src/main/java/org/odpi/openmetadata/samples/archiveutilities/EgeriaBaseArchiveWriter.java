@@ -18,6 +18,9 @@ import org.odpi.openmetadata.repositoryservices.archiveutilities.OMRSArchiveBuil
 import org.odpi.openmetadata.repositoryservices.archiveutilities.OMRSArchiveWriter;
 import org.odpi.openmetadata.repositoryservices.connectors.stores.archivestore.properties.OpenMetadataArchive;
 import org.odpi.openmetadata.repositoryservices.connectors.stores.archivestore.properties.OpenMetadataArchiveType;
+import org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.instances.EntityDetail;
+import org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.instances.InstanceStatus;
+import org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.instances.Relationship;
 
 
 import java.io.File;
@@ -52,6 +55,17 @@ public abstract class EgeriaBaseArchiveWriter extends OMRSArchiveWriter
      * Where the archives are written, and so where the previous edition of an archive is read back from.
      */
     private static final String ARCHIVE_FOLDER_NAME = "content-packs";
+
+    /**
+     * The file name extension of an open metadata archive.
+     */
+    private static final String ARCHIVE_FILE_EXTENSION = ".omarchive";
+
+    /**
+     * The unique identifiers of the elements defined by each archive file that has been read to find out what
+     * other archives define.  It is shared by all of the writers in a run.
+     */
+    private static final Map<String, Set<String>> definedElementsCache = new HashMap<>();
 
     private final Map<String, String> parentValidValueQNameToGUIDMap = new HashMap<>();
 
@@ -673,6 +687,97 @@ public abstract class EgeriaBaseArchiveWriter extends OMRSArchiveWriter
 
 
     /**
+     * Return the unique identifiers of the entities and relationships that the other archives in the folder of
+     * this archive define.  An element that is deleted in an archive is not defined by it.
+     *
+     * @param archiveFile file holding this archive
+     * @return set of unique identifiers - may be empty but not null
+     */
+    private Set<String> getElementsDefinedElsewhere(File archiveFile)
+    {
+        Set<String> definedElsewhere = new HashSet<>();
+
+        File   folder       = archiveFile.getAbsoluteFile().getParentFile();
+        File[] archiveFiles = (folder == null) ? null : folder.listFiles((directory, name) -> name.endsWith(ARCHIVE_FILE_EXTENSION));
+
+        if (archiveFiles != null)
+        {
+            for (File otherArchiveFile : archiveFiles)
+            {
+                if (! otherArchiveFile.getName().equals(archiveFile.getName()))
+                {
+                    definedElsewhere.addAll(this.getElementsDefinedBy(otherArchiveFile));
+                }
+            }
+        }
+
+        return definedElsewhere;
+    }
+
+
+    /**
+     * Return the unique identifiers of the entities and relationships that an archive defines.  The result is
+     * remembered for as long as the file is unchanged, because one run writes many archives and each needs to
+     * know what all of the others define.
+     *
+     * @param archiveFile file holding the archive
+     * @return set of unique identifiers - empty if the archive cannot be read
+     */
+    private Set<String> getElementsDefinedBy(File archiveFile)
+    {
+        String cacheKey = archiveFile.getAbsolutePath() + ":" + archiveFile.lastModified() + ":" + archiveFile.length();
+
+        Set<String> definedElements = definedElementsCache.get(cacheKey);
+
+        if (definedElements == null)
+        {
+            definedElements = new HashSet<>();
+
+            try
+            {
+                OpenMetadataArchive otherArchive = super.readOpenMetadataArchive(archiveFile.getPath());
+
+                if ((otherArchive != null) && (otherArchive.getArchiveInstanceStore() != null))
+                {
+                    List<EntityDetail> entities      = otherArchive.getArchiveInstanceStore().getEntities();
+                    List<Relationship> relationships = otherArchive.getArchiveInstanceStore().getRelationships();
+
+                    if (entities != null)
+                    {
+                        for (EntityDetail entity : entities)
+                        {
+                            if (entity.getStatus() != InstanceStatus.DELETED)
+                            {
+                                definedElements.add(entity.getGUID());
+                            }
+                        }
+                    }
+
+                    if (relationships != null)
+                    {
+                        for (Relationship relationship : relationships)
+                        {
+                            if (relationship.getStatus() != InstanceStatus.DELETED)
+                            {
+                                definedElements.add(relationship.getGUID());
+                            }
+                        }
+                    }
+                }
+            }
+            catch (Exception error)
+            {
+                System.out.println("Unable to read " + archiveFile.getPath() + " to find the elements it defines: " + error);
+            }
+
+            definedElementsCache.put(cacheKey, definedElements);
+        }
+
+        return definedElements;
+    }
+
+
+    /**
      * Generates and writes out the open metadata archive created in the builder.
      *
      * @param folderName name of the folder to add the archive into
@@ -709,8 +814,12 @@ public abstract class EgeriaBaseArchiveWriter extends OMRSArchiveWriter
                 /*
                  * Elements removed since the previous edition are written in deleted status, so that loading this
                  * edition soft-deletes them from the repositories that loaded an earlier one.
+                 * An element that another archive in the same folder now defines has moved rather than gone,
+                 * and is left alone.
                  */
-                int deletedCount = stabilizer.addDeletedVersions(openMetadataArchive, previousEdition);
+                int deletedCount = stabilizer.addDeletedVersions(openMetadataArchive,
+                                                                 previousEdition,
+                                                                 this.getElementsDefinedElsewhere(previousEditionFile));
 
                 if (deletedCount > 0)
                 {

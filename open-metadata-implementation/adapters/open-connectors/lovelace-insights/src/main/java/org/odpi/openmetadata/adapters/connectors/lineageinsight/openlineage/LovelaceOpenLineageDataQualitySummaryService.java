@@ -16,6 +16,7 @@ import org.odpi.openmetadata.frameworks.openmetadata.search.MakeAnchorOptions;
 import org.odpi.openmetadata.frameworks.openmetadata.search.NewElementOptions;
 import org.odpi.openmetadata.frameworks.openmetadata.types.OpenMetadataType;
 
+import javax.sql.DataSource;
 import java.util.Date;
 import java.util.EnumSet;
 import java.util.HashMap;
@@ -153,58 +154,141 @@ public class LovelaceOpenLineageDataQualitySummaryService extends LovelaceOpenLi
 
         for (OpenLineageRunHistory.DataSetHistory datasetHistory : history.getDataSets().values())
         {
-            if (datasetHistory.assertions.isEmpty())
+            if (summariseDataset(datasetHistory))
             {
-                continue;
+                reports++;
             }
-
-            OpenMetadataRootElement asset = findDataAsset(datasetHistory.dataset);
-
-            if (asset == null)
-            {
-                continue;
-            }
-
-            Map<String, DimensionSummary> dimensions = new LinkedHashMap<>();
-
-            for (OpenLineageRunHistory.AssertionRecord assertion : datasetHistory.assertions)
-            {
-                dimensions.computeIfAbsent(assertion.dimension(), key -> new DimensionSummary()).record(assertion.time(), assertion.success() ? "pass" : "fail", assertion.severity());
-            }
-
-            createSummaryReport(asset, datasetHistory.dataset.display(), "dataset", dimensions, false);
-            reports++;
         }
 
         for (OpenLineageRunHistory.JobHistory jobHistory : history.getJobs().values())
         {
-            if (jobHistory.tests.isEmpty())
+            if (summariseJob(jobHistory))
             {
-                continue;
+                reports++;
             }
-
-            OpenMetadataRootElement process = findProcess(jobHistory);
-
-            if (process == null)
-            {
-                continue;
-            }
-
-            Map<String, DimensionSummary> dimensions = new LinkedHashMap<>();
-
-            for (OpenLineageRunHistory.TestRecord test : jobHistory.tests)
-            {
-                String dimension = (test.type() != null) ? test.type() + "." + test.name() : test.name();
-                String result    = (test.status() == null) ? "skip" : test.status().toLowerCase();
-
-                dimensions.computeIfAbsent(dimension, key -> new DimensionSummary()).record(test.time(), result, test.severity());
-            }
-
-            createSummaryReport(process, jobHistory.job.display(), "job", dimensions, true);
-            reports++;
         }
 
         return reports;
+    }
+
+
+    /**
+     * Summarise the data quality results in a log store held in a database, one dataset and then one job at a
+     * time.  The summary of a dataset needs only the assertions against it, and that of a job only its tests, so
+     * only one dataset's or job's results are held at a time rather than every result in the window.
+     *
+     * @param dataSource source of database connections
+     * @param databaseSchema schema that holds the log store
+     * @return number of survey reports created
+     * @throws Exception problem reading the log store or creating the reports
+     */
+    @Override
+    protected int analyseDatabaseLogStore(DataSource dataSource,
+                                          String     databaseSchema) throws Exception
+    {
+        OpenLineageDatabaseLogStoreReader reader  = new OpenLineageDatabaseLogStoreReader();
+        OpenLineageRunHistory             summary = reader.readSummary(dataSource, databaseSchema, windowStart, windowEnd);
+
+        logEventsRead(summary);
+
+        int[] reports = new int[]{0};
+
+        reader.readAssertionsByDataset(dataSource, databaseSchema, windowStart, windowEnd, summary, datasetHistory ->
+        {
+            if (summariseDataset(datasetHistory))
+            {
+                reports[0]++;
+            }
+        });
+
+        reader.readTestsByJob(dataSource, databaseSchema, windowStart, windowEnd, summary, jobHistory ->
+        {
+            if (summariseJob(jobHistory))
+            {
+                reports[0]++;
+            }
+        });
+
+        return reports[0];
+    }
+
+
+    /**
+     * Summarise the assertions against a dataset in a survey report attached to the dataset's asset.
+     *
+     * @param datasetHistory assertions against the dataset in the analysis window
+     * @return whether a report was created
+     * @throws InvalidParameterException invalid parameter
+     * @throws PropertyServerException repository problem
+     * @throws UserNotAuthorizedException security problem
+     */
+    private boolean summariseDataset(OpenLineageRunHistory.DataSetHistory datasetHistory) throws InvalidParameterException,
+                                                                                                PropertyServerException,
+                                                                                                UserNotAuthorizedException
+    {
+        if (datasetHistory.assertions.isEmpty())
+        {
+            return false;
+        }
+
+        OpenMetadataRootElement asset = findDataAsset(datasetHistory.dataset);
+
+        if (asset == null)
+        {
+            return false;
+        }
+
+        Map<String, DimensionSummary> dimensions = new LinkedHashMap<>();
+
+        for (OpenLineageRunHistory.AssertionRecord assertion : datasetHistory.assertions)
+        {
+            dimensions.computeIfAbsent(assertion.dimension(), key -> new DimensionSummary()).record(assertion.time(), assertion.success() ? "pass" : "fail", assertion.severity());
+        }
+
+        createSummaryReport(asset, datasetHistory.dataset.display(), "dataset", dimensions, false);
+
+        return true;
+    }
+
+
+    /**
+     * Summarise the tests reported by a job in a survey report attached to the job's process.
+     *
+     * @param jobHistory tests of the job in the analysis window
+     * @return whether a report was created
+     * @throws InvalidParameterException invalid parameter
+     * @throws PropertyServerException repository problem
+     * @throws UserNotAuthorizedException security problem
+     */
+    private boolean summariseJob(OpenLineageRunHistory.JobHistory jobHistory) throws InvalidParameterException,
+                                                                                    PropertyServerException,
+                                                                                    UserNotAuthorizedException
+    {
+        if (jobHistory.tests.isEmpty())
+        {
+            return false;
+        }
+
+        OpenMetadataRootElement process = findProcess(jobHistory);
+
+        if (process == null)
+        {
+            return false;
+        }
+
+        Map<String, DimensionSummary> dimensions = new LinkedHashMap<>();
+
+        for (OpenLineageRunHistory.TestRecord test : jobHistory.tests)
+        {
+            String dimension = (test.type() != null) ? test.type() + "." + test.name() : test.name();
+            String result    = (test.status() == null) ? "skip" : test.status().toLowerCase();
+
+            dimensions.computeIfAbsent(dimension, key -> new DimensionSummary()).record(test.time(), result, test.severity());
+        }
+
+        createSummaryReport(process, jobHistory.job.display(), "job", dimensions, true);
+
+        return true;
     }
 
 

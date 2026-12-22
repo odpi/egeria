@@ -19,7 +19,10 @@ import org.odpi.openmetadata.frameworks.openmetadata.properties.OpenMetadataElem
 import org.odpi.openmetadata.frameworks.openmetadata.properties.RelatedMetadataElement;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.RelatedMetadataElementList;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.governance.ConfidentialityProperties;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.RelationshipProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.surveyreports.ReportedAnnotationProperties;
+import org.odpi.openmetadata.frameworks.openmetadata.refdata.MeasurementState;
+import org.odpi.openmetadata.frameworks.openmetadata.refdata.ReportedAnnotationOutcome;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.surveyreports.ResourceMeasureAnnotationProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.search.NewElementOptions;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.surveyreports.AnnotationProperties;
@@ -43,6 +46,7 @@ import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.isNull;
+import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doReturn;
@@ -183,7 +187,8 @@ public class AnnotationHandlerCreateOrReuseTest
 
     /**
      * The same annotation from a later survey - only its names differ - is reused: linked to the new report,
-     * with the relationship properties from the request, rather than created again.
+     * with the relationship properties from the request, rather than created again.  The label of the link says
+     * that the survey found the same as before, whatever label was requested.
      *
      * @throws Exception not expected
      */
@@ -195,6 +200,7 @@ public class AnnotationHandlerCreateOrReuseTest
         ReportedAnnotationProperties reportedAnnotationProperties = new ReportedAnnotationProperties();
 
         reportedAnnotationProperties.setLabel("from the python survey");
+        reportedAnnotationProperties.setDescription("made by the python survey");
 
         AnnotationHandler.AnnotationResult result = handler.createOrReuseAnnotation(USER_ID,
                                                                                     this.reportedAnnotationOptions(REPORT_2),
@@ -206,7 +212,52 @@ public class AnnotationHandlerCreateOrReuseTest
         assertFalse(result.created());
         assertEquals(result.annotationGUID(), "orders-annotation");
         verify(handler, never()).createAnnotation(anyString(), any(), any(), any(), any());
-        verify(handler, times(1)).attachAnnotationToReport(anyString(), eq(REPORT_2), eq("orders-annotation"), any(), eq(reportedAnnotationProperties));
+
+        ArgumentCaptor<ReportedAnnotationProperties> linkProperties = ArgumentCaptor.forClass(ReportedAnnotationProperties.class);
+
+        verify(handler, times(1)).attachAnnotationToReport(anyString(), eq(REPORT_2), eq("orders-annotation"), any(), linkProperties.capture());
+
+        assertEquals(linkProperties.getValue().getLabel(), ReportedAnnotationOutcome.UNCHANGED.getName());
+        assertEquals(linkProperties.getValue().getDescription(), "made by the python survey");
+        assertEquals(reportedAnnotationProperties.getLabel(), "from the python survey", "the caller's properties should be left as they were");
+    }
+
+
+    /**
+     * A later survey that finds something different reuses the annotation, and the label of the link to its
+     * report says that the finding changed.  A different measurement time is not a change.
+     *
+     * @throws Exception not expected
+     */
+    @Test public void testChangedFindingIsLabelled() throws Exception
+    {
+        for (boolean mergeUpdate : new boolean[]{ true, false })
+        {
+            this.surveyReport(REPORT_2, ASSET_GUID);
+            this.candidates(ASSET_GUID, this.getAnnotation("orders-annotation", REPORT_1, "orders"));
+
+            ResourceMeasureAnnotationProperties sameFinding = this.getProperties("orders");
+
+            sameFinding.setMeasurementTime(new Date(99000L));
+
+            ResourceMeasureAnnotationProperties differentFinding = this.getProperties("orders");
+
+            differentFinding.setResourceProperties(Map.of("rowCount", "43"));
+
+            ArgumentCaptor<ReportedAnnotationProperties> linkProperties = ArgumentCaptor.forClass(ReportedAnnotationProperties.class);
+
+            handler.createOrReuseAnnotation(USER_ID, this.reportedAnnotationOptions(REPORT_2), null, sameFinding, null, null, mergeUpdate);
+
+            verify(handler, atLeastOnce()).attachAnnotationToReport(anyString(), eq(REPORT_2), eq("orders-annotation"), any(), linkProperties.capture());
+            assertEquals(linkProperties.getValue().getLabel(), ReportedAnnotationOutcome.UNCHANGED.getName(), "mergeUpdate " + mergeUpdate);
+
+            this.candidates(ASSET_GUID, this.getAnnotation("orders-annotation", REPORT_1, "orders"));
+
+            handler.createOrReuseAnnotation(USER_ID, this.reportedAnnotationOptions(REPORT_2), null, differentFinding, null, null, mergeUpdate);
+
+            verify(handler, atLeastOnce()).attachAnnotationToReport(anyString(), eq(REPORT_2), eq("orders-annotation"), any(), linkProperties.capture());
+            assertEquals(linkProperties.getValue().getLabel(), ReportedAnnotationOutcome.CHANGED.getName(), "mergeUpdate " + mergeUpdate);
+        }
     }
 
 
@@ -345,6 +396,8 @@ public class AnnotationHandlerCreateOrReuseTest
                                                                        new ConfidentialityProperties());
         ReportedAnnotationProperties reportedAnnotationProperties = new ReportedAnnotationProperties();
 
+        reportedAnnotationProperties.setDescription("made by the python survey");
+
         handler.createOrReuseAnnotation(USER_ID,
                                         this.reportedAnnotationOptions(REPORT_1),
                                         classifications,
@@ -352,7 +405,13 @@ public class AnnotationHandlerCreateOrReuseTest
                                         reportedAnnotationProperties,
                                         null, true);
 
-        verify(handler).createAnnotation(anyString(), any(), eq(classifications), any(), eq(reportedAnnotationProperties));
+        ArgumentCaptor<RelationshipProperties> linkProperties = ArgumentCaptor.forClass(RelationshipProperties.class);
+
+        verify(handler).createAnnotation(anyString(), any(), eq(classifications), any(), linkProperties.capture());
+
+        assertTrue(linkProperties.getValue() instanceof ReportedAnnotationProperties);
+        assertEquals(((ReportedAnnotationProperties)linkProperties.getValue()).getLabel(), ReportedAnnotationOutcome.NEW.getName());
+        assertEquals(((ReportedAnnotationProperties)linkProperties.getValue()).getDescription(), "made by the python survey");
     }
 
 
@@ -564,7 +623,7 @@ public class AnnotationHandlerCreateOrReuseTest
         properties.setQualifiedName("Annotation::" + tableName + "::" + Math.random());
         properties.setAnnotationType("Table Measurements");
         properties.setAnnotationSubject(tableName);
-        properties.setResourceProperties(Map.of("tableName", tableName, "rowCount", Double.toString(Math.random())));
+        properties.setResourceProperties(Map.of("tableName", tableName, "rowCount", "42"));
 
         return properties;
     }
@@ -611,7 +670,16 @@ public class AnnotationHandlerCreateOrReuseTest
 
         OpenMetadataRootElement annotation = new OpenMetadataRootElement();
         annotation.setElementHeader(elementHeader);
-        annotation.setProperties(this.getProperties(tableName));
+
+        /*
+         * A stored annotation has the measurement properties that are set when it is added to a report.
+         */
+        ResourceMeasureAnnotationProperties properties = this.getProperties(tableName);
+
+        properties.setMeasurementTime(new Date(2000L));
+        properties.setMeasurementState(MeasurementState.MEASURED.getName());
+
+        annotation.setProperties(properties);
         annotation.setFromSurveyReports(List.of(reportedAnnotation));
 
         return annotation;

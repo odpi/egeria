@@ -9,7 +9,7 @@ The OpenGovernanceAuditCode is used to define the message content for the OMRS A
 |  |  |
 |---|---|
 | **Type of message** | Audit log messages |
-| **Number of messages** | 9 |
+| **Number of messages** | 10 |
 | **Message identifiers begin** | `OPEN-GOVERNANCE-` |
 | **Java class** | `org.odpi.openmetadata.frameworkservices.gaf.ffdc.OpenGovernanceAuditCode` |
 | **Module** | [open-metadata-implementation/access-services/gaf-metadata-management/gaf-metadata-api](../../open-metadata-implementation/access-services/gaf-metadata-management/gaf-metadata-api) |
@@ -30,6 +30,7 @@ The OpenGovernanceAuditCode is used to define the message content for the OMRS A
 | [OPEN-GOVERNANCE-0012](#open-governance-0012) | SHUTDOWN | The Open Metadata Store Services are shutting down its instance for server {0} |
 | [OPEN-GOVERNANCE-0015](#open-governance-0015) | ERROR | The Open Governance Framework (OGF) received an {0} exception from the {1} governance action service while it was processing a watchdog event of type {2}; error message is {3} |
 | [OPEN-GOVERNANCE-0021](#open-governance-0021) | ERROR | Failed to publish watchdog event to Watchdog Governance Action Service for governance engine {0}.  The exception was {1} with error message {2} |
+| [OPEN-GOVERNANCE-0022](#open-governance-0022) | ERROR | The governance service {0} registered with governance engine {1} cannot be retrieved, so its request types are not available to the engine.  The exception was {2} with error message {3} |
 
 ----
 
@@ -218,6 +219,27 @@ An open watchdog governance action service has raised an exception while process
 **User action**
 
 Review the error messages and resolve the cause of the problem if needed.
+
+
+----
+
+### OPEN-GOVERNANCE-0022
+
+> The governance service {0} registered with governance engine {1} cannot be retrieved, so its request types are not available to the engine.  The exception was {2} with error message {3}
+
+|  |  |
+|---|---|
+| **Java constant** | `OpenGovernanceAuditCode.UNREADABLE_GOVERNANCE_SERVICE` |
+| **Severity** | ERROR - An error occurred. This may restrict some of the server's operations. |
+| **Message inserts** | `{0}`, `{1}`, `{2}`, `{3}` |
+
+**System action**
+
+The governance service is left out of the list of services registered with the governance engine.  The governance engine does not support the request types that call this service, and an engine action that uses one of them is not run.
+
+**User action**
+
+Use the error message to find out which element could not be retrieved.  It may be the governance service, or the connection, connector type or endpoint linked to it.  A typical cause is that one of these elements has been deleted, or is in a zone that the engine host's userId is not permitted to read.  Once the element is restored, the governance engine picks up the service the next time its configuration is refreshed.
 
 
 ----

@@ -28,7 +28,7 @@ Every Egeria message is defined once, as a constant in a *message set*.  A messa
 | Type | Message sets | Messages | Description |
 |---|---|---|---|
 | Exception messages | 68 | 661 | These messages are used to fill out the exceptions thrown by Egeria.  Each message carries an HTTP error code so that the exception can be faithfully passed across a REST API call and rebuilt by the client. |
-| Audit log messages | 110 | 1202 | These messages are written to the audit log destinations configured for the OMAG Server Platform.  Each message carries a severity that describes the type of activity being reported and is used to route the message to the appropriate audit log destinations. |
+| Audit log messages | 110 | 1206 | These messages are written to the audit log destinations configured for the OMAG Server Platform.  Each message carries a severity that describes the type of activity being reported and is used to route the message to the appropriate audit log destinations. |
 | Notification messages | 1 | 5 | These messages are the general purpose message sets.  They are used for message content that is neither an exception nor an audit log record - such as the notifications sent to a subscriber. |
 
 
@@ -83,7 +83,7 @@ The message sets are grouped to match the part of Egeria that defines them.
 |---|---|---|---|
 | [Frameworks](frameworks) | 11 | 141 | The frameworks define the interfaces and base classes that connectors, governance services and clients are built on.  Their message sets are inherited by every component that builds on them, so these messages appear widely. |
 | [Common Services](common-services) | 11 | 202 | The common services provide the shared function - such as parameter validation, metadata security and the generic metadata handlers - that the rest of the Egeria services call.  Their messages surface through whichever service is running at the time. |
-| [Access Services](access-services) | 6 | 42 | The access services provide the domain-specific APIs and events that run in a metadata access server. |
+| [Access Services](access-services) | 6 | 43 | The access services provide the domain-specific APIs and events that run in a metadata access server. |
 | [Generic View Services](view-server-generic-services) | 15 | 75 | The generic view services provide the REST APIs used by user interfaces to work with any type of open metadata element. |
 | [View Services](view-services) | 26 | 128 | The view services provide the REST APIs used by user interfaces such as Egeria UI.  Each view service supports a particular type of user or task. |
 | [Engine Services](engine-services) | 8 | 59 | The engine services run the governance services of a particular governance service type in an Engine Host server. |
@@ -94,7 +94,7 @@ The message sets are grouped to match the part of Egeria that defines them.
 | [User Security](user-security) | 1 | 1 | The user security services authenticate the callers of the OMAG Server Platform's REST APIs. |
 | [Data Manager Connectors](connectors/data-manager-connectors) | 15 | 95 | These connectors catalog and survey the contents of database servers and other data managers. |
 | [Data Store Connectors](connectors/data-store-connectors) | 6 | 35 | These connectors provide access to the contents of files, folders and databases. |
-| [Integration Connectors](connectors/integration-connectors) | 15 | 141 | Integration connectors run in an integration daemon.  They keep the open metadata ecosystem synchronized with the third party technologies that they monitor. |
+| [Integration Connectors](connectors/integration-connectors) | 15 | 145 | Integration connectors run in an integration daemon.  They keep the open metadata ecosystem synchronized with the third party technologies that they monitor. |
 | [System Connectors](connectors/system-connectors) | 13 | 80 | These connectors call the APIs of third party systems such as Apache Atlas, Apache Kafka and the Egeria runtime itself. |
 | [Repository Services Connectors](connectors/repository-services-connectors) | 7 | 34 | These connectors provide the pluggable implementations used by the repository services - the metadata repositories, the audit log destinations, the cohort registry stores and the open metadata archive stores. |
 | [Event Bus Connectors](connectors/event-bus-connectors) | 2 | 26 | These connectors send and receive events over the event bus - typically Apache Kafka. |
@@ -132,7 +132,7 @@ Every message identifier begins with a prefix that names the component that rais
 | `BABBAGE-ANALYTICAL-ENGINE-` | Audit log messages | 4 | [BabbageAuditCode](connectors/nanny-connectors/BabbageAuditCode.md) |
 | `BABBAGE-ANALYTICAL-ENGINE-500-` | Exception messages | 1 | [BabbageErrorCode](connectors/nanny-connectors/BabbageErrorCode.md) |
 | `BASIC-FILE-CONNECTOR-` | Exception messages | 10 | [BasicFileConnectorErrorCode](connectors/data-store-connectors/BasicFileConnectorErrorCode.md) |
-| `BASIC-FILES-INTEGRATION-CONNECTORS-` | Audit log messages | 37 | [BasicFilesIntegrationConnectorsAuditCode](connectors/integration-connectors/BasicFilesIntegrationConnectorsAuditCode.md) |
+| `BASIC-FILES-INTEGRATION-CONNECTORS-` | Audit log messages | 41 | [BasicFilesIntegrationConnectorsAuditCode](connectors/integration-connectors/BasicFilesIntegrationConnectorsAuditCode.md) |
 | `BASIC-FILES-INTEGRATION-CONNECTORS-` | Exception messages | 7 | [BasicFilesIntegrationConnectorsErrorCode](connectors/integration-connectors/BasicFilesIntegrationConnectorsErrorCode.md) |
 | `BAUDOT-SUBSCRIPTION-MANAGEMENT-` | Notification messages | 5 | [BaudotNotificationMessageSet](connectors/nanny-connectors/BaudotNotificationMessageSet.md) |
 | `BAUDOT-SUBSCRIPTION-MANAGER-` | Audit log messages | 9 | [BaudotAuditCode](connectors/nanny-connectors/BaudotAuditCode.md) |
@@ -256,7 +256,7 @@ Every message identifier begins with a prefix that names the component that rais
 | `OMVS-VALID-METADATA-` | Audit log messages | 5 | [ValidMetadataAuditCode](view-server-generic-services/ValidMetadataAuditCode.md) |
 | `OPEN-API-INTEGRATION-CONNECTOR-` | Audit log messages | 17 | [OpenAPIIntegrationConnectorAuditCode](connectors/integration-connectors/OpenAPIIntegrationConnectorAuditCode.md) |
 | `OPEN-API-INTEGRATION-CONNECTOR-` | Exception messages | 2 | [OpenAPIIntegrationConnectorErrorCode](connectors/integration-connectors/OpenAPIIntegrationConnectorErrorCode.md) |
-| `OPEN-GOVERNANCE-` | Audit log messages | 9 | [OpenGovernanceAuditCode](access-services/OpenGovernanceAuditCode.md) |
+| `OPEN-GOVERNANCE-` | Audit log messages | 10 | [OpenGovernanceAuditCode](access-services/OpenGovernanceAuditCode.md) |
 | `OPEN-GOVERNANCE-` | Exception messages | 5 | [OpenGovernanceErrorCode](access-services/OpenGovernanceErrorCode.md) |
 | `OPEN-GOVERNANCE-ACTION-` | Audit log messages | 2 | [OGFAuditCode](frameworks/OGFAuditCode.md) |
 | `OPEN-GOVERNANCE-ACTION-` | Exception messages | 2 | [OGFErrorCode](frameworks/OGFErrorCode.md) |

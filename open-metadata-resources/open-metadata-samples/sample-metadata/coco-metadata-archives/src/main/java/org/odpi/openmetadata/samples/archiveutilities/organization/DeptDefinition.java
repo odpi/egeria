@@ -72,7 +72,7 @@ public enum DeptDefinition
               ScopeDefinition.WITHIN_ORGANIZATION),
 
     SALES_EU("0002",
-             "Sales",
+             "EU Sales",
              "Team selling Coco Pharmaceuticals products to hospitals in EU.",
              DeptDefinition.AMSTERDAM,
              null,
@@ -240,7 +240,7 @@ public enum DeptDefinition
              ScopeDefinition.WITHIN_ORGANIZATION),
 
     SALES_UK("0007",
-             "Sales",
+             "UK Sales",
              "Team selling Coco Pharmaceuticals products to hospitals in UK.",
              DeptDefinition.LONDON,
              new PersonDefinition[]{PersonDefinition.HARRY_HOPEFUL},
@@ -300,7 +300,7 @@ public enum DeptDefinition
                        ScopeDefinition.WITHIN_REGION),
 
     SALES_NA("0009",
-             "Sales",
+             "NA Sales",
              "Team selling Coco Pharmaceuticals products to hospitals in NA.",
              DeptDefinition.NEW_YORK,
              new PersonDefinition[]{PersonDefinition.HARRY_HOPEFUL},

@@ -201,6 +201,10 @@ for Parquet is what shows the DuckDB driver was found and the data was read. The
   changes cascade to a folder's contents, and a catalogued file that disappears is reported as a Missing
   Resource before its catalog entry is removed.
 
+* **[FolderLayoutMonitorFVT](src/test/java/org/odpi/openmetadata/filesfvt/FolderLayoutMonitorFVT.java)** — the
+  folder cataloguer matches what it catalogues against the layout specification of the folder: it records the
+  path names in a DirectorySchemaType, gives each file and folder its artifact role and a LineageMapping to its
+  path segment attribute, records token values as data values, and removes a path segment that has gone.
 * **[ContentRelevanceFVT](src/test/java/org/odpi/openmetadata/filesfvt/ContentRelevanceFVT.java)** — the
   folder cataloguer records each file's `ContentRelevance`, and a search can leave out relevance classes.
 

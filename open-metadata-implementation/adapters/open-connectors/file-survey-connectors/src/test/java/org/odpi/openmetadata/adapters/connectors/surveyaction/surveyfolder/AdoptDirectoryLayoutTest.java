@@ -10,18 +10,20 @@ import org.odpi.openmetadata.adapters.connectors.surveyaction.controls.AdoptDire
 import org.odpi.openmetadata.frameworks.connectors.properties.beans.Connection;
 import org.odpi.openmetadata.frameworks.opengovernance.GovernanceActionContext;
 import org.odpi.openmetadata.frameworks.opengovernance.properties.ActionTargetElement;
+import org.odpi.openmetadata.frameworks.openmetadata.connectorcontext.FolderLayoutClient;
 import org.odpi.openmetadata.frameworks.openmetadata.connectorcontext.GovernanceDefinitionClient;
 import org.odpi.openmetadata.frameworks.openmetadata.connectorcontext.OpenMetadataStore;
-import org.odpi.openmetadata.frameworks.openmetadata.connectorcontext.SchemaAttributeClient;
-import org.odpi.openmetadata.frameworks.openmetadata.connectorcontext.SchemaTypeClient;
 import org.odpi.openmetadata.frameworks.openmetadata.metadataelements.ElementType;
 import org.odpi.openmetadata.frameworks.openmetadata.metadataelements.ElementVersions;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.datadictionaries.DataFolderLayoutSpecificationProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.NewActionTarget;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.OpenMetadataElement;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.RelatedMetadataElement;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.RelatedMetadataElementList;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.datadictionaries.AllowedPathSegmentProperties;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.datadictionaries.PathSegmentSpecificationProperties;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.datadictionaries.RequiredPathSegmentProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.governance.LayoutStandardRuleProperties;
-import org.odpi.openmetadata.frameworks.openmetadata.properties.schema.PathSegmentAttributeProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.refdata.CompletionStatus;
 import org.odpi.openmetadata.frameworks.openmetadata.search.ElementProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.search.NewElementOptions;
@@ -54,13 +56,13 @@ import static org.testng.Assert.assertTrue;
 
 /**
  * AdoptDirectoryLayoutTest runs the Adopt Directory Layout governance action service over a mocked governance
- * context.  It checks which layout is adopted, how it is attached to the directory, and the guards produced.
+ * context.  It checks which layout is adopted, how it is stored and linked to the directory, and the guards produced.
  */
 public class AdoptDirectoryLayoutTest
 {
     private static final String FOLDER_GUID      = "folder-guid";
     private static final String FOLDER_NAME      = "FileFolder::/data/vendor-archive";
-    private static final String SCHEMA_TYPE_GUID = "schema-type-guid";
+    private static final String SPEC_GUID        = "specification-guid";
     private static final String RULE_GUID        = "rule-guid";
 
     private static final String PROPOSED_TEMPLATE = "run_{n:\\d+}/ [multiple]\nrun_{n:\\d+}/report.pdf\n";
@@ -72,8 +74,7 @@ public class AdoptDirectoryLayoutTest
 
     private GovernanceActionContext    governanceContext;
     private OpenMetadataStore          openMetadataStore;
-    private SchemaTypeClient           schemaTypeClient;
-    private SchemaAttributeClient      schemaAttributeClient;
+    private FolderLayoutClient         folderLayoutClient;
     private GovernanceDefinitionClient ruleClient;
 
 
@@ -97,18 +98,17 @@ public class AdoptDirectoryLayoutTest
 
         governanceContext     = mock(GovernanceActionContext.class);
         openMetadataStore     = mock(OpenMetadataStore.class);
-        schemaTypeClient      = mock(SchemaTypeClient.class);
         ruleClient            = mock(GovernanceDefinitionClient.class);
-        schemaAttributeClient = mock(SchemaAttributeClient.class,
-                                     invocation -> String.class.equals(invocation.getMethod().getReturnType()) ? "segment-guid" : Mockito.RETURNS_DEFAULTS.answer(invocation));
+        folderLayoutClient    = mock(FolderLayoutClient.class);
 
         when(governanceContext.getOpenMetadataStore()).thenReturn(openMetadataStore);
         when(governanceContext.getRequestParameters()).thenReturn(requestParameters);
-        when(governanceContext.getSchemaTypeClient(OpenMetadataType.DIRECTORY_SCHEMA_TYPE.typeName)).thenReturn(schemaTypeClient);
-        when(governanceContext.getSchemaAttributeClient(OpenMetadataType.PATH_SEGMENT_ATTRIBUTE.typeName)).thenReturn(schemaAttributeClient);
+        when(governanceContext.getFolderLayoutClient()).thenReturn(folderLayoutClient);
         when(governanceContext.getGovernanceDefinitionClient(OpenMetadataType.LAYOUT_STANDARD_RULE.typeName)).thenReturn(ruleClient);
 
-        when(schemaTypeClient.createSchemaType(any(), any(), any(), any())).thenReturn(SCHEMA_TYPE_GUID);
+        when(folderLayoutClient.createDataFolderLayoutSpecification(any(), any(), any(), any())).thenReturn(SPEC_GUID);
+        when(folderLayoutClient.createPathSegmentSpecification(any(), any(), any(), any())).thenAnswer(invocation ->
+            "segment:" + ((PathSegmentSpecificationProperties) invocation.getArgument(2)).getNamePattern());
         when(ruleClient.createGovernanceDefinition(any(), any(), any(), any())).thenReturn(RULE_GUID);
 
         when(openMetadataStore.getRelatedMetadataElements(anyString(), anyInt(), anyString(), anyInt(), anyInt())).thenAnswer(invocation ->
@@ -130,7 +130,8 @@ public class AdoptDirectoryLayoutTest
 
 
     /**
-     * The most recent proposal for the directory is attached to it with the Schema relationship.
+     * The most recent proposal for the directory is stored as a layout specification, with an advisory rule
+     * that governs the directory.
      *
      * @throws Exception not expected
      */
@@ -144,30 +145,96 @@ public class AdoptDirectoryLayoutTest
 
         this.runService();
 
+        /*
+         * The specification stands alone, and declares and anchors its path segments.
+         */
         ArgumentCaptor<NewElementOptions> options = ArgumentCaptor.forClass(NewElementOptions.class);
 
-        verify(schemaTypeClient).createSchemaType(options.capture(), any(), any(), any());
+        verify(folderLayoutClient).createDataFolderLayoutSpecification(options.capture(), any(), any(), any());
 
-        assertEquals(options.getValue().getParentGUID(), FOLDER_GUID);
-        assertEquals(options.getValue().getAnchorGUID(), FOLDER_GUID);
-        assertEquals(options.getValue().getParentRelationshipTypeName(), OpenMetadataType.SCHEMA_RELATIONSHIP.typeName);
-        assertTrue(options.getValue().getParentAtEnd1());
+        assertNull(options.getValue().getParentGUID());
+        assertTrue(options.getValue().getIsOwnAnchor());
 
         assertEquals(this.namePatterns(), List.of("run_{n:\\d+}", "report.pdf"));
 
-        verify(ruleClient, never()).createGovernanceDefinition(any(), any(), any(), any());
+        /*
+         * With no version identifier, the layout is version 1.0.  The version is part of the unique names.
+         */
+        String specificationName = OpenMetadataType.DATA_FOLDER_LAYOUT_SPECIFICATION.typeName + "::" + FOLDER_NAME + "::1.0";
+
+        ArgumentCaptor<DataFolderLayoutSpecificationProperties> specification = ArgumentCaptor.forClass(DataFolderLayoutSpecificationProperties.class);
+
+        verify(folderLayoutClient).createDataFolderLayoutSpecification(any(), any(), specification.capture(), any());
+
+        assertEquals(specification.getValue().getQualifiedName(), specificationName);
+        assertEquals(specification.getValue().getVersionIdentifier(), "1.0");
+
+        ArgumentCaptor<PathSegmentSpecificationProperties> segmentProperties = ArgumentCaptor.forClass(PathSegmentSpecificationProperties.class);
+
+        verify(folderLayoutClient, times(2)).createPathSegmentSpecification(any(), any(), segmentProperties.capture(), any());
+
+        assertEquals(segmentProperties.getAllValues().get(0).getQualifiedName(), specificationName + "::run_{n:\\d+}/");
+        assertEquals(segmentProperties.getAllValues().get(0).getVersionIdentifier(), "1.0");
+        assertEquals(segmentProperties.getAllValues().get(1).getQualifiedName(), specificationName + "::run_{n:\\d+}/report.pdf");
+
+        ArgumentCaptor<NewElementOptions> segmentOptions = ArgumentCaptor.forClass(NewElementOptions.class);
+
+        verify(folderLayoutClient, times(2)).createPathSegmentSpecification(segmentOptions.capture(), any(), any(), any());
+
+        for (NewElementOptions segmentOption : segmentOptions.getAllValues())
+        {
+            assertEquals(segmentOption.getAnchorGUID(), SPEC_GUID);
+            assertEquals(segmentOption.getParentGUID(), SPEC_GUID);
+            assertEquals(segmentOption.getParentRelationshipTypeName(), OpenMetadataType.PATH_GRAMMAR_RELATIONSHIP.typeName);
+            assertTrue(segmentOption.getParentAtEnd1());
+        }
+
+        /*
+         * The run directories are allowed and required at the top of the layout, and there may be many.  The
+         * report is allowed and required in each run directory, once.
+         */
+        ArgumentCaptor<AllowedPathSegmentProperties> allowed = ArgumentCaptor.forClass(AllowedPathSegmentProperties.class);
+
+        verify(folderLayoutClient).linkAllowedPathSegment(eq(SPEC_GUID), eq("segment:run_{n:\\d+}"), any(), allowed.capture());
+
+        assertEquals(allowed.getValue().getMultiple(), Boolean.TRUE);
+        assertEquals(allowed.getValue().getLabel(), "allowed:run_{n:\\d+}/");
+
+        verify(folderLayoutClient).linkAllowedPathSegment(eq("segment:run_{n:\\d+}"), eq("segment:report.pdf"), any(), allowed.capture());
+
+        assertEquals(allowed.getValue().getMultiple(), Boolean.FALSE);
+
+        ArgumentCaptor<RequiredPathSegmentProperties> required = ArgumentCaptor.forClass(RequiredPathSegmentProperties.class);
+
+        verify(folderLayoutClient).linkRequiredPathSegment(eq(SPEC_GUID), eq("segment:run_{n:\\d+}"), any(), any());
+        verify(folderLayoutClient).linkRequiredPathSegment(eq("segment:run_{n:\\d+}"), eq("segment:report.pdf"), any(), required.capture());
+
+        assertEquals(required.getValue().getLabel(), "required:run_{n:\\d+}/report.pdf");
+
+        /*
+         * With no enforcement mode, the rule is advisory.
+         */
+        ArgumentCaptor<LayoutStandardRuleProperties> rule = ArgumentCaptor.forClass(LayoutStandardRuleProperties.class);
+
+        verify(ruleClient).createGovernanceDefinition(any(), any(), rule.capture(), any());
+
+        assertEquals(rule.getValue().getEnforcementMode(), "advisory");
+
+        verify(folderLayoutClient).linkDataFolderLayoutDefinition(eq(RULE_GUID), eq(SPEC_GUID), any(), any());
+        verify(ruleClient).addGovernanceDefinitionToElement(eq(FOLDER_GUID), eq(RULE_GUID), any(), any());
 
         List<NewActionTarget> newActionTargets = this.verifyCompletion(AdoptDirectoryLayoutGuard.LAYOUT_ADOPTED);
 
-        assertEquals(newActionTargets.size(), 1);
+        assertEquals(newActionTargets.size(), 2);
         assertEquals(newActionTargets.get(0).getActionTargetName(), AdoptDirectoryLayoutActionTarget.DIRECTORY_LAYOUT.getName());
-        assertEquals(newActionTargets.get(0).getActionTargetGUID(), SCHEMA_TYPE_GUID);
+        assertEquals(newActionTargets.get(0).getActionTargetGUID(), SPEC_GUID);
+        assertEquals(newActionTargets.get(1).getActionTargetName(), AdoptDirectoryLayoutActionTarget.LAYOUT_STANDARD_RULE.getName());
+        assertEquals(newActionTargets.get(1).getActionTargetGUID(), RULE_GUID);
     }
 
 
     /**
-     * With an enforcement mode, the layout stands alone, a rule is created for it and the directory is
-     * governed by the rule.
+     * The enforcement mode request parameter sets the enforcement mode of the rule.
      *
      * @throws Exception not expected
      */
@@ -176,17 +243,11 @@ public class AdoptDirectoryLayoutTest
         this.addProposal("proposal", PROPOSED_TEMPLATE, 75, new Date(2000));
 
         requestParameters.put(AdoptDirectoryLayoutRequestParameter.ENFORCEMENT_MODE.getName(), " Enforced ");
+        requestParameters.put(AdoptDirectoryLayoutRequestParameter.VERSION_IDENTIFIER.getName(), " 2.1 ");
 
         when(governanceContext.getActionTargetElements()).thenReturn(List.of(this.actionTarget(this.folder())));
 
         this.runService();
-
-        ArgumentCaptor<NewElementOptions> options = ArgumentCaptor.forClass(NewElementOptions.class);
-
-        verify(schemaTypeClient).createSchemaType(options.capture(), any(), any(), any());
-
-        assertNull(options.getValue().getParentGUID());
-        assertTrue(options.getValue().getIsOwnAnchor());
 
         ArgumentCaptor<LayoutStandardRuleProperties> rule = ArgumentCaptor.forClass(LayoutStandardRuleProperties.class);
 
@@ -195,12 +256,17 @@ public class AdoptDirectoryLayoutTest
         assertEquals(rule.getValue().getEnforcementMode(), "enforced");
         assertEquals(rule.getValue().getQualifiedName(), OpenMetadataType.LAYOUT_STANDARD_RULE.typeName + "::" + FOLDER_NAME);
 
-        verify(openMetadataStore).createRelatedElementsInStore(eq(OpenMetadataType.IMPLEMENTED_BY_RELATIONSHIP.typeName),
-                                                               eq(RULE_GUID),
-                                                               eq(SCHEMA_TYPE_GUID),
-                                                               isNull(),
-                                                               isNull(),
-                                                               (ElementProperties) isNull());
+        /*
+         * The version identifier request parameter sets the version of the specification.
+         */
+        ArgumentCaptor<DataFolderLayoutSpecificationProperties> specification = ArgumentCaptor.forClass(DataFolderLayoutSpecificationProperties.class);
+
+        verify(folderLayoutClient).createDataFolderLayoutSpecification(any(), any(), specification.capture(), any());
+
+        assertEquals(specification.getValue().getQualifiedName(), OpenMetadataType.DATA_FOLDER_LAYOUT_SPECIFICATION.typeName + "::" + FOLDER_NAME + "::2.1");
+        assertEquals(specification.getValue().getVersionIdentifier(), "2.1");
+
+        verify(folderLayoutClient).linkDataFolderLayoutDefinition(eq(RULE_GUID), eq(SPEC_GUID), any(), any());
         verify(ruleClient).addGovernanceDefinitionToElement(eq(FOLDER_GUID), eq(RULE_GUID), any(), any());
 
         List<NewActionTarget> newActionTargets = this.verifyCompletion(AdoptDirectoryLayoutGuard.LAYOUT_ADOPTED);
@@ -227,11 +293,8 @@ public class AdoptDirectoryLayoutTest
 
         this.runService();
 
-        ArgumentCaptor<NewElementOptions> options = ArgumentCaptor.forClass(NewElementOptions.class);
-
-        verify(schemaTypeClient).createSchemaType(options.capture(), any(), any(), any());
-
-        assertEquals(options.getValue().getParentGUID(), FOLDER_GUID);
+        verify(folderLayoutClient).createDataFolderLayoutSpecification(any(), any(), any(), any());
+        verify(ruleClient).addGovernanceDefinitionToElement(eq(FOLDER_GUID), eq(RULE_GUID), any(), any());
 
         this.verifyCompletion(AdoptDirectoryLayoutGuard.LAYOUT_ADOPTED);
     }
@@ -307,8 +370,13 @@ public class AdoptDirectoryLayoutTest
     {
         this.addProposal("proposal", PROPOSED_TEMPLATE, 75, new Date(2000));
 
-        relatedElements.put(FOLDER_GUID + ":1:" + OpenMetadataType.SCHEMA_RELATIONSHIP.typeName,
-                            List.of(this.related(this.element("existing-layout", OpenMetadataType.DIRECTORY_SCHEMA_TYPE.typeName, "DirectorySchemaType::existing"))));
+        OpenMetadataElement existingRule = this.element("existing-rule", OpenMetadataType.LAYOUT_STANDARD_RULE.typeName, "LayoutStandardRule::existing");
+
+        existingRule.getType().setSuperTypeNames(List.of(OpenMetadataType.GOVERNANCE_RULE.typeName, OpenMetadataType.GOVERNANCE_DEFINITION.typeName));
+
+        relatedElements.put(FOLDER_GUID + ":1:" + OpenMetadataType.GOVERNED_BY_RELATIONSHIP.typeName, List.of(this.related(existingRule)));
+        relatedElements.put("existing-rule:1:" + OpenMetadataType.DATA_FOLDER_LAYOUT_DEFINITION_RELATIONSHIP.typeName,
+                            List.of(this.related(this.element("existing-layout", OpenMetadataType.DATA_FOLDER_LAYOUT_SPECIFICATION.typeName, "DataFolderLayoutSpecification::existing"))));
 
         when(governanceContext.getActionTargetElements()).thenReturn(List.of(this.actionTarget(this.folder())));
 
@@ -439,8 +507,8 @@ public class AdoptDirectoryLayoutTest
      */
     private void verifyNothingCreated() throws Exception
     {
-        verify(schemaTypeClient, never()).createSchemaType(any(), any(), any(), any());
-        verify(schemaAttributeClient, never()).createSchemaAttribute(any(), any(), any(), any());
+        verify(folderLayoutClient, never()).createDataFolderLayoutSpecification(any(), any(), any(), any());
+        verify(folderLayoutClient, never()).createPathSegmentSpecification(any(), any(), any(), any());
         verify(ruleClient, never()).createGovernanceDefinition(any(), any(), any(), any());
     }
 
@@ -453,13 +521,13 @@ public class AdoptDirectoryLayoutTest
      */
     private List<String> namePatterns() throws Exception
     {
-        ArgumentCaptor<PathSegmentAttributeProperties> segments = ArgumentCaptor.forClass(PathSegmentAttributeProperties.class);
+        ArgumentCaptor<PathSegmentSpecificationProperties> segments = ArgumentCaptor.forClass(PathSegmentSpecificationProperties.class);
 
-        verify(schemaAttributeClient, Mockito.atLeastOnce()).createSchemaAttribute(any(), any(), segments.capture(), any());
+        verify(folderLayoutClient, Mockito.atLeastOnce()).createPathSegmentSpecification(any(), any(), segments.capture(), any());
 
         List<String> namePatterns = new ArrayList<>();
 
-        for (PathSegmentAttributeProperties segment : segments.getAllValues())
+        for (PathSegmentSpecificationProperties segment : segments.getAllValues())
         {
             namePatterns.add(segment.getNamePattern());
         }

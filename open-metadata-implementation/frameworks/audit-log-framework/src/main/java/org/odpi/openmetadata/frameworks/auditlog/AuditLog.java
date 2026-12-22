@@ -11,6 +11,7 @@ import org.slf4j.LoggerFactory;
 
 import java.io.PrintWriter;
 import java.io.StringWriter;
+import java.lang.ref.WeakReference;
 import java.util.*;
 
 /**
@@ -26,8 +27,19 @@ public class AuditLog extends MessageFormatter
     private final AuditLogDestination        destination;          /* Initialized in the constructor */
     private final AuditLogReportingComponent reportingComponent;   /* Initialized in the constructor */
 
-    protected List<AuditLog>            childAuditLogs         = new ArrayList<>();
+    /*
+     * Children are held weakly.  A child is used by the component it was created for, and many components (for
+     * example the connectors inside every REST client) are dropped without being disconnected.  Holding their
+     * audit logs strongly kept every one of them for the life of the server.  A child stays in this audit log's
+     * report for as long as its component is reachable, or until it is released.
+     */
+    private final List<WeakReference<AuditLog>> childAuditLogs = new ArrayList<>();   /* Guarded by synchronizing on itself */
     protected AuditLogActivity          auditLogActivity       = new AuditLogActivity();
+
+    /*
+     * The audit log that created this one with createNewAuditLog(), so release() can remove it from its parent.
+     */
+    private volatile AuditLog parentAuditLog = null;
 
 
     /**
@@ -99,11 +111,70 @@ public class AuditLog extends MessageFormatter
                                               componentWikiURL);
 
         log.debug("New audit log for component {}", componentName);
-        childAuditLogs.add(childAuditLog);
-        log.debug("Current Tree {}", childAuditLogs.toString());
-
+        addChildAuditLog(childAuditLog);
 
         return childAuditLog;
+    }
+
+
+    /**
+     * Add an audit log created by this audit log to its list of children, so that it is included in this
+     * audit log's report.
+     *
+     * @param childAuditLog new child audit log
+     */
+    protected void addChildAuditLog(AuditLog childAuditLog)
+    {
+        if (childAuditLog != null)
+        {
+            childAuditLog.parentAuditLog = this;
+
+            synchronized (childAuditLogs)
+            {
+                childAuditLogs.removeIf(child -> child.get() == null);
+                childAuditLogs.add(new WeakReference<>(childAuditLog));
+            }
+        }
+    }
+
+
+    /**
+     * Remove a child audit log from this audit log.  Its activity is no longer included in this audit log's report,
+     * and it can be garbage collected once its component no longer uses it.  Records logged through the child
+     * audit log after it is released still go to the destination.
+     *
+     * @param childAuditLog child audit log to release
+     */
+    public void releaseChildAuditLog(AuditLog childAuditLog)
+    {
+        if (childAuditLog != null)
+        {
+            synchronized (childAuditLogs)
+            {
+                childAuditLogs.removeIf(child -> (child.get() == null) || (child.get() == childAuditLog));
+            }
+
+            if (childAuditLog.parentAuditLog == this)
+            {
+                childAuditLog.parentAuditLog = null;
+            }
+        }
+    }
+
+
+    /**
+     * Release this audit log from the audit log that created it.  This is called when the component using
+     * this audit log is shutting down, so it leaves the parent's report straight away rather than when it is
+     * garbage collected.  It does nothing if this audit log has no parent or has already been released.
+     */
+    public void release()
+    {
+        AuditLog parent = parentAuditLog;
+
+        if (parent != null)
+        {
+            parent.releaseChildAuditLog(this);
+        }
     }
 
 
@@ -349,11 +420,26 @@ public class AuditLog extends MessageFormatter
 
         report.setReportingComponent(reportingComponent);
 
-        if (! childAuditLogs.isEmpty())
+        List<AuditLog> currentChildAuditLogs = new ArrayList<>();
+
+        synchronized (childAuditLogs)
+        {
+            for (WeakReference<AuditLog> child : childAuditLogs)
+            {
+                AuditLog childAuditLog = child.get();
+
+                if (childAuditLog != null)
+                {
+                    currentChildAuditLogs.add(childAuditLog);
+                }
+            }
+        }
+
+        if (! currentChildAuditLogs.isEmpty())
         {
             List<AuditLogReport>  nestedReports = new ArrayList<>();
 
-            for (AuditLog auditLog : childAuditLogs)
+            for (AuditLog auditLog : currentChildAuditLogs)
             {
                 if (auditLog != null)
                 {

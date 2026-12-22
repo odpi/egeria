@@ -647,11 +647,18 @@ public abstract class GovernanceEngineHandler
          */
         synchronized void clear()
         {
+            Map<String, GovernanceServiceCache> oldLookupTable = governanceServiceLookupTable;
+
             governanceServiceLookupTable = new HashMap<>();
+
+            for (GovernanceServiceCache governanceServiceCache : oldLookupTable.values())
+            {
+                governanceServiceCache.release();
+            }
         }
 
         /**
-         * Add a new governance service to the map.
+         * Add a new governance service to the map, releasing any cache it replaces.
          *
          * @param governanceRequestType governance request type
          * @param governanceServiceCache mapped governance service
@@ -659,7 +666,12 @@ public abstract class GovernanceEngineHandler
         synchronized void put(String                 governanceRequestType,
                               GovernanceServiceCache governanceServiceCache)
         {
-            governanceServiceLookupTable.put(governanceRequestType, governanceServiceCache);
+            GovernanceServiceCache oldGovernanceServiceCache = governanceServiceLookupTable.put(governanceRequestType, governanceServiceCache);
+
+            if ((oldGovernanceServiceCache != null) && (oldGovernanceServiceCache != governanceServiceCache))
+            {
+                oldGovernanceServiceCache.release();
+            }
         }
 
 
@@ -872,16 +884,62 @@ public abstract class GovernanceEngineHandler
                                                                                                          PropertyServerException,
                                                                                                          UserNotAuthorizedException
     {
-        Thread thread = new Thread(serviceToRun, threadName);
-
         EngineActionExecution engineActionExecution = new EngineActionExecution();
+
+        /*
+         * The engine action is tracked only while its governance service is running, so it can be cancelled.
+         * Without removing it, every completed governance service - and the context, clients, caches and
+         * results it holds - stayed reachable from this map until the server shut down.
+         */
+        Thread thread = new Thread(() -> runServiceExecution(engineActionGUID, engineActionExecution), threadName);
 
         engineActionExecution.executionThread = thread;
         engineActionExecution.governanceServiceHandler = serviceToRun;
 
+        serviceToRun.setDisconnectListener(() -> removeEngineActionExecution(engineActionGUID, engineActionExecution));
+
         engineActionThreadMap.put(engineActionGUID, engineActionExecution);
 
         thread.start();
+    }
+
+
+    /**
+     * Run the governance service on its thread.  When start() returns, the engine action is no longer tracked
+     * unless the governance service is still active, waiting for events before it records its completion status.
+     * An active governance service is removed when it is disconnected.
+     *
+     * @param engineActionGUID unique identifier of the engine action
+     * @param engineActionExecution execution environment of the engine action
+     */
+    private void runServiceExecution(String                engineActionGUID,
+                                     EngineActionExecution engineActionExecution)
+    {
+        try
+        {
+            engineActionExecution.governanceServiceHandler.run();
+        }
+        finally
+        {
+            if (! engineActionExecution.governanceServiceHandler.isGovernanceServiceActive())
+            {
+                removeEngineActionExecution(engineActionGUID, engineActionExecution);
+            }
+        }
+    }
+
+
+    /**
+     * Stop tracking an engine action.  The execution is only removed if it is the one registered for the
+     * engine action.
+     *
+     * @param engineActionGUID unique identifier of the engine action
+     * @param engineActionExecution execution environment of the engine action
+     */
+    private synchronized void removeEngineActionExecution(String                engineActionGUID,
+                                                          EngineActionExecution engineActionExecution)
+    {
+        engineActionThreadMap.remove(engineActionGUID, engineActionExecution);
     }
 
 
@@ -897,7 +955,7 @@ public abstract class GovernanceEngineHandler
 
         EngineActionExecution engineActionExecution = engineActionThreadMap.get(engineActionGUID);
 
-        if (engineActionExecution.executionThread != null)
+        if ((engineActionExecution != null) && (engineActionExecution.executionThread != null))
         {
             auditLog.logMessage(methodName,
                                 EngineHostServicesAuditCode.ENGINE_ACTION_CANCELLED.getMessageDefinition(governanceEngineName,
