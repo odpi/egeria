@@ -28,12 +28,15 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.Date;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeSet;
 
 /**
  * RepositoryHandler issues common calls to the open metadata repository to retrieve and store metadata.  It converts the
@@ -54,6 +57,25 @@ public class RepositoryHandler
     private final AuditLog                auditLog;
 
     private static final Logger log = LoggerFactory.getLogger(RepositoryHandler.class);
+
+
+    /**
+     * The most conflicts between the classifications of peer duplicates that are remembered as having been reported.
+     */
+    private static final int maxReportedConflicts = 1000;
+
+    /**
+     * The conflicts between the classifications of peer duplicates that have been reported on the audit log.  The oldest
+     * is forgotten when the limit is reached, so that the memory used is bounded.
+     */
+    private final Set<String> reportedConflicts = Collections.newSetFromMap(Collections.synchronizedMap(new LinkedHashMap<>()
+    {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<String, Boolean> eldest)
+        {
+            return size() > maxReportedConflicts;
+        }
+    }));
 
 
     /**
@@ -321,6 +343,59 @@ public class RepositoryHandler
                                                                                         UserNotAuthorizedException,
                                                                                         PropertyServerException
     {
+        return this.validateRetrievedEntity(userId,
+                                            entity,
+                                            entityTypeName,
+                                            limitResultsByStatus,
+                                            asOfTime,
+                                            sequencingOrder,
+                                            sequencingPropertyName,
+                                            forLineage,
+                                            forDuplicateProcessing,
+                                            effectiveTime,
+                                            new HashSet<>(),
+                                            methodName);
+    }
+
+
+    /**
+     * Validate an entity retrieved from the repository is suitable for the requester, and report which entities are
+     * represented by the result.  The combined view of a set of peer duplicates keeps the unique identifier of the
+     * requested entity, so a caller that is working through a list of entities can not tell from the results alone that
+     * two of them are views of the same set of peers.
+     *
+     * @param userId calling user
+     * @param entity retrieved entity
+     * @param entityTypeName unique name for type of entity
+     * @param limitResultsByStatus list of statuses to restrict the results to.  Null means all status values.
+     * @param asOfTime Requests a historical query of the entity.  Null means return the present values.
+     * @param sequencingOrder Enum defining how the results should be ordered.
+     * @param sequencingPropertyName String name of the property that is to be used to sequence the results.
+     * @param forLineage the request is to support lineage retrieval this means entities with the Memento classification can be returned
+     * @param forDuplicateProcessing the request is for duplicate processing and so must not deduplicate
+     * @param effectiveTime   time when the examined elements must be effective
+     * @param combinedGUIDs the unique identifiers of the entities that have been combined into the result are added to this set
+     * @param methodName calling method
+     * @return entity to return to the caller - or null to mean the retrieved entity is not appropriate for the caller
+     * @throws InvalidParameterException bad parameter
+     * @throws UserNotAuthorizedException the user is not authorized to issue this request
+     * @throws PropertyServerException problem accessing the repository services
+     */
+    private EntityDetail validateRetrievedEntity(String               userId,
+                                                 EntityDetail         entity,
+                                                 String               entityTypeName,
+                                                 List<InstanceStatus> limitResultsByStatus,
+                                                 Date                 asOfTime,
+                                                 SequencingOrder      sequencingOrder,
+                                                 String               sequencingPropertyName,
+                                                 boolean              forLineage,
+                                                 boolean              forDuplicateProcessing,
+                                                 Date                 effectiveTime,
+                                                 Set<String>          combinedGUIDs,
+                                                 String               methodName) throws InvalidParameterException,
+                                                                                         UserNotAuthorizedException,
+                                                                                         PropertyServerException
+    {
         if (entity == null)
         {
             log.debug("no supplied entity");
@@ -419,9 +494,12 @@ public class RepositoryHandler
                                     /*
                                      * Two of the peers have the same classification attached.  If their properties do not match then the
                                      * choice made below is hiding a difference between the peers and so it is reported on the audit log
-                                     * once all the peers have been processed.
+                                     * once all the peers have been processed.  The Anchors classification is not compared because it
+                                     * describes where each peer is attached rather than what it is: two peers that are their own
+                                     * anchors always have different values.
                                      */
-                                    if (! sameClassificationValues(existingClassification, peerClassification))
+                                    if ((! OpenMetadataType.ANCHORS_CLASSIFICATION.typeName.equals(peerClassification.getName())) &&
+                                        (! sameClassificationValues(existingClassification, peerClassification)))
                                     {
                                         conflictingClassifications.add(peerClassification.getName());
                                     }
@@ -440,7 +518,9 @@ public class RepositoryHandler
             resultingEntity.setProperties(latestPeer.getProperties());
             resultingEntity.setClassifications(new ArrayList<>(classificationMap.values()));
 
-            if (! conflictingClassifications.isEmpty())
+            combinedGUIDs.addAll(peerGUIDs);
+
+            if ((! conflictingClassifications.isEmpty()) && (this.isNewConflict(peerGUIDs, conflictingClassifications)))
             {
                 auditLog.logMessage(methodName,
                                     RepositoryHandlerAuditCode.ENTITY_DEDUP_CLASSIFICATION_CONFLICT.getMessageDefinition(conflictingClassifications.toString(),
@@ -463,6 +543,22 @@ public class RepositoryHandler
         }
 
         return resultingEntity;
+    }
+
+
+    /**
+     * Determine whether a conflict between the classifications of a set of peer duplicates still needs to be reported.
+     * The peers are combined each time that any of them is retrieved, so without this check the same conflict is reported
+     * on every retrieval.
+     *
+     * @param peerGUIDs unique identifiers of the peers, in any order
+     * @param conflictingClassifications names of the classifications with conflicting values
+     * @return true if this conflict has not been reported (recently) by this repository handler
+     */
+    private boolean isNewConflict(List<String> peerGUIDs,
+                                  Set<String>  conflictingClassifications)
+    {
+        return reportedConflicts.add(new TreeSet<>(peerGUIDs) + ":" + new TreeSet<>(conflictingClassifications));
     }
 
 
@@ -613,9 +709,12 @@ public class RepositoryHandler
          * peer duplicates from the repositories resolve to the same consolidated (or combined) entity.  Both sets are needed:
          * the first prevents the same retrieved entity being validated twice; the second prevents the same deduplicated entity
          * appearing more than once in the results.
+         * The combined GUIDs are needed because the combined view of a set of peers keeps the GUID of the entity that was
+         * requested.  Once one of the peers has been returned, the others are already represented in the results.
          */
         Set<String> retrievedGUIDs = new HashSet<>();
         Set<String> returnedGUIDs  = new HashSet<>();
+        Set<String> combinedGUIDs  = new HashSet<>();
 
         if (retrievedEntities != null)
         {
@@ -625,7 +724,11 @@ public class RepositoryHandler
             {
                 if (entity != null)
                 {
-                    if (! retrievedGUIDs.contains(entity.getGUID()))
+                    if (combinedGUIDs.contains(entity.getGUID()))
+                    {
+                        log.debug("Skipping entity since already combined into the view of one of its peers");
+                    }
+                    else if (! retrievedGUIDs.contains(entity.getGUID()))
                     {
                         /*
                          * Only validate an entity once.
@@ -642,6 +745,7 @@ public class RepositoryHandler
                                                                                     forLineage,
                                                                                     forDuplicateProcessing,
                                                                                     effectiveTime,
+                                                                                    combinedGUIDs,
                                                                                     methodName);
 
                         if (validatedEntity != null)

@@ -236,7 +236,7 @@ Check that these are valid duplicates.
 
 **System action**
 
-The deduplication process combines the classifications attached to each of the peer duplicate entities.  Where the same classification is attached to more than one peer, but with different property values, the most recently updated version of that classification is the one returned to the caller.  The request continues using the selected classifications.
+The deduplication process combines the classifications attached to each of the peer duplicate entities.  Where the same classification is attached to more than one peer, but with different property values, the most recently updated version of that classification is the one returned to the caller.  The request continues using the selected classifications.  The conflict is reported the first time it is detected rather than each time that the entities are retrieved.
 
 **User action**
 

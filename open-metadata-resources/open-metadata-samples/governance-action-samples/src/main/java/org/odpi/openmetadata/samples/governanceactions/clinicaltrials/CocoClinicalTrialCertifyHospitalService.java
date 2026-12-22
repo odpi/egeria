@@ -168,8 +168,9 @@ public class CocoClinicalTrialCertifyHospitalService extends CocoClinicalTrialBa
 
 
     /**
-     * Create a certification relationship between the hospital and the certification type OR,
-     * if the certification is already in place then update the start date to make it valid.
+     * Set the start date in the hospital's certification to make it valid.  The certification is created when the
+     * hospital is nominated.  Certifications that have ended are ignored, so a hospital that only has ended
+     * certifications is not nominated.
      *
      * @param projectGUID unique identifier of the project
      * @param clinicalTrialName name of the clinical trial
@@ -207,6 +208,9 @@ public class CocoClinicalTrialCertifyHospitalService extends CocoClinicalTrialBa
         propertyHelper.validateGUID(custodianGUID, parameterName4, methodName);
         propertyHelper.validateMandatoryName(clinicalTrialName, parameterName5, methodName);
 
+        boolean activeCertification = false;
+        boolean updatedCertification = false;
+
         int startFrom = 0;
         OpenMetadataRelationshipList existingCertifications = governanceContext.getOpenMetadataStore().getMetadataElementRelationships(hospitalGUID,
                                                                                                                                        certificationTypeGUID,
@@ -214,7 +218,47 @@ public class CocoClinicalTrialCertifyHospitalService extends CocoClinicalTrialBa
                                                                                                                                        startFrom,
                                                                                                                                        governanceContext.getMaxPageSize());
 
-        if ((existingCertifications == null) || (existingCertifications.getRelationships() == null))
+        while ((existingCertifications != null) && (existingCertifications.getRelationships() != null) && (! existingCertifications.getRelationships().isEmpty()))
+        {
+            for (OpenMetadataRelationship certification : existingCertifications.getRelationships())
+            {
+                if (certification != null)
+                {
+                    Date startDate = propertyHelper.getDateProperty(governanceServiceName,
+                                                                    OpenMetadataProperty.COVERAGE_START.name,
+                                                                    certification.getRelationshipProperties(),
+                                                                    methodName);
+                    Date endDate = propertyHelper.getDateProperty(governanceServiceName,
+                                                                  OpenMetadataProperty.COVERAGE_END.name,
+                                                                  certification.getRelationshipProperties(),
+                                                                  methodName);
+
+                    if (endDate == null)
+                    {
+                        activeCertification = true;
+
+                        if (startDate == null)
+                        {
+                            governanceContext.getOpenMetadataStore().updateRelatedElementsInStore(certification.getRelationshipGUID(),
+                                                                                                  governanceContext.getOpenMetadataStore().getUpdateOptions(true),
+                                                                                                  propertyHelper.addDateProperty(null,
+                                                                                                                                 OpenMetadataProperty.COVERAGE_START.name,
+                                                                                                                                 new Date()));
+                            updatedCertification = true;
+                        }
+                    }
+                }
+            }
+
+            startFrom = startFrom + governanceContext.getMaxPageSize();
+            existingCertifications = governanceContext.getOpenMetadataStore().getMetadataElementRelationships(hospitalGUID,
+                                                                                                              certificationTypeGUID,
+                                                                                                              OpenMetadataType.CERTIFICATION_RELATIONSHIP.typeName,
+                                                                                                              startFrom,
+                                                                                                              governanceContext.getMaxPageSize());
+        }
+
+        if (! activeCertification)
         {
             PersonContactDetails custodianContactDetails = super.getContactDetailsForPersonGUID(custodianGUID);
 
@@ -245,33 +289,14 @@ public class CocoClinicalTrialCertifyHospitalService extends CocoClinicalTrialBa
                                                 this.getClass().getName(),
                                                 methodName);
         }
-        else
+        else if (! updatedCertification)
         {
-            ElementProperties updatedProperties = propertyHelper.addDateProperty(null,
-                                                                                 OpenMetadataProperty.COVERAGE_START.name,
-                                                                                 new Date());
-
-            for (OpenMetadataRelationship certification : existingCertifications.getRelationships())
-            {
-                if (certification != null)
-                {
-                    Date startDate = propertyHelper.getDateProperty(governanceServiceName,
-                                                                    OpenMetadataProperty.COVERAGE_START.name,
-                                                                    certification.getRelationshipProperties(),
-                                                                    methodName);
-                    Date endDate = propertyHelper.getDateProperty(governanceServiceName,
-                                                                  OpenMetadataProperty.COVERAGE_END.name,
-                                                                  certification.getRelationshipProperties(),
-                                                                  methodName);
-
-                    if ((endDate == null) && (startDate == null))
-                    {
-                        governanceContext.getOpenMetadataStore().updateRelatedElementsInStore(certification.getRelationshipGUID(),
-                                                                                              governanceContext.getOpenMetadataStore().getUpdateOptions(true),
-                                                                                              updatedProperties);
-                    }
-                }
-            }
+            logRecord(methodName,
+                      GovernanceActionSamplesAuditCode.HOSPITAL_ALREADY_CERTIFIED.getMessageDefinition(governanceServiceName,
+                                                                                                       hospitalName,
+                                                                                                       hospitalGUID,
+                                                                                                       clinicalTrialName,
+                                                                                                       projectGUID));
         }
     }
 }

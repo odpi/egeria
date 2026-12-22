@@ -130,7 +130,8 @@ public enum RepositoryHandlerAuditCode implements AuditLogMessageSet
                                          "The deduplication process combines the classifications attached to each of the peer duplicate entities.  " +
                                                  "Where the same classification is attached to more than one peer, but with different property values, " +
                                                  "the most recently updated version of that classification is the one returned to the caller.  " +
-                                                 "The request continues using the selected classifications.",
+                                                 "The request continues using the selected classifications.  " +
+                                                 "The conflict is reported the first time it is detected rather than each time that the entities are retrieved.",
                                          "Review the classifications attached to the peer duplicate entities listed in the message.  If the differences " +
                                                  "are not intentional, correct the classifications on the peer entities so that they agree, or create a " +
                                                  "consolidated entity that holds the agreed values.",

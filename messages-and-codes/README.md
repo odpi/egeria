@@ -28,7 +28,7 @@ Every Egeria message is defined once, as a constant in a *message set*.  A messa
 | Type | Message sets | Messages | Description |
 |---|---|---|---|
 | Exception messages | 68 | 661 | These messages are used to fill out the exceptions thrown by Egeria.  Each message carries an HTTP error code so that the exception can be faithfully passed across a REST API call and rebuilt by the client. |
-| Audit log messages | 110 | 1201 | These messages are written to the audit log destinations configured for the OMAG Server Platform.  Each message carries a severity that describes the type of activity being reported and is used to route the message to the appropriate audit log destinations. |
+| Audit log messages | 110 | 1202 | These messages are written to the audit log destinations configured for the OMAG Server Platform.  Each message carries a severity that describes the type of activity being reported and is used to route the message to the appropriate audit log destinations. |
 | Notification messages | 1 | 5 | These messages are the general purpose message sets.  They are used for message content that is neither an exception nor an audit log record - such as the notifications sent to a subscriber. |
 
 
@@ -109,7 +109,7 @@ The message sets are grouped to match the part of Egeria that defines them.
 | [REST Client Connectors](connectors/rest-client-connectors) | 1 | 2 | These connectors issue the REST API calls that Egeria's clients make to a remote OMAG Server Platform. |
 | [Other Connectors](connectors/other-connectors) | 1 | 2 | The remaining connectors shipped with Egeria. |
 | [Conformance Suite](conformance-suite) | 2 | 25 | The conformance suite tests whether a technology conforms to the open metadata specifications. |
-| [Samples](samples) | 2 | 9 | The sample connectors and governance services that are shipped with Egeria to illustrate how the interfaces are used. |
+| [Samples](samples) | 2 | 10 | The sample connectors and governance services that are shipped with Egeria to illustrate how the interfaces are used. |
 
 
 ## Finding a message identifier
@@ -163,7 +163,7 @@ Every message identifier begins with a prefix that names the component that rais
 | `FILE-OPEN-METADATA-ARCHIVE-STORE-CONNECTOR-400-` | Exception messages | 1 | [FileBasedOpenMetadataArchiveStoreConnectorErrorCode](connectors/repository-services-connectors/FileBasedOpenMetadataArchiveStoreConnectorErrorCode.md) |
 | `GOVERNANCE-ACTION-CONNECTORS-` | Audit log messages | 67 | [GovernanceActionConnectorsAuditCode](connectors/governance-action-connectors/GovernanceActionConnectorsAuditCode.md) |
 | `GOVERNANCE-ACTION-CONNECTORS-` | Exception messages | 4 | [GovernanceActionConnectorsErrorCode](connectors/governance-action-connectors/GovernanceActionConnectorsErrorCode.md) |
-| `GOVERNANCE-ACTION-SAMPLES-` | Audit log messages | 5 | [GovernanceActionSamplesAuditCode](samples/GovernanceActionSamplesAuditCode.md) |
+| `GOVERNANCE-ACTION-SAMPLES-` | Audit log messages | 6 | [GovernanceActionSamplesAuditCode](samples/GovernanceActionSamplesAuditCode.md) |
 | `GOVERNANCE-ACTION-SAMPLES-` | Exception messages | 4 | [GovernanceActionSamplesErrorCode](samples/GovernanceActionSamplesErrorCode.md) |
 | `INTEGRATION-DAEMON-SERVICES-` | Audit log messages | 36 | [IntegrationDaemonServicesAuditCode](governance-server-services/IntegrationDaemonServicesAuditCode.md) |
 | `INTEGRATION-DAEMON-SERVICES-400-` | Exception messages | 8 | [IntegrationDaemonServicesErrorCode](governance-server-services/IntegrationDaemonServicesErrorCode.md) |

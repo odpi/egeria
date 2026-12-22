@@ -742,6 +742,20 @@ public class DataFilesMonitorForTarget extends DirectoryToMonitor
                 if (cataloguedElement == null)
                 {
                     /*
+                     * The file may have been catalogued by another process, such as a provisioning pipeline, that uses
+                     * a different style of qualified name.  The path name identifies the file however it was catalogued,
+                     * so that entry is maintained rather than creating a second one for the same file.  If there are
+                     * already multiple entries for the path name then this call throws an exception, no new entry is
+                     * created, and the duplicate management process takes over.
+                     */
+                    cataloguedElement = fileClient.getAssetByUniqueName(fileClassification.getCanonicalPathName(),
+                                                                        OpenMetadataProperty.PATH_NAME.name,
+                                                                        getOptions);
+                }
+
+                if (cataloguedElement == null)
+                {
+                    /*
                      * The new file is given the governance zones of the nearest catalogued folder above it, so
                      * that a file that appears in a restricted directory is restricted from the moment it is
                      * catalogued.  The zones are part of the request to create the file.
