@@ -21,6 +21,7 @@ public class NewActionTarget
 {
     private String actionTargetName = null;
     private String actionTargetGUID = null;
+    private String connectionName   = null;
 
 
     /**
@@ -43,6 +44,7 @@ public class NewActionTarget
         {
             actionTargetName = template.getActionTargetName();
             actionTargetGUID = template.getActionTargetGUID();
+            connectionName   = template.getConnectionName();
         }
     }
 
@@ -92,6 +94,30 @@ public class NewActionTarget
 
 
     /**
+     * Return the name of the connection to use when opening the connector to this action target.  It is used if the
+     * action target is an asset with more than one connection.  The connectionName request parameter overrides it.
+     *
+     * @return string name
+     */
+    public String getConnectionName()
+    {
+        return connectionName;
+    }
+
+
+    /**
+     * Set up the name of the connection to use when opening the connector to this action target.  It is used if the
+     * action target is an asset with more than one connection.  The connectionName request parameter overrides it.
+     *
+     * @param connectionName string name
+     */
+    public void setConnectionName(String connectionName)
+    {
+        this.connectionName = connectionName;
+    }
+
+
+    /**
      * Standard toString method.
      *
      * @return print out of variables in a JSON-style
@@ -102,6 +128,7 @@ public class NewActionTarget
         return "NewActionTarget{" +
                        "actionTargetName='" + actionTargetName + '\'' +
                        ", actionTargetGUID='" + actionTargetGUID + '\'' +
+                       ", connectionName='" + connectionName + '\'' +
                        '}';
     }
 
@@ -125,7 +152,8 @@ public class NewActionTarget
         }
         NewActionTarget that = (NewActionTarget) objectToCompare;
         return Objects.equals(actionTargetName, that.actionTargetName) &&
-                       Objects.equals(actionTargetGUID, that.actionTargetGUID);
+                       Objects.equals(actionTargetGUID, that.actionTargetGUID) &&
+                       Objects.equals(connectionName, that.connectionName);
     }
 
 
@@ -138,6 +166,6 @@ public class NewActionTarget
     @Override
     public int hashCode()
     {
-        return Objects.hash(actionTargetName, actionTargetGUID);
+        return Objects.hash(actionTargetName, actionTargetGUID, connectionName);
     }
 }

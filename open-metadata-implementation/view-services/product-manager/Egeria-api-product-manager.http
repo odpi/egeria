@@ -481,6 +481,7 @@ Content-Type: application/json
 ###
 # @name publishDataContractString
 # Send a data contract (YAML or JSON) to an integration daemon for its Bitol listeners.
+# @param connectionName name of the connection to use if the asset has more than one (optional query parameter)
 POST {{baseURL}}/servers/{{viewServer}}/api/open-metadata/product-manager/integration-daemons/{{integrationDaemonGUID}}/data-contracts/publish-document-string
 Authorization: Bearer {{token}}
 Content-Type: text/plain
@@ -495,6 +496,7 @@ status: active
 ###
 # @name publishDataProductString
 # Send a data product (YAML or JSON) to an integration daemon for its Bitol listeners.
+# @param connectionName name of the connection to use if the asset has more than one (optional query parameter)
 POST {{baseURL}}/servers/{{viewServer}}/api/open-metadata/product-manager/integration-daemons/{{integrationDaemonGUID}}/data-products/publish-document-string
 Authorization: Bearer {{token}}
 Content-Type: text/plain

@@ -10,6 +10,7 @@ import org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollec
 import org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.instances.EntityDetail;
 import org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.instances.InstanceProperties;
 import org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.instances.InstanceStatus;
+import org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.instances.Relationship;
 import org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.repositoryconnector.OMRSRepositoryHelper;
 
 import java.util.List;
@@ -559,10 +560,16 @@ public interface OpenMetadataElementSecurity
 
     /**
      * Use the security connector to make a choice on which connection to supply to the requesting user.
+     * If the caller asked for a connection by name, the name is supplied to help with the choice.  The default is to
+     * return the connection with a matching connectionName property in its ResourceConnection relationship.  A
+     * name that does not match is not an error: the choice is then made as if no name was supplied.
      *
      * @param userId calling userId
      * @param assetEntity associated asset - may be null
+     * @param connectionName optional name of the requested connection - may be null
      * @param connectionEntities list of retrieved connections
+     * @param connectionRelationships ResourceConnection relationships that link the asset to its connections - null if
+     *                                there is no more than one connection
      * @param repositoryHelper for working with OMRS objects
      * @param serviceName calling service
      * @param methodName calling method
@@ -573,7 +580,9 @@ public interface OpenMetadataElementSecurity
      */
     EntityDetail selectConnection(String               userId,
                                   EntityDetail         assetEntity,
+                                  String               connectionName,
                                   List<EntityDetail>   connectionEntities,
+                                  List<Relationship>   connectionRelationships,
                                   OMRSRepositoryHelper repositoryHelper,
                                   String               serviceName,
                                   String               methodName) throws UserNotAuthorizedException,

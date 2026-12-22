@@ -161,8 +161,10 @@ public class OpenMetadataTypesArchive
          * New types for this release
          */
         update0010BaseModel();
+        update0013Actions();
         add0018Decisions();
         update0130Projects();
+        update0205ConnectionLinkage();
         add0208DataValues();
         update0265AnalyticsAssets();
         update0280SoftwareDevelopmentAssets();
@@ -395,6 +397,41 @@ public class OpenMetadataTypesArchive
      */
 
     /**
+     * An action target can name the connection to use if the element to work on is an asset with more than one.
+     */
+    private void update0013Actions()
+    {
+        this.archiveBuilder.addTypeDefPatch(updateActionTargetRelationship());
+    }
+
+
+    /**
+     * ActionTarget gains connectionName.
+     *
+     * @return patch
+     */
+    private TypeDefPatch updateActionTargetRelationship()
+    {
+        TypeDefPatch typeDefPatch = archiveBuilder.getPatchForType(OpenMetadataType.ACTION_TARGET_RELATIONSHIP.typeName);
+
+        typeDefPatch.setUpdatedBy(originatorName);
+        typeDefPatch.setUpdateTime(creationDate);
+
+        List<TypeDefAttribute> properties = new ArrayList<>();
+
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.CONNECTION_NAME));
+
+        typeDefPatch.setPropertyDefinitions(properties);
+
+        return typeDefPatch;
+    }
+
+
+    /*
+     * -------------------------------------------------------------------------------------------------------
+     */
+
+    /**
      * Decisions, the assessments that contributed to them, and their outcomes.
      */
     private void add0018Decisions()
@@ -615,6 +652,42 @@ public class OpenMetadataTypesArchive
         relationshipDef.setEndDef2(relationshipEndDef);
 
         return relationshipDef;
+    }
+
+
+    /*
+     * -------------------------------------------------------------------------------------------------------
+     */
+
+    /**
+     * A connection can be given a name in the context of the resource it connects to.
+     */
+    private void update0205ConnectionLinkage()
+    {
+        this.archiveBuilder.addTypeDefPatch(updateResourceConnectionRelationship());
+    }
+
+
+    /**
+     * ResourceConnection gains the connectionName attribute, which is used to choose between the connections of
+     * a resource that has more than one.
+     *
+     * @return patch
+     */
+    private TypeDefPatch updateResourceConnectionRelationship()
+    {
+        TypeDefPatch typeDefPatch = archiveBuilder.getPatchForType(OpenMetadataType.RESOURCE_CONNECTION_RELATIONSHIP.typeName);
+
+        typeDefPatch.setUpdatedBy(originatorName);
+        typeDefPatch.setUpdateTime(creationDate);
+
+        List<TypeDefAttribute> properties = new ArrayList<>();
+
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.CONNECTION_NAME));
+
+        typeDefPatch.setPropertyDefinitions(properties);
+
+        return typeDefPatch;
     }
 
 

@@ -654,6 +654,7 @@ Content-Type: application/json
 #
 # @param serverName       name of called server
 # @param secretsStoreGUID unique identifier of secret store asset
+# @param connectionName name of the connection to use if the asset has more than one (optional query parameter)
 # @param urlMarker        view service URL marker
 # @param requestBody      details of the secrets collection
 # @return a list of projects
@@ -698,6 +699,7 @@ Content-Type: application/json
 #
 # @param serverName       name of called server
 # @param secretsStoreGUID unique identifier of secret store asset
+# @param connectionName name of the connection to use if the asset has more than one (optional query parameter)
 # @param urlMarker        view service URL marker
 # @param requestBody      details of the secrets collection
 # @return a list of projects

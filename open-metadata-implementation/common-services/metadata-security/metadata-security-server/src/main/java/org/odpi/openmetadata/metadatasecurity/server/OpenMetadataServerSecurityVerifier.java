@@ -14,6 +14,7 @@ import org.odpi.openmetadata.metadatasecurity.OpenMetadataElementSecurity;
 import org.odpi.openmetadata.metadatasecurity.OpenMetadataServerSecurity;
 import org.odpi.openmetadata.metadatasecurity.OpenMetadataServiceSecurity;
 import org.odpi.openmetadata.metadatasecurity.OpenMetadataUserSecurity;
+import org.odpi.openmetadata.metadatasecurity.ResourceConnectionSelector;
 import org.odpi.openmetadata.metadatasecurity.connectors.OpenMetadataSecurityConnector;
 import org.odpi.openmetadata.metadatasecurity.ffdc.OpenMetadataSecurityErrorCode;
 import org.odpi.openmetadata.metadatasecurity.OpenMetadataRepositorySecurity;
@@ -407,10 +408,16 @@ public class OpenMetadataServerSecurityVerifier implements OpenMetadataRepositor
 
     /**
      * Use the security connector to make a choice on which connection to supply to the requesting user.
+     * If the caller asked for a connection by name, the name is supplied to help with the choice.  The default is to
+     * return the connection with a matching connectionName property in its ResourceConnection relationship.  A
+     * name that does not match is not an error: the choice is then made as if no name was supplied.
      *
      * @param userId calling userId
      * @param assetEntity associated asset - may be null
+     * @param connectionName optional name of the requested connection - may be null
      * @param connectionEntities list of retrieved connections
+     * @param connectionRelationships ResourceConnection relationships that link the asset to its connections - null if
+     *                                there is no more than one connection
      * @param repositoryHelper for working with OMRS objects
      * @param serviceName calling service
      * @param methodName calling method
@@ -422,7 +429,9 @@ public class OpenMetadataServerSecurityVerifier implements OpenMetadataRepositor
     @Override
     public EntityDetail selectConnection(String               userId,
                                          EntityDetail         assetEntity,
+                                         String               connectionName,
                                          List<EntityDetail>   connectionEntities,
+                                         List<Relationship>   connectionRelationships,
                                          OMRSRepositoryHelper repositoryHelper,
                                          String               serviceName,
                                          String               methodName) throws UserNotAuthorizedException,
@@ -431,7 +440,14 @@ public class OpenMetadataServerSecurityVerifier implements OpenMetadataRepositor
     {
         if (elementSecurityConnector != null)
         {
-            EntityDetail selectedConnection = elementSecurityConnector.selectConnection(userId, assetEntity, connectionEntities, repositoryHelper, serviceName, methodName);
+            EntityDetail selectedConnection = elementSecurityConnector.selectConnection(userId,
+                                                                                        assetEntity,
+                                                                                        connectionName,
+                                                                                        connectionEntities,
+                                                                                        connectionRelationships,
+                                                                                        repositoryHelper,
+                                                                                        serviceName,
+                                                                                        methodName);
 
             if (selectedConnection == null)
             {
@@ -446,23 +462,13 @@ public class OpenMetadataServerSecurityVerifier implements OpenMetadataRepositor
 
             return selectedConnection;
         }
-        else if ((connectionEntities == null) || (connectionEntities.isEmpty()))
-        {
-            return null;
-        }
-        else if (connectionEntities.size() == 1)
-        {
-            return connectionEntities.get(0);
-        }
-        else
-        {
-            /*
-             * Randomly pick one
-             */
-            Random rand = new Random();
 
-            return connectionEntities.get(rand.nextInt(connectionEntities.size()));
-        }
+        return ResourceConnectionSelector.selectConnection(connectionName,
+                                                           connectionEntities,
+                                                           connectionRelationships,
+                                                           repositoryHelper,
+                                                           serviceName,
+                                                           methodName);
     }
 
 

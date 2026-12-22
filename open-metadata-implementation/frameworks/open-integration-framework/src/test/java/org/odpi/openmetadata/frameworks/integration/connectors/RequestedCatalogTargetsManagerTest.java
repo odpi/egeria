@@ -27,6 +27,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.testng.Assert.assertEquals;
 
@@ -118,9 +119,9 @@ public class RequestedCatalogTargetsManagerTest
             Connector thirdConnector  = getConnector(thirdConnection);
 
             when(integrationContext.getConnectedAssetContext()).thenReturn(connectedAssetContext);
-            when(connectedAssetContext.getConnectorForAsset(eq("element-relationship-1"), any())).thenReturn(firstConnector);
-            when(connectedAssetContext.getConnectorForAsset(eq("element-relationship-2"), any())).thenReturn(secondConnector);
-            when(connectedAssetContext.getConnectorForAsset(eq("element-relationship-3"), any())).thenReturn(thirdConnector);
+            when(connectedAssetContext.getConnectorForAsset(eq("element-relationship-1"), any(), any())).thenReturn(firstConnector);
+            when(connectedAssetContext.getConnectorForAsset(eq("element-relationship-2"), any(), any())).thenReturn(secondConnector);
+            when(connectedAssetContext.getConnectorForAsset(eq("element-relationship-3"), any(), any())).thenReturn(thirdConnector);
 
             RequestedCatalogTargetsManager manager = new RequestedCatalogTargetsManager(null, "TestConnector", null);
 
@@ -136,6 +137,34 @@ public class RequestedCatalogTargetsManagerTest
                          "my-reader",
                          "an identity set in the connection is not replaced");
         }
+    }
+
+
+    /**
+     * The connection name in the catalog target is used to request the connector to the target.
+     *
+     * @throws Exception test failure
+     */
+    @Test
+    public void testConnectionNameRequested() throws Exception
+    {
+        OpenMetadataRootElement namedTarget = getCatalogTarget("relationship-1", "first", "Asset");
+
+        ((CatalogTargetProperties) namedTarget.getRelatedBy().getRelationshipProperties()).setConnectionName("reader");
+
+        currentTargets = List.of(namedTarget, getCatalogTarget("relationship-2", "second", "Asset"));
+
+        IntegrationContext    integrationContext    = this.getIntegrationContext();
+        ConnectedAssetContext connectedAssetContext = mock(ConnectedAssetContext.class);
+
+        when(integrationContext.getConnectedAssetContext()).thenReturn(connectedAssetContext);
+
+        RequestedCatalogTargetsManager manager = new RequestedCatalogTargetsManager(null, "TestConnector", null);
+
+        assertEquals(manager.retrieveKnownCatalogTargets(integrationContext, new CatalogTargetFactory() {}).size(), 2);
+
+        verify(connectedAssetContext).getConnectorForAsset("element-relationship-1", "reader", null);
+        verify(connectedAssetContext).getConnectorForAsset("element-relationship-2", null, null);
     }
 
 

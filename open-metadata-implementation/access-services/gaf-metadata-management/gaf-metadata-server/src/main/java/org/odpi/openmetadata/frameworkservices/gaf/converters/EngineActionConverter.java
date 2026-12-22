@@ -132,6 +132,7 @@ public class EngineActionConverter<B> extends OpenGovernanceConverterBase<B>
 
                                     actionTargetElement.setActionTargetRelationshipGUID(relationship.getGUID());
                                     actionTargetElement.setActionTargetName(this.removeActionTargetName(instanceProperties));
+                                    actionTargetElement.setConnectionName(this.removeConnectionName(instanceProperties));
                                     actionTargetElement.setStatus(this.removeActivityStatus(OpenMetadataProperty.ACTIVITY_STATUS.name, instanceProperties));
                                     actionTargetElement.setStartDate(this.removeStartTime(instanceProperties));
                                     actionTargetElement.setCompletionDate(this.removeCompletionDate(instanceProperties));

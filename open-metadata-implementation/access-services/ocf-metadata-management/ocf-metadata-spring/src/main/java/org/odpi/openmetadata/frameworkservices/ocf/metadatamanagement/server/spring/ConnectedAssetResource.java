@@ -110,6 +110,7 @@ public class ConnectedAssetResource
      * @param serverName  name of the server instances for this request
      * @param userId      userId of the user making the request.
      * @param assetGUID   the unique id for the asset within the metadata repository.
+     * @param connectionName optional name of the requested connection, used if the asset has more than one
      *
      * @return connection object or
      * InvalidParameterException one of the parameters is null or invalid or
@@ -121,14 +122,16 @@ public class ConnectedAssetResource
     @SecurityRequirement(name = "BearerAuthorization")
 
     @Operation(summary="getConnectionForAsset",
-            description="Returns the connection corresponding to the supplied asset GUID.",
+            description="Returns the connection corresponding to the supplied asset GUID.  If the asset has more than one connection, the optional connectionName is used to choose between them.",
             externalDocs=@ExternalDocumentation(description="Further Information",
                     url="https://egeria-project.org/concepts/connection"))
 
     public OCFConnectionResponse getConnectionForAsset(@PathVariable String   serverName,
                                                        @PathVariable String   userId,
-                                                       @PathVariable String   assetGUID)
+                                                       @PathVariable String   assetGUID,
+                                                       @RequestParam(required = false)
+                                                                     String   connectionName)
     {
-        return restAPI.getConnectionForAsset(serverName, userId, assetGUID);
+        return restAPI.getConnectionForAsset(serverName, userId, assetGUID, connectionName);
     }
 }

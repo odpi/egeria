@@ -4513,15 +4513,34 @@ public class SimpleCatalogArchiveHelper
     public void addConnectionForAsset(String assetGUID,
                                       String connectionGUID)
     {
+        addConnectionForAsset(assetGUID, connectionGUID, null);
+    }
+
+
+    /**
+     * Create the relationship between an asset and its connection.
+     *
+     * @param assetGUID unique identifier of the asset
+     * @param connectionGUID unique identifier of the connection to its content
+     * @param connectionName optional name used to request this connection when the asset has more than one
+     */
+    public void addConnectionForAsset(String assetGUID,
+                                      String connectionGUID,
+                                      String connectionName)
+    {
+        final String methodName = "addConnectionForAsset";
+
         EntityDetail assetEntity = archiveBuilder.getEntity(assetGUID);
         EntityDetail connectionEntity = archiveBuilder.getEntity(connectionGUID);
 
         EntityProxy end1 = archiveHelper.getEntityProxy(assetEntity);
         EntityProxy end2 = archiveHelper.getEntityProxy(connectionEntity);
 
+        InstanceProperties properties = archiveHelper.addStringPropertyToInstance(archiveRootName, null, OpenMetadataProperty.CONNECTION_NAME.name, connectionName, methodName);
+
         archiveBuilder.addRelationship(archiveHelper.getRelationship(OpenMetadataType.RESOURCE_CONNECTION_RELATIONSHIP.typeName,
                                                                      idToGUIDMap.getGUID(assetGUID + "_to_" + connectionGUID + "_asset_connection_relationship"),
-                                                                     null,
+                                                                     properties,
                                                                      InstanceStatus.ACTIVE,
                                                                      end1,
                                                                      end2));

@@ -222,6 +222,7 @@ public class ActionTargetElement extends NewActionTarget
                        ", targetElement=" + targetElement +
                        ", actionTargetName='" + getActionTargetName() + '\'' +
                        ", actionTargetGUID='" + getActionTargetGUID() + '\'' +
+                       ", connectionName='" + getConnectionName() + '\'' +
                        '}';
     }
 

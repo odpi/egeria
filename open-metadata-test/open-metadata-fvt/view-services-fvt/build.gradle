@@ -32,6 +32,7 @@ dependencies {
     testRuntimeOnly project(':open-metadata-implementation:adapters:open-connectors:rest-client-connectors:spring-rest-client-connector')
     testRuntimeOnly project(':open-metadata-implementation:adapters:open-connectors:rest-client-connectors:jdk-rest-client-connector')
     testRuntimeOnly project(':open-metadata-implementation:adapters:open-connectors:secrets-store-connectors:yaml-secrets-store-connector')
+    testRuntimeOnly project(':open-metadata-implementation:adapters:open-connectors:metadata-security-connectors:open-metadata-access-security-connector')
     testRuntimeOnly project(':open-metadata-implementation:adapters:open-connectors:data-store-connectors:file-connectors:csv-file-connector')
 
     // Clients used to configure and start the servers
@@ -48,6 +49,7 @@ dependencies {
     testImplementation project(':open-metadata-implementation:view-services:product-manager:product-manager-server')
     testImplementation project(':open-metadata-implementation:frameworks:open-integration-framework')
     testImplementation project(':open-metadata-implementation:access-services:omf-metadata-management:omf-metadata-api')
+    testImplementation project(':open-metadata-implementation:access-services:ocf-metadata-management:ocf-metadata-client')
     testImplementation project(':open-metadata-implementation:view-server-generic-services:metadata-expert:metadata-expert-server')
     testImplementation project(':open-metadata-implementation:access-services:gaf-metadata-management:gaf-metadata-api')
     testImplementation project(':open-metadata-implementation:frameworks:open-governance-framework')

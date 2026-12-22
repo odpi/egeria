@@ -386,6 +386,11 @@ public class WatchdogContext extends ConnectorContextBase
                                                                                               OpenMetadataProperty.ACTION_TARGET_NAME.name,
                                                                                               relatedElement.getRelationshipProperties(),
                                                                                               methodName));
+                    actionTargetElement.setConnectionName(propertyHelper.getStringProperty(watchdogActionServiceName,
+                                                                                            OpenMetadataProperty.CONNECTION_NAME.name,
+                                                                                            relatedElement.getRelationshipProperties(),
+                                                                                            methodName));
+
                     /*
                      * The status is deliberately left unset.  A null status is already read as "not started
                      * yet" by the caller, which is what a freshly attached action target is, and which makes

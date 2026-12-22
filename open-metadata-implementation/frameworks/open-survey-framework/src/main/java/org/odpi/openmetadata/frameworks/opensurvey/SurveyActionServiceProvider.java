@@ -4,6 +4,7 @@ package org.odpi.openmetadata.frameworks.opensurvey;
 
 import org.odpi.openmetadata.frameworks.connectors.OpenConnectorDefinition;
 import org.odpi.openmetadata.frameworks.opengovernance.GovernanceServiceProviderBase;
+import org.odpi.openmetadata.frameworks.opengovernance.controls.RequestParameter;
 import org.odpi.openmetadata.frameworks.openmetadata.specificationproperties.AnalysisStepType;
 import org.odpi.openmetadata.frameworks.openmetadata.specificationproperties.AnnotationTypeType;
 import org.odpi.openmetadata.frameworks.openmetadata.specificationproperties.ConfigurationPropertyType;
@@ -113,6 +114,37 @@ public abstract class SurveyActionServiceProvider extends GovernanceServiceProvi
 
             super.connectorTypeBean.setRecognizedConfigurationProperties(recognizedConfigurationProperties);
         }
+    }
+
+
+    /**
+     * Return the list of request parameters to use when triggering this survey action service, along with their
+     * descriptions.  Every survey opens its asset through the survey framework, which uses the connectionName request
+     * parameter, so it is included whether or not the subclass lists it.
+     *
+     * @return list of request parameters
+     */
+    @Override
+    public List<RequestParameterType> getSupportedRequestParameters()
+    {
+        List<RequestParameterType> requestParameters = new ArrayList<>();
+
+        if (super.supportedRequestParameters != null)
+        {
+            for (RequestParameterType requestParameter : super.supportedRequestParameters)
+            {
+                if ((requestParameter != null) && (RequestParameter.CONNECTION_NAME.getName().equals(requestParameter.getName())))
+                {
+                    return super.supportedRequestParameters;
+                }
+            }
+
+            requestParameters.addAll(super.supportedRequestParameters);
+        }
+
+        requestParameters.add(RequestParameter.CONNECTION_NAME.getRequestParameterType());
+
+        return requestParameters;
     }
 
 

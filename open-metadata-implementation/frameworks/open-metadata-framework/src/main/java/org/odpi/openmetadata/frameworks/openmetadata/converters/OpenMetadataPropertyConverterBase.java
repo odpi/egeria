@@ -17331,6 +17331,7 @@ public class OpenMetadataPropertyConverterBase
                 relationshipBeanProperties = new ActionTargetProperties();
 
                 ((ActionTargetProperties)relationshipBeanProperties).setActionTargetName(this.removeActionTargetName(elementProperties));
+                ((ActionTargetProperties)relationshipBeanProperties).setConnectionName(this.removeConnectionName(elementProperties));
                 ((ActionTargetProperties)relationshipBeanProperties).setActivityStatus(this.removeActivityStatus(elementProperties));
                 ((ActionTargetProperties)relationshipBeanProperties).setStartTime(this.removeStartTime(elementProperties));
                 ((ActionTargetProperties)relationshipBeanProperties).setCompletionTime(this.removeCompletionTime(elementProperties));
@@ -18546,6 +18547,7 @@ public class OpenMetadataPropertyConverterBase
 
                 ((ResourceConnectionProperties)relationshipBeanProperties).setLabel(this.removeLabel(elementProperties));
                 ((ResourceConnectionProperties)relationshipBeanProperties).setDescription(this.removeDescription(elementProperties));
+                ((ResourceConnectionProperties)relationshipBeanProperties).setConnectionName(this.removeConnectionName(elementProperties));
             }
             else if (propertyHelper.isTypeOf(relationshipHeader, OpenMetadataType.RESOURCE_LIST_RELATIONSHIP.typeName))
             {

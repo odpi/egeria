@@ -4,6 +4,7 @@
 package org.odpi.openmetadata.adapters.connectors.wedgwood;
 
 
+import org.odpi.openmetadata.frameworks.opengovernance.controls.RequestParameter;
 import org.odpi.openmetadata.frameworks.openmetadata.specificationproperties.RequestParameterType;
 import org.odpi.openmetadata.frameworks.openmetadata.types.DataType;
 
@@ -24,6 +25,13 @@ public enum WedgwoodProvisionSubscriptionRequestParameter
     IGNORE_COLUMN_LEVEL_LINEAGE("ignoreColumnLevelLineage", "If this property is set, the lineage relationships between schema elements are not created.", "", ""),
     INFORMATION_SUPPLY_CHAIN_QUALIFIED_NAME("informationSupplyChain", "If this property is set, the value it is set to is the qualified name of the information supply chain that this provisioning process belongs to.  It is used to set the iscQualifiedName in the lineage relationships.  If it is not set, the information supply chain recorded on the engine action is used.", DataType.STRING.getDisplayName(), "InformationSupplyChain:Onboard My Data"),
 
+    /**
+     * Name of the connection to use when an asset has more than one.
+     */
+    CONNECTION_NAME (RequestParameter.CONNECTION_NAME.name,
+                     RequestParameter.CONNECTION_NAME.description,
+                     RequestParameter.CONNECTION_NAME.dataType,
+                     RequestParameter.CONNECTION_NAME.example),
     ;
 
 
