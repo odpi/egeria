@@ -155,6 +155,22 @@ public class DuplicateClassificationMaintenanceTest
                     EntityDetail stored = storedEntities.get((String) args[1]);
                     return (stored == null) ? null : new EntityDetail(stored);
 
+                case "findEntitiesByProperty":
+                    /* All of the stored entities have the requested name.  They are returned as a single page. */
+                    if ((int) args[4] > 0)
+                    {
+                        return null;
+                    }
+
+                    List<EntityDetail> matchingEntities = new ArrayList<>();
+
+                    for (EntityDetail storedEntity : storedEntities.values())
+                    {
+                        matchingEntities.add(new EntityDetail(storedEntity));
+                    }
+
+                    return matchingEntities;
+
                 case "classifyEntity":
                 case "updateEntityClassification":
                 case "declassifyEntity":
@@ -435,6 +451,105 @@ public class DuplicateClassificationMaintenanceTest
         assertEquals(viewOfA.getGUID(), GUID_A);
         assertEquals(viewOfA.getVersion(), 4L);
         assertEquals(viewOfA.getProperties(), latestProperties);
+    }
+
+
+    /**
+     * Look up the entities by name in a repository where A, B and C are a chain of validated peers and D is unrelated.
+     */
+    private List<EntityDetail> getEntitiesByName(boolean forDuplicateProcessing) throws Exception
+    {
+        TestRepository repository = new TestRepository();
+
+        repository.addEntity(GUID_A, true, null);
+        repository.addEntity(GUID_B, true, new Date(5000));
+        repository.addEntity("entity-c", true, null);
+        repository.addEntity("entity-d", false, null);
+        repository.linkPeers(GUID_A, GUID_B);
+        repository.linkPeers(GUID_B, "entity-c");
+
+        return repository.repositoryHandler.getEntitiesByName(USER_ID, new InstanceProperties(), "type-guid", null, null, null, null, null, false, forDuplicateProcessing, 0, 100, null, METHOD_NAME);
+    }
+
+
+    /**
+     * Each peer's combined view keeps its own GUID, but a search that matches all of the peers returns only one of them.
+     */
+    @Test
+    public void testPeersAreReturnedOnceFromSearch() throws Exception
+    {
+        List<EntityDetail> results = getEntitiesByName(false);
+
+        assertEquals(results.size(), 2, "One view of the peers and the unrelated entity are expected");
+        assertEquals(results.stream().filter(entity -> "entity-d".equals(entity.getGUID())).count(), 1L);
+    }
+
+
+    /**
+     * Duplicate processing sees every entity.
+     */
+    @Test
+    public void testDuplicateProcessingSearchReturnsAllPeers() throws Exception
+    {
+        assertEquals(getEntitiesByName(true).size(), 4);
+    }
+
+
+    /**
+     * Give two peers different values for a classification, retrieve both of them twice and check how many times the
+     * conflict is reported.
+     */
+    private void checkConflictReports(String classificationName, int expectedReports) throws Exception
+    {
+        TestRepository repository = new TestRepository();
+
+        repository.addEntity(GUID_A, true, null);
+        repository.addEntity(GUID_B, true, null);
+        repository.linkPeers(GUID_A, GUID_B);
+
+        for (String guid : List.of(GUID_A, GUID_B))
+        {
+            Classification     classification = getClassification(classificationName, new Date(2000));
+            InstanceProperties properties     = new InstanceProperties();
+
+            properties.setEffectiveFromTime(new Date(GUID_A.equals(guid) ? 100 : 200));
+            classification.setProperties(properties);
+
+            EntityDetail         storedEntity    = repository.storedEntities.get(guid);
+            List<Classification> classifications = new ArrayList<>(storedEntity.getClassifications());
+
+            classifications.add(classification);
+            storedEntity.setClassifications(classifications);
+
+            assertTrue(storedEntity.getClassifications().stream().anyMatch(stored -> classificationName.equals(stored.getName())));
+        }
+
+        for (String guid : List.of(GUID_A, GUID_B, GUID_A, GUID_B))
+        {
+            repository.repositoryHandler.getEntityByGUID(USER_ID, guid, "guid", ENTITY_TYPE, false, false, null, METHOD_NAME);
+        }
+
+        Mockito.verify(repository.auditLog, Mockito.times(expectedReports)).logMessage(Mockito.anyString(), Mockito.argThat(message -> "OMAG-REPOSITORY-HANDLER-0015".equals(message.getMessageId())));
+    }
+
+
+    /**
+     * A conflict is reported once for a set of peers, not every time that one of them is retrieved.
+     */
+    @Test
+    public void testConflictReportedOnce() throws Exception
+    {
+        checkConflictReports(DATA_SCOPE, 1);
+    }
+
+
+    /**
+     * Peers normally have different anchors, so this is not a conflict.
+     */
+    @Test
+    public void testDifferentAnchorsAreNotAConflict() throws Exception
+    {
+        checkConflictReports(OpenMetadataType.ANCHORS_CLASSIFICATION.typeName, 0);
     }
 
 

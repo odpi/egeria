@@ -75,6 +75,16 @@ public enum GovernanceActionSamplesAuditCode implements AuditLogMessageSet
                       "Add the volume's directory manually.",
                       "https://egeria-project.org/concepts/governance-action-service/"),
 
+    /**
+     * GOVERNANCE-ACTION-SAMPLES-0006 - The {0} governance action service has made no changes because hospital {1} ({2}) is already certified for project {3} ({4})
+     */
+    HOSPITAL_ALREADY_CERTIFIED("GOVERNANCE-ACTION-SAMPLES-0006",
+                               AuditLogRecordSeverityLevel.INFO,
+                               "The {0} governance action service has made no changes because hospital {1} ({2}) is already certified for project {3} ({4})",
+                               "The existing certification, and its start date, are left as they are.",
+                               "No action is required if the hospital's certification is still correct.  To replace it, nominate the hospital again and then certify it.",
+                               "https://egeria-project.org/concepts/governance-action-service/"),
+
 
     ;
 

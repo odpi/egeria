@@ -183,8 +183,8 @@ public class CocoClinicalTrialNominateHospitalService extends CocoClinicalTrialB
 
 
     /**
-     * Create a certification relationship between the hospital and the certification type OR,
-     * if the certification is already in place then update the start date to make it valid.
+     * Create a new certification relationship between the hospital and the certification type, ending any that
+     * are already in place.  The new certification has no start date: it is set when the hospital is certified.
      *
      * @param hospitalGUID unique identifier of the hospital
      * @param processOwnerGUID unique identifier of the process owner
@@ -237,8 +237,9 @@ public class CocoClinicalTrialNominateHospitalService extends CocoClinicalTrialB
                                                                                                                                        governanceContext.getMaxPageSize());
 
         /*
-         * All existing certifications are ended - assuming that the hospital contact people have changed - or
+         * All active certifications are ended - assuming that the hospital contact people have changed - or
          * a similar reason, which has caused Coco Pharmaceuticals to "start again" with this hospital.
+         * A certification that has already ended keeps its original end date.
          */
         while ((existingCertifications != null) && (existingCertifications.getRelationships() != null))
         {
@@ -248,7 +249,11 @@ public class CocoClinicalTrialNominateHospitalService extends CocoClinicalTrialB
 
             for (OpenMetadataRelationship certification : existingCertifications.getRelationships())
             {
-                if (certification != null)
+                if ((certification != null) &&
+                    (propertyHelper.getDateProperty(governanceServiceName,
+                                                    OpenMetadataProperty.COVERAGE_END.name,
+                                                    certification.getRelationshipProperties(),
+                                                    methodName) == null))
                 {
                     governanceContext.getOpenMetadataStore().updateRelatedElementsInStore(certification.getRelationshipGUID(),
                                                                                           governanceContext.getOpenMetadataStore().getUpdateOptions(true),
@@ -312,18 +317,13 @@ public class CocoClinicalTrialNominateHospitalService extends CocoClinicalTrialB
                                                              OpenMetadataProperty.GUID.name);
 
         /*
-         * The certificate is given a new identifier and start date each time, so an earlier certification is
-         * recognized by its two ends: a hospital holds one certification of each trial's certification type.
+         * A new certification is always created.  Any earlier ones have been ended above, and are kept as a record.
          */
-        if (this.getExistingRelationshipGUID(OpenMetadataType.CERTIFICATION_RELATIONSHIP.typeName, hospitalGUID, certificationTypeGUID, null) == null)
-        {
-            governanceContext.getOpenMetadataStore().createRelatedElementsInStore(OpenMetadataType.CERTIFICATION_RELATIONSHIP.typeName,
-                                                                                  hospitalGUID,
-                                                                                  certificationTypeGUID,
-                                                                                  null,
-                                                                                  null,
-                                                                                  elementProperties);
-        }
-
+        governanceContext.getOpenMetadataStore().createRelatedElementsInStore(OpenMetadataType.CERTIFICATION_RELATIONSHIP.typeName,
+                                                                              hospitalGUID,
+                                                                              certificationTypeGUID,
+                                                                              null,
+                                                                              null,
+                                                                              elementProperties);
     }
 }
