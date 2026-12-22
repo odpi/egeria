@@ -106,6 +106,30 @@ final class DuplicateFvtTestSupport
     static final String PATH_CLASH_LINK_GUID          = "0249b9a2-a378-48d6-8de7-f848fbbcc820";
 
     /*
+     * Set 12 - a folder and a data folder with different qualified names and the same path name, linked as
+     * discovered duplicates.  This is a folder that has been catalogued by a files connector, and again as the
+     * Unity Catalog volume that is located there.  Only the folder is classified with Confidentiality.
+     */
+    static final String VOLUME_MATCH_PATH_NAME          = "/deployments/duplicate-fvt/volumes/weekly";
+    static final String VOLUME_MATCH_QUALIFIED_NAME_ONE = QUALIFIED_NAME_PREFIX + "VolumeMatch:folder";
+    static final String VOLUME_MATCH_QUALIFIED_NAME_TWO = QUALIFIED_NAME_PREFIX + "VolumeMatch:volume";
+    static final String VOLUME_MATCH_GUID_ONE           = "c11b5282-365a-4bcf-bcfe-315e63e084ee";
+    static final String VOLUME_MATCH_GUID_TWO           = "d25bb6c5-73ff-4e05-855c-3678f7397c8f";
+    static final String VOLUME_MATCH_LINK_GUID          = "6716353e-c2ae-4e32-8cff-0d95ab4cad10";
+
+    /*
+     * Set 13 - two folders and a data folder with the same path name, already validated and classified, so
+     * that they are consolidated on the first refresh.
+     */
+    static final String VOLUME_CLUSTER_PATH_NAME      = "/deployments/duplicate-fvt/volumes/daily";
+    static final String VOLUME_CLUSTER_QUALIFIED_NAME = QUALIFIED_NAME_PREFIX + "VolumeCluster";
+    static final String VOLUME_CLUSTER_GUID_ONE       = "14e45187-88c1-4d98-ab5b-ab85792f5a08";
+    static final String VOLUME_CLUSTER_GUID_TWO       = "78c8d202-9349-4ff8-ba11-b409d2a3e2bc";
+    static final String VOLUME_CLUSTER_GUID_THREE     = "34e04a85-9965-4075-82d4-8ae5ce9649c9";
+    static final String VOLUME_CLUSTER_LINK_GUID_ONE  = "d2ad3d6b-8eb1-4ae5-bd51-3bcd72b2b85f";
+    static final String VOLUME_CLUSTER_LINK_GUID_TWO  = "fdb71e1f-6793-4083-b70b-3855deb7a98a";
+
+    /*
      * Set 4 - three elements sharing a qualified name, already validated and classified.
      */
     static final String CLUSTER_QUALIFIED_NAME = QUALIFIED_NAME_PREFIX + "Cluster";
@@ -192,7 +216,12 @@ final class DuplicateFvtTestSupport
                                                                PATH_MATCH_GUID_ONE,
                                                                PATH_MATCH_GUID_TWO,
                                                                PATH_CLASH_GUID_ONE,
-                                                               PATH_CLASH_GUID_TWO);
+                                                               PATH_CLASH_GUID_TWO,
+                                                               VOLUME_MATCH_GUID_ONE,
+                                                               VOLUME_MATCH_GUID_TWO,
+                                                               VOLUME_CLUSTER_GUID_ONE,
+                                                               VOLUME_CLUSTER_GUID_TWO,
+                                                               VOLUME_CLUSTER_GUID_THREE);
 
 
     private DuplicateFvtTestSupport()

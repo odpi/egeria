@@ -14,6 +14,7 @@ import org.odpi.openmetadata.frameworks.openmetadata.properties.RelatedMetadataE
 import org.odpi.openmetadata.frameworks.openmetadata.refdata.StatusIdentifier;
 import org.odpi.openmetadata.frameworks.openmetadata.search.PropertyHelper;
 import org.odpi.openmetadata.frameworks.openmetadata.search.SearchOptions;
+import org.odpi.openmetadata.frameworks.openmetadata.search.QueryOptions;
 import org.odpi.openmetadata.frameworks.openmetadata.types.OpenMetadataProperty;
 import org.odpi.openmetadata.frameworks.openmetadata.types.OpenMetadataType;
 
@@ -177,6 +178,101 @@ public class MendelDuplicateManagementFVT
             assertNotNull(element, "Path name match element " + elementGUID + " could not be retrieved");
             assertTrue(DuplicateFvtTestSupport.hasClassification(element, OpenMetadataType.KNOWN_DUPLICATE_CLASSIFICATION.typeName),
                         "Mendel validated the path name match pair's link but did not classify " + elementGUID + " as a KnownDuplicate.");
+        }
+    }
+
+
+    /**
+     * A folder and the Unity Catalog volume located there describe the same folder.  Mendel confirms them, and
+     * from then on a caller sees one element, whether it asks by path name or specifically for a data folder.
+     *
+     * @throws Exception any failure is a test failure
+     */
+    @Test
+    @DisplayName("Mendel validates a folder and a volume with the same path name, and they are combined")
+    public void testFolderAndVolumeAreCombined() throws Exception
+    {
+        OpenMetadataStore openMetadataStore = ConnectorContextFactory.newContext().getOpenMetadataStore();
+
+        OpenMetadataRelationship duplicateLink = DuplicateFvtTestSupport.getDuplicateLink(openMetadataStore,
+                                                                                           DuplicateFvtTestSupport.VOLUME_MATCH_GUID_ONE,
+                                                                                           DuplicateFvtTestSupport.VOLUME_MATCH_GUID_TWO);
+
+        assertNotNull(duplicateLink, "The folder and volume pair's duplicate link has disappeared");
+
+        assertEquals(StatusIdentifier.VALIDATED.getOrdinal(),
+                      DuplicateFvtTestSupport.getStatusIdentifier(duplicateLink),
+                      "Mendel should have validated the folder and volume pair - a data folder is a type of folder and they have"
+                              + " the same path name");
+
+        /*
+         * This call fails if it finds more than one element.
+         */
+        OpenMetadataElement combinedElement = openMetadataStore.getMetadataElementByUniqueName(DuplicateFvtTestSupport.VOLUME_MATCH_PATH_NAME,
+                                                                                                OpenMetadataProperty.PATH_NAME.name);
+
+        assertNotNull(combinedElement, "Nothing was returned for the path name that the folder and the volume share");
+
+        /*
+         * The classification is on the folder, so it is only seen here if the volume is combined with its peer
+         * even though the peer is not a data folder.
+         */
+        QueryOptions queryOptions = new QueryOptions();
+
+        queryOptions.setMetadataElementTypeName(OpenMetadataType.DATA_FOLDER.typeName);
+        queryOptions.setPageSize(DuplicateFvtTestSupport.MAX_PAGE_SIZE);
+
+        List<OpenMetadataElement> volumes = ConnectorContextFactory.newOpenMetadataClient().getMetadataElementsByPropertyValue(OMAGPlatformExtension.USER_ID,
+                                                                                                                               List.of(OpenMetadataProperty.PATH_NAME.name),
+                                                                                                                               DuplicateFvtTestSupport.VOLUME_MATCH_PATH_NAME,
+                                                                                                                               queryOptions);
+
+        assertNotNull(volumes, "The volume was not returned by a request for data folders");
+        assertEquals(1, volumes.size(), "A request for data folders should return just the volume");
+        assertEquals(DuplicateFvtTestSupport.VOLUME_MATCH_GUID_TWO, volumes.get(0).getElementGUID());
+        assertEquals(OpenMetadataType.DATA_FOLDER.typeName, volumes.get(0).getType().getTypeName());
+        assertTrue(DuplicateFvtTestSupport.hasClassification(volumes.get(0), OpenMetadataType.CONFIDENTIALITY_CLASSIFICATION.typeName),
+                    "The volume was returned without the Confidentiality classification from the folder that it is combined with");
+    }
+
+
+    /**
+     * When a cluster contains both folders and a volume, the consolidated element is a data folder.  A plain
+     * folder would not be returned to a caller that is looking for the volume.
+     *
+     * @throws Exception any failure is a test failure
+     */
+    @Test
+    @DisplayName("Mendel consolidates folders and a volume into a data folder")
+    public void testFolderAndVolumeClusterKeepsMostSpecificType() throws Exception
+    {
+        OpenMetadataStore openMetadataStore = ConnectorContextFactory.newContext().getOpenMetadataStore();
+
+        for (String memberGUID : List.of(DuplicateFvtTestSupport.VOLUME_CLUSTER_GUID_ONE,
+                                          DuplicateFvtTestSupport.VOLUME_CLUSTER_GUID_TWO,
+                                          DuplicateFvtTestSupport.VOLUME_CLUSTER_GUID_THREE))
+        {
+            RelatedMetadataElementList consolidatedLinks =
+                    openMetadataStore.getRelatedMetadataElements(memberGUID,
+                                                                  1,
+                                                                  OpenMetadataType.CONSOLIDATED_DUPLICATE_LINK.typeName,
+                                                                  DuplicateFvtTestSupport.forDuplicateProcessing());
+
+            assertTrue((consolidatedLinks != null) && (consolidatedLinks.getElementList() != null) && (consolidatedLinks.getElementList().size() == 1),
+                        "Cluster member " + memberGUID + " should be linked to exactly one consolidated element");
+
+            OpenMetadataElement consolidatedElement = consolidatedLinks.getElementList().get(0).getElement();
+
+            assertEquals(OpenMetadataType.DATA_FOLDER.typeName,
+                          consolidatedElement.getType().getTypeName(),
+                          "The consolidated element has lost the type of the volume");
+
+            /*
+             * An ordinary request for any of the members returns the consolidated element.
+             */
+            assertEquals(consolidatedElement.getElementGUID(),
+                          openMetadataStore.getMetadataElementByGUID(memberGUID).getElementGUID(),
+                          "Cluster member " + memberGUID + " is not represented by the consolidated element");
         }
     }
 

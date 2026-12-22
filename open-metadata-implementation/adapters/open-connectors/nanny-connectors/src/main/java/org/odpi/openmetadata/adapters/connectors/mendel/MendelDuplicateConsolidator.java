@@ -49,6 +49,8 @@ import java.util.Set;
  * <ul>
  *     <li>The properties come from the latest version of the cluster's members.  A property that only an earlier
  *     version supplies is added, so nothing that a member knows about is lost.</li>
+ *     <li>The type is the type of the latest member, unless another member has a more specific version of that
+ *     type - such as a data folder where the latest member is a file folder.</li>
  *     <li>The qualified name is derived rather than inherited - the original with the ISO-8601 time of the
  *     merge appended - because a qualified name is unique and the members still hold theirs.</li>
  *     <li>The classifications of all of the members are combined.  Where more than one member carries the same
@@ -170,9 +172,9 @@ public class MendelDuplicateConsolidator extends AuditLoggingBase
          */
         clusterMembers.sort(Comparator.comparing(this::getLastUpdateTime, Comparator.nullsLast(Comparator.reverseOrder())));
 
-        OpenMetadataElement latestMember = clusterMembers.get(0);
+        OpenMetadataElement typeMember = getTypeMember(clusterMembers, propertyHelper);
 
-        String consolidatedElementGUID = this.createConsolidatedElement(latestMember, clusterMembers);
+        String consolidatedElementGUID = this.createConsolidatedElement(typeMember, clusterMembers);
 
         ClassificationExplorerClient classificationExplorerClient = integrationContext.getClassificationExplorerClient();
 
@@ -194,7 +196,36 @@ public class MendelDuplicateConsolidator extends AuditLoggingBase
                   MendelAuditCode.DUPLICATES_CONSOLIDATED.getMessageDefinition(connectorName,
                                                                                consolidatedElementGUID,
                                                                                Integer.toString(clusterMembers.size()),
-                                                                               latestMember.getType().getTypeName()));
+                                                                               typeMember.getType().getTypeName()));
+    }
+
+
+    /**
+     * Select the member that supplies the type of the consolidated element.  This is the latest member unless
+     * another member's type is a subtype of it.  The more specific type is kept because the consolidated element
+     * is returned in place of all of the members: if a folder and a volume (data folder) were consolidated into a
+     * folder, the volume would no longer be found by a request for data folders.
+     *
+     * @param clusterMembers the members of the cluster, latest first
+     * @param propertyHelper helper for testing the types of the members
+     * @return member with the type to use
+     */
+    static OpenMetadataElement getTypeMember(List<OpenMetadataElement> clusterMembers,
+                                             PropertyHelper            propertyHelper)
+    {
+        OpenMetadataElement typeMember = clusterMembers.get(0);
+
+        for (OpenMetadataElement clusterMember : clusterMembers)
+        {
+            String currentTypeName = typeMember.getType().getTypeName();
+
+            if ((! currentTypeName.equals(clusterMember.getType().getTypeName())) && (propertyHelper.isTypeOf(clusterMember, currentTypeName)))
+            {
+                typeMember = clusterMember;
+            }
+        }
+
+        return typeMember;
     }
 
 
@@ -220,20 +251,20 @@ public class MendelDuplicateConsolidator extends AuditLoggingBase
     /**
      * Create the consolidated element from the merged properties and classifications of the cluster's members.
      *
-     * @param latestMember the most recently updated member - it supplies the type of the consolidated element
+     * @param typeMember the member that supplies the type of the consolidated element
      * @param clusterMembers the members of the cluster, latest first
      * @return unique identifier of the new consolidated element
      *
      * @throws Exception the creation failed - reported by the caller
      */
-    private String createConsolidatedElement(OpenMetadataElement       latestMember,
+    private String createConsolidatedElement(OpenMetadataElement       typeMember,
                                              List<OpenMetadataElement> clusterMembers) throws Exception
     {
         final String methodName = "createConsolidatedElement";
 
         OpenMetadataStore openMetadataStore = integrationContext.getOpenMetadataStore();
 
-        ElementProperties consolidatedProperties = this.getConsolidatedProperties(latestMember, clusterMembers);
+        ElementProperties consolidatedProperties = this.getConsolidatedProperties(typeMember, clusterMembers);
 
         /*
          * The qualified name is the one exception to taking the latest member's value.  A qualified name is
@@ -261,7 +292,7 @@ public class MendelDuplicateConsolidator extends AuditLoggingBase
         /*
          * The consolidated element stands in for its members, so it carries their classifications too.
          */
-        Map<String, NewElementProperties> initialClassifications = this.getConsolidatedClassifications(latestMember, clusterMembers);
+        Map<String, NewElementProperties> initialClassifications = this.getConsolidatedClassifications(typeMember, clusterMembers);
 
         /*
          * The consolidated element must carry a validated ConsolidatedDuplicate classification, otherwise the
@@ -284,7 +315,7 @@ public class MendelDuplicateConsolidator extends AuditLoggingBase
         newElementOptions.setIsOwnAnchor(true);
         newElementOptions.setForDuplicateProcessing(true);
 
-        return openMetadataStore.createMetadataElementInStore(latestMember.getType().getTypeName(),
+        return openMetadataStore.createMetadataElementInStore(typeMember.getType().getTypeName(),
                                                               newElementOptions,
                                                               initialClassifications,
                                                               new NewElementProperties(consolidatedProperties),
@@ -299,18 +330,18 @@ public class MendelDuplicateConsolidator extends AuditLoggingBase
      * property that the consolidated element's type does not define, the value that is dropped is reported to
      * the audit log.
      *
-     * @param latestMember the most recently updated member - it supplies the type of the consolidated element
+     * @param typeMember the member that supplies the type of the consolidated element
      * @param clusterMembers the members of the cluster, latest first
      * @return merged properties
      *
      * @throws Exception the type of the consolidated element could not be retrieved - reported by the caller
      */
-    private ElementProperties getConsolidatedProperties(OpenMetadataElement       latestMember,
+    private ElementProperties getConsolidatedProperties(OpenMetadataElement       typeMember,
                                                         List<OpenMetadataElement> clusterMembers) throws Exception
     {
         final String methodName = "getConsolidatedProperties";
 
-        String consolidatedTypeName = latestMember.getType().getTypeName();
+        String consolidatedTypeName = typeMember.getType().getTypeName();
 
         /*
          * A null answer means that nothing is known about the type's properties, in which case everything the
@@ -347,8 +378,8 @@ public class MendelDuplicateConsolidator extends AuditLoggingBase
                         if ((validPropertyNames != null) && (! validPropertyNames.contains(propertyName)))
                         {
                             /*
-                             * The consolidated element takes its type from the latest member, so a property that
-                             * only an earlier member's type defines has nowhere to go.  Storing it anyway would
+                             * The consolidated element takes its type from just one of the members, so a property
+                             * that only another member's type defines has nowhere to go.  Storing it anyway would
                              * have the repository reject the whole consolidation.
                              */
                             logRecord(methodName,
@@ -399,13 +430,13 @@ public class MendelDuplicateConsolidator extends AuditLoggingBase
      * with different properties, or because it can not be attached to the consolidated element's type - is
      * reported to the audit log.
      *
-     * @param latestMember the most recently updated member - it supplies the type of the consolidated element
+     * @param typeMember the member that supplies the type of the consolidated element
      * @param clusterMembers the members of the cluster, latest first
      * @return the classifications to create the consolidated element with
      *
      * @throws Exception a classification type could not be retrieved - reported by the caller
      */
-    private Map<String, NewElementProperties> getConsolidatedClassifications(OpenMetadataElement       latestMember,
+    private Map<String, NewElementProperties> getConsolidatedClassifications(OpenMetadataElement       typeMember,
                                                                              List<OpenMetadataElement> clusterMembers) throws Exception
     {
         final String methodName = "getConsolidatedClassifications";
@@ -442,13 +473,13 @@ public class MendelDuplicateConsolidator extends AuditLoggingBase
 
                     if (classificationTaken == null)
                     {
-                        if (! this.isValidClassification(classificationName, latestMember))
+                        if (! this.isValidClassification(classificationName, typeMember))
                         {
                             logRecord(methodName,
                                       MendelAuditCode.INCOMPATIBLE_CLASSIFICATION.getMessageDefinition(connectorName,
                                                                                                        classificationName,
                                                                                                        clusterMember.getElementGUID(),
-                                                                                                       latestMember.getType().getTypeName()));
+                                                                                                       typeMember.getType().getTypeName()));
                             continue;
                         }
 
@@ -543,13 +574,13 @@ public class MendelDuplicateConsolidator extends AuditLoggingBase
      * that the consolidated element takes from the latest member.
      *
      * @param classificationName name of the classification
-     * @param latestMember the member that supplies the type of the consolidated element
+     * @param typeMember the member that supplies the type of the consolidated element
      * @return boolean flag - true means the classification can be attached
      *
      * @throws Exception the type could not be retrieved - reported by the caller
      */
     private boolean isValidClassification(String              classificationName,
-                                          OpenMetadataElement latestMember) throws Exception
+                                          OpenMetadataElement typeMember) throws Exception
     {
         OpenMetadataClassificationDef classificationDef = this.getClassificationTypeDef(classificationName);
 
@@ -572,7 +603,7 @@ public class MendelDuplicateConsolidator extends AuditLoggingBase
             }
         }
 
-        return propertyHelper.isTypeOf(latestMember, validEntityTypeNames);
+        return propertyHelper.isTypeOf(typeMember, validEntityTypeNames);
     }
 
 
