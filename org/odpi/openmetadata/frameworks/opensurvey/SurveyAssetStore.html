@@ -106,12 +106,22 @@ loadScripts(document, 'script');</script>
 <div class="summary-table two-column-summary">
 <div class="table-header col-first">Constructor</div>
 <div class="table-header col-last">Description</div>
-<div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(java.lang.String,java.lang.String,org.odpi.openmetadata.frameworks.connectors.client.ConnectedAssetClient,org.odpi.openmetadata.frameworks.openmetadata.handlers.AssetHandler,org.odpi.openmetadata.frameworks.auditlog.AuditLog)" class="member-name-link">SurveyAssetStore</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;assetGUID,
+<div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(java.lang.String,java.lang.String,java.lang.String,org.odpi.openmetadata.frameworks.connectors.client.ConnectedAssetClient,org.odpi.openmetadata.frameworks.openmetadata.handlers.AssetHandler,org.odpi.openmetadata.frameworks.auditlog.AuditLog)" class="member-name-link">SurveyAssetStore</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;assetGUID,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;userId,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;defaultConnectionName,
  <a href="../connectors/client/ConnectedAssetClient.html" title="class in org.odpi.openmetadata.frameworks.connectors.client">ConnectedAssetClient</a>&nbsp;connectedAssetClient,
  <a href="../openmetadata/handlers/AssetHandler.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.handlers">AssetHandler</a>&nbsp;assetHandler,
  <a href="../auditlog/AuditLog.html" title="class in org.odpi.openmetadata.frameworks.auditlog">AuditLog</a>&nbsp;auditLog)</code></div>
 <div class="col-last even-row-color">
+<div class="block">Constructor sets up the key parameters for accessing the asset store, including the name of the connection that
+ the caller asked the survey to use.</div>
+</div>
+<div class="col-constructor-name odd-row-color"><code><a href="#%3Cinit%3E(java.lang.String,java.lang.String,org.odpi.openmetadata.frameworks.connectors.client.ConnectedAssetClient,org.odpi.openmetadata.frameworks.openmetadata.handlers.AssetHandler,org.odpi.openmetadata.frameworks.auditlog.AuditLog)" class="member-name-link">SurveyAssetStore</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;assetGUID,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;userId,
+ <a href="../connectors/client/ConnectedAssetClient.html" title="class in org.odpi.openmetadata.frameworks.connectors.client">ConnectedAssetClient</a>&nbsp;connectedAssetClient,
+ <a href="../openmetadata/handlers/AssetHandler.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.handlers">AssetHandler</a>&nbsp;assetHandler,
+ <a href="../auditlog/AuditLog.html" title="class in org.odpi.openmetadata.frameworks.auditlog">AuditLog</a>&nbsp;auditLog)</code></div>
+<div class="col-last odd-row-color">
 <div class="block">Constructor sets up the key parameters for accessing the asset store.</div>
 </div>
 </div>
@@ -161,9 +171,14 @@ loadScripts(document, 'script');</script>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Return the connector to the requested asset.</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getQualifiedName()" class="member-name-link">getQualifiedName</a>()</code></div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../connectors/Connector.html" title="class in org.odpi.openmetadata.frameworks.connectors">Connector</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getConnectorToAsset(java.lang.String)" class="member-name-link">getConnectorToAsset</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;connectionName)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Return the connector to the requested asset.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getQualifiedName()" class="member-name-link">getQualifiedName</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Returns a comprehensive collection of properties about the requested asset.</div>
 </div>
 </div>
@@ -196,6 +211,32 @@ loadScripts(document, 'script');</script>
 <dt>Parameters:</dt>
 <dd><code>assetGUID</code> - unique identifier of the asset that the annotations should be attached to</dd>
 <dd><code>userId</code> - calling user</dd>
+<dd><code>connectedAssetClient</code> - client used to create the connectors</dd>
+<dd><code>assetHandler</code> - client used to retrieve and create assets</dd>
+<dd><code>auditLog</code> - logging destination</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="&lt;init&gt;(java.lang.String,java.lang.String,java.lang.String,org.odpi.openmetadata.frameworks.connectors.client.ConnectedAssetClient,org.odpi.openmetadata.frameworks.openmetadata.handlers.AssetHandler,org.odpi.openmetadata.frameworks.auditlog.AuditLog)">
+<h3>SurveyAssetStore</h3>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">SurveyAssetStore</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;assetGUID,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;userId,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;defaultConnectionName,
+ <a href="../connectors/client/ConnectedAssetClient.html" title="class in org.odpi.openmetadata.frameworks.connectors.client">ConnectedAssetClient</a>&nbsp;connectedAssetClient,
+ <a href="../openmetadata/handlers/AssetHandler.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.handlers">AssetHandler</a>&nbsp;assetHandler,
+ <a href="../auditlog/AuditLog.html" title="class in org.odpi.openmetadata.frameworks.auditlog">AuditLog</a>&nbsp;auditLog)</span></div>
+<div class="block">Constructor sets up the key parameters for accessing the asset store, including the name of the connection that
+ the caller asked the survey to use.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>assetGUID</code> - unique identifier of the asset that the annotations should be attached to</dd>
+<dd><code>userId</code> - calling user</dd>
+<dd><code>defaultConnectionName</code> - name of the connection to use if the asset has more than one, and the survey action
+                              service does not ask for one by name (may be null)</dd>
+<dd><code>connectedAssetClient</code> - client used to create the connectors</dd>
+<dd><code>assetHandler</code> - client used to retrieve and create assets</dd>
+<dd><code>auditLog</code> - logging destination</dd>
 </dl>
 </section>
 </li>
@@ -286,8 +327,36 @@ loadScripts(document, 'script');</script>
 <a href="../connectors/ffdc/ConnectorCheckedException.html" title="class in org.odpi.openmetadata.frameworks.connectors.ffdc">ConnectorCheckedException</a>,
 <a href="../openmetadata/ffdc/UserNotAuthorizedException.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.ffdc">UserNotAuthorizedException</a>,
 <a href="../openmetadata/ffdc/PropertyServerException.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.ffdc">PropertyServerException</a></span></div>
+<div class="block">Return the connector to the requested asset.  If the asset has more than one connection, the name of the
+ connection to use is taken from the connectionName request parameter or, if that is not set, from the
+ connectionName of the asset's action target.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>Open Connector Framework (OCF) connector</dd>
+<dt>Throws:</dt>
+<dd><code><a href="../openmetadata/ffdc/InvalidParameterException.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.ffdc">InvalidParameterException</a></code> - the asset guid is not recognized or the userId is null</dd>
+<dd><code><a href="../connectors/ffdc/ConnectionCheckedException.html" title="class in org.odpi.openmetadata.frameworks.connectors.ffdc">ConnectionCheckedException</a></code> - there are errors in the configuration of the connection which is preventing
+                                      the creation of a connector.</dd>
+<dd><code><a href="../connectors/ffdc/ConnectorCheckedException.html" title="class in org.odpi.openmetadata.frameworks.connectors.ffdc">ConnectorCheckedException</a></code> - there are errors in the initialization of the connector.</dd>
+<dd><code><a href="../openmetadata/ffdc/UserNotAuthorizedException.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.ffdc">UserNotAuthorizedException</a></code> - the user is not authorized to access the asset and/or connection needed to
+                                    create the connector.</dd>
+<dd><code><a href="../openmetadata/ffdc/PropertyServerException.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.ffdc">PropertyServerException</a></code> - there was a problem in the store whether the asset/connection properties are kept.</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="getConnectorToAsset(java.lang.String)">
+<h3>getConnectorToAsset</h3>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="../connectors/Connector.html" title="class in org.odpi.openmetadata.frameworks.connectors">Connector</a></span>&nbsp;<span class="element-name">getConnectorToAsset</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;connectionName)</span>
+                              throws <span class="exceptions"><a href="../openmetadata/ffdc/InvalidParameterException.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.ffdc">InvalidParameterException</a>,
+<a href="../connectors/ffdc/ConnectionCheckedException.html" title="class in org.odpi.openmetadata.frameworks.connectors.ffdc">ConnectionCheckedException</a>,
+<a href="../connectors/ffdc/ConnectorCheckedException.html" title="class in org.odpi.openmetadata.frameworks.connectors.ffdc">ConnectorCheckedException</a>,
+<a href="../openmetadata/ffdc/UserNotAuthorizedException.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.ffdc">UserNotAuthorizedException</a>,
+<a href="../openmetadata/ffdc/PropertyServerException.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.ffdc">PropertyServerException</a></span></div>
 <div class="block">Return the connector to the requested asset.</div>
 <dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>connectionName</code> - optional name of the requested connection, used if the asset has more than one</dd>
 <dt>Returns:</dt>
 <dd>Open Connector Framework (OCF) connector</dd>
 <dt>Throws:</dt>

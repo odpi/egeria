@@ -658,7 +658,7 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first even-row-color"><code><a href="#CONNECTION_NAME" class="member-name-link">CONNECTION_NAME</a></code></div>
 <div class="col-last even-row-color">
-<div class="block">Name of connection to use to access the associated resource.</div>
+<div class="block">Name used to choose between the connections of a resource that has more than one.</div>
 </div>
 <div class="col-first odd-row-color"><code><a href="#CONNECTOR_DISCONNECT_DATE" class="member-name-link">CONNECTOR_DISCONNECT_DATE</a></code></div>
 <div class="col-last odd-row-color">
@@ -6989,7 +6989,7 @@ the order they are declared.</div>
 <section class="detail" id="CONNECTION_NAME">
 <h3>CONNECTION_NAME</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="OpenMetadataProperty.html" title="enum class in org.odpi.openmetadata.frameworks.openmetadata.types">OpenMetadataProperty</a></span>&nbsp;<span class="element-name">CONNECTION_NAME</span></div>
-<div class="block">Name of connection to use to access the associated resource.  If this is null, the connection for the asset associated with the catalog target is used.  The asset may be the catalog target itself or the catalog target's anchor.</div>
+<div class="block">Name used to choose between the connections of a resource that has more than one.  On the link between a resource and its connection, it is the name of that connection.  Elsewhere, it is the name of the connection to use.  If it is null, or does not match the name of a connection that the caller may use, any connection that the caller may use is selected.</div>
 </section>
 </li>
 <li>

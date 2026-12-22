@@ -147,9 +147,10 @@ loadScripts(document, 'script');</script>
 <div class="block">Create a new element from a template.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../../../../commonservices/ffdc/rest/VoidResponse.html" title="class in org.odpi.openmetadata.commonservices.ffdc.rest">VoidResponse</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#deleteClientSideSecret(java.lang.String,java.lang.String,java.lang.String,org.odpi.openmetadata.commonservices.ffdc.rest.NameRequestBody)" class="member-name-link">deleteClientSideSecret</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;serverName,
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#deleteClientSideSecret(java.lang.String,java.lang.String,java.lang.String,java.lang.String,org.odpi.openmetadata.commonservices.ffdc.rest.NameRequestBody)" class="member-name-link">deleteClientSideSecret</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;serverName,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;urlMarker,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;secretsStoreGUID,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;connectionName,
  <a href="../../../../commonservices/ffdc/rest/NameRequestBody.html" title="class in org.odpi.openmetadata.commonservices.ffdc.rest">NameRequestBody</a>&nbsp;requestBody)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Deletes a client-side secret from the requested secret store.</div>
@@ -222,9 +223,10 @@ loadScripts(document, 'script');</script>
 <div class="block">Using the named governance action process as a template, initiate a chain of engine actions.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../../../../commonservices/ffdc/rest/VoidResponse.html" title="class in org.odpi.openmetadata.commonservices.ffdc.rest">VoidResponse</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#saveClientSideSecret(java.lang.String,java.lang.String,java.lang.String,org.odpi.openmetadata.commonservices.ffdc.rest.SecretsCollectionRequestBody)" class="member-name-link">saveClientSideSecret</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;serverName,
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#saveClientSideSecret(java.lang.String,java.lang.String,java.lang.String,java.lang.String,org.odpi.openmetadata.commonservices.ffdc.rest.SecretsCollectionRequestBody)" class="member-name-link">saveClientSideSecret</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;serverName,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;urlMarker,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;secretsStoreGUID,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;connectionName,
  <a href="../../../../commonservices/ffdc/rest/SecretsCollectionRequestBody.html" title="class in org.odpi.openmetadata.commonservices.ffdc.rest">SecretsCollectionRequestBody</a>&nbsp;requestBody)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Creates or replaces the details of a client-side secret in the requested secret store.</div>
@@ -450,7 +452,7 @@ loadScripts(document, 'script');</script>
 </section>
 </li>
 <li>
-<section class="detail" id="saveClientSideSecret(java.lang.String,java.lang.String,java.lang.String,org.odpi.openmetadata.commonservices.ffdc.rest.SecretsCollectionRequestBody)">
+<section class="detail" id="saveClientSideSecret(java.lang.String,java.lang.String,java.lang.String,java.lang.String,org.odpi.openmetadata.commonservices.ffdc.rest.SecretsCollectionRequestBody)">
 <h3>saveClientSideSecret</h3>
 <div class="member-signature"><span class="annotations">@PostMapping("/secrets-stores/{secretsStoreGUID}/client-side-secret/save")
 </span><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="../../../../commonservices/ffdc/rest/VoidResponse.html" title="class in org.odpi.openmetadata.commonservices.ffdc.rest">VoidResponse</a></span>&nbsp;<span class="element-name">saveClientSideSecret</span><wbr><span class="parameters">(@PathVariable
@@ -459,6 +461,8 @@ loadScripts(document, 'script');</script>
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;urlMarker,
  @PathVariable
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;secretsStoreGUID,
+ @RequestParam(required=false)
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;connectionName,
  @RequestBody(required=false)
  <a href="../../../../commonservices/ffdc/rest/SecretsCollectionRequestBody.html" title="class in org.odpi.openmetadata.commonservices.ffdc.rest">SecretsCollectionRequestBody</a>&nbsp;requestBody)</span></div>
 <div class="block">Creates or replaces the details of a client-side secret in the requested secret store.</div>
@@ -467,6 +471,7 @@ loadScripts(document, 'script');</script>
 <dd><code>serverName</code> - name of called server</dd>
 <dd><code>urlMarker</code> - view service URL marker</dd>
 <dd><code>secretsStoreGUID</code> - unique identifier of secret store asset</dd>
+<dd><code>connectionName</code> - name of the connection to use if the asset has more than one (optional - see ResourceConnection)</dd>
 <dd><code>requestBody</code> - details of the secrets collection</dd>
 <dt>Returns:</dt>
 <dd>a list of projects
@@ -477,7 +482,7 @@ loadScripts(document, 'script');</script>
 </section>
 </li>
 <li>
-<section class="detail" id="deleteClientSideSecret(java.lang.String,java.lang.String,java.lang.String,org.odpi.openmetadata.commonservices.ffdc.rest.NameRequestBody)">
+<section class="detail" id="deleteClientSideSecret(java.lang.String,java.lang.String,java.lang.String,java.lang.String,org.odpi.openmetadata.commonservices.ffdc.rest.NameRequestBody)">
 <h3>deleteClientSideSecret</h3>
 <div class="member-signature"><span class="annotations">@PostMapping("/secrets-stores/{secretsStoreGUID}/client-side-secret/delete")
 </span><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="../../../../commonservices/ffdc/rest/VoidResponse.html" title="class in org.odpi.openmetadata.commonservices.ffdc.rest">VoidResponse</a></span>&nbsp;<span class="element-name">deleteClientSideSecret</span><wbr><span class="parameters">(@PathVariable
@@ -486,6 +491,8 @@ loadScripts(document, 'script');</script>
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;urlMarker,
  @PathVariable
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;secretsStoreGUID,
+ @RequestParam(required=false)
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;connectionName,
  @RequestBody(required=false)
  <a href="../../../../commonservices/ffdc/rest/NameRequestBody.html" title="class in org.odpi.openmetadata.commonservices.ffdc.rest">NameRequestBody</a>&nbsp;requestBody)</span></div>
 <div class="block">Deletes a client-side secret from the requested secret store.</div>
@@ -494,6 +501,7 @@ loadScripts(document, 'script');</script>
 <dd><code>serverName</code> - name of called server</dd>
 <dd><code>urlMarker</code> - view service URL marker</dd>
 <dd><code>secretsStoreGUID</code> - unique identifier of secret store asset</dd>
+<dd><code>connectionName</code> - name of the connection to use if the asset has more than one (optional - see ResourceConnection)</dd>
 <dd><code>requestBody</code> - details of the secrets collection</dd>
 <dt>Returns:</dt>
 <dd>a list of projects

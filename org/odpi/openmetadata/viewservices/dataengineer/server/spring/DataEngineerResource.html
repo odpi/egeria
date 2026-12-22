@@ -187,8 +187,9 @@ loadScripts(document, 'script');</script>
 <div class="block">Returns the list of data values with a particular name.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../../../../commonservices/ffdc/rest/TabularDataSetReportResponse.html" title="class in org.odpi.openmetadata.commonservices.ffdc.rest">TabularDataSetReportResponse</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getTabularDataSetReport(java.lang.String,java.lang.String,int,int)" class="member-name-link">getTabularDataSetReport</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;serverName,
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getTabularDataSetReport(java.lang.String,java.lang.String,java.lang.String,int,int)" class="member-name-link">getTabularDataSetReport</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;serverName,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;tabularDataSetGUID,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;connectionName,
  int&nbsp;startFromRow,
  int&nbsp;maxRowCount)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
@@ -258,13 +259,15 @@ loadScripts(document, 'script');</script>
 <h2>Method Details</h2>
 <ul class="member-list">
 <li>
-<section class="detail" id="getTabularDataSetReport(java.lang.String,java.lang.String,int,int)">
+<section class="detail" id="getTabularDataSetReport(java.lang.String,java.lang.String,java.lang.String,int,int)">
 <h3>getTabularDataSetReport</h3>
 <div class="member-signature"><span class="annotations">@GetMapping("/tabular-data-sets/{tabularDataSetGUID}/report")
 </span><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="../../../../commonservices/ffdc/rest/TabularDataSetReportResponse.html" title="class in org.odpi.openmetadata.commonservices.ffdc.rest">TabularDataSetReportResponse</a></span>&nbsp;<span class="element-name">getTabularDataSetReport</span><wbr><span class="parameters">(@PathVariable
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;serverName,
  @PathVariable
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;tabularDataSetGUID,
+ @RequestParam(required=false)
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;connectionName,
  @RequestParam(required=false,defaultValue="0")
  int&nbsp;startFromRow,
  @RequestParam(required=false,defaultValue="0")
@@ -275,6 +278,7 @@ loadScripts(document, 'script');</script>
 <dt>Parameters:</dt>
 <dd><code>serverName</code> - name of called server</dd>
 <dd><code>tabularDataSetGUID</code> - unique identifier of tabular dat set asset</dd>
+<dd><code>connectionName</code> - name of the connection to use if the asset has more than one (optional - see ResourceConnection)</dd>
 <dd><code>startFromRow</code> - cursor position in the data set</dd>
 <dd><code>maxRowCount</code> - maximum number of rows to return.  0 means no rows.</dd>
 <dt>Returns:</dt>
