@@ -208,7 +208,7 @@ public class OpenMetadataAttributesForTypesDataSetConnector extends OpenMetadata
         try
         {
             Map<String, OpenMetadataAttributeDetails> attributeMap   = new HashMap<>();
-            List<String>                              knownAttributeNames = new ArrayList<>();
+            Set<String>                               knownAttributeNames = new HashSet<>();
 
             /*
              * Add all the known types to the type map - and keep a note of those already allocated a row number.
@@ -248,7 +248,7 @@ public class OpenMetadataAttributesForTypesDataSetConnector extends OpenMetadata
                             if ((!knownAttributeNames.contains(member.getName() + "::" + attributeTypeDef.getAttributeName())))
                             {
                                 OpenMetadataAttributeDetails attributeDetails = new OpenMetadataAttributeDetails(attributeTypeDef, member.getName(), member.getCreateTime(), member.getUpdateTime());
-                                attributeMap.put(member.getName(), attributeDetails);
+                                attributeMap.put(member.getName() + "::" + attributeTypeDef.getAttributeName(), attributeDetails);
                             }
                         }
                     }
