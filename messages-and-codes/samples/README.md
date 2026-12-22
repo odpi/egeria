@@ -6,14 +6,14 @@
 
 The sample connectors and governance services that are shipped with Egeria to illustrate how the interfaces are used.
 
-This directory documents 9 messages in 2 message sets.  Return to the [messages and codes index](../README.md).
+This directory documents 10 messages in 2 message sets.  Return to the [messages and codes index](../README.md).
 
 
 ## Message sets
 
 | Message set | Type | Message identifiers | Messages | Further reading |
 |---|---|---|---|---|
-| [GovernanceActionSamplesAuditCode](GovernanceActionSamplesAuditCode.md) | Audit log messages | `GOVERNANCE-ACTION-SAMPLES-` | 5 | <https://egeria-project.org/concepts/governance-action-service/> |
+| [GovernanceActionSamplesAuditCode](GovernanceActionSamplesAuditCode.md) | Audit log messages | `GOVERNANCE-ACTION-SAMPLES-` | 6 | <https://egeria-project.org/concepts/governance-action-service/> |
 | [GovernanceActionSamplesErrorCode](GovernanceActionSamplesErrorCode.md) | Exception messages | `GOVERNANCE-ACTION-SAMPLES-` | 4 | <https://egeria-project.org/concepts/governance-action-service/> |
 
 

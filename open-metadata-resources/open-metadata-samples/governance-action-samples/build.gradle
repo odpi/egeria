@@ -27,6 +27,7 @@ dependencies {
     testImplementation project(':open-metadata-implementation:frameworks:open-governance-framework')
     testImplementation project(':open-metadata-implementation:frameworks:open-connector-framework')
     testRuntimeOnly project(':open-metadata-implementation:adapters:open-connectors:data-manager-connectors:postgres-server-connectors')
+    testRuntimeOnly project(':open-metadata-implementation:adapters:open-connectors')
 
 }
 

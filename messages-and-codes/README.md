@@ -109,7 +109,7 @@ The message sets are grouped to match the part of Egeria that defines them.
 | [REST Client Connectors](connectors/rest-client-connectors) | 1 | 2 | These connectors issue the REST API calls that Egeria's clients make to a remote OMAG Server Platform. |
 | [Other Connectors](connectors/other-connectors) | 1 | 2 | The remaining connectors shipped with Egeria. |
 | [Conformance Suite](conformance-suite) | 2 | 25 | The conformance suite tests whether a technology conforms to the open metadata specifications. |
-| [Samples](samples) | 2 | 9 | The sample connectors and governance services that are shipped with Egeria to illustrate how the interfaces are used. |
+| [Samples](samples) | 2 | 10 | The sample connectors and governance services that are shipped with Egeria to illustrate how the interfaces are used. |
 
 
 ## Finding a message identifier
@@ -163,7 +163,7 @@ Every message identifier begins with a prefix that names the component that rais
 | `FILE-OPEN-METADATA-ARCHIVE-STORE-CONNECTOR-400-` | Exception messages | 1 | [FileBasedOpenMetadataArchiveStoreConnectorErrorCode](connectors/repository-services-connectors/FileBasedOpenMetadataArchiveStoreConnectorErrorCode.md) |
 | `GOVERNANCE-ACTION-CONNECTORS-` | Audit log messages | 67 | [GovernanceActionConnectorsAuditCode](connectors/governance-action-connectors/GovernanceActionConnectorsAuditCode.md) |
 | `GOVERNANCE-ACTION-CONNECTORS-` | Exception messages | 4 | [GovernanceActionConnectorsErrorCode](connectors/governance-action-connectors/GovernanceActionConnectorsErrorCode.md) |
-| `GOVERNANCE-ACTION-SAMPLES-` | Audit log messages | 5 | [GovernanceActionSamplesAuditCode](samples/GovernanceActionSamplesAuditCode.md) |
+| `GOVERNANCE-ACTION-SAMPLES-` | Audit log messages | 6 | [GovernanceActionSamplesAuditCode](samples/GovernanceActionSamplesAuditCode.md) |
 | `GOVERNANCE-ACTION-SAMPLES-` | Exception messages | 4 | [GovernanceActionSamplesErrorCode](samples/GovernanceActionSamplesErrorCode.md) |
 | `INTEGRATION-DAEMON-SERVICES-` | Audit log messages | 36 | [IntegrationDaemonServicesAuditCode](governance-server-services/IntegrationDaemonServicesAuditCode.md) |
 | `INTEGRATION-DAEMON-SERVICES-400-` | Exception messages | 8 | [IntegrationDaemonServicesErrorCode](governance-server-services/IntegrationDaemonServicesErrorCode.md) |

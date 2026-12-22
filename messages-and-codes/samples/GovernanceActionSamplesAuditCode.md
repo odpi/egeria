@@ -9,7 +9,7 @@ The GovernanceActionSamplesAuditCode is used to define the message content for t
 |  |  |
 |---|---|
 | **Type of message** | Audit log messages |
-| **Number of messages** | 5 |
+| **Number of messages** | 6 |
 | **Message identifiers begin** | `GOVERNANCE-ACTION-SAMPLES-` |
 | **Java class** | `org.odpi.openmetadata.samples.governanceactions.ffdc.GovernanceActionSamplesAuditCode` |
 | **Module** | [open-metadata-resources/open-metadata-samples/governance-action-samples](../../open-metadata-resources/open-metadata-samples/governance-action-samples) |
@@ -26,6 +26,7 @@ The GovernanceActionSamplesAuditCode is used to define the message content for t
 | [GOVERNANCE-ACTION-SAMPLES-0003](#governance-action-samples-0003) | INFO | The {0} governance action service has not been passed a Unity Catalog (UC) catalog for the data lake |
 | [GOVERNANCE-ACTION-SAMPLES-0004](#governance-action-samples-0004) | INFO | The {0} governance action service was unable to create the landing area directory {1} |
 | [GOVERNANCE-ACTION-SAMPLES-0005](#governance-action-samples-0005) | INFO | The {0} governance action service was unable to create the volume directory {1} for Unity Catalog Volume {2} |
+| [GOVERNANCE-ACTION-SAMPLES-0006](#governance-action-samples-0006) | INFO | The {0} governance action service has made no changes because hospital {1} ({2}) is already certified for project {3} ({4}) |
 
 ----
 
@@ -130,6 +131,27 @@ The governance action service is not able to set up the directory for a Unity Ca
 **User action**
 
 Add the volume's directory manually.
+
+
+----
+
+### GOVERNANCE-ACTION-SAMPLES-0006
+
+> The {0} governance action service has made no changes because hospital {1} ({2}) is already certified for project {3} ({4})
+
+|  |  |
+|---|---|
+| **Java constant** | `GovernanceActionSamplesAuditCode.HOSPITAL_ALREADY_CERTIFIED` |
+| **Severity** | INFO - The server is providing information about its normal operation. |
+| **Message inserts** | `{0}`, `{1}`, `{2}`, `{3}`, `{4}` |
+
+**System action**
+
+The existing certification, and its start date, are left as they are.
+
+**User action**
+
+No action is required if the hospital's certification is still correct.  To replace it, nominate the hospital again and then certify it.
 
 
 ----
