@@ -456,11 +456,9 @@ public class SecurityOfficerFVT
 
     /**
      * The user account and security access control requests act on a running OMAG Server Platform, through the
-     * connection of the platform's asset to the OMAG Server Platform connector.  This suite has no such asset:
-     * the template that catalogues one is not in the CoreContentPack, and the hermetic platform has no metadata
-     * security connector to manage accounts anyway.  So the working path cannot be driven here; what can be
-     * checked is that every request naming a platform that is not catalogued is refused because the platform is
-     * not found.
+     * connection of the platform's asset.  Every request naming a platform that is not catalogued is refused
+     * because the platform is not found.  SecurityOfficerSecurityListsFVT covers the working path of the security
+     * list requests.
      */
     @Test
     @Order(9)
@@ -483,7 +481,7 @@ public class SecurityOfficerFVT
 
 
     /**
-     * Send each of the seven platform requests and check it is refused.
+     * Send each of the nine platform requests and check it is refused.
      *
      * @param platformRoot path of the platform
      * @param expectedHTTPCode the HTTP code the refusal must carry, or 0 for any refusal
@@ -501,6 +499,9 @@ public class SecurityOfficerFVT
         responses.add(securityOfficer.postForFailure(platformRoot + "/security-access-control",
                                                      Map.of("class", "SecurityAccessControlRequestBody",
                                                             "securityAccessControl", Map.of("controlName", "fvt-control"))));
+
+        responses.add(securityOfficer.postForFailure(platformRoot + "/user-accounts/" + accountUserId + "/security-lists/fvt-list/add", null));
+        responses.add(securityOfficer.postForFailure(platformRoot + "/user-accounts/" + accountUserId + "/security-lists/fvt-list/remove", null));
 
         responses.add(refused(HttpMethod.GET, platformRoot + "/user-accounts"));
         responses.add(refused(HttpMethod.GET, platformRoot + "/user-accounts/" + accountUserId));

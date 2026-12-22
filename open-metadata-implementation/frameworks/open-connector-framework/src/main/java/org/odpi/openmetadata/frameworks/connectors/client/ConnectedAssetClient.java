@@ -134,6 +134,34 @@ public abstract class ConnectedAssetClient implements ConnectorFactoryInterface
 
 
     /**
+     * Returns the connector corresponding to the supplied asset GUID.
+     *
+     * @param userId       userId of the user making the request.
+     * @param assetGUID   the unique id for the asset within the metadata repository.
+     * @param connectionName optional name of the requested connection, used if the asset has more than one
+     * @param auditLog    optional logging destination
+     *
+     * @return    connector instance - or null if there is no connection
+     *
+     * @throws InvalidParameterException one of the parameters is null or invalid.
+     * @throws ConnectionCheckedException there are errors in the configuration of the connection which is preventing
+     *                                      the creation of a connector.
+     * @throws ConnectorCheckedException there are errors in the initialization of the connector.
+     * @throws PropertyServerException a problem retrieving information from the property server(s).
+     * @throws UserNotAuthorizedException the requesting user is not authorized to issue this request.
+     */
+    @Override
+    public abstract Connector getConnectorForAsset(String   userId,
+                                                   String   assetGUID,
+                                                   String   connectionName,
+                                                   AuditLog auditLog) throws InvalidParameterException,
+                                                                             ConnectionCheckedException,
+                                                                             ConnectorCheckedException,
+                                                                             PropertyServerException,
+                                                                             UserNotAuthorizedException;
+
+
+    /**
      * Returns the connector corresponding to the supplied connection GUID.
      *
      * @param userId           userId of the user making the request.

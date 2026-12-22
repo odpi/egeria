@@ -2522,9 +2522,9 @@ public enum OpenMetadataProperty
     TEMPLATES("templates", DataType.MAP_STRING_STRING, DataType.MAP_STRING_STRING.getDisplayName(), "Map of template name to qualified name of parent element in associated catalog template.", null, "b87eccc4-764b-40c3-aa4b-69d8c9aaed71"),
 
     /**
-     * Name of connection to use to access the associated resource.  If this is null, the connection for the asset associated with the catalog target is used.  The asset may be the catalog target itself or the catalog target's anchor.
+     * Name used to choose between the connections of a resource that has more than one.  On the link between a resource and its connection, it is the name of that connection.  Elsewhere, it is the name of the connection to use.  If it is null, or does not match the name of a connection that the caller may use, any connection that the caller may use is selected.
      */
-    CONNECTION_NAME("connectionName", DataType.STRING, DataType.STRING.getDisplayName(), "Name of connection to use to access the associated resource.  If this is null, the connection for the asset associated with the catalog target is used.  The asset may be the catalog target itself or the catalog target's anchor.", null, "88bef8a2-a23a-433e-ad37-c4e640397ea8"),
+    CONNECTION_NAME("connectionName", DataType.STRING, DataType.STRING.getDisplayName(), "Name used to choose between the connections of a resource that has more than one.  On the link between a resource and its connection, it is the name of that connection.  Elsewhere, it is the name of the connection to use.  If it is null, or does not match the name of a connection that the caller may use, any connection that the caller may use is selected.", null, "88bef8a2-a23a-433e-ad37-c4e640397ea8"),
 
     /**
      * Qualified name of a software server capability that is the owner of the metadata catalogued by the integration connector.

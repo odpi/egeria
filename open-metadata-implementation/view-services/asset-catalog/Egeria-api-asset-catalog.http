@@ -131,6 +131,7 @@ Content-Type: application/json
 ###
 # @name publishDcatDocument
 # Send a DCAT document to an integration daemon for its DCAT listeners (such as the DCAT Cataloguer).
+# @param connectionName name of the connection to use if the asset has more than one (optional query parameter)
 POST {{baseURL}}/servers/{{viewServer}}/api/open-metadata/asset-catalog/integration-daemons/{{integrationDaemonGUID}}/dcat/publish-document
 Authorization: Bearer {{token}}
 Content-Type: application/ld+json

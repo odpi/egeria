@@ -139,6 +139,7 @@ public class AssetMakerActionsFVT
         ActionTargetProperties properties = new ActionTargetProperties();
 
         properties.setActionTargetName("file-to-fix");
+        properties.setConnectionName("editor");
         properties.setActivityStatus(ActivityStatus.IN_PROGRESS);
 
         NewRelationshipRequestBody requestBody = new NewRelationshipRequestBody();
@@ -153,6 +154,7 @@ public class AssetMakerActionsFVT
         assertEquals(actionGUID, relationship.getElementGUIDAtEnd1());
         assertEquals(targetGUID, relationship.getElementGUIDAtEnd2());
         assertEquals("file-to-fix", propertyHelper.getStringProperty("test", "actionTargetName", relationship.getRelationshipProperties(), "addActionTarget"));
+        assertEquals("editor", propertyHelper.getStringProperty("test", "connectionName", relationship.getRelationshipProperties(), "addActionTarget"));
 
         ActivityStatusRequestBody inProgress = new ActivityStatusRequestBody();
 

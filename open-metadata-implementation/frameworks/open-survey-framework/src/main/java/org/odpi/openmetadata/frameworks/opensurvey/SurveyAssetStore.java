@@ -27,6 +27,7 @@ public class SurveyAssetStore
 {
     private final String assetGUID;
     private final String userId;
+    private final String defaultConnectionName;
     ConnectedAssetClient connectedAssetClient;
     AssetHandler         assetHandler;
     private final AuditLog             auditLog;
@@ -36,6 +37,9 @@ public class SurveyAssetStore
      *
      * @param userId calling user
      * @param assetGUID unique identifier of the asset that the annotations should be attached to
+     * @param connectedAssetClient client used to create the connectors
+     * @param assetHandler client used to retrieve and create assets
+     * @param auditLog logging destination
      */
     public SurveyAssetStore(String               assetGUID,
                             String               userId,
@@ -43,11 +47,35 @@ public class SurveyAssetStore
                             AssetHandler         assetHandler,
                             AuditLog             auditLog)
     {
-        this.assetGUID            = assetGUID;
-        this.userId               = userId;
-        this.connectedAssetClient = connectedAssetClient;
-        this.assetHandler         = assetHandler;
-        this.auditLog             = auditLog;
+        this(assetGUID, userId, null, connectedAssetClient, assetHandler, auditLog);
+    }
+
+
+    /**
+     * Constructor sets up the key parameters for accessing the asset store, including the name of the connection that
+     * the caller asked the survey to use.
+     *
+     * @param assetGUID unique identifier of the asset that the annotations should be attached to
+     * @param userId calling user
+     * @param defaultConnectionName name of the connection to use if the asset has more than one, and the survey action
+     *                              service does not ask for one by name (may be null)
+     * @param connectedAssetClient client used to create the connectors
+     * @param assetHandler client used to retrieve and create assets
+     * @param auditLog logging destination
+     */
+    public SurveyAssetStore(String               assetGUID,
+                            String               userId,
+                            String               defaultConnectionName,
+                            ConnectedAssetClient connectedAssetClient,
+                            AssetHandler         assetHandler,
+                            AuditLog             auditLog)
+    {
+        this.assetGUID             = assetGUID;
+        this.userId                = userId;
+        this.defaultConnectionName = defaultConnectionName;
+        this.connectedAssetClient  = connectedAssetClient;
+        this.assetHandler          = assetHandler;
+        this.auditLog              = auditLog;
     }
 
 
@@ -126,7 +154,9 @@ public class SurveyAssetStore
 
 
     /**
-     * Return the connector to the requested asset.
+     * Return the connector to the requested asset.  If the asset has more than one connection, the name of the
+     * connection to use is taken from the connectionName request parameter or, if that is not set, from the
+     * connectionName of the asset's action target.
      *
      * @return Open Connector Framework (OCF) connector
      * @throws InvalidParameterException the asset guid is not recognized or the userId is null
@@ -143,7 +173,30 @@ public class SurveyAssetStore
                                                    UserNotAuthorizedException,
                                                    PropertyServerException
     {
-        return connectedAssetClient.getConnectorForAsset(userId, assetGUID);
+        return this.getConnectorToAsset(defaultConnectionName);
+    }
+
+
+    /**
+     * Return the connector to the requested asset.
+     *
+     * @param connectionName optional name of the requested connection, used if the asset has more than one
+     * @return Open Connector Framework (OCF) connector
+     * @throws InvalidParameterException the asset guid is not recognized or the userId is null
+     * @throws ConnectionCheckedException there are errors in the configuration of the connection which is preventing
+     *                                      the creation of a connector.
+     * @throws ConnectorCheckedException there are errors in the initialization of the connector.
+     * @throws UserNotAuthorizedException the user is not authorized to access the asset and/or connection needed to
+     *                                    create the connector.
+     * @throws PropertyServerException there was a problem in the store whether the asset/connection properties are kept.
+     */
+    public Connector getConnectorToAsset(String connectionName) throws InvalidParameterException,
+                                                                       ConnectionCheckedException,
+                                                                       ConnectorCheckedException,
+                                                                       UserNotAuthorizedException,
+                                                                       PropertyServerException
+    {
+        return connectedAssetClient.getConnectorForAsset(userId, assetGUID, connectionName, null);
     }
 
 

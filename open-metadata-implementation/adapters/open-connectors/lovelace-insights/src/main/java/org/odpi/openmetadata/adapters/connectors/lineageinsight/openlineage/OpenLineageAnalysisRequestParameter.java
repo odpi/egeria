@@ -2,6 +2,7 @@
 /* Copyright Contributors to the ODPi Egeria project. */
 package org.odpi.openmetadata.adapters.connectors.lineageinsight.openlineage;
 
+import org.odpi.openmetadata.frameworks.opengovernance.controls.RequestParameter;
 import org.odpi.openmetadata.frameworks.openmetadata.specificationproperties.RequestParameterType;
 
 import java.util.ArrayList;
@@ -58,6 +59,14 @@ public enum OpenLineageAnalysisRequestParameter
                                          "It is used when the log store is a directory of event files; a database log store resolves the facet names when it stores each event.",
                                  "string",
                                  "acme_sweep"),
+
+    /**
+     * Name of the connection to use when an asset has more than one.
+     */
+    CONNECTION_NAME (RequestParameter.CONNECTION_NAME.name,
+                     RequestParameter.CONNECTION_NAME.description,
+                     RequestParameter.CONNECTION_NAME.dataType,
+                     RequestParameter.CONNECTION_NAME.example),
     ;
 
     public final String name;

@@ -1110,6 +1110,10 @@ public class EngineActionHandler<B> extends OpenMetadataAPIGenericHandler<B>
                                                                                                targetForAction.getProperties(),
                                                                                                methodName));
                         newActionTarget.setActionTargetGUID(targetForAction.getEntityTwoProxy().getGUID());
+                        newActionTarget.setConnectionName(repositoryHelper.getStringProperty(serviceName,
+                                                                                             OpenMetadataProperty.CONNECTION_NAME.name,
+                                                                                             targetForAction.getProperties(),
+                                                                                             methodName));
 
                         newTargetsForAction.add(newActionTarget);
                     }
@@ -2007,6 +2011,12 @@ public class EngineActionHandler<B> extends OpenMetadataAPIGenericHandler<B>
                                                                                                      OpenMetadataProperty.ACTION_TARGET_NAME.name,
                                                                                                      actionTargetName,
                                                                                                      methodName);
+
+                        properties = repositoryHelper.addStringPropertyToInstance(serviceName,
+                                                                                  properties,
+                                                                                  OpenMetadataProperty.CONNECTION_NAME.name,
+                                                                                  actionTarget.getConnectionName(),
+                                                                                  methodName);
 
                         this.linkElementToElement(userId,
                                                   null,

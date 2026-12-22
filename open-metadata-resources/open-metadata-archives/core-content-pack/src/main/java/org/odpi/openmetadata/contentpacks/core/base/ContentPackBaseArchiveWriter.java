@@ -2,6 +2,7 @@
 /* Copyright Contributors to the ODPi Egeria project. */
 package org.odpi.openmetadata.contentpacks.core.base;
 
+import org.odpi.openmetadata.frameworks.opengovernance.controls.RequestParameter;
 import org.odpi.openmetadata.adapters.connectors.EgeriaInformationSupplyChainDefinition;
 import org.odpi.openmetadata.adapters.connectors.EgeriaRoleDefinition;
 import org.odpi.openmetadata.contentpacks.core.*;
@@ -2502,33 +2503,36 @@ public abstract class  ContentPackBaseArchiveWriter extends EgeriaBaseArchiveWri
 
 
     /**
-     * Return the finalAnalysisStep request parameter supported by the survey service that runs a request type,
-     * so that a governance action process running the survey can advertise it too.
+     * Return the finalAnalysisStep and connectionName request parameters supported by the survey service that runs
+     * a request type, so that a governance action process running the survey can advertise them too.
      *
      * @param surveyRequestType request type that runs the survey
-     * @return list containing the request parameter, or null if the survey service does not support it
+     * @return list of the request parameters, or null if the survey service does not support either of them
      */
-    private List<RequestParameterType> getFinalAnalysisStepRequestParameter(RequestTypeDefinition surveyRequestType)
+    private List<RequestParameterType> getSurveyProcessRequestParameters(RequestTypeDefinition surveyRequestType)
     {
-        List<RequestParameterType> surveyRequestParameters = surveyRequestType.getGovernanceService().getGovernanceActionDescription().supportedRequestParameters;
+        List<RequestParameterType> processRequestParameters = new ArrayList<>();
+        List<RequestParameterType> surveyRequestParameters  = surveyRequestType.getGovernanceService().getGovernanceActionDescription().supportedRequestParameters;
 
         if (surveyRequestParameters != null)
         {
             for (RequestParameterType surveyRequestParameter : surveyRequestParameters)
             {
                 if ((surveyRequestParameter != null) &&
-                        (SurveyRequestParameter.FINAL_ANALYSIS_STEP.getName().equals(surveyRequestParameter.getName())))
+                        ((SurveyRequestParameter.FINAL_ANALYSIS_STEP.getName().equals(surveyRequestParameter.getName())) ||
+                         (RequestParameter.CONNECTION_NAME.getName().equals(surveyRequestParameter.getName()))))
                 {
-                    List<RequestParameterType> finalAnalysisStepParameters = new ArrayList<>();
-
-                    finalAnalysisStepParameters.add(new RequestParameterType(surveyRequestParameter));
-
-                    return finalAnalysisStepParameters;
+                    processRequestParameters.add(new RequestParameterType(surveyRequestParameter));
                 }
             }
         }
 
-        return null;
+        if (processRequestParameters.isEmpty())
+        {
+            return null;
+        }
+
+        return processRequestParameters;
     }
 
 
@@ -2580,10 +2584,10 @@ public abstract class  ContentPackBaseArchiveWriter extends EgeriaBaseArchiveWri
 
         /*
          * The process's request parameters are passed to every step, so a caller can control how far the
-         * survey in step 2 runs.  The survey service's own definition is used, since it lists the analysis
+         * survey in step 2 runs, and which of the asset's connections it uses.  The survey service's own definition is used, since it lists the analysis
          * steps that this survey can stop after.
          */
-        List<RequestParameterType> surveyRequestParameters  = this.getFinalAnalysisStepRequestParameter(surveyRequestType);
+        List<RequestParameterType> surveyRequestParameters  = this.getSurveyProcessRequestParameters(surveyRequestType);
         List<RequestParameterType> processRequestParameters = supportedRequestParameters;
 
         if (surveyRequestParameters != null)

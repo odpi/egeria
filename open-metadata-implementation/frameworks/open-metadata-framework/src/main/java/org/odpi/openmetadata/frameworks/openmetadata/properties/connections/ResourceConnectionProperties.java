@@ -10,13 +10,16 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.LabeledRelationshipProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.types.OpenMetadataType;
 
+import java.util.Objects;
+
 import static com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE;
 import static com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.PUBLIC_ONLY;
 
 /**
  * ResourceConnectionProperties links a metadata element to the connection that describes how to create a
  * connector that can access its digital resource.  The label and description are used to describe the
- * connector/digital resource that is reached through this connection.
+ * connector/digital resource that is reached through this connection.  The connectionName is used to choose
+ * between the connections when the element has more than one.
  */
 @JsonAutoDetect(getterVisibility=PUBLIC_ONLY, setterVisibility=PUBLIC_ONLY, fieldVisibility=NONE)
 @JsonInclude(JsonInclude.Include.NON_NULL)
@@ -31,6 +34,9 @@ import static com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.PUBLIC_
         })
 public class ResourceConnectionProperties extends LabeledRelationshipProperties
 {
+    private String connectionName = null;
+
+
     /**
      * Default constructor
      */
@@ -49,6 +55,33 @@ public class ResourceConnectionProperties extends LabeledRelationshipProperties
     public ResourceConnectionProperties(ResourceConnectionProperties template)
     {
         super(template);
+
+        if (template != null)
+        {
+            connectionName = template.getConnectionName();
+        }
+    }
+
+
+    /**
+     * Return the name used to request this connection when the element has more than one connection.
+     *
+     * @return name
+     */
+    public String getConnectionName()
+    {
+        return connectionName;
+    }
+
+
+    /**
+     * Set up the name used to request this connection when the element has more than one connection.
+     *
+     * @param connectionName name
+     */
+    public void setConnectionName(String connectionName)
+    {
+        this.connectionName = connectionName;
     }
 
 
@@ -61,6 +94,46 @@ public class ResourceConnectionProperties extends LabeledRelationshipProperties
     @Override
     public String toString()
     {
-        return "ResourceConnectionProperties{} " + super.toString();
+        return "ResourceConnectionProperties{" +
+                "connectionName='" + connectionName + '\'' +
+                "} " + super.toString();
+    }
+
+
+    /**
+     * Compare the values of the supplied object with those stored in the current object.
+     *
+     * @param objectToCompare supplied object
+     * @return boolean result of comparison
+     */
+    @Override
+    public boolean equals(Object objectToCompare)
+    {
+        if (this == objectToCompare)
+        {
+            return true;
+        }
+        if (objectToCompare == null || getClass() != objectToCompare.getClass())
+        {
+            return false;
+        }
+        if (! super.equals(objectToCompare))
+        {
+            return false;
+        }
+        ResourceConnectionProperties that = (ResourceConnectionProperties) objectToCompare;
+        return Objects.equals(connectionName, that.connectionName);
+    }
+
+
+    /**
+     * Return hash code based on properties.
+     *
+     * @return int
+     */
+    @Override
+    public int hashCode()
+    {
+        return Objects.hash(super.hashCode(), connectionName);
     }
 }

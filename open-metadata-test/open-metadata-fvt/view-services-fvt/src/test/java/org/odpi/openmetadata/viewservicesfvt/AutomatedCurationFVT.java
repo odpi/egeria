@@ -82,6 +82,8 @@ public class AutomatedCurationFVT
     static final String DATA_FILE_TEMPLATE_GUID      = "ff2a4de1-d8e0-40ab-a5e2-212f06c6a6dd";
     static final String YAML_SECRETS_FILE_CONNECTOR_TYPE_GUID = "178aace3-6286-42dc-9dce-505f6c8b0e76";
     static final String STEWARDSHIP_ENGINE_NAME      = "Stewardship";
+    static final String CONNECTION_NAME = "auditor";
+
     static final String WRITE_TO_AUDIT_LOG           = "write-to-audit-log";
 
     private static String templatedFileGUID = null;
@@ -398,6 +400,7 @@ public class AutomatedCurationFVT
 
         actionTarget.setActionTargetName("auditedElement");
         actionTarget.setActionTargetGUID(targetGUID);
+        actionTarget.setConnectionName(CONNECTION_NAME);
 
         InitiateEngineActionRequestBody requestBody = new InitiateEngineActionRequestBody();
 

@@ -2663,6 +2663,30 @@ public abstract class OpenMetadataAPIGenericConverter<B>
 
 
     /**
+     * Extract and delete the connectionName property from the supplied instance properties.
+     *
+     * @param instanceProperties properties from relationship
+     * @return String text or null
+     */
+    protected String removeConnectionName(InstanceProperties instanceProperties)
+
+    {
+        final String methodName = "removeConnectionName";
+
+        if (instanceProperties != null)
+        {
+            return repositoryHelper.removeStringProperty(serviceName,
+                                                         OpenMetadataProperty.CONNECTION_NAME.name,
+                                                         instanceProperties,
+                                                         methodName);
+        }
+
+        return null;
+    }
+
+
+
+    /**
      * Extract the "conditions" property from the supplied instance properties.
      *
      * @param instanceProperties properties from entity

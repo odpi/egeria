@@ -24,6 +24,7 @@ import static com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.PUBLIC_
 public class ActionTargetProperties extends RelationshipBeanProperties
 {
     private String         actionTargetName  = null;
+    private String         connectionName    = null;
     private ActivityStatus activityStatus    = null;
     private Date           startTime         = null;
     private Date           completionTime    = null;
@@ -52,6 +53,7 @@ public class ActionTargetProperties extends RelationshipBeanProperties
         if (template != null)
         {
             actionTargetName  = template.getActionTargetName();
+            connectionName    = template.getConnectionName();
             activityStatus    = template.getActivityStatus();
             startTime         = template.getStartTime();
             completionTime    = template.getCompletionTime();
@@ -81,6 +83,29 @@ public class ActionTargetProperties extends RelationshipBeanProperties
         this.actionTargetName = actionTargetName;
     }
 
+
+    /**
+     * Return the name of the connection to use when opening the connector to this action target.  It is used if the
+     * action target is an asset with more than one connection.  The connectionName request parameter overrides it.
+     *
+     * @return string name
+     */
+    public String getConnectionName()
+    {
+        return connectionName;
+    }
+
+
+    /**
+     * Set up the name of the connection to use when opening the connector to this action target.  It is used if the
+     * action target is an asset with more than one connection.  The connectionName request parameter overrides it.
+     *
+     * @param connectionName string name
+     */
+    public void setConnectionName(String connectionName)
+    {
+        this.connectionName = connectionName;
+    }
 
 
     /**
@@ -194,6 +219,7 @@ public class ActionTargetProperties extends RelationshipBeanProperties
     {
         return "ActionTargetProperties{" +
                 "actionTargetName='" + actionTargetName + '\'' +
+                ", connectionName='" + connectionName + '\'' +
                 ", activityStatus=" + activityStatus +
                 ", startTime=" + startTime +
                 ", completionTime=" + completionTime +
@@ -216,6 +242,7 @@ public class ActionTargetProperties extends RelationshipBeanProperties
         if (!super.equals(objectToCompare)) return false;
         ActionTargetProperties that = (ActionTargetProperties) objectToCompare;
         return Objects.equals(actionTargetName, that.actionTargetName) &&
+                Objects.equals(connectionName, that.connectionName) &&
                 activityStatus == that.activityStatus &&
                 Objects.equals(startTime, that.startTime) &&
                 Objects.equals(completionTime, that.completionTime) &&
@@ -230,6 +257,6 @@ public class ActionTargetProperties extends RelationshipBeanProperties
     @Override
     public int hashCode()
     {
-        return Objects.hash(super.hashCode(), actionTargetName, activityStatus, startTime, completionTime, completionMessage);
+        return Objects.hash(super.hashCode(), actionTargetName, connectionName, activityStatus, startTime, completionTime, completionMessage);
     }
 }
