@@ -300,7 +300,7 @@ public class PrimitiveTypePropertyValue extends PropertyValue
                 {
                     Integer    castValue = (Integer)primitiveValue;
 
-                    return castValue.toString();
+                    return Byte.valueOf(castValue.toString());
                 }
                 else if (primitiveTypeCategory == PrimitiveTypeCategory.OM_PRIMITIVE_TYPE_CHAR)
                 {
@@ -311,20 +311,26 @@ public class PrimitiveTypePropertyValue extends PropertyValue
                 else if (primitiveTypeCategory == PrimitiveTypeCategory.OM_PRIMITIVE_TYPE_FLOAT)
                 {
                     Double    castValue = (Double)primitiveValue;
+                    float     floatValue = castValue.floatValue();
 
-                    return castValue;
+                    // Do not silently turn a finite, non-zero value into infinity or zero.
+                    if (Double.isFinite(castValue) && (!Float.isFinite(floatValue) || (floatValue == 0.0f && castValue != 0.0d)))
+                    {
+                        throw new ArithmeticException("Value is outside the range of a float");
+                    }
+                    return floatValue;
                 }
                 else if (primitiveTypeCategory == PrimitiveTypeCategory.OM_PRIMITIVE_TYPE_LONG)
                 {
                     Integer    castValue = (Integer)primitiveValue;
 
-                    return castValue;
+                    return castValue.longValue();
                 }
                 else if (primitiveTypeCategory == PrimitiveTypeCategory.OM_PRIMITIVE_TYPE_SHORT)
                 {
                     Integer    castValue = (Integer)primitiveValue;
 
-                    return castValue.toString();
+                    return Short.valueOf(castValue.toString());
                 }
                 else
                 {
