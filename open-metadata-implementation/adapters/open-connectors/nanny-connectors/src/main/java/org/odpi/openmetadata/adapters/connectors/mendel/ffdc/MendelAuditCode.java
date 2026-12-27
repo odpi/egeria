@@ -136,8 +136,9 @@ public enum MendelAuditCode implements AuditLogMessageSet
                           AuditLogRecordSeverityLevel.DECISION,
                           "The {0} integration connector is discarding the {1} property ({2}) supplied by element {3} because it is " +
                                   "not a property of {4}, the type of the consolidated element",
-                          "The consolidated element takes its type from the most recently updated member of the cluster.  A property " +
-                                  "that only an earlier member's type defines has nowhere to go on the consolidated element, and " +
+                          "The consolidated element takes its type from the most recently updated member of the cluster, or from a " +
+                                  "member with a more specific version of that type.  A property that only another member's type " +
+                                  "defines has nowhere to go on the consolidated element, and " +
                                   "storing it anyway would have the repository reject the consolidation.  The property is still held " +
                                   "by the member that supplied it, which is unchanged by the consolidation.",
                           "This occurs when the members of the cluster are of different types.  Review the members: if the discarded " +
@@ -190,8 +191,8 @@ public enum MendelAuditCode implements AuditLogMessageSet
                                 AuditLogRecordSeverityLevel.DECISION,
                                 "The {0} integration connector is discarding the {1} classification from element {2} because it can " +
                                         "not be attached to {3}, the type of the consolidated element",
-                                "The consolidated element takes its type from the most recently updated member of the cluster, and a " +
-                                        "classification is only valid for the types that its definition names.  Attaching it anyway " +
+                                "The consolidated element takes its type from the most recently updated member of the cluster, or from a " +
+                                        "member with a more specific version of that type, and a classification is only valid for the types that its definition names.  Attaching it anyway " +
                                         "would have the repository reject the consolidation.  The classification is still attached to " +
                                         "the member that supplied it, which is unchanged by the consolidation.",
                                 "This occurs when the members of the cluster are of different types.  Review the members: if the " +

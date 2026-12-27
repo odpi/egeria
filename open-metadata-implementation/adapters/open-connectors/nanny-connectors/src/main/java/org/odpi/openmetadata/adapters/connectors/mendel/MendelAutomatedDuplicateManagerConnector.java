@@ -619,7 +619,8 @@ public class MendelAutomatedDuplicateManagerConnector extends IntegrationConnect
      * A path name identifies one place in a file system, so two files (or two folders) that share one are
      * descriptions of the same thing however they came to be catalogued - by hand under the name a machine knows
      * the file by, and again by a cataloguer under its canonical name, is the usual way.  Their types need not be
-     * identical: one description may know only that it is a data file and the other that it is a CSV file.  A file
+     * identical: one description may know only that it is a data file and the other that it is a CSV file.  In the
+     * same way, a folder and the Unity Catalog volume (a data folder) located there are the same folder.  A file
      * and a folder with the same path name contradict one another, and that is for a steward.
      *
      * @param endOne element at end one of the duplicate link

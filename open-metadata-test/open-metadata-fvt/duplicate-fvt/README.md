@@ -50,7 +50,7 @@ open metadata archive whose entities deliberately share a qualified name.
 [DuplicateArchiveWriter](src/test/java/org/odpi/openmetadata/duplicatefvt/DuplicateArchiveWriter.java) builds
 that archive at test time, so the fixture is deterministic and no binary test data is checked in.
 
-The archive holds seven sets, each aimed at a different part of duplicate management:
+The archive holds a number of sets, each aimed at a different part of duplicate management:
 
 | Set | Contents | What it exercises |
 |---|---|---|
@@ -61,6 +61,10 @@ The archive holds seven sets, each aimed at a different part of duplicate manage
 | 5 - retired | Two `KnownDuplicate` elements whose only link is `DEPRECATED` | Mendel taking the classifications back off |
 | 6 - small cluster | Two elements, validated and classified - below the cluster size | The repository handler combining them; Mendel leaving them alone |
 | 7 - untouched | Two elements sharing a qualified name that no test ever looks up | That duplicates are combined only once something confirms them |
+| 12 - folder and volume | A `FileFolder` and a `DataFolder` with the same path name and a `DISCOVERED` link | Mendel validating the pair, and the repository handler combining elements of different types |
+| 13 - folder and volume cluster | Two `FileFolder` elements and a `DataFolder` with the same path name, validated and classified | Mendel consolidating them into a `DataFolder` |
+
+Sets 8 to 11 are described in `DuplicateFvtTestSupport`.
 
 Sets 6 and 7 exist so the retrieval tests have fixtures that nothing else rewrites underneath them.  Set 6
 doubles as the test of the cluster size threshold.  Set 7 is deliberately identical in shape to set 1 but is
