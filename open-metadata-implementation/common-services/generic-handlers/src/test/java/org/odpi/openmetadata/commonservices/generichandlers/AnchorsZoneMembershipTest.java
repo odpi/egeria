@@ -5,8 +5,10 @@ package org.odpi.openmetadata.commonservices.generichandlers;
 import org.mockito.Mockito;
 import org.mockito.invocation.InvocationOnMock;
 import org.odpi.openmetadata.commonservices.ffdc.InvalidParameterHandler;
+import org.odpi.openmetadata.commonservices.generichandlers.ffdc.GenericHandlersErrorCode;
 import org.odpi.openmetadata.commonservices.repositoryhandler.RepositoryHandler;
 import org.odpi.openmetadata.frameworks.auditlog.AuditLog;
+import org.odpi.openmetadata.frameworks.openmetadata.ffdc.InvalidParameterException;
 import org.odpi.openmetadata.frameworks.openmetadata.ffdc.PropertyServerException;
 import org.odpi.openmetadata.frameworks.openmetadata.types.OpenMetadataProperty;
 import org.odpi.openmetadata.frameworks.openmetadata.types.OpenMetadataType;
@@ -69,7 +71,7 @@ public class AnchorsZoneMembershipTest
         repository.addEntity(PLAIN, ANCHOR, List.of("old"), null);
         repository.addEntity(ZONED, ANCHOR, List.of("own"), List.of("own"));
 
-        OpenMetadataAPIAnchorHandler.AnchorsZoneCorrections corrections = repository.handler.synchronizeAnchorsZoneMembership(ANCHOR, "guid", "Referenceable", false, false, null, "test");
+        OpenMetadataAPIAnchorHandler.AnchorsZoneCorrections corrections = repository.handler.synchronizeAnchorsZoneMembership(ANCHOR, "guid", "Referenceable", false, false, false, null, "test");
 
         assertEquals(corrections.getCorrected(), 2L);
         assertEquals(corrections.getFailed(), 0L);
@@ -90,7 +92,7 @@ public class AnchorsZoneMembershipTest
         repository.addEntity(ANCHOR, ANCHOR, List.of("anchor-zone"), List.of("anchor-zone"));
         repository.addEntity(PLAIN, ANCHOR, List.of("its-old-zone"), null);
 
-        repository.handler.synchronizeAnchorsZoneMembership(PLAIN, "guid", "Referenceable", false, false, null, "test");
+        repository.handler.synchronizeAnchorsZoneMembership(PLAIN, "guid", "Referenceable", false, false, false, null, "test");
 
         assertEquals(repository.anchorsZones.get(PLAIN), List.of("anchor-zone"));
         assertFalse(repository.anchorsZones.containsKey(ANCHOR), "The anchor was changed");
@@ -137,7 +139,7 @@ public class AnchorsZoneMembershipTest
         repository.addEntity("database", ANCHOR, List.of("data-lake"), null);
         repository.addEntity("schema", "database", List.of("its-old-zone"), null);
 
-        repository.handler.synchronizeAnchorsZoneMembership("schema", "guid", "Referenceable", false, false, null, "test");
+        repository.handler.synchronizeAnchorsZoneMembership("schema", "guid", "Referenceable", false, false, false, null, "test");
 
         assertEquals(repository.anchorsZones.get("schema"), List.of("data-lake"));
     }
@@ -160,7 +162,7 @@ public class AnchorsZoneMembershipTest
         repository.addEntity("zoned-database", "server", List.of("own"), List.of("own"));
         repository.addEntity("zoned-schema", "zoned-database", List.of("own"), null);
 
-        OpenMetadataAPIAnchorHandler.AnchorsZoneCorrections corrections = repository.handler.synchronizeAnchorsZoneMembership("server", "guid", "Referenceable", false, false, null, "test");
+        OpenMetadataAPIAnchorHandler.AnchorsZoneCorrections corrections = repository.handler.synchronizeAnchorsZoneMembership("server", "guid", "Referenceable", false, false, false, null, "test");
 
         assertEquals(corrections.getCorrected(), 4L);
         assertEquals(corrections.getFailed(), 0L);
@@ -187,7 +189,7 @@ public class AnchorsZoneMembershipTest
         repository.addEntity("database", "server", List.of("new"), null);
         repository.addEntity("schema", "database", List.of("new"), null);
 
-        OpenMetadataAPIAnchorHandler.AnchorsZoneCorrections corrections = repository.handler.synchronizeAnchorsZoneMembership("server", "guid", "Referenceable", false, false, null, "test");
+        OpenMetadataAPIAnchorHandler.AnchorsZoneCorrections corrections = repository.handler.synchronizeAnchorsZoneMembership("server", "guid", "Referenceable", false, false, false, null, "test");
 
         assertEquals(corrections.getCorrected(), 1L);
         assertEquals(repository.memberSearches.get("server"), Integer.valueOf(1));
@@ -208,7 +210,7 @@ public class AnchorsZoneMembershipTest
         repository.addEntity("database", "server", List.of("data-lake"), List.of("restricted"));
         repository.addEntity("schema", "database", List.of("data-lake"), null);
 
-        repository.handler.synchronizeAnchorsZoneMembership("database", "guid", "Referenceable", false, false, null, "test");
+        repository.handler.synchronizeAnchorsZoneMembership("database", "guid", "Referenceable", false, false, false, null, "test");
 
         assertEquals(repository.anchorsZones.get("database"), List.of("restricted"));
         assertEquals(repository.anchorsZones.get("schema"), List.of("restricted"));
@@ -218,7 +220,7 @@ public class AnchorsZoneMembershipTest
         repository.addEntity("schema", "database", List.of("restricted"), null);
         repository.anchorsZones.clear();
 
-        repository.handler.synchronizeAnchorsZoneMembership("database", "guid", "Referenceable", false, false, null, "test");
+        repository.handler.synchronizeAnchorsZoneMembership("database", "guid", "Referenceable", false, false, false, null, "test");
 
         assertEquals(repository.anchorsZones.get("database"), List.of("data-lake"));
         assertEquals(repository.anchorsZones.get("schema"), List.of("data-lake"));
@@ -236,7 +238,7 @@ public class AnchorsZoneMembershipTest
         repository.addEntity("a", "b", List.of("old"), List.of("new"));
         repository.addEntity("b", "a", List.of("old"), null);
 
-        OpenMetadataAPIAnchorHandler.AnchorsZoneCorrections corrections = repository.handler.synchronizeAnchorsZoneMembership("a", "guid", "Referenceable", false, false, null, "test");
+        OpenMetadataAPIAnchorHandler.AnchorsZoneCorrections corrections = repository.handler.synchronizeAnchorsZoneMembership("a", "guid", "Referenceable", false, false, false, null, "test");
 
         assertEquals(corrections.getCorrected(), 2L);
         assertEquals(corrections.getFailed(), 0L);
@@ -258,7 +260,7 @@ public class AnchorsZoneMembershipTest
         repository.addEntity(ANCHOR, ANCHOR, List.of("old"), null);
         repository.addEntity(PLAIN, ANCHOR, List.of("old"), null);
 
-        repository.handler.synchronizeAnchorsZoneMembership(ANCHOR, "guid", "Referenceable", false, false, null, "test");
+        repository.handler.synchronizeAnchorsZoneMembership(ANCHOR, "guid", "Referenceable", false, false, false, null, "test");
 
         assertNull(repository.anchorsZones.get(ANCHOR));
         assertNull(repository.anchorsZones.get(PLAIN));
@@ -400,6 +402,138 @@ public class AnchorsZoneMembershipTest
 
 
     /**
+     * Changing the anchor's ownership updates every member, including one with zones or ownership of its own, because the
+     * ownership in the Anchors classification is always the anchor's.
+     */
+    @Test
+    public void testAnchorOwnershipChangeReachesMembers()
+    {
+        FakeRepository repository = new FakeRepository();
+
+        repository.addEntity(ANCHOR, ANCHOR, null, null);
+        repository.addEntity(PLAIN, ANCHOR, null, null);
+        repository.addEntity(ZONED, ANCHOR, List.of("own"), List.of("own"));
+        repository.setOwner(ANCHOR, "new-owner");
+        repository.setOwner(PLAIN, "member-owner");
+
+        repository.handler.synchronizeAnchorsZoneMembership(ANCHOR, "guid", "Referenceable", true, false, false, null, "test");
+
+        for (String guid : List.of(ANCHOR, PLAIN, ZONED))
+        {
+            assertEquals(repository.anchorsOwners.get(guid), "new-owner", guid);
+        }
+
+        assertEquals(repository.anchorsZones.get(ZONED), List.of("own"), "The member's own zones were changed");
+    }
+
+
+    /**
+     * A change of ownership passes down through nested anchoring until it reaches an element with its own ownership.  The
+     * members of that element take its ownership, and are not changed.
+     */
+    @Test
+    public void testOwnershipOfNestedAnchors()
+    {
+        FakeRepository repository = new FakeRepository();
+
+        repository.addEntity("server", "server", null, null);
+        repository.addEntity("database", "server", null, null);
+        repository.addEntity("schema", "database", null, null);
+        repository.addEntity("owned-database", "server", List.of("own"), List.of("own"));
+        repository.addEntity("owned-schema", "owned-database", null, null);
+        repository.setOwner("server", "server-owner");
+        repository.setOwner("owned-database", "database-owner");
+
+        repository.handler.synchronizeAnchorsZoneMembership("server", "guid", "Referenceable", true, false, false, null, "test");
+
+        assertEquals(repository.anchorsOwners.get("database"), "server-owner");
+        assertEquals(repository.anchorsOwners.get("schema"), "server-owner");
+        assertEquals(repository.anchorsOwners.get("owned-database"), "server-owner");
+        assertFalse(repository.anchorsOwners.containsKey("owned-schema"));
+
+        /*
+         * The ownership of an element that is not its own anchor is only visible in its members.
+         */
+        repository.handler.synchronizeAnchorsZoneMembership("owned-database", "guid", "Referenceable", true, false, false, null, "test");
+
+        assertEquals(repository.anchorsOwners.get("owned-schema"), "database-owner");
+    }
+
+
+    /**
+     * Removing the anchor's ownership removes it from the members.
+     */
+    @Test
+    public void testRemovedOwnership()
+    {
+        FakeRepository repository = new FakeRepository();
+
+        repository.addEntity(ANCHOR, ANCHOR, null, null);
+        repository.addEntity(PLAIN, ANCHOR, null, null);
+        repository.setRecordedOwner(ANCHOR, "old-owner");
+        repository.setRecordedOwner(PLAIN, "old-owner");
+
+        assertEquals(repository.handler.synchronizeAnchorsZoneMembership(ANCHOR, "guid", "Referenceable", true, false, false, null, "test").getCorrected(), 2L);
+        assertNull(repository.anchorsOwners.get(ANCHOR));
+        assertNull(repository.anchorsOwners.get(PLAIN));
+    }
+
+
+    /**
+     * The repository sweep corrects ownership.  It keeps the values in a memento or promise whose anchor has been deleted,
+     * since they can not be checked, but reports any other element whose anchor is missing.
+     *
+     * @throws Exception not expected
+     */
+    @Test
+    public void testSweepWithOwnershipAndMissingAnchors() throws Exception
+    {
+        for (OpenMetadataType type : List.of(OpenMetadataType.MEMENTO_CLASSIFICATION, OpenMetadataType.PROMISE_CLASSIFICATION))
+        {
+            FakeRepository repository = new FakeRepository();
+
+            repository.addEntity(ANCHOR, ANCHOR, null, null);
+            repository.addEntity(PLAIN, ANCHOR, null, null);
+            repository.setOwner(ANCHOR, "owner");
+            repository.addEntity("kept", "purged", List.of("last-zone"), null);
+            repository.setRecordedOwner("kept", "last-owner");
+            repository.addClassification("kept", type.typeName);
+
+            assertEquals(repository.handler.resynchronizeAnchorsZoneMembership("user", null, "guid", true, true, null, "test"), 2L);
+            assertEquals(repository.anchorsOwners.get(PLAIN), "owner");
+            assertFalse(repository.anchorsOwners.containsKey("kept"), "The last known values were changed");
+
+            repository.addEntity("orphan", "purged", null, null);
+
+            expectThrows(PropertyServerException.class, () -> repository.handler.resynchronizeAnchorsZoneMembership("user", null, "guid", true, true, null, "test"));
+        }
+    }
+
+
+    /**
+     * A new element that is its own anchor records its own ownership.  One that is anchored to another element keeps the
+     * ownership of its anchor.
+     */
+    @Test
+    public void testOwnershipOfNewElement()
+    {
+        OMRSRepositoryHelper repositoryHelper = Mockito.mock(OMRSRepositoryHelper.class, FakeRepository::answerRepositoryHelper);
+        Classification       ownership        = FakeRepository.getOwnership("own-owner");
+        Classification       selfAnchored     = FakeRepository.getClassification(OpenMetadataType.ANCHORS_CLASSIFICATION.typeName, null, List.of("zone"));
+        Classification       anchored         = FakeRepository.getClassification(OpenMetadataType.ANCHORS_CLASSIFICATION.typeName, ANCHOR, null);
+
+        anchored.setProperties(AnchorsOwnership.setOwnership(anchored.getProperties(), new AnchorsOwnership("anchor-owner", null, null, null), repositoryHelper, "test"));
+
+        Classification aligned = AnchorsZoneMembership.alignNewClassifications(List.of(selfAnchored, ownership), repositoryHelper, "test").get(0);
+
+        assertEquals(AnchorsOwnership.getOwnership(aligned, repositoryHelper, "test"), new AnchorsOwnership("own-owner", null, null, List.of("own-owner")));
+        assertEquals(AnchorsZoneMembership.getZones(aligned, repositoryHelper, "test"), List.of("zone"));
+
+        assertSame(AnchorsZoneMembership.alignNewClassifications(List.of(anchored, ownership), repositoryHelper, "test").get(0), anchored);
+    }
+
+
+    /**
      * The zone filter leaves out elements whose Anchors classification lists zones, none of them readable:
      * NONE of [Anchors where zoneMembership is set and NONE of (zoneMembership IN readable zones)].
      */
@@ -467,6 +601,7 @@ public class AnchorsZoneMembershipTest
     {
         final Map<String, EntityDetail>  entities       = new LinkedHashMap<>();
         final Map<String, List<String>>  anchorsZones   = new HashMap<>();
+        final Map<String, String>        anchorsOwners  = new HashMap<>();
         final Map<String, Integer>       retrievals     = new HashMap<>();
         final Map<String, Integer>       memberSearches = new HashMap<>();
         final Set<String>                refusedUpdates = new HashSet<>();
@@ -518,6 +653,63 @@ public class AnchorsZoneMembershipTest
 
             entity.setClassifications(classifications);
             entities.put(guid, entity);
+        }
+
+
+        /**
+         * Give an entity an Ownership classification.
+         */
+        void setOwner(String guid, String owner)
+        {
+            List<Classification> classifications = new ArrayList<>(entities.get(guid).getClassifications());
+
+            classifications.add(getOwnership(owner));
+            entities.get(guid).setClassifications(classifications);
+        }
+
+
+        /**
+         * Set the ownership in an entity's Anchors classification.
+         */
+        void setRecordedOwner(String guid, String owner)
+        {
+            List<Classification> classifications = new ArrayList<>(entities.get(guid).getClassifications());
+            Classification       anchors         = new Classification(classifications.get(0));
+            InstanceProperties   properties      = anchors.getProperties();
+            InstanceProperties   ownership       = getOwnership(owner).getProperties();
+
+            properties.setProperty(OpenMetadataProperty.OWNER.name, ownership.getPropertyValue(OpenMetadataProperty.OWNER.name));
+            properties.setProperty(OpenMetadataProperty.USER_IDS.name, ownership.getPropertyValue(OpenMetadataProperty.USER_IDS.name));
+            anchors.setProperties(properties);
+            classifications.set(0, anchors);
+            entities.get(guid).setClassifications(classifications);
+        }
+
+
+        /**
+         * Give an entity a classification with no properties.
+         */
+        void addClassification(String guid, String name)
+        {
+            List<Classification> classifications = new ArrayList<>(entities.get(guid).getClassifications());
+
+            classifications.add(getClassification(name, null, null));
+            entities.get(guid).setClassifications(classifications);
+        }
+
+
+        static Classification getOwnership(String owner)
+        {
+            Classification         ownership  = getClassification(OpenMetadataType.OWNERSHIP_CLASSIFICATION.typeName, null, null);
+            InstanceProperties     properties = new InstanceProperties();
+            PrimitivePropertyValue ownerValue = new PrimitivePropertyValue();
+
+            ownerValue.setPrimitiveValue(owner);
+            properties.setProperty(OpenMetadataProperty.OWNER.name, ownerValue);
+            properties.setProperty(OpenMetadataProperty.USER_IDS.name, getArray(List.of(owner)));
+            ownership.setProperties(properties);
+
+            return ownership;
         }
 
 
@@ -574,6 +766,12 @@ public class AnchorsZoneMembershipTest
             {
                 case "getEntityByGUID":
                     retrievals.merge((String)args[1], 1, Integer::sum);
+
+                    if ("purged".equals(args[1]))
+                    {
+                        throw new InvalidParameterException(GenericHandlersErrorCode.MULTIPLE_ENTITIES_FOUND.getMessageDefinition(), "test", "test", "guid");
+                    }
+
                     return entities.get((String)args[1]);
 
                 case "findEntities":
@@ -614,7 +812,11 @@ public class AnchorsZoneMembershipTest
                         throw new IllegalStateException("No home repository is connected for " + guid);
                     }
 
-                    anchorsZones.put(guid, answerGetStringArray(properties));
+                    anchorsZones.put(guid, answerGetStringArray(OpenMetadataProperty.ZONE_MEMBERSHIP.name, properties));
+
+                    PrimitivePropertyValue ownerValue = (PrimitivePropertyValue)properties.getPropertyValue(OpenMetadataProperty.OWNER.name);
+
+                    anchorsOwners.put(guid, ownerValue == null ? null : ownerValue.getPrimitiveValue().toString());
                     return null;
             }
 
@@ -655,11 +857,11 @@ public class AnchorsZoneMembershipTest
         }
 
 
-        static List<String> answerGetStringArray(InstanceProperties properties)
+        static List<String> answerGetStringArray(String propertyName, InstanceProperties properties)
         {
             if (properties != null)
             {
-                InstancePropertyValue value = properties.getPropertyValue(OpenMetadataProperty.ZONE_MEMBERSHIP.name);
+                InstancePropertyValue value = properties.getPropertyValue(propertyName);
 
                 if (value instanceof ArrayPropertyValue arrayValue)
                 {
@@ -697,10 +899,20 @@ public class AnchorsZoneMembershipTest
                     return null;
 
                 case "getStringArrayProperty":
-                    return answerGetStringArray((InstanceProperties)args[2]);
+                    return answerGetStringArray((String)args[1], (InstanceProperties)args[2]);
 
                 case "getClassificationFromEntity":
                     return AnchorsZoneMembership.getClassification((EntitySummary)args[1], (String)args[2]);
+
+                case "addStringPropertyToInstance":
+                    if (args[3] != null)
+                    {
+                        PrimitivePropertyValue stringValue = new PrimitivePropertyValue();
+
+                        stringValue.setPrimitiveValue(args[3]);
+                        ((InstanceProperties)args[1]).setProperty((String)args[2], stringValue);
+                    }
+                    return args[1];
 
                 case "addStringArrayPropertyToInstance":
                     InstanceProperties properties = (args[1] == null) ? new InstanceProperties() : (InstanceProperties)args[1];

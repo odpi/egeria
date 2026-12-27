@@ -17,6 +17,9 @@ import org.odpi.openmetadata.frameworks.opensurvey.SurveyDatabaseElementResolver
 import org.odpi.openmetadata.frameworks.opensurvey.SurveyActionServiceConnector;
 import org.odpi.openmetadata.frameworks.opensurvey.SurveyAssetStore;
 import org.odpi.openmetadata.frameworks.opensurvey.controls.AnalysisStep;
+import org.odpi.openmetadata.frameworks.opensurvey.controls.SurveyActionGuard;
+import org.odpi.openmetadata.frameworks.opensurvey.ffdc.OSFAuditCode;
+import org.odpi.openmetadata.frameworks.opensurvey.measurements.DatabaseAccessStatus;
 
 import javax.sql.DataSource;
 import java.sql.Connection;
@@ -24,7 +27,9 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
@@ -84,10 +89,20 @@ public class OracleServerSurveyActionService extends SurveyActionServiceConnecto
              */
             final String sqlCommand1 = "SELECT name, open_mode FROM v$pdbs WHERE name != 'PDB$SEED'";
 
-            List<String> validDatabases = new ArrayList<>();
+            List<String> excludedDatabases = super.getArrayRequestOrConfigurationProperty(OracleConfigurationProperty.EXCLUDE_DATABASE_LIST.getName(),
+                                                                                          Collections.emptyList());
 
-            OracleDatabaseStatsExtractor statsExtractor  = null;
-            List<String>                 surveyDatabases = new ArrayList<>();
+            List<String> includedDatabases = super.getArrayRequestOrConfigurationProperty(OracleConfigurationProperty.INCLUDE_DATABASE_LIST.getName(),
+                                                                                          null);
+
+            /*
+             * Every database that the survey should cover is listed here with its status, whether or not the
+             * survey is able to connect to it.
+             */
+            Map<String, DatabaseAccessStatus> databaseStatuses = new LinkedHashMap<>();
+            boolean                           databasesFound   = false;
+
+            OracleDatabaseStatsExtractor statsExtractor = null;
 
             DataSource jdbcDataSource = assetConnector.getDataSource();
             try (Connection jdbcConnection = jdbcDataSource.getConnection())
@@ -103,47 +118,58 @@ public class OracleServerSurveyActionService extends SurveyActionServiceConnecto
                 {
                     while (resultSet.next())
                     {
-                        /*
-                         * This test removes PDBs that are not currently open for read/write connections.
-                         */
-                        if ("READ WRITE".equals(resultSet.getString("open_mode")))
-                        {
-                            String databaseName = resultSet.getString("name");
+                        String databaseName = resultSet.getString("name");
+                        String openMode     = resultSet.getString("open_mode");
 
-                            validDatabases.add(databaseName);
+                        databasesFound = true;
+
+                        if (surveyContext.elementShouldBeSurveyed(databaseName, excludedDatabases, includedDatabases))
+                        {
+                            /*
+                             * The survey only reads, so a PDB that is open READ ONLY can be surveyed as well as one
+                             * that is READ WRITE.  Whether the userId has access to the PDB is not known until
+                             * the survey tries to connect to it.
+                             */
+                            if (OracleUtils.isOpen(openMode))
+                            {
+                                databaseStatuses.put(databaseName, DatabaseAccessStatus.MEASURED);
+                            }
+                            else
+                            {
+                                databaseStatuses.put(databaseName, DatabaseAccessStatus.NOT_OPEN);
+
+                                logRecord(methodName, OSFAuditCode.DATABASE_NOT_OPEN.getMessageDefinition(surveyActionServiceName,
+                                                                                                          databaseName,
+                                                                                                          assetStore.getQualifiedName(),
+                                                                                                          openMode));
+                            }
                         }
                     }
                 }
 
-                if (validDatabases.isEmpty())
+                if (! databasesFound)
                 {
-                    logRecord(methodName, OracleAuditCode.NO_DATABASES.getMessageDefinition(surveyActionServiceName,
-                                                                                              assetStore.getQualifiedName(),
-                                                                                              assetStore.getAssetGUID()));
+                    /*
+                     * The survey has worked correctly, but its report is empty.  The completion message, which is
+                     * also written to the audit log, explains the likely cause.
+                     */
+                    surveyContext.recordCompletionStatus(SurveyActionGuard.SURVEY_COMPLETED.getCompletionStatus(),
+                                                         Collections.singletonList(SurveyActionGuard.SURVEY_COMPLETED.getName()),
+                                                         null,
+                                                         null,
+                                                         OracleAuditCode.DATABASES_NOT_VISIBLE.getMessageDefinition(surveyActionServiceName,
+                                                                                                                    assetStore.getQualifiedName(),
+                                                                                                                    assetConnector.getConnection().getUserId()));
                 }
                 else
                 {
-                    List<String> excludedDatabases = super.getArrayRequestOrConfigurationProperty(OracleConfigurationProperty.EXCLUDE_DATABASE_LIST.getName(),
-                                                                                                  Collections.emptyList());
-
-                    List<String> includedDatabases = super.getArrayRequestOrConfigurationProperty(OracleConfigurationProperty.INCLUDE_DATABASE_LIST.getName(),
-                                                                                                  null);
-
-                    for (String databaseName : validDatabases)
-                    {
-                        if (surveyContext.elementShouldBeSurveyed(databaseName, excludedDatabases, includedDatabases))
-                        {
-                            surveyDatabases.add(databaseName);
-                        }
-                    }
-
                     List<String> excludedSchemas = super.getArrayRequestOrConfigurationProperty(OracleConfigurationProperty.EXCLUDE_SCHEMA_NAMES.getName(),
                                                                                                 null);
 
                     List<String> includedSchemas = super.getArrayRequestOrConfigurationProperty(OracleConfigurationProperty.INCLUDE_SCHEMA_NAMES.getName(),
                                                                                                 null);
 
-                    statsExtractor = new OracleDatabaseStatsExtractor(surveyDatabases,
+                    statsExtractor = new OracleDatabaseStatsExtractor(new ArrayList<>(databaseStatuses.keySet()),
                                                                       excludedSchemas,
                                                                       includedSchemas,
                                                                       this,
@@ -151,6 +177,11 @@ public class OracleServerSurveyActionService extends SurveyActionServiceConnecto
                                                                       surveyActionServiceName);
 
                     statsExtractor.getDatabaseStatistics(jdbcConnection);
+
+                    for (String databaseName : databaseStatuses.keySet())
+                    {
+                        statsExtractor.setAccessStatus(databaseName, databaseStatuses.get(databaseName));
+                    }
                 }
             }
 
@@ -163,20 +194,33 @@ public class OracleServerSurveyActionService extends SurveyActionServiceConnecto
                 if (super.isFinalAnalysisStep())
                 {
                     this.addAnnotations(statsExtractor.getDatabaseAnnotations(), annotationStore);
+                    super.recordDatabasesNotSurveyed(databaseStatuses, "databases");
                     return;
                 }
 
                 annotationStore.setAnalysisStep(AnalysisStep.PRODUCE_INVENTORY.getName());
 
-                for (String databaseName : surveyDatabases)
+                for (String databaseName : databaseStatuses.keySet())
                 {
                     if (! super.isActive())
                     {
                         break;
                     }
 
-                    this.surveyDatabase(assetConnector, databaseName, statsExtractor, annotationStore);
+                    if (databaseStatuses.get(databaseName) == DatabaseAccessStatus.MEASURED)
+                    {
+                        databaseStatuses.put(databaseName, this.surveyDatabase(assetConnector, databaseName, statsExtractor, annotationStore));
+                    }
+                    else
+                    {
+                        /*
+                         * The survey report shows why the database was not surveyed.
+                         */
+                        this.addAnnotations(statsExtractor.getAnnotations(databaseName), annotationStore);
+                    }
                 }
+
+                super.recordDatabasesNotSurveyed(databaseStatuses, "databases");
             }
         }
         catch (ConnectorCheckedException error)
@@ -200,14 +244,13 @@ public class OracleServerSurveyActionService extends SurveyActionServiceConnecto
      * @param databaseName name of the pluggable database to survey
      * @param statsExtractor extractor holding the server-level statistics for the pluggable database
      * @param annotationStore destination for the annotations
+     * @return SURVEYED; or the reason why the database could not be surveyed
      */
-    private void surveyDatabase(JDBCResourceConnector        serverConnector,
-                                String                       databaseName,
-                                OracleDatabaseStatsExtractor statsExtractor,
-                                AnnotationStore              annotationStore)
+    private DatabaseAccessStatus surveyDatabase(JDBCResourceConnector        serverConnector,
+                                                String                       databaseName,
+                                                OracleDatabaseStatsExtractor statsExtractor,
+                                                AnnotationStore              annotationStore)
     {
-        final String methodName = "surveyDatabase";
-
         JDBCResourceConnector databaseConnector = null;
 
         try
@@ -222,13 +265,12 @@ public class OracleServerSurveyActionService extends SurveyActionServiceConnecto
             }
 
             this.addAnnotations(statsExtractor.getAnnotations(databaseName), annotationStore);
+
+            return DatabaseAccessStatus.SURVEYED;
         }
         catch (Exception error)
         {
-            logRecord(methodName, OracleAuditCode.DATABASE_NOT_SURVEYED.getMessageDefinition(surveyActionServiceName,
-                                                                                             databaseName,
-                                                                                             error.getClass().getName(),
-                                                                                             error.getMessage()));
+            return this.recordFailure(serverConnector, databaseName, statsExtractor, annotationStore, error);
         }
         finally
         {
@@ -246,6 +288,86 @@ public class OracleServerSurveyActionService extends SurveyActionServiceConnecto
                 }
             }
         }
+    }
+
+
+    /**
+     * Log that a pluggable database could not be surveyed, and record the reason in the pluggable database's results.
+     *
+     * @param serverConnector connector to the server
+     * @param databaseName name of the pluggable database
+     * @param statsExtractor extractor holding the statistics for the pluggable database
+     * @param error exception that stopped the survey of the pluggable database
+     * @return reason why the pluggable database could not be surveyed
+     */
+    private DatabaseAccessStatus logFailure(JDBCResourceConnector        serverConnector,
+                                            String                       databaseName,
+                                            OracleDatabaseStatsExtractor statsExtractor,
+                                            Exception                    error)
+    {
+        final String methodName = "logFailure";
+
+        DatabaseAccessStatus accessStatus;
+
+        if (OracleUtils.isAccessDenied(error))
+        {
+            accessStatus = DatabaseAccessStatus.NO_ACCESS;
+
+            logRecord(methodName, OracleAuditCode.NO_DATABASE_ACCESS.getMessageDefinition(surveyActionServiceName,
+                                                                                          databaseName,
+                                                                                          serverConnector.getConnection().getEndpoint().getNetworkAddress(),
+                                                                                          serverConnector.getConnection().getUserId()));
+        }
+        else
+        {
+            accessStatus = DatabaseAccessStatus.FAILED;
+
+            logRecord(methodName, OracleAuditCode.DATABASE_NOT_SURVEYED.getMessageDefinition(surveyActionServiceName,
+                                                                                             databaseName,
+                                                                                             error.getClass().getName(),
+                                                                                             error.getMessage()));
+        }
+
+        statsExtractor.setAccessStatus(databaseName, accessStatus);
+
+        return accessStatus;
+    }
+
+
+    /**
+     * Record that a pluggable database could not be surveyed, both in the audit log and in the survey report.  The report
+     * includes any statistics about the pluggable database that have already been gathered.
+     *
+     * @param serverConnector connector to the server
+     * @param databaseName name of the pluggable database
+     * @param statsExtractor extractor holding the statistics for the pluggable database
+     * @param annotationStore destination for the annotation
+     * @param error exception that stopped the survey of the pluggable database
+     * @return reason why the pluggable database could not be surveyed
+     */
+    private DatabaseAccessStatus recordFailure(JDBCResourceConnector        serverConnector,
+                                               String                       databaseName,
+                                               OracleDatabaseStatsExtractor statsExtractor,
+                                               AnnotationStore              annotationStore,
+                                               Exception                    error)
+    {
+        final String methodName = "recordFailure";
+
+        DatabaseAccessStatus accessStatus = this.logFailure(serverConnector, databaseName, statsExtractor, error);
+
+        try
+        {
+            this.addAnnotations(statsExtractor.getAnnotations(databaseName), annotationStore);
+        }
+        catch (Exception annotationError)
+        {
+            logRecord(methodName, OracleAuditCode.DATABASE_NOT_SURVEYED.getMessageDefinition(surveyActionServiceName,
+                                                                                             databaseName,
+                                                                                             annotationError.getClass().getName(),
+                                                                                             annotationError.getMessage()));
+        }
+
+        return accessStatus;
     }
 
 
@@ -294,28 +416,9 @@ public class OracleServerSurveyActionService extends SurveyActionServiceConnecto
     private JDBCResourceConnector getDatabaseConnector(JDBCResourceConnector serverConnector,
                                                        String                databaseName) throws Exception
     {
-        String serverNetworkAddress = serverConnector.getConnection().getEndpoint().getNetworkAddress();
-        String databaseSpecificURL  = OracleUtils.getDatabaseURL(serverNetworkAddress, databaseName);
-
-        org.odpi.openmetadata.frameworks.connectors.properties.beans.Connection databaseConnectionDetails =
-                new org.odpi.openmetadata.frameworks.connectors.properties.beans.Connection(serverConnector.getConnection());
-
-        /*
-         * The Connection copy constructor only takes a shallow copy of the endpoint, so mutating
-         * databaseConnectionDetails.getEndpoint() in place would also corrupt the endpoint shared with
-         * serverConnector's own connection - and every survey after the first would then be built from an
-         * already-substituted URL instead of the original server URL.  Taking an explicit copy of the
-         * endpoint avoids that.
-         */
-        org.odpi.openmetadata.frameworks.connectors.properties.beans.Endpoint databaseEndpoint =
-                new org.odpi.openmetadata.frameworks.connectors.properties.beans.Endpoint(databaseConnectionDetails.getEndpoint());
-
-        databaseEndpoint.setNetworkAddress(databaseSpecificURL);
-        databaseConnectionDetails.setEndpoint(databaseEndpoint);
-
         ConnectorBroker connectorBroker = new ConnectorBroker(auditLog);
 
-        JDBCResourceConnector newConnector = (JDBCResourceConnector) connectorBroker.getConnector(databaseConnectionDetails);
+        JDBCResourceConnector newConnector = (JDBCResourceConnector) connectorBroker.getConnector(OracleUtils.getDatabaseConnection(serverConnector.getConnection(), databaseName));
 
         /*
          * Track the connector before it is started so that a connector whose start() fails is still released

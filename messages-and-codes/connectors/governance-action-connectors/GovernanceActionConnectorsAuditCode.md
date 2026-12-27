@@ -71,7 +71,7 @@ The GovernanceActionConnectorsAuditCode is used to define the message content fo
 | [GOVERNANCE-ACTION-CONNECTORS-0050](#governance-action-connectors-0050) | INFO | The {0} governance action service is setting the origin of element {1} to organization {2} (organizationPropertyName={3}) and business capability {4} (businessCapabilityPropertyName={5}) |
 | [GOVERNANCE-ACTION-CONNECTORS-0051](#governance-action-connectors-0051) | ERROR | The {0} governance action service has not been supplied with any acceptable type names in either its configuration properties or its request parameters |
 | [GOVERNANCE-ACTION-CONNECTORS-0052](#governance-action-connectors-0052) | INFO | The {0} governance action service has detected action targets that are not of an acceptable type: {1}.  The acceptable types are {2} |
-| [GOVERNANCE-ACTION-CONNECTORS-0053](#governance-action-connectors-0053) | INFO | The {0} governance action service is checking the governance zones held in the Anchors classifications of {1} |
+| [GOVERNANCE-ACTION-CONNECTORS-0053](#governance-action-connectors-0053) | INFO | The {0} governance action service is checking the governance zones and anchor ownership held in the Anchors classifications of {1} |
 | [GOVERNANCE-ACTION-CONNECTORS-0054](#governance-action-connectors-0054) | INFO | The {0} governance action service has corrected the governance zones in {1} Anchors classifications |
 | [GOVERNANCE-ACTION-CONNECTORS-0055](#governance-action-connectors-0055) | ERROR | The {0} governance action service could not check or correct every Anchors classification of {1}: {2} |
 | [GOVERNANCE-ACTION-CONNECTORS-0056](#governance-action-connectors-0056) | INFO | The {0} watchdog action service is waiting for {1} to dos to finish: {2} |
@@ -1214,7 +1214,7 @@ Validate that the governance action process is responding to the guard as expect
 
 ### GOVERNANCE-ACTION-CONNECTORS-0053
 
-> The {0} governance action service is checking the governance zones held in the Anchors classifications of {1}
+> The {0} governance action service is checking the governance zones and anchor ownership held in the Anchors classifications of {1}
 
 |  |  |
 |---|---|
@@ -1225,7 +1225,7 @@ Validate that the governance action process is responding to the guard as expect
 
 **System action**
 
-The governance action service asks the metadata access server to compare the zones held in each Anchors classification with the zones that govern its element, and to correct those that differ.
+The governance action service asks the metadata access server to compare the zones and ownership held in each Anchors classification with the zones that govern its element and the ownership of its anchor, and to correct those that differ.
 
 **User action**
 

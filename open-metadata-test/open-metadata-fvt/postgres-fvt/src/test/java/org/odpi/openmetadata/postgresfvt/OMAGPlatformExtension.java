@@ -33,10 +33,14 @@ import org.springframework.boot.web.servlet.context.ServletWebServerApplicationC
 import org.springframework.context.ConfigurableApplicationContext;
 
 import java.io.File;
+import java.sql.Connection;
+import java.sql.DriverManager;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.LinkedHashSet;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * OMAGPlatformExtension stands up the whole deployment that the PostgreSQL connectors are designed to run
@@ -101,6 +105,13 @@ public class OMAGPlatformExtension implements BeforeAllCallback, ExtensionContex
     public static final String INTEGRATION_DAEMON_NAME = "postgresFvtIntegrationDaemon";
 
     /**
+     * The integration daemon running the Core content pack's database integration group, which is where the JDBC
+     * Database Cataloguer runs.  It is only started for the tests that need it - see
+     * {@link #startJDBCIntegrationDaemon()}.
+     */
+    public static final String JDBC_INTEGRATION_DAEMON_NAME = "postgresFvtJDBCIntegrationDaemon";
+
+    /**
      * The view server running the Automated Curation OMVS.
      */
     public static final String VIEW_SERVER_NAME = "postgresFvtViewServer";
@@ -129,7 +140,10 @@ public class OMAGPlatformExtension implements BeforeAllCallback, ExtensionContex
      */
     private static final List<String> ARCHIVE_FILES = List.of("OpenMetadataTypes.omarchive",
                                                               "CoreContentPack.omarchive",
-                                                              "PostgresContentPack.omarchive");
+                                                              "PostgresContentPack.omarchive",
+                                                              "MSSQLContentPack.omarchive",
+                                                              "OracleContentPack.omarchive",
+                                                              "DB2LUWContentPack.omarchive");
 
     /**
      * The integration group this suite's integration daemon runs, and the engines its engine host runs.  They
@@ -144,11 +158,17 @@ public class OMAGPlatformExtension implements BeforeAllCallback, ExtensionContex
      */
     static final IntegrationGroupDefinition INTEGRATION_GROUP = IntegrationGroupDefinition.POSTGRES;
 
+    static final IntegrationGroupDefinition JDBC_INTEGRATION_GROUP = IntegrationGroupDefinition.DATABASE;
+
     static final List<GovernanceEngineDefinition> GOVERNANCE_ENGINES = List.of(GovernanceEngineDefinition.POSTGRES_SURVEY_ENGINE,
                                                                                GovernanceEngineDefinition.POSTGRES_GOVERNANCE_ENGINE,
-                                                                               GovernanceEngineDefinition.STEWARDSHIP_ENGINE);
+                                                                               GovernanceEngineDefinition.STEWARDSHIP_ENGINE,
+                                                                               GovernanceEngineDefinition.MSSQL_GOVERNANCE_ENGINE,
+                                                                               GovernanceEngineDefinition.ORACLE_GOVERNANCE_ENGINE,
+                                                                               GovernanceEngineDefinition.DB2LUW_GOVERNANCE_ENGINE);
 
     private static volatile boolean               started = false;
+    private static final    Set<String>           extraIntegrationDaemons = new LinkedHashSet<>();
     private static volatile Exception             startupFailure;
     private static ConfigurableApplicationContext platformContext;
     private static String                         platformURLRoot;
@@ -323,7 +343,9 @@ public class OMAGPlatformExtension implements BeforeAllCallback, ExtensionContex
                 PostgresFvtTestSupport.prepareServerUnderTest();
 
                 configureEngineHost();
-                configureIntegrationDaemon();
+                configureIntegrationDaemon(INTEGRATION_DAEMON_NAME,
+                                           "Integration daemon running the PostgreSQL content pack's integration group.",
+                                           INTEGRATION_GROUP);
                 configureViewServer();
 
                 startServer(platformServicesClient, ENGINE_HOST_NAME);
@@ -334,7 +356,7 @@ public class OMAGPlatformExtension implements BeforeAllCallback, ExtensionContex
                  * An activated governance server is not yet a ready one - see the class comment.
                  */
                 waitForGovernanceEngines();
-                waitForIntegrationGroup();
+                waitForIntegrationGroup(INTEGRATION_DAEMON_NAME, INTEGRATION_GROUP);
 
                 started = true;
             }
@@ -385,7 +407,7 @@ public class OMAGPlatformExtension implements BeforeAllCallback, ExtensionContex
      * @return client
      * @throws Exception the platform is not answering
      */
-    private PlatformServicesClient getPlatformServicesClient() throws Exception
+    private static PlatformServicesClient getPlatformServicesClient() throws Exception
     {
         PlatformServicesClient platformServicesClient = new PlatformServicesClient("postgres-fvt Platform",
                                                                                    platformURLRoot,
@@ -568,12 +590,17 @@ public class OMAGPlatformExtension implements BeforeAllCallback, ExtensionContex
      * read from the metadata access store at start-up - so this configuration would be unchanged if another
      * connector were added to the group tomorrow.
      *
+     * @param integrationDaemonName name of the integration daemon to configure
+     * @param description description of the integration daemon
+     * @param integrationGroup integration group for it to run
      * @throws Exception any problem configuring the server is fatal to the whole run
      */
-    private void configureIntegrationDaemon() throws Exception
+    private static void configureIntegrationDaemon(String                     integrationDaemonName,
+                                                   String                     description,
+                                                   IntegrationGroupDefinition integrationGroup) throws Exception
     {
         IntegrationDaemonConfigurationClient configurationClient =
-                new IntegrationDaemonConfigurationClient(INTEGRATION_DAEMON_NAME,
+                new IntegrationDaemonConfigurationClient(integrationDaemonName,
                                                         platformURLRoot,
                                                         null,
                                                         null,
@@ -585,7 +612,7 @@ public class OMAGPlatformExtension implements BeforeAllCallback, ExtensionContex
 
         configurationClient.setServerUserId(USER_ID);
         configurationClient.setBasicServerProperties("Egeria postgres-fvt",
-                                                     "Integration daemon running the PostgreSQL content pack's integration group.",
+                                                     description,
                                                      USER_ID,
                                                      "org.odpi.openmetadata.adapters.connectors.secretsstore.yaml.YAMLSecretsStoreProvider",
                                                      "build/postgres-fvt-data/secrets.omsecrets",
@@ -597,7 +624,7 @@ public class OMAGPlatformExtension implements BeforeAllCallback, ExtensionContex
 
         IntegrationGroupConfig integrationGroupConfig = new IntegrationGroupConfig();
 
-        integrationGroupConfig.setIntegrationGroupQualifiedName(INTEGRATION_GROUP.getQualifiedName());
+        integrationGroupConfig.setIntegrationGroupQualifiedName(integrationGroup.getQualifiedName());
         integrationGroupConfig.setOMAGServerName(METADATA_STORE_NAME);
         integrationGroupConfig.setOMAGServerPlatformRootURL(platformURLRoot);
 
@@ -658,7 +685,7 @@ public class OMAGPlatformExtension implements BeforeAllCallback, ExtensionContex
      * @param configurationClient client for the server being configured
      * @throws Exception problem talking to the admin services
      */
-    private void addAuditLogDestinations(OMAGServerConfigurationClient configurationClient) throws Exception
+    private static void addAuditLogDestinations(OMAGServerConfigurationClient configurationClient) throws Exception
     {
         configurationClient.addConsoleAuditLogDestination(new ArrayList<>());
         configurationClient.addSLF4JAuditLogDestination(new ArrayList<>());
@@ -696,8 +723,8 @@ public class OMAGPlatformExtension implements BeforeAllCallback, ExtensionContex
      * @param serverName server to start
      * @throws Exception the server did not start
      */
-    private void startServer(PlatformServicesClient platformServicesClient,
-                             String                 serverName) throws Exception
+    private static void startServer(PlatformServicesClient platformServicesClient,
+                                    String                 serverName) throws Exception
     {
         platformServicesClient.activateWithStoredConfig(serverName);
 
@@ -778,11 +805,14 @@ public class OMAGPlatformExtension implements BeforeAllCallback, ExtensionContex
      * runtime classpath.  Either way the run cannot do what it is here to do, so both are reported now with
      * the connector's own failing exception message rather than being left for a test to trip over later.
      *
+     * @param integrationDaemonName integration daemon running the group
+     * @param integrationGroup integration group to wait for
      * @throws Exception the integration group did not start
      */
-    private void waitForIntegrationGroup() throws Exception
+    private static void waitForIntegrationGroup(String                     integrationDaemonName,
+                                                IntegrationGroupDefinition integrationGroup) throws Exception
     {
-        IntegrationDaemon integrationDaemon = getIntegrationDaemonClient();
+        IntegrationDaemon integrationDaemon = getIntegrationDaemonClient(integrationDaemonName);
 
         long timeoutMilliseconds = getLongProperty("postgres.fvt.governance.server.timeout.seconds", 180) * 1000;
         long pollMilliseconds    = getLongProperty("postgres.fvt.governance.server.poll.seconds", 2) * 1000;
@@ -805,7 +835,7 @@ public class OMAGPlatformExtension implements BeforeAllCallback, ExtensionContex
                  * groups from the metadata access store after start-up returns, so an early poll landing
                  * before that is ordinary, not a failure.
                  */
-                summary = integrationDaemon.getIntegrationGroupSummary(INTEGRATION_GROUP.getQualifiedName());
+                summary = integrationDaemon.getIntegrationGroupSummary(integrationGroup.getQualifiedName());
             }
             catch (Exception notReadyYet)
             {
@@ -826,14 +856,14 @@ public class OMAGPlatformExtension implements BeforeAllCallback, ExtensionContex
                         if (connectorReport.getFailingExceptionMessage() != null)
                         {
                             throw new IllegalStateException("Integration connector " + connectorReport.getConnectorName() + " in group "
-                                                                    + INTEGRATION_GROUP.getQualifiedName() + " failed to start: "
+                                                                    + integrationGroup.getQualifiedName() + " failed to start: "
                                                                     + connectorReport.getFailingExceptionMessage()
                                                                     + ".  If this is a class loading problem, the connector's module is"
                                                                     + " missing from postgres-fvt's test runtime classpath.");
                         }
                     }
 
-                    System.out.println("postgres-fvt: integration group " + INTEGRATION_GROUP.getQualifiedName() + " running with "
+                    System.out.println("postgres-fvt: integration group " + integrationGroup.getQualifiedName() + " running with "
                                                + connectorReports.size() + " connector(s)");
                     return;
                 }
@@ -842,10 +872,10 @@ public class OMAGPlatformExtension implements BeforeAllCallback, ExtensionContex
             Thread.sleep(pollMilliseconds);
         }
 
-        throw new IllegalStateException("Integration group " + INTEGRATION_GROUP.getQualifiedName() + " on " + INTEGRATION_DAEMON_NAME
+        throw new IllegalStateException("Integration group " + integrationGroup.getQualifiedName() + " on " + integrationDaemonName
                                                 + " did not reach RUNNING with connectors within " + (timeoutMilliseconds / 1000)
-                                                + " seconds (last known status: " + lastKnownStatus + ").  Check that the PostgreSQL"
-                                                + " content pack loaded into " + METADATA_STORE_NAME + ".");
+                                                + " seconds (last known status: " + lastKnownStatus + ").  Check that the content"
+                                                + " packs loaded into " + METADATA_STORE_NAME + ".");
     }
 
 
@@ -871,7 +901,87 @@ public class OMAGPlatformExtension implements BeforeAllCallback, ExtensionContex
      */
     public static IntegrationDaemon getIntegrationDaemonClient() throws Exception
     {
-        return new IntegrationDaemon(INTEGRATION_DAEMON_NAME, platformURLRoot, null, null, null, USER_ID, null);
+        return getIntegrationDaemonClient(INTEGRATION_DAEMON_NAME);
+    }
+
+
+    /**
+     * Return a client for one of the integration daemons.
+     *
+     * @param integrationDaemonName name of the integration daemon
+     * @return client
+     * @throws Exception problem creating the client
+     */
+    static IntegrationDaemon getIntegrationDaemonClient(String integrationDaemonName) throws Exception
+    {
+        return new IntegrationDaemon(integrationDaemonName, platformURLRoot, null, null, null, USER_ID, null);
+    }
+
+
+    /**
+     * Start the integration daemon that runs the JDBC Database Cataloguer, and wait for it to be ready.
+     * <br>
+     * The PostgreSQL Server Cataloguer hands every database it catalogues on to the JDBC Database Cataloguer.  It
+     * is not run for the whole suite because most tests catalogue the database that holds Egeria's repository, and
+     * it would work through every schema in it while those tests were deleting what it was creating.
+     *
+     * @throws Exception the integration daemon did not start
+     */
+    static void startJDBCIntegrationDaemon() throws Exception
+    {
+        startIntegrationDaemon(JDBC_INTEGRATION_DAEMON_NAME,
+                               "Integration daemon running the JDBC Database Cataloguer.",
+                               JDBC_INTEGRATION_GROUP);
+    }
+
+
+    /**
+     * Stop the integration daemon that runs the JDBC Database Cataloguer, if it is running.
+     *
+     * @throws Exception the integration daemon did not stop
+     */
+    static void stopJDBCIntegrationDaemon() throws Exception
+    {
+        stopIntegrationDaemon(JDBC_INTEGRATION_DAEMON_NAME);
+    }
+
+
+    /**
+     * Start an integration daemon that is only needed by some of the tests, and wait for it to be ready.
+     *
+     * @param integrationDaemonName name of the integration daemon
+     * @param description description of the integration daemon
+     * @param integrationGroup integration group for it to run
+     * @throws Exception the integration daemon did not start
+     */
+    static void startIntegrationDaemon(String                     integrationDaemonName,
+                                       String                     description,
+                                       IntegrationGroupDefinition integrationGroup) throws Exception
+    {
+        configureIntegrationDaemon(integrationDaemonName, description, integrationGroup);
+
+        startServer(getPlatformServicesClient(), integrationDaemonName);
+        extraIntegrationDaemons.add(integrationDaemonName);
+
+        waitForIntegrationGroup(integrationDaemonName, integrationGroup);
+    }
+
+
+    /**
+     * Stop an integration daemon that was started by {@link #startIntegrationDaemon}, if it is running.
+     *
+     * @param integrationDaemonName name of the integration daemon
+     * @throws Exception the integration daemon did not stop
+     */
+    static void stopIntegrationDaemon(String integrationDaemonName) throws Exception
+    {
+        if (extraIntegrationDaemons.remove(integrationDaemonName))
+        {
+            PlatformServicesClient platformServicesClient = getPlatformServicesClient();
+
+            runWithShutdownTimeout("server " + integrationDaemonName,
+                                   () -> platformServicesClient.shutdownServer(integrationDaemonName));
+        }
     }
 
 
@@ -885,9 +995,45 @@ public class OMAGPlatformExtension implements BeforeAllCallback, ExtensionContex
      */
     static String getServerUnderTestSecret(String secretName)
     {
-        String secretsStoreLocation = getProperty("postgres.fvt.server.secrets.store", null);
-        String secretsCollection    = getProperty("postgres.fvt.server.secrets.collection", null);
+        return getSecret(getProperty("postgres.fvt.server.secrets.store", null),
+                         getProperty("postgres.fvt.server.secrets.collection", null),
+                         secretName);
+    }
 
+
+    /**
+     * Open a connection to the database that holds the metadata access store's repository.  This may not be on the
+     * PostgreSQL server under test, so it is located from the placeholder variables that the metadata access store
+     * is configured with.
+     *
+     * @return open connection - the caller closes it
+     * @throws Exception the database is not reachable or the credentials do not work
+     */
+    static Connection getRepositoryConnection() throws Exception
+    {
+        JsonNode placeholderVariables = new ObjectMapper().readTree(getProperty("platform.placeholder.variables", "{}"));
+
+        String secretsStoreLocation = placeholderVariables.path("egeriaServersSecretsStore").asText();
+        String secretsCollection    = placeholderVariables.path("repositorySecretCollectionName").asText();
+
+        return DriverManager.getConnection(placeholderVariables.path("repositoryDatabaseURL").asText(),
+                                           getSecret(secretsStoreLocation, secretsCollection, "userId"),
+                                           getSecret(secretsStoreLocation, secretsCollection, "clearPassword"));
+    }
+
+
+    /**
+     * Read one secret out of a YAML secrets store.
+     *
+     * @param secretsStoreLocation path name of the secrets store
+     * @param secretsCollection name of the collection within the secrets store
+     * @param secretName name of the secret within the collection
+     * @return secret value, or null if the store, the collection or the secret is missing
+     */
+    private static String getSecret(String secretsStoreLocation,
+                                    String secretsCollection,
+                                    String secretName)
+    {
         if ((secretsStoreLocation == null) || (secretsCollection == null))
         {
             return null;
@@ -1064,6 +1210,11 @@ public class OMAGPlatformExtension implements BeforeAllCallback, ExtensionContex
                  * Shut the governance servers down before the metadata access store they depend on, so that
                  * neither is left calling a server that has gone.
                  */
+                for (String integrationDaemonName : new ArrayList<>(extraIntegrationDaemons))
+                {
+                    stopIntegrationDaemon(integrationDaemonName);
+                }
+
                 for (String serverName : new String[]{VIEW_SERVER_NAME, INTEGRATION_DAEMON_NAME, ENGINE_HOST_NAME, METADATA_STORE_NAME})
                 {
                     runWithShutdownTimeout("server " + serverName, () -> platformServicesClient.shutdownServer(serverName));

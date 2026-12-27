@@ -20,6 +20,11 @@ public enum RelationalDatabaseMetric implements SurveyMetric
     DATABASE_NAME("databaseName", DataType.STRING.getDisplayName(), "Database Name", "Name of the database"),
 
     /**
+     * Whether the survey was able to look inside the database.
+     */
+    ACCESS_STATUS("accessStatus", DataType.STRING.getDisplayName(), "Access Status", "Whether the survey was able to look inside the database.  Measurements that could not be read are left out."),
+
+    /**
      * Number of schemas found in the surveyed resource.
      */
     SCHEMA_COUNT  ("schemaCount", DataType.LONG.getDisplayName(), "Number of schemas", "Number of schemas found in the database."),

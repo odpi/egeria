@@ -9,7 +9,7 @@ The MSSQLAuditCode is used to define the message content for the OMRS Audit Log.
 |  |  |
 |---|---|
 | **Type of message** | Audit log messages |
-| **Number of messages** | 9 |
+| **Number of messages** | 10 |
 | **Message identifiers begin** | `MSSQL-CONNECTOR-` |
 | **Java class** | `org.odpi.openmetadata.adapters.connectors.mssql.ffdc.MSSQLAuditCode` |
 | **Module** | [open-metadata-implementation/adapters/open-connectors/data-manager-connectors/mssql-server-connectors](../../../open-metadata-implementation/adapters/open-connectors/data-manager-connectors/mssql-server-connectors) |
@@ -30,6 +30,7 @@ The MSSQLAuditCode is used to define the message content for the OMRS Audit Log.
 | [MSSQL-CONNECTOR-0010](#mssql-connector-0010) | INFO | The {0} connector is skipping database {1} on Microsoft SQL Server {2} because its userId {3} does not have access to it |
 | [MSSQL-CONNECTOR-0011](#mssql-connector-0011) | ERROR | The {0} survey action service is unable to survey database {1} because of a {2} exception with message: {3} |
 | [MSSQL-CONNECTOR-0012](#mssql-connector-0012) | ERROR | The {0} survey action service is unable to retrieve the {1} for {2} because of a {3} exception with message: {4} |
+| [MSSQL-CONNECTOR-0013](#mssql-connector-0013) | INFO | The {0} integration connector is not cataloguing database {1} on Microsoft SQL Server {2} because its userId {3} does not have access to it |
 
 ----
 
@@ -171,7 +172,7 @@ Verify that the cataloguing starts the next time that the friendship connector r
 
 **System action**
 
-The connector continues with the remaining databases.
+The survey report shows that the database is not accessible, along with any statistics that the server supplied about it.  The connector continues with the remaining databases.
 
 **User action**
 
@@ -192,7 +193,7 @@ This is expected if the database is deliberately out of reach of this userId.  O
 
 **System action**
 
-The survey report has no results for this database.  The survey continues with the remaining databases.
+The survey report shows that the survey of this database failed, along with any statistics that have already been gathered.  The survey continues with the remaining databases.
 
 **User action**
 
@@ -218,6 +219,27 @@ The survey continues, but its results for this element are incomplete.
 **User action**
 
 Use the exception message to determine the cause of the error; it is often a missing permission for the survey's userId (such as VIEW SERVER STATE or VIEW DATABASE STATE), a query timeout, or a table that was dropped while the survey was running.  Once it is resolved, rerun the survey.
+
+
+----
+
+### MSSQL-CONNECTOR-0013
+
+> The {0} integration connector is not cataloguing database {1} on Microsoft SQL Server {2} because its userId {3} does not have access to it
+
+|  |  |
+|---|---|
+| **Java constant** | `MSSQLAuditCode.NOT_CATALOGING_DATABASE` |
+| **Severity** | INFO - The server is providing information about its normal operation. |
+| **Message inserts** | `{0}`, `{1}`, `{2}`, `{3}` |
+
+**System action**
+
+No metadata is created or changed for this database.  The integration connector continues with the remaining databases, and checks this one again on its next refresh.
+
+**User action**
+
+This is expected if the database is deliberately out of reach of this userId.  Otherwise, create a user in the database for the login of the userId, and it is catalogued on the next refresh.  Alternatively, add the database to the excludeDatabaseList configuration property to stop this message.
 
 
 ----

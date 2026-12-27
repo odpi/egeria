@@ -92,6 +92,12 @@ dependencies {
     // suite asserts against the connectors' own control definitions - placeholder names, configuration
     // property names, annotation types - rather than repeating them as string literals that could drift.
     testImplementation project(':open-metadata-implementation:adapters:open-connectors:data-manager-connectors:postgres-server-connectors')
+    // The connectors for the other types of database server that DatabaseServerDeleteFVT catalogues and deletes.
+    testRuntimeOnly project(':open-metadata-implementation:adapters:open-connectors:data-manager-connectors:mssql-server-connectors')
+    testRuntimeOnly project(':open-metadata-implementation:adapters:open-connectors:data-manager-connectors:oracle-server-connectors')
+    testRuntimeOnly project(':open-metadata-implementation:adapters:open-connectors:data-manager-connectors:db2luw-server-connectors')
+    // The JDBC Database Cataloguer, which the PostgreSQL Server Cataloguer hands each database on to.
+    testImplementation project(':open-metadata-implementation:adapters:open-connectors:integration-connectors:jdbc-integration-connector')
     // PostgresDeployedImplementationType - the technology types the pack is organised around - lives in the
     // shared open-connectors module rather than in the PostgreSQL connector module itself.
     testImplementation project(':open-metadata-implementation:adapters:open-connectors')

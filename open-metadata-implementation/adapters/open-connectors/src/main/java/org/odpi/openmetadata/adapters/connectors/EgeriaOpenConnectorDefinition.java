@@ -1922,7 +1922,7 @@ public enum EgeriaOpenConnectorDefinition implements OpenConnectorDefinition
                                 "0cda831a-e3c6-4d3f-8c0f-cce0b5ff8e1e",
                                 "Egeria:GovernanceActionService:Remediation:AnchorsZoneResynchronizer",
                                 "Anchors Zone Resynchronizer Governance Action Service",
-                                "Corrects the governance zones held in Anchors classifications so that they match the zones that govern each element.  With action targets, each target is checked, along with the members of any target that is an anchor; without them, every element in the repository is checked.",
+                                "Corrects the governance zones and ownership held in Anchors classifications so that they match the zones that govern each element and the ownership of its anchor.  With action targets, each target is checked, along with the members of any target that is an anchor; without them, every element in the repository is checked.",
                                 "https://github.com/odpi/egeria/tree/main/open-metadata-implementation/adapters/open-connectors/governance-action-connectors",
                                 "org.odpi.openmetadata.adapters.connectors.governanceactions.remediation.AnchorsZoneResynchronizerGovernanceActionProvider",
                                 ComponentDevelopmentStatus.STABLE,

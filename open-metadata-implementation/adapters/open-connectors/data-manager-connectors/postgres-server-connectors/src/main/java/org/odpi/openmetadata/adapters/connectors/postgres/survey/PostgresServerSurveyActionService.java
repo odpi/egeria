@@ -5,6 +5,7 @@ package org.odpi.openmetadata.adapters.connectors.postgres.survey;
 
 import org.odpi.openmetadata.adapters.connectors.postgres.controls.PostgresConfigurationProperty;
 import org.odpi.openmetadata.adapters.connectors.postgres.ffdc.PostgresAuditCode;
+import org.odpi.openmetadata.adapters.connectors.postgres.utilities.PostgresUtils;
 import org.odpi.openmetadata.adapters.connectors.resource.jdbc.JDBCResourceConnector;
 import org.odpi.openmetadata.frameworks.connectors.ConnectorBroker;
 import org.odpi.openmetadata.frameworks.connectors.ffdc.ConnectorCheckedException;
@@ -16,6 +17,8 @@ import org.odpi.openmetadata.frameworks.opensurvey.SurveyDatabaseElementResolver
 import org.odpi.openmetadata.frameworks.opensurvey.SurveyActionServiceConnector;
 import org.odpi.openmetadata.frameworks.opensurvey.SurveyAssetStore;
 import org.odpi.openmetadata.frameworks.opensurvey.controls.AnalysisStep;
+import org.odpi.openmetadata.frameworks.opensurvey.ffdc.OSFAuditCode;
+import org.odpi.openmetadata.frameworks.opensurvey.measurements.DatabaseAccessStatus;
 
 import javax.sql.DataSource;
 import java.sql.Connection;
@@ -23,7 +26,9 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
@@ -75,11 +80,20 @@ public class PostgresServerSurveyActionService extends SurveyActionServiceConnec
 
             final String sqlCommand1 = "SELECT datname, datistemplate, datallowconn, has_database_privilege(datname, 'CONNECT') AS canconnect FROM pg_catalog.pg_database;";
 
-            List<String> validDatabases = new ArrayList<>();
-            List<String> inaccessibleDatabases = new ArrayList<>();
+            List<String> excludedDatabases = super.getArrayRequestOrConfigurationProperty(PostgresConfigurationProperty.EXCLUDE_DATABASE_LIST.getName(),
+                                                                                          Collections.singletonList("postgres"));
+
+            List<String> includedDatabases = super.getArrayRequestOrConfigurationProperty(PostgresConfigurationProperty.INCLUDE_DATABASE_LIST.getName(),
+                                                                                          null);
+
+            /*
+             * Every database that the survey should cover is listed here with its status, whether or not the
+             * survey is able to connect to it.
+             */
+            Map<String, DatabaseAccessStatus> databaseStatuses = new LinkedHashMap<>();
+            boolean                           databasesFound   = false;
 
             PostgresDatabaseStatsExtractor statsExtractor = null;
-            List<String>                   surveyDatabases = new ArrayList<>();
 
             DataSource jdbcDataSource = assetConnector.getDataSource();
             try (Connection jdbcConnection = jdbcDataSource.getConnection())
@@ -96,26 +110,44 @@ public class PostgresServerSurveyActionService extends SurveyActionServiceConnec
                     while (resultSet.next())
                     {
                         /*
-                         * This first test removes databases that are templates or do not allow connections.
+                         * Template databases are not user databases, so they are left out of the survey report.
                          */
-                        if ((! resultSet.getBoolean("datistemplate")) &&
-                                (resultSet.getBoolean("datallowconn")))
+                        if (! resultSet.getBoolean("datistemplate"))
                         {
                             String databaseName = resultSet.getString("datname");
 
-                            if (resultSet.getBoolean("canconnect"))
+                            databasesFound = true;
+
+                            if (surveyContext.elementShouldBeSurveyed(databaseName, excludedDatabases, includedDatabases))
                             {
-                                validDatabases.add(databaseName);
-                            }
-                            else
-                            {
-                                inaccessibleDatabases.add(databaseName);
+                                if (! resultSet.getBoolean("datallowconn"))
+                                {
+                                    databaseStatuses.put(databaseName, DatabaseAccessStatus.NOT_OPEN);
+
+                                    logRecord(methodName, OSFAuditCode.DATABASE_NOT_OPEN.getMessageDefinition(surveyActionServiceName,
+                                                                                                              databaseName,
+                                                                                                              assetStore.getQualifiedName(),
+                                                                                                              "datallowconn=false"));
+                                }
+                                else if (! resultSet.getBoolean("canconnect"))
+                                {
+                                    databaseStatuses.put(databaseName, DatabaseAccessStatus.NO_ACCESS);
+
+                                    logRecord(methodName, PostgresAuditCode.NO_CONNECT_PRIVILEGE.getMessageDefinition(surveyActionServiceName,
+                                                                                                                      databaseName,
+                                                                                                                      assetStore.getQualifiedName(),
+                                                                                                                      assetConnector.getConnection().getUserId()));
+                                }
+                                else
+                                {
+                                    databaseStatuses.put(databaseName, DatabaseAccessStatus.MEASURED);
+                                }
                             }
                         }
                     }
                 }
 
-                if ((validDatabases.isEmpty()) && (inaccessibleDatabases.isEmpty()))
+                if (! databasesFound)
                 {
                     logRecord(methodName, PostgresAuditCode.NO_DATABASES.getMessageDefinition(surveyActionServiceName,
                                                                                               assetStore.getQualifiedName(),
@@ -123,38 +155,13 @@ public class PostgresServerSurveyActionService extends SurveyActionServiceConnec
                 }
                 else
                 {
-                    List<String> excludedDatabases = super.getArrayRequestOrConfigurationProperty(PostgresConfigurationProperty.EXCLUDE_DATABASE_LIST.getName(),
-                                                                                                  Collections.singletonList("postgres"));
-
-                    List<String> includedDatabases = super.getArrayRequestOrConfigurationProperty(PostgresConfigurationProperty.INCLUDE_DATABASE_LIST.getName(),
-                                                                                                  null);
-
-                    for (String databaseName : validDatabases)
-                    {
-                        if (surveyContext.elementShouldBeSurveyed(databaseName, excludedDatabases, includedDatabases))
-                        {
-                            surveyDatabases.add(databaseName);
-                        }
-                    }
-
-                    for (String databaseName : inaccessibleDatabases)
-                    {
-                        if (surveyContext.elementShouldBeSurveyed(databaseName, excludedDatabases, includedDatabases))
-                        {
-                            logRecord(methodName, PostgresAuditCode.NO_CONNECT_PRIVILEGE.getMessageDefinition(surveyActionServiceName,
-                                                                                                              databaseName,
-                                                                                                              assetStore.getQualifiedName(),
-                                                                                                              assetConnector.getConnection().getUserId()));
-                        }
-                    }
-
                     List<String> excludedSchemas = super.getArrayRequestOrConfigurationProperty(PostgresConfigurationProperty.EXCLUDE_SCHEMA_NAMES.getName(),
                                                                                                 null);
 
                     List<String> includedSchemas = super.getArrayRequestOrConfigurationProperty(PostgresConfigurationProperty.INCLUDE_SCHEMA_NAMES.getName(),
                                                                                                 null);
 
-                    statsExtractor = new PostgresDatabaseStatsExtractor(surveyDatabases,
+                    statsExtractor = new PostgresDatabaseStatsExtractor(new ArrayList<>(databaseStatuses.keySet()),
                                                                         excludedSchemas,
                                                                         includedSchemas,
                                                                         this,
@@ -162,6 +169,11 @@ public class PostgresServerSurveyActionService extends SurveyActionServiceConnec
                                                                         surveyActionServiceName);
 
                     statsExtractor.getDatabaseStatistics(jdbcConnection);
+
+                    for (String databaseName : databaseStatuses.keySet())
+                    {
+                        statsExtractor.setAccessStatus(databaseName, databaseStatuses.get(databaseName));
+                    }
                 }
             }
 
@@ -174,20 +186,33 @@ public class PostgresServerSurveyActionService extends SurveyActionServiceConnec
                 if (super.isFinalAnalysisStep())
                 {
                     this.addAnnotations(statsExtractor.getDatabaseAnnotations(), annotationStore);
+                    super.recordDatabasesNotSurveyed(databaseStatuses, "databases");
                     return;
                 }
 
                 annotationStore.setAnalysisStep(AnalysisStep.PRODUCE_INVENTORY.getName());
 
-                for (String databaseName : surveyDatabases)
+                for (String databaseName : databaseStatuses.keySet())
                 {
                     if (! super.isActive())
                     {
                         break;
                     }
 
-                    this.surveyDatabase(assetConnector, databaseName, statsExtractor, annotationStore);
+                    if (databaseStatuses.get(databaseName) == DatabaseAccessStatus.MEASURED)
+                    {
+                        databaseStatuses.put(databaseName, this.surveyDatabase(assetConnector, databaseName, statsExtractor, annotationStore));
+                    }
+                    else
+                    {
+                        /*
+                         * The survey report shows why the database was not surveyed.
+                         */
+                        this.addAnnotations(statsExtractor.getAnnotations(databaseName), annotationStore);
+                    }
                 }
+
+                super.recordDatabasesNotSurveyed(databaseStatuses, "databases");
             }
         }
         catch (ConnectorCheckedException error)
@@ -210,14 +235,13 @@ public class PostgresServerSurveyActionService extends SurveyActionServiceConnec
      * @param databaseName name of the database to survey
      * @param statsExtractor extractor holding the server-level statistics for the database
      * @param annotationStore destination for the annotations
+     * @return SURVEYED; or the reason why the database could not be surveyed
      */
-    private void surveyDatabase(JDBCResourceConnector          serverConnector,
-                                String                         databaseName,
-                                PostgresDatabaseStatsExtractor statsExtractor,
-                                AnnotationStore                annotationStore)
+    private DatabaseAccessStatus surveyDatabase(JDBCResourceConnector          serverConnector,
+                                                String                         databaseName,
+                                                PostgresDatabaseStatsExtractor statsExtractor,
+                                                AnnotationStore                annotationStore)
     {
-        final String methodName = "surveyDatabase";
-
         JDBCResourceConnector databaseConnector = null;
 
         try
@@ -232,13 +256,12 @@ public class PostgresServerSurveyActionService extends SurveyActionServiceConnec
             }
 
             this.addAnnotations(statsExtractor.getAnnotations(databaseName), annotationStore);
+
+            return DatabaseAccessStatus.SURVEYED;
         }
         catch (Exception error)
         {
-            logRecord(methodName, PostgresAuditCode.DATABASE_NOT_SURVEYED.getMessageDefinition(surveyActionServiceName,
-                                                                                               databaseName,
-                                                                                               error.getClass().getName(),
-                                                                                               error.getMessage()));
+            return this.recordFailure(databaseName, statsExtractor, annotationStore, error);
         }
         finally
         {
@@ -256,6 +279,46 @@ public class PostgresServerSurveyActionService extends SurveyActionServiceConnec
                 }
             }
         }
+    }
+
+
+    /**
+     * Record that a database could not be surveyed, both in the audit log and in the survey report.  The report
+     * includes any statistics about the database that have already been gathered.
+     *
+     * @param databaseName name of the database
+     * @param statsExtractor extractor holding the statistics for the database
+     * @param annotationStore destination for the annotation
+     * @param error exception that stopped the survey of the database
+     * @return reason why the database could not be surveyed
+     */
+    private DatabaseAccessStatus recordFailure(String                         databaseName,
+                                               PostgresDatabaseStatsExtractor statsExtractor,
+                                               AnnotationStore                annotationStore,
+                                               Exception                      error)
+    {
+        final String methodName = "recordFailure";
+
+        logRecord(methodName, PostgresAuditCode.DATABASE_NOT_SURVEYED.getMessageDefinition(surveyActionServiceName,
+                                                                                           databaseName,
+                                                                                           error.getClass().getName(),
+                                                                                           error.getMessage()));
+
+        statsExtractor.setAccessStatus(databaseName, DatabaseAccessStatus.FAILED);
+
+        try
+        {
+            this.addAnnotations(statsExtractor.getAnnotations(databaseName), annotationStore);
+        }
+        catch (Exception annotationError)
+        {
+            logRecord(methodName, PostgresAuditCode.DATABASE_NOT_SURVEYED.getMessageDefinition(surveyActionServiceName,
+                                                                                               databaseName,
+                                                                                               annotationError.getClass().getName(),
+                                                                                               annotationError.getMessage()));
+        }
+
+        return DatabaseAccessStatus.FAILED;
     }
 
 
@@ -305,7 +368,7 @@ public class PostgresServerSurveyActionService extends SurveyActionServiceConnec
                                                        String                databaseName) throws Exception
     {
         String serverNetworkAddress = serverConnector.getConnection().getEndpoint().getNetworkAddress();
-        String databaseSpecificURL  = serverNetworkAddress.replace("/postgres", "/" + databaseName);
+        String databaseSpecificURL  = PostgresUtils.getDatabaseURL(serverNetworkAddress, databaseName);
 
         org.odpi.openmetadata.frameworks.connectors.properties.beans.Connection databaseConnectionDetails =
                 new org.odpi.openmetadata.frameworks.connectors.properties.beans.Connection(serverConnector.getConnection());

@@ -133,7 +133,7 @@ public class DB2LUWDatabaseStatsExtractor extends AuditLoggingBase
             return false;
         }
 
-        if (includedSchemas != null)
+        if ((includedSchemas != null) && (! includedSchemas.contains("*")))
         {
             return includedSchemas.contains(schemaName);
         }
@@ -143,6 +143,27 @@ public class DB2LUWDatabaseStatsExtractor extends AuditLoggingBase
         }
 
         return true;
+    }
+
+
+    /**
+     * Add an entry to the results for a database.  This means the database is included in the survey report even
+     * if it is not possible to connect to it.
+     *
+     * @param databaseName name of the database
+     * @return new entry
+     */
+    DatabaseDetails addDatabase(String databaseName)
+    {
+        RelationalDataManagerMeasurement databaseMeasurement = new RelationalDataManagerMeasurement();
+
+        databaseMeasurement.setResourceName(databaseName);
+
+        DatabaseDetails databaseDetails = new DatabaseDetails(databaseMeasurement);
+
+        databaseResults.put(databaseName, databaseDetails);
+
+        return databaseDetails;
     }
 
 
@@ -169,13 +190,7 @@ public class DB2LUWDatabaseStatsExtractor extends AuditLoggingBase
                 "SELECT SUM(DATA_OBJECT_P_SIZE + INDEX_OBJECT_P_SIZE + LONG_OBJECT_P_SIZE + LOB_OBJECT_P_SIZE) AS databasesize " +
                         "FROM SYSIBMADM.ADMINTABINFO";
 
-        RelationalDataManagerMeasurement databaseMeasurement = new RelationalDataManagerMeasurement();
-
-        databaseMeasurement.setResourceName(databaseName);
-
-        DatabaseDetails databaseDetails = new DatabaseDetails(databaseMeasurement);
-
-        databaseResults.put(databaseName, databaseDetails);
+        DatabaseDetails databaseDetails = this.addDatabase(databaseName);
 
         /*
          * SYSIBMADM.ADMINTABINFO needs more than the CONNECT privilege, so this query commonly fails.
@@ -249,7 +264,7 @@ public class DB2LUWDatabaseStatsExtractor extends AuditLoggingBase
             /*
              * Count up instances of schema, tables and columns in database
              */
-            databaseDetails.setUpCounts();
+            databaseDetails.setSurveyed();
         }
     }
 
@@ -398,6 +413,7 @@ public class DB2LUWDatabaseStatsExtractor extends AuditLoggingBase
         }
         catch (SQLException sqlException)
         {
+            databaseDetails.setIncomplete();
             logQueryFailure("column statistics", "schema " + qualifiedSchemaName, sqlException);
         }
 
@@ -430,15 +446,13 @@ public class DB2LUWDatabaseStatsExtractor extends AuditLoggingBase
                                                       hasIndexes,
                                                       false,
                                                       hasTriggers,
-                                                      hasRowSecurity,
-                                                      0L,
-                                                      0L,
-                                                      0L);
+                                                      hasRowSecurity);
                 }
             }
         }
         catch (SQLException sqlException)
         {
+            databaseDetails.setIncomplete();
             logQueryFailure("table details", "schema " + qualifiedSchemaName, sqlException);
         }
 
@@ -466,6 +480,7 @@ public class DB2LUWDatabaseStatsExtractor extends AuditLoggingBase
         }
         catch (SQLException sqlException)
         {
+            databaseDetails.setIncomplete();
             logQueryFailure("view definitions", "schema " + qualifiedSchemaName, sqlException);
         }
 
@@ -498,6 +513,7 @@ public class DB2LUWDatabaseStatsExtractor extends AuditLoggingBase
         }
         catch (SQLException sqlException)
         {
+            databaseDetails.setIncomplete();
             logQueryFailure("materialized query table definitions", "schema " + qualifiedSchemaName, sqlException);
         }
 
@@ -516,6 +532,17 @@ public class DB2LUWDatabaseStatsExtractor extends AuditLoggingBase
 
                 try (ResultSet resultSet = preparedStatement.executeQuery())
                 {
+                    /*
+                     * Only tables that have been used since the database was activated have a row.
+                     */
+                    for (TableDetails tableDetails : currentSchema.tables.values())
+                    {
+                        if (! "View".equals(tableDetails.getTableMeasurements().getTableType()))
+                        {
+                            tableDetails.setRowCounts(0L, 0L, 0L);
+                        }
+                    }
+
                     while (resultSet.next())
                     {
                         TableDetails currentTable = currentSchema.tables.get(resultSet.getString("tablename"));
@@ -531,6 +558,7 @@ public class DB2LUWDatabaseStatsExtractor extends AuditLoggingBase
             }
             catch (SQLException sqlException)
             {
+                databaseDetails.setIncomplete();
                 logQueryFailure("table activity statistics", "schema " + qualifiedSchemaName, sqlException);
             }
 
@@ -544,6 +572,17 @@ public class DB2LUWDatabaseStatsExtractor extends AuditLoggingBase
 
                 try (ResultSet resultSet = preparedStatement.executeQuery())
                 {
+                    /*
+                     * A table with no row has no storage allocated.
+                     */
+                    for (TableDetails tableDetails : currentSchema.tables.values())
+                    {
+                        if (! "View".equals(tableDetails.getTableMeasurements().getTableType()))
+                        {
+                            tableDetails.setTableSize(0L);
+                        }
+                    }
+
                     while (resultSet.next())
                     {
                         TableDetails currentTable = currentSchema.tables.get(resultSet.getString("tablename"));
@@ -560,20 +599,14 @@ public class DB2LUWDatabaseStatsExtractor extends AuditLoggingBase
             }
             catch (SQLException sqlException)
             {
+                databaseDetails.setIncomplete();
                 logQueryFailure("table sizes", "schema " + qualifiedSchemaName, sqlException);
             }
 
             /*
              * The total size of the schema is the sum of its tables' sizes.
              */
-            long schemaSize = 0L;
-
-            for (TableDetails currentTable : currentSchema.tables.values())
-            {
-                schemaSize = schemaSize + currentTable.getTableMeasurements().getTableSize();
-            }
-
-            currentSchema.schemaMeasurement.setTotalTableSize(schemaSize);
+            currentSchema.setUpTotalTableSize();
         }
     }
 
@@ -597,6 +630,25 @@ public class DB2LUWDatabaseStatsExtractor extends AuditLoggingBase
                                                                            elementName,
                                                                            sqlException.getClass().getName(),
                                                                            sqlException.getMessage()));
+    }
+
+
+    /**
+     * Record that a database could not be surveyed.  Its annotation still carries the statistics gathered by
+     * getDatabaseStatistics.  Nothing happens if the results for the database have already been released.
+     *
+     * @param databaseName name of the database
+     * @param accessStatus reason why it could not be surveyed
+     */
+    void setAccessStatus(String               databaseName,
+                         DatabaseAccessStatus accessStatus)
+    {
+        DatabaseDetails databaseDetails = databaseResults.get(databaseName);
+
+        if (databaseDetails != null)
+        {
+            databaseDetails.setAccessStatus(accessStatus);
+        }
     }
 
 
@@ -776,10 +828,51 @@ public class DB2LUWDatabaseStatsExtractor extends AuditLoggingBase
         private final RelationalDataManagerMeasurement databaseMeasurements;
         private final Map<String, SchemaDetails> schemas = new HashMap<>();
 
+        private boolean incomplete = false;
+
 
         public DatabaseDetails(RelationalDataManagerMeasurement databaseMeasurements)
         {
             this.databaseMeasurements = databaseMeasurements;
+            this.setAccessStatus(DatabaseAccessStatus.MEASURED);
+        }
+
+
+        /**
+         * Record whether the survey was able to look inside the database.
+         *
+         * @param accessStatus status
+         */
+        void setAccessStatus(DatabaseAccessStatus accessStatus)
+        {
+            databaseMeasurements.setAccessStatus(accessStatus.getDisplayName());
+        }
+
+
+        /**
+         * Record that some of the information about the database's schemas could not be read.
+         */
+        void setIncomplete()
+        {
+            incomplete = true;
+        }
+
+
+        /**
+         * Record that the survey of the database's schemas has finished.
+         */
+        void setSurveyed()
+        {
+            this.setUpCounts();
+
+            if (incomplete)
+            {
+                this.setAccessStatus(DatabaseAccessStatus.PARTIALLY_SURVEYED);
+            }
+            else
+            {
+                this.setAccessStatus(DatabaseAccessStatus.SURVEYED);
+            }
         }
 
 
@@ -799,9 +892,12 @@ public class DB2LUWDatabaseStatsExtractor extends AuditLoggingBase
          */
         void setUpCounts()
         {
-            if (! schemas.isEmpty())
+            /*
+             * If nothing was found and some of the queries failed, it is not known whether the database is empty.
+             */
+            if ((! schemas.isEmpty()) || (! incomplete))
             {
-                databaseMeasurements.setSchemaCount(schemas.size());
+                databaseMeasurements.setSchemaCount((long) schemas.size());
 
                 long tableCount = 0L;
                 long viewCount = 0L;
@@ -839,14 +935,15 @@ public class DB2LUWDatabaseStatsExtractor extends AuditLoggingBase
             Map<String, String> resourceProperties = new HashMap<>();
 
             resourceProperties.put(RelationalDatabaseMetric.DATABASE_NAME.getDisplayName(), databaseMeasurements.getResourceName());
-            resourceProperties.put(RelationalDatabaseMetric.DATA_SIZE.getDisplayName(), Long.toString(databaseMeasurements.getSize()));
-            resourceProperties.put(RelationalDatabaseMetric.SCHEMA_COUNT.getDisplayName(), Long.toString(databaseMeasurements.getSchemaCount()));
-            resourceProperties.put(RelationalDatabaseMetric.TABLE_COUNT.getDisplayName(), Long.toString(databaseMeasurements.getTableCount()));
-            resourceProperties.put(RelationalDatabaseMetric.COLUMN_COUNT.getDisplayName(), Long.toString(databaseMeasurements.getColumnCount()));
-            resourceProperties.put(RelationalDatabaseMetric.ROWS_FETCHED.getDisplayName(), Long.toString(databaseMeasurements.getRowsFetched()));
-            resourceProperties.put(RelationalDatabaseMetric.ROWS_INSERTED.getDisplayName(), Long.toString(databaseMeasurements.getRowsInserted()));
-            resourceProperties.put(RelationalDatabaseMetric.ROWS_UPDATED.getDisplayName(), Long.toString(databaseMeasurements.getRowsUpdated()));
-            resourceProperties.put(RelationalDatabaseMetric.ROWS_DELETED.getDisplayName(), Long.toString(databaseMeasurements.getRowsDeleted()));
+            RelationalDatabaseMetric.ACCESS_STATUS.addValue(resourceProperties, databaseMeasurements.getAccessStatus());
+            RelationalDatabaseMetric.DATA_SIZE.addValue(resourceProperties, databaseMeasurements.getSize());
+            RelationalDatabaseMetric.SCHEMA_COUNT.addValue(resourceProperties, databaseMeasurements.getSchemaCount());
+            RelationalDatabaseMetric.TABLE_COUNT.addValue(resourceProperties, databaseMeasurements.getTableCount());
+            RelationalDatabaseMetric.COLUMN_COUNT.addValue(resourceProperties, databaseMeasurements.getColumnCount());
+            RelationalDatabaseMetric.ROWS_FETCHED.addValue(resourceProperties, databaseMeasurements.getRowsFetched());
+            RelationalDatabaseMetric.ROWS_INSERTED.addValue(resourceProperties, databaseMeasurements.getRowsInserted());
+            RelationalDatabaseMetric.ROWS_UPDATED.addValue(resourceProperties, databaseMeasurements.getRowsUpdated());
+            RelationalDatabaseMetric.ROWS_DELETED.addValue(resourceProperties, databaseMeasurements.getRowsDeleted());
 
             return resourceProperties;
         }
@@ -917,6 +1014,32 @@ public class DB2LUWDatabaseStatsExtractor extends AuditLoggingBase
         {
             this.schemaMeasurement.setQualifiedSchemaName(databaseName + "." + schemaName);
             this.schemaMeasurement.setSchemaName(schemaName);
+        }
+
+
+        /**
+         * Add up the sizes of the tables in the schema.  Views do not have a size.  If the size of any table is
+         * not known then neither is the total, so it is left unset.
+         */
+        void setUpTotalTableSize()
+        {
+            long schemaSize = 0L;
+
+            for (TableDetails tableDetails : tables.values())
+            {
+                Long tableSize = tableDetails.getTableMeasurements().getTableSize();
+
+                if (tableSize != null)
+                {
+                    schemaSize = schemaSize + tableSize;
+                }
+                else if ("Table".equals(tableDetails.getTableMeasurements().getTableType()))
+                {
+                    return;
+                }
+            }
+
+            schemaMeasurement.setTotalTableSize(schemaSize);
         }
 
 
@@ -1078,11 +1201,11 @@ public class DB2LUWDatabaseStatsExtractor extends AuditLoggingBase
 
             resourceProperties.put(RelationalSchemaMetric.QUALIFIED_SCHEMA_NAME.getDisplayName(), schemaMeasurement.getQualifiedSchemaName());
             resourceProperties.put(RelationalSchemaMetric.SCHEMA_NAME.getDisplayName(), schemaMeasurement.getSchemaName());
-            resourceProperties.put(RelationalSchemaMetric.TOTAL_TABLE_SIZE.getDisplayName(), Long.toString(schemaMeasurement.getTotalTableSize()));
-            resourceProperties.put(RelationalSchemaMetric.TABLE_COUNT.getDisplayName(), Long.toString(schemaMeasurement.getTableCount()));
-            resourceProperties.put(RelationalSchemaMetric.VIEW_COUNT.getDisplayName(), Long.toString(schemaMeasurement.getViewCount()));
-            resourceProperties.put(RelationalSchemaMetric.MAT_VIEW_COUNT.getDisplayName(), Long.toString(schemaMeasurement.getMaterializedViewCount()));
-            resourceProperties.put(RelationalSchemaMetric.COLUMN_COUNT.getDisplayName(), Long.toString(schemaMeasurement.getColumnCount()));
+            RelationalSchemaMetric.TOTAL_TABLE_SIZE.addValue(resourceProperties, schemaMeasurement.getTotalTableSize());
+            RelationalSchemaMetric.TABLE_COUNT.addValue(resourceProperties, schemaMeasurement.getTableCount());
+            RelationalSchemaMetric.VIEW_COUNT.addValue(resourceProperties, schemaMeasurement.getViewCount());
+            RelationalSchemaMetric.MAT_VIEW_COUNT.addValue(resourceProperties, schemaMeasurement.getMaterializedViewCount());
+            RelationalSchemaMetric.COLUMN_COUNT.addValue(resourceProperties, schemaMeasurement.getColumnCount());
 
             return resourceProperties;
         }
@@ -1125,27 +1248,18 @@ public class DB2LUWDatabaseStatsExtractor extends AuditLoggingBase
          * @param hasRules does the table have rules attached (always false - Db2 for Linux, UNIX and Windows has no rules)
          * @param hasTriggers does the table have triggers attached
          * @param hasRowSecurity is Row and Column Access Control (RCAC) row-level security set on
-         * @param numberOfRowsInserted how many rows have been inserted
-         * @param numberOfRowsUpdated how many rows have been updated
-         * @param numberOfRowsDeleted how many rows have been deleted
          */
         void setTableMeasurements(String  tableOwner,
                                   boolean hasIndexes,
                                   boolean hasRules,
                                   boolean hasTriggers,
-                                  boolean hasRowSecurity,
-                                  long    numberOfRowsInserted,
-                                  long    numberOfRowsUpdated,
-                                  long    numberOfRowsDeleted)
+                                  boolean hasRowSecurity)
         {
             this.tableMeasurement.setTableOwner(tableOwner);
             this.tableMeasurement.setHasIndexes(hasIndexes);
             this.tableMeasurement.setHasRules(hasRules);
             this.tableMeasurement.setHasTriggers(hasTriggers);
             this.tableMeasurement.setHasRowSecurity(hasRowSecurity);
-            this.tableMeasurement.setNumberOfRowsInserted(numberOfRowsInserted);
-            this.tableMeasurement.setNumberOfRowsUpdated(numberOfRowsUpdated);
-            this.tableMeasurement.setNumberOfRowsDeleted(numberOfRowsDeleted);
         }
 
 
@@ -1286,11 +1400,11 @@ public class DB2LUWDatabaseStatsExtractor extends AuditLoggingBase
             resourceProperties.put(RelationalTableMetric.TABLE_NAME.getDisplayName(), tableMeasurement.getTableName());
             resourceProperties.put(RelationalTableMetric.TABLE_OWNER.getDisplayName(), tableMeasurement.getTableOwner());
             resourceProperties.put(RelationalTableMetric.TABLE_TYPE.getDisplayName(), tableMeasurement.getTableType());
-            resourceProperties.put(RelationalTableMetric.TABLE_SIZE.getDisplayName(), Long.toString(tableMeasurement.getTableSize()));
-            resourceProperties.put(RelationalTableMetric.COLUMN_COUNT.getDisplayName(), Long.toString(tableMeasurement.getColumnCount()));
-            resourceProperties.put(RelationalTableMetric.NUMBER_OF_ROWS_INSERTED.getDisplayName(), Long.toString(tableMeasurement.getNumberOfRowsInserted()));
-            resourceProperties.put(RelationalTableMetric.NUMBER_OF_ROWS_UPDATED.getDisplayName(), Long.toString(tableMeasurement.getNumberOfRowsUpdated()));
-            resourceProperties.put(RelationalTableMetric.NUMBER_OF_ROWS_DELETED.getDisplayName(), Long.toString(tableMeasurement.getNumberOfRowsDeleted()));
+            RelationalTableMetric.TABLE_SIZE.addValue(resourceProperties, tableMeasurement.getTableSize());
+            RelationalTableMetric.COLUMN_COUNT.addValue(resourceProperties, tableMeasurement.getColumnCount());
+            RelationalTableMetric.NUMBER_OF_ROWS_INSERTED.addValue(resourceProperties, tableMeasurement.getNumberOfRowsInserted());
+            RelationalTableMetric.NUMBER_OF_ROWS_UPDATED.addValue(resourceProperties, tableMeasurement.getNumberOfRowsUpdated());
+            RelationalTableMetric.NUMBER_OF_ROWS_DELETED.addValue(resourceProperties, tableMeasurement.getNumberOfRowsDeleted());
             resourceProperties.put(RelationalTableMetric.IS_POPULATED.getDisplayName(), Boolean.toString(tableMeasurement.getIsPopulated()));
             resourceProperties.put(RelationalTableMetric.HAS_INDEXES.getDisplayName(), Boolean.toString(tableMeasurement.getHasIndexes()));
             resourceProperties.put(RelationalTableMetric.HAS_RULES.getDisplayName(), Boolean.toString(tableMeasurement.getHasRules()));

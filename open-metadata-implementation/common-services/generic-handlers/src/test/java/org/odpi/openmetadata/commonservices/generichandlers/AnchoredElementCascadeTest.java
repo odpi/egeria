@@ -6,7 +6,9 @@ import org.mockito.Mockito;
 import org.mockito.invocation.InvocationOnMock;
 import org.odpi.openmetadata.commonservices.ffdc.InvalidParameterHandler;
 import org.odpi.openmetadata.commonservices.repositoryhandler.RepositoryHandler;
+import org.odpi.openmetadata.commonservices.repositoryhandler.RepositoryHandlerErrorCode;
 import org.odpi.openmetadata.frameworks.auditlog.AuditLog;
+import org.odpi.openmetadata.frameworks.openmetadata.ffdc.InvalidParameterException;
 import org.odpi.openmetadata.frameworks.openmetadata.types.OpenMetadataProperty;
 import org.odpi.openmetadata.frameworks.openmetadata.types.OpenMetadataType;
 import org.odpi.openmetadata.metadatasecurity.server.OpenMetadataServerSecurityVerifier;
@@ -20,6 +22,7 @@ import org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollec
 import org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.instances.PrimitivePropertyValue;
 import org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.instances.Relationship;
 import org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.repositoryconnector.OMRSRepositoryHelper;
+import org.testng.annotations.DataProvider;
 import org.testng.annotations.Test;
 
 import java.util.ArrayList;
@@ -30,6 +33,7 @@ import java.util.Map;
 import java.util.Set;
 
 import static org.testng.Assert.assertEquals;
+import static org.testng.Assert.assertTrue;
 
 /**
  * Deleting or archiving an element that is anchored to another element takes that element and what lies downstream
@@ -225,6 +229,187 @@ public class AnchoredElementCascadeTest
     }
 
 
+    /**
+     * The classifications that make an element visible only to lineage requests.
+     *
+     * @return classification names
+     */
+    @DataProvider(name = "lineageOnlyClassifications")
+    public Object[][] getLineageOnlyClassifications()
+    {
+        return new Object[][]{{OpenMetadataType.MEMENTO_CLASSIFICATION.typeName}, {OpenMetadataType.PROMISE_CLASSIFICATION.typeName}};
+    }
+
+
+    /**
+     * A memento or promise that is anchored to the deleted element is kept unless the request is for lineage.  What is
+     * anchored to the deleted element goes, and the kept element (F) loses its links to it.
+     *
+     * @param classificationName classification of the element
+     * @throws Exception unexpected
+     */
+    @Test(dataProvider = "lineageOnlyClassifications")
+    public void testAnchoredElementFollowsForLineage(String classificationName) throws Exception
+    {
+        FakeRepository repository = this.getAnchoredGraph();
+
+        repository.classify("F", classificationName);
+        repository.handler.deleteBeanInRepository(USER, null, null, "A", "guid", null, ELEMENT_TYPE, true, null, null, false, false, null, "test");
+        assertEquals(repository.deletedEntities, Set.of("A", "B", "C", "D", "S", "G", "E"));
+        assertTrue(repository.relationships.isEmpty(), "The kept element should no longer be linked to the deleted elements.");
+
+        repository = this.getAnchoredGraph();
+
+        repository.classify("F", classificationName);
+        repository.handler.deleteBeanInRepository(USER, null, null, "A", "guid", null, ELEMENT_TYPE, true, null, null, true, false, null, "test");
+        assertEquals(repository.deletedEntities, Set.of("A", "B", "C", "D", "S", "F", "G", "E"));
+    }
+
+
+    /**
+     * The same rule applies to an element downstream of a deleted member of the anchored graph.
+     *
+     * @param classificationName classification of the element
+     * @throws Exception unexpected
+     */
+    @Test(dataProvider = "lineageOnlyClassifications")
+    public void testDownstreamElementFollowsForLineage(String classificationName) throws Exception
+    {
+        FakeRepository repository = this.getAnchoredGraph();
+
+        repository.classify("C", classificationName);
+        repository.handler.deleteBeanInRepository(USER, null, null, "B", "guid", null, ELEMENT_TYPE, true, null, null, false, false, null, "test");
+        assertEquals(repository.deletedEntities, Set.of("B", "E"));
+
+        repository = this.getAnchoredGraph();
+
+        repository.classify("C", classificationName);
+        repository.handler.deleteBeanInRepository(USER, null, null, "B", "guid", null, ELEMENT_TYPE, true, null, null, true, false, null, "test");
+        assertEquals(repository.deletedEntities, Set.of("B", "C", "D", "E"));
+    }
+
+
+    /**
+     * The nested elements that a cascaded delete takes, whatever they are anchored to, follow the same rule.  Each type of
+     * element has its own relationship to what is nested in it.
+     *
+     * @param classificationName classification of the nested element
+     * @throws Exception unexpected
+     */
+    @Test(dataProvider = "lineageOnlyClassifications")
+    public void testNestedElementFollowsForLineage(String classificationName) throws Exception
+    {
+        this.checkNestedElement(classificationName, OpenMetadataType.DATABASE, OpenMetadataType.DATA_SET_CONTENT_RELATIONSHIP, false);
+        this.checkNestedElement(classificationName, OpenMetadataType.FILE_FOLDER, OpenMetadataType.NESTED_FILE_RELATIONSHIP, true);
+        this.checkNestedElement(classificationName, OpenMetadataType.FILE_FOLDER, OpenMetadataType.FOLDER_HIERARCHY_RELATIONSHIP, true);
+        this.checkNestedElement(classificationName, OpenMetadataType.IT_INFRASTRUCTURE, OpenMetadataType.DEPLOYED_ON_RELATIONSHIP, false);
+        this.checkNestedElement(classificationName, OpenMetadataType.COMMENT, OpenMetadataType.ATTACHED_COMMENT_RELATIONSHIP, true);
+        this.checkNestedElement(classificationName, OpenMetadataType.COLLECTION, OpenMetadataType.COLLECTION_MEMBERSHIP_RELATIONSHIP, true);
+    }
+
+
+    /**
+     * Delete an element with a live nested element and one with the classification, with and without forLineage.
+     *
+     * @param classificationName classification of the nested element
+     * @param parentType type of the element to delete
+     * @param relationshipType type of relationship to the nested elements
+     * @param parentAtEnd1 is the parent at end 1 of the relationship?
+     * @throws Exception unexpected
+     */
+    private void checkNestedElement(String           classificationName,
+                                    OpenMetadataType parentType,
+                                    OpenMetadataType relationshipType,
+                                    boolean          parentAtEnd1) throws Exception
+    {
+        for (boolean forLineage : new boolean[]{false, true})
+        {
+            /*
+             * The cascade from a database only follows its links to database schemas.
+             */
+            String         nestedTypeName = (parentType == OpenMetadataType.DATABASE) ? OpenMetadataType.DEPLOYED_DATABASE_SCHEMA.typeName : ELEMENT_TYPE;
+            FakeRepository repository     = new FakeRepository();
+
+            repository.addEntity("PARENT", parentType.typeName, "PARENT");
+            repository.addEntity("LIVE", nestedTypeName, "LIVE");
+            repository.addEntity("HIDDEN", nestedTypeName, "HIDDEN");
+
+            for (String nestedGUID : List.of("HIDDEN", "LIVE"))
+            {
+                repository.addRelationship(parentAtEnd1 ? "PARENT" : nestedGUID, parentAtEnd1 ? nestedGUID : "PARENT", relationshipType.typeName);
+            }
+
+            repository.classify("HIDDEN", classificationName);
+            repository.handler.deleteBeanInRepository(USER, null, null, "PARENT", "guid", null, parentType.typeName, true, null, null, forLineage, false, null, "test");
+
+            assertEquals(repository.deletedEntities,
+                         forLineage ? Set.of("PARENT", "LIVE", "HIDDEN") : Set.of("PARENT", "LIVE"),
+                         relationshipType.typeName + " with forLineage=" + forLineage);
+            assertTrue(repository.relationships.isEmpty(), relationshipType.typeName + " should have been removed");
+        }
+    }
+
+
+    /**
+     * A memento or promise that is only linked to the deleted element is not part of the delete, so it is kept whatever
+     * the setting of forLineage, and it does not prevent the delete.
+     *
+     * @param classificationName classification of the element
+     * @throws Exception unexpected
+     */
+    @Test(dataProvider = "lineageOnlyClassifications")
+    public void testLinkedElementDoesNotPreventDelete(String classificationName) throws Exception
+    {
+        for (boolean forLineage : new boolean[]{false, true})
+        {
+            FakeRepository repository = this.getAnchoredGraph();
+
+            repository.classify("X", classificationName);
+            repository.handler.deleteBeanInRepository(USER, null, null, "B", "guid", null, ELEMENT_TYPE, true, null, null, forLineage, false, null, "test");
+            assertEquals(repository.deletedEntities, Set.of("B", "C", "D", "E"));
+        }
+    }
+
+
+    /**
+     * A lineage request can see the archived element, and so deletes it.
+     *
+     * @throws Exception unexpected
+     */
+    @Test
+    public void testLineageDeleteTakesArchivedElement() throws Exception
+    {
+        FakeRepository repository = this.getArchivedSchemaGraph();
+
+        repository.handler.deleteBeanInRepository(USER, null, null, "DB", "guid", null, OpenMetadataType.DATABASE.typeName, true, null, null, true, false, null, "test");
+
+        assertEquals(repository.deletedEntities, Set.of("DB", "LIVE", "OLD"));
+    }
+
+
+    private FakeRepository getArchivedSchemaGraph()
+    {
+        FakeRepository repository = new FakeRepository();
+
+        repository.addEntity("DB", OpenMetadataType.DATABASE.typeName, "DB");
+        repository.addEntity("LIVE", OpenMetadataType.DEPLOYED_DATABASE_SCHEMA.typeName, "DB");
+        repository.addEntity("OLD", OpenMetadataType.DEPLOYED_DATABASE_SCHEMA.typeName, "DB");
+        repository.addRelationship("LIVE", "DB", OpenMetadataType.DATA_SET_CONTENT_RELATIONSHIP.typeName);
+        repository.addRelationship("OLD", "DB", OpenMetadataType.DATA_SET_CONTENT_RELATIONSHIP.typeName);
+
+        Classification memento = new Classification();
+
+        memento.setName(OpenMetadataType.MEMENTO_CLASSIFICATION.typeName);
+
+        List<Classification> classifications = new ArrayList<>(repository.entities.get("OLD").getClassifications());
+
+        classifications.add(memento);
+        repository.entities.get("OLD").setClassifications(classifications);
+
+        return repository;
+    }
+
+
     private FakeRepository getSharedChildGraph()
     {
         FakeRepository repository = new FakeRepository();
@@ -342,6 +527,20 @@ public class AnchoredElementCascadeTest
         }
 
 
+        /**
+         * Add a classification to an entity.
+         */
+        void classify(String guid, String classificationName)
+        {
+            Classification       classification  = new Classification();
+            List<Classification> classifications = new ArrayList<>(entities.get(guid).getClassifications());
+
+            classification.setName(classificationName);
+            classifications.add(classification);
+            entities.get(guid).setClassifications(classifications);
+        }
+
+
         void addRelationship(String end1GUID, String end2GUID, String typeName)
         {
             Relationship relationship = new Relationship();
@@ -385,7 +584,21 @@ public class AnchoredElementCascadeTest
                 case "getEntityByGUID":
                     String guid = (String)args[1];
 
-                    return deletedEntities.contains(guid) ? null : entities.get(guid);
+                    if (deletedEntities.contains(guid))
+                    {
+                        return null;
+                    }
+
+                    EntityDetail entity = entities.get(guid);
+
+                    if ((! (boolean)args[4]) && (entity.getClassifications() != null) &&
+                        (entity.getClassifications().stream().anyMatch(classification -> OpenMetadataType.MEMENTO_CLASSIFICATION.typeName.equals(classification.getName())
+                                                                                                 || OpenMetadataType.PROMISE_CLASSIFICATION.typeName.equals(classification.getName()))))
+                    {
+                        throw new InvalidParameterException(RepositoryHandlerErrorCode.UNAVAILABLE_ENTITY.getMessageDefinition(), "test", "test", "guid");
+                    }
+
+                    return entity;
 
                 case "getRelationshipsByType":
                     if ((args.length == 16) && (args[1] instanceof EntityDetail startingEntity))

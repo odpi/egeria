@@ -591,12 +591,12 @@ public enum GovernanceActionConnectorsAuditCode implements AuditLogMessageSet
                       "https://egeria-project.org/concepts/governance-action-service/"),
 
     /**
-     * GOVERNANCE-ACTION-CONNECTORS-0053 - The {0} governance action service is checking the governance zones held in the Anchors classifications of {1}
+     * GOVERNANCE-ACTION-CONNECTORS-0053 - The {0} governance action service is checking the governance zones and anchor ownership held in the Anchors classifications of {1}
      */
     CHECKING_ANCHORS_ZONES("GOVERNANCE-ACTION-CONNECTORS-0053",
                            AuditLogRecordSeverityLevel.INFO,
-                           "The {0} governance action service is checking the governance zones held in the Anchors classifications of {1}",
-                           "The governance action service asks the metadata access server to compare the zones held in each Anchors classification with the zones that govern its element, and to correct those that differ.",
+                           "The {0} governance action service is checking the governance zones and anchor ownership held in the Anchors classifications of {1}",
+                           "The governance action service asks the metadata access server to compare the zones and ownership held in each Anchors classification with the zones that govern its element and the ownership of its anchor, and to correct those that differ.",
                            "No action is required.  Checking the whole repository reads every anchored element, so it may take some time.",
                            "https://egeria-project.org/features/governance-zoning/overview/"),
 

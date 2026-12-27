@@ -29,6 +29,11 @@ public class TransferCustomizations
 
     private static final String DELIMITER = ", ";
 
+    /*
+     * This value in an inclusion list selects every name, apart from any in the matching exclusion list.
+     */
+    private static final String ALL_NAMES = "*";
+
     private final Map<String, List<String>> customizations = new HashMap<>();
 
 
@@ -58,6 +63,19 @@ public class TransferCustomizations
     public boolean shouldTransferSchema(String schemaName)
     {
         return shouldTransfer(schemaName, getCustomization(INCLUDE_SCHEMA_NAMES), getCustomization(EXCLUDE_SCHEMA_NAMES));
+    }
+
+
+    /**
+     * Determines whether the configuration says nothing about a schema, so that its treatment is left to the
+     * connector's defaults.  An inclusion list (even one of "*") is a statement about every schema.
+     *
+     * @param schemaName the schema name
+     * @return true if there is no inclusion list, and the schema is not in the exclusion list
+     */
+    public boolean isSchemaUnspecified(String schemaName)
+    {
+        return CollectionUtils.isEmpty(getCustomization(INCLUDE_SCHEMA_NAMES)) && shouldTransferSchema(schemaName);
     }
 
 
@@ -160,7 +178,8 @@ public class TransferCustomizations
     }
 
     /**
-     * Determines if object should be transferred. If it's present in the inclusions, the exclusions are ignored.
+     * Determines if object should be transferred. If there are inclusions, the exclusions are ignored, unless the
+     * inclusions select everything with "*".
      *
      * @param objectName the object to be transferred
      * @param inclusions the list of objects to be included
@@ -169,7 +188,7 @@ public class TransferCustomizations
      */
     private boolean shouldTransfer(String objectName, List<String> inclusions, List<String> exclusions)
     {
-        if (CollectionUtils.isNotEmpty(inclusions))
+        if ((CollectionUtils.isNotEmpty(inclusions)) && (! inclusions.contains(ALL_NAMES)))
         {
             return inclusions.contains(objectName);
         }
@@ -215,9 +234,15 @@ public class TransferCustomizations
     {
         List<String> processedCustomization = new ArrayList<>();
 
-        if (customization instanceof String)
+        if (customization instanceof String customizationString)
         {
-            processedCustomization.add((String)customization);
+            for (String name : customizationString.split(","))
+            {
+                if (! name.isBlank())
+                {
+                    processedCustomization.add(name.trim());
+                }
+            }
         }
         else
         {

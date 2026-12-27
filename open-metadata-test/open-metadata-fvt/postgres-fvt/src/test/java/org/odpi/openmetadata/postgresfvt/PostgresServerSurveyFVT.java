@@ -17,10 +17,15 @@ import org.odpi.openmetadata.frameworks.openmetadata.enums.DeleteMethod;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.OpenMetadataElement;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.RelatedMetadataElement;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.RelatedMetadataElementList;
+import org.odpi.openmetadata.frameworks.openmetadata.search.PropertyHelper;
 import org.odpi.openmetadata.frameworks.openmetadata.types.OpenMetadataProperty;
 import org.odpi.openmetadata.frameworks.openmetadata.types.OpenMetadataType;
+import org.odpi.openmetadata.frameworks.opensurvey.measurements.DatabaseAccessStatus;
+import org.odpi.openmetadata.frameworks.opensurvey.measurements.RelationalDatabaseMetric;
 
 import java.io.File;
+import java.sql.Connection;
+import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -58,6 +63,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @ExtendWith(OMAGPlatformExtension.class)
 public class PostgresServerSurveyFVT
 {
+    private static final PropertyHelper propertyHelper = new PropertyHelper();
+
     /**
      * The governance action process under test.  Also referenced by {@link AutomatedCurationFVT}, which checks
      * that a curator would be offered it in the first place.
@@ -485,6 +492,109 @@ public class PostgresServerSurveyFVT
         finally
         {
             this.purgeSurvey(openMetadataStore, guids);
+        }
+    }
+
+
+    /**
+     * Survey a server with a database that the survey cannot connect to, and one that is not accepting
+     * connections, and check that the survey says so: both have an annotation giving the reason, the survey still
+     * completes successfully, and its completion message counts them.
+     * <br>
+     * The databases are created for this test and dropped afterwards, which needs the CREATEDB privilege.  The
+     * test is skipped if the suite's userId does not have it.
+     *
+     * @throws Exception the process failed, or the databases were not reported
+     */
+    @Test
+    @DisplayName("A server survey reports the databases that it cannot access")
+    public void testInaccessibleDatabasesAreReported() throws Exception
+    {
+        final String noAccessDatabase = "postgres_fvt_no_access";
+        final String notOpenDatabase  = "postgres_fvt_not_open";
+
+        OpenMetadataStore openMetadataStore = ConnectorContextFactory.newContext(DeleteMethod.PURGE).getOpenMetadataStore();
+        String[]          guids             = new String[2];
+
+        try (Connection connection = PostgresFvtTestSupport.getServerUnderTestConnection(PostgresFvtTestSupport.getDatabaseName());
+             Statement statement = connection.createStatement())
+        {
+            PostgresFvtTestSupport.assumeCanCreateInaccessibleDatabase(statement);
+
+            try
+            {
+                statement.execute("drop database if exists " + noAccessDatabase);
+                statement.execute("drop database if exists " + notOpenDatabase);
+                statement.execute("create database " + noAccessDatabase);
+                statement.execute("revoke connect on database " + noAccessDatabase + " from public, current_user");
+                statement.execute("create database " + notOpenDatabase + " allow_connections false");
+
+                String serverName = PostgresFvtTestSupport.serverUnderTestName("no-access");
+
+                Map<String, String> requestParameters = new HashMap<>(PostgresFvtTestSupport.serverTemplatePlaceholders(serverName));
+
+                requestParameters.put(PostgresConfigurationProperty.INCLUDE_DATABASE_LIST.getName(),
+                                      PostgresFvtTestSupport.getDatabaseName() + "," + noAccessDatabase + "," + notOpenDatabase);
+                requestParameters.put(PostgresConfigurationProperty.INCLUDE_SCHEMA_NAMES.getName(),
+                                      PostgresFvtTestSupport.getSchemaName());
+                requestParameters.put("reportDirectory", REPORT_DIRECTORY);
+
+                String processInstanceGUID = new AutomatedCurationClient().initiateGovernanceActionProcess(CREATE_AND_SURVEY_PROCESS,
+                                                                                                             requestParameters,
+                                                                                                             null);
+
+                assertNotNull(processInstanceGUID, "The Automated Curation service returned no process instance to follow.");
+
+                List<EngineActionElement> steps = new EngineActionWaiter().waitForProcess(processInstanceGUID, CREATE_AND_SURVEY_PROCESS);
+
+                guids[0] = EngineActionWaiter.getActionTargetGUID(steps, ActionTarget.NEW_ASSET.getName());
+                guids[1] = EngineActionWaiter.getActionTargetGUID(steps, SurveyActionTarget.SURVEY_REPORT.getName());
+
+                assertNotNull(guids[1], "The survey produced no report.");
+
+                Map<String, String> accessStatuses = new HashMap<>();
+
+                for (RelatedMetadataElement annotation : getAnnotations(openMetadataStore, guids[1]))
+                {
+                    if (SurveyDatabaseAnnotationType.DATABASE_MEASUREMENTS.getName().equals(PostgresFvtTestSupport.getStringProperty(annotation.getElement(), OpenMetadataProperty.ANNOTATION_TYPE.name)))
+                    {
+                        Map<String, String> resourceProperties = propertyHelper.getStringMapFromProperty("postgres-fvt",
+                                                                                                         OpenMetadataProperty.RESOURCE_PROPERTIES.name,
+                                                                                                         annotation.getElement().getElementProperties(),
+                                                                                                         "testInaccessibleDatabasesAreReported");
+
+                        accessStatuses.put(PostgresFvtTestSupport.getStringProperty(annotation.getElement(), OpenMetadataProperty.ANNOTATION_SUBJECT.name),
+                                           resourceProperties.get(RelationalDatabaseMetric.ACCESS_STATUS.getDisplayName()));
+                    }
+                }
+
+                assertEquals(Map.of(PostgresFvtTestSupport.getDatabaseName(), DatabaseAccessStatus.SURVEYED.getDisplayName(),
+                                    noAccessDatabase, DatabaseAccessStatus.NO_ACCESS.getDisplayName(),
+                                    notOpenDatabase, DatabaseAccessStatus.NOT_OPEN.getDisplayName()),
+                             accessStatuses,
+                             "The survey report does not show which of the databases could be surveyed.");
+
+                boolean messageFound = false;
+
+                for (EngineActionElement step : steps)
+                {
+                    String completionMessage = step.getCompletionMessage();
+
+                    if ((completionMessage != null) && (completionMessage.contains("2 of the 3 databases")))
+                    {
+                        messageFound = true;
+                    }
+                }
+
+                assertTrue(messageFound, "The survey's completion message does not count the databases that it could not survey.");
+            }
+            finally
+            {
+                this.purgeSurvey(openMetadataStore, guids);
+
+                statement.execute("drop database if exists " + noAccessDatabase);
+                statement.execute("drop database if exists " + notOpenDatabase);
+            }
         }
     }
 

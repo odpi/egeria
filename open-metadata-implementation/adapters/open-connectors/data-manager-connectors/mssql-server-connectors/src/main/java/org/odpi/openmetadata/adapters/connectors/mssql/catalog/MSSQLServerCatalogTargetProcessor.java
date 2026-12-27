@@ -318,7 +318,7 @@ public class MSSQLServerCatalogTargetProcessor extends CatalogTargetProcessorBas
          * database_id > 4 excludes the four fixed Microsoft SQL Server system databases
          * (master=1, tempdb=2, model=3, msdb=4).
          */
-        final String sqlCommand1 = "SELECT name, state_desc from sys.databases WHERE database_id > 4;";
+        final String sqlCommand1 = "SELECT name, state_desc, HAS_DBACCESS(name) AS canaccess FROM sys.databases WHERE database_id > 4;";
 
         DataSource jdbcDataSource = assetConnector.getDataSource();
         try (Connection        jdbcConnection    = jdbcDataSource.getConnection();
@@ -336,7 +336,22 @@ public class MSSQLServerCatalogTargetProcessor extends CatalogTargetProcessorBas
 
                     if (integrationContext.elementShouldBeCatalogued(databaseName, excludedDatabases, includedDatabases))
                     {
-                        databaseNames.add(databaseName);
+                        /*
+                         * sys.databases may list databases that the userId does not have access to.
+                         * Its schemas could not be catalogued, so it is left until the userId is given access.
+                         */
+                        if (resultSet.getInt("canaccess") == 1)
+                        {
+                            databaseNames.add(databaseName);
+                        }
+                        else
+                        {
+                            logRecord(methodName,
+                                      MSSQLAuditCode.NOT_CATALOGING_DATABASE.getMessageDefinition(connectorName,
+                                                                                                  databaseName,
+                                                                                                  this.getCatalogTargetName(),
+                                                                                                  assetConnector.getConnection().getUserId()));
+                        }
                     }
                 }
             }

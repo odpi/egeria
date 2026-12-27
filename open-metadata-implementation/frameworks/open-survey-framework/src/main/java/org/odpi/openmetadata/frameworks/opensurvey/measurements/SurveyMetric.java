@@ -3,6 +3,8 @@
 
 package org.odpi.openmetadata.frameworks.opensurvey.measurements;
 
+import java.util.Map;
+
 /**
  * SurveyMetric describes the standard interface for an enum describing a list of metrics.
  */
@@ -38,4 +40,21 @@ public interface SurveyMetric
      * @return text
      */
     String getDescription();
+
+
+    /**
+     * Add the value of this metric to an annotation's resource properties.  A metric that could not be measured
+     * is left out, so that it is not mistaken for a measurement of zero.
+     *
+     * @param resourceProperties resource properties to add the value to
+     * @param value measured value (null if it could not be measured)
+     */
+    default void addValue(Map<String, String> resourceProperties,
+                          Object              value)
+    {
+        if (value != null)
+        {
+            resourceProperties.put(this.getDisplayName(), value.toString());
+        }
+    }
 }

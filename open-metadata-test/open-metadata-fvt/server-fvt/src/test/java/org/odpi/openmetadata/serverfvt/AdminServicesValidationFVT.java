@@ -11,6 +11,7 @@ import org.odpi.openmetadata.frameworks.connectors.properties.beans.Connection;
 
 import java.util.Map;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -181,6 +182,88 @@ public class AdminServicesValidationFVT
 
             assertTrue(message.toLowerCase().contains("page"),
                        "The message should name the property that was rejected.  It said: " + message);
+        }
+        finally
+        {
+            ServerFvtTestSupport.deleteServer(serverName);
+        }
+    }
+
+
+    /**
+     * Setting the basic server properties without the full location of the secrets store should be refused,
+     * the message should name the missing property, and none of the other properties should be saved.
+     * <br><br>
+     * This failed when it was first written.  The message described an invalid connection and had unfilled
+     * placeholders in it.  It also said that no change had been made to the configuration, although the
+     * organization name, description, userId, URL and page size had already been saved.
+     * <br><br>
+     * The provider is tested with a blank value because the request body supplies a default when it is null.
+     *
+     * @throws Exception unexpected failure in the test
+     */
+    @Test
+    void missingSecretsStorePropertiesAreRefusedByName() throws Exception
+    {
+        assertBasicServerPropertiesRefused("serverFvtBlankSecretsProvider", " ", "location", "collection", 100, "secretsStoreProvider");
+        assertBasicServerPropertiesRefused("serverFvtNoSecretsLocation", "provider", null, "collection", 100, "secretsStoreLocation");
+        assertBasicServerPropertiesRefused("serverFvtNoSecretsCollection", "provider", "location", null, 100, "secretsStoreCollection");
+        assertBasicServerPropertiesRefused("serverFvtBlankSecretsLocation", "provider", "  ", "collection", 100, "secretsStoreLocation");
+    }
+
+
+    /**
+     * A negative page size in the basic server properties should be refused without saving the other properties.
+     *
+     * @throws Exception unexpected failure in the test
+     */
+    @Test
+    void aNegativeMaxPageSizeInTheBasicPropertiesSavesNothing() throws Exception
+    {
+        assertBasicServerPropertiesRefused("serverFvtBasicNegativePageSize", "provider", "location", "collection", -1, "maximum page size");
+    }
+
+
+    /**
+     * Request that the basic server properties are set with an invalid value, then check the message and that
+     * the configuration document has not changed.
+     *
+     * @param serverName name of the server to configure
+     * @param secretsStoreProvider provider class name
+     * @param secretsStoreLocation location of the secrets store
+     * @param secretsStoreCollection collection in the secrets store
+     * @param maxPageSize maximum page size
+     * @param expectedInMessage text that identifies the invalid property
+     * @throws Exception unexpected failure in the test
+     */
+    private void assertBasicServerPropertiesRefused(String serverName,
+                                                    String secretsStoreProvider,
+                                                    String secretsStoreLocation,
+                                                    String secretsStoreCollection,
+                                                    int    maxPageSize,
+                                                    String expectedInMessage) throws Exception
+    {
+        try
+        {
+            OMAGServerConfigurationClient client = ServerFvtTestSupport.getServerConfigurationClient(serverName);
+
+            client.clearOMAGServerConfig();
+            client.setBasicServerProperties("Original organization", "Original description", "originalUser",
+                                            "provider", "location", "collection", "https://localhost:1", 50);
+
+            OMAGServerConfig before = client.getOMAGServerConfig();
+
+            Exception error = assertThrows(Exception.class,
+                                           () -> client.setBasicServerProperties("New organization", "New description", "newUser",
+                                                                                 secretsStoreProvider, secretsStoreLocation, secretsStoreCollection,
+                                                                                 "https://localhost:2", maxPageSize),
+                                           "Invalid basic server properties should be refused");
+
+            String message = String.valueOf(error.getMessage());
+
+            assertTrue(message.contains(expectedInMessage), "The message should name the property that was rejected.  It said: " + message);
+            assertFalse(message.contains("{"), "The message should have all of its placeholders filled in.  It said: " + message);
+            assertEquals(before, client.getOMAGServerConfig(), "A refused request should not change the configuration document");
         }
         finally
         {

@@ -9,7 +9,7 @@ The OMAGAdminErrorCode is used to define first failure data capture (FFDC) for e
 |  |  |
 |---|---|
 | **Type of message** | Exception messages |
-| **Number of messages** | 45 |
+| **Number of messages** | 44 |
 | **Message identifiers begin** | `OMAG-ADMIN-` |
 | **Java class** | `org.odpi.openmetadata.adminservices.ffdc.OMAGAdminErrorCode` |
 | **Module** | [open-metadata-implementation/admin-services/admin-services-api](../../open-metadata-implementation/admin-services/admin-services-api) |
@@ -56,7 +56,6 @@ The OMAGAdminErrorCode is used to define first failure data capture (FFDC) for e
 | [OMAG-ADMIN-400-038](#omag-admin-400-038) | 400 | OMAG server {0} has been called by {1} with a null client config |
 | [OMAG-ADMIN-400-039](#omag-admin-400-039) | 400 | The {0} service of OMAG server {1} has been configured with a null root URL for its remote OMAG Server |
 | [OMAG-ADMIN-400-040](#omag-admin-400-040) | 400 | The {0} service of server {1} has been configured with a null name for the remote server |
-| [OMAG-ADMIN-400-041](#omag-admin-400-041) | 400 | The connection passed to the {0} method does not describe a valid connector.  Connection object is: {1}.  The resulting exception {2} had message of {3}, system action of {4} and user action of {5} |
 | [OMAG-ADMIN-400-042](#omag-admin-400-042) | 400 | The {0} Open Metadata View Service (OMVS) has been passed an invalid configuration of {1} in the {2} property |
 | [OMAG-ADMIN-400-044](#omag-admin-400-044) | 400 | User {0} has attempted to obtain a server config store to be able to retrieve the OMAG server stored configurations but an error occurred |
 | [OMAG-ADMIN-400-046](#omag-admin-400-046) | 400 | Unable to configure server {0} since engine service {1} is not registered in this OMAG Server Platform |
@@ -333,11 +332,11 @@ Review the error message to determine the cause of the problem.
 
 **System action**
 
-The server failed to start.
+The request to set the maximum page size is rejected and the configuration document is not changed.
 
 **User action**
 
-The maximum page size sets an upper limit on how many results a caller can request on a paged REST API call.  If it is set to zero then it means there is no limit, a positive number is the maximum paging size allowed.  Set the maximum page size in the configuration document to an appropriate value and restart the server.
+The maximum page size sets an upper limit on how many results a caller can request on a paged REST API call.  If it is set to zero then it means there is no limit, a positive number is the maximum paging size allowed.  Retry the configuration request with an appropriate maximum page size.
 
 
 ----
@@ -800,27 +799,6 @@ The system cannot accept a null value for this property in the configuration doc
 **User action**
 
 The OMAG Server name is supplied by the caller to the OMAG server. This remote server name needs to be corrected before the server can operate correctly.
-
-
-----
-
-### OMAG-ADMIN-400-041
-
-> The connection passed to the {0} method does not describe a valid connector.  Connection object is: {1}.  The resulting exception {2} had message of {3}, system action of {4} and user action of {5}
-
-|  |  |
-|---|---|
-| **Java constant** | `OMAGAdminErrorCode.BAD_CONNECTION` |
-| **HTTP error code** | 400 - Bad Request - the caller has supplied invalid parameters |
-| **Message inserts** | `{0}`, `{1}`, `{2}`, `{3}`, `{4}`, `{5}` |
-
-**System action**
-
-The connection was tested by the Open Connector Framework (OCF) Connector Broker and it was unable to create aconnector for this connection and returned a detailed exception. Because of this exception, the system is unable to accept an invalid connection object and so the request is rejected.  No change is made to the configuration.
-
-**User action**
-
-Use the detail messages from the connector broker to work out what is wrong with the connection object.  Once the connection object is corrected, retry the request.
 
 
 ----

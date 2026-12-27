@@ -6,7 +6,9 @@ import org.odpi.openmetadata.frameworks.openmetadata.properties.surveyreports.Re
 import org.odpi.openmetadata.frameworks.opensurvey.SurveyActionServiceConnector;
 import org.odpi.openmetadata.frameworks.opensurvey.DatabaseElementAnnotation;
 import org.odpi.openmetadata.frameworks.opensurvey.controls.SurveyDatabaseAnnotationType;
+import org.odpi.openmetadata.frameworks.opensurvey.measurements.DatabaseAccessStatus;
 import org.odpi.openmetadata.frameworks.opensurvey.measurements.RelationalDataManagerMeasurement;
+import org.odpi.openmetadata.frameworks.opensurvey.measurements.RelationalDatabaseMetric;
 import org.odpi.openmetadata.frameworks.opensurvey.measurements.RelationalTableMetric;
 import org.testng.annotations.Test;
 
@@ -261,7 +263,7 @@ public class DB2LUWDatabaseStatsExtractorTest
          */
         assertEquals(resourceProperties.keySet().size(), 3);
         assertEquals(resourceProperties.get("DB.SALES.T1").get(RelationalTableMetric.TABLE_SIZE.getDisplayName()), "2048");
-        assertEquals(resourceProperties.get("DB.SALES.T1").get(RelationalTableMetric.NUMBER_OF_ROWS_INSERTED.getDisplayName()), "0");
+        assertNull(resourceProperties.get("DB.SALES.T1").get(RelationalTableMetric.NUMBER_OF_ROWS_INSERTED.getDisplayName()));
         assertEquals(resourceProperties.get("DB.SALES.V1").get(RelationalTableMetric.TABLE_TYPE.getDisplayName()), "View");
 
         /*
@@ -318,6 +320,39 @@ public class DB2LUWDatabaseStatsExtractorTest
 
         assertNull(extractor.getDatabaseAnnotations());
         assertNull(extractor.getAnnotations("DB"));
+    }
+
+
+    /**
+     * A database that the survey cannot connect to is still reported, with the reason and without any
+     * measurements - a zero would look like a real measurement.
+     *
+     * @throws Exception unexpected failure
+     */
+    @Test public void testInaccessibleDatabaseIsReported() throws Exception
+    {
+        DB2LUWDatabaseStatsExtractor extractor = new DB2LUWDatabaseStatsExtractor(List.of("DB"), new SurveyActionServiceConnector()
+        {
+            @Override
+            public synchronized boolean isActive()
+            {
+                return true;
+            }
+        });
+
+        extractor.addDatabase("DB");
+        extractor.setAccessStatus("DB", DatabaseAccessStatus.NO_ACCESS);
+
+        List<DatabaseElementAnnotation> annotations = extractor.getAnnotations("DB");
+
+        assertNotNull(annotations);
+        assertEquals(annotations.size(), 1);
+
+        Map<String, String> properties = ((ResourceMeasureAnnotationProperties)annotations.get(0).annotationProperties()).getResourceProperties();
+
+        assertEquals(properties.get(RelationalDatabaseMetric.ACCESS_STATUS.getDisplayName()), DatabaseAccessStatus.NO_ACCESS.getDisplayName());
+        assertFalse(properties.containsKey(RelationalDatabaseMetric.DATA_SIZE.getDisplayName()));
+        assertFalse(properties.containsKey(RelationalDatabaseMetric.TABLE_COUNT.getDisplayName()));
     }
 
 

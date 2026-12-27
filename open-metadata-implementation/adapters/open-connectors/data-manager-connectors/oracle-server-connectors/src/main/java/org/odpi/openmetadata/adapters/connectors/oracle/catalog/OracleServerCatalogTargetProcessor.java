@@ -8,9 +8,11 @@ import org.odpi.openmetadata.adapters.connectors.oracle.controls.OracleConfigura
 import org.odpi.openmetadata.adapters.connectors.controls.OracleDeployedImplementationType;
 import org.odpi.openmetadata.adapters.connectors.oracle.controls.OraclePlaceholderProperty;
 import org.odpi.openmetadata.adapters.connectors.oracle.ffdc.OracleAuditCode;
+import org.odpi.openmetadata.adapters.connectors.oracle.utilities.OracleUtils;
 import org.odpi.openmetadata.adapters.connectors.resource.jdbc.JDBCResourceConnector;
 import org.odpi.openmetadata.frameworks.auditlog.AuditLog;
 import org.odpi.openmetadata.frameworks.connectors.Connector;
+import org.odpi.openmetadata.frameworks.connectors.ConnectorBroker;
 import org.odpi.openmetadata.frameworks.connectors.ffdc.ConnectorCheckedException;
 import org.odpi.openmetadata.frameworks.integration.connectors.CatalogTargetProcessorBase;
 import org.odpi.openmetadata.frameworks.integration.context.CatalogTargetContext;
@@ -315,7 +317,8 @@ public class OracleServerCatalogTargetProcessor extends CatalogTargetProcessorBa
          * v$pdbs lists the pluggable databases (PDBs) hosted in the CDB, excluding the seed PDB used as
          * a template for creating new PDBs.  Oracle JDBC rejects a trailing ';' on a plain SQL statement.
          */
-        List<String> databaseNames = new ArrayList<>();
+        List<String> databaseNames  = new ArrayList<>();
+        boolean      databasesFound = false;
 
         final String sqlCommand1 = "SELECT name, open_mode FROM v$pdbs WHERE name != 'PDB$SEED'";
 
@@ -326,10 +329,12 @@ public class OracleServerCatalogTargetProcessor extends CatalogTargetProcessorBa
         {
             while (resultSet.next())
             {
+                databasesFound = true;
+
                 /*
-                 * This first test removes PDBs that are not currently open for read/write connections.
+                 * This first test removes PDBs that are not currently open.  Cataloguing only reads, so READ ONLY is sufficient.
                  */
-                if ("READ WRITE".equals(resultSet.getString("open_mode")))
+                if (OracleUtils.isOpen(resultSet.getString("open_mode")))
                 {
                     String databaseName = resultSet.getString("name");
 
@@ -341,6 +346,14 @@ public class OracleServerCatalogTargetProcessor extends CatalogTargetProcessorBa
             }
 
             jdbcConnection.commit();
+
+            if (! databasesFound)
+            {
+                logRecord(methodName,
+                          OracleAuditCode.DATABASES_NOT_VISIBLE.getMessageDefinition(connectorName,
+                                                                                     this.getCatalogTargetName(),
+                                                                                     assetConnector.getConnection().getUserId()));
+            }
         }
         catch (Exception exception)
         {
@@ -363,7 +376,8 @@ public class OracleServerCatalogTargetProcessor extends CatalogTargetProcessorBa
                                 databaseServerGUID,
                                 databaseManager,
                                 templates,
-                                configurationProperties);
+                                configurationProperties,
+                                assetConnector);
             }
             catch (ConnectorCheckedException exception)
             {
@@ -390,6 +404,7 @@ public class OracleServerCatalogTargetProcessor extends CatalogTargetProcessorBa
      * @param databaseManager associated database manager
      * @param templates list of templates
      * @param configurationProperties configuration properties
+     * @param assetConnector connector to the database server
      *
      * @throws InvalidParameterException the type name, status or one of the properties is invalid
      * @throws UserNotAuthorizedException the governance action service is not authorized to create this type of element
@@ -399,10 +414,11 @@ public class OracleServerCatalogTargetProcessor extends CatalogTargetProcessorBa
                                    String                  databaseServerGUID,
                                    OpenMetadataRootElement databaseManager,
                                    Map<String, String>     templates,
-                                   Map<String, Object>     configurationProperties) throws InvalidParameterException,
-                                                                                           PropertyServerException,
-                                                                                           UserNotAuthorizedException,
-                                                                                           ConnectorCheckedException
+                                   Map<String, Object>     configurationProperties,
+                                   JDBCResourceConnector   assetConnector) throws InvalidParameterException,
+                                                                                  PropertyServerException,
+                                                                                  UserNotAuthorizedException,
+                                                                                  ConnectorCheckedException
     {
         final String methodName = "catalogDatabase";
 
@@ -446,7 +462,8 @@ public class OracleServerCatalogTargetProcessor extends CatalogTargetProcessorBa
                                                                                            databaseElement.getElementGUID(),
                                                                                            qualifiedName));
         }
-        else if (databaseManager.getProperties() instanceof DatabaseManagerProperties databaseManagerProperties)
+        else if ((databaseManager.getProperties() instanceof DatabaseManagerProperties databaseManagerProperties) &&
+                 (this.isAccessible(assetConnector, databaseName)))
         {
             String databaseGUID = openMetadataStore.getMetadataElementFromTemplate(OpenMetadataType.RELATIONAL_DATABASE.typeName,
                                                                                     databaseServerGUID,
@@ -473,6 +490,66 @@ public class OracleServerCatalogTargetProcessor extends CatalogTargetProcessorBa
                              databaseName,
                              templates,
                              configurationProperties);
+        }
+    }
+
+
+    /**
+     * Determine whether the pluggable database can be connected to.  v$pdbs does not show whether the userId has access to each pluggable database,
+     * so the only way to find out is to try to connect.  Any failure is logged and confined to this pluggable database.
+     *
+     * @param serverConnector connector to the database server
+     * @param databaseName name of the pluggable database
+     * @return true if its schemas can be catalogued
+     */
+    boolean isAccessible(JDBCResourceConnector serverConnector,
+                         String                databaseName)
+    {
+        final String methodName = "isAccessible";
+
+        JDBCResourceConnector databaseConnector = null;
+
+        try
+        {
+            ConnectorBroker connectorBroker = new ConnectorBroker(auditLog);
+
+            databaseConnector = (JDBCResourceConnector) connectorBroker.getConnector(OracleUtils.getDatabaseConnection(serverConnector.getConnection(), databaseName));
+
+            databaseConnector.start();
+
+            try (Connection jdbcConnection = databaseConnector.getDataSource().getConnection())
+            {
+                jdbcConnection.setAutoCommit(true);
+            }
+
+            return true;
+        }
+        catch (Exception exception)
+        {
+            if (OracleUtils.isAccessDenied(exception))
+            {
+                logRecord(methodName,
+                          OracleAuditCode.NOT_CATALOGING_DATABASE.getMessageDefinition(connectorName,
+                                                                                       databaseName,
+                                                                                       this.getCatalogTargetName(),
+                                                                                       serverConnector.getConnection().getUserId()));
+            }
+            else
+            {
+                logExceptionRecord(methodName,
+                                   OracleAuditCode.DATABASE_NOT_REACHED.getMessageDefinition(connectorName,
+                                                                                             databaseName,
+                                                                                             this.getCatalogTargetName(),
+                                                                                             exception.getClass().getName(),
+                                                                                             exception.getMessage()),
+                                   exception);
+            }
+
+            return false;
+        }
+        finally
+        {
+            this.releaseAssetConnector(databaseConnector, methodName);
         }
     }
 

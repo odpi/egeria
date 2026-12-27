@@ -6,9 +6,14 @@ import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.odpi.openmetadata.frameworks.openmetadata.enums.DeleteMethod;
 import org.odpi.openmetadata.frameworks.openmetadata.ffdc.UserNotAuthorizedException;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.OpenMetadataElement;
+import org.odpi.openmetadata.frameworks.openmetadata.search.DeleteOptions;
+import org.odpi.openmetadata.frameworks.openmetadata.search.GetOptions;
+import org.odpi.openmetadata.frameworks.openmetadata.search.MetadataSourceOptions;
 import org.odpi.openmetadata.frameworks.openmetadata.search.NewElementProperties;
+import org.odpi.openmetadata.frameworks.openmetadata.search.SearchOptions;
 import org.odpi.openmetadata.frameworks.openmetadata.types.OpenMetadataType;
 import org.odpi.openmetadata.frameworkservices.omf.client.EgeriaOpenMetadataStoreClient;
 import org.odpi.openmetadata.securityfvt.SecurityFvtTestSupport.CreatedElement;
@@ -217,6 +222,66 @@ public class ElementSecurityFVT
                                            "A search that matches a member of a restricted anchor should leave it out, not fail");
 
         assertFalse(found, EMPLOYEE_USER_ID + " should not find the member in a search because its anchor is restricted");
+    }
+
+
+    /**
+     * A memento or promise is kept when its anchor is deleted, and then purged, without forLineage.  The zones of the anchor
+     * still decide who can read it for lineage: from the deleted anchor, and, once that has been purged, from the zones
+     * recorded in the element's own Anchors classification.
+     *
+     * @throws Exception unexpected failure in the test
+     */
+    @Test
+    void aKeptMemberOfAPurgedAnchorIsStillRestricted() throws Exception
+    {
+        GetOptions lineageOptions = new GetOptions();
+
+        lineageOptions.setForLineage(true);
+
+        SearchOptions lineageSearch = new SearchOptions();
+
+        lineageSearch.setForLineage(true);
+        lineageSearch.setPageSize(SecurityFvtTestSupport.MAX_PAGE_SIZE);
+
+        for (String classificationName : List.of(OpenMetadataType.MEMENTO_CLASSIFICATION.typeName, OpenMetadataType.PROMISE_CLASSIFICATION.typeName))
+        {
+            CreatedElement anchor = createCollection(stewardClient, STEWARD_USER_ID, "purged-anchor", List.of(RESTRICTED_ZONE), null);
+            CreatedElement member = createAnchoredCollection(stewardClient, STEWARD_USER_ID, "kept-member", anchor.guid());
+
+            stewardClient.classifyMetadataElementInStore(STEWARD_USER_ID, member.guid(), classificationName, new MetadataSourceOptions(), null);
+
+            for (DeleteMethod deleteMethod : List.of(DeleteMethod.SOFT_DELETE, DeleteMethod.PURGE))
+            {
+                DeleteOptions deleteOptions = new DeleteOptions();
+
+                deleteOptions.setDeleteMethod(deleteMethod);
+                deleteOptions.setCascadedDelete(true);
+                stewardClient.deleteMetadataElementInStore(STEWARD_USER_ID, anchor.guid(), deleteOptions);
+
+                String description = classificationName + " after " + deleteMethod + " of its anchor";
+
+                assertNotNull(stewardClient.getMetadataElementByGUID(STEWARD_USER_ID, member.guid(), lineageOptions), description);
+                assertRefused(UNAUTHORIZED_ANCHOR_ACCESS,
+                              EMPLOYEE_USER_ID,
+                              () -> employeeClient.getMetadataElementByGUID(EMPLOYEE_USER_ID, member.guid(), lineageOptions),
+                              EMPLOYEE_USER_ID + " reading the " + description);
+
+                List<OpenMetadataElement> found = stewardClient.findMetadataElementsWithString(STEWARD_USER_ID, member.qualifiedName(), lineageSearch);
+
+                assertTrue((found != null) && (found.size() == 1), STEWARD_USER_ID + " should find the " + description);
+
+                found = employeeClient.findMetadataElementsWithString(EMPLOYEE_USER_ID, member.qualifiedName(), lineageSearch);
+
+                assertTrue((found == null) || (found.isEmpty()), EMPLOYEE_USER_ID + " should not find the " + description);
+            }
+
+            DeleteOptions memberOptions = new DeleteOptions();
+
+            memberOptions.setDeleteMethod(DeleteMethod.PURGE);
+            memberOptions.setForLineage(true);
+            stewardClient.deleteMetadataElementInStore(STEWARD_USER_ID, member.guid(), memberOptions);
+        }
     }
 
 

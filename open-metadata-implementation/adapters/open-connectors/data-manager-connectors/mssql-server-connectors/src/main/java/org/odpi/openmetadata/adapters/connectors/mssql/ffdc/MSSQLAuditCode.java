@@ -89,7 +89,7 @@ public enum MSSQLAuditCode implements AuditLogMessageSet
     NO_DATABASE_ACCESS("MSSQL-CONNECTOR-0010",
                        AuditLogRecordSeverityLevel.INFO,
                        "The {0} connector is skipping database {1} on Microsoft SQL Server {2} because its userId {3} does not have access to it",
-                       "The connector continues with the remaining databases.",
+                       "The survey report shows that the database is not accessible, along with any statistics that the server supplied about it.  The connector continues with the remaining databases.",
                        "This is expected if the database is deliberately out of reach of this userId.  Otherwise, create a user in the database for the userId's login, or add the database to the excludeDatabaseList configuration property to stop this message.",
                        "https://egeria-project.org/egeria-solutions/leveraging-mssql/overview/"),
 
@@ -99,7 +99,7 @@ public enum MSSQLAuditCode implements AuditLogMessageSet
     DATABASE_NOT_SURVEYED("MSSQL-CONNECTOR-0011",
                           AuditLogRecordSeverityLevel.ERROR,
                           "The {0} survey action service is unable to survey database {1} because of a {2} exception with message: {3}",
-                          "The survey report has no results for this database.  The survey continues with the remaining databases.",
+                          "The survey report shows that the survey of this database failed, along with any statistics that have already been gathered.  The survey continues with the remaining databases.",
                           "Use the exception message to determine the cause of the error; it is often a missing privilege for the survey's userId or a database that is not accepting connections.  Once it is resolved, rerun the survey.",
                           "https://egeria-project.org/egeria-solutions/leveraging-mssql/overview/"),
 
@@ -112,6 +112,16 @@ public enum MSSQLAuditCode implements AuditLogMessageSet
                         "The survey continues, but its results for this element are incomplete.",
                         "Use the exception message to determine the cause of the error; it is often a missing permission for the survey's userId (such as VIEW SERVER STATE or VIEW DATABASE STATE), a query timeout, or a table that was dropped while the survey was running.  Once it is resolved, rerun the survey.",
                         "https://egeria-project.org/egeria-solutions/leveraging-mssql/overview/"),
+
+    /**
+     * MSSQL-CONNECTOR-0013 - The {0} integration connector is not cataloguing database {1} on Microsoft SQL Server {2} because its userId {3} does not have access to it
+     */
+    NOT_CATALOGING_DATABASE("MSSQL-CONNECTOR-0013",
+                            AuditLogRecordSeverityLevel.INFO,
+                            "The {0} integration connector is not cataloguing database {1} on Microsoft SQL Server {2} because its userId {3} does not have access to it",
+                            "No metadata is created or changed for this database.  The integration connector continues with the remaining databases, and checks this one again on its next refresh.",
+                            "This is expected if the database is deliberately out of reach of this userId.  Otherwise, create a user in the database for the login of the userId, and it is catalogued on the next refresh.  Alternatively, add the database to the excludeDatabaseList configuration property to stop this message.",
+                            "https://egeria-project.org/egeria-solutions/leveraging-mssql/overview/"),
 
     ;
 

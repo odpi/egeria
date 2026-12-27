@@ -4,10 +4,14 @@ package org.odpi.openmetadata.anchorfvt;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.odpi.openmetadata.anchorfvt.AnchorFvtTestSupport.AnchoredGraph;
 import org.odpi.openmetadata.frameworks.openmetadata.connectorcontext.OpenMetadataStore;
 import org.odpi.openmetadata.frameworks.openmetadata.enums.DeleteMethod;
+import org.odpi.openmetadata.frameworks.openmetadata.search.DeleteOptions;
 import org.odpi.openmetadata.frameworks.openmetadata.search.ElementStatus;
+import org.odpi.openmetadata.frameworks.openmetadata.search.MetadataSourceOptions;
 import org.odpi.openmetadata.frameworks.openmetadata.types.OpenMetadataType;
 
 import java.util.LinkedHashMap;
@@ -281,6 +285,131 @@ public class AnchorDeleteFVT
             for (String guid : graph.guids().values())
             {
                 AnchorFvtTestSupport.purgeElement(openMetadataStore, guid);
+            }
+        }
+    }
+
+
+    /**
+     * An anchored element with the Memento or Promise classification is only visible to lineage requests, so the delete of
+     * its anchor takes it only if forLineage is set.  Otherwise, it is kept, without its links to the elements that have
+     * gone, and lineage requests can still read it.  The glossary term is not anchored to the graph.  Having the same
+     * classification does not make it part of the delete, nor does it prevent the delete.
+     *
+     * @param classificationName Memento or Promise
+     * @throws Exception problem talking to the server
+     */
+    @ParameterizedTest
+    @ValueSource(strings = {"Memento", "Promise"})
+    void anchoredMementoOrPromiseGoesOnlyForLineage(String classificationName) throws Exception
+    {
+        OpenMetadataStore openMetadataStore = ConnectorContextFactory.newContext().getOpenMetadataStore();
+
+        for (boolean forLineage : new boolean[]{false, true})
+        {
+            AnchoredGraph graph = null;
+
+            try
+            {
+                graph = AnchorFvtTestSupport.buildAnchoredGraph(openMetadataStore, classificationName + forLineage);
+
+                for (String role : List.of(AnchoredGraph.TABLE2, AnchoredGraph.COLUMN1A, AnchoredGraph.GLOSSARY_TERM))
+                {
+                    openMetadataStore.classifyMetadataElementInStore(graph.guid(role), classificationName, new MetadataSourceOptions(), null);
+                }
+
+                DeleteOptions deleteOptions = AnchorFvtTestSupport.getDeleteOptions(DeleteMethod.SOFT_DELETE, true);
+
+                deleteOptions.setForLineage(forLineage);
+
+                openMetadataStore.deleteMetadataElementInStore(graph.guid(AnchoredGraph.DATABASE_SCHEMA), deleteOptions);
+
+                assertEquals(forLineage ? Set.of(AnchoredGraph.GLOSSARY_TERM)
+                                        : Set.of(AnchoredGraph.GLOSSARY_TERM, AnchoredGraph.TABLE2, AnchoredGraph.COLUMN1A),
+                             AnchorFvtTestSupport.getRolesForLineage(openMetadataStore, graph),
+                             "Wrong elements left by a delete with forLineage=" + forLineage);
+                assertEquals(Set.of(), AnchorFvtTestSupport.getActiveRoles(openMetadataStore, graph));
+
+                if (! forLineage)
+                {
+                    /*
+                     * The kept elements can still be retrieved and found once their anchor has been purged.
+                     */
+                    openMetadataStore.deleteMetadataElementInStore(graph.guid(AnchoredGraph.DATABASE_SCHEMA),
+                                                                   AnchorFvtTestSupport.getDeleteOptions(DeleteMethod.PURGE, true));
+
+                    Set<String> keptRoles = Set.of(AnchoredGraph.GLOSSARY_TERM, AnchoredGraph.TABLE2, AnchoredGraph.COLUMN1A);
+
+                    assertEquals(keptRoles,
+                                 AnchorFvtTestSupport.getRolesForLineage(openMetadataStore, graph),
+                                 "Wrong elements can be retrieved after the anchor has been purged");
+                    assertEquals(keptRoles.size(),
+                                 AnchorFvtTestSupport.findElements(openMetadataStore, graph.marker(), List.of(ElementStatus.ACTIVE)).size(),
+                                 "Wrong number of elements found after the anchor has been purged");
+                }
+            }
+            finally
+            {
+                if (graph != null)
+                {
+                    for (String role : List.of(AnchoredGraph.TABLE2, AnchoredGraph.COLUMN1A))
+                    {
+                        AnchorFvtTestSupport.purgeElement(openMetadataStore, graph.guid(role));
+                    }
+                }
+
+                AnchorFvtTestSupport.purgeGraph(openMetadataStore, graph);
+            }
+        }
+    }
+
+
+    /**
+     * The same rule applies to the elements nested in the deleted element, such as the members of a collection, which
+     * have their own anchors.
+     *
+     * @param classificationName Memento or Promise
+     * @throws Exception problem talking to the server
+     */
+    @ParameterizedTest
+    @ValueSource(strings = {"Memento", "Promise"})
+    void nestedMementoOrPromiseGoesOnlyForLineage(String classificationName) throws Exception
+    {
+        OpenMetadataStore openMetadataStore = ConnectorContextFactory.newContext().getOpenMetadataStore();
+
+        for (boolean forLineage : new boolean[]{false, true})
+        {
+            AnchoredGraph graph = new AnchoredGraph(AnchorFvtTestSupport.QUALIFIED_NAME_PREFIX + classificationName + "Member:" + UUID.randomUUID() + ":",
+                                                    new LinkedHashMap<>(),
+                                                    new LinkedHashMap<>());
+
+            try
+            {
+                AnchorFvtTestSupport.create(openMetadataStore, graph, "collection", OpenMetadataType.COLLECTION.typeName,
+                                            null, null, null, true);
+                AnchorFvtTestSupport.create(openMetadataStore, graph, "live", OpenMetadataType.COLLECTION.typeName,
+                                            null, "collection", OpenMetadataType.COLLECTION_MEMBERSHIP_RELATIONSHIP.typeName, true);
+                AnchorFvtTestSupport.create(openMetadataStore, graph, "hidden", OpenMetadataType.COLLECTION.typeName,
+                                            null, "collection", OpenMetadataType.COLLECTION_MEMBERSHIP_RELATIONSHIP.typeName, true);
+
+                openMetadataStore.classifyMetadataElementInStore(graph.guid("hidden"), classificationName, new MetadataSourceOptions(), null);
+
+                DeleteOptions deleteOptions = AnchorFvtTestSupport.getDeleteOptions(DeleteMethod.SOFT_DELETE, true);
+
+                deleteOptions.setForLineage(forLineage);
+
+                openMetadataStore.deleteMetadataElementInStore(graph.guid("collection"), deleteOptions);
+
+                assertEquals(forLineage ? Set.of() : Set.of("hidden"),
+                             AnchorFvtTestSupport.getRolesForLineage(openMetadataStore, graph),
+                             "Wrong elements left by a delete with forLineage=" + forLineage);
+            }
+            finally
+            {
+                for (String guid : graph.guids().values())
+                {
+                    AnchorFvtTestSupport.purgeElement(openMetadataStore, guid);
+                }
             }
         }
     }

@@ -22,6 +22,7 @@ import org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollec
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * The zoneMembership property of an element's Anchors classification holds the governance zones that decide who
@@ -166,9 +167,10 @@ class AnchorsZoneMembership
 
 
     /**
-     * Make the Anchors classification of a new element carry the element's own zones when it has a
-     * ZoneMembership classification.  An element without one keeps the zones its Anchors classification was
-     * given, which are its anchor's.
+     * Make the Anchors classification of a new element match its other classifications.  It carries the element's own
+     * zones when it has a ZoneMembership classification.  An element without one keeps the zones its Anchors
+     * classification was given, which are its anchor's.  An element that is its own anchor (so it has no anchorGUID yet)
+     * also carries the ownership from its own Ownership classification.  Any other element keeps its anchor's ownership.
      *
      * @param classifications classifications for the new element
      * @param repositoryHelper helper
@@ -186,6 +188,7 @@ class AnchorsZoneMembership
 
         Classification anchors        = null;
         Classification zoneMembership = null;
+        Classification ownership      = null;
 
         for (Classification classification : classifications)
         {
@@ -199,24 +202,52 @@ class AnchorsZoneMembership
                 {
                     zoneMembership = classification;
                 }
+                else if (OpenMetadataType.OWNERSHIP_CLASSIFICATION.typeName.equals(classification.getName()))
+                {
+                    ownership = classification;
+                }
             }
         }
 
-        if ((anchors == null) || (zoneMembership == null))
+        if (anchors == null)
         {
             return classifications;
         }
 
-        List<String> ownZones = getZones(zoneMembership, repositoryHelper, serviceName);
+        InstanceProperties newProperties = anchors.getProperties();
+        boolean            changed       = false;
 
-        if (sameZones(ownZones, getZones(anchors, repositoryHelper, serviceName)))
+        if (zoneMembership != null)
+        {
+            List<String> ownZones = getZones(zoneMembership, repositoryHelper, serviceName);
+
+            if (! sameZones(ownZones, getZones(anchors, repositoryHelper, serviceName)))
+            {
+                newProperties = setZones(newProperties, ownZones, repositoryHelper, serviceName);
+                changed       = true;
+            }
+        }
+
+        if ((ownership != null) &&
+                (repositoryHelper.getStringProperty(serviceName, OpenMetadataProperty.ANCHOR_GUID.name, anchors.getProperties(), methodName) == null))
+        {
+            AnchorsOwnership ownOwnership = AnchorsOwnership.getOwnership(ownership, repositoryHelper, serviceName);
+
+            if (! Objects.equals(ownOwnership, AnchorsOwnership.getOwnership(anchors, repositoryHelper, serviceName)))
+            {
+                newProperties = AnchorsOwnership.setOwnership(newProperties, ownOwnership, repositoryHelper, serviceName);
+                changed       = true;
+            }
+        }
+
+        if (! changed)
         {
             return classifications;
         }
 
         Classification alignedAnchors = new Classification(anchors);
 
-        alignedAnchors.setProperties(setZones(anchors.getProperties(), ownZones, repositoryHelper, serviceName));
+        alignedAnchors.setProperties(newProperties);
 
         List<Classification> results = new ArrayList<>();
 

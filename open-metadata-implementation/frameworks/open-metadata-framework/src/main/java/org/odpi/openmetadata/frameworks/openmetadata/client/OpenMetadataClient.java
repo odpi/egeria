@@ -1919,7 +1919,7 @@ public abstract class OpenMetadataClient implements OpenMetadataTypesInterface,
 
 
     /**
-     * Check, and correct, the governance zones held in Anchors classifications.  These record the zones that
+     * Check, and correct, the governance zones and anchor ownership held in Anchors classifications.  These record the zones that
      * govern each element - its own if it has a ZoneMembership classification, otherwise its anchor's - and are
      * used to filter searches by the zones the caller can read.  They can be out of date in a repository populated
      * before the server maintained them, or for elements loaded from an open metadata archive.  With a unique

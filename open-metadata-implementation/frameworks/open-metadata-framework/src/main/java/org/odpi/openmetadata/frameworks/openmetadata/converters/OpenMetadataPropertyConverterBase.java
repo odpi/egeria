@@ -16486,6 +16486,10 @@ public class OpenMetadataPropertyConverterBase
                 ((AnchorsProperties)beanProperties).setAnchorDomainName(this.removeAnchorDomainName(elementProperties));
                 ((AnchorsProperties)beanProperties).setAnchorScopeGUIDs(this.removeAnchorScopeGUIDs(elementProperties));
                 ((AnchorsProperties)beanProperties).setZoneMembership(this.removeZoneMembership(elementProperties));
+                ((AnchorsProperties)beanProperties).setOwner(this.removeOwner(elementProperties));
+                ((AnchorsProperties)beanProperties).setOwnerTypeName(this.removeOwnerTypeName(elementProperties));
+                ((AnchorsProperties)beanProperties).setOwnerPropertyName(this.removeOwnerPropertyName(elementProperties));
+                ((AnchorsProperties)beanProperties).setUserIds(this.removeUserIds(elementProperties));
             }
             else if (propertyHelper.isTypeOf(attachedClassification, OpenMetadataType.AUDIT_LOG_CLASSIFICATION.typeName))
             {

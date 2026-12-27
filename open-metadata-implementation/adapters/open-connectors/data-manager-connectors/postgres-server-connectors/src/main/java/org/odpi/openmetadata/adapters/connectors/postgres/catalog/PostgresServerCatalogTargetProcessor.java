@@ -314,7 +314,7 @@ public class PostgresServerCatalogTargetProcessor extends CatalogTargetProcessor
          */
         List<String> databaseNames = new ArrayList<>();
 
-        final String sqlCommand1 = "SELECT datname, datistemplate, datallowconn from pg_database;";
+        final String sqlCommand1 = "SELECT datname, datistemplate, datallowconn, has_database_privilege(datname, 'CONNECT') AS canconnect FROM pg_catalog.pg_database;";
 
         DataSource jdbcDataSource = assetConnector.getDataSource();
         try (Connection        jdbcConnection    = jdbcDataSource.getConnection();
@@ -333,7 +333,22 @@ public class PostgresServerCatalogTargetProcessor extends CatalogTargetProcessor
 
                     if (integrationContext.elementShouldBeCatalogued(databaseName, excludedDatabases, includedDatabases))
                     {
-                        databaseNames.add(databaseName);
+                        /*
+                         * pg_database lists every database on the server, including those that the userId cannot connect to.
+                         * Its schemas could not be catalogued, so it is left until the userId is given access.
+                         */
+                        if (resultSet.getBoolean("canconnect"))
+                        {
+                            databaseNames.add(databaseName);
+                        }
+                        else
+                        {
+                            logRecord(methodName,
+                                      PostgresAuditCode.NOT_CATALOGING_DATABASE.getMessageDefinition(connectorName,
+                                                                                                     databaseName,
+                                                                                                     this.getCatalogTargetName(),
+                                                                                                     assetConnector.getConnection().getUserId()));
+                        }
                     }
                 }
             }

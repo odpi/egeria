@@ -350,13 +350,13 @@ public enum GenericHandlersErrorCode implements ExceptionMessageSet
                              "https://egeria-project.org/services/generic-handlers/"),
 
     /**
-     * OMAG-GENERIC-HANDLERS-500-014 - The {0} request corrected {1} Anchors classifications but could not check or correct the governance zones of {2} elements
+     * OMAG-GENERIC-HANDLERS-500-014 - The {0} request corrected {1} Anchors classifications but could not check or correct {2} elements
      */
     ANCHORS_ZONES_NOT_CORRECTED(500, "OMAG-GENERIC-HANDLERS-500-014",
-                     "The {0} request corrected {1} Anchors classifications but could not check or correct the governance zones of {2} elements",
+                     "The {0} request corrected {1} Anchors classifications but could not check or correct {2} elements",
                      "The system checked every requested element and saved the corrections it could.  The elements it could not " +
-                             "correct still have out-of-date zones in their Anchors classification, so a search filtered by governance zone " +
-                             "may leave them out.  An OMAG-GENERIC-HANDLERS-0001 message in the audit log names each element and the cause.",
+                             "correct may still have out-of-date governance zones or ownership in their Anchors classification, so a search " +
+                             "filtered by governance zone may leave them out.  An OMAG-GENERIC-HANDLERS-0001 message in the audit log names each element and the cause.",
                      "Correct the cause of each failure, for example by connecting the cohort member that owns the classification, " +
                              "then run the request again until it completes without failures.",
                      "https://egeria-project.org/services/generic-handlers/"),

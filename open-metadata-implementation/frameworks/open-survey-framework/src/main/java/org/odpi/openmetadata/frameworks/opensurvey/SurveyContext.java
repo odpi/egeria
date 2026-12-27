@@ -208,7 +208,7 @@ public class SurveyContext extends ConnectorContextBase
      *
      * @param elementName name of the element
      * @param excludedNames list of names to exclude (null means ignore value)
-     * @param includedNames list of names to include (null means ignore value)
+     * @param includedNames list of names to include (null, or a list containing "*", means ignore value)
      * @return flag indicating whether to work with the database
      */
     public boolean elementShouldBeSurveyed(String       elementName,
@@ -220,7 +220,7 @@ public class SurveyContext extends ConnectorContextBase
             return false;
         }
 
-        if (includedNames != null)
+        if ((includedNames != null) && (! includedNames.contains("*")))
         {
             return includedNames.contains(elementName);
         }

@@ -343,6 +343,38 @@ final class AnchorFvtTestSupport
 
 
     /**
+     * The roles in a graph whose elements can be read by a lineage request.
+     *
+     * @param openMetadataStore store to read through
+     * @param graph graph to check
+     * @return roles of the elements that have not been deleted, including the mementos and promises
+     */
+    static Set<String> getRolesForLineage(OpenMetadataStore openMetadataStore, AnchoredGraph graph)
+    {
+        Set<String> roles = new HashSet<>();
+
+        for (String role : graph.roles())
+        {
+            try
+            {
+                if (getIncludingArchived(openMetadataStore, graph.guid(role)) != null)
+                {
+                    roles.add(role);
+                }
+            }
+            catch (Exception notReadable)
+            {
+                /*
+                 * The element has been deleted.
+                 */
+            }
+        }
+
+        return roles;
+    }
+
+
+    /**
      * Read an element whether or not it has been archived.
      *
      * @param openMetadataStore store to read through

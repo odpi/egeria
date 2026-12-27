@@ -26,6 +26,8 @@ import org.odpi.openmetadata.frameworks.openmetadata.properties.surveyreports.Re
 import org.odpi.openmetadata.frameworks.openmetadata.types.OpenMetadataProperty;
 import org.odpi.openmetadata.frameworks.opensurvey.SurveyActionServiceConnector;
 import org.odpi.openmetadata.frameworks.opensurvey.controls.AnnotationType;
+import org.odpi.openmetadata.frameworks.opensurvey.measurements.DatabaseAccessStatus;
+import org.odpi.openmetadata.frameworks.opensurvey.measurements.RelationalDatabaseMetric;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.surveyreports.ResourceProfileLogAnnotationProperties;
 
 import java.io.IOException;
@@ -86,16 +88,6 @@ public class OSSUnityCatalogServerSurveyBase extends SurveyActionServiceConnecto
                                                                         String                          subjectName,
                                                                         Map<String, ResourceProperties> nameProperties) throws UserNotAuthorizedException
     {
-        Map<String, String> nameList = new HashMap<>();
-
-        if (nameProperties != null)
-        {
-            for (String name : nameProperties.keySet())
-            {
-                nameList.put(name, nameProperties.get(name).description);
-            }
-        }
-
         ResourceProfileAnnotationProperties resourceProfileAnnotation = new ResourceProfileAnnotationProperties();
 
         setUpAnnotationWithSubject(resourceProfileAnnotation, annotationType, subjectName);
@@ -105,9 +97,45 @@ public class OSSUnityCatalogServerSurveyBase extends SurveyActionServiceConnecto
         propertyNames.add(OpenMetadataProperty.PROFILE_PROPERTIES.name);
 
         resourceProfileAnnotation.setProfilePropertyNames(propertyNames);
-        resourceProfileAnnotation.setProfileProperties(nameList);
+        resourceProfileAnnotation.setProfileProperties(this.getNameList(nameProperties));
 
         return resourceProfileAnnotation;
+    }
+
+
+    /**
+     * Return the description of each resource.  It starts with the resource's access status if the survey could
+     * not look inside the resource.
+     *
+     * @param nameProperties map of resource names to properties (may be null)
+     * @return map of resource names to descriptions
+     */
+    Map<String, String> getNameList(Map<String, ResourceProperties> nameProperties)
+    {
+        Map<String, String> nameList = new HashMap<>();
+
+        if (nameProperties != null)
+        {
+            for (String name : nameProperties.keySet())
+            {
+                ResourceProperties resourceProperties = nameProperties.get(name);
+
+                if (resourceProperties.accessStatus == null)
+                {
+                    nameList.put(name, resourceProperties.description);
+                }
+                else if (resourceProperties.description == null)
+                {
+                    nameList.put(name, "[" + resourceProperties.accessStatus.getDisplayName() + "]");
+                }
+                else
+                {
+                    nameList.put(name, "[" + resourceProperties.accessStatus.getDisplayName() + "] " + resourceProperties.description);
+                }
+            }
+        }
+
+        return nameList;
     }
 
 
@@ -434,7 +462,7 @@ public class OSSUnityCatalogServerSurveyBase extends SurveyActionServiceConnecto
                                                                                            UserNotAuthorizedException,
                                                                                            IOException
     {
-        List<String>              propertyNames = Arrays.asList(new String[]{fullNameProperty, descriptionProperty, creationDateProperty, createdByProperty, lastUpdateProperty, lastUpdatedByProperty, deployedImplementationTypeProperty});
+        List<String>              propertyNames = Arrays.asList(new String[]{fullNameProperty, descriptionProperty, creationDateProperty, createdByProperty, lastUpdateProperty, lastUpdatedByProperty, deployedImplementationTypeProperty, RelationalDatabaseMetric.ACCESS_STATUS.getDisplayName()});
         List<Map<String, String>> propertyList = new ArrayList<>();
 
         this.addResourcesToPropertyList(UnityCatalogDeployedImplementationType.OSS_UC_CATALOG.getDeployedImplementationType(), catalogList, propertyList);
@@ -481,6 +509,14 @@ public class OSSUnityCatalogServerSurveyBase extends SurveyActionServiceConnecto
                         Map<String, String> properties = new HashMap<>();
 
                         properties.put(fullNameProperty, name);
+                        if (resourceProperties.accessStatus != null)
+                        {
+                            properties.put(RelationalDatabaseMetric.ACCESS_STATUS.getDisplayName(), resourceProperties.accessStatus.getDisplayName());
+                        }
+                        else
+                        {
+                            properties.put(RelationalDatabaseMetric.ACCESS_STATUS.getDisplayName(), "---");
+                        }
                         properties.put(descriptionProperty, resourceProperties.description);
                         properties.put(creationDateProperty, resourceProperties.creationDate.toString());
                         if (resourceProperties.createdBy != null)
@@ -557,6 +593,11 @@ public class OSSUnityCatalogServerSurveyBase extends SurveyActionServiceConnecto
         protected String lastUpdatedBy  = null;
         protected String owner          = null;
 
+        /*
+         * Only set if the contents of the resource could not be surveyed.
+         */
+        protected DatabaseAccessStatus accessStatus = null;
+
         /**
          * Default constructor
          */
@@ -577,6 +618,7 @@ public class OSSUnityCatalogServerSurveyBase extends SurveyActionServiceConnecto
             this.lastUpdateDate = template.lastUpdateDate;
             this.lastUpdatedBy  = template.lastUpdatedBy;
             this.owner          = template.owner;
+            this.accessStatus   = template.accessStatus;
         }
     }
 }

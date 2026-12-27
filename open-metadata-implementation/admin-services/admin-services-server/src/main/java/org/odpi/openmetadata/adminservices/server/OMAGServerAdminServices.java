@@ -493,23 +493,37 @@ public class OMAGServerAdminServices extends TokenController
                                 int              maxPageSize,
                                 String           methodName) throws InvalidParameterException
     {
-        if (maxPageSize >= 0)
+        this.validateMaxPageSize(serverName, maxPageSize, methodName);
+
+        List<String>  configAuditTrail          = serverConfig.getAuditTrail();
+
+        if (configAuditTrail == null)
         {
-            List<String>  configAuditTrail          = serverConfig.getAuditTrail();
-
-            if (configAuditTrail == null)
-            {
-                configAuditTrail = new ArrayList<>();
-            }
-
-            configAuditTrail.add(new Date() + " " + userId + " updated configuration for maximum page size to " + maxPageSize + ".");
-
-            serverConfig.setAuditTrail(configAuditTrail);
-            serverConfig.setMaxPageSize(maxPageSize);
-
-            configStore.saveServerConfig(serverName, methodName, serverConfig);
+            configAuditTrail = new ArrayList<>();
         }
-        else
+
+        configAuditTrail.add(new Date() + " " + userId + " updated configuration for maximum page size to " + maxPageSize + ".");
+
+        serverConfig.setAuditTrail(configAuditTrail);
+        serverConfig.setMaxPageSize(maxPageSize);
+
+        configStore.saveServerConfig(serverName, methodName, serverConfig);
+    }
+
+
+    /**
+     * Check that the maximum page size is valid.
+     *
+     * @param serverName local server name
+     * @param maxPageSize max number of elements that can be returned on a request
+     * @param methodName calling method
+     * @throws InvalidParameterException the maximum page size is negative
+     */
+    private void validateMaxPageSize(String serverName,
+                                     int    maxPageSize,
+                                     String methodName) throws InvalidParameterException
+    {
+        if (maxPageSize < 0)
         {
             throw new InvalidParameterException(OMAGAdminErrorCode.BAD_MAX_PAGE_SIZE.getMessageDefinition(serverName, Integer.toString(maxPageSize)),
                                                 this.getClass().getName(),
@@ -520,8 +534,30 @@ public class OMAGServerAdminServices extends TokenController
 
 
     /**
-     * Set an upper limit in the page size that can be requested on a REST call to the server.  The default
-     * value is 1000.
+     * Check that one of the properties that locate the secrets store has been supplied.  A blank value is
+     * treated as missing because it can not locate a secrets store.
+     *
+     * @param serverName local server name
+     * @param propertyValue value supplied by the caller
+     * @param propertyName name of the property to include in the error message
+     * @param methodName calling method
+     * @throws InvalidParameterException the property is null or blank
+     */
+    private void validateSecretsStoreProperty(String serverName,
+                                              String propertyValue,
+                                              String propertyName,
+                                              String methodName) throws InvalidParameterException
+    {
+        if ((propertyValue == null) || (propertyValue.isBlank()))
+        {
+            errorHandler.validatePropertyNotNull(null, propertyName, serverName, methodName);
+        }
+    }
+
+
+    /**
+     * Set up the location of the secrets store that this server uses to obtain its own bearer tokens.
+     * The caller has already checked that all three values are present.
      *
      * @param serverConfig server configuration document to update
      * @param userId - user that is issuing the request.
@@ -530,7 +566,7 @@ public class OMAGServerAdminServices extends TokenController
      * @param secretsStoreLocation secrets store location for bearer token
      * @param secretsStoreCollection secrets store collection for bearer token
      * @param methodName calling method
-     * @throws InvalidParameterException invalid serverName or maxPageSize parameter.
+     * @throws InvalidParameterException invalid serverName.
      */
     private void setSecretStore(OMAGServerConfig serverConfig,
                                 String           userId,
@@ -540,32 +576,22 @@ public class OMAGServerAdminServices extends TokenController
                                 String           secretsStoreCollection,
                                 String           methodName) throws InvalidParameterException
     {
-        if ((secretsStoreProvider != null) && (secretsStoreLocation != null) && (secretsStoreCollection != null))
+        List<String>  configAuditTrail          = serverConfig.getAuditTrail();
+
+        if (configAuditTrail == null)
         {
-            List<String>  configAuditTrail          = serverConfig.getAuditTrail();
-
-            if (configAuditTrail == null)
-            {
-                configAuditTrail = new ArrayList<>();
-            }
-
-            configAuditTrail.add(new Date() + " " + userId + " updated configuration for secrets store.");
-
-            serverConfig.setAuditTrail(configAuditTrail);
-
-            serverConfig.setSecretsStoreProvider(secretsStoreProvider);
-            serverConfig.setSecretsStoreLocation(secretsStoreLocation);
-            serverConfig.setSecretsStoreCollection(secretsStoreCollection);
-
-            configStore.saveServerConfig(serverName, methodName, serverConfig);
+            configAuditTrail = new ArrayList<>();
         }
-        else
-        {
-            throw new InvalidParameterException(OMAGAdminErrorCode.BAD_CONNECTION.getMessageDefinition(serverName, secretsStoreProvider),
-                                                this.getClass().getName(),
-                                                methodName,
-                                                "secrets store");
-        }
+
+        configAuditTrail.add(new Date() + " " + userId + " updated configuration for secrets store.");
+
+        serverConfig.setAuditTrail(configAuditTrail);
+
+        serverConfig.setSecretsStoreProvider(secretsStoreProvider);
+        serverConfig.setSecretsStoreLocation(secretsStoreLocation);
+        serverConfig.setSecretsStoreCollection(secretsStoreCollection);
+
+        configStore.saveServerConfig(serverName, methodName, serverConfig);
     }
 
 
@@ -596,11 +622,20 @@ public class OMAGServerAdminServices extends TokenController
              * Validate and set up the userName and server name.
              */
             errorHandler.validateServerName(serverName, methodName);
-            errorHandler.validatePropertyNotNull(response, "serverProperties", serverName, methodName);
+            errorHandler.validatePropertyNotNull(requestBody, "serverProperties", serverName, methodName);
 
             String userId = super.getUser(CommonServicesDescription.ADMINISTRATION_SERVICES.getServiceName(), methodName);
 
             restCallLogger.setUserId(token, userId);
+
+            /*
+             * Each property is saved separately, so everything that could be rejected is checked before the
+             * first one is saved.  Otherwise, a rejected request would leave a partially updated document.
+             */
+            this.validateMaxPageSize(serverName, requestBody.getMaxPageSize(), methodName);
+            this.validateSecretsStoreProperty(serverName, requestBody.getSecretsStoreProvider(), "secretsStoreProvider", methodName);
+            this.validateSecretsStoreProperty(serverName, requestBody.getSecretsStoreLocation(), "secretsStoreLocation", methodName);
+            this.validateSecretsStoreProperty(serverName, requestBody.getSecretsStoreCollection(), "secretsStoreCollection", methodName);
 
             OMAGServerConfig serverConfig = configStore.getServerConfig(userId, delegatingUserId, serverName, true, methodName);
 

@@ -120,6 +120,26 @@ public enum OSFAuditCode implements AuditLogMessageSet
                                 "No action is required.  To run more of the survey, request a later analysis step in the finalAnalysisStep request parameter, or leave it out to run the whole survey.",
                                 "https://egeria-project.org/frameworks/osf/overview/"),
 
+    /**
+     * OPEN-SURVEY-0011 - The {0} Survey Action Service has completed its survey of asset {1} but {2} of the {3} {4} found could not be surveyed: {5} with no access, {6} not open and {7} that failed; the results are stored in survey report {8}
+     */
+    DATABASES_NOT_SURVEYED("OPEN-SURVEY-0011",
+                           AuditLogRecordSeverityLevel.SHUTDOWN,
+                           "The {0} Survey Action Service has completed its survey of asset {1} but {2} of the {3} {4} found could not be surveyed: {5} with no access, {6} not open and {7} that failed; the results are stored in survey report {8}",
+                           "The survey has completed.  The survey report shows which were not surveyed, along with any statistics that the server supplied about them.",
+                           "This is expected if they are deliberately out of reach of the userId used by the survey.  Otherwise, use the access status in the survey report, and the earlier messages from this survey, to determine what needs to change, and then rerun the survey.",
+                           "https://egeria-project.org/frameworks/osf/overview/"),
+
+    /**
+     * OPEN-SURVEY-0012 - The {0} Survey Action Service is skipping database {1} on {2} because it is not accepting connections; its state is {3}
+     */
+    DATABASE_NOT_OPEN("OPEN-SURVEY-0012",
+                      AuditLogRecordSeverityLevel.INFO,
+                      "The {0} Survey Action Service is skipping database {1} on {2} because it is not accepting connections; its state is {3}",
+                      "The survey report shows that the database is not open.  The survey continues with the remaining databases.",
+                      "This is expected if the database has been closed deliberately.  Otherwise, open the database and rerun the survey.",
+                      "https://egeria-project.org/frameworks/osf/overview/"),
+
     ;
 
 

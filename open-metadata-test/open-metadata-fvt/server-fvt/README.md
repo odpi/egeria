@@ -86,7 +86,7 @@ questions of a server that is working. Two of the findings below only appear in 
 
 ## What it has found
 
-**All 92 tests pass.** Every defect the suite found has been fixed — the client-side ones first, then the
+**All 94 tests pass.** Every defect the suite found has been fixed — the client-side ones first, then the
 server-side behaviour behind them, each confirmed against the owner's account of how the component is meant to
 work before anything was changed. What each test is really asking, and what it caught, is in the javadoc
 against it.

@@ -201,12 +201,45 @@ public class OpenMetadataTypesArchive
     {
         this.archiveBuilder.addTypeDefPatch(updateReferenceableEntity());
         this.archiveBuilder.addTypeDefPatch(updateAssetEntity());
+        this.archiveBuilder.addTypeDefPatch(updateAnchorsClassification());
 
         this.archiveBuilder.addRelationshipDef(getStampedRelationship());
         this.archiveBuilder.addTypeDefPatch(updateLineageRelationship());
         this.archiveBuilder.addTypeDefPatch(updateCertificationRelationship());
         this.archiveBuilder.addTypeDefPatch(updateLicenseRelationship());
         this.archiveBuilder.addTypeDefPatch(updateExceptionRelationship());
+    }
+
+
+    /**
+     * Add the ownership attributes to the Anchors classification.  They are copied from the Ownership classification of
+     * the anchor, so that the access that comes from owning the anchor can be determined without retrieving it.
+     *
+     * @return patch
+     */
+    private TypeDefPatch updateAnchorsClassification()
+    {
+        /*
+         * Create the Patch
+         */
+        TypeDefPatch typeDefPatch = archiveBuilder.getPatchForType(OpenMetadataType.ANCHORS_CLASSIFICATION.typeName);
+
+        typeDefPatch.setUpdatedBy(originatorName);
+        typeDefPatch.setUpdateTime(creationDate);
+
+        /*
+         * Build the attributes
+         */
+        List<TypeDefAttribute> properties = new ArrayList<>();
+
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.OWNER));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.OWNER_TYPE_NAME));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.OWNER_PROPERTY_NAME));
+        properties.add(archiveHelper.getTypeDefAttribute(OpenMetadataProperty.USER_IDS));
+
+        typeDefPatch.setPropertyDefinitions(properties);
+
+        return typeDefPatch;
     }
 
 

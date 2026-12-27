@@ -34,7 +34,7 @@ It has no configuration properties.
 }
 ```
 
-This is its connection definition to use when creating the definition of the watchdog action service using the [Governance Configuration Services](https://egeria-project.org/services/governance-configuration-services).
+This is its connection definition to use when creating the definition of the watchdog action service using the [Governance Configuration Service](https://egeria-project.org/services/gaf-metadata-management).
 
 ## Watchdog action settings
 

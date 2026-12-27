@@ -6,7 +6,7 @@
 
 The administration services configure and control the servers running on the OMAG Server Platform.
 
-This directory documents 53 messages in 2 message sets.  Return to the [messages and codes index](../README.md).
+This directory documents 52 messages in 2 message sets.  Return to the [messages and codes index](../README.md).
 
 
 ## Message sets
@@ -14,7 +14,7 @@ This directory documents 53 messages in 2 message sets.  Return to the [messages
 | Message set | Type | Message identifiers | Messages | Further reading |
 |---|---|---|---|---|
 | [OMAGAdminAuditCode](OMAGAdminAuditCode.md) | Audit log messages | `OMAG-ADMIN-` | 8 | <https://egeria-project.org/guides/admin/> |
-| [OMAGAdminErrorCode](OMAGAdminErrorCode.md) | Exception messages | `OMAG-ADMIN-` | 45 | <https://egeria-project.org/guides/admin/> |
+| [OMAGAdminErrorCode](OMAGAdminErrorCode.md) | Exception messages | `OMAG-ADMIN-` | 44 | <https://egeria-project.org/guides/admin/> |
 
 
 ----

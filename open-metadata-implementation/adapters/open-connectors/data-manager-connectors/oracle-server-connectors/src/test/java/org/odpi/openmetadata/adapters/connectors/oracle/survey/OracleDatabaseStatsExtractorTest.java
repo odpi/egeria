@@ -2,16 +2,20 @@
 /* Copyright Contributors to the ODPi Egeria project. */
 package org.odpi.openmetadata.adapters.connectors.oracle.survey;
 
+import org.odpi.openmetadata.frameworks.openmetadata.properties.surveyreports.ResourceMeasureAnnotationProperties;
 import org.odpi.openmetadata.frameworks.opensurvey.DatabaseElementAnnotation;
 import org.odpi.openmetadata.frameworks.opensurvey.controls.SurveyDatabaseAnnotationType;
 import org.odpi.openmetadata.frameworks.opensurvey.SurveyActionServiceConnector;
+import org.odpi.openmetadata.frameworks.opensurvey.measurements.DatabaseAccessStatus;
 import org.odpi.openmetadata.frameworks.opensurvey.measurements.RelationalDataManagerMeasurement;
+import org.odpi.openmetadata.frameworks.opensurvey.measurements.RelationalDatabaseMetric;
 import org.testng.annotations.Test;
 
 import java.lang.reflect.Proxy;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.List;
+import java.util.Map;
 
 import static org.testng.Assert.assertEquals;
 import static org.testng.Assert.assertNotNull;
@@ -170,6 +174,54 @@ public class OracleDatabaseStatsExtractorTest
 
         assertNull(extractor.getDatabaseAnnotations());
         assertNull(extractor.getAnnotations("PDB1"));
+    }
+
+
+    /**
+     * An asterisk in the include list means every schema, so the exclude list still applies.
+     */
+    @Test public void testWildcardIncludesEverySchema()
+    {
+        OracleDatabaseStatsExtractor extractor = new OracleDatabaseStatsExtractor(List.of("db"), List.of("private"), List.of("*"), null, null, null);
+
+        assertTrue(extractor.schemaShouldBeSurveyed("sales"));
+        assertFalse(extractor.schemaShouldBeSurveyed("private"));
+    }
+
+
+    /**
+     * A database that the survey cannot look inside is still reported.  Its annotation has the reason, but no
+     * measurements, because nothing could be read - a zero would look like a real measurement.
+     *
+     * @throws Exception unexpected failure
+     */
+    @Test public void testInaccessibleDatabaseIsReported() throws Exception
+    {
+        SurveyActionServiceConnector surveyActionService = new SurveyActionServiceConnector()
+        {
+            @Override
+            public synchronized boolean isActive()
+            {
+                return true;
+            }
+        };
+
+        OracleDatabaseStatsExtractor extractor = new OracleDatabaseStatsExtractor(List.of("db1"), surveyActionService);
+
+        extractor.getDatabaseStatistics(getFailingConnection());
+        extractor.setAccessStatus("db1", DatabaseAccessStatus.NO_ACCESS);
+
+        List<DatabaseElementAnnotation> annotations = extractor.getAnnotations("db1");
+
+        assertNotNull(annotations);
+        assertEquals(annotations.size(), 1);
+
+        Map<String, String> properties = ((ResourceMeasureAnnotationProperties)annotations.get(0).annotationProperties()).getResourceProperties();
+
+        assertEquals(properties.get(RelationalDatabaseMetric.ACCESS_STATUS.getDisplayName()), DatabaseAccessStatus.NO_ACCESS.getDisplayName());
+        assertFalse(properties.containsKey(RelationalDatabaseMetric.DATA_SIZE.getDisplayName()));
+        assertFalse(properties.containsKey(RelationalDatabaseMetric.TABLE_COUNT.getDisplayName()));
+        assertFalse(properties.containsKey(RelationalDatabaseMetric.ROWS_FETCHED.getDisplayName()));
     }
 
 

@@ -87,6 +87,11 @@ if (runAgainstPostgreSQL && runAgainstInMemory)
 
 test {
     useJUnitPlatform()
+
+    // Gradle's default test heap (512 MB) is not enough for the content packs plus everything the suite creates and
+    // soft-deletes.  With the in-memory repository, the run does not fail - it spends most of its time in garbage
+    // collection and takes several times as long.
+    maxHeapSize = '2g'
     onlyIf { runThisSuite }
 
     systemProperty 'view.services.fvt.repository', runAgainstPostgreSQL ? 'postgres' : 'inmemory'

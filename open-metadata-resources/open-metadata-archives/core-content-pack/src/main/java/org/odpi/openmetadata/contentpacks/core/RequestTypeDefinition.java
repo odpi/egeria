@@ -632,7 +632,7 @@ public enum RequestTypeDefinition
                                 null,
                                 "1b57f914-3459-46ec-9c32-b91bd93c49ec",
                                 "Resynchronize Anchors Zones",
-                                "Correct the governance zones held in Anchors classifications so that they match the zones that govern each element.  With action targets, each target (and the members of any target that is an anchor) is checked; without them, every element in the repository is checked.  Searches are filtered on these zones, so run it after upgrading and after loading an open metadata archive.  Reference copies are corrected through the cohort member that owns them.",
+                                "Correct the governance zones and ownership held in Anchors classifications so that they match the zones that govern each element and the ownership of its anchor.  With action targets, each target (and the members of any target that is an anchor) is checked; without them, every element in the repository is checked.  Searches are filtered on these zones, so run it after upgrading and after loading an open metadata archive.  Reference copies are corrected through the cohort member that owns them.",
                                 ContentCollectionDefinition.STEWARDSHIP,
                                 ContentPackDefinition.CORE_CONTENT_PACK),
 

@@ -2,6 +2,9 @@
 /* Copyright Contributors to the ODPi Egeria project. */
 package org.odpi.openmetadata.postgresfvt;
 
+import org.junit.jupiter.api.Assumptions;
+import org.odpi.openmetadata.contentpacks.core.IntegrationConnectorDefinition;
+import org.odpi.openmetadata.contentpacks.core.IntegrationGroupDefinition;
 import org.odpi.openmetadata.frameworks.openmetadata.connectorcontext.ConnectorContextBase;
 import org.odpi.openmetadata.frameworks.openmetadata.controls.PlaceholderProperty;
 import org.odpi.openmetadata.frameworks.openmetadata.connectorcontext.OpenMetadataStore;
@@ -16,6 +19,8 @@ import org.odpi.openmetadata.frameworks.openmetadata.search.QueryOptions;
 import org.odpi.openmetadata.frameworks.openmetadata.search.SearchProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.types.OpenMetadataProperty;
 import org.odpi.openmetadata.frameworks.openmetadata.types.OpenMetadataType;
+import org.odpi.openmetadata.governanceservers.integrationdaemonservices.properties.IntegrationConnectorReport;
+import org.odpi.openmetadata.governanceservers.integrationdaemonservices.properties.IntegrationConnectorStatus;
 
 import java.sql.Connection;
 import java.sql.DriverManager;
@@ -279,7 +284,7 @@ final class PostgresFvtTestSupport
         String schemaName = OMAGPlatformExtension.getProperty("postgres.fvt.repository.schema",
                                                               "repository_" + OMAGPlatformExtension.METADATA_STORE_NAME);
 
-        try (Connection connection = getServerUnderTestConnection(getDatabaseName());
+        try (Connection connection = OMAGPlatformExtension.getRepositoryConnection();
              Statement  statement  = connection.createStatement())
         {
             statement.execute("DROP SCHEMA IF EXISTS " + schemaName + " CASCADE");
@@ -316,6 +321,24 @@ final class PostgresFvtTestSupport
         }
 
         return DriverManager.getConnection(getJdbcURL(databaseName), userId, password);
+    }
+
+
+    /**
+     * Skip the calling test unless the suite's userId is able to create a database and then remove its own access
+     * to it.  It needs the CREATEDB privilege, and must not be a superuser because a superuser can connect to
+     * every database.
+     *
+     * @param statement statement on an open connection to the server under test
+     * @throws Exception the userId's privileges could not be read
+     */
+    static void assumeCanCreateInaccessibleDatabase(Statement statement) throws Exception
+    {
+        try (ResultSet resultSet = statement.executeQuery("select rolcreatedb and not rolsuper from pg_roles where rolname = current_user"))
+        {
+            Assumptions.assumeTrue(resultSet.next() && resultSet.getBoolean(1),
+                                   "This test needs a userId with the CREATEDB privilege that is not a superuser.");
+        }
     }
 
 
@@ -474,6 +497,24 @@ final class PostgresFvtTestSupport
     static void purgeElement(OpenMetadataStore openMetadataStore,
                              String            elementGUID)
     {
+        purgeElement(openMetadataStore, elementGUID, null, null);
+    }
+
+
+    /**
+     * Permanently remove an element, and those anchored to it, when some of them come from an external source.  Only
+     * a request that names their home metadata collection is able to delete them.
+     *
+     * @param openMetadataStore store to delete through
+     * @param elementGUID element to remove
+     * @param externalSourceGUID unique identifier of the home metadata collection of the elements from an external source - null for none
+     * @param externalSourceName name of that home metadata collection - null for none
+     */
+    static void purgeElement(OpenMetadataStore openMetadataStore,
+                             String            elementGUID,
+                             String            externalSourceGUID,
+                             String            externalSourceName)
+    {
         try
         {
             DeleteOptions softDeleteOptions = new DeleteOptions();
@@ -481,6 +522,8 @@ final class PostgresFvtTestSupport
             softDeleteOptions.setDeleteMethod(DeleteMethod.SOFT_DELETE);
             softDeleteOptions.setCascadedDelete(true);
             softDeleteOptions.setForLineage(true);
+            softDeleteOptions.setExternalSourceGUID(externalSourceGUID);
+            softDeleteOptions.setExternalSourceName(externalSourceName);
 
             openMetadataStore.deleteMetadataElementInStore(elementGUID, softDeleteOptions);
         }
@@ -496,6 +539,8 @@ final class PostgresFvtTestSupport
             purgeOptions.setDeleteMethod(DeleteMethod.PURGE);
             purgeOptions.setCascadedDelete(true);
             purgeOptions.setForLineage(true);
+            purgeOptions.setExternalSourceGUID(externalSourceGUID);
+            purgeOptions.setExternalSourceName(externalSourceName);
 
             openMetadataStore.deleteMetadataElementInStore(elementGUID, purgeOptions);
         }
@@ -564,6 +609,64 @@ final class PostgresFvtTestSupport
         throw new AssertionError(description + " did not happen within " + (timeoutMilliseconds / 1000)
                                          + " seconds.  The audit log at build/postgres-fvt-data/logs/audit.log says what the"
                                          + " servers were doing while this test waited.");
+    }
+
+
+    /**
+     * Run one complete refresh of an integration connector.
+     * <br>
+     * A request to refresh a connector is ignored if it is already refreshing.  Waiting for it to be idle first, and
+     * again afterwards, means that a refresh has started and finished since this method was called.
+     *
+     * @param integrationDaemonName integration daemon that is running the connector
+     * @param integrationGroup integration group that the connector belongs to
+     * @param integrationConnector connector to refresh
+     * @throws Exception the integration daemon could not be reached, or the refresh did not finish
+     */
+    static void refreshConnector(String                         integrationDaemonName,
+                                 IntegrationGroupDefinition     integrationGroup,
+                                 IntegrationConnectorDefinition integrationConnector) throws Exception
+    {
+        waitUntilIdle(integrationDaemonName, integrationGroup, integrationConnector);
+
+        OMAGPlatformExtension.getIntegrationDaemonClient(integrationDaemonName).refreshConnector(integrationConnector.getConnectorName());
+
+        waitUntilIdle(integrationDaemonName, integrationGroup, integrationConnector);
+    }
+
+
+    /**
+     * Wait for an integration connector to finish any refresh that is in progress.
+     *
+     * @param integrationDaemonName integration daemon that is running the connector
+     * @param integrationGroup integration group that the connector belongs to
+     * @param integrationConnector connector to wait for
+     * @throws Exception the integration daemon could not be reached, or the refresh did not finish
+     */
+    private static void waitUntilIdle(String                         integrationDaemonName,
+                                      IntegrationGroupDefinition     integrationGroup,
+                                      IntegrationConnectorDefinition integrationConnector) throws Exception
+    {
+        waitFor("The end of the refresh of " + integrationConnector.getConnectorName(),
+                "postgres.fvt.refresh.timeout.seconds",
+                180,
+                () ->
+                {
+                    List<IntegrationConnectorReport> connectorReports =
+                            OMAGPlatformExtension.getIntegrationDaemonClient(integrationDaemonName)
+                                                 .getIntegrationGroupSummary(integrationGroup.getQualifiedName())
+                                                 .getIntegrationConnectorReports();
+
+                    for (IntegrationConnectorReport connectorReport : connectorReports)
+                    {
+                        if (integrationConnector.getConnectorName().equals(connectorReport.getConnectorName()))
+                        {
+                            return connectorReport.getConnectorStatus() == IntegrationConnectorStatus.WAITING;
+                        }
+                    }
+
+                    return false;
+                });
     }
 
 

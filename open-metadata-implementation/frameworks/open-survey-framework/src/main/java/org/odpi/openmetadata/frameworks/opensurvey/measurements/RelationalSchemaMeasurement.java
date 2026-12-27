@@ -23,7 +23,7 @@ public class RelationalSchemaMeasurement
 {
     private String qualifiedSchemaName = null;
     private String schemaName = null;
-    private long   totalTableSize = 0L;
+    private Long   totalTableSize = null;
     private long   tableCount     = 0L;
     private long   viewCount      = 0L;
     private long   columnCount    = 0L;
@@ -53,12 +53,12 @@ public class RelationalSchemaMeasurement
         this.schemaName = schemaName;
     }
 
-    public long getTotalTableSize()
+    public Long getTotalTableSize()
     {
         return totalTableSize;
     }
 
-    public void setTotalTableSize(long totalTableSize)
+    public void setTotalTableSize(Long totalTableSize)
     {
         this.totalTableSize = totalTableSize;
     }
@@ -172,7 +172,7 @@ public class RelationalSchemaMeasurement
         if (this == objectToCompare) return true;
         if (objectToCompare == null || getClass() != objectToCompare.getClass()) return false;
         RelationalSchemaMeasurement that = (RelationalSchemaMeasurement) objectToCompare;
-        return totalTableSize == that.totalTableSize && tableCount == that.tableCount && viewCount == that.viewCount && columnCount == that.columnCount && materializedViewCount == that.materializedViewCount && Objects.equals(qualifiedSchemaName, that.qualifiedSchemaName) && Objects.equals(schemaName, that.schemaName);
+        return Objects.equals(totalTableSize, that.totalTableSize) && tableCount == that.tableCount && viewCount == that.viewCount && columnCount == that.columnCount && materializedViewCount == that.materializedViewCount && Objects.equals(qualifiedSchemaName, that.qualifiedSchemaName) && Objects.equals(schemaName, that.schemaName);
     }
 
     @Override

@@ -4037,7 +4037,7 @@ ContentRelevanceFilter.addExclusion(searchClassifications, skippedRelevanceClass
 
 
     /**
-     * Check, and correct, the governance zones held in Anchors classifications.  These record the zones that
+     * Check, and correct, the governance zones and anchor ownership held in Anchors classifications.  These record the zones that
      * govern each element - its own if it has a ZoneMembership classification, otherwise its anchor's - and are
      * used to filter searches by the zones the caller can read.  With a unique identifier, the element is checked, and if it is an anchor, so are its members.
      * With null, every element in the repository is checked.

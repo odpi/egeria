@@ -22,11 +22,15 @@ import static com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.PUBLIC_
 @JsonIgnoreProperties(ignoreUnknown=true)
 public class AnchorsProperties extends ClassificationBeanProperties
 {
-    private String       anchorGUID       = null;
-    private String       anchorTypeName   = null;
-    private String       anchorDomainName = null;
-    private List<String> anchorScopeGUIDs = null;
-    private List<String> zoneMembership   = null;
+    private String       anchorGUID        = null;
+    private String       anchorTypeName    = null;
+    private String       anchorDomainName  = null;
+    private List<String> anchorScopeGUIDs  = null;
+    private List<String> zoneMembership    = null;
+    private String       owner             = null;
+    private String       ownerTypeName     = null;
+    private String       ownerPropertyName = null;
+    private List<String> userIds           = null;
 
 
     /**
@@ -50,11 +54,15 @@ public class AnchorsProperties extends ClassificationBeanProperties
 
         if (template != null)
         {
-            this.anchorGUID       = template.getAnchorGUID();
-            this.anchorTypeName   = template.getAnchorTypeName();
-            this.anchorDomainName = template.getAnchorDomainName();
-            this.anchorScopeGUIDs = template.getAnchorScopeGUIDs();
-            this.zoneMembership   = template.getZoneMembership();
+            this.anchorGUID        = template.getAnchorGUID();
+            this.anchorTypeName    = template.getAnchorTypeName();
+            this.anchorDomainName  = template.getAnchorDomainName();
+            this.anchorScopeGUIDs  = template.getAnchorScopeGUIDs();
+            this.zoneMembership    = template.getZoneMembership();
+            this.owner             = template.getOwner();
+            this.ownerTypeName     = template.getOwnerTypeName();
+            this.ownerPropertyName = template.getOwnerPropertyName();
+            this.userIds           = template.getUserIds();
         }
     }
 
@@ -170,6 +178,94 @@ public class AnchorsProperties extends ClassificationBeanProperties
 
 
     /**
+     * Return the identifier of the owner of the anchor.
+     *
+     * @return string
+     */
+    public String getOwner()
+    {
+        return owner;
+    }
+
+
+    /**
+     * Set up the identifier of the owner of the anchor.
+     *
+     * @param owner string
+     */
+    public void setOwner(String owner)
+    {
+        this.owner = owner;
+    }
+
+
+    /**
+     * Return the type of element that describes the owner of the anchor.
+     *
+     * @return string
+     */
+    public String getOwnerTypeName()
+    {
+        return ownerTypeName;
+    }
+
+
+    /**
+     * Set up the type of element that describes the owner of the anchor.
+     *
+     * @param ownerTypeName string
+     */
+    public void setOwnerTypeName(String ownerTypeName)
+    {
+        this.ownerTypeName = ownerTypeName;
+    }
+
+
+    /**
+     * Return the name of the property that identifies the owner of the anchor.
+     *
+     * @return string
+     */
+    public String getOwnerPropertyName()
+    {
+        return ownerPropertyName;
+    }
+
+
+    /**
+     * Set up the name of the property that identifies the owner of the anchor.
+     *
+     * @param ownerPropertyName string
+     */
+    public void setOwnerPropertyName(String ownerPropertyName)
+    {
+        this.ownerPropertyName = ownerPropertyName;
+    }
+
+
+    /**
+     * Return the list of userIds of the owners of the anchor.
+     *
+     * @return list of strings
+     */
+    public List<String> getUserIds()
+    {
+        return userIds;
+    }
+
+
+    /**
+     * Set up the list of userIds of the owners of the anchor.
+     *
+     * @param userIds list of strings
+     */
+    public void setUserIds(List<String> userIds)
+    {
+        this.userIds = userIds;
+    }
+
+
+    /**
      * JSON-style toString
      *
      * @return return string containing the property names and values
@@ -181,7 +277,12 @@ public class AnchorsProperties extends ClassificationBeanProperties
                 "anchorGUID='" + anchorGUID + '\'' +
                 ", anchorTypeName='" + anchorTypeName + '\'' +
                 ", anchorDomainName='" + anchorDomainName + '\'' +
-                ", anchorScopeGUIDs='" + anchorScopeGUIDs + '\'' +
+                ", anchorScopeGUIDs=" + anchorScopeGUIDs +
+                ", zoneMembership=" + zoneMembership +
+                ", owner='" + owner + '\'' +
+                ", ownerTypeName='" + ownerTypeName + '\'' +
+                ", ownerPropertyName='" + ownerPropertyName + '\'' +
+                ", userIds=" + userIds +
                 "} " + super.toString();
     }
 
@@ -203,7 +304,11 @@ public class AnchorsProperties extends ClassificationBeanProperties
                 Objects.equals(anchorTypeName, that.anchorTypeName) &&
                 Objects.equals(anchorDomainName, that.anchorDomainName) &&
                 Objects.equals(anchorScopeGUIDs, that.anchorScopeGUIDs) &&
-                Objects.equals(zoneMembership, that.zoneMembership);
+                Objects.equals(zoneMembership, that.zoneMembership) &&
+                Objects.equals(owner, that.owner) &&
+                Objects.equals(ownerTypeName, that.ownerTypeName) &&
+                Objects.equals(ownerPropertyName, that.ownerPropertyName) &&
+                Objects.equals(userIds, that.userIds);
     }
 
     /**
@@ -214,6 +319,7 @@ public class AnchorsProperties extends ClassificationBeanProperties
     @Override
     public int hashCode()
     {
-        return Objects.hash(super.hashCode(), anchorGUID, anchorTypeName, anchorDomainName, anchorScopeGUIDs, zoneMembership);
+        return Objects.hash(super.hashCode(), anchorGUID, anchorTypeName, anchorDomainName, anchorScopeGUIDs, zoneMembership,
+                            owner, ownerTypeName, ownerPropertyName, userIds);
     }
 }
