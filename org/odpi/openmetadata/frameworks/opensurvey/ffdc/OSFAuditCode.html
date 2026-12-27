@@ -133,6 +133,14 @@ implements <a href="../../auditlog/messagesets/AuditLogMessageSet.html" title="i
 <div class="col-last even-row-color">
 <div class="block">OPEN-SURVEY-0003 - The survey action service {0} is creating log file {1}</div>
 </div>
+<div class="col-first odd-row-color"><code><a href="#DATABASE_NOT_OPEN" class="member-name-link">DATABASE_NOT_OPEN</a></code></div>
+<div class="col-last odd-row-color">
+<div class="block">OPEN-SURVEY-0012 - The {0} Survey Action Service is skipping database {1} on {2} because it is not accepting connections; its state is {3}</div>
+</div>
+<div class="col-first even-row-color"><code><a href="#DATABASES_NOT_SURVEYED" class="member-name-link">DATABASES_NOT_SURVEYED</a></code></div>
+<div class="col-last even-row-color">
+<div class="block">OPEN-SURVEY-0011 - The {0} Survey Action Service has completed its survey of asset {1} but {2} of the {3} {4} found could not be surveyed: {5} with no access, {6} not open and {7} that failed; the results are stored in survey report {8}</div>
+</div>
 <div class="col-first odd-row-color"><code><a href="#FINAL_ANALYSIS_STEP_REACHED" class="member-name-link">FINAL_ANALYSIS_STEP_REACHED</a></code></div>
 <div class="col-last odd-row-color">
 <div class="block">OPEN-SURVEY-0010 - The {0} Survey Action Service has completed analysis step {1}, which is the final analysis step requested for this survey of asset {2}</div>
@@ -286,6 +294,20 @@ the order they are declared.</div>
 <h3>FINAL_ANALYSIS_STEP_REACHED</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="OSFAuditCode.html" title="enum class in org.odpi.openmetadata.frameworks.opensurvey.ffdc">OSFAuditCode</a></span>&nbsp;<span class="element-name">FINAL_ANALYSIS_STEP_REACHED</span></div>
 <div class="block">OPEN-SURVEY-0010 - The {0} Survey Action Service has completed analysis step {1}, which is the final analysis step requested for this survey of asset {2}</div>
+</section>
+</li>
+<li>
+<section class="detail" id="DATABASES_NOT_SURVEYED">
+<h3>DATABASES_NOT_SURVEYED</h3>
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="OSFAuditCode.html" title="enum class in org.odpi.openmetadata.frameworks.opensurvey.ffdc">OSFAuditCode</a></span>&nbsp;<span class="element-name">DATABASES_NOT_SURVEYED</span></div>
+<div class="block">OPEN-SURVEY-0011 - The {0} Survey Action Service has completed its survey of asset {1} but {2} of the {3} {4} found could not be surveyed: {5} with no access, {6} not open and {7} that failed; the results are stored in survey report {8}</div>
+</section>
+</li>
+<li>
+<section class="detail" id="DATABASE_NOT_OPEN">
+<h3>DATABASE_NOT_OPEN</h3>
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="OSFAuditCode.html" title="enum class in org.odpi.openmetadata.frameworks.opensurvey.ffdc">OSFAuditCode</a></span>&nbsp;<span class="element-name">DATABASE_NOT_OPEN</span></div>
+<div class="block">OPEN-SURVEY-0012 - The {0} Survey Action Service is skipping database {1} on {2} because it is not accepting connections; its state is {3}</div>
 </section>
 </li>
 </ul>

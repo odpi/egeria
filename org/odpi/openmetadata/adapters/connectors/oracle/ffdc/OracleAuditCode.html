@@ -133,9 +133,17 @@ implements <a href="../../../../frameworks/auditlog/messagesets/AuditLogMessageS
 <div class="col-last even-row-color">
 <div class="block">ORACLE-CONNECTOR-0003 - The {0} integration connector has catalogued Oracle Pluggable Database {1} ({2})</div>
 </div>
-<div class="col-first odd-row-color"><code><a href="#DATABASE_NOT_SURVEYED" class="member-name-link">DATABASE_NOT_SURVEYED</a></code></div>
+<div class="col-first odd-row-color"><code><a href="#DATABASE_NOT_REACHED" class="member-name-link">DATABASE_NOT_REACHED</a></code></div>
 <div class="col-last odd-row-color">
+<div class="block">ORACLE-CONNECTOR-0014 - The {0} integration connector is not cataloguing pluggable database {1} on Oracle Database Server {2} because connecting to it resulted in a {3} exception with message: {4}</div>
+</div>
+<div class="col-first even-row-color"><code><a href="#DATABASE_NOT_SURVEYED" class="member-name-link">DATABASE_NOT_SURVEYED</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">ORACLE-CONNECTOR-0010 - The {0} survey action service is unable to survey pluggable database {1} because of a {2} exception with message: {3}</div>
+</div>
+<div class="col-first odd-row-color"><code><a href="#DATABASES_NOT_VISIBLE" class="member-name-link">DATABASES_NOT_VISIBLE</a></code></div>
+<div class="col-last odd-row-color">
+<div class="block">ORACLE-CONNECTOR-0015 - The {0} connector cannot see any pluggable databases on Oracle Database Server {1} using userId {2}</div>
 </div>
 <div class="col-first even-row-color"><code><a href="#FRIENDSHIP_GUID" class="member-name-link">FRIENDSHIP_GUID</a></code></div>
 <div class="col-last even-row-color">
@@ -145,9 +153,17 @@ implements <a href="../../../../frameworks/auditlog/messagesets/AuditLogMessageS
 <div class="col-last odd-row-color">
 <div class="block">ORACLE-CONNECTOR-0009 - The {0} Connector has added a catalog target relationship {1} from friendship connector {2} to Oracle Pluggable Database Asset {3} for Database {4}</div>
 </div>
-<div class="col-first even-row-color"><code><a href="#NO_DATABASES" class="member-name-link">NO_DATABASES</a></code></div>
+<div class="col-first even-row-color"><code><a href="#NO_DATABASE_ACCESS" class="member-name-link">NO_DATABASE_ACCESS</a></code></div>
 <div class="col-last even-row-color">
+<div class="block">ORACLE-CONNECTOR-0012 - The {0} survey action service is skipping pluggable database {1} on Oracle Database Server {2} because its userId {3} does not have access to it</div>
+</div>
+<div class="col-first odd-row-color"><code><a href="#NO_DATABASES" class="member-name-link">NO_DATABASES</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">ORACLE-CONNECTOR-0002 - The {0} survey action service cannot retrieve details of any pluggable databases for Oracle Database Server {1}</div>
+</div>
+<div class="col-first even-row-color"><code><a href="#NOT_CATALOGING_DATABASE" class="member-name-link">NOT_CATALOGING_DATABASE</a></code></div>
+<div class="col-last even-row-color">
+<div class="block">ORACLE-CONNECTOR-0013 - The {0} integration connector is not cataloguing pluggable database {1} on Oracle Database Server {2} because its userId {3} does not have access to it</div>
 </div>
 <div class="col-first odd-row-color"><code><a href="#SKIPPING_DATABASE" class="member-name-link">SKIPPING_DATABASE</a></code></div>
 <div class="col-last odd-row-color">
@@ -275,6 +291,34 @@ the order they are declared.</div>
 <h3>SURVEY_QUERY_FAILED</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="OracleAuditCode.html" title="enum class in org.odpi.openmetadata.adapters.connectors.oracle.ffdc">OracleAuditCode</a></span>&nbsp;<span class="element-name">SURVEY_QUERY_FAILED</span></div>
 <div class="block">ORACLE-CONNECTOR-0011 - The {0} survey action service is unable to retrieve the {1} for {2} because of a {3} exception with message: {4}</div>
+</section>
+</li>
+<li>
+<section class="detail" id="NO_DATABASE_ACCESS">
+<h3>NO_DATABASE_ACCESS</h3>
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="OracleAuditCode.html" title="enum class in org.odpi.openmetadata.adapters.connectors.oracle.ffdc">OracleAuditCode</a></span>&nbsp;<span class="element-name">NO_DATABASE_ACCESS</span></div>
+<div class="block">ORACLE-CONNECTOR-0012 - The {0} survey action service is skipping pluggable database {1} on Oracle Database Server {2} because its userId {3} does not have access to it</div>
+</section>
+</li>
+<li>
+<section class="detail" id="NOT_CATALOGING_DATABASE">
+<h3>NOT_CATALOGING_DATABASE</h3>
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="OracleAuditCode.html" title="enum class in org.odpi.openmetadata.adapters.connectors.oracle.ffdc">OracleAuditCode</a></span>&nbsp;<span class="element-name">NOT_CATALOGING_DATABASE</span></div>
+<div class="block">ORACLE-CONNECTOR-0013 - The {0} integration connector is not cataloguing pluggable database {1} on Oracle Database Server {2} because its userId {3} does not have access to it</div>
+</section>
+</li>
+<li>
+<section class="detail" id="DATABASE_NOT_REACHED">
+<h3>DATABASE_NOT_REACHED</h3>
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="OracleAuditCode.html" title="enum class in org.odpi.openmetadata.adapters.connectors.oracle.ffdc">OracleAuditCode</a></span>&nbsp;<span class="element-name">DATABASE_NOT_REACHED</span></div>
+<div class="block">ORACLE-CONNECTOR-0014 - The {0} integration connector is not cataloguing pluggable database {1} on Oracle Database Server {2} because connecting to it resulted in a {3} exception with message: {4}</div>
+</section>
+</li>
+<li>
+<section class="detail" id="DATABASES_NOT_VISIBLE">
+<h3>DATABASES_NOT_VISIBLE</h3>
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="OracleAuditCode.html" title="enum class in org.odpi.openmetadata.adapters.connectors.oracle.ffdc">OracleAuditCode</a></span>&nbsp;<span class="element-name">DATABASES_NOT_VISIBLE</span></div>
+<div class="block">ORACLE-CONNECTOR-0015 - The {0} connector cannot see any pluggable databases on Oracle Database Server {1} using userId {2}</div>
 </section>
 </li>
 </ul>

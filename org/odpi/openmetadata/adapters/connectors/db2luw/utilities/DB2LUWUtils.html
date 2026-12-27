@@ -121,12 +121,24 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-first">Modifier and Type</div>
 <div class="table-header col-second">Method</div>
 <div class="table-header col-last">Description</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#getDatabaseURL(java.lang.String,java.lang.String)" class="member-name-link">getDatabaseURL</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;serverURL,
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="../../../../frameworks/connectors/properties/beans/Connection.html" title="class in org.odpi.openmetadata.frameworks.connectors.properties.beans">Connection</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#getDatabaseConnection(org.odpi.openmetadata.frameworks.connectors.properties.beans.Connection,java.lang.String)" class="member-name-link">getDatabaseConnection</a><wbr>(<a href="../../../../frameworks/connectors/properties/beans/Connection.html" title="class in org.odpi.openmetadata.frameworks.connectors.properties.beans">Connection</a>&nbsp;serverConnection,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;databaseName)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Return the details needed to connect to a specific database, based on the connection to the server.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#getDatabaseURL(java.lang.String,java.lang.String)" class="member-name-link">getDatabaseURL</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;serverURL,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;databaseName)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Convert the connection string for one database on a Db2 for Linux, UNIX and Windows server into a
  connection string for a different database on the same server.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#isAccessDenied(java.lang.Throwable)" class="member-name-link">isAccessDenied</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Throwable.html" title="class or interface in java.lang" class="external-link">Throwable</a>&nbsp;error)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Determine whether an attempt to connect failed because the userId does not have access to the database, as
+ opposed to an unexpected failure.</div>
 </div>
 </div>
 </div>
@@ -175,6 +187,37 @@ loadScripts(document, 'script');</script>
 <dd><code>databaseName</code> - name of the target database</dd>
 <dt>Returns:</dt>
 <dd>connection string</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="getDatabaseConnection(org.odpi.openmetadata.frameworks.connectors.properties.beans.Connection,java.lang.String)">
+<h3>getDatabaseConnection</h3>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="../../../../frameworks/connectors/properties/beans/Connection.html" title="class in org.odpi.openmetadata.frameworks.connectors.properties.beans">Connection</a></span>&nbsp;<span class="element-name">getDatabaseConnection</span><wbr><span class="parameters">(<a href="../../../../frameworks/connectors/properties/beans/Connection.html" title="class in org.odpi.openmetadata.frameworks.connectors.properties.beans">Connection</a>&nbsp;serverConnection,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;databaseName)</span></div>
+<div class="block">Return the details needed to connect to a specific database, based on the connection to the server.  Everything
+ except the network address, such as the userId, is the same.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>serverConnection</code> - connection used for the server - it is not changed</dd>
+<dd><code>databaseName</code> - name of the database</dd>
+<dt>Returns:</dt>
+<dd>connection for the database</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="isAccessDenied(java.lang.Throwable)">
+<h3>isAccessDenied</h3>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">isAccessDenied</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Throwable.html" title="class or interface in java.lang" class="external-link">Throwable</a>&nbsp;error)</span></div>
+<div class="block">Determine whether an attempt to connect failed because the userId does not have access to the database, as
+ opposed to an unexpected failure.  The connection pool wraps the exception from the JDBC driver, so
+ the causes of the exception are checked too.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>error</code> - exception from the attempt to connect</dd>
+<dt>Returns:</dt>
+<dd>true if access was denied</dd>
 </dl>
 </section>
 </li>
