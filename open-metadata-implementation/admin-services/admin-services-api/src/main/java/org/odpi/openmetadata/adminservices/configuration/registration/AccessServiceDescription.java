@@ -39,7 +39,7 @@ public enum AccessServiceDescription
                                  "Open Metadata Store Services",
                                  "open-metadata-store",
                                  "Provides generic open metadata retrieval and management services for the Open Frameworks and Open Metadata Access Services (OMASs).",
-                                 "https://egeria-project.org/services/oms-metadata-management",
+                                 "https://egeria-project.org/services/omf-metadata-management",
                                  ServiceOperationalStatus.ENABLED),
 
     ;

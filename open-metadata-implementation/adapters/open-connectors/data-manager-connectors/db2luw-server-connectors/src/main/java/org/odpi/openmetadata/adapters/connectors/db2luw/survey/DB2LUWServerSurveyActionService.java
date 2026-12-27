@@ -17,11 +17,15 @@ import org.odpi.openmetadata.frameworks.opensurvey.SurveyDatabaseElementResolver
 import org.odpi.openmetadata.frameworks.opensurvey.SurveyActionServiceConnector;
 import org.odpi.openmetadata.frameworks.opensurvey.SurveyAssetStore;
 import org.odpi.openmetadata.frameworks.opensurvey.controls.AnalysisStep;
+import org.odpi.openmetadata.frameworks.opensurvey.ffdc.OSFAuditCode;
+import org.odpi.openmetadata.frameworks.opensurvey.measurements.DatabaseAccessStatus;
 
 import java.sql.Connection;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
@@ -38,7 +42,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
  * <br><br>
  * Db2 has no cheap way to tell, before connecting, whether the survey's userId holds the CONNECT privilege on a
  * database (that is recorded in each database's own SYSCAT.DBAUTH), so an inaccessible database is detected
- * when the connection to it fails, and is reported with the DATABASE_NOT_SURVEYED audit code.
+ * when the connection to it fails, and is reported with the NO_DATABASE_ACCESS audit code.
  */
 public class DB2LUWServerSurveyActionService extends SurveyActionServiceConnector
 {
@@ -107,21 +111,21 @@ public class DB2LUWServerSurveyActionService extends SurveyActionServiceConnecto
             if (validDatabases.isEmpty())
             {
                 logRecord(methodName, DB2LUWAuditCode.NO_DATABASES.getMessageDefinition(surveyActionServiceName,
-                                                                                          assetStore.getQualifiedName(),
-                                                                                          assetStore.getAssetGUID()));
+                                                                                        assetStore.getQualifiedName(),
+                                                                                        assetStore.getAssetGUID()));
             }
             else
             {
                 List<String> excludedDatabases = super.getArrayRequestOrConfigurationProperty(DB2LUWConfigurationProperty.EXCLUDE_DATABASE_LIST.getName(),
                                                                                               Collections.emptyList());
 
-                List<String> surveyDatabases = new ArrayList<>();
+                Map<String, DatabaseAccessStatus> databaseStatuses = new LinkedHashMap<>();
 
                 for (String databaseName : validDatabases)
                 {
                     if (surveyContext.elementShouldBeSurveyed(databaseName, excludedDatabases, null))
                     {
-                        surveyDatabases.add(databaseName);
+                        databaseStatuses.put(databaseName, DatabaseAccessStatus.MEASURED);
                     }
                 }
 
@@ -131,7 +135,7 @@ public class DB2LUWServerSurveyActionService extends SurveyActionServiceConnecto
                 List<String> includedSchemas = super.getArrayRequestOrConfigurationProperty(DB2LUWConfigurationProperty.INCLUDE_SCHEMA_NAMES.getName(),
                                                                                             null);
 
-                DB2LUWDatabaseStatsExtractor statsExtractor = new DB2LUWDatabaseStatsExtractor(surveyDatabases,
+                DB2LUWDatabaseStatsExtractor statsExtractor = new DB2LUWDatabaseStatsExtractor(new ArrayList<>(databaseStatuses.keySet()),
                                                                                                excludedSchemas,
                                                                                                includedSchemas,
                                                                                                this,
@@ -145,19 +149,14 @@ public class DB2LUWServerSurveyActionService extends SurveyActionServiceConnecto
                  * each through its own short-lived connection, so that this analysis step is complete before
                  * the survey tests whether it should stop.
                  */
-                List<String> measuredDatabases = new ArrayList<>();
-
-                for (String databaseName : surveyDatabases)
+                for (String databaseName : databaseStatuses.keySet())
                 {
                     if (! super.isActive())
                     {
                         break;
                     }
 
-                    if (this.measureDatabase(assetConnector, databaseName, statsExtractor))
-                    {
-                        measuredDatabases.add(databaseName);
-                    }
+                    databaseStatuses.put(databaseName, this.measureDatabase(assetConnector, databaseName, statsExtractor));
                 }
 
                 /*
@@ -167,6 +166,7 @@ public class DB2LUWServerSurveyActionService extends SurveyActionServiceConnecto
                 if (super.isFinalAnalysisStep())
                 {
                     this.addAnnotations(statsExtractor.getDatabaseAnnotations(), annotationStore);
+                    super.recordDatabasesNotSurveyed(databaseStatuses, "databases");
                     return;
                 }
 
@@ -176,15 +176,27 @@ public class DB2LUWServerSurveyActionService extends SurveyActionServiceConnecto
                  * Each database is reconnected to survey its schemas.  Holding every database's connection
                  * open between the two loops would accumulate a connection pool per database.
                  */
-                for (String databaseName : measuredDatabases)
+                for (String databaseName : databaseStatuses.keySet())
                 {
                     if (! super.isActive())
                     {
                         break;
                     }
 
-                    this.surveyDatabase(assetConnector, databaseName, statsExtractor, annotationStore);
+                    if (databaseStatuses.get(databaseName) == DatabaseAccessStatus.MEASURED)
+                    {
+                        databaseStatuses.put(databaseName, this.surveyDatabase(assetConnector, databaseName, statsExtractor, annotationStore));
+                    }
+                    else
+                    {
+                        /*
+                         * The survey report shows why the database was not surveyed.
+                         */
+                        this.addAnnotations(statsExtractor.getAnnotations(databaseName), annotationStore);
+                    }
                 }
+
+                super.recordDatabasesNotSurveyed(databaseStatuses, "databases");
             }
         }
         catch (ConnectorCheckedException error)
@@ -206,14 +218,12 @@ public class DB2LUWServerSurveyActionService extends SurveyActionServiceConnecto
      * @param serverConnector connector for the entry database's connection
      * @param databaseName name of the database to measure
      * @param statsExtractor extractor that gathers the statistics for the database
-     * @return true if the database could be connected to (its schemas can then be surveyed)
+     * @return MEASURED if the database could be connected to (its schemas can then be surveyed); otherwise the reason why not
      */
-    private boolean measureDatabase(JDBCResourceConnector        serverConnector,
-                                    String                       databaseName,
-                                    DB2LUWDatabaseStatsExtractor statsExtractor)
+    private DatabaseAccessStatus measureDatabase(JDBCResourceConnector        serverConnector,
+                                                 String                       databaseName,
+                                                 DB2LUWDatabaseStatsExtractor statsExtractor)
     {
-        final String methodName = "measureDatabase";
-
         JDBCResourceConnector databaseConnector = null;
 
         try
@@ -232,15 +242,16 @@ public class DB2LUWServerSurveyActionService extends SurveyActionServiceConnecto
                 statsExtractor.getDatabaseStatistics(databaseName, databaseSpecificConnection);
             }
 
-            return true;
+            return DatabaseAccessStatus.MEASURED;
         }
         catch (Exception error)
         {
-            logRecord(methodName, DB2LUWAuditCode.DATABASE_NOT_SURVEYED.getMessageDefinition(surveyActionServiceName,
-                                                                                             databaseName,
-                                                                                             error.getClass().getName(),
-                                                                                             error.getMessage()));
-            return false;
+            /*
+             * The annotation is stored with those of the other databases, once this analysis step is complete.
+             */
+            statsExtractor.addDatabase(databaseName);
+
+            return this.logFailure(serverConnector, databaseName, statsExtractor, error);
         }
         finally
         {
@@ -259,14 +270,13 @@ public class DB2LUWServerSurveyActionService extends SurveyActionServiceConnecto
      * @param databaseName name of the database to survey
      * @param statsExtractor extractor holding the database statistics for the database
      * @param annotationStore destination for the annotations
+     * @return SURVEYED; or the reason why the database could not be surveyed
      */
-    private void surveyDatabase(JDBCResourceConnector        serverConnector,
-                                String                       databaseName,
-                                DB2LUWDatabaseStatsExtractor statsExtractor,
-                                AnnotationStore              annotationStore)
+    private DatabaseAccessStatus surveyDatabase(JDBCResourceConnector        serverConnector,
+                                                String                       databaseName,
+                                                DB2LUWDatabaseStatsExtractor statsExtractor,
+                                                AnnotationStore              annotationStore)
     {
-        final String methodName = "surveyDatabase";
-
         JDBCResourceConnector databaseConnector = null;
 
         try
@@ -284,13 +294,12 @@ public class DB2LUWServerSurveyActionService extends SurveyActionServiceConnecto
              * The connection is released before the annotations are stored.
              */
             this.addAnnotations(statsExtractor.getAnnotations(databaseName), annotationStore);
+
+            return DatabaseAccessStatus.SURVEYED;
         }
         catch (Exception error)
         {
-            logRecord(methodName, DB2LUWAuditCode.DATABASE_NOT_SURVEYED.getMessageDefinition(surveyActionServiceName,
-                                                                                             databaseName,
-                                                                                             error.getClass().getName(),
-                                                                                             error.getMessage()));
+            return this.recordFailure(serverConnector, databaseName, statsExtractor, annotationStore, error);
         }
         finally
         {
@@ -319,6 +328,86 @@ public class DB2LUWServerSurveyActionService extends SurveyActionServiceConnecto
                 // Already reported by the connector; nothing more to release
             }
         }
+    }
+
+
+    /**
+     * Log that a database could not be surveyed, and record the reason in the database's results.
+     *
+     * @param serverConnector connector to the server
+     * @param databaseName name of the database
+     * @param statsExtractor extractor holding the statistics for the database
+     * @param error exception that stopped the survey of the database
+     * @return reason why the database could not be surveyed
+     */
+    private DatabaseAccessStatus logFailure(JDBCResourceConnector        serverConnector,
+                                            String                       databaseName,
+                                            DB2LUWDatabaseStatsExtractor statsExtractor,
+                                            Exception                    error)
+    {
+        final String methodName = "logFailure";
+
+        DatabaseAccessStatus accessStatus;
+
+        if (DB2LUWUtils.isAccessDenied(error))
+        {
+            accessStatus = DatabaseAccessStatus.NO_ACCESS;
+
+            logRecord(methodName, DB2LUWAuditCode.NO_DATABASE_ACCESS.getMessageDefinition(surveyActionServiceName,
+                                                                                          databaseName,
+                                                                                          serverConnector.getConnection().getEndpoint().getNetworkAddress(),
+                                                                                          serverConnector.getConnection().getUserId()));
+        }
+        else
+        {
+            accessStatus = DatabaseAccessStatus.FAILED;
+
+            logRecord(methodName, DB2LUWAuditCode.DATABASE_NOT_SURVEYED.getMessageDefinition(surveyActionServiceName,
+                                                                                             databaseName,
+                                                                                             error.getClass().getName(),
+                                                                                             error.getMessage()));
+        }
+
+        statsExtractor.setAccessStatus(databaseName, accessStatus);
+
+        return accessStatus;
+    }
+
+
+    /**
+     * Record that a database could not be surveyed, both in the audit log and in the survey report.  The report
+     * includes any statistics about the database that have already been gathered.
+     *
+     * @param serverConnector connector to the server
+     * @param databaseName name of the database
+     * @param statsExtractor extractor holding the statistics for the database
+     * @param annotationStore destination for the annotation
+     * @param error exception that stopped the survey of the database
+     * @return reason why the database could not be surveyed
+     */
+    private DatabaseAccessStatus recordFailure(JDBCResourceConnector        serverConnector,
+                                               String                       databaseName,
+                                               DB2LUWDatabaseStatsExtractor statsExtractor,
+                                               AnnotationStore              annotationStore,
+                                               Exception                    error)
+    {
+        final String methodName = "recordFailure";
+
+        DatabaseAccessStatus accessStatus = this.logFailure(serverConnector, databaseName, statsExtractor, error);
+
+        try
+        {
+            this.addAnnotations(statsExtractor.getAnnotations(databaseName), annotationStore);
+        }
+        catch (Exception annotationError)
+        {
+            logRecord(methodName, DB2LUWAuditCode.DATABASE_NOT_SURVEYED.getMessageDefinition(surveyActionServiceName,
+                                                                                             databaseName,
+                                                                                             annotationError.getClass().getName(),
+                                                                                             annotationError.getMessage()));
+        }
+
+        return accessStatus;
     }
 
 
@@ -366,28 +455,9 @@ public class DB2LUWServerSurveyActionService extends SurveyActionServiceConnecto
     private JDBCResourceConnector getDatabaseConnector(JDBCResourceConnector serverConnector,
                                                        String                databaseName) throws Exception
     {
-        String serverNetworkAddress = serverConnector.getConnection().getEndpoint().getNetworkAddress();
-        String databaseSpecificURL  = DB2LUWUtils.getDatabaseURL(serverNetworkAddress, databaseName);
-
-        org.odpi.openmetadata.frameworks.connectors.properties.beans.Connection databaseConnectionDetails =
-                new org.odpi.openmetadata.frameworks.connectors.properties.beans.Connection(serverConnector.getConnection());
-
-        /*
-         * The Connection copy constructor only takes a shallow copy of the endpoint, so mutating
-         * databaseConnectionDetails.getEndpoint() in place would also corrupt the endpoint shared with
-         * serverConnector's own connection - and every database after the first would then be built from an
-         * already-substituted URL instead of the original entry-database URL.  Taking an explicit copy of the
-         * endpoint avoids that.
-         */
-        org.odpi.openmetadata.frameworks.connectors.properties.beans.Endpoint databaseEndpoint =
-                new org.odpi.openmetadata.frameworks.connectors.properties.beans.Endpoint(databaseConnectionDetails.getEndpoint());
-
-        databaseEndpoint.setNetworkAddress(databaseSpecificURL);
-        databaseConnectionDetails.setEndpoint(databaseEndpoint);
-
         ConnectorBroker connectorBroker = new ConnectorBroker(auditLog);
 
-        JDBCResourceConnector newConnector = (JDBCResourceConnector) connectorBroker.getConnector(databaseConnectionDetails);
+        JDBCResourceConnector newConnector = (JDBCResourceConnector) connectorBroker.getConnector(DB2LUWUtils.getDatabaseConnection(serverConnector.getConnection(), databaseName));
 
         /*
          * Track the connector before it is started so that a connector whose start() fails is still released

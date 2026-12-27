@@ -17,6 +17,8 @@ import org.odpi.openmetadata.frameworks.opensurvey.SurveyDatabaseElementResolver
 import org.odpi.openmetadata.frameworks.opensurvey.SurveyActionServiceConnector;
 import org.odpi.openmetadata.frameworks.opensurvey.SurveyAssetStore;
 import org.odpi.openmetadata.frameworks.opensurvey.controls.AnalysisStep;
+import org.odpi.openmetadata.frameworks.opensurvey.ffdc.OSFAuditCode;
+import org.odpi.openmetadata.frameworks.opensurvey.measurements.DatabaseAccessStatus;
 
 import javax.sql.DataSource;
 import java.sql.Connection;
@@ -24,7 +26,9 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
@@ -83,11 +87,20 @@ public class MSSQLServerSurveyActionService extends SurveyActionServiceConnector
              */
             final String sqlCommand1 = "SELECT name, state_desc, HAS_DBACCESS(name) AS canaccess FROM sys.databases WHERE database_id > 4;";
 
-            List<String> validDatabases        = new ArrayList<>();
-            List<String> inaccessibleDatabases = new ArrayList<>();
+            List<String> excludedDatabases = super.getArrayRequestOrConfigurationProperty(MSSQLConfigurationProperty.EXCLUDE_DATABASE_LIST.getName(),
+                                                                                          Collections.emptyList());
 
-            MSSQLDatabaseStatsExtractor statsExtractor  = null;
-            List<String>                surveyDatabases = new ArrayList<>();
+            List<String> includedDatabases = super.getArrayRequestOrConfigurationProperty(MSSQLConfigurationProperty.INCLUDE_DATABASE_LIST.getName(),
+                                                                                          null);
+
+            /*
+             * Every database that the survey should cover is listed here with its status, whether or not the
+             * survey is able to connect to it.
+             */
+            Map<String, DatabaseAccessStatus> databaseStatuses = new LinkedHashMap<>();
+            boolean                           databasesFound   = false;
+
+            MSSQLDatabaseStatsExtractor statsExtractor = null;
 
             DataSource jdbcDataSource = assetConnector.getDataSource();
             try (Connection jdbcConnection = jdbcDataSource.getConnection())
@@ -104,65 +117,54 @@ public class MSSQLServerSurveyActionService extends SurveyActionServiceConnector
                 {
                     while (resultSet.next())
                     {
-                        /*
-                         * This test removes databases that are not currently able to be connected to.
-                         */
-                        if ("ONLINE".equals(resultSet.getString("state_desc")))
-                        {
-                            String databaseName = resultSet.getString("name");
+                        String databaseName  = resultSet.getString("name");
+                        String databaseState = resultSet.getString("state_desc");
 
-                            if (resultSet.getInt("canaccess") == 1)
+                        databasesFound = true;
+
+                        if (surveyContext.elementShouldBeSurveyed(databaseName, excludedDatabases, includedDatabases))
+                        {
+                            if (! "ONLINE".equals(databaseState))
                             {
-                                validDatabases.add(databaseName);
+                                databaseStatuses.put(databaseName, DatabaseAccessStatus.NOT_OPEN);
+
+                                logRecord(methodName, OSFAuditCode.DATABASE_NOT_OPEN.getMessageDefinition(surveyActionServiceName,
+                                                                                                          databaseName,
+                                                                                                          assetStore.getQualifiedName(),
+                                                                                                          databaseState));
+                            }
+                            else if (resultSet.getInt("canaccess") != 1)
+                            {
+                                databaseStatuses.put(databaseName, DatabaseAccessStatus.NO_ACCESS);
+
+                                logRecord(methodName, MSSQLAuditCode.NO_DATABASE_ACCESS.getMessageDefinition(surveyActionServiceName,
+                                                                                                             databaseName,
+                                                                                                             assetStore.getQualifiedName(),
+                                                                                                             assetConnector.getConnection().getUserId()));
                             }
                             else
                             {
-                                inaccessibleDatabases.add(databaseName);
+                                databaseStatuses.put(databaseName, DatabaseAccessStatus.MEASURED);
                             }
                         }
                     }
                 }
 
-                if ((validDatabases.isEmpty()) && (inaccessibleDatabases.isEmpty()))
+                if (! databasesFound)
                 {
                     logRecord(methodName, MSSQLAuditCode.NO_DATABASES.getMessageDefinition(surveyActionServiceName,
-                                                                                            assetStore.getQualifiedName(),
-                                                                                            assetStore.getAssetGUID()));
+                                                                                           assetStore.getQualifiedName(),
+                                                                                           assetStore.getAssetGUID()));
                 }
                 else
                 {
-                    List<String> excludedDatabases = super.getArrayRequestOrConfigurationProperty(MSSQLConfigurationProperty.EXCLUDE_DATABASE_LIST.getName(),
-                                                                                                  Collections.emptyList());
-
-                    List<String> includedDatabases = super.getArrayRequestOrConfigurationProperty(MSSQLConfigurationProperty.INCLUDE_DATABASE_LIST.getName(),
-                                                                                                  null);
-
-                    for (String databaseName : validDatabases)
-                    {
-                        if (surveyContext.elementShouldBeSurveyed(databaseName, excludedDatabases, includedDatabases))
-                        {
-                            surveyDatabases.add(databaseName);
-                        }
-                    }
-
-                    for (String databaseName : inaccessibleDatabases)
-                    {
-                        if (surveyContext.elementShouldBeSurveyed(databaseName, excludedDatabases, includedDatabases))
-                        {
-                            logRecord(methodName, MSSQLAuditCode.NO_DATABASE_ACCESS.getMessageDefinition(surveyActionServiceName,
-                                                                                                          databaseName,
-                                                                                                          assetStore.getQualifiedName(),
-                                                                                                          assetConnector.getConnection().getUserId()));
-                        }
-                    }
-
                     List<String> excludedSchemas = super.getArrayRequestOrConfigurationProperty(MSSQLConfigurationProperty.EXCLUDE_SCHEMA_NAMES.getName(),
                                                                                                 null);
 
                     List<String> includedSchemas = super.getArrayRequestOrConfigurationProperty(MSSQLConfigurationProperty.INCLUDE_SCHEMA_NAMES.getName(),
                                                                                                 null);
 
-                    statsExtractor = new MSSQLDatabaseStatsExtractor(surveyDatabases,
+                    statsExtractor = new MSSQLDatabaseStatsExtractor(new ArrayList<>(databaseStatuses.keySet()),
                                                                      excludedSchemas,
                                                                      includedSchemas,
                                                                      this,
@@ -170,6 +172,11 @@ public class MSSQLServerSurveyActionService extends SurveyActionServiceConnector
                                                                      surveyActionServiceName);
 
                     statsExtractor.getDatabaseStatistics(jdbcConnection);
+
+                    for (String databaseName : databaseStatuses.keySet())
+                    {
+                        statsExtractor.setAccessStatus(databaseName, databaseStatuses.get(databaseName));
+                    }
                 }
             }
 
@@ -182,20 +189,33 @@ public class MSSQLServerSurveyActionService extends SurveyActionServiceConnector
                 if (super.isFinalAnalysisStep())
                 {
                     this.addAnnotations(statsExtractor.getDatabaseAnnotations(), annotationStore);
+                    super.recordDatabasesNotSurveyed(databaseStatuses, "databases");
                     return;
                 }
 
                 annotationStore.setAnalysisStep(AnalysisStep.PRODUCE_INVENTORY.getName());
 
-                for (String databaseName : surveyDatabases)
+                for (String databaseName : databaseStatuses.keySet())
                 {
                     if (! super.isActive())
                     {
                         break;
                     }
 
-                    this.surveyDatabase(assetConnector, databaseName, statsExtractor, annotationStore);
+                    if (databaseStatuses.get(databaseName) == DatabaseAccessStatus.MEASURED)
+                    {
+                        databaseStatuses.put(databaseName, this.surveyDatabase(assetConnector, databaseName, statsExtractor, annotationStore));
+                    }
+                    else
+                    {
+                        /*
+                         * The survey report shows why the database was not surveyed.
+                         */
+                        this.addAnnotations(statsExtractor.getAnnotations(databaseName), annotationStore);
+                    }
                 }
+
+                super.recordDatabasesNotSurveyed(databaseStatuses, "databases");
             }
         }
         catch (ConnectorCheckedException error)
@@ -218,14 +238,13 @@ public class MSSQLServerSurveyActionService extends SurveyActionServiceConnector
      * @param databaseName name of the database to survey
      * @param statsExtractor extractor holding the server-level statistics for the database
      * @param annotationStore destination for the annotations
+     * @return SURVEYED; or the reason why the database could not be surveyed
      */
-    private void surveyDatabase(JDBCResourceConnector       serverConnector,
-                                String                      databaseName,
-                                MSSQLDatabaseStatsExtractor statsExtractor,
-                                AnnotationStore             annotationStore)
+    private DatabaseAccessStatus surveyDatabase(JDBCResourceConnector       serverConnector,
+                                                String                      databaseName,
+                                                MSSQLDatabaseStatsExtractor statsExtractor,
+                                                AnnotationStore             annotationStore)
     {
-        final String methodName = "surveyDatabase";
-
         JDBCResourceConnector databaseConnector = null;
 
         try
@@ -240,13 +259,12 @@ public class MSSQLServerSurveyActionService extends SurveyActionServiceConnector
             }
 
             this.addAnnotations(statsExtractor.getAnnotations(databaseName), annotationStore);
+
+            return DatabaseAccessStatus.SURVEYED;
         }
         catch (Exception error)
         {
-            logRecord(methodName, MSSQLAuditCode.DATABASE_NOT_SURVEYED.getMessageDefinition(surveyActionServiceName,
-                                                                                            databaseName,
-                                                                                            error.getClass().getName(),
-                                                                                            error.getMessage()));
+            return this.recordFailure(databaseName, statsExtractor, annotationStore, error);
         }
         finally
         {
@@ -264,6 +282,46 @@ public class MSSQLServerSurveyActionService extends SurveyActionServiceConnector
                 }
             }
         }
+    }
+
+
+    /**
+     * Record that a database could not be surveyed, both in the audit log and in the survey report.  The report
+     * includes any statistics about the database that have already been gathered.
+     *
+     * @param databaseName name of the database
+     * @param statsExtractor extractor holding the statistics for the database
+     * @param annotationStore destination for the annotation
+     * @param error exception that stopped the survey of the database
+     * @return reason why the database could not be surveyed
+     */
+    private DatabaseAccessStatus recordFailure(String                      databaseName,
+                                               MSSQLDatabaseStatsExtractor statsExtractor,
+                                               AnnotationStore             annotationStore,
+                                               Exception                   error)
+    {
+        final String methodName = "recordFailure";
+
+        logRecord(methodName, MSSQLAuditCode.DATABASE_NOT_SURVEYED.getMessageDefinition(surveyActionServiceName,
+                                                                                        databaseName,
+                                                                                        error.getClass().getName(),
+                                                                                        error.getMessage()));
+
+        statsExtractor.setAccessStatus(databaseName, DatabaseAccessStatus.FAILED);
+
+        try
+        {
+            this.addAnnotations(statsExtractor.getAnnotations(databaseName), annotationStore);
+        }
+        catch (Exception annotationError)
+        {
+            logRecord(methodName, MSSQLAuditCode.DATABASE_NOT_SURVEYED.getMessageDefinition(surveyActionServiceName,
+                                                                                            databaseName,
+                                                                                            annotationError.getClass().getName(),
+                                                                                            annotationError.getMessage()));
+        }
+
+        return DatabaseAccessStatus.FAILED;
     }
 
 

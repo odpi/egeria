@@ -576,8 +576,11 @@ public class AssetHandler extends OpenMetadataHandlerBase
 
 
     /**
-     * Retrieve the metadata source's unique identifier (GUID) or if it is not defined, create the software server capability
-     * for this service.
+     * Retrieve the unique identifier (GUID) of the metadata collection for a metadata source, or if it is not defined,
+     * create it.  The metadata collection's qualified name is built from the metadata source's name, so that every
+     * request for the same metadata source - whichever ownerGUID is supplied, and however often the caller is restarted -
+     * returns the same metadata collection.  This matters because it becomes the home metadata collection of the elements
+     * that the caller creates, and they can only be changed or deleted by a request that names it.
      *
      * @param userId                    calling user
      * @param metadataSourceQualifiedName unique name of the software capability that represents this integration service
@@ -613,7 +616,26 @@ public class AssetHandler extends OpenMetadataHandlerBase
 
             getOptions.setMetadataElementTypeName(OpenMetadataType.METADATA_COLLECTION.typeName);
 
+            String metadataCollectionQualifiedName = OpenMetadataType.METADATA_COLLECTION.typeName + "::" + metadataSourceQualifiedName;
+
             OpenMetadataRootElement metadataCollection = this.getAssetByUniqueName(userId, metadataSourceQualifiedName, OpenMetadataProperty.QUALIFIED_NAME.name, getOptions);
+
+            if (metadataCollection == null)
+            {
+                /*
+                 * Metadata collections used to be named from the ownerName and ownerGUID.  One that is already in use must be
+                 * found, since it is the home metadata collection of the elements that have been created so far.
+                 */
+                metadataCollection = this.getAssetByUniqueName(userId,
+                                                               OpenMetadataType.METADATA_COLLECTION.typeName + "::" +  ownerName + " [" + ownerGUID + "]",
+                                                               OpenMetadataProperty.QUALIFIED_NAME.name,
+                                                               getOptions);
+            }
+
+            if (metadataCollection == null)
+            {
+                metadataCollection = this.getAssetByUniqueName(userId, metadataCollectionQualifiedName, OpenMetadataProperty.QUALIFIED_NAME.name, getOptions);
+            }
 
             if (metadataCollection == null)
             {
@@ -623,7 +645,7 @@ public class AssetHandler extends OpenMetadataHandlerBase
 
                 MetadataCollectionProperties metadataCollectionProperties = new MetadataCollectionProperties();
 
-                metadataCollectionProperties.setQualifiedName(OpenMetadataType.METADATA_COLLECTION.typeName + "::" +  ownerName + " [" + ownerGUID + "]");
+                metadataCollectionProperties.setQualifiedName(metadataCollectionQualifiedName);
                 if (originCategory != null)
                 {
                     metadataCollectionProperties.setDeployedImplementationType(originCategory.getDisplayName());

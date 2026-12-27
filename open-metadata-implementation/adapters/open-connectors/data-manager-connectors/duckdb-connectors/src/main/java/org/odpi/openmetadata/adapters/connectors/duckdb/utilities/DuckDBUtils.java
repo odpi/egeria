@@ -14,6 +14,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Pattern;
 
 
 /**
@@ -31,6 +32,28 @@ public class DuckDBUtils
     public static final String IN_MEMORY_DATABASE = ":memory:";
 
     private static final String JDBC_URL_PREFIX = "jdbc:duckdb:";
+
+    private static final String REDACTED = "*****";
+
+    /*
+     * Names of the settings that hold a secret, in connection strings and in the options of SQL statements.
+     */
+    private static final String SECRET_NAMES = "\\b(\\w*(?:password|passwd|pwd|passphrase|token|secret|encryption_key|connection_string))";
+
+    /*
+     * For example: password=abc, password='abc' and - inside an SQL string - password=''abc''.
+     */
+    private static final Pattern SECRET_ASSIGNMENT = Pattern.compile("(?i)" + SECRET_NAMES + "(\\s*=\\s*)(?:''.*?''|'[^']*'|\"[^\"]*\"|[^\\s']+)");
+
+    /*
+     * For example: PASSWORD 'abc' in a CREATE SECRET statement.
+     */
+    private static final Pattern SECRET_OPTION = Pattern.compile("(?i)" + SECRET_NAMES + "(\\s+)'(?:[^']|'')*'");
+
+    /*
+     * For example: postgres://user:abc@host/database.
+     */
+    private static final Pattern SECRET_IN_URL = Pattern.compile("(://[^:/@\\s']*:)[^/@\\s']+@");
 
 
     /**
@@ -116,16 +139,19 @@ public class DuckDBUtils
      * @param auditLog       logging destination
      * @param connectorName  name of the calling connector - used in audit log messages
      * @param databaseName   name/path of the DuckDB database - used only in audit log messages
+     * @return the statements that failed, with any secrets removed - never null, may be empty
      */
-    public static void runAttachStatements(Connection   connection,
-                                           List<String> attachStatements,
-                                           AuditLog     auditLog,
-                                           String       connectorName,
-                                           String       databaseName)
+    public static List<String> runAttachStatements(Connection   connection,
+                                                   List<String> attachStatements,
+                                                   AuditLog     auditLog,
+                                                   String       connectorName,
+                                                   String       databaseName)
     {
+        List<String> failedStatements = new ArrayList<>();
+
         if (attachStatements == null)
         {
-            return;
+            return failedStatements;
         }
 
         for (String attachStatement : attachStatements)
@@ -148,14 +174,42 @@ public class DuckDBUtils
                      */
                     if ((error.getMessage() == null) || (! error.getMessage().contains("is already attached")))
                     {
+                        String redactedStatement = redactSecrets(attachStatement);
+
+                        failedStatements.add(redactedStatement);
+
                         AuditLogRecorder.logRecord(auditLog, "runAttachStatements",
                                                              DuckDBAuditCode.ATTACH_STATEMENT_FAILED.getMessageDefinition(connectorName,
-                                                                                                                           attachStatement,
+                                                                                                                           redactedStatement,
                                                                                                                            databaseName,
-                                                                                                                           error.getMessage()));
+                                                                                                                           redactSecrets(error.getMessage())));
                     }
                 }
             }
         }
+
+        return failedStatements;
+    }
+
+
+    /**
+     * Remove passwords and other secrets from an SQL statement, connection string or error message, so that it can
+     * be logged or stored in open metadata.
+     *
+     * @param value text that may contain secrets (may be null)
+     * @return text with each secret replaced by asterisks
+     */
+    public static String redactSecrets(String value)
+    {
+        if (value == null)
+        {
+            return null;
+        }
+
+        String redactedValue = SECRET_ASSIGNMENT.matcher(value).replaceAll("$1$2" + REDACTED);
+
+        redactedValue = SECRET_OPTION.matcher(redactedValue).replaceAll("$1$2'" + REDACTED + "'");
+
+        return SECRET_IN_URL.matcher(redactedValue).replaceAll("$1" + REDACTED + "@");
     }
 }

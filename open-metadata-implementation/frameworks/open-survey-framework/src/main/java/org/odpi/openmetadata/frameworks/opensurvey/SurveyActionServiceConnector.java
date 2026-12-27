@@ -28,6 +28,7 @@ import org.odpi.openmetadata.frameworks.opensurvey.controls.SurveyRequestParamet
 import org.odpi.openmetadata.frameworks.opensurvey.ffdc.OSFAuditCode;
 import org.odpi.openmetadata.frameworks.opensurvey.ffdc.OSFErrorCode;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.surveyreports.AnnotationProperties;
+import org.odpi.openmetadata.frameworks.opensurvey.measurements.DatabaseAccessStatus;
 
 import java.io.File;
 import java.io.IOException;
@@ -1237,6 +1238,62 @@ public abstract class SurveyActionServiceConnector extends ConnectorBase impleme
     protected boolean hasReachedFinalAnalysisStep()
     {
         return finalAnalysisStepReached;
+    }
+
+
+    /**
+     * Set up the survey's completion message if some of the databases that it found could not be surveyed.  The
+     * survey has still completed successfully.  The default completion message is used if they were all surveyed.
+     *
+     * @param databaseStatuses status of each database that the survey was asked to cover
+     * @param collectionName plural name to use for the databases in the message
+     * @throws InvalidParameterException invalid completion status
+     * @throws PropertyServerException problem with repositories
+     * @throws UserNotAuthorizedException the service is no longer active
+     */
+    protected void recordDatabasesNotSurveyed(Map<String, DatabaseAccessStatus> databaseStatuses,
+                                              String                            collectionName) throws InvalidParameterException,
+                                                                                                      PropertyServerException,
+                                                                                                      UserNotAuthorizedException
+    {
+        int noAccessCount = 0;
+        int notOpenCount  = 0;
+        int failedCount   = 0;
+
+        for (DatabaseAccessStatus databaseStatus : databaseStatuses.values())
+        {
+            if (databaseStatus == DatabaseAccessStatus.NO_ACCESS)
+            {
+                noAccessCount++;
+            }
+            else if (databaseStatus == DatabaseAccessStatus.NOT_OPEN)
+            {
+                notOpenCount++;
+            }
+            else if (databaseStatus == DatabaseAccessStatus.FAILED)
+            {
+                failedCount++;
+            }
+        }
+
+        int notSurveyedCount = noAccessCount + notOpenCount + failedCount;
+
+        if ((notSurveyedCount > 0) && (this.isActive()))
+        {
+            surveyContext.recordCompletionStatus(SurveyActionGuard.SURVEY_COMPLETED.getCompletionStatus(),
+                                                 Collections.singletonList(SurveyActionGuard.SURVEY_COMPLETED.getName()),
+                                                 null,
+                                                 null,
+                                                 OSFAuditCode.DATABASES_NOT_SURVEYED.getMessageDefinition(surveyActionServiceName,
+                                                                                                          surveyContext.getAssetGUID(),
+                                                                                                          Integer.toString(notSurveyedCount),
+                                                                                                          Integer.toString(databaseStatuses.size()),
+                                                                                                          collectionName,
+                                                                                                          Integer.toString(noAccessCount),
+                                                                                                          Integer.toString(notOpenCount),
+                                                                                                          Integer.toString(failedCount),
+                                                                                                          surveyContext.getAnnotationStore().getSurveyReportGUID()));
+        }
     }
 
 

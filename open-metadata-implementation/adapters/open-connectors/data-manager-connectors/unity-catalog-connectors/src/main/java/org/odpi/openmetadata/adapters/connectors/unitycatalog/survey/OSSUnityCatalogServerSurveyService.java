@@ -17,6 +17,7 @@ import org.odpi.openmetadata.frameworks.opensurvey.AnnotationStore;
 import org.odpi.openmetadata.frameworks.opensurvey.controls.AnalysisStep;
 import org.odpi.openmetadata.frameworks.opensurvey.controls.SurveyDatabaseAnnotationType;
 import org.odpi.openmetadata.frameworks.opensurvey.controls.SurveyResourceManagerAnnotationType;
+import org.odpi.openmetadata.frameworks.opensurvey.measurements.DatabaseAccessStatus;
 import org.odpi.openmetadata.frameworks.opensurvey.measurements.RelationalDatabaseMetric;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.surveyreports.ResourceProfileAnnotationProperties;
 
@@ -72,6 +73,11 @@ public class OSSUnityCatalogServerSurveyService extends OSSUnityCatalogServerSur
             Map<String, ResourceProperties> schemaList     = new HashMap<>();
             SchemaContents                  schemaContents = new SchemaContents();
 
+            /*
+             * Whether the survey was able to look inside each catalog.
+             */
+            Map<String, DatabaseAccessStatus> catalogStatuses = new HashMap<>();
+
             long catalogCount = 0;
             long schemaCount  = 0;
 
@@ -98,7 +104,10 @@ public class OSSUnityCatalogServerSurveyService extends OSSUnityCatalogServerSur
 
                     if (catalogInfo != null)
                     {
-                        catalogList.put(catalogInfo.getName(), super.getResourceProperties(catalogInfo));
+                        ResourceProperties catalogProperties = super.getResourceProperties(catalogInfo);
+
+                        catalogList.put(catalogInfo.getName(), catalogProperties);
+                        catalogStatuses.put(catalogInfo.getName(), DatabaseAccessStatus.SURVEYED);
                         catalogCount ++;
 
                         List<SchemaInfo> schemaInfos = null;
@@ -109,6 +118,9 @@ public class OSSUnityCatalogServerSurveyService extends OSSUnityCatalogServerSur
                         }
                         catch (Exception error)
                         {
+                            catalogProperties.accessStatus = DatabaseAccessStatus.FAILED;
+                            catalogStatuses.put(catalogInfo.getName(), DatabaseAccessStatus.FAILED);
+
                             super.logRetrievalFailure("schemas", "catalog " + catalogInfo.getName(), error);
                         }
 
@@ -133,6 +145,8 @@ public class OSSUnityCatalogServerSurveyService extends OSSUnityCatalogServerSur
                     }
                 }
             }
+
+            super.recordDatabasesNotSurveyed(catalogStatuses, "catalogs");
 
             ResourceMeasureAnnotationProperties resourceMeasureAnnotationProperties = new ResourceMeasureAnnotationProperties();
 

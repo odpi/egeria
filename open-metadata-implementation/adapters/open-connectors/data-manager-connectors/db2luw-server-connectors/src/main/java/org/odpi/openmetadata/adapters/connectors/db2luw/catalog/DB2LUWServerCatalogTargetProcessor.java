@@ -8,9 +8,11 @@ import org.odpi.openmetadata.adapters.connectors.db2luw.controls.DB2LUWConfigura
 import org.odpi.openmetadata.adapters.connectors.controls.DB2LUWDeployedImplementationType;
 import org.odpi.openmetadata.adapters.connectors.db2luw.controls.DB2LUWPlaceholderProperty;
 import org.odpi.openmetadata.adapters.connectors.db2luw.ffdc.DB2LUWAuditCode;
+import org.odpi.openmetadata.adapters.connectors.db2luw.utilities.DB2LUWUtils;
 import org.odpi.openmetadata.adapters.connectors.resource.jdbc.JDBCResourceConnector;
 import org.odpi.openmetadata.frameworks.auditlog.AuditLog;
 import org.odpi.openmetadata.frameworks.connectors.Connector;
+import org.odpi.openmetadata.frameworks.connectors.ConnectorBroker;
 import org.odpi.openmetadata.frameworks.connectors.ffdc.ConnectorCheckedException;
 import org.odpi.openmetadata.frameworks.integration.connectors.CatalogTargetProcessorBase;
 import org.odpi.openmetadata.frameworks.integration.context.CatalogTargetContext;
@@ -360,7 +362,8 @@ public class DB2LUWServerCatalogTargetProcessor extends CatalogTargetProcessorBa
                                     databaseServerGUID,
                                     databaseManager,
                                     templates,
-                                    configurationProperties);
+                                    configurationProperties,
+                                    assetConnector);
                 }
                 catch (ConnectorCheckedException exception)
                 {
@@ -388,6 +391,7 @@ public class DB2LUWServerCatalogTargetProcessor extends CatalogTargetProcessorBa
      * @param databaseManager associated database manager
      * @param templates list of templates
      * @param configurationProperties configuration properties
+     * @param assetConnector connector to the database server
      *
      * @throws InvalidParameterException the type name, status or one of the properties is invalid
      * @throws UserNotAuthorizedException the governance action service is not authorized to create this type of element
@@ -397,10 +401,11 @@ public class DB2LUWServerCatalogTargetProcessor extends CatalogTargetProcessorBa
                                    String                  databaseServerGUID,
                                    OpenMetadataRootElement databaseManager,
                                    Map<String, String>     templates,
-                                   Map<String, Object>     configurationProperties) throws InvalidParameterException,
-                                                                                           PropertyServerException,
-                                                                                           UserNotAuthorizedException,
-                                                                                           ConnectorCheckedException
+                                   Map<String, Object>     configurationProperties,
+                                   JDBCResourceConnector   assetConnector) throws InvalidParameterException,
+                                                                                  PropertyServerException,
+                                                                                  UserNotAuthorizedException,
+                                                                                  ConnectorCheckedException
     {
         final String methodName = "catalogDatabase";
 
@@ -444,7 +449,8 @@ public class DB2LUWServerCatalogTargetProcessor extends CatalogTargetProcessorBa
                                                                                            databaseElement.getElementGUID(),
                                                                                            qualifiedName));
         }
-        else if (databaseManager.getProperties() instanceof DatabaseManagerProperties databaseManagerProperties)
+        else if ((databaseManager.getProperties() instanceof DatabaseManagerProperties databaseManagerProperties) &&
+                 (this.isAccessible(assetConnector, databaseName)))
         {
             String databaseGUID = openMetadataStore.getMetadataElementFromTemplate(OpenMetadataType.RELATIONAL_DATABASE.typeName,
                                                                                     databaseServerGUID,
@@ -471,6 +477,66 @@ public class DB2LUWServerCatalogTargetProcessor extends CatalogTargetProcessorBa
                              databaseName,
                              templates,
                              configurationProperties);
+        }
+    }
+
+
+    /**
+     * Determine whether the database can be connected to.  Each Db2 database holds its own record of the userIds that have access to it,
+     * so the only way to find out is to try to connect.  Any failure is logged and confined to this database.
+     *
+     * @param serverConnector connector to the database server
+     * @param databaseName name of the database
+     * @return true if its schemas can be catalogued
+     */
+    boolean isAccessible(JDBCResourceConnector serverConnector,
+                         String                databaseName)
+    {
+        final String methodName = "isAccessible";
+
+        JDBCResourceConnector databaseConnector = null;
+
+        try
+        {
+            ConnectorBroker connectorBroker = new ConnectorBroker(auditLog);
+
+            databaseConnector = (JDBCResourceConnector) connectorBroker.getConnector(DB2LUWUtils.getDatabaseConnection(serverConnector.getConnection(), databaseName));
+
+            databaseConnector.start();
+
+            try (Connection jdbcConnection = databaseConnector.getDataSource().getConnection())
+            {
+                jdbcConnection.setAutoCommit(true);
+            }
+
+            return true;
+        }
+        catch (Exception exception)
+        {
+            if (DB2LUWUtils.isAccessDenied(exception))
+            {
+                logRecord(methodName,
+                          DB2LUWAuditCode.NOT_CATALOGING_DATABASE.getMessageDefinition(connectorName,
+                                                                                       databaseName,
+                                                                                       this.getCatalogTargetName(),
+                                                                                       serverConnector.getConnection().getUserId()));
+            }
+            else
+            {
+                logExceptionRecord(methodName,
+                                   DB2LUWAuditCode.DATABASE_NOT_REACHED.getMessageDefinition(connectorName,
+                                                                                             databaseName,
+                                                                                             this.getCatalogTargetName(),
+                                                                                             exception.getClass().getName(),
+                                                                                             exception.getMessage()),
+                                   exception);
+            }
+
+            return false;
+        }
+        finally
+        {
+            this.releaseAssetConnector(databaseConnector, methodName);
         }
     }
 

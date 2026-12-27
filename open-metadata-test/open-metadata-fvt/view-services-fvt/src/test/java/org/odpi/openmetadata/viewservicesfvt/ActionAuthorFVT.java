@@ -19,6 +19,7 @@ import org.odpi.openmetadata.commonservices.ffdc.rest.ResultsRequestBody;
 import org.odpi.openmetadata.commonservices.ffdc.rest.UpdateRelationshipRequestBody;
 import org.odpi.openmetadata.commonservices.ffdc.rest.VoidResponse;
 import org.odpi.openmetadata.frameworks.openmetadata.enums.ActivityStatus;
+import org.odpi.openmetadata.frameworks.openmetadata.enums.DeleteMethod;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.assets.processes.actions.EngineActionProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.governance.governanceactions.GovernanceActionExecutorProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.governance.governanceactions.GovernanceActionProcessFlowProperties;
@@ -362,59 +363,69 @@ public class ActionAuthorFVT
 
     /**
      * A process instance is anchored to its process.  Once the instance has been deleted it stays in the
-     * repository as a Memento, which is only visible to a request that sets forLineage.  So deleting the process,
-     * whose delete cascade reads the instance, is refused with OMAG-REPOSITORY-HANDLER-400-010 unless it sets
-     * forLineage=true, and succeeds when it does.
+     * repository as a Memento, which is only visible to a request that sets forLineage.  Deleting the process takes
+     * the instance with it if forLineage=true, and keeps it, still readable for lineage, if not.
      */
     @Test
     @Order(7)
-    void deleteProcessAfterItsInstanceNeedsForLineage()
+    void deleteProcessTakesArchivedInstanceOnlyForLineage()
     {
-        GovernanceActionProcessProperties processProperties = new GovernanceActionProcessProperties();
-        String                            secondProcessQN   = ViewServicesFvtTestSupport.qualifiedName("GovernanceActionProcess", "deleted-instance");
+        for (boolean forLineage : new boolean[]{false, true})
+        {
+            GovernanceActionProcessProperties processProperties = new GovernanceActionProcessProperties();
+            String                            secondProcessQN   = ViewServicesFvtTestSupport.qualifiedName("GovernanceActionProcess", "deleted-instance-" + forLineage);
 
-        processProperties.setQualifiedName(secondProcessQN);
-        processProperties.setDisplayName("Process whose instance is deleted first");
+            processProperties.setQualifiedName(secondProcessQN);
+            processProperties.setDisplayName("Process whose instance is deleted first");
 
-        String secondProcessGUID = governanceOfficer.create("/governance-definitions", newElement(processProperties));
-        String stepGUID          = createStep("deleted-instance");
+            String secondProcessGUID = governanceOfficer.create("/governance-definitions", newElement(processProperties));
+            String stepGUID          = createStep("deleted-instance-" + forLineage);
 
-        actionAuthor.call("/governance-action-processes/" + secondProcessGUID + "/first-process-step/" + stepGUID + "/attach",
-                          newRelationship(new GovernanceActionProcessFlowProperties()));
+            actionAuthor.call("/governance-action-processes/" + secondProcessGUID + "/first-process-step/" + stepGUID + "/attach",
+                              newRelationship(new GovernanceActionProcessFlowProperties()));
 
-        InitiateGovernanceActionProcessRequestBody requestBody = new InitiateGovernanceActionProcessRequestBody();
+            InitiateGovernanceActionProcessRequestBody requestBody = new InitiateGovernanceActionProcessRequestBody();
 
-        requestBody.setProcessQualifiedName(secondProcessQN);
+            requestBody.setProcessQualifiedName(secondProcessQN);
 
-        String instanceGUID = automatedCuration.create("/governance-action-processes/initiate", requestBody);
+            String instanceGUID = automatedCuration.create("/governance-action-processes/initiate", requestBody);
 
-        automatedCuration.call("/governance-action-process-instances/" + instanceGUID + "/cancel", null);
+            automatedCuration.call("/governance-action-process-instances/" + instanceGUID + "/cancel", null);
 
-        assetMaker.call("/assets/" + instanceGUID + "/delete", new DeleteElementRequestBody());
-        ViewServicesFvtTestSupport.assertGone(assetMaker, "/assets/" + instanceGUID + "/retrieve");
+            assetMaker.call("/assets/" + instanceGUID + "/delete", new DeleteElementRequestBody());
+            ViewServicesFvtTestSupport.assertGone(assetMaker, "/assets/" + instanceGUID + "/retrieve");
 
-        String refusal = governanceOfficer.postForFailure("/governance-definitions/" + secondProcessGUID + "/delete", new DeleteElementRequestBody())
-                                          .path("exceptionErrorMessage").asText();
+            DeleteElementRequestBody deleteProcess = new DeleteElementRequestBody();
 
-        assertTrue(refusal.contains("OMAG-REPOSITORY-HANDLER-400-010"),
-                   "the delete without forLineage was refused for the wrong reason: " + refusal);
+            deleteProcess.setForLineage(forLineage);
 
-        DeleteElementRequestBody forLineage = new DeleteElementRequestBody();
+            governanceOfficer.call("/governance-definitions/" + secondProcessGUID + "/delete", deleteProcess);
+            ViewServicesFvtTestSupport.assertGone(governanceOfficer, "/governance-definitions/" + secondProcessGUID + "/retrieve");
 
-        forLineage.setForLineage(true);
+            if (forLineage)
+            {
+                assertNull(OptionsWriteSupport.rawOrNull(instanceGUID, OptionsWriteSupport.forLineage()), "the archived instance was not deleted with its process");
+            }
+            else
+            {
+                assertNotNull(OptionsWriteSupport.rawOrNull(instanceGUID, OptionsWriteSupport.forLineage()), "the archived instance was not kept");
 
-        governanceOfficer.call("/governance-definitions/" + secondProcessGUID + "/delete", forLineage);
-        ViewServicesFvtTestSupport.assertGone(governanceOfficer, "/governance-definitions/" + secondProcessGUID + "/retrieve");
+                DeleteElementRequestBody deleteInstance = new DeleteElementRequestBody();
 
-        governanceOfficer.call("/governance-definitions/" + stepGUID + "/delete", new DeleteElementRequestBody());
-        ViewServicesFvtTestSupport.assertGone(governanceOfficer, "/governance-definitions/" + stepGUID + "/retrieve");
+                deleteInstance.setForLineage(true);
+                deleteInstance.setDeleteMethod(DeleteMethod.SOFT_DELETE);
+                assetMaker.call("/assets/" + instanceGUID + "/delete", deleteInstance);
+            }
+
+            governanceOfficer.call("/governance-definitions/" + stepGUID + "/delete", new DeleteElementRequestBody());
+            ViewServicesFvtTestSupport.assertGone(governanceOfficer, "/governance-definitions/" + stepGUID + "/retrieve");
+        }
     }
 
 
     /**
      * Delete what the tests created.  The governance definitions go first: the process instance is anchored to
-     * its process, and deleting the process after the instance needs forLineage - see
-     * deleteProcessAfterItsInstanceNeedsForLineage.
+     * its process, so deleting the process takes a live instance with it.
      * Deleting the process may take its instance with it, so the asset deletes are not checked - only that
      * everything is gone afterwards.
      */

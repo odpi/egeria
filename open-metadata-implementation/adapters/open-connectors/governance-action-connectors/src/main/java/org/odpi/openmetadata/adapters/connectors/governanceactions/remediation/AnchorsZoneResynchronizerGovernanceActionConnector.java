@@ -19,10 +19,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * AnchorsZoneResynchronizerGovernanceActionConnector corrects the governance zones held in Anchors classifications.
+ * AnchorsZoneResynchronizerGovernanceActionConnector corrects the governance zones and ownership held in Anchors
+ * classifications.
  * An Anchors classification records the zones that govern its element - the element's own if it has a
  * ZoneMembership classification, otherwise its anchor's - so that searches can leave out the elements in zones
- * the caller can not read.  The metadata access server keeps them up to date as zones change, but they can be out
+ * the caller can not read, and the ownership of its anchor.  The metadata access server keeps them up to date as they
+ * change, but they can be out
  * of date in a repository populated before it did, and for elements loaded from an open metadata archive.
  * Each correction is sent to the repository named in the classification header, so reference copies of elements
  * from other members of the cohort are corrected through the member that owns them.

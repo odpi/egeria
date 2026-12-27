@@ -2,10 +2,13 @@
 /* Copyright Contributors to the ODPi Egeria project. */
 package org.odpi.openmetadata.adapters.connectors.postgres.survey;
 
+import org.odpi.openmetadata.frameworks.openmetadata.properties.surveyreports.ResourceMeasureAnnotationProperties;
 import org.odpi.openmetadata.frameworks.opensurvey.DatabaseElementAnnotation;
 import org.odpi.openmetadata.frameworks.opensurvey.SurveyActionServiceConnector;
 import org.odpi.openmetadata.frameworks.opensurvey.controls.SurveyDatabaseAnnotationType;
+import org.odpi.openmetadata.frameworks.opensurvey.measurements.DatabaseAccessStatus;
 import org.odpi.openmetadata.frameworks.opensurvey.measurements.RelationalDataManagerMeasurement;
+import org.odpi.openmetadata.frameworks.opensurvey.measurements.RelationalDatabaseMetric;
 import org.testng.annotations.Test;
 
 import java.lang.reflect.Proxy;
@@ -23,6 +26,7 @@ import java.util.Set;
 import static org.testng.Assert.assertEquals;
 import static org.testng.Assert.assertFalse;
 import static org.testng.Assert.assertNotNull;
+import static org.testng.Assert.assertNull;
 import static org.testng.Assert.assertTrue;
 
 
@@ -249,6 +253,115 @@ public class PostgresDatabaseStatsExtractorTest
 
 
     /**
+     * An asterisk in the include list means every schema, so the exclude list still applies.
+     */
+    @Test public void testWildcardIncludesEverySchema()
+    {
+        PostgresDatabaseStatsExtractor extractor = new PostgresDatabaseStatsExtractor(List.of("db"), List.of("private"), List.of("*"), null, null, null);
+
+        assertTrue(extractor.schemaShouldBeSurveyed("sales"));
+        assertFalse(extractor.schemaShouldBeSurveyed("private"));
+    }
+
+
+    /**
+     * A database that the survey cannot look inside is still reported.  Its annotation has the reason, but no
+     * measurements, because nothing could be read - a zero would look like a real measurement.
+     *
+     * @throws Exception unexpected failure
+     */
+    @Test public void testInaccessibleDatabaseIsReported() throws Exception
+    {
+        SurveyActionServiceConnector surveyActionService = new SurveyActionServiceConnector()
+        {
+            @Override
+            public synchronized boolean isActive()
+            {
+                return true;
+            }
+        };
+
+        PostgresDatabaseStatsExtractor extractor = new PostgresDatabaseStatsExtractor(List.of("db1"), surveyActionService);
+
+        extractor.getDatabaseStatistics(fakeConnection(Map.of()));
+        extractor.setAccessStatus("db1", DatabaseAccessStatus.NO_ACCESS);
+
+        List<DatabaseElementAnnotation> annotations = extractor.getAnnotations("db1");
+
+        assertNotNull(annotations);
+        assertEquals(annotations.size(), 1);
+
+        Map<String, String> properties = ((ResourceMeasureAnnotationProperties)annotations.get(0).annotationProperties()).getResourceProperties();
+
+        assertEquals(properties.get(RelationalDatabaseMetric.ACCESS_STATUS.getDisplayName()), DatabaseAccessStatus.NO_ACCESS.getDisplayName());
+        assertFalse(properties.containsKey(RelationalDatabaseMetric.DATA_SIZE.getDisplayName()));
+        assertFalse(properties.containsKey(RelationalDatabaseMetric.TABLE_COUNT.getDisplayName()));
+        assertFalse(properties.containsKey(RelationalDatabaseMetric.ROWS_FETCHED.getDisplayName()));
+    }
+
+
+    /**
+     * The database size query returns null, rather than failing, for a database that the userId cannot
+     * connect to.  The size is left out of the annotation in that case, and present otherwise.
+     *
+     * @throws Exception unexpected failure
+     */
+    @Test public void testDatabaseSizeIsOnlyReportedWhenKnown() throws Exception
+    {
+        assertEquals(this.getReportedSize(Map.of("database_size", "8192")), "8192");
+        assertNull(this.getReportedSize(Map.of()));
+    }
+
+
+    /**
+     * Return the database size in the annotation for a database.
+     *
+     * @param databaseSizeRow row returned by the database size query
+     * @return size - null if it is not in the annotation
+     * @throws Exception unexpected failure
+     */
+    private String getReportedSize(Map<String, String> databaseSizeRow) throws Exception
+    {
+        PostgresDatabaseStatsExtractor extractor = new PostgresDatabaseStatsExtractor(List.of("db"), new SurveyActionServiceConnector()
+        {
+            @Override
+            public synchronized boolean isActive()
+            {
+                return true;
+            }
+        });
+
+        extractor.getDatabaseStatistics(fakeConnection(Map.of("pg_database_size", List.of(databaseSizeRow))));
+
+        ResourceMeasureAnnotationProperties annotation = (ResourceMeasureAnnotationProperties)extractor.getAnnotations("db").get(0).annotationProperties();
+
+        return annotation.getResourceProperties().get(RelationalDatabaseMetric.DATA_SIZE.getDisplayName());
+    }
+
+
+    /**
+     * The status shows whether everything in the database was read.
+     */
+    @Test public void testAccessStatusShowsWhetherSurveyIsComplete()
+    {
+        RelationalDataManagerMeasurement completeMeasurement = new RelationalDataManagerMeasurement();
+        RelationalDataManagerMeasurement partialMeasurement  = new RelationalDataManagerMeasurement();
+
+        PostgresDatabaseStatsExtractor.DatabaseDetails completeDetails = new PostgresDatabaseStatsExtractor.DatabaseDetails(completeMeasurement);
+        PostgresDatabaseStatsExtractor.DatabaseDetails partialDetails  = new PostgresDatabaseStatsExtractor.DatabaseDetails(partialMeasurement);
+
+        completeDetails.setSurveyed();
+        partialDetails.setIncomplete();
+        partialDetails.setSurveyed();
+
+        assertEquals(completeMeasurement.getAccessStatus(), DatabaseAccessStatus.SURVEYED.getDisplayName());
+        assertEquals(completeMeasurement.getSchemaCount(), 0L);
+        assertEquals(partialMeasurement.getAccessStatus(), DatabaseAccessStatus.PARTIALLY_SURVEYED.getDisplayName());
+        assertNull(partialMeasurement.getSchemaCount());
+    }
+
+
+    /**
      * Return a JDBC connection where every query fails except those whose SQL contains one of the supplied
      * fragments, which return the matching rows.
      *
@@ -319,6 +432,7 @@ public class PostgresDatabaseStatsExtractorTest
     private static ResultSet fakeResultSet(Iterator<Map<String, String>> rows)
     {
         final List<Map<String, String>> currentRow = new ArrayList<>();
+        final String[]                  lastColumn = new String[1];
 
         return (ResultSet) Proxy.newProxyInstance(PostgresDatabaseStatsExtractorTest.class.getClassLoader(),
                                                   new Class<?>[]{ResultSet.class},
@@ -339,7 +453,10 @@ public class PostgresDatabaseStatsExtractorTest
                 case "getInt":
                     return 0;
                 case "getLong":
-                    return 0L;
+                    lastColumn[0] = (String)args[0];
+                    return (currentRow.get(0).get(lastColumn[0]) == null) ? 0L : Long.parseLong(currentRow.get(0).get(lastColumn[0]));
+                case "wasNull":
+                    return (lastColumn[0] == null) || (currentRow.get(0).get(lastColumn[0]) == null);
                 case "getDouble":
                     return 0.0;
                 case "getBoolean":

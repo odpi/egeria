@@ -9,7 +9,7 @@ The OracleAuditCode is used to define the message content for the OMRS Audit Log
 |  |  |
 |---|---|
 | **Type of message** | Audit log messages |
-| **Number of messages** | 8 |
+| **Number of messages** | 12 |
 | **Message identifiers begin** | `ORACLE-CONNECTOR-` |
 | **Java class** | `org.odpi.openmetadata.adapters.connectors.oracle.ffdc.OracleAuditCode` |
 | **Module** | [open-metadata-implementation/adapters/open-connectors/data-manager-connectors/oracle-server-connectors](../../../open-metadata-implementation/adapters/open-connectors/data-manager-connectors/oracle-server-connectors) |
@@ -29,6 +29,10 @@ The OracleAuditCode is used to define the message content for the OMRS Audit Log
 | [ORACLE-CONNECTOR-0009](#oracle-connector-0009) | INFO | The {0} Connector has added a catalog target relationship {1} from friendship connector {2} to Oracle Pluggable Database Asset {3} for Database {4} |
 | [ORACLE-CONNECTOR-0010](#oracle-connector-0010) | ERROR | The {0} survey action service is unable to survey pluggable database {1} because of a {2} exception with message: {3} |
 | [ORACLE-CONNECTOR-0011](#oracle-connector-0011) | ERROR | The {0} survey action service is unable to retrieve the {1} for {2} because of a {3} exception with message: {4} |
+| [ORACLE-CONNECTOR-0012](#oracle-connector-0012) | INFO | The {0} survey action service is skipping pluggable database {1} on Oracle Database Server {2} because its userId {3} does not have access to it |
+| [ORACLE-CONNECTOR-0013](#oracle-connector-0013) | INFO | The {0} integration connector is not cataloguing pluggable database {1} on Oracle Database Server {2} because its userId {3} does not have access to it |
+| [ORACLE-CONNECTOR-0014](#oracle-connector-0014) | ERROR | The {0} integration connector is not cataloguing pluggable database {1} on Oracle Database Server {2} because connecting to it resulted in a {3} exception with message: {4} |
+| [ORACLE-CONNECTOR-0015](#oracle-connector-0015) | ACTION | The {0} connector cannot see any pluggable databases on Oracle Database Server {1} using userId {2} |
 
 ----
 
@@ -170,7 +174,7 @@ Verify that the cataloguing starts the next time that the friendship connector r
 
 **System action**
 
-The survey report has no results for this pluggable database.  The survey continues with the remaining pluggable databases.
+The survey report shows that the survey of this pluggable database failed, along with any statistics that have already been gathered.  The survey continues with the remaining pluggable databases.
 
 **User action**
 
@@ -196,6 +200,90 @@ The survey continues, but its results for this element are incomplete.
 **User action**
 
 Use the exception message to determine the cause of the error; it is often a missing privilege for the survey's userId (such as SELECT on DBA\_SEGMENTS or CDB\_DATA\_FILES), a snapshot too old (ORA-01555) error, or a table that was dropped while the survey was running.  Once it is resolved, rerun the survey.
+
+
+----
+
+### ORACLE-CONNECTOR-0012
+
+> The {0} survey action service is skipping pluggable database {1} on Oracle Database Server {2} because its userId {3} does not have access to it
+
+|  |  |
+|---|---|
+| **Java constant** | `OracleAuditCode.NO_DATABASE_ACCESS` |
+| **Severity** | INFO - The server is providing information about its normal operation. |
+| **Message inserts** | `{0}`, `{1}`, `{2}`, `{3}` |
+
+**System action**
+
+The survey report shows that the pluggable database is not accessible.  The survey continues with the remaining pluggable databases.
+
+**User action**
+
+This is expected if the pluggable database is deliberately out of reach of this userId.  Otherwise, grant the userId CREATE SESSION in the pluggable database, or add the pluggable database to the excludeDatabaseList configuration property to stop this message.
+
+
+----
+
+### ORACLE-CONNECTOR-0013
+
+> The {0} integration connector is not cataloguing pluggable database {1} on Oracle Database Server {2} because its userId {3} does not have access to it
+
+|  |  |
+|---|---|
+| **Java constant** | `OracleAuditCode.NOT_CATALOGING_DATABASE` |
+| **Severity** | INFO - The server is providing information about its normal operation. |
+| **Message inserts** | `{0}`, `{1}`, `{2}`, `{3}` |
+
+**System action**
+
+No metadata is created for this pluggable database.  The integration connector continues with the remaining pluggable databases, and tries this one again on its next refresh.
+
+**User action**
+
+This is expected if the pluggable database is deliberately out of reach of this userId.  Otherwise, grant the userId CREATE SESSION in the pluggable database, and it is catalogued on the next refresh.  Alternatively, add the pluggable database to the excludeDatabaseList configuration property to stop this message.
+
+
+----
+
+### ORACLE-CONNECTOR-0014
+
+> The {0} integration connector is not cataloguing pluggable database {1} on Oracle Database Server {2} because connecting to it resulted in a {3} exception with message: {4}
+
+|  |  |
+|---|---|
+| **Java constant** | `OracleAuditCode.DATABASE_NOT_REACHED` |
+| **Severity** | ERROR - An error occurred. This may restrict some of the server's operations. |
+| **Message inserts** | `{0}`, `{1}`, `{2}`, `{3}`, `{4}` |
+
+**System action**
+
+The failure is confined to this pluggable database, and no metadata is created for it.  The integration connector continues with the remaining pluggable databases, and tries this one again on its next refresh.
+
+**User action**
+
+Use the exception message to determine the cause of the error; it may be a pluggable database whose service is not registered with the listener, or a pluggable database that is not accepting connections.  Once it is resolved, the pluggable database is catalogued on the next refresh.
+
+
+----
+
+### ORACLE-CONNECTOR-0015
+
+> The {0} connector cannot see any pluggable databases on Oracle Database Server {1} using userId {2}
+
+|  |  |
+|---|---|
+| **Java constant** | `OracleAuditCode.DATABASES_NOT_VISIBLE` |
+| **Severity** | ACTION - Action is required by the administrator. At a minimum, the situation needs to be investigated and if necessary, corrective action taken. |
+| **Message inserts** | `{0}`, `{1}`, `{2}` |
+
+**System action**
+
+No pluggable databases are surveyed or catalogued for this server.
+
+**User action**
+
+Oracle only lists the pluggable databases that the userId is permitted to see.  Check that the CONTAINER\_DATA attribute of the userId is set to ALL in the CDB root (ALTER USER userId SET CONTAINER\_DATA=ALL CONTAINER=CURRENT), and that the connection is to the CDB root rather than to a pluggable database.  Then rerun the survey, or wait for the next refresh of the integration connector.  No action is needed if the server does not have any pluggable databases.
 
 
 ----

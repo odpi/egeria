@@ -24,9 +24,10 @@ public enum JDBCConfigurationProperty
 
     /**
      * Provide a comma-separated list of schema names that should be catalogued.  Other schemas will be ignored.
+     * Use * for every schema, including the system schemas of Microsoft SQL Server, which are otherwise skipped.
      */
     INCLUDE_SCHEMA_NAMES ("includeSchemaNames",
-                 "Provide a comma-separated list of schema names that should be catalogued.  Other schemas will be ignored.",
+                 "Provide a comma-separated list of schema names that should be catalogued.  Other schemas will be ignored.  Use * for every schema, including the system schemas of Microsoft SQL Server, which are otherwise skipped.",
                  "array<string>",
                  "schema1,schema2",
                  false),
@@ -55,7 +56,7 @@ public enum JDBCConfigurationProperty
     EXCLUDE_TABLE_NAMES ("excludeTableNames",
                           "Provide a comma-separated list of table names that should not be catalogued.  Only tables not in this list will be catalogued.",
                           "array<string>",
-                          "schema1,schema2",
+                          "table1,table2",
                           false),
 
 
@@ -65,7 +66,7 @@ public enum JDBCConfigurationProperty
     INCLUDE_VIEW_NAMES ("includeViewNames",
                          "Provide a comma-separated list of view names that should be catalogued.  Other views will be ignored.",
                          "array<string>",
-                         "table1,table2",
+                         "view1,view2",
                          false),
 
     /**
@@ -74,7 +75,7 @@ public enum JDBCConfigurationProperty
     EXCLUDE_VIEW_NAMES ("excludeViewNames",
                          "Provide a comma-separated list of view names that should not be catalogued.  Only views not in this list will be catalogued.",
                          "array<string>",
-                         "schema1,schema2",
+                         "view1,view2",
                          false),
 
     /**
@@ -83,7 +84,7 @@ public enum JDBCConfigurationProperty
     INCLUDE_COLUMN_NAMES ("includeColumnNames",
                         "Provide a comma-separated list of column names that should be catalogued.  Other columns will be ignored.",
                         "array<string>",
-                        "table1,table2",
+                        "column1,column2",
                         false),
 
     /**
@@ -92,7 +93,7 @@ public enum JDBCConfigurationProperty
     EXCLUDE_COLUMN_NAMES ("excludeColumnNames",
                         "Provide a comma-separated list of column names that should not be catalogued.  Only columns not in this list will be catalogued.",
                         "array<string>",
-                        "schema1,schema2",
+                        "column1,column2",
                         false),
 
     ;

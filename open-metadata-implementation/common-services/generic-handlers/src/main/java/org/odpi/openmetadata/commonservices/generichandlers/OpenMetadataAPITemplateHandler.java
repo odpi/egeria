@@ -565,7 +565,7 @@ public class OpenMetadataAPITemplateHandler<B> extends OpenMetadataAPIGenericHan
             {
                 /*
                  * The zones copied from the template, or supplied by the caller, govern the new element ahead of
-                 * its anchor's zones.
+                 * its anchor's zones.  If the new element is its own anchor, its ownership is recorded too.
                  */
                 newClassifications = AnchorsZoneMembership.alignNewClassifications(new ArrayList<>(newClassificationMap.values()),
                                                                                    repositoryHelper,
@@ -1090,6 +1090,7 @@ public class OpenMetadataAPITemplateHandler<B> extends OpenMetadataAPIGenericHan
                                            this.getDomainName(newAnchorEntity),
                                            this.getAnchorScopeGUIDFromAnchorsClassification(newAnchorEntity, methodName),
                                            this.getEffectiveZoneMembership(newAnchorEntity, methodName),
+                                           this.getEffectiveOwnership(newAnchorEntity, methodName),
                                            methodName);
             }
         }

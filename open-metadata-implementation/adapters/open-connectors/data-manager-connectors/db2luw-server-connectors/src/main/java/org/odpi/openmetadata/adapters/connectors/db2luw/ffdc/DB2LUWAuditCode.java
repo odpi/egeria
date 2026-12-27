@@ -89,7 +89,7 @@ public enum DB2LUWAuditCode implements AuditLogMessageSet
     DATABASE_NOT_SURVEYED("DB2LUW-CONNECTOR-0010",
                           AuditLogRecordSeverityLevel.ERROR,
                           "The {0} survey action service is unable to survey database {1} because of a {2} exception with message: {3}",
-                          "The survey report has no results for this database.  The survey continues with the remaining databases.",
+                          "The survey report shows that the survey of this database failed, along with any statistics that have already been gathered.  The survey continues with the remaining databases.",
                           "Use the exception message to determine the cause of the error; it is often a missing privilege for the survey's userId, a database name in the includeDatabaseList configuration property that is not catalogued on the server, or a database that is not accepting connections.  Once it is resolved, rerun the survey.",
                           "https://egeria-project.org/egeria-solutions/leveraging-db2luw/overview/"),
 
@@ -102,6 +102,36 @@ public enum DB2LUWAuditCode implements AuditLogMessageSet
                         "The survey continues, but its results for this element are incomplete.",
                         "Use the exception message to determine the cause of the error; it is often a missing privilege for the survey's userId (the SYSIBMADM administrative views and the ADMIN_GET_TAB_INFO and MON_GET_TABLE table functions need more than the CONNECT privilege), or a table that was dropped while the survey was running.  Once it is resolved, rerun the survey.",
                         "https://egeria-project.org/egeria-solutions/leveraging-db2luw/overview/"),
+
+    /**
+     * DB2LUW-CONNECTOR-0012 - The {0} survey action service is skipping database {1} on Db2 for Linux, UNIX and Windows Server {2} because its userId {3} does not have access to it
+     */
+    NO_DATABASE_ACCESS("DB2LUW-CONNECTOR-0012",
+                       AuditLogRecordSeverityLevel.INFO,
+                       "The {0} survey action service is skipping database {1} on Db2 for Linux, UNIX and Windows Server {2} because its userId {3} does not have access to it",
+                       "The survey report shows that the database is not accessible.  The survey continues with the remaining databases.",
+                       "This is expected if the database is deliberately out of reach of this userId.  Otherwise, grant the userId CONNECT on the database, or add the database to the excludeDatabaseList configuration property to stop this message.",
+                       "https://egeria-project.org/egeria-solutions/leveraging-db2luw/overview/"),
+
+    /**
+     * DB2LUW-CONNECTOR-0013 - The {0} integration connector is not cataloguing database {1} on Db2 for Linux, UNIX and Windows Server {2} because its userId {3} does not have access to it
+     */
+    NOT_CATALOGING_DATABASE("DB2LUW-CONNECTOR-0013",
+                            AuditLogRecordSeverityLevel.INFO,
+                            "The {0} integration connector is not cataloguing database {1} on Db2 for Linux, UNIX and Windows Server {2} because its userId {3} does not have access to it",
+                            "No metadata is created for this database.  The integration connector continues with the remaining databases, and tries this one again on its next refresh.",
+                            "This is expected if the database is deliberately out of reach of this userId.  Otherwise, grant the userId CONNECT on the database, and it is catalogued on the next refresh.  Alternatively, add the database to the excludeDatabaseList configuration property to stop this message.",
+                            "https://egeria-project.org/egeria-solutions/leveraging-db2luw/overview/"),
+
+    /**
+     * DB2LUW-CONNECTOR-0014 - The {0} integration connector is not cataloguing database {1} on Db2 for Linux, UNIX and Windows Server {2} because connecting to it resulted in a {3} exception with message: {4}
+     */
+    DATABASE_NOT_REACHED("DB2LUW-CONNECTOR-0014",
+                         AuditLogRecordSeverityLevel.ERROR,
+                         "The {0} integration connector is not cataloguing database {1} on Db2 for Linux, UNIX and Windows Server {2} because connecting to it resulted in a {3} exception with message: {4}",
+                         "The failure is confined to this database, and no metadata is created for it.  The integration connector continues with the remaining databases, and tries this one again on its next refresh.",
+                         "Use the exception message to determine the cause of the error; it may be a database name in the includeDatabaseList configuration property that is not known to the server, or a database that is not accepting connections.  Once it is resolved, the database is catalogued on the next refresh.",
+                         "https://egeria-project.org/egeria-solutions/leveraging-db2luw/overview/"),
 
     ;
 

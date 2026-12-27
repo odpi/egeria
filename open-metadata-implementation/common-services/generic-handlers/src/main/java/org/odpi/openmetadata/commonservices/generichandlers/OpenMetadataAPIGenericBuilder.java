@@ -477,6 +477,7 @@ public class OpenMetadataAPIGenericBuilder
                        anchorIdentifiers.anchorDomainName,
                        anchorIdentifiers.anchorScopeGUIDs,
                        anchorIdentifiers.zoneMembership,
+                       anchorIdentifiers.ownership,
                        methodName);
         }
     }
@@ -503,6 +504,33 @@ public class OpenMetadataAPIGenericBuilder
                            List<String> zoneMembership,
                            String       methodName) throws PropertyServerException
     {
+        this.setAnchors(userId, anchorGUID, anchorTypeName, anchorDomainName, anchorScopeGUIDs, zoneMembership, null, methodName);
+    }
+
+
+    /**
+     * Set up the "Anchors" classification for this entity.  This is used when a new entity is being created, and it is known to be
+     * connected to a specific anchor.
+     *
+     * @param userId calling user
+     * @param anchorGUID unique identifier of the anchor entity that this entity is linked to directly or indirectly
+     * @param anchorTypeName unique name of the anchor entity's type
+     * @param anchorDomainName unique name of the anchor entity's domain
+     * @param anchorScopeGUIDs unique identifiers of the anchor's scope
+     * @param zoneMembership zone membership from the anchor
+     * @param ownership ownership of the anchor (null if this entity is its own anchor - its own ownership is added when it is created)
+     * @param methodName calling method
+     * @throws PropertyServerException a null anchors GUID has been supplied
+     */
+    void setAnchors(String           userId,
+                    String           anchorGUID,
+                    String           anchorTypeName,
+                    String           anchorDomainName,
+                    List<String>     anchorScopeGUIDs,
+                    List<String>     zoneMembership,
+                    AnchorsOwnership ownership,
+                    String           methodName) throws PropertyServerException
+    {
         final String localMethodName = "setAnchors";
 
         try
@@ -528,7 +556,7 @@ public class OpenMetadataAPIGenericBuilder
                                                                                   typeName,
                                                                                   ClassificationOrigin.ASSIGNED,
                                                                                   null,
-                                                                                  getAnchorsProperties(anchorGUID, anchorTypeName, anchorDomainName, anchorScopeGUIDs, zoneMembership, methodName));
+                                                                                  getAnchorsProperties(anchorGUID, anchorTypeName, anchorDomainName, anchorScopeGUIDs, zoneMembership, ownership, methodName));
             newClassifications.put(classification.getName(), classification);
         }
         catch (Exception error)
@@ -545,15 +573,18 @@ public class OpenMetadataAPIGenericBuilder
      * @param anchorTypeName unique name of the anchor entity's type
      * @param anchorDomainName unique name of the anchor entity's domain
      * @param anchorScopeGUIDs unique identifiers of the anchor entity's scope
+     * @param zoneMembership zones that govern this entity
+     * @param ownership ownership of the anchor entity
      * @param methodName name of the calling method
      * @return InstanceProperties object
      */
-    InstanceProperties getAnchorsProperties(String       anchorGUID,
-                                            String       anchorTypeName,
-                                            String       anchorDomainName,
-                                            List<String> anchorScopeGUIDs,
-                                            List<String> zoneMembership,
-                                            String       methodName)
+    InstanceProperties getAnchorsProperties(String           anchorGUID,
+                                            String           anchorTypeName,
+                                            String           anchorDomainName,
+                                            List<String>     anchorScopeGUIDs,
+                                            List<String>     zoneMembership,
+                                            AnchorsOwnership ownership,
+                                            String           methodName)
     {
         InstanceProperties properties = repositoryHelper.addStringPropertyToInstance(serviceName,
                                                                                      null,
@@ -584,6 +615,11 @@ public class OpenMetadataAPIGenericBuilder
                                                                        OpenMetadataProperty.ZONE_MEMBERSHIP.name,
                                                                        zoneMembership,
                                                                        methodName);
+
+        if (ownership != null)
+        {
+            properties = AnchorsOwnership.setOwnership(properties, ownership, repositoryHelper, serviceName);
+        }
 
         return properties;
     }

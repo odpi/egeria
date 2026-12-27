@@ -104,7 +104,7 @@ public class DuckDBDatabaseStatsExtractor extends AuditLoggingBase
             return false;
         }
 
-        if (includedSchemas != null)
+        if ((includedSchemas != null) && (! includedSchemas.contains("*")))
         {
             return includedSchemas.contains(schemaName);
         }
@@ -240,7 +240,7 @@ public class DuckDBDatabaseStatsExtractor extends AuditLoggingBase
         /*
          * Count up instances of schema, tables and columns in database.
          */
-        databaseDetails.setUpCounts();
+        databaseDetails.setSurveyed();
     }
 
 
@@ -292,6 +292,7 @@ public class DuckDBDatabaseStatsExtractor extends AuditLoggingBase
         }
         catch (SQLException sqlException)
         {
+            databaseDetails.setIncomplete();
             logQueryFailure("table details", "schema " + qualifiedSchemaName, sqlException);
         }
 
@@ -322,6 +323,7 @@ public class DuckDBDatabaseStatsExtractor extends AuditLoggingBase
         }
         catch (SQLException sqlException)
         {
+            databaseDetails.setIncomplete();
             logQueryFailure("view definitions", "schema " + qualifiedSchemaName, sqlException);
         }
 
@@ -354,6 +356,7 @@ public class DuckDBDatabaseStatsExtractor extends AuditLoggingBase
         }
         catch (SQLException sqlException)
         {
+            databaseDetails.setIncomplete();
             logQueryFailure("column details", "schema " + qualifiedSchemaName, sqlException);
         }
     }
@@ -569,11 +572,52 @@ public class DuckDBDatabaseStatsExtractor extends AuditLoggingBase
         private final RelationalDataManagerMeasurement databaseMeasurements;
         private final Map<String, SchemaDetails>        schemas = new HashMap<>();
 
+        private boolean incomplete = false;
+
 
         DatabaseDetails(String databaseName)
         {
             this.databaseMeasurements = new RelationalDataManagerMeasurement();
             this.databaseMeasurements.setResourceName(databaseName);
+            this.setAccessStatus(DatabaseAccessStatus.MEASURED);
+        }
+
+
+        /**
+         * Record whether the survey was able to look inside the database.
+         *
+         * @param accessStatus status
+         */
+        void setAccessStatus(DatabaseAccessStatus accessStatus)
+        {
+            databaseMeasurements.setAccessStatus(accessStatus.getDisplayName());
+        }
+
+
+        /**
+         * Record that some of the information about the database's schemas could not be read.
+         */
+        void setIncomplete()
+        {
+            incomplete = true;
+        }
+
+
+        /**
+         * Record that the survey of the database's schemas has finished.
+         */
+        void setSurveyed()
+        {
+            this.setUpCounts();
+
+            if (incomplete)
+            {
+                this.setAccessStatus(DatabaseAccessStatus.PARTIALLY_SURVEYED);
+            }
+            else
+            {
+                this.setAccessStatus(DatabaseAccessStatus.SURVEYED);
+            }
         }
 
 
@@ -593,9 +637,12 @@ public class DuckDBDatabaseStatsExtractor extends AuditLoggingBase
          */
         void setUpCounts()
         {
-            if (! schemas.isEmpty())
+            /*
+             * If nothing was found and some of the queries failed, it is not known whether the database is empty.
+             */
+            if ((! schemas.isEmpty()) || (! incomplete))
             {
-                databaseMeasurements.setSchemaCount(schemas.size());
+                databaseMeasurements.setSchemaCount((long) schemas.size());
 
                 long tableCount  = 0L;
                 long viewCount   = 0L;
@@ -628,11 +675,12 @@ public class DuckDBDatabaseStatsExtractor extends AuditLoggingBase
             Map<String, String> resourceProperties = new HashMap<>();
 
             resourceProperties.put(RelationalDatabaseMetric.DATABASE_NAME.getDisplayName(), databaseMeasurements.getResourceName());
-            resourceProperties.put(RelationalDatabaseMetric.DATA_SIZE.getDisplayName(), Long.toString(databaseMeasurements.getSize()));
-            resourceProperties.put(RelationalDatabaseMetric.SCHEMA_COUNT.getDisplayName(), Long.toString(databaseMeasurements.getSchemaCount()));
-            resourceProperties.put(RelationalDatabaseMetric.TABLE_COUNT.getDisplayName(), Long.toString(databaseMeasurements.getTableCount()));
-            resourceProperties.put(RelationalDatabaseMetric.VIEW_COUNT.getDisplayName(), Long.toString(databaseMeasurements.getViewCount()));
-            resourceProperties.put(RelationalDatabaseMetric.COLUMN_COUNT.getDisplayName(), Long.toString(databaseMeasurements.getColumnCount()));
+            RelationalDatabaseMetric.ACCESS_STATUS.addValue(resourceProperties, databaseMeasurements.getAccessStatus());
+            RelationalDatabaseMetric.DATA_SIZE.addValue(resourceProperties, databaseMeasurements.getSize());
+            RelationalDatabaseMetric.SCHEMA_COUNT.addValue(resourceProperties, databaseMeasurements.getSchemaCount());
+            RelationalDatabaseMetric.TABLE_COUNT.addValue(resourceProperties, databaseMeasurements.getTableCount());
+            RelationalDatabaseMetric.VIEW_COUNT.addValue(resourceProperties, databaseMeasurements.getViewCount());
+            RelationalDatabaseMetric.COLUMN_COUNT.addValue(resourceProperties, databaseMeasurements.getColumnCount());
 
             return resourceProperties;
         }
@@ -856,9 +904,9 @@ public class DuckDBDatabaseStatsExtractor extends AuditLoggingBase
 
             resourceProperties.put(RelationalSchemaMetric.QUALIFIED_SCHEMA_NAME.getDisplayName(), schemaMeasurement.getQualifiedSchemaName());
             resourceProperties.put(RelationalSchemaMetric.SCHEMA_NAME.getDisplayName(), schemaMeasurement.getSchemaName());
-            resourceProperties.put(RelationalSchemaMetric.TABLE_COUNT.getDisplayName(), Long.toString(schemaMeasurement.getTableCount()));
-            resourceProperties.put(RelationalSchemaMetric.VIEW_COUNT.getDisplayName(), Long.toString(schemaMeasurement.getViewCount()));
-            resourceProperties.put(RelationalSchemaMetric.COLUMN_COUNT.getDisplayName(), Long.toString(schemaMeasurement.getColumnCount()));
+            RelationalSchemaMetric.TABLE_COUNT.addValue(resourceProperties, schemaMeasurement.getTableCount());
+            RelationalSchemaMetric.VIEW_COUNT.addValue(resourceProperties, schemaMeasurement.getViewCount());
+            RelationalSchemaMetric.COLUMN_COUNT.addValue(resourceProperties, schemaMeasurement.getColumnCount());
 
             return resourceProperties;
         }
@@ -985,7 +1033,7 @@ public class DuckDBDatabaseStatsExtractor extends AuditLoggingBase
             resourceProperties.put(RelationalTableMetric.TABLE_QNAME.getDisplayName(), tableMeasurement.getQualifiedTableName());
             resourceProperties.put(RelationalTableMetric.TABLE_NAME.getDisplayName(), tableMeasurement.getTableName());
             resourceProperties.put(RelationalTableMetric.TABLE_TYPE.getDisplayName(), tableMeasurement.getTableType());
-            resourceProperties.put(RelationalTableMetric.COLUMN_COUNT.getDisplayName(), Long.toString(tableMeasurement.getColumnCount()));
+            RelationalTableMetric.COLUMN_COUNT.addValue(resourceProperties, tableMeasurement.getColumnCount());
             resourceProperties.put(RelationalTableMetric.HAS_INDEXES.getDisplayName(), Boolean.toString(tableMeasurement.getHasIndexes()));
             resourceProperties.put(RelationalTableMetric.QUERY_DEFINITION.getDisplayName(), tableMeasurement.getQueryDefinition());
 

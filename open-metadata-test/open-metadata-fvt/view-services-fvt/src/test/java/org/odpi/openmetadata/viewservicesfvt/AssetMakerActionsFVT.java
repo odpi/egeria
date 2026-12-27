@@ -264,14 +264,12 @@ public class AssetMakerActionsFVT
 
     /**
      * Deleting an action that has lineage relationships (here ActionRequester) makes it a memento that keeps its
-     * relationships, and a memento is only visible to a request that sets forLineage.  So the delete of an element
-     * the deleted action targeted is refused with OMAG-REPOSITORY-HANDLER-400-010 unless it sets forLineage=true,
-     * and succeeds when it does.  The refused delete changes nothing - the target and its ActionTarget
-     * relationship are both still there.
+     * relationships, and a memento is only visible to a request that sets forLineage.  It is not anchored to, or
+     * nested in, the element it targeted, so that element can be deleted without forLineage and the action is kept.
      */
     @Test
     @Order(7)
-    void deleteTargetOfDeletedActionNeedsForLineage()
+    void deleteTargetOfDeletedActionKeepsTheAction()
     {
         String target = AssetMakerFvtSupport.createAsset(named(new DataFileProperties(), "DataFile", "target-of-deleted-action"));
 
@@ -284,31 +282,13 @@ public class AssetMakerActionsFVT
 
         String action = assetMaker.create("/actions", requestBody);
 
-        String link = assetMaker.create("/actions/" + action + "/action-targets/" + target + "/attach", targetRequestBody());
+        assetMaker.create("/actions/" + action + "/action-targets/" + target + "/attach", targetRequestBody());
 
         AssetMakerFvtSupport.delete(action);
 
-        String refusal = assetMaker.postForFailure("/assets/" + target + "/delete", new DeleteElementRequestBody())
-                                   .path("exceptionErrorMessage").asText();
-
-        assertTrue(refusal.contains("OMAG-REPOSITORY-HANDLER-400-010"),
-                   "the delete without forLineage was refused for the wrong reason: " + refusal);
-        assertNotNull(assetMaker.element("/assets/" + target + "/retrieve", new GetRequestBody()),
-                      "the refused delete removed the target anyway");
-
-        GetRequestBody lineageRead = new GetRequestBody();
-
-        lineageRead.setForLineage(true);
-
-        assertNotNull(assetMaker.post("/actions/action-targets/" + link + "/retrieve", lineageRead, OpenMetadataRelationshipResponse.class).getElement(),
-                      "the refused delete removed the ActionTarget relationship anyway");
-
-        DeleteElementRequestBody forLineage = new DeleteElementRequestBody();
-
-        forLineage.setForLineage(true);
-
-        assetMaker.call("/assets/" + target + "/delete", forLineage);
+        assetMaker.call("/assets/" + target + "/delete", new DeleteElementRequestBody());
         ViewServicesFvtTestSupport.assertGone(assetMaker, "/assets/" + target + "/retrieve");
+        assertNotNull(OptionsWriteSupport.rawOrNull(action, OptionsWriteSupport.forLineage()), "the archived action was not kept");
 
         assetGUIDs.remove(target);
     }

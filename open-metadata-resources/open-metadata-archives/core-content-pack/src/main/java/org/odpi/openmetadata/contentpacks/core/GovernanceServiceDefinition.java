@@ -196,7 +196,7 @@ public enum GovernanceServiceDefinition
                          ContentPackDefinition.CORE_CONTENT_PACK),
 
     /**
-     * Correct the governance zones held in Anchors classifications.
+     * Correct the governance zones and ownership held in Anchors classifications.
      */
     ANCHORS_ZONE_RESYNCHRONIZER("b0ac511c-ac37-41df-9c3d-5572ce1b4de7",
                                 "anchors-zone-resynchronizer-governance-action-service",

@@ -266,6 +266,22 @@ public class OpenMetadataClassificationBuilder
                 elementProperties = propertyHelper.addStringArrayProperty(elementProperties,
                                                                           OpenMetadataProperty.ZONE_MEMBERSHIP.name,
                                                                           anchorsProperties.getZoneMembership());
+
+                elementProperties = propertyHelper.addStringProperty(elementProperties,
+                                                                     OpenMetadataProperty.OWNER.name,
+                                                                     anchorsProperties.getOwner());
+
+                elementProperties = propertyHelper.addStringProperty(elementProperties,
+                                                                     OpenMetadataProperty.OWNER_TYPE_NAME.name,
+                                                                     anchorsProperties.getOwnerTypeName());
+
+                elementProperties = propertyHelper.addStringProperty(elementProperties,
+                                                                     OpenMetadataProperty.OWNER_PROPERTY_NAME.name,
+                                                                     anchorsProperties.getOwnerPropertyName());
+
+                elementProperties = propertyHelper.addStringArrayProperty(elementProperties,
+                                                                          OpenMetadataProperty.USER_IDS.name,
+                                                                          anchorsProperties.getUserIds());
             }
             else if (properties instanceof AuditLogProperties auditLogProperties)
             {

@@ -72,6 +72,29 @@ class RelationalDatabaseCataloguer extends AuditLoggingBase
     private static final String[] TABLE_TYPES = {"TABLE", "FOREIGN TABLE"};
     private static final String[] VIEW_TYPES  = {"VIEW", "MATERIALIZED VIEW"};
 
+    private static final String MSSQL_PRODUCT_NAME = "Microsoft SQL Server";
+
+    /*
+     * These Microsoft SQL Server schemas describe the server itself.  Between them they have hundreds of views in
+     * every database.
+     */
+    private static final Set<String> MSSQL_SYSTEM_SCHEMAS = Set.of("sys", "INFORMATION_SCHEMA");
+
+    /*
+     * Microsoft SQL Server creates these schemas in every database.  They are nearly always empty, but there is
+     * nothing to stop someone from creating a table in one.
+     */
+    private static final Set<String> MSSQL_BUILT_IN_SCHEMAS = Set.of("guest",
+                                                                     "db_accessadmin",
+                                                                     "db_backupoperator",
+                                                                     "db_datareader",
+                                                                     "db_datawriter",
+                                                                     "db_ddladmin",
+                                                                     "db_denydatareader",
+                                                                     "db_denydatawriter",
+                                                                     "db_owner",
+                                                                     "db_securityadmin");
+
     private final JdbcMetadata           jdbcMetadata;
     private final TransferCustomizations transferCustomizations;
     private final String                 catalogName;
@@ -223,7 +246,8 @@ class RelationalDatabaseCataloguer extends AuditLoggingBase
 
     /**
      * Create or update every schema returned by JDBC, delete any schema that is no longer present, and return the
-     * resulting (current) list of schemas so the caller can process their contents.
+     * resulting (current) list of schemas so the caller can process their contents.  System schemas that are skipped
+     * by default are not created, updated or deleted.
      *
      * @param jdbcSchemas schemas as read from JDBC
      * @param databaseQualifiedName qualified name of the database
@@ -232,12 +256,19 @@ class RelationalDatabaseCataloguer extends AuditLoggingBase
      */
     private List<OpenMetadataRootElement> catalogSchemas(List<JdbcSchema> jdbcSchemas,
                                                          String           databaseQualifiedName,
-                                                         String           databaseGUID)
+                                                         String           databaseGUID) throws SQLException
     {
         Set<String> processedQualifiedNames = new HashSet<>();
+        Set<String> skippedQualifiedNames   = new HashSet<>();
 
         for (JdbcSchema jdbcSchema : jdbcSchemas)
         {
+            if (isSkippedSystemSchema(jdbcSchema.getTableSchem(), jdbcMetadata, catalogName, transferCustomizations))
+            {
+                skippedQualifiedNames.add(databaseQualifiedName + "::" + jdbcSchema.getTableSchem());
+                continue;
+            }
+
             if (! transferCustomizations.shouldTransferSchema(jdbcSchema.getTableSchem()))
             {
                 continue;
@@ -249,7 +280,46 @@ class RelationalDatabaseCataloguer extends AuditLoggingBase
             getOrCreateSchema(jdbcSchema, databaseGUID, qualifiedName);
         }
 
-        return deleteStaleSchemasAndReturnRemaining(databaseGUID, processedQualifiedNames);
+        return deleteStaleSchemasAndReturnRemaining(databaseGUID, processedQualifiedNames, skippedQualifiedNames);
+    }
+
+
+    /**
+     * Determine whether a schema is one of the database's own that is skipped because the configuration does not
+     * ask for it.  Only Microsoft SQL Server has these.
+     *
+     * @param schemaName name of the schema
+     * @param jdbcMetadata JDBC metadata access for the database being catalogued
+     * @param catalogName JDBC catalog name (may be null)
+     * @param transferCustomizations include/exclude rules
+     * @return true if the schema should be left alone
+     * @throws SQLException problem reading from the database
+     */
+    static boolean isSkippedSystemSchema(String                 schemaName,
+                                         JdbcMetadata           jdbcMetadata,
+                                         String                 catalogName,
+                                         TransferCustomizations transferCustomizations) throws SQLException
+    {
+        if ((schemaName == null) || (! transferCustomizations.isSchemaUnspecified(schemaName)))
+        {
+            return false;
+        }
+
+        String databaseProductName = jdbcMetadata.getDatabaseProductName();
+
+        if ((databaseProductName == null) || (! MSSQL_PRODUCT_NAME.equalsIgnoreCase(databaseProductName.trim())))
+        {
+            return false;
+        }
+
+        if (MSSQL_SYSTEM_SCHEMAS.contains(schemaName))
+        {
+            return true;
+        }
+
+        return (MSSQL_BUILT_IN_SCHEMAS.contains(schemaName))
+                && (tablesInSchema(jdbcMetadata.getTables(catalogName, schemaName, null, TABLE_TYPES), schemaName).isEmpty())
+                && (tablesInSchema(jdbcMetadata.getTables(catalogName, schemaName, null, VIEW_TYPES), schemaName).isEmpty());
     }
 
 
@@ -331,7 +401,7 @@ class RelationalDatabaseCataloguer extends AuditLoggingBase
                 {OracleDeployedImplementationType.ORACLE_DATABASE.getDeployedImplementationType(),
                         OracleDeployedImplementationType.ORACLE_DATABASE_SCHEMA.getDeployedImplementationType(), "Oracle"},
                 {MSSQLDeployedImplementationType.MSSQL_DATABASE.getDeployedImplementationType(),
-                        MSSQLDeployedImplementationType.MSSQL_DATABASE_SCHEMA.getDeployedImplementationType(), "Microsoft SQL Server"},
+                        MSSQLDeployedImplementationType.MSSQL_DATABASE_SCHEMA.getDeployedImplementationType(), MSSQL_PRODUCT_NAME},
                 {DuckDBDeployedImplementationType.DUCKDB_DATABASE.getDeployedImplementationType(),
                         DuckDBDeployedImplementationType.DUCKDB_DATABASE_SCHEMA.getDeployedImplementationType(), "DuckDB"}};
 
@@ -376,9 +446,12 @@ class RelationalDatabaseCataloguer extends AuditLoggingBase
 
     /**
      * Delete any existing schema whose qualified name was not among those just catalogued, and return the schemas
-     * that remain (both updated and newly created).
+     * that remain (both updated and newly created).  A skipped system schema may have been catalogued by an earlier
+     * release.  It is still in the database, so it is not stale; it is neither deleted nor returned.
      */
-    private List<OpenMetadataRootElement> deleteStaleSchemasAndReturnRemaining(String databaseGUID, Set<String> currentQualifiedNames)
+    private List<OpenMetadataRootElement> deleteStaleSchemasAndReturnRemaining(String      databaseGUID,
+                                                                               Set<String> currentQualifiedNames,
+                                                                               Set<String> skippedQualifiedNames)
     {
         final String methodName = "deleteStaleSchemas";
 
@@ -398,7 +471,7 @@ class RelationalDatabaseCataloguer extends AuditLoggingBase
                     {
                         remaining.add(existingSchema);
                     }
-                    else
+                    else if (! skippedQualifiedNames.contains(existingQualifiedName))
                     {
                         deleteSchema(existingSchema);
                     }
@@ -485,7 +558,7 @@ class RelationalDatabaseCataloguer extends AuditLoggingBase
 
         for (JdbcTable jdbcView : tablesInSchema(jdbcMetadata.getTables(catalogName, jdbcSchemaName, null, VIEW_TYPES), jdbcSchemaName))
         {
-            if (! transferCustomizations.shouldTransferTable(jdbcView.getTableName()))
+            if (! transferCustomizations.shouldTransferView(jdbcView.getTableName()))
             {
                 continue;
             }

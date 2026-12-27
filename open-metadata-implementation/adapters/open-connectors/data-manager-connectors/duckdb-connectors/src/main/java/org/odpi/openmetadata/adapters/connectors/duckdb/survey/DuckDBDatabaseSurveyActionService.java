@@ -115,11 +115,11 @@ public class DuckDBDatabaseSurveyActionService extends SurveyActionServiceConnec
                      * federation discovery queries duckdb_databases() - otherwise it would never see any attached
                      * databases, even though they were reachable when the file was originally set up.
                      */
-                    DuckDBUtils.runAttachStatements(jdbcConnection,
-                                                    DuckDBUtils.getAttachStatements(connectionBean.getConfigurationProperties()),
-                                                    auditLog,
-                                                    surveyActionServiceName,
-                                                    databaseName);
+                    List<String> failedStatements = DuckDBUtils.runAttachStatements(jdbcConnection,
+                                                                                    DuckDBUtils.getAttachStatements(connectionBean.getConfigurationProperties()),
+                                                                                    auditLog,
+                                                                                    surveyActionServiceName,
+                                                                                    databaseName);
 
                     statsExtractor.getDatabaseStatistics(jdbcConnection);
 
@@ -136,6 +136,7 @@ public class DuckDBDatabaseSurveyActionService extends SurveyActionServiceConnec
                         statsExtractor.getSchemaStatistics(databaseName, jdbcConnection);
 
                         federationExtractor.discoverAttachedSources(jdbcConnection, databaseName);
+                        federationExtractor.addFailedAttachments(failedStatements);
                         federationExtractor.discoverExternalFileSources(jdbcConnection, databaseName);
                     }
                 }

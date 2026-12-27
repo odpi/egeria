@@ -4,11 +4,14 @@
 package org.odpi.openmetadata.adapters.connectors.duckdb.survey;
 
 import org.odpi.openmetadata.adapters.connectors.duckdb.ffdc.DuckDBAuditCode;
+import org.odpi.openmetadata.adapters.connectors.duckdb.utilities.DuckDBUtils;
 import org.odpi.openmetadata.frameworks.auditlog.AuditLog;
 import org.odpi.openmetadata.frameworks.auditlog.AuditLoggingBase;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.surveyreports.AnnotationProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.surveyreports.ResourceMeasureAnnotationProperties;
 import org.odpi.openmetadata.frameworks.opensurvey.SurveyActionServiceConnector;
+import org.odpi.openmetadata.frameworks.opensurvey.measurements.DatabaseAccessStatus;
+import org.odpi.openmetadata.frameworks.opensurvey.measurements.RelationalDatabaseMetric;
 
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -36,6 +39,11 @@ import java.util.regex.Pattern;
  */
 public class DuckDBFederationExtractor extends AuditLoggingBase
 {
+    /*
+     * Picks out the location and the alias from, for example: ATTACH IF NOT EXISTS 'location' AS alias (TYPE postgres).
+     */
+    private static final Pattern ATTACH_STATEMENT_PATTERN = Pattern.compile("(?is)^\\s*ATTACH\\s+(?:OR\\s+REPLACE\\s+)?(?:DATABASE\\s+)?(?:IF\\s+NOT\\s+EXISTS\\s+)?'((?:[^']|'')*)'(?:\\s+AS\\s+\"?([^\\s\"(;]+))?");
+
     private static final Pattern[] SCAN_FUNCTION_PATTERNS = new Pattern[]{
             Pattern.compile("read_parquet\\s*\\(\\s*'([^']+)'", Pattern.CASE_INSENSITIVE),
             Pattern.compile("read_csv_auto\\s*\\(\\s*'([^']+)'", Pattern.CASE_INSENSITIVE),
@@ -97,7 +105,7 @@ public class DuckDBFederationExtractor extends AuditLoggingBase
                 if ((databaseName != null) && (!databaseName.equals(currentDatabaseName)))
                 {
                     String  sourceType = getStringOrNull(resultSet, "type");
-                    String  location   = redactPassword(getStringOrNull(resultSet, "path"));
+                    String  location   = DuckDBUtils.redactSecrets(getStringOrNull(resultSet, "path"));
                     boolean readOnly   = getBooleanOrFalse(resultSet, "readonly");
 
                     Map<String, String> resourceProperties = new HashMap<>();
@@ -138,6 +146,53 @@ public class DuckDBFederationExtractor extends AuditLoggingBase
                                                                                     "duckdb_databases()",
                                                                                     primaryDatabaseName,
                                                                                     error.getMessage()));
+        }
+    }
+
+
+    /**
+     * Add an annotation for each data source that could not be attached to the DuckDB database, so that the survey
+     * report shows that the source exists but was not reached.
+     *
+     * @param failedStatements statements returned by DuckDBUtils.runAttachStatements - any secrets have been removed
+     */
+    public void addFailedAttachments(List<String> failedStatements)
+    {
+        for (String failedStatement : failedStatements)
+        {
+            /*
+             * Other statements, such as INSTALL and LOAD, do not describe a data source.
+             */
+            Matcher matcher = ATTACH_STATEMENT_PATTERN.matcher(failedStatement);
+
+            if (matcher.find())
+            {
+                String location = matcher.group(1);
+                String alias    = matcher.group(2);
+
+                if (alias == null)
+                {
+                    alias = location;
+                }
+
+                Map<String, String> resourceProperties = new HashMap<>();
+
+                resourceProperties.put("Alias", alias);
+                resourceProperties.put("Location", location);
+                RelationalDatabaseMetric.ACCESS_STATUS.addValue(resourceProperties, DatabaseAccessStatus.FAILED.getDisplayName());
+
+                ResourceMeasureAnnotationProperties annotation = new ResourceMeasureAnnotationProperties();
+
+                annotation.setQualifiedName("Annotation::" + SurveyDuckDBAnnotationType.ATTACHED_SOURCE.getName() + "::" + alias + "::" + UUID.randomUUID());
+                annotation.setAnnotationType(SurveyDuckDBAnnotationType.ATTACHED_SOURCE.getName());
+                annotation.setAnnotationSubject(alias);
+                annotation.setSummary(SurveyDuckDBAnnotationType.ATTACHED_SOURCE.getSummary());
+                annotation.setExplanation(SurveyDuckDBAnnotationType.ATTACHED_SOURCE.getExplanation());
+                annotation.setAnalysisStep(SurveyDuckDBAnnotationType.ATTACHED_SOURCE.getAnalysisStep());
+                annotation.setResourceProperties(resourceProperties);
+
+                annotations.add(annotation);
+            }
         }
     }
 
@@ -513,24 +568,6 @@ public class DuckDBFederationExtractor extends AuditLoggingBase
         }
 
         return "<unknown>";
-    }
-
-
-    /**
-     * Remove any "password=..." substring from a connection string/path before it is stored as an annotation
-     * property, so that credentials used in ATTACH statements are never persisted into the open metadata ecosystem.
-     *
-     * @param value raw value, may be null
-     * @return redacted value
-     */
-    private String redactPassword(String value)
-    {
-        if (value == null)
-        {
-            return null;
-        }
-
-        return value.replaceAll("(?i)password\\s*=\\s*[^ '\"]+", "password=*****");
     }
 
 

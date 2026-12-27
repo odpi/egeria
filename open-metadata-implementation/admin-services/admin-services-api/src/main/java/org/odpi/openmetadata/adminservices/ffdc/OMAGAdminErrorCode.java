@@ -160,10 +160,10 @@ public enum OMAGAdminErrorCode implements ExceptionMessageSet
      */
     BAD_MAX_PAGE_SIZE(400, "OMAG-ADMIN-400-014",
             "The OMAG server {0} has been passed an invalid maximum page size of {1}",
-            "The server failed to start.",
+            "The request to set the maximum page size is rejected and the configuration document is not changed.",
             "The maximum page size sets an upper limit on how many results a caller can request on a paged REST API call.  " +
                               "If it is set to zero then it means there is no limit, a positive number is the maximum paging size allowed.  " +
-                              "Set the maximum page size in the configuration document to an appropriate value and restart the server.",
+                              "Retry the configuration request with an appropriate maximum page size.",
                               "https://egeria-project.org/guides/admin/"),
 
     /**
@@ -387,20 +387,6 @@ public enum OMAGAdminErrorCode implements ExceptionMessageSet
                             "The OMAG Server name is supplied by the caller to the OMAG server. This remote server name needs to be corrected before " +
                                   "the server can operate correctly.",
                                   "https://egeria-project.org/guides/admin/"),
-
-    /**
-     * OMAG-ADMIN-400-041 - The connection passed to the {0} method does not describe a valid connector.  Connection object is: {1}.
-     * The resulting exception {2} had message of {3}, system action of {4} and user action of {5}
-     */
-    BAD_CONNECTION(400, "OMAG-ADMIN-400-041",
-                          "The connection passed to the {0} method does not describe a valid connector.  Connection object is: {1}.  " +
-                                  "The resulting exception {2} had message of {3}, system action of {4} and user action of {5}",
-                          "The connection was tested by the Open Connector Framework (OCF) Connector Broker and it was unable to create a" +
-                           "connector for this connection and returned a detailed exception. Because of this exception, the system is " +
-                           "unable to accept an invalid connection object and so the request is rejected.  No change is made to the configuration.",
-                          "Use the detail messages from the connector broker to work out what is wrong with the connection object.  " +
-                           "Once the connection object is corrected, retry the request.",
-                           "https://egeria-project.org/guides/admin/"),
 
     /**
      * OMAG-ADMIN-400-042 - The {0} Open Metadata View Service (OMVS) has been passed an invalid configuration of {1} in the {2} property

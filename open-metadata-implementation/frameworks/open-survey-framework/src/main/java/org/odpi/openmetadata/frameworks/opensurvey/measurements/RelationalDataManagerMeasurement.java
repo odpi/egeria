@@ -13,7 +13,9 @@ import static com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE;
 import static com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.PUBLIC_ONLY;
 
 /**
- * RelationalDataManagerMeasurement captures statistics about a single database/catalog.
+ * RelationalDataManagerMeasurement captures statistics about a single database/catalog.  A measurement is null
+ * if the survey could not read it, or the type of database does not supply it.  Zero means it was measured
+ * as zero.
  */
 @JsonAutoDetect(getterVisibility=PUBLIC_ONLY, setterVisibility=PUBLIC_ONLY, fieldVisibility=NONE)
 @JsonInclude(JsonInclude.Include.NON_NULL)
@@ -21,18 +23,19 @@ import static com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.PUBLIC_
 public class RelationalDataManagerMeasurement
 {
     private String resourceName          = null;
-    private long   schemaCount           = 0L;
-    private long   tableCount            = 0L;
-    private long   viewCount             = 0L;
-    private long   columnCount           = 0L;
-    private long   materializedViewCount = 0L;
-    private long   size                  = 0L;
-    private long   rowsFetched           = 0L;
-    private long   rowsInserted          = 0L;
-    private long   rowsUpdated           = 0L;
-    private long   rowsDeleted           = 0L;
-    private double sessionTime           = 0D;
-    private double activeTime            = 0D;
+    private String accessStatus          = null;
+    private Long   schemaCount           = null;
+    private Long   tableCount            = null;
+    private Long   viewCount             = null;
+    private Long   columnCount           = null;
+    private Long   materializedViewCount = null;
+    private Long   size                  = null;
+    private Long   rowsFetched           = null;
+    private Long   rowsInserted          = null;
+    private Long   rowsUpdated           = null;
+    private Long   rowsDeleted           = null;
+    private Double sessionTime           = null;
+    private Double activeTime            = null;
     private Date   statsReset            = null;
 
 
@@ -54,12 +57,35 @@ public class RelationalDataManagerMeasurement
         this.resourceName = resourceName;
     }
 
-    public long getSchemaCount()
+
+    /**
+     * Return whether the survey was able to look inside the database.
+     *
+     * @return display name of a DatabaseAccessStatus value
+     */
+    public String getAccessStatus()
+    {
+        return accessStatus;
+    }
+
+
+    /**
+     * Set up whether the survey was able to look inside the database.
+     *
+     * @param accessStatus display name of a DatabaseAccessStatus value
+     */
+    public void setAccessStatus(String accessStatus)
+    {
+        this.accessStatus = accessStatus;
+    }
+
+
+    public Long getSchemaCount()
     {
         return schemaCount;
     }
 
-    public void setSchemaCount(long schemaCount)
+    public void setSchemaCount(Long schemaCount)
     {
         this.schemaCount = schemaCount;
     }
@@ -70,7 +96,7 @@ public class RelationalDataManagerMeasurement
      *
      * @return long
      */
-    public long getTableCount()
+    public Long getTableCount()
     {
         return tableCount;
     }
@@ -81,7 +107,7 @@ public class RelationalDataManagerMeasurement
      *
      * @param tableCount long
      */
-    public void setTableCount(long tableCount)
+    public void setTableCount(Long tableCount)
     {
         this.tableCount = tableCount;
     }
@@ -92,7 +118,7 @@ public class RelationalDataManagerMeasurement
      *
      * @return long
      */
-    public long getViewCount()
+    public Long getViewCount()
     {
         return viewCount;
     }
@@ -103,7 +129,7 @@ public class RelationalDataManagerMeasurement
      *
      * @param viewCount long
      */
-    public void setViewCount(long viewCount)
+    public void setViewCount(Long viewCount)
     {
         this.viewCount = viewCount;
     }
@@ -114,7 +140,7 @@ public class RelationalDataManagerMeasurement
      *
      * @return long
      */
-    public long getMaterializedViewCount()
+    public Long getMaterializedViewCount()
     {
         return materializedViewCount;
     }
@@ -125,7 +151,7 @@ public class RelationalDataManagerMeasurement
      *
      * @param materializedViewCount long
      */
-    public void setMaterializedViewCount(long materializedViewCount)
+    public void setMaterializedViewCount(Long materializedViewCount)
     {
         this.materializedViewCount = materializedViewCount;
     }
@@ -136,7 +162,7 @@ public class RelationalDataManagerMeasurement
      *
      * @return long
      */
-    public long getColumnCount()
+    public Long getColumnCount()
     {
         return columnCount;
     }
@@ -147,78 +173,78 @@ public class RelationalDataManagerMeasurement
      *
      * @param columnCount long
      */
-    public void setColumnCount(long columnCount)
+    public void setColumnCount(Long columnCount)
     {
         this.columnCount = columnCount;
     }
 
 
-    public long getSize()
+    public Long getSize()
     {
         return size;
     }
 
-    public void setSize(long size)
+    public void setSize(Long size)
     {
         this.size = size;
     }
 
-    public long getRowsFetched()
+    public Long getRowsFetched()
     {
         return rowsFetched;
     }
 
-    public void setRowsFetched(long rowsFetched)
+    public void setRowsFetched(Long rowsFetched)
     {
         this.rowsFetched = rowsFetched;
     }
 
-    public long getRowsInserted()
+    public Long getRowsInserted()
     {
         return rowsInserted;
     }
 
-    public void setRowsInserted(long rowsInserted)
+    public void setRowsInserted(Long rowsInserted)
     {
         this.rowsInserted = rowsInserted;
     }
 
-    public long getRowsUpdated()
+    public Long getRowsUpdated()
     {
         return rowsUpdated;
     }
 
-    public void setRowsUpdated(long rowsUpdated)
+    public void setRowsUpdated(Long rowsUpdated)
     {
         this.rowsUpdated = rowsUpdated;
     }
 
-    public long getRowsDeleted()
+    public Long getRowsDeleted()
     {
         return rowsDeleted;
     }
 
-    public void setRowsDeleted(long rowsDeleted)
+    public void setRowsDeleted(Long rowsDeleted)
     {
         this.rowsDeleted = rowsDeleted;
     }
 
-    public double getSessionTime()
+    public Double getSessionTime()
     {
         return sessionTime;
     }
 
-    public void setSessionTime(double sessionTime)
+    public void setSessionTime(Double sessionTime)
     {
         this.sessionTime = sessionTime;
     }
 
-    public double getActiveTime()
+    public Double getActiveTime()
     {
         return activeTime;
     }
 
-    public void setActiveTime(double activeTime)
+    public void setActiveTime(Double activeTime)
     {
         this.activeTime = activeTime;
     }

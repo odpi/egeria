@@ -150,8 +150,16 @@ the management half of `OpenMetadataUserSecurity`, through the platform.
 * an existing control is returned with each of its operation lists; the investigator is refused
 * the user list is filtered by status and type; an account is returned without its secrets
 
+[AnchorsOwnershipFVT](src/test/java/org/odpi/openmetadata/securityfvt/AnchorsOwnershipFVT.java) -
+the ownership of an element's anchor, which is recorded in the element's Anchors classification.
+
+* it is set when an element is created, including from a template, and follows changes to the anchor's owner
+  through every level of anchoring
+* an element with an owner of its own still records its anchor's, and passes its own to its members
+* once the anchor has been purged, it decides who can read a kept memento or promise in a zone for owners
+
 [AnchorsZoneResyncFVT](src/test/java/org/odpi/openmetadata/securityfvt/AnchorsZoneResyncFVT.java) -
-the governance zone search filter and the resynchronization of the Anchors classification's zones that
+the governance zone search filter and the resynchronization of the Anchors classification's zones and ownership that
 keeps it correct, using an archive of elements whose Anchors zones are out of date.
 
 * stale Anchors zones hide readable elements from searches

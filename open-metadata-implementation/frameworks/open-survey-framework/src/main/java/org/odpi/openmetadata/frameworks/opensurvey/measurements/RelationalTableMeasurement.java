@@ -19,12 +19,12 @@ public class RelationalTableMeasurement
 {
     private String  tableName            = null;
     private String  qualifiedTableName   = null;
-    private long    tableSize            = 0L;
+    private Long    tableSize            = null;
     private String  tableType            = "Table";
     private long    columnCount          = 0L;
-    private long    numberOfRowsInserted = 0;
-    private long    numberOfRowsUpdated  = 0;
-    private long    numberOfRowsDeleted  = 0;
+    private Long    numberOfRowsInserted = null;
+    private Long    numberOfRowsUpdated  = null;
+    private Long    numberOfRowsDeleted  = null;
     private String  tableOwner           = null;
     private boolean isPopulated          = true;
     private boolean hasIndexes           = false;
@@ -59,12 +59,12 @@ public class RelationalTableMeasurement
         this.qualifiedTableName = qualifiedTableName;
     }
 
-    public long getTableSize()
+    public Long getTableSize()
     {
         return tableSize;
     }
 
-    public void setTableSize(long tableSize)
+    public void setTableSize(Long tableSize)
     {
         this.tableSize = tableSize;
     }
@@ -89,32 +89,32 @@ public class RelationalTableMeasurement
         this.columnCount = columnCount;
     }
 
-    public long getNumberOfRowsInserted()
+    public Long getNumberOfRowsInserted()
     {
         return numberOfRowsInserted;
     }
 
-    public void setNumberOfRowsInserted(long numberOfRowsInserted)
+    public void setNumberOfRowsInserted(Long numberOfRowsInserted)
     {
         this.numberOfRowsInserted = numberOfRowsInserted;
     }
 
-    public long getNumberOfRowsUpdated()
+    public Long getNumberOfRowsUpdated()
     {
         return numberOfRowsUpdated;
     }
 
-    public void setNumberOfRowsUpdated(long numberOfRowsUpdated)
+    public void setNumberOfRowsUpdated(Long numberOfRowsUpdated)
     {
         this.numberOfRowsUpdated = numberOfRowsUpdated;
     }
 
-    public long getNumberOfRowsDeleted()
+    public Long getNumberOfRowsDeleted()
     {
         return numberOfRowsDeleted;
     }
 
-    public void setNumberOfRowsDeleted(long numberOfRowsDeleted)
+    public void setNumberOfRowsDeleted(Long numberOfRowsDeleted)
     {
         this.numberOfRowsDeleted = numberOfRowsDeleted;
     }
@@ -228,7 +228,7 @@ public class RelationalTableMeasurement
         if (this == objectToCompare) return true;
         if (objectToCompare == null || getClass() != objectToCompare.getClass()) return false;
         RelationalTableMeasurement that = (RelationalTableMeasurement) objectToCompare;
-        return tableSize == that.tableSize && columnCount == that.columnCount && numberOfRowsInserted == that.numberOfRowsInserted && numberOfRowsUpdated == that.numberOfRowsUpdated && numberOfRowsDeleted == that.numberOfRowsDeleted && hasIndexes == that.hasIndexes && hasRules == that.hasRules && hasTriggers == that.hasTriggers && hasRowSecurity == that.hasRowSecurity && Objects.equals(tableName, that.tableName) && Objects.equals(qualifiedTableName, that.qualifiedTableName) && Objects.equals(tableType, that.tableType) && Objects.equals(tableOwner, that.tableOwner) && Objects.equals(queryDefinition, that.queryDefinition);
+        return Objects.equals(tableSize, that.tableSize) && columnCount == that.columnCount && Objects.equals(numberOfRowsInserted, that.numberOfRowsInserted) && Objects.equals(numberOfRowsUpdated, that.numberOfRowsUpdated) && Objects.equals(numberOfRowsDeleted, that.numberOfRowsDeleted) && hasIndexes == that.hasIndexes && hasRules == that.hasRules && hasTriggers == that.hasTriggers && hasRowSecurity == that.hasRowSecurity && Objects.equals(tableName, that.tableName) && Objects.equals(qualifiedTableName, that.qualifiedTableName) && Objects.equals(tableType, that.tableType) && Objects.equals(tableOwner, that.tableOwner) && Objects.equals(queryDefinition, that.queryDefinition);
     }
 
     @Override

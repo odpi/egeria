@@ -101,7 +101,7 @@ public class MSSQLDatabaseStatsExtractor extends AuditLoggingBase
             return false;
         }
 
-        if (includedSchemas != null)
+        if ((includedSchemas != null) && (! includedSchemas.contains("*")))
         {
             return includedSchemas.contains(schemaName);
         }
@@ -155,12 +155,20 @@ public class MSSQLDatabaseStatsExtractor extends AuditLoggingBase
          * Add the read/write activity counters.  Microsoft SQL Server does not expose a database-wide split of
          * inserted/updated/deleted row counts the way PostgreSQL's pg_stat_database does (that granularity is
          * only available per-table, via sys.dm_db_index_operational_stats, applied in getSchemaStatistics
-         * below), so rowsInserted/rowsDeleted are left at their default of zero at the database level.
+         * below), so rowsInserted/rowsDeleted are left unset at the database level.
          * This DMV needs the VIEW SERVER STATE permission.
          */
         try (PreparedStatement preparedStatement = serverJDBCConnection.prepareStatement(databaseActivitySQLCommand);
              ResultSet         resultSet         = preparedStatement.executeQuery())
         {
+            /*
+             * The view only has rows for databases that have been used since the server started.
+             */
+            for (DatabaseDetails databaseDetails : databaseResults.values())
+            {
+                databaseDetails.setActivity(0L, 0L);
+            }
+
             while (resultSet.next())
             {
                 DatabaseDetails currentDatabase = databaseResults.get(resultSet.getString("dbname"));
@@ -177,7 +185,8 @@ public class MSSQLDatabaseStatsExtractor extends AuditLoggingBase
         }
 
         /*
-         * Extract the total size of each database from sys.master_files (a server-wide catalog view).
+         * Extract the total size of each database from sys.master_files (a server-wide catalog view).  It leaves
+         * out the databases that the userId is not permitted to see, and their size is left unset.
          */
         try (PreparedStatement preparedStatement = serverJDBCConnection.prepareStatement(databaseSizeSQLCommand);
              ResultSet         resultSet         = preparedStatement.executeQuery())
@@ -258,7 +267,7 @@ public class MSSQLDatabaseStatsExtractor extends AuditLoggingBase
             /*
              * Count up instances of schema, tables and columns in database
              */
-            databaseDetails.setUpCounts();
+            databaseDetails.setSurveyed();
         }
     }
 
@@ -417,6 +426,7 @@ public class MSSQLDatabaseStatsExtractor extends AuditLoggingBase
         }
         catch (SQLException sqlException)
         {
+            databaseDetails.setIncomplete();
             logQueryFailure("column statistics", "schema " + qualifiedSchemaName, sqlException);
         }
 
@@ -454,6 +464,7 @@ public class MSSQLDatabaseStatsExtractor extends AuditLoggingBase
         }
         catch (SQLException sqlException)
         {
+            databaseDetails.setIncomplete();
             logQueryFailure("table details", "schema " + qualifiedSchemaName, sqlException);
         }
 
@@ -486,6 +497,7 @@ public class MSSQLDatabaseStatsExtractor extends AuditLoggingBase
         }
         catch (SQLException sqlException)
         {
+            databaseDetails.setIncomplete();
             logQueryFailure("table activity statistics and sizes", "schema " + qualifiedSchemaName, sqlException);
         }
 
@@ -513,6 +525,7 @@ public class MSSQLDatabaseStatsExtractor extends AuditLoggingBase
         }
         catch (SQLException sqlException)
         {
+            databaseDetails.setIncomplete();
             logQueryFailure("view definitions", "schema " + qualifiedSchemaName, sqlException);
         }
 
@@ -544,6 +557,7 @@ public class MSSQLDatabaseStatsExtractor extends AuditLoggingBase
         }
         catch (SQLException sqlException)
         {
+            databaseDetails.setIncomplete();
             logQueryFailure("indexed view definitions", "schema " + qualifiedSchemaName, sqlException);
         }
 
@@ -554,14 +568,7 @@ public class MSSQLDatabaseStatsExtractor extends AuditLoggingBase
 
         if (currentSchema != null)
         {
-            long schemaSize = 0L;
-
-            for (TableDetails currentTable : currentSchema.tables.values())
-            {
-                schemaSize = schemaSize + currentTable.getTableMeasurements().getTableSize();
-            }
-
-            currentSchema.schemaMeasurement.setTotalTableSize(schemaSize);
+            currentSchema.setUpTotalTableSize();
         }
     }
 
@@ -597,6 +604,33 @@ public class MSSQLDatabaseStatsExtractor extends AuditLoggingBase
     DatabaseDetails getDatabaseDetails(String databaseName)
     {
         return databaseResults.get(databaseName);
+    }
+
+
+    /**
+     * Record that a database could not be surveyed.  Its annotation still carries the statistics gathered by
+     * getDatabaseStatistics.  Nothing happens if the results for the database have already been released.
+     *
+     * @param databaseName name of the database
+     * @param accessStatus reason why it could not be surveyed
+     */
+    void setAccessStatus(String               databaseName,
+                         DatabaseAccessStatus accessStatus)
+    {
+        DatabaseDetails databaseDetails = databaseResults.get(databaseName);
+
+        if (databaseDetails != null)
+        {
+            databaseDetails.setAccessStatus(accessStatus);
+
+            /*
+             * The server discards the activity counts of a database when it is closed.
+             */
+            if (accessStatus == DatabaseAccessStatus.NOT_OPEN)
+            {
+                databaseDetails.setActivity(null, null);
+            }
+        }
     }
 
 
@@ -779,6 +813,8 @@ public class MSSQLDatabaseStatsExtractor extends AuditLoggingBase
         private final RelationalDataManagerMeasurement databaseMeasurements;
         private final Map<String, SchemaDetails> schemas = new HashMap<>();
 
+        private boolean incomplete = false;
+
 
         /**
          * Create a database details object.
@@ -788,6 +824,45 @@ public class MSSQLDatabaseStatsExtractor extends AuditLoggingBase
         public DatabaseDetails(RelationalDataManagerMeasurement databaseMeasurements)
         {
             this.databaseMeasurements = databaseMeasurements;
+            this.setAccessStatus(DatabaseAccessStatus.MEASURED);
+        }
+
+
+        /**
+         * Record whether the survey was able to look inside the database.
+         *
+         * @param accessStatus status
+         */
+        void setAccessStatus(DatabaseAccessStatus accessStatus)
+        {
+            databaseMeasurements.setAccessStatus(accessStatus.getDisplayName());
+        }
+
+
+        /**
+         * Record that some of the information about the database's schemas could not be read.
+         */
+        void setIncomplete()
+        {
+            incomplete = true;
+        }
+
+
+        /**
+         * Record that the survey of the database's schemas has finished.
+         */
+        void setSurveyed()
+        {
+            this.setUpCounts();
+
+            if (incomplete)
+            {
+                this.setAccessStatus(DatabaseAccessStatus.PARTIALLY_SURVEYED);
+            }
+            else
+            {
+                this.setAccessStatus(DatabaseAccessStatus.SURVEYED);
+            }
         }
 
 
@@ -808,7 +883,7 @@ public class MSSQLDatabaseStatsExtractor extends AuditLoggingBase
          * @param rowsFetched approximate number of rows read (seeks + scans + lookups)
          * @param rowsUpdated approximate number of rows changed (inserts + updates + deletes combined)
          */
-        void setActivity(long rowsFetched, long rowsUpdated)
+        void setActivity(Long rowsFetched, Long rowsUpdated)
         {
             databaseMeasurements.setRowsFetched(rowsFetched);
             databaseMeasurements.setRowsUpdated(rowsUpdated);
@@ -820,9 +895,12 @@ public class MSSQLDatabaseStatsExtractor extends AuditLoggingBase
          */
         void setUpCounts()
         {
-            if (! schemas.isEmpty())
+            /*
+             * If nothing was found and some of the queries failed, it is not known whether the database is empty.
+             */
+            if ((! schemas.isEmpty()) || (! incomplete))
             {
-                databaseMeasurements.setSchemaCount(schemas.size());
+                databaseMeasurements.setSchemaCount((long) schemas.size());
 
                 long tableCount = 0L;
                 long viewCount = 0L;
@@ -860,14 +938,15 @@ public class MSSQLDatabaseStatsExtractor extends AuditLoggingBase
             Map<String, String> resourceProperties = new HashMap<>();
 
             resourceProperties.put(RelationalDatabaseMetric.DATABASE_NAME.getDisplayName(), databaseMeasurements.getResourceName());
-            resourceProperties.put(RelationalDatabaseMetric.DATA_SIZE.getDisplayName(), Long.toString(databaseMeasurements.getSize()));
-            resourceProperties.put(RelationalDatabaseMetric.SCHEMA_COUNT.getDisplayName(), Long.toString(databaseMeasurements.getSchemaCount()));
-            resourceProperties.put(RelationalDatabaseMetric.TABLE_COUNT.getDisplayName(), Long.toString(databaseMeasurements.getTableCount()));
-            resourceProperties.put(RelationalDatabaseMetric.COLUMN_COUNT.getDisplayName(), Long.toString(databaseMeasurements.getColumnCount()));
-            resourceProperties.put(RelationalDatabaseMetric.ROWS_FETCHED.getDisplayName(), Long.toString(databaseMeasurements.getRowsFetched()));
-            resourceProperties.put(RelationalDatabaseMetric.ROWS_INSERTED.getDisplayName(), Long.toString(databaseMeasurements.getRowsInserted()));
-            resourceProperties.put(RelationalDatabaseMetric.ROWS_UPDATED.getDisplayName(), Long.toString(databaseMeasurements.getRowsUpdated()));
-            resourceProperties.put(RelationalDatabaseMetric.ROWS_DELETED.getDisplayName(), Long.toString(databaseMeasurements.getRowsDeleted()));
+            RelationalDatabaseMetric.ACCESS_STATUS.addValue(resourceProperties, databaseMeasurements.getAccessStatus());
+            RelationalDatabaseMetric.DATA_SIZE.addValue(resourceProperties, databaseMeasurements.getSize());
+            RelationalDatabaseMetric.SCHEMA_COUNT.addValue(resourceProperties, databaseMeasurements.getSchemaCount());
+            RelationalDatabaseMetric.TABLE_COUNT.addValue(resourceProperties, databaseMeasurements.getTableCount());
+            RelationalDatabaseMetric.COLUMN_COUNT.addValue(resourceProperties, databaseMeasurements.getColumnCount());
+            RelationalDatabaseMetric.ROWS_FETCHED.addValue(resourceProperties, databaseMeasurements.getRowsFetched());
+            RelationalDatabaseMetric.ROWS_INSERTED.addValue(resourceProperties, databaseMeasurements.getRowsInserted());
+            RelationalDatabaseMetric.ROWS_UPDATED.addValue(resourceProperties, databaseMeasurements.getRowsUpdated());
+            RelationalDatabaseMetric.ROWS_DELETED.addValue(resourceProperties, databaseMeasurements.getRowsDeleted());
 
             return resourceProperties;
         }
@@ -937,6 +1016,32 @@ public class MSSQLDatabaseStatsExtractor extends AuditLoggingBase
         {
             this.schemaMeasurement.setQualifiedSchemaName(databaseName + "." + schemaName);
             this.schemaMeasurement.setSchemaName(schemaName);
+        }
+
+
+        /**
+         * Add up the sizes of the tables in the schema.  Views do not have a size.  If the size of any table is
+         * not known then neither is the total, so it is left unset.
+         */
+        void setUpTotalTableSize()
+        {
+            long schemaSize = 0L;
+
+            for (TableDetails tableDetails : tables.values())
+            {
+                Long tableSize = tableDetails.getTableMeasurements().getTableSize();
+
+                if (tableSize != null)
+                {
+                    schemaSize = schemaSize + tableSize;
+                }
+                else if ("Table".equals(tableDetails.getTableMeasurements().getTableType()))
+                {
+                    return;
+                }
+            }
+
+            schemaMeasurement.setTotalTableSize(schemaSize);
         }
 
 
@@ -1097,11 +1202,11 @@ public class MSSQLDatabaseStatsExtractor extends AuditLoggingBase
 
             resourceProperties.put(RelationalSchemaMetric.QUALIFIED_SCHEMA_NAME.getDisplayName(), schemaMeasurement.getQualifiedSchemaName());
             resourceProperties.put(RelationalSchemaMetric.SCHEMA_NAME.getDisplayName(), schemaMeasurement.getSchemaName());
-            resourceProperties.put(RelationalSchemaMetric.TOTAL_TABLE_SIZE.getDisplayName(), Long.toString(schemaMeasurement.getTotalTableSize()));
-            resourceProperties.put(RelationalSchemaMetric.TABLE_COUNT.getDisplayName(), Long.toString(schemaMeasurement.getTableCount()));
-            resourceProperties.put(RelationalSchemaMetric.VIEW_COUNT.getDisplayName(), Long.toString(schemaMeasurement.getViewCount()));
-            resourceProperties.put(RelationalSchemaMetric.MAT_VIEW_COUNT.getDisplayName(), Long.toString(schemaMeasurement.getMaterializedViewCount()));
-            resourceProperties.put(RelationalSchemaMetric.COLUMN_COUNT.getDisplayName(), Long.toString(schemaMeasurement.getColumnCount()));
+            RelationalSchemaMetric.TOTAL_TABLE_SIZE.addValue(resourceProperties, schemaMeasurement.getTotalTableSize());
+            RelationalSchemaMetric.TABLE_COUNT.addValue(resourceProperties, schemaMeasurement.getTableCount());
+            RelationalSchemaMetric.VIEW_COUNT.addValue(resourceProperties, schemaMeasurement.getViewCount());
+            RelationalSchemaMetric.MAT_VIEW_COUNT.addValue(resourceProperties, schemaMeasurement.getMaterializedViewCount());
+            RelationalSchemaMetric.COLUMN_COUNT.addValue(resourceProperties, schemaMeasurement.getColumnCount());
 
             return resourceProperties;
         }
@@ -1291,11 +1396,11 @@ public class MSSQLDatabaseStatsExtractor extends AuditLoggingBase
             resourceProperties.put(RelationalTableMetric.TABLE_NAME.getDisplayName(), tableMeasurement.getTableName());
             resourceProperties.put(RelationalTableMetric.TABLE_OWNER.getDisplayName(), tableMeasurement.getTableOwner());
             resourceProperties.put(RelationalTableMetric.TABLE_TYPE.getDisplayName(), tableMeasurement.getTableType());
-            resourceProperties.put(RelationalTableMetric.TABLE_SIZE.getDisplayName(), Long.toString(tableMeasurement.getTableSize()));
-            resourceProperties.put(RelationalTableMetric.COLUMN_COUNT.getDisplayName(), Long.toString(tableMeasurement.getColumnCount()));
-            resourceProperties.put(RelationalTableMetric.NUMBER_OF_ROWS_INSERTED.getDisplayName(), Long.toString(tableMeasurement.getNumberOfRowsInserted()));
-            resourceProperties.put(RelationalTableMetric.NUMBER_OF_ROWS_UPDATED.getDisplayName(), Long.toString(tableMeasurement.getNumberOfRowsUpdated()));
-            resourceProperties.put(RelationalTableMetric.NUMBER_OF_ROWS_DELETED.getDisplayName(), Long.toString(tableMeasurement.getNumberOfRowsDeleted()));
+            RelationalTableMetric.TABLE_SIZE.addValue(resourceProperties, tableMeasurement.getTableSize());
+            RelationalTableMetric.COLUMN_COUNT.addValue(resourceProperties, tableMeasurement.getColumnCount());
+            RelationalTableMetric.NUMBER_OF_ROWS_INSERTED.addValue(resourceProperties, tableMeasurement.getNumberOfRowsInserted());
+            RelationalTableMetric.NUMBER_OF_ROWS_UPDATED.addValue(resourceProperties, tableMeasurement.getNumberOfRowsUpdated());
+            RelationalTableMetric.NUMBER_OF_ROWS_DELETED.addValue(resourceProperties, tableMeasurement.getNumberOfRowsDeleted());
             resourceProperties.put(RelationalTableMetric.IS_POPULATED.getDisplayName(), Boolean.toString(tableMeasurement.getIsPopulated()));
             resourceProperties.put(RelationalTableMetric.HAS_INDEXES.getDisplayName(), Boolean.toString(tableMeasurement.getHasIndexes()));
             resourceProperties.put(RelationalTableMetric.HAS_RULES.getDisplayName(), Boolean.toString(tableMeasurement.getHasRules()));

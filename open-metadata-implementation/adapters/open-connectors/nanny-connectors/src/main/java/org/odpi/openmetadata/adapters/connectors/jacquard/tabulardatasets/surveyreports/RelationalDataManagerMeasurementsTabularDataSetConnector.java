@@ -69,8 +69,8 @@ public class RelationalDataManagerMeasurementsTabularDataSetConnector extends Su
                  * The survey measures these times as doubles (milliseconds, with a fraction), but the product's
                  * columns are whole numbers: "2689672.292" is not a value that a bigint column accepts.
                  */
-                putValue(values, ProductDataFieldDefinition.SESSION_TIME, Math.round(measurement.getSessionTime()));
-                putValue(values, ProductDataFieldDefinition.ACTIVE_TIME, Math.round(measurement.getActiveTime()));
+                putValue(values, ProductDataFieldDefinition.SESSION_TIME, measurement.getSessionTime() == null ? null : Math.round(measurement.getSessionTime()));
+                putValue(values, ProductDataFieldDefinition.ACTIVE_TIME, measurement.getActiveTime() == null ? null : Math.round(measurement.getActiveTime()));
                 putValue(values, ProductDataFieldDefinition.LAST_STATS_RESET, measurement.getStatsReset());
 
                 addRow(annotation, values);

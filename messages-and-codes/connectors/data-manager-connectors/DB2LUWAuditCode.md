@@ -9,7 +9,7 @@ The DB2LUWAuditCode is used to define the message content for the OMRS Audit Log
 |  |  |
 |---|---|
 | **Type of message** | Audit log messages |
-| **Number of messages** | 8 |
+| **Number of messages** | 11 |
 | **Message identifiers begin** | `DB2LUW-CONNECTOR-` |
 | **Java class** | `org.odpi.openmetadata.adapters.connectors.db2luw.ffdc.DB2LUWAuditCode` |
 | **Module** | [open-metadata-implementation/adapters/open-connectors/data-manager-connectors/db2luw-server-connectors](../../../open-metadata-implementation/adapters/open-connectors/data-manager-connectors/db2luw-server-connectors) |
@@ -29,6 +29,9 @@ The DB2LUWAuditCode is used to define the message content for the OMRS Audit Log
 | [DB2LUW-CONNECTOR-0009](#db2luw-connector-0009) | INFO | The {0} Connector has added a catalog target relationship {1} from friendship connector {2} to Db2 for Linux, UNIX and Windows Database Asset {3} for Database {4} |
 | [DB2LUW-CONNECTOR-0010](#db2luw-connector-0010) | ERROR | The {0} survey action service is unable to survey database {1} because of a {2} exception with message: {3} |
 | [DB2LUW-CONNECTOR-0011](#db2luw-connector-0011) | ERROR | The {0} survey action service is unable to retrieve the {1} for {2} because of a {3} exception with message: {4} |
+| [DB2LUW-CONNECTOR-0012](#db2luw-connector-0012) | INFO | The {0} survey action service is skipping database {1} on Db2 for Linux, UNIX and Windows Server {2} because its userId {3} does not have access to it |
+| [DB2LUW-CONNECTOR-0013](#db2luw-connector-0013) | INFO | The {0} integration connector is not cataloguing database {1} on Db2 for Linux, UNIX and Windows Server {2} because its userId {3} does not have access to it |
+| [DB2LUW-CONNECTOR-0014](#db2luw-connector-0014) | ERROR | The {0} integration connector is not cataloguing database {1} on Db2 for Linux, UNIX and Windows Server {2} because connecting to it resulted in a {3} exception with message: {4} |
 
 ----
 
@@ -170,7 +173,7 @@ Verify that the cataloguing starts the next time that the friendship connector r
 
 **System action**
 
-The survey report has no results for this database.  The survey continues with the remaining databases.
+The survey report shows that the survey of this database failed, along with any statistics that have already been gathered.  The survey continues with the remaining databases.
 
 **User action**
 
@@ -196,6 +199,69 @@ The survey continues, but its results for this element are incomplete.
 **User action**
 
 Use the exception message to determine the cause of the error; it is often a missing privilege for the survey's userId (the SYSIBMADM administrative views and the ADMIN\_GET\_TAB\_INFO and MON\_GET\_TABLE table functions need more than the CONNECT privilege), or a table that was dropped while the survey was running.  Once it is resolved, rerun the survey.
+
+
+----
+
+### DB2LUW-CONNECTOR-0012
+
+> The {0} survey action service is skipping database {1} on Db2 for Linux, UNIX and Windows Server {2} because its userId {3} does not have access to it
+
+|  |  |
+|---|---|
+| **Java constant** | `DB2LUWAuditCode.NO_DATABASE_ACCESS` |
+| **Severity** | INFO - The server is providing information about its normal operation. |
+| **Message inserts** | `{0}`, `{1}`, `{2}`, `{3}` |
+
+**System action**
+
+The survey report shows that the database is not accessible.  The survey continues with the remaining databases.
+
+**User action**
+
+This is expected if the database is deliberately out of reach of this userId.  Otherwise, grant the userId CONNECT on the database, or add the database to the excludeDatabaseList configuration property to stop this message.
+
+
+----
+
+### DB2LUW-CONNECTOR-0013
+
+> The {0} integration connector is not cataloguing database {1} on Db2 for Linux, UNIX and Windows Server {2} because its userId {3} does not have access to it
+
+|  |  |
+|---|---|
+| **Java constant** | `DB2LUWAuditCode.NOT_CATALOGING_DATABASE` |
+| **Severity** | INFO - The server is providing information about its normal operation. |
+| **Message inserts** | `{0}`, `{1}`, `{2}`, `{3}` |
+
+**System action**
+
+No metadata is created for this database.  The integration connector continues with the remaining databases, and tries this one again on its next refresh.
+
+**User action**
+
+This is expected if the database is deliberately out of reach of this userId.  Otherwise, grant the userId CONNECT on the database, and it is catalogued on the next refresh.  Alternatively, add the database to the excludeDatabaseList configuration property to stop this message.
+
+
+----
+
+### DB2LUW-CONNECTOR-0014
+
+> The {0} integration connector is not cataloguing database {1} on Db2 for Linux, UNIX and Windows Server {2} because connecting to it resulted in a {3} exception with message: {4}
+
+|  |  |
+|---|---|
+| **Java constant** | `DB2LUWAuditCode.DATABASE_NOT_REACHED` |
+| **Severity** | ERROR - An error occurred. This may restrict some of the server's operations. |
+| **Message inserts** | `{0}`, `{1}`, `{2}`, `{3}`, `{4}` |
+
+**System action**
+
+The failure is confined to this database, and no metadata is created for it.  The integration connector continues with the remaining databases, and tries this one again on its next refresh.
+
+**User action**
+
+Use the exception message to determine the cause of the error; it may be a database name in the includeDatabaseList configuration property that is not known to the server, or a database that is not accepting connections.  Once it is resolved, the database is catalogued on the next refresh.
 
 
 ----

@@ -132,6 +132,9 @@ public class AnchorsZoneResyncFVT
         {
             assertTrue(searchFinds(employeeClient, EMPLOYEE_USER_ID, element),
                        EMPLOYEE_USER_ID + " should find " + element.qualifiedName() + " once its Anchors zones are correct");
+            assertEquals(List.of(EMPLOYEE_USER_ID),
+                         SecurityFvtTestSupport.anchorsUserIdsOf(getElement(stewardClient, STEWARD_USER_ID, element.guid())),
+                         "The Anchors classification of " + element.qualifiedName() + " should record the anchor's owner");
         }
 
         assertEquals(0L,

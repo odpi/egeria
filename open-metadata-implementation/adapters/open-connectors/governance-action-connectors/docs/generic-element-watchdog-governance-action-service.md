@@ -83,7 +83,7 @@ The action target names can be changed with the `actionTargetName` and `actionTa
 }
 ```
 
-This is its connection definition to use when creating the definition of the watchdog action service using the [Governance Configuration Services](https://egeria-project.org/services/governance-configuration-services). Remove the configuration properties that are not required. Replace `{{typeName}}`, `{{guid}}` and `{{processQualifiedName}}` as required.
+This is its connection definition to use when creating the definition of the watchdog action service using the [Governance Configuration Service](https://egeria-project.org/services/gaf-metadata-management). Remove the configuration properties that are not required. Replace `{{typeName}}`, `{{guid}}` and `{{processQualifiedName}}` as required.
 
 ## Watchdog action settings
 

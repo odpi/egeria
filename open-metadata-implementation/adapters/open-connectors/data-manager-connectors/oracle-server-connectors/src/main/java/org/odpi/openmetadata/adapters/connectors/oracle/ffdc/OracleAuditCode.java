@@ -89,7 +89,7 @@ public enum OracleAuditCode implements AuditLogMessageSet
     DATABASE_NOT_SURVEYED("ORACLE-CONNECTOR-0010",
                           AuditLogRecordSeverityLevel.ERROR,
                           "The {0} survey action service is unable to survey pluggable database {1} because of a {2} exception with message: {3}",
-                          "The survey report has no results for this pluggable database.  The survey continues with the remaining pluggable databases.",
+                          "The survey report shows that the survey of this pluggable database failed, along with any statistics that have already been gathered.  The survey continues with the remaining pluggable databases.",
                           "Use the exception message to determine the cause of the error; it is often a missing CREATE SESSION privilege for the survey's userId in the pluggable database, or a pluggable database whose service is not registered with the listener.  Once it is resolved, rerun the survey.",
                           "https://egeria-project.org/egeria-solutions/leveraging-oracle/overview/"),
 
@@ -102,6 +102,46 @@ public enum OracleAuditCode implements AuditLogMessageSet
                         "The survey continues, but its results for this element are incomplete.",
                         "Use the exception message to determine the cause of the error; it is often a missing privilege for the survey's userId (such as SELECT on DBA_SEGMENTS or CDB_DATA_FILES), a snapshot too old (ORA-01555) error, or a table that was dropped while the survey was running.  Once it is resolved, rerun the survey.",
                         "https://egeria-project.org/egeria-solutions/leveraging-oracle/overview/"),
+
+    /**
+     * ORACLE-CONNECTOR-0012 - The {0} survey action service is skipping pluggable database {1} on Oracle Database Server {2} because its userId {3} does not have access to it
+     */
+    NO_DATABASE_ACCESS("ORACLE-CONNECTOR-0012",
+                       AuditLogRecordSeverityLevel.INFO,
+                       "The {0} survey action service is skipping pluggable database {1} on Oracle Database Server {2} because its userId {3} does not have access to it",
+                       "The survey report shows that the pluggable database is not accessible.  The survey continues with the remaining pluggable databases.",
+                       "This is expected if the pluggable database is deliberately out of reach of this userId.  Otherwise, grant the userId CREATE SESSION in the pluggable database, or add the pluggable database to the excludeDatabaseList configuration property to stop this message.",
+                       "https://egeria-project.org/egeria-solutions/leveraging-oracle/overview/"),
+
+    /**
+     * ORACLE-CONNECTOR-0013 - The {0} integration connector is not cataloguing pluggable database {1} on Oracle Database Server {2} because its userId {3} does not have access to it
+     */
+    NOT_CATALOGING_DATABASE("ORACLE-CONNECTOR-0013",
+                            AuditLogRecordSeverityLevel.INFO,
+                            "The {0} integration connector is not cataloguing pluggable database {1} on Oracle Database Server {2} because its userId {3} does not have access to it",
+                            "No metadata is created for this pluggable database.  The integration connector continues with the remaining pluggable databases, and tries this one again on its next refresh.",
+                            "This is expected if the pluggable database is deliberately out of reach of this userId.  Otherwise, grant the userId CREATE SESSION in the pluggable database, and it is catalogued on the next refresh.  Alternatively, add the pluggable database to the excludeDatabaseList configuration property to stop this message.",
+                            "https://egeria-project.org/egeria-solutions/leveraging-oracle/overview/"),
+
+    /**
+     * ORACLE-CONNECTOR-0014 - The {0} integration connector is not cataloguing pluggable database {1} on Oracle Database Server {2} because connecting to it resulted in a {3} exception with message: {4}
+     */
+    DATABASE_NOT_REACHED("ORACLE-CONNECTOR-0014",
+                         AuditLogRecordSeverityLevel.ERROR,
+                         "The {0} integration connector is not cataloguing pluggable database {1} on Oracle Database Server {2} because connecting to it resulted in a {3} exception with message: {4}",
+                         "The failure is confined to this pluggable database, and no metadata is created for it.  The integration connector continues with the remaining pluggable databases, and tries this one again on its next refresh.",
+                         "Use the exception message to determine the cause of the error; it may be a pluggable database whose service is not registered with the listener, or a pluggable database that is not accepting connections.  Once it is resolved, the pluggable database is catalogued on the next refresh.",
+                         "https://egeria-project.org/egeria-solutions/leveraging-oracle/overview/"),
+
+    /**
+     * ORACLE-CONNECTOR-0015 - The {0} connector cannot see any pluggable databases on Oracle Database Server {1} using userId {2}
+     */
+    DATABASES_NOT_VISIBLE("ORACLE-CONNECTOR-0015",
+                          AuditLogRecordSeverityLevel.ACTION,
+                          "The {0} connector cannot see any pluggable databases on Oracle Database Server {1} using userId {2}",
+                          "No pluggable databases are surveyed or catalogued for this server.",
+                          "Oracle only lists the pluggable databases that the userId is permitted to see.  Check that the CONTAINER_DATA attribute of the userId is set to ALL in the CDB root (ALTER USER userId SET CONTAINER_DATA=ALL CONTAINER=CURRENT), and that the connection is to the CDB root rather than to a pluggable database.  Then rerun the survey, or wait for the next refresh of the integration connector.  No action is needed if the server does not have any pluggable databases.",
+                          "https://egeria-project.org/egeria-solutions/leveraging-oracle/overview/"),
 
     ;
 

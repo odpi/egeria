@@ -33,10 +33,18 @@ Kafka broker:
 
 | Server | What it is | What it runs |
 | --- | --- | --- |
-| `postgresFvtMetadataStore` | Metadata access store | PostgreSQL local repository; all access services **with** Kafka out topics; `OpenMetadataTypes`, `CoreContentPack` and `PostgresContentPack` loaded at start-up |
-| `postgresFvtEngineHost` | Engine host | `PostgreSQLSurvey`, `PostgreSQLGovernance` and `Stewardship` governance engines |
+| `postgresFvtMetadataStore` | Metadata access store | PostgreSQL local repository; all access services **with** Kafka out topics; `OpenMetadataTypes`, `CoreContentPack` and `PostgresContentPack` loaded at start-up, with the Microsoft SQL Server, Oracle and Db2 content packs |
+| `postgresFvtEngineHost` | Engine host | `PostgreSQLSurvey`, `PostgreSQLGovernance` and `Stewardship` governance engines, and the governance engines from the Microsoft SQL Server, Oracle and Db2 content packs |
 | `postgresFvtIntegrationDaemon` | Integration daemon | `PostgreSQLIntegrationGroup`, which is where the PostgreSQL Server Cataloguer runs |
 | `postgresFvtViewServer` | View server | Automated Curation OMVS |
+
+A second integration daemon, `postgresFvtJDBCIntegrationDaemon`, runs the Core content pack's
+`DatabaseIntegrationGroup`, which is where the JDBC Database Cataloguer runs. It is started by
+`PostgresJDBCCatalogFVT` and stopped when those tests finish. It does not run for the whole suite because the
+other tests catalogue the database that holds Egeria's repository, and it would work through every schema in it.
+
+`DatabaseServerDeleteFVT` starts both that daemon and a third, `postgresFvtDatabaseServerIntegrationDaemon`, for each
+type of database server that it has been given a real server for.
 
 **What Kafka is for here** is worth being explicit about, because nothing in the tests mentions it. Neither
 governance server is told what to run. Each asks the metadata access store for its configuration when it
@@ -45,10 +53,11 @@ actions. That is what makes an engine action start within a second of being requ
 
 It is not, however, required — see [Running without an event bus](#running-without-an-event-bus).
 
-Only three archives are loaded. The Core content pack is needed because the PostgreSQL processes call its
+Only the archives that the tests use are loaded. The Core content pack is needed because the PostgreSQL processes call its
 generic governance services — create an asset from a template, delete it again, add it to an integration
 connector as a catalog target — and because the PostgreSQL Server Cataloguer hands each database it finds on
-to the Core pack's JDBC Database Cataloguer. Nothing else is loaded: the other content packs would add load
+to the Core pack's JDBC Database Cataloguer. The Microsoft SQL Server, Oracle and Db2 packs are needed by
+`DatabaseServerDeleteFVT`. Nothing else is loaded: the other content packs would add load
 time and a large amount of unrelated metadata for the suite's searches to work around.
 
 The **Stewardship** engine is configured even though it belongs to the Core pack rather than the PostgreSQL
@@ -94,6 +103,29 @@ exactly like a broken survey.
   connector — a *different server* delivers the work to it, and that arrangement is as much what is being
   tested as the connector itself.
 
+  A further test checks that a database the cataloguer cannot connect to is left alone, and is catalogued once
+  access is granted. This test, and the one in `PostgresServerSurveyFVT` that surveys inaccessible databases,
+  create their own databases. They are skipped unless the suite's userId has the `CREATEDB` privilege and is not
+  a superuser.
+
+* **[PostgresJDBCCatalogFVT](src/test/java/org/odpi/openmetadata/postgresfvt/PostgresJDBCCatalogFVT.java)** —
+  the **JDBC Database Cataloguer**, which the PostgreSQL Server Cataloguer hands each database on to. The tests
+  create two schemas, catalogue them through both cataloguers, and check exactly which schemas, tables, views,
+  columns and foreign keys arrive in the catalog, and that changes to the database are followed. They also check
+  the include and exclude lists: that the table lists only select tables, the view lists only select views, and
+  that a list can be a single comma-separated string, which is how it arrives from a governance action process.
+  Two more tests check that the cataloguer still follows a database after its integration daemon is restarted, and
+  that the content pack's delete process removes a server once the contents of its database are catalogued. Another
+  test does the same for a server whose contents have two different home metadata collections. The delete process is
+  also checked with schemas that are already archived: they are kept for lineage.
+
+* **[DatabaseServerDeleteFVT](src/test/java/org/odpi/openmetadata/postgresfvt/DatabaseServerDeleteFVT.java)** —
+  the same check of the delete process for **Microsoft SQL Server, Oracle and Db2**, using each one's own content
+  pack. There are two tests for each. The first always runs and needs no database server: the content pack's
+  processes create and delete the server, and the test itself creates the databases, schemas, tables and columns that
+  the cataloguers would have created. The second runs the real cataloguers, and is skipped unless it is told where to
+  find a server. See [Testing with other database servers](#testing-with-other-database-servers).
+
 * **[PostgresTabularDataSetFVT](src/test/java/org/odpi/openmetadata/postgresfvt/PostgresTabularDataSetFVT.java)** —
   the two tabular data set connectors, which are the part of the module no governance action process reaches.
   They are *resource* connectors, so the test builds the virtual connection and asks the connector broker for
@@ -118,6 +150,23 @@ database is enough to run the suite. They are configured separately (`repository
 `postgres.fvt.server.*` settings) because they play different roles: one says where Egeria keeps its own
 metadata, the other says which server this suite is asking Egeria to catalogue.
 
+## Testing with other database servers
+
+`DatabaseServerDeleteFVT` can catalogue, and then delete from the catalog, a real Microsoft SQL Server, Oracle or Db2
+server. It only reads from that server. Each needs an existing database with a schema that contains at least one table,
+and a userId with the privileges described on the connector's page in the Egeria documentation. Add the userId and
+password to a secrets collection, and then supply the settings described in
+[`application.properties`](src/test/resources/application.properties). For example:
+
+```bash
+./gradlew :open-metadata-test:open-metadata-fvt:postgres-fvt:test -PrunPostgresFvt \
+    -Dpostgres.fvt.db2luw.server.port=50000 \
+    -Dpostgres.fvt.db2luw.server.secrets.store=/path/to/my.omsecrets \
+    -Dpostgres.fvt.db2luw.server.secrets.collection=MyDb2 \
+    -Dpostgres.fvt.db2luw.database.name=SAMPLE \
+    -Dpostgres.fvt.db2luw.schema.name=SHOP
+```
+
 ## Clean-up
 
 Everything is cleared at the **start** of a run rather than the end. Clearing up afterwards leaves the debris
@@ -131,6 +180,11 @@ run should not inherit.
   qualified name: a server asset is `PostgreSQL Server::postgres-fvt-catalog`, and a database catalogued
   beneath it is `PostgreSQL Relational Database::postgres-fvt-catalog::egeria`.)
 * On the PostgreSQL server, the suite's own schema is dropped and recreated.
+
+`PostgresJDBCCatalogFVT` also drops its two schemas (`postgres_fvt_jdbc_schema` and
+`postgres_fvt_jdbc_other_schema`) when it finishes, and removes what it catalogued. The elements created by the
+JDBC Database Cataloguer come from an external source, so the request to delete them has to name their home
+metadata collection.
 
 Set `postgres.fvt.clear.down=false` to keep both for inspection after a run. The tests will then be reading a
 repository that holds an earlier run's elements as well as this one's, and may report that as a failure.
@@ -156,7 +210,7 @@ than resolved to one of them:
 | Access services | out topics on Kafka | no out topics |
 | Needs a broker | yes | no |
 | How an engine host learns of work | told, then polls as a backstop | polls |
-| Expected result | all tests pass | all tests pass |
+| Expected result | all tests pass, or are skipped as described above | the same |
 
 ## Timing
 

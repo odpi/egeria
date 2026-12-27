@@ -51,7 +51,7 @@ The GenericHandlersErrorCode is used to define first failure data capture (FFDC)
 | [OMAG-GENERIC-HANDLERS-500-009](#omag-generic-handlers-500-009) | 500 | An anchor GUID of &lt;unknown&gt; has been passed to local method {0} by the {1} service through method {2} |
 | [OMAG-GENERIC-HANDLERS-500-011](#omag-generic-handlers-500-011) | 500 | An entity has been retrieved by method {0} from service {1} that has an invalid header: {2} |
 | [OMAG-GENERIC-HANDLERS-500-013](#omag-generic-handlers-500-013) | 500 | A relationship has been retrieved by method {0} from service {1} that has an invalid header: {2} |
-| [OMAG-GENERIC-HANDLERS-500-014](#omag-generic-handlers-500-014) | 500 | The {0} request corrected {1} Anchors classifications but could not check or correct the governance zones of {2} elements |
+| [OMAG-GENERIC-HANDLERS-500-014](#omag-generic-handlers-500-014) | 500 | The {0} request corrected {1} Anchors classifications but could not check or correct {2} elements |
 
 ----
 
@@ -687,7 +687,7 @@ Use knowledge of the request and the contents of the repositories to track down 
 
 ### OMAG-GENERIC-HANDLERS-500-014
 
-> The {0} request corrected {1} Anchors classifications but could not check or correct the governance zones of {2} elements
+> The {0} request corrected {1} Anchors classifications but could not check or correct {2} elements
 
 |  |  |
 |---|---|
@@ -697,7 +697,7 @@ Use knowledge of the request and the contents of the repositories to track down 
 
 **System action**
 
-The system checked every requested element and saved the corrections it could.  The elements it could not correct still have out-of-date zones in their Anchors classification, so a search filtered by governance zone may leave them out.  An OMAG-GENERIC-HANDLERS-0001 message in the audit log names each element and the cause.
+The system checked every requested element and saved the corrections it could.  The elements it could not correct may still have out-of-date governance zones or ownership in their Anchors classification, so a search filtered by governance zone may leave them out.  An OMAG-GENERIC-HANDLERS-0001 message in the audit log names each element and the cause.
 
 **User action**
 

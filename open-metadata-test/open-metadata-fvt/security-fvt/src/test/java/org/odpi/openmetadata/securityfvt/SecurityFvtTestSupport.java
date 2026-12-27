@@ -19,6 +19,9 @@ import org.odpi.openmetadata.frameworks.openmetadata.enums.DeleteMethod;
 import org.odpi.openmetadata.frameworks.openmetadata.ffdc.UserNotAuthorizedException;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.AttachedClassification;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.OpenMetadataElement;
+import org.odpi.openmetadata.frameworks.openmetadata.search.QueryOptions;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.RelatedMetadataElementList;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.RelatedMetadataElement;
 import org.odpi.openmetadata.frameworks.openmetadata.search.DeleteOptions;
 import org.odpi.openmetadata.frameworks.openmetadata.search.ElementProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.search.GetOptions;
@@ -437,6 +440,81 @@ final class SecurityFvtTestSupport
 
         return null;
     }
+
+
+    /**
+     * Return the userIds of the owners recorded in an element's Anchors classification.
+     *
+     * @param element element to read
+     * @return list of userIds, or null if there are none
+     */
+    static List<String> anchorsUserIdsOf(OpenMetadataElement element)
+    {
+        final String methodName = "anchorsUserIdsOf";
+
+        for (AttachedClassification classification : element.getClassifications())
+        {
+            if (OpenMetadataType.ANCHORS_CLASSIFICATION.typeName.equals(classification.getClassificationName()))
+            {
+                return propertyHelper.getStringArrayProperty(SOURCE_NAME,
+                                                             OpenMetadataProperty.USER_IDS.name,
+                                                             classification.getClassificationProperties(),
+                                                             methodName);
+            }
+        }
+
+        throw new IllegalStateException(element.getElementGUID() + " has no Anchors classification");
+    }
+
+
+    /**
+     * Return properties with a new unique name.
+     *
+     * @param tag name to include
+     * @return properties
+     */
+    static ElementProperties qualifiedNameProperties(String tag)
+    {
+        return propertyHelper.addStringProperty(null, OpenMetadataProperty.QUALIFIED_NAME.name, "SecurityFVT:" + tag + ":" + UUID.randomUUID());
+    }
+
+
+    /**
+     * Return the unique identifiers of the members of a collection.
+     *
+     * @param client client to use
+     * @param userId calling user
+     * @param collectionGUID unique identifier of the collection
+     * @return list of unique identifiers
+     * @throws Exception problem with the request
+     */
+    static List<String> memberGUIDsOf(EgeriaOpenMetadataStoreClient client,
+                                      String                        userId,
+                                      String                        collectionGUID) throws Exception
+    {
+        QueryOptions queryOptions = new QueryOptions();
+
+        queryOptions.setPageSize(MAX_PAGE_SIZE);
+
+        List<String> guids = new ArrayList<>();
+
+        RelatedMetadataElementList members = client.getRelatedMetadataElements(userId,
+                                                                               collectionGUID,
+                                                                               1,
+                                                                               OpenMetadataType.COLLECTION_MEMBERSHIP_RELATIONSHIP.typeName,
+                                                                               queryOptions);
+
+        if ((members != null) && (members.getElementList() != null))
+        {
+            for (RelatedMetadataElement member : members.getElementList())
+            {
+                guids.add(member.getElement().getElementGUID());
+            }
+        }
+
+        return guids;
+    }
+
 
 
     /**

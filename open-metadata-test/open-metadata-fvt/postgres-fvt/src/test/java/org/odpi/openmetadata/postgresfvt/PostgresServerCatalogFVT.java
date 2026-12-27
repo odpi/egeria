@@ -20,6 +20,8 @@ import org.odpi.openmetadata.frameworks.openmetadata.properties.RelatedMetadataE
 import org.odpi.openmetadata.frameworks.openmetadata.types.OpenMetadataProperty;
 import org.odpi.openmetadata.frameworks.openmetadata.types.OpenMetadataType;
 
+import java.sql.Connection;
+import java.sql.Statement;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -266,6 +268,94 @@ public class PostgresServerCatalogFVT
              */
             PostgresFvtTestSupport.purgeElement(openMetadataStore, newAssetGUID);
             newAssetGUID = null;
+        }
+    }
+
+
+    /**
+     * Give the cataloguer a server with a database that its userId cannot connect to, and check that the database
+     * is left alone while the accessible one is catalogued.  Then grant access, and check that the next refresh
+     * catalogues it - so being skipped once does not mean being skipped for ever.
+     * <br>
+     * The database is created for this test and dropped afterwards.  The test is skipped if the suite's userId
+     * does not have the CREATEDB privilege.
+     *
+     * @throws Exception the connector did not catalogue what it should
+     */
+    @Test
+    @Order(4)
+    @DisplayName("The PostgreSQL Server Cataloguer leaves a database alone until it has access to it")
+    public void testInaccessibleDatabaseIsNotCatalogued() throws Exception
+    {
+        final String noAccessDatabase = "postgres_fvt_catalog_no_access";
+
+        String serverName    = PostgresFvtTestSupport.serverUnderTestName("catalog-no-access");
+        String connectorName = IntegrationConnectorDefinition.POSTGRES_SERVER_CATALOGUER.getConnectorName();
+        String assetGUID     = null;
+
+        OpenMetadataStore openMetadataStore = ConnectorContextFactory.newContext(DeleteMethod.PURGE).getOpenMetadataStore();
+
+        try (Connection connection = PostgresFvtTestSupport.getServerUnderTestConnection(PostgresFvtTestSupport.getDatabaseName());
+             Statement statement = connection.createStatement())
+        {
+            PostgresFvtTestSupport.assumeCanCreateInaccessibleDatabase(statement);
+
+            try
+            {
+                statement.execute("drop database if exists " + noAccessDatabase);
+                statement.execute("create database " + noAccessDatabase);
+                statement.execute("revoke connect on database " + noAccessDatabase + " from public, current_user");
+
+                Map<String, String> requestParameters = new HashMap<>(PostgresFvtTestSupport.serverTemplatePlaceholders(serverName));
+
+                requestParameters.put(PostgresConfigurationProperty.INCLUDE_DATABASE_LIST.getName(),
+                                      noAccessDatabase + "," + PostgresFvtTestSupport.getDatabaseName());
+
+                String processInstanceGUID = new AutomatedCurationClient().initiateGovernanceActionProcess(CREATE_AS_CATALOG_TARGET_PROCESS,
+                                                                                                             requestParameters,
+                                                                                                             null);
+
+                assetGUID = EngineActionWaiter.getActionTargetGUID(new EngineActionWaiter().waitForProcess(processInstanceGUID, CREATE_AS_CATALOG_TARGET_PROCESS),
+                                                                   ActionTarget.NEW_ASSET.getName());
+
+                assertNotNull(assetGUID, "The process created no asset to catalogue.");
+
+                OMAGPlatformExtension.getIntegrationDaemonClient().refreshConnector(connectorName);
+
+                PostgresFvtTestSupport.waitForElement(openMetadataStore,
+                                                      PostgresFvtTestSupport.databaseAssetQualifiedName(serverName, PostgresFvtTestSupport.getDatabaseName()),
+                                                      "the database asset for the accessible database");
+
+                /*
+                 * A second refresh, so that the first is known to have finished with both databases.
+                 */
+                OMAGPlatformExtension.getIntegrationDaemonClient().refreshConnector(connectorName);
+
+                String noAccessQualifiedName = PostgresFvtTestSupport.databaseAssetQualifiedName(serverName, noAccessDatabase);
+
+                assertNull(openMetadataStore.getMetadataElementByUniqueName(noAccessQualifiedName, OpenMetadataProperty.QUALIFIED_NAME.name),
+                           "The cataloguer catalogued " + noAccessDatabase + " even though its userId cannot connect to it.");
+
+                statement.execute("grant connect on database " + noAccessDatabase + " to current_user");
+
+                OMAGPlatformExtension.getIntegrationDaemonClient().refreshConnector(connectorName);
+
+                PostgresFvtTestSupport.waitForElement(openMetadataStore,
+                                                      noAccessQualifiedName,
+                                                      "the database asset for the database that has become accessible");
+            }
+            finally
+            {
+                if (assetGUID != null)
+                {
+                    PostgresFvtTestSupport.purgeElement(openMetadataStore, assetGUID);
+                }
+
+                /*
+                 * The JDBC cataloguer may still be connected to the database.
+                 */
+                statement.execute("drop database if exists " + noAccessDatabase + " with (force)");
+            }
         }
     }
 

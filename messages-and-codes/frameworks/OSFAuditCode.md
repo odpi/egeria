@@ -9,7 +9,7 @@ The OSFAuditCode is used to define the message content for the Audit Log.
 |  |  |
 |---|---|
 | **Type of message** | Audit log messages |
-| **Number of messages** | 9 |
+| **Number of messages** | 11 |
 | **Message identifiers begin** | `OPEN-SURVEY-` |
 | **Java class** | `org.odpi.openmetadata.frameworks.opensurvey.ffdc.OSFAuditCode` |
 | **Module** | [open-metadata-implementation/frameworks/open-survey-framework](../../open-metadata-implementation/frameworks/open-survey-framework) |
@@ -30,6 +30,8 @@ The OSFAuditCode is used to define the message content for the Audit Log.
 | [OPEN-SURVEY-0008](#open-survey-0008) | ERROR | The {0} Survey Acton Service has been supplied with asset {1} which does not have a schema attached |
 | [OPEN-SURVEY-0009](#open-survey-0009) | ERROR | The {0} Survey Acton Service has been supplied with asset {1} which has no connection, so there is no way to reach the resource it describes |
 | [OPEN-SURVEY-0010](#open-survey-0010) | INFO | The {0} Survey Action Service has completed analysis step {1}, which is the final analysis step requested for this survey of asset {2} |
+| [OPEN-SURVEY-0011](#open-survey-0011) | SHUTDOWN | The {0} Survey Action Service has completed its survey of asset {1} but {2} of the {3} {4} found could not be surveyed: {5} with no access, {6} not open and {7} that failed; the results are stored in survey report {8} |
+| [OPEN-SURVEY-0012](#open-survey-0012) | INFO | The {0} Survey Action Service is skipping database {1} on {2} because it is not accepting connections; its state is {3} |
 
 ----
 
@@ -218,6 +220,48 @@ The survey stops here.  The survey report contains the results of the analysis s
 **User action**
 
 No action is required.  To run more of the survey, request a later analysis step in the finalAnalysisStep request parameter, or leave it out to run the whole survey.
+
+
+----
+
+### OPEN-SURVEY-0011
+
+> The {0} Survey Action Service has completed its survey of asset {1} but {2} of the {3} {4} found could not be surveyed: {5} with no access, {6} not open and {7} that failed; the results are stored in survey report {8}
+
+|  |  |
+|---|---|
+| **Java constant** | `OSFAuditCode.DATABASES_NOT_SURVEYED` |
+| **Severity** | SHUTDOWN - An existing component is shutting down. |
+| **Message inserts** | `{0}`, `{1}`, `{2}`, `{3}`, `{4}`, `{5}`, `{6}`, `{7}`, `{8}` |
+
+**System action**
+
+The survey has completed.  The survey report shows which were not surveyed, along with any statistics that the server supplied about them.
+
+**User action**
+
+This is expected if they are deliberately out of reach of the userId used by the survey.  Otherwise, use the access status in the survey report, and the earlier messages from this survey, to determine what needs to change, and then rerun the survey.
+
+
+----
+
+### OPEN-SURVEY-0012
+
+> The {0} Survey Action Service is skipping database {1} on {2} because it is not accepting connections; its state is {3}
+
+|  |  |
+|---|---|
+| **Java constant** | `OSFAuditCode.DATABASE_NOT_OPEN` |
+| **Severity** | INFO - The server is providing information about its normal operation. |
+| **Message inserts** | `{0}`, `{1}`, `{2}`, `{3}` |
+
+**System action**
+
+The survey report shows that the database is not open.  The survey continues with the remaining databases.
+
+**User action**
+
+This is expected if the database has been closed deliberately.  Otherwise, open the database and rerun the survey.
 
 
 ----

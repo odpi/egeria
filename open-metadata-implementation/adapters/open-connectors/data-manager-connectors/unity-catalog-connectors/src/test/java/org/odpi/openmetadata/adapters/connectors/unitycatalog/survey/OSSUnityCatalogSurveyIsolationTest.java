@@ -3,6 +3,7 @@
 package org.odpi.openmetadata.adapters.connectors.unitycatalog.survey;
 
 import org.odpi.openmetadata.adapters.connectors.unitycatalog.ffdc.UCErrorCode;
+import org.odpi.openmetadata.adapters.connectors.unitycatalog.properties.CatalogInfo;
 import org.odpi.openmetadata.adapters.connectors.unitycatalog.properties.ColumnInfo;
 import org.odpi.openmetadata.adapters.connectors.unitycatalog.properties.FunctionInfo;
 import org.odpi.openmetadata.adapters.connectors.unitycatalog.properties.ModelVersionInfo;
@@ -11,9 +12,11 @@ import org.odpi.openmetadata.adapters.connectors.unitycatalog.properties.TableIn
 import org.odpi.openmetadata.adapters.connectors.unitycatalog.properties.VolumeInfo;
 import org.odpi.openmetadata.adapters.connectors.unitycatalog.resource.OSSUnityCatalogResourceConnector;
 import org.odpi.openmetadata.frameworks.openmetadata.ffdc.PropertyServerException;
+import org.odpi.openmetadata.frameworks.opensurvey.measurements.DatabaseAccessStatus;
 import org.testng.annotations.Test;
 
 import java.util.List;
+import java.util.Map;
 
 import static org.testng.Assert.assertEquals;
 import static org.testng.Assert.assertTrue;
@@ -115,5 +118,26 @@ public class OSSUnityCatalogSurveyIsolationTest
         assertTrue(schemaContents.columnList.containsKey("cat.sch.t1.c2"));
         assertTrue(schemaContents.modelList.containsKey("cat.sch.m1"));
         assertTrue(schemaContents.modelVersionList.containsKey("cat.sch.m1::2"));
+    }
+
+
+    /**
+     * A catalog whose schemas could not be listed is marked in the list of catalogs; the others are unchanged.
+     */
+    @Test public void testInaccessibleCatalogIsMarked()
+    {
+        OSSUnityCatalogServerSurveyBase surveyService = new OSSUnityCatalogServerSurveyBase();
+
+        CatalogInfo catalogInfo = new CatalogInfo();
+        catalogInfo.setName("cat");
+        catalogInfo.setComment("Sales data");
+
+        OSSUnityCatalogServerSurveyBase.ResourceProperties accessible   = surveyService.getResourceProperties(catalogInfo);
+        OSSUnityCatalogServerSurveyBase.ResourceProperties inaccessible = surveyService.getResourceProperties(catalogInfo);
+
+        inaccessible.accessStatus = DatabaseAccessStatus.FAILED;
+
+        assertEquals(surveyService.getNameList(Map.of("cat1", accessible, "cat2", inaccessible)),
+                     Map.of("cat1", "Sales data", "cat2", "[Failed] Sales data"));
     }
 }

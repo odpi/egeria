@@ -9,7 +9,7 @@ The PostgresAuditCode is used to define the message content for the OMRS Audit L
 |  |  |
 |---|---|
 | **Type of message** | Audit log messages |
-| **Number of messages** | 9 |
+| **Number of messages** | 10 |
 | **Message identifiers begin** | `POSTGRES-CONNECTOR-` |
 | **Java class** | `org.odpi.openmetadata.adapters.connectors.postgres.ffdc.PostgresAuditCode` |
 | **Module** | [open-metadata-implementation/adapters/open-connectors/data-manager-connectors/postgres-server-connectors](../../../open-metadata-implementation/adapters/open-connectors/data-manager-connectors/postgres-server-connectors) |
@@ -30,6 +30,7 @@ The PostgresAuditCode is used to define the message content for the OMRS Audit L
 | [POSTGRES-CONNECTOR-0010](#postgres-connector-0010) | INFO | The {0} connector is skipping database {1} on PostgreSQL Database Server {2} because its userId {3} does not have the CONNECT privilege for it |
 | [POSTGRES-CONNECTOR-0011](#postgres-connector-0011) | ERROR | The {0} survey action service is unable to survey database {1} because of a {2} exception with message: {3} |
 | [POSTGRES-CONNECTOR-0012](#postgres-connector-0012) | ERROR | The {0} survey action service is unable to retrieve the {1} for {2} because of a {3} exception with message: {4} |
+| [POSTGRES-CONNECTOR-0013](#postgres-connector-0013) | INFO | The {0} integration connector is not cataloguing database {1} on PostgreSQL Database Server {2} because its userId {3} does not have the CONNECT privilege for it |
 
 ----
 
@@ -171,7 +172,7 @@ Verify that the cataloguing starts the next time that the friendship connector r
 
 **System action**
 
-The connector continues with the remaining databases.
+The survey report shows that the database is not accessible, along with any statistics that the server supplied about it.  The connector continues with the remaining databases.
 
 **User action**
 
@@ -192,7 +193,7 @@ This is expected if the database is deliberately out of reach of this userId.  O
 
 **System action**
 
-The survey report has no results for this database.  The survey continues with the remaining databases.
+The survey report shows that the survey of this database failed, along with any statistics that have already been gathered.  The survey continues with the remaining databases.
 
 **User action**
 
@@ -218,6 +219,27 @@ The survey continues, but its results for this element are incomplete.
 **User action**
 
 Use the exception message to determine the cause of the error; it is often a missing privilege for the survey's userId, a statement timeout set on the database server, or a table that was dropped while the survey was running.  Once it is resolved, rerun the survey.
+
+
+----
+
+### POSTGRES-CONNECTOR-0013
+
+> The {0} integration connector is not cataloguing database {1} on PostgreSQL Database Server {2} because its userId {3} does not have the CONNECT privilege for it
+
+|  |  |
+|---|---|
+| **Java constant** | `PostgresAuditCode.NOT_CATALOGING_DATABASE` |
+| **Severity** | INFO - The server is providing information about its normal operation. |
+| **Message inserts** | `{0}`, `{1}`, `{2}`, `{3}` |
+
+**System action**
+
+No metadata is created or changed for this database.  The integration connector continues with the remaining databases, and checks this one again on its next refresh.
+
+**User action**
+
+This is expected if the database is deliberately out of reach of this userId.  Otherwise, grant the userId CONNECT on the database, and it is catalogued on the next refresh.  Alternatively, add the database to the excludeDatabaseList configuration property to stop this message.
 
 
 ----

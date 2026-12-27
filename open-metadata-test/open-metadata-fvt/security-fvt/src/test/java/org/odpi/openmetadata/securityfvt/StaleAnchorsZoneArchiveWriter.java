@@ -28,7 +28,8 @@ import java.util.List;
  * the way they arrive in a real repository: from an archive, which is loaded straight into the repository.
  * The anchor is in {@link OMAGPlatformExtension#OPEN_ZONE}, and the member has no zones of its own, so both are
  * governed by the open zone - but both Anchors classifications say {@link OMAGPlatformExtension#RESTRICTED_ZONE}.
- * This is what an anchor published before the server maintained these zones looks like.
+ * This is what an anchor published before the server maintained these zones looks like.  The anchor also has an owner
+ * that neither Anchors classification records.
  * <br><br>
  * Two more elements have no zones at all.  One is loaded with no Anchors classification (the server gives it one,
  * without zones, when it first works with the element), so the search filter has no zones to test and must
@@ -162,6 +163,17 @@ class StaleAnchorsZoneArchiveWriter extends OMRSArchiveWriter
                                                                                                                 ownZones,
                                                                                                                 methodName),
                                                                  InstanceStatus.ACTIVE));
+        }
+
+        if (ANCHOR_GUID.equals(guid))
+        {
+            InstanceProperties ownershipProperties = archiveHelper.addStringArrayPropertyToInstance(SOURCE_NAME,
+                                                                                                    null,
+                                                                                                    OpenMetadataProperty.USER_IDS.name,
+                                                                                                    List.of(OMAGPlatformExtension.EMPLOYEE_USER_ID),
+                                                                                                    methodName);
+
+            classifications.add(archiveHelper.getClassification(OpenMetadataType.OWNERSHIP_CLASSIFICATION.typeName, ownershipProperties, InstanceStatus.ACTIVE));
         }
 
         EntityDetail entity = archiveHelper.getEntityDetail(ELEMENT_TYPE_NAME, guid, properties, InstanceStatus.ACTIVE, classifications);

@@ -40,6 +40,9 @@ table1 --SemanticAssignment--> glossaryTerm       its own anchor
   an `AssignmentScope` to `table2`.
   This includes the default `LOOK_FOR_LINEAGE` delete, which becomes an archive because `table1` has
   lineage.
+* **Mementos and promises.** An anchored or nested element with the `Memento` or `Promise` classification is
+  deleted with its anchor or parent only if the request sets `forLineage`. If not, it is kept and lineage
+  requests can still read it. One that is only linked to the graph is always kept.
 * **Refusals change nothing.** A database schema with tables cannot be deleted without cascade, and the
   refusal leaves every element in place.
 * **More than one page of members.** An anchor with more members than one page holds is still deleted
