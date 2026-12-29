@@ -143,10 +143,16 @@ loadScripts(document, 'script');</script>
 <div class="block">Return the canonical data type for a native type name such as "varchar(20)", "timestamp with time zone",
  "array&lt;string&gt;" or "INTEGER[]".</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="TypeEmbeddedAttributeProperties.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.properties.schema">TypeEmbeddedAttributeProperties</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#getTypeEmbeddedAttributeProperties(org.odpi.openmetadata.frameworks.openmetadata.types.DataType,java.lang.String)" class="member-name-link">getTypeEmbeddedAttributeProperties</a><wbr>(<a href="../../types/DataType.html" title="enum class in org.odpi.openmetadata.frameworks.openmetadata.types">DataType</a>&nbsp;dataType,
- <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;nativeTypeName)</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="../../types/DataType.html" title="enum class in org.odpi.openmetadata.frameworks.openmetadata.types">DataType</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#getDataTypeFromOpenAPI(java.lang.String,java.lang.String)" class="member-name-link">getDataTypeFromOpenAPI</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;type,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;format)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Return the canonical data type for a value described by an OpenAPI specification.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="TypeEmbeddedAttributeProperties.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.properties.schema">TypeEmbeddedAttributeProperties</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#getTypeEmbeddedAttributeProperties(org.odpi.openmetadata.frameworks.openmetadata.types.DataType,java.lang.String)" class="member-name-link">getTypeEmbeddedAttributeProperties</a><wbr>(<a href="../../types/DataType.html" title="enum class in org.odpi.openmetadata.frameworks.openmetadata.types">DataType</a>&nbsp;dataType,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;nativeTypeName)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Return the properties that describe the data type of a column.</div>
 </div>
 </div>
@@ -217,6 +223,21 @@ loadScripts(document, 'script');</script>
 <dd><code>nativeTypeName</code> - name of the type in the database or data catalog</dd>
 <dt>Returns:</dt>
 <dd>data type, or null if there is no type name; OBJECT if the name is not recognized</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="getDataTypeFromOpenAPI(java.lang.String,java.lang.String)">
+<h3>getDataTypeFromOpenAPI</h3>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="../../types/DataType.html" title="enum class in org.odpi.openmetadata.frameworks.openmetadata.types">DataType</a></span>&nbsp;<span class="element-name">getDataTypeFromOpenAPI</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;type,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;format)</span></div>
+<div class="block">Return the canonical data type for a value described by an OpenAPI specification.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>type</code> - type of the value: string, integer, number, boolean, array or object</dd>
+<dd><code>format</code> - optional format that refines the type, such as int64 or date-time (may be null)</dd>
+<dt>Returns:</dt>
+<dd>data type, or null if there is no type; OBJECT if the type is not recognized</dd>
 </dl>
 </section>
 </li>
