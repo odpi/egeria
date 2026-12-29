@@ -9,7 +9,7 @@ The GenericHandlersAuditCode is used to define the message content for the OMRS 
 |  |  |
 |---|---|
 | **Type of message** | Audit log messages |
-| **Number of messages** | 19 |
+| **Number of messages** | 20 |
 | **Message identifiers begin** | `OMAG-GENERIC-HANDLERS-` |
 | **Java class** | `org.odpi.openmetadata.commonservices.generichandlers.ffdc.GenericHandlersAuditCode` |
 | **Module** | [open-metadata-implementation/common-services/generic-handlers](../../open-metadata-implementation/common-services/generic-handlers) |
@@ -39,6 +39,7 @@ The GenericHandlersAuditCode is used to define the message content for the OMRS 
 | [OMAG-GENERIC-HANDLERS-0028](#omag-generic-handlers-0028) | INFO | Method {0} was unable to receive list of entities due to a {1} exception with message {2} |
 | [OMAG-GENERIC-HANDLERS-0029](#omag-generic-handlers-0029) | INFO | Method {0} detected multiple {1} entities with a {2} of {3}; they have been linked with PeerDuplicateLink relationships with a status of DISCOVERED.  The entities are {4} |
 | [OMAG-GENERIC-HANDLERS-0030](#omag-generic-handlers-0030) | ERROR | Method {0} was unable to link the duplicate entities {1} with PeerDuplicateLink relationships due to a {2} exception with message {3} |
+| [OMAG-GENERIC-HANDLERS-0034](#omag-generic-handlers-0034) | INFO | Method {0} left {1} element {2} unchanged when processing {3} element {4} because user {5} is not permitted to delete it |
 
 ----
 
@@ -456,6 +457,28 @@ The duplicate entities were detected but they have not been linked together, so 
 **User action**
 
 Use the details of the exception to determine why the relationships could not be created.  The duplicates themselves are listed in the message and can be linked manually.
+
+
+----
+
+### OMAG-GENERIC-HANDLERS-0034
+
+> Method {0} left {1} element {2} unchanged when processing {3} element {4} because user {5} is not permitted to delete it
+
+|  |  |
+|---|---|
+| **Java constant** | `GenericHandlersAuditCode.RETAINED_PROTECTED_ELEMENT` |
+| **Severity** | INFO - The server is providing information about its normal operation. |
+| **Message inserts** | `{0}`, `{1}`, `{2}`, `{3}`, `{4}`, `{5}` |
+| **Further reading** | <https://egeria-project.org/concepts/security-access-control/> |
+
+**System action**
+
+The element would have been deleted, archived, purged or restored along with the other element.  However, it is governed by different zones or ownership, and these do not permit the user to delete it.  The request continues with the rest of the elements.
+
+**User action**
+
+No action is needed if the element is meant to be protected.  Otherwise, ask a user that is permitted to delete the element to make the request on it.  To make a request to delete or archive elements fail if any of them are protected, set strictDelete to true in the delete options.
 
 
 ----

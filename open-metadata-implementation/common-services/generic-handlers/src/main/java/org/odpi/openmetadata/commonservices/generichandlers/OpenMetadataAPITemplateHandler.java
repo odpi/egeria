@@ -564,8 +564,8 @@ public class OpenMetadataAPITemplateHandler<B> extends OpenMetadataAPIGenericHan
             if (!newClassificationMap.isEmpty())
             {
                 /*
-                 * The zones copied from the template, or supplied by the caller, govern the new element ahead of
-                 * its anchor's zones.  If the new element is its own anchor, its ownership is recorded too.
+                 * If the new element is its own anchor, the zones and ownership copied from the template, or supplied by the
+                 * caller, are recorded in its Anchors classification.
                  */
                 newClassifications = AnchorsZoneMembership.alignNewClassifications(new ArrayList<>(newClassificationMap.values()),
                                                                                    repositoryHelper,

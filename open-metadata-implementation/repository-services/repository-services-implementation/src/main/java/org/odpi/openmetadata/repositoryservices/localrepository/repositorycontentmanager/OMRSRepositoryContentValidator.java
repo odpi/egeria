@@ -4907,11 +4907,18 @@ public class OMRSRepositoryContentValidator implements OMRSRepositoryValidator
             {
                 SearchProperties searchProperties = condition.getMatchProperties();
                 boolean classificationMatches = false;
+                boolean overridden = false;
                 if (entity.getClassifications() != null)
                 {
                     for (Classification classification : entity.getClassifications())
                     {
-                        if (this.isATypeOf(sourceName, classification, conditionClassificationName, localMethodName))
+                        if ((condition.getOverridingClassification() != null) && (classification != null) &&
+                                (condition.getOverridingClassification().equals(classification.getName())))
+                        {
+                            overridden = true;
+                            classificationMatches = verifyMatchingInstancePropertyValues(searchProperties, null, classification, classification.getProperties());
+                        }
+                        else if ((! overridden) && (this.isATypeOf(sourceName, classification, conditionClassificationName, localMethodName)))
                         {
                             classificationMatches = verifyMatchingInstancePropertyValues(searchProperties, null, classification, classification.getProperties());
                         }

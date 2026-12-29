@@ -9,6 +9,8 @@ import org.odpi.openmetadata.adapters.connectors.unitycatalog.controls.UnityCata
 import org.odpi.openmetadata.adapters.connectors.unitycatalog.ffdc.UCAuditCode;
 import org.odpi.openmetadata.adapters.connectors.unitycatalog.ffdc.UCErrorCode;
 import org.odpi.openmetadata.adapters.connectors.unitycatalog.properties.BasicElementProperties;
+import org.odpi.openmetadata.adapters.connectors.unitycatalog.properties.ColumnTypeName;
+import org.odpi.openmetadata.adapters.connectors.unitycatalog.properties.DataFieldInfo;
 import org.odpi.openmetadata.adapters.connectors.unitycatalog.properties.ElementBase;
 import org.odpi.openmetadata.adapters.connectors.unitycatalog.resource.OSSUnityCatalogResourceConnector;
 import org.odpi.openmetadata.frameworks.auditlog.AuditLog;
@@ -31,7 +33,10 @@ import org.odpi.openmetadata.frameworks.openmetadata.ffdc.InvalidParameterExcept
 import org.odpi.openmetadata.frameworks.openmetadata.ffdc.PropertyServerException;
 import org.odpi.openmetadata.frameworks.openmetadata.ffdc.UserNotAuthorizedException;
 import org.odpi.openmetadata.frameworks.openmetadata.mapper.PropertyFacetValidValues;
+import org.odpi.openmetadata.frameworks.openmetadata.metadataelements.ElementHeader;
 import org.odpi.openmetadata.frameworks.openmetadata.metadataelements.OpenMetadataRootElement;
+import org.odpi.openmetadata.frameworks.openmetadata.metadataelements.RelatedMetadataElementSummary;
+import org.odpi.openmetadata.frameworks.openmetadata.metadataelements.RelatedMetadataHierarchySummary;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.OpenMetadataElement;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.AnchorsProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.RelationshipBeanProperties;
@@ -40,8 +45,10 @@ import org.odpi.openmetadata.frameworks.openmetadata.properties.externalidentifi
 import org.odpi.openmetadata.frameworks.openmetadata.properties.externalidentifiers.ExternalIdProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.propertyfacets.PropertyFacetProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.propertyfacets.ReferenceableFacetProperties;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.schema.NativeDataTypeMapper;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.schema.SchemaAttributeProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.schema.SchemaTypeProperties;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.schema.TypeEmbeddedAttributeProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.search.PropertyHelper;
 import org.odpi.openmetadata.frameworks.openmetadata.search.QueryOptions;
 import org.odpi.openmetadata.frameworks.openmetadata.types.OpenMetadataProperty;
@@ -496,13 +503,13 @@ public abstract class OSSUnityCatalogInsideCatalogSyncBase extends AuditLoggingB
      *
      * @param schemaAttributeClient client to search with
      * @param qualifiedName unique name to search for
-     * @return GUID of the matching schema attribute, or null if not found
+     * @return the schema attribute, or null if it does not exist
      * @throws InvalidParameterException one of the parameters is not correct
      * @throws UserNotAuthorizedException the connector's userId is not able to work with open metadata
      * @throws PropertyServerException there is an issue with one of the open metadata repositories
      */
-    protected String findExistingSchemaAttribute(SchemaAttributeClient schemaAttributeClient,
-                                                 String                qualifiedName) throws InvalidParameterException,
+    protected OpenMetadataRootElement findExistingSchemaAttribute(SchemaAttributeClient schemaAttributeClient,
+                                                                  String                qualifiedName) throws InvalidParameterException,
                                                                                              UserNotAuthorizedException,
                                                                                              PropertyServerException
     {
@@ -516,7 +523,7 @@ public abstract class OSSUnityCatalogInsideCatalogSyncBase extends AuditLoggingB
                 {
                     if (qualifiedName.equals(schemaAttributeProperties.getQualifiedName()))
                     {
-                        return element.getElementHeader().getGUID();
+                        return element;
                     }
                 }
             }
@@ -525,6 +532,138 @@ public abstract class OSSUnityCatalogInsideCatalogSyncBase extends AuditLoggingB
         return null;
     }
 
+
+
+    /**
+     * Correct the data types of the columns, or parameters, of an element that has not changed in Unity Catalog.  Those that
+     * were catalogued by earlier releases have Unity Catalog's name for the data type.  Nothing is written if they are correct.
+     *
+     * @param schemaAttributeClient client for the type of schema attribute
+     * @param memberElement table or function retrieved from open metadata
+     * @param parentQualifiedName qualified name of the element that the names of the columns, or parameters, begin with
+     * @param dataFields columns or parameters from Unity Catalog
+     * @throws InvalidParameterException one of the parameters is not correct
+     * @throws UserNotAuthorizedException the connector's userId is not able to work with open metadata
+     * @throws PropertyServerException there is an issue with one of the open metadata repositories
+     */
+    protected void maintainDataTypes(SchemaAttributeClient         schemaAttributeClient,
+                                     MemberElement                 memberElement,
+                                     String                        parentQualifiedName,
+                                     List<? extends DataFieldInfo> dataFields) throws InvalidParameterException,
+                                                                                      UserNotAuthorizedException,
+                                                                                      PropertyServerException
+    {
+        /*
+         * Elements that came from open metadata, rather than Unity Catalog, are maintained by their owner.
+         */
+        if ((dataFields == null) ||
+            (! metadataCollectionGUID.equals(memberElement.getElement().getElementHeader().getOrigin().getHomeMetadataCollectionId())))
+        {
+            return;
+        }
+
+        /*
+         * The columns are normally retrieved with their table, which saves a request for each one.
+         */
+        Map<String, ElementHeader> knownSchemaAttributes = new HashMap<>();
+
+        this.addSchemaAttributes(memberElement.getRootSchemaType(), knownSchemaAttributes);
+
+        for (DataFieldInfo dataField : dataFields)
+        {
+            if (dataField != null)
+            {
+                String        qualifiedName   = parentQualifiedName + "::" + dataField.getName();
+                ElementHeader schemaAttribute = knownSchemaAttributes.get(qualifiedName);
+
+                if (schemaAttribute == null)
+                {
+                    OpenMetadataRootElement element = this.findExistingSchemaAttribute(schemaAttributeClient, qualifiedName);
+
+                    if (element != null)
+                    {
+                        schemaAttribute = element.getElementHeader();
+                    }
+                }
+
+                schemaAttributeClient.maintainDataType(schemaAttribute, getDataTypeProperties(dataField));
+            }
+        }
+    }
+
+
+    /**
+     * Add the schema attributes that are nested in a schema element to the map.
+     *
+     * @param schemaElement schema element retrieved from open metadata (may be null)
+     * @param schemaAttributes map from qualified name to header
+     */
+    private void addSchemaAttributes(RelatedMetadataElementSummary schemaElement,
+                                     Map<String, ElementHeader>    schemaAttributes)
+    {
+        if (schemaElement == null)
+        {
+            return;
+        }
+
+        if (schemaElement.getRelatedElement().getProperties() instanceof SchemaAttributeProperties schemaAttributeProperties)
+        {
+            schemaAttributes.put(schemaAttributeProperties.getQualifiedName(), schemaElement.getRelatedElement().getElementHeader());
+        }
+
+        if ((schemaElement instanceof RelatedMetadataHierarchySummary hierarchy) && (hierarchy.getNestedElements() != null))
+        {
+            for (RelatedMetadataElementSummary nestedElement : hierarchy.getNestedElements())
+            {
+                this.addSchemaAttributes(nestedElement, schemaAttributes);
+            }
+        }
+    }
+
+
+    /**
+     * Return the properties that describe the data type of a column or function parameter.  Unity Catalog has one name for
+     * each kind of type, and the full definition as text.  The text is only needed for the types that have extra detail.
+     *
+     * @param dataField column or parameter from Unity Catalog
+     * @return classification properties, or null if Unity Catalog did not supply the type
+     */
+    static TypeEmbeddedAttributeProperties getDataTypeProperties(DataFieldInfo dataField)
+    {
+        String typeName = dataField.getType_name();
+        String typeText = dataField.getType_text();
+
+        if ((typeName == null) || (typeName.isBlank()))
+        {
+            typeName = typeText;
+        }
+
+        if (typeName == null)
+        {
+            return null;
+        }
+
+        String fullTypeName = typeName;
+
+        if ((typeText != null) && (! typeText.isBlank()))
+        {
+            fullTypeName = typeText;
+
+            if ((ColumnTypeName.ARRAY.getValue().equalsIgnoreCase(typeName)) ||
+                (ColumnTypeName.MAP.getValue().equalsIgnoreCase(typeName)) ||
+                (ColumnTypeName.CHAR.getValue().equalsIgnoreCase(typeName)))
+            {
+                typeName = typeText;
+            }
+        }
+
+        /*
+         * A Unity Catalog TIMESTAMP is a point in time.  The type with no time zone is TIMESTAMP_NTZ.
+         */
+        typeName = typeName.toLowerCase(Locale.ROOT).replaceAll("\\btimestamp\\b", "timestamp_ltz");
+
+        return NativeDataTypeMapper.getTypeEmbeddedAttributeProperties(NativeDataTypeMapper.getDataTypeFromName(typeName), fullTypeName);
+    }
 
 
     /**

@@ -33,9 +33,10 @@ public enum AccessOperation
     UPDATE_PROPERTIES(2, "UpdateProperties", "The user requests to change the properties of the metadata element in the catalog."),
 
     /**
-     * The user requests to change the status of the metadata element in the catalog.
+     * The user requests to change the status of the metadata element in the catalog - for example, its content status,
+     * deployment status or activity status.
      */
-    UPDATE_STATUS(3, "Update", "The user requests to change the status of the metadata element in the catalog."),
+    UPDATE_STATUS(3, "UpdateStatus", "The user requests to change the status of the metadata element in the catalog - for example, its content status, deployment status or activity status."),
 
     /**
      * The user requests to remove the metadata element from the catalog (archive, soft-delete or purge).
@@ -53,14 +54,14 @@ public enum AccessOperation
     DETACH           (6,   "Detach",          "The user requests to detach a non-anchored element from the metadata element in the catalog."),
 
     /**
-     * The user requests to attach an anchored element to the metadata element in the catalog.
+     * The user requests to add an element that is anchored to the metadata element in the catalog.
      */
-    ADD_MEMBER(7, "AddMember", "The user requests to attach an anchored element to the metadata element in the catalog."),
+    ADD_TO_ANCHOR(7, "AddToAnchor", "The user requests to add an element that is anchored to the metadata element in the catalog."),
 
     /**
-     * The user requests to remove an anchored element from the metadata element in the catalog.
+     * The user requests to delete an element that is anchored to the metadata element in the catalog.
      */
-    DELETE_MEMBER(8, "DeleteMember", "The user requests to remove an anchored element from the metadata element in the catalog."),
+    DELETE_FROM_ANCHOR(8, "DeleteFromAnchor", "The user requests to delete an element that is anchored to the metadata element in the catalog."),
 
     /**
      * The user requests to attach feedback elements (comments, tags, likes, reviews) to the metadata element in the catalog.
@@ -85,12 +86,23 @@ public enum AccessOperation
     /**
      * The user requests to publish the metadata element.  This is a special type of classification that potentially changes the governance zones.
      */
-    PUBLISH(13, "Publish", "The user requests to publish the metadata element.  This is a special type of classification that potentially changes the governance zones."),
+    PUBLISH(13, "Publish", "The user requests to publish or withdraw the metadata element.  This is a special type of classification that potentially changes the governance zones."),
 
     /**
-     * This means any possible operation.
+     * The user requests to link another element to the metadata element, without changing it - for example, adding it to a collection.
+     * A security access control with no list for this operation uses its READ list.
      */
-    DEFAULT(99, "Any", "This means any possible operation."),
+    ATTACH_TO(14, "AttachTo", "The user requests to link another element to the metadata element, without changing it - for example, adding it to a collection.  A security access control with no list for this operation uses its READ list."),
+
+    /**
+     * The user requests to retrieve the previous versions of the metadata element, or of one of its classifications.
+     */
+    HISTORY_READ(15, "HistoryRead", "The user requests to retrieve the previous versions of the metadata element, or of one of its classifications."),
+
+    /**
+     * This means any other possible operation.
+     */
+    DEFAULT(99, "Any", "This means any other possible operation."),
 
     ;
 

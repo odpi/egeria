@@ -338,4 +338,50 @@ public class BitolRoundTripFVT
         assertEquals(dataProduct.getId(), regenerated.getId(), "The regenerated document in the store has a different id.");
         assertEquals(dataProduct.getInputPorts().size(), regenerated.getInputPorts().size(), "The regenerated document in the store has a different number of input ports.");
     }
+
+
+    @Test
+    @Order(5)
+    @DisplayName("Retiring a data product removes it from the catalog along with its ports")
+    public void testRetiredDataProductIsRemoved() throws Exception
+    {
+        IntegrationDaemon integrationDaemon = OMAGPlatformExtension.getIntegrationDaemonClient();
+        OpenMetadataStore openMetadataStore = ConnectorContextFactory.newContext().getOpenMetadataStore();
+
+        /*
+         * A copy of the sample product is used so that the original is left in the catalog.
+         */
+        String      sampleDocument = BitolFvtTestSupport.readSampleDocument(PRODUCT_DOCUMENT);
+        String      sampleId       = BitolDocumentFormatter.parseDataProduct(sampleDocument).getId();
+        String      rawDocument    = sampleDocument.replace(sampleId, sampleId + "-to-retire");
+        DataProduct dataProduct    = BitolDocumentFormatter.parseDataProduct(rawDocument);
+        String      productName    = qualifiedName(dataProduct);
+        String      componentName  = productName + "::" + OpenMetadataType.SOLUTION_COMPONENT.typeName;
+
+        integrationDaemon.publishDataProduct(rawDocument);
+
+        BitolFvtTestSupport.waitForElement(openMetadataStore, productName, "Cataloguing the product to retire");
+        BitolFvtTestSupport.waitForElement(openMetadataStore, componentName, "Cataloguing the ports of the product to retire");
+
+        String retiredDocument = rawDocument.replaceFirst("(?m)^status:.*$", "status: retired");
+
+        assertEquals("retired", BitolDocumentFormatter.parseDataProduct(retiredDocument).getStatus(), "The sample document has no status to change.");
+
+        integrationDaemon.publishDataProduct(retiredDocument);
+
+        for (String removedName : List.of(productName, componentName))
+        {
+            BitolFvtTestSupport.waitFor("Removing " + removedName, () ->
+            {
+                try
+                {
+                    return openMetadataStore.getMetadataElementByUniqueName(removedName, "qualifiedName") == null;
+                }
+                catch (Exception error)
+                {
+                    return false;
+                }
+            });
+        }
+    }
 }

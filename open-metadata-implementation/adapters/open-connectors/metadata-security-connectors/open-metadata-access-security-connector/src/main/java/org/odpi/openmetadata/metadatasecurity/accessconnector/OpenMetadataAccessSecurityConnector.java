@@ -1194,6 +1194,15 @@ public class OpenMetadataAccessSecurityConnector extends OpenMetadataSecurityCon
                                 {
                                     return associatedSecurityList.get(operation.name());
                                 }
+
+                                /*
+                                 * Linking to an element does not change it, so anyone who can read it can do so unless the zone says otherwise.
+                                 */
+                                if ((operation == AccessOperation.ATTACH_TO) && (associatedSecurityList.get(AccessOperation.READ.name()) != null))
+                                {
+                                    return associatedSecurityList.get(AccessOperation.READ.name());
+                                }
+
                                 if (associatedSecurityList.get(AccessOperation.DEFAULT.name()) != null)
                                 {
                                     return associatedSecurityList.get(AccessOperation.DEFAULT.name());
@@ -1736,13 +1745,14 @@ public class OpenMetadataAccessSecurityConnector extends OpenMetadataSecurityCon
 
 
     /**
-     * Validate that the user is an owner of the entity.  If no ownership classification
-     * is assigned to the element, then the user is considered to be an owner.
+     * Validate that the user is an owner of the entity.  If no ownership classification is assigned to the element then
+     * it has no owners, and so the user is not one.  If there is an ownership classification that does not list
+     * any userIds then everyone is an owner.
      *
      * @param userId user id
      * @param classifications list of classifications
      * @param repositoryHelper repository helper
-     * @return true if user is owner or there is no owner
+     * @return true if the element has ownership and either it names this user, or it does not name any users
      */
     private boolean isUserAnOwner(String               userId,
                                   List<Classification> classifications,
@@ -1761,15 +1771,12 @@ public class OpenMetadataAccessSecurityConnector extends OpenMetadataSecurityCon
                                                                                   classification.getProperties(),
                                                                                   methodName);
 
-                    if ((owners != null) && (! owners.contains(userId)))
-                    {
-                        return false;
-                    }
+                    return (owners == null) || (owners.isEmpty()) || (owners.contains(userId));
                 }
             }
         }
 
-        return true;
+        return false;
     }
 
 
@@ -1968,6 +1975,34 @@ public class OpenMetadataAccessSecurityConnector extends OpenMetadataSecurityCon
 
 
     /**
+     * Tests for whether a specific user should have the right to retrieve the previous versions of an element, or of its
+     * classifications.  The user has already been checked to be able to read the current version.
+     *
+     * @param userId identifier of user
+     * @param requestedEntity element whose history is requested
+     * @param anchorEntity anchor of the requested entity - this may be the requested entity itself, or null if it is unanchored
+     * @param repositoryHelper helper for OMRS objects
+     * @param serviceName calling service
+     * @param methodName calling method
+     * @throws InvalidParameterException the element is invisible to the requesting user
+     * @throws UserNotAuthorizedException the user is not authorized to retrieve the history of this element
+     * @throws PropertyServerException unable to retrieve necessary information to make the decision
+     */
+    @Override
+    public void validateUserForElementHistoryRead(String               userId,
+                                                  EntityDetail         requestedEntity,
+                                                  EntityDetail         anchorEntity,
+                                                  OMRSRepositoryHelper repositoryHelper,
+                                                  String               serviceName,
+                                                  String               methodName) throws UserNotAuthorizedException,
+                                                                                          InvalidParameterException,
+                                                                                          PropertyServerException
+    {
+        this.validateGoverningZoneAccess(userId, requestedEntity, anchorEntity, AccessOperation.HISTORY_READ, repositoryHelper, serviceName, methodName);
+    }
+
+
+    /**
      * Tests for whether a specific user should have the right to update the properties of an element.
      *
      * @param userId identifier of user
@@ -2014,7 +2049,7 @@ public class OpenMetadataAccessSecurityConnector extends OpenMetadataSecurityCon
      *
      * @param userId           identifier of user
      * @param originalEntity   original entity details
-     * @param newStatus        new value for status
+     * @param newEntityProperties        new properties, including the new status
      * @param repositoryHelper helper for OMRS objects
      * @param serviceName      calling service
      * @param methodName       calling method
@@ -2025,7 +2060,7 @@ public class OpenMetadataAccessSecurityConnector extends OpenMetadataSecurityCon
     @Override
     public void validateUserForElementStatusUpdate(String               userId,
                                                    EntityDetail         originalEntity,
-                                                   InstanceStatus       newStatus,
+                                                   InstanceProperties   newEntityProperties,
                                                    OMRSRepositoryHelper repositoryHelper,
                                                    String               serviceName,
                                                    String               methodName) throws UserNotAuthorizedException,
@@ -2104,6 +2139,100 @@ public class OpenMetadataAccessSecurityConnector extends OpenMetadataSecurityCon
                                            attachingEntity.getGUID(),
                                            attachingEntity.getType().getTypeDefName(),
                                            methodName);
+        }
+    }
+
+
+    /**
+     * Tests for whether a specific user should have the right to link another element to this one.  This element is not changed by
+     * the request - for example, it is being added to a collection.  As with a read, the element's
+     * own zones are used if it has any, otherwise its anchor's zones are used.
+     *
+     * @param userId           identifier of user
+     * @param requestedEntity  element that is being linked to
+     * @param anchorEntity     anchor of the requested entity - this may be the requested entity itself, or null if it is unanchored
+     * @param relationshipName name of the relationship
+     * @param repositoryHelper helper for OMRS objects
+     * @param serviceName      calling service
+     * @param methodName       calling method
+     * @throws InvalidParameterException  one of the elements is invisible to the requesting user.
+     * @throws UserNotAuthorizedException the requesting user is not authorized to issue this request.
+     * @throws PropertyServerException unable to retrieve necessary information to make the decision.
+     */
+    @Override
+    public void validateUserForElementAttachTo(String               userId,
+                                               EntityDetail         requestedEntity,
+                                               EntityDetail         anchorEntity,
+                                               String               relationshipName,
+                                               OMRSRepositoryHelper repositoryHelper,
+                                               String               serviceName,
+                                               String               methodName) throws UserNotAuthorizedException,
+                                                                                       InvalidParameterException,
+                                                                                       PropertyServerException
+    {
+        this.validateGoverningZoneAccess(userId, requestedEntity, anchorEntity, AccessOperation.ATTACH_TO, repositoryHelper, serviceName, methodName);
+    }
+
+
+    /**
+     * Check a request on an element that needs a single decision.  The element's own zones are used if it has any, otherwise its
+     * anchor's zones are used.
+     *
+     * @param userId           identifier of user
+     * @param requestedEntity  element that the request is for
+     * @param anchorEntity     anchor of the requested entity - this may be the requested entity itself, or null if it is unanchored
+     * @param operation        operation needed for the request
+     * @param repositoryHelper helper for OMRS objects
+     * @param serviceName      calling service
+     * @param methodName       calling method
+     * @throws InvalidParameterException  the element is invisible to the requesting user.
+     * @throws UserNotAuthorizedException the requesting user is not authorized to issue this request.
+     * @throws PropertyServerException unable to retrieve necessary information to make the decision.
+     */
+    private void validateGoverningZoneAccess(String               userId,
+                                             EntityDetail         requestedEntity,
+                                             EntityDetail         anchorEntity,
+                                             AccessOperation      operation,
+                                             OMRSRepositoryHelper repositoryHelper,
+                                             String               serviceName,
+                                             String               methodName) throws UserNotAuthorizedException,
+                                                                                     InvalidParameterException,
+                                                                                     PropertyServerException
+    {
+        if ((anchorEntity == null) ||
+                (repositoryHelper.getClassificationProperties(serviceName,
+                                                              requestedEntity.getClassifications(),
+                                                              OpenMetadataType.ZONE_MEMBERSHIP_CLASSIFICATION.typeName,
+                                                              methodName) != null))
+        {
+            if (! validateZoneAccess(userId,
+                                     requestedEntity.getClassifications(),
+                                     operation,
+                                     requestedEntity.getMaintainedBy(),
+                                     repositoryHelper,
+                                     serviceName,
+                                     methodName))
+            {
+                throwUnauthorizedElementAccess(userId,
+                                               operation.getName(),
+                                               requestedEntity.getGUID(),
+                                               requestedEntity.getType().getTypeDefName(),
+                                               methodName);
+            }
+        }
+        else if (! validateZoneAccess(userId,
+                                      anchorEntity.getClassifications(),
+                                      operation,
+                                      requestedEntity.getMaintainedBy(),
+                                      repositoryHelper,
+                                      serviceName,
+                                      methodName))
+        {
+            throwUnauthorizedAnchorAccess(userId,
+                                          operation.getName(),
+                                          anchorEntity.getType().getTypeDefName(),
+                                          anchorEntity.getGUID(),
+                                          methodName);
         }
     }
 
@@ -2437,7 +2566,7 @@ public class OpenMetadataAccessSecurityConnector extends OpenMetadataSecurityCon
 
 
     /**
-     * Tests for whether a specific user should have the right to create new elements as members of an anchor.
+     * Tests for whether a specific user should have the right to create a new element that is anchored to this anchor.
      *
      * @param userId identifier of user
      * @param anchorEntity element details
@@ -2462,7 +2591,7 @@ public class OpenMetadataAccessSecurityConnector extends OpenMetadataSecurityCon
          */
         if (validateZoneAccess(userId,
                                anchorEntity.getClassifications(),
-                               AccessOperation.CREATE,
+                               AccessOperation.ADD_TO_ANCHOR,
                                Collections.singletonList(userId),
                                repositoryHelper,
                                serviceName,
@@ -2472,7 +2601,7 @@ public class OpenMetadataAccessSecurityConnector extends OpenMetadataSecurityCon
         }
 
         throwUnauthorizedAnchorAccess(userId,
-                                      AccessOperation.CREATE.getName(),
+                                      AccessOperation.ADD_TO_ANCHOR.getName(),
                                       anchorEntity.getType().getTypeDefName(),
                                       anchorEntity.getGUID(),
                                       methodName);
@@ -2525,7 +2654,7 @@ public class OpenMetadataAccessSecurityConnector extends OpenMetadataSecurityCon
 
 
     /**
-     * Tests for whether a specific user should have the right to update the instance status of an element.
+     * Tests for whether a specific user should have the right to update the status of an element that belongs to an anchor.
      *
      * @param userId identifier of user
      * @param anchorEntity anchor details
@@ -2540,7 +2669,7 @@ public class OpenMetadataAccessSecurityConnector extends OpenMetadataSecurityCon
     public void validateUserForAnchorMemberStatusUpdate(String               userId,
                                                         EntityDetail         anchorEntity,
                                                         EntityDetail         originalEntity,
-                                                        InstanceStatus       newStatus,
+                                                        InstanceProperties   newEntityProperties,
                                                         OMRSRepositoryHelper repositoryHelper,
                                                         String               serviceName,
                                                         String               methodName) throws UserNotAuthorizedException,
@@ -2979,14 +3108,14 @@ public class OpenMetadataAccessSecurityConnector extends OpenMetadataSecurityCon
          */
         if (! validateZoneAccess(userId,
                                  anchorEntity.getClassifications(),
-                                 AccessOperation.DELETE_MEMBER,
+                                 AccessOperation.DELETE_FROM_ANCHOR,
                                  Collections.singletonList(userId),
                                  repositoryHelper,
                                  serviceName,
                                  methodName))
         {
             throwUnauthorizedAnchorAccess(userId,
-                                          AccessOperation.DELETE_MEMBER.getName(),
+                                          AccessOperation.DELETE_FROM_ANCHOR.getName(),
                                           anchorEntity.getType().getTypeDefName(),
                                           anchorEntity.getGUID(),
                                           methodName);
@@ -3081,14 +3210,14 @@ public class OpenMetadataAccessSecurityConnector extends OpenMetadataSecurityCon
          */
         if (! validateZoneAccess(userId,
                                  anchorEntity.getClassifications(),
-                                 AccessOperation.ADD_MEMBER,
+                                 AccessOperation.ADD_TO_ANCHOR,
                                  Collections.singletonList(userId),
                                  repositoryHelper,
                                  serviceName,
                                  methodName))
         {
             throwUnauthorizedAnchorAccess(userId,
-                                          AccessOperation.ADD_MEMBER.getName(),
+                                          AccessOperation.ADD_TO_ANCHOR.getName(),
                                           anchorEntity.getType().getTypeDefName(),
                                           anchorEntity.getGUID(),
                                           methodName);

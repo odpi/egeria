@@ -33,7 +33,8 @@ import static org.testng.Assert.assertThrows;
 /**
  * An element with the Memento or Promise classification can outlive its anchor.  A lineage request can still read it once the
  * anchor has been purged, and the security check is given the anchor's identity, zones and ownership that are recorded in the
- * element's Anchors classification.  Any other element, or any other request, is refused because the anchor is missing.
+ * element's Anchors classification.  The same record is used to read any element whose anchor is not known to this server, such as
+ * an element from another member of the cohort, as long as it includes the anchor's zones.
  */
 public class PurgedAnchorReadTest
 {
@@ -41,6 +42,7 @@ public class PurgedAnchorReadTest
 
     private final InstanceProperties zoneProperties = new InstanceProperties();
 
+    private RepositoryHandler                     repositoryHandler;
     private OMRSRepositoryHelper                  repositoryHelper;
     private OpenMetadataServerSecurityVerifier    securityVerifier;
     private OpenMetadataAPIGenericHandler<Object> handler;
@@ -48,9 +50,8 @@ public class PurgedAnchorReadTest
 
     @BeforeMethod public void setUp() throws Exception
     {
-        RepositoryHandler repositoryHandler = Mockito.mock(RepositoryHandler.class);
-
-        repositoryHelper = Mockito.mock(OMRSRepositoryHelper.class);
+        repositoryHandler = Mockito.mock(RepositoryHandler.class);
+        repositoryHelper  = Mockito.mock(OMRSRepositoryHelper.class);
 
         /*
          * The effective time makes these properties different from an empty set of properties.
@@ -113,7 +114,7 @@ public class PurgedAnchorReadTest
 
 
     /**
-     * The recorded ownership is available to the security check, which treats an anchor without any as owned by everyone.
+     * The recorded ownership is available to the security check, so that the owner of the purged anchor keeps their access.
      *
      * @throws Exception not expected
      */
@@ -132,12 +133,81 @@ public class PurgedAnchorReadTest
 
 
     /**
-     * The fallback is only for mementos and promises that are read for lineage.
+     * Ownership with no userIds is passed to the security check, so that it can tell it from an anchor with no ownership.
+     *
+     * @throws Exception not expected
+     */
+    @Test public void testRecordedOwnershipWithoutUserIds() throws Exception
+    {
+        EntityDetail member = this.getMember(OpenMetadataType.MEMENTO_CLASSIFICATION);
+
+        this.validate(member, List.of("secret"), new AnchorsOwnership(null, null, null, null), true);
+
+        assertEquals(this.getCheckedAnchor(member).getClassifications().get(1).getName(), OpenMetadataType.OWNERSHIP_CLASSIFICATION.typeName);
+    }
+
+
+    /**
+     * An element whose anchor is not known to this server is checked using the zones and ownership recorded in the element.
+     *
+     * @throws Exception not expected
+     */
+    @Test public void testUnknownAnchor() throws Exception
+    {
+        EntityDetail member = this.getMember(OpenMetadataType.CONFIDENTIALITY_CLASSIFICATION);
+
+        this.validate(member, List.of("secret"), new AnchorsOwnership("owner", null, null, List.of("owner")), false);
+
+        List<Classification> classifications = this.getCheckedAnchor(member).getClassifications();
+
+        assertEquals(classifications.get(0).getProperties(), zoneProperties);
+        assertEquals(classifications.get(1).getName(), OpenMetadataType.OWNERSHIP_CLASSIFICATION.typeName);
+
+        /*
+         * The same anchor is returned for an update, so that the caller can check the permission for the type of update.
+         */
+        OpenMetadataAPIAnchorHandler.AnchorIdentifiers anchorIdentifiers = new OpenMetadataAPIAnchorHandler.AnchorIdentifiers();
+
+        anchorIdentifiers.anchorGUID     = ANCHOR_GUID;
+        anchorIdentifiers.zoneMembership = List.of("secret");
+
+        Mockito.clearInvocations(securityVerifier);
+
+        EntityDetail updateAnchor = handler.validateAnchorGUID("testUser", member, anchorIdentifiers, true, true, false, false, false, null, "test");
+
+        assertEquals(updateAnchor.getClassifications().get(0).getProperties(), zoneProperties);
+        Mockito.verify(securityVerifier).validateUserForAnchorMemberRead(eq("testUser"), eq(updateAnchor), eq(member), eq(true), any(), any(), any());
+    }
+
+
+    /**
+     * An element can be left in place when its anchor is deleted.  It is checked using the zones recorded in the element.
+     * It is refused if it has no zones recorded, unless it has zones of its own.
+     *
+     * @throws Exception not expected
+     */
+    @Test public void testDeletedAnchor() throws Exception
+    {
+        Mockito.when(repositoryHandler.getEntityIncludingDeleted(any(), eq(ANCHOR_GUID), any())).thenReturn(new EntityDetail());
+
+        EntityDetail member = this.getMember(OpenMetadataType.CONFIDENTIALITY_CLASSIFICATION);
+
+        assertThrows(InvalidParameterException.class, () -> this.validate(member, null, false));
+        Mockito.verifyNoInteractions(securityVerifier);
+
+        this.validate(member, List.of("secret"), false);
+
+        assertEquals(this.getCheckedAnchor(member).getClassifications().get(0).getProperties(), zoneProperties);
+    }
+
+
+    /**
+     * A memento is only read for lineage.  Any other element is refused if it has no record of its anchor's zones.
      */
     @Test public void testOtherReadsAreRefused()
     {
         assertThrows(InvalidParameterException.class, () -> this.validate(this.getMember(OpenMetadataType.MEMENTO_CLASSIFICATION), List.of("secret"), false));
-        assertThrows(InvalidParameterException.class, () -> this.validate(this.getMember(OpenMetadataType.CONFIDENTIALITY_CLASSIFICATION), List.of("secret"), true));
+        assertThrows(InvalidParameterException.class, () -> this.validate(this.getMember(OpenMetadataType.CONFIDENTIALITY_CLASSIFICATION), null, true));
 
         Mockito.verifyNoInteractions(securityVerifier);
     }

@@ -24,9 +24,11 @@ dependencies {
     testRuntimeOnly project(':open-metadata-implementation:frameworks:open-governance-framework')
     testCompileOnly project(':open-metadata-implementation:frameworks:open-connector-framework')
     testRuntimeOnly project(':open-metadata-implementation:frameworks:open-connector-framework')
+    testRuntimeOnly project(':open-metadata-implementation:frameworks:open-integration-framework')
     testRuntimeOnly project(':open-metadata-implementation:adapters:open-connectors')
     testImplementation project(':open-metadata-test:open-metadata-ut')
     testImplementation 'org.testng:testng'
+    testImplementation 'org.mockito:mockito-core'
     compileOnly 'org.springframework:spring-core'
     compileOnly 'com.fasterxml.jackson.core:jackson-databind'
     compileOnly 'com.fasterxml.jackson.core:jackson-annotations'

@@ -76,7 +76,7 @@ public class MissingResourceResolverGovernanceActionConnectorTest
 
         when(governanceContext.getOpenMetadataStore()).thenReturn(openMetadataStore);
         when(governanceContext.getRequesterUserId()).thenReturn(STEWARD);
-        when(openMetadataStore.getDeleteOptions(false)).thenReturn(deleteOptions);
+        when(openMetadataStore.getDeleteOptions(true)).thenReturn(deleteOptions);
 
         configurationProperties = new HashMap<>();
 

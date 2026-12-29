@@ -215,12 +215,13 @@ public class SubscriptionCancellationFVT
      * left, deleted, at whatever status it had while it was running, and nobody looking back at it could tell
      * a cancellation that worked from one that died half-way.
      * <br>
-     * Looking back at it takes some doing.  A deleted element whose anchor has also been deleted is not
-     * returned by any read - not by a search that asks for deleted elements, and not by a request for its
-     * history - because a reader's right to see an element is decided by its anchor, and the anchor cannot be
-     * read either.  So the cancellation is reversed: restoring the subscription puts back everything the
-     * delete removed, in the state it was in when it went, and the engine action can then be read like any
-     * other.  It has to show a finished piece of work.
+     * The deleted engine action is only returned by a search that asks for deleted elements.  Its anchor has been
+     * deleted too, so the reader's right to see it is decided by the anchor's zones and ownership that are recorded
+     * in its Anchors classification.
+     * <br>
+     * The cancellation is then reversed: restoring the subscription puts back everything the delete removed, in
+     * the state it was in when it went, and the engine action can then be read like any other.  It has to show a
+     * finished piece of work.
      * <br>
      * This test runs last, because while it runs the subscription exists again - which is exactly what the
      * other tests in this class say it does not.  It removes the subscription again before it finishes.
@@ -232,9 +233,15 @@ public class SubscriptionCancellationFVT
     @DisplayName("The cancellation records its completion status before its engine action is deleted")
     void cancellationCompletesBeforeItsEngineActionIsDeleted() throws Exception
     {
-        assertTrue(cancellationEngineActions().isEmpty(),
-                   "The engine action that ran cancellation process " + cancellationProcessQualifiedName + " can still be"
-                           + " found after the cancellation, so it was not deleted with the subscription it is anchored to.");
+        List<OpenMetadataElement> deletedEngineActions = cancellationEngineActions();
+
+        assertEquals(1, deletedEngineActions.size(),
+                     "One engine action should have run cancellation process " + cancellationProcessQualifiedName + "; found "
+                             + deletedEngineActions.size() + ".");
+
+        assertEquals(ElementStatus.DELETED, deletedEngineActions.get(0).getStatus(),
+                     "The engine action that ran cancellation process " + cancellationProcessQualifiedName
+                             + " was not deleted with the subscription it is anchored to.");
 
         try
         {
@@ -249,6 +256,9 @@ public class SubscriptionCancellationFVT
 
             OpenMetadataElement engineAction   = engineActions.get(0);
             PropertyHelper      propertyHelper = new PropertyHelper();
+
+            assertEquals(ElementStatus.ACTIVE, engineAction.getStatus(),
+                         "The engine action was not restored with the subscription it is anchored to.");
 
             String activityStatus = propertyHelper.getEnumPropertySymbolicName("subscription-fvt",
                                                                                OpenMetadataProperty.ACTIVITY_STATUS.name,

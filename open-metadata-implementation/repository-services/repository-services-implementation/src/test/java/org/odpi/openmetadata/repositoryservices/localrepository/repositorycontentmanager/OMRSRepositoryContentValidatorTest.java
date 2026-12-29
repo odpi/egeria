@@ -19,13 +19,21 @@ import org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollec
 import org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.typedefs.TypeDefCategory;
 import org.odpi.openmetadata.repositoryservices.ffdc.exception.PropertyErrorException;
 import org.odpi.openmetadata.frameworks.openmetadata.ffdc.InvalidParameterException;
+import org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.instances.Classification;
+import org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.instances.EntityDetail;
+import org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.instances.InstanceAuditHeader;
+import org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.search.ClassificationCondition;
+import org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.search.SearchClassifications;
+import org.mockito.Mockito;
 import org.testng.annotations.Test;
 
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
+import static org.mockito.ArgumentMatchers.any;
 import static org.testng.Assert.assertEquals;
+import static org.testng.Assert.assertFalse;
 import static org.testng.Assert.assertSame;
 import static org.testng.Assert.assertTrue;
 import static org.testng.Assert.expectThrows;
@@ -470,5 +478,86 @@ public class OMRSRepositoryContentValidatorTest
         arrayValue.setArrayValues(elements);
 
         return arrayValue;
+    }
+
+
+    /**
+     * The conditions are tested on the overriding classification if the entity has it, whatever order the classifications are in.  The
+     * other classification is then ignored.
+     *
+     * @throws InvalidParameterException unexpected
+     */
+    @Test
+    public void testOverridingClassification() throws InvalidParameterException
+    {
+        OMRSRepositoryContentValidator validator = Mockito.spy(createValidator());
+
+        Mockito.doAnswer(invocation -> invocation.getArgument(2).equals(((Classification)invocation.getArgument(1)).getName()))
+               .when(validator).isATypeOf(any(), any(InstanceAuditHeader.class), any(), any());
+
+        PropertyCondition hasZones = new PropertyCondition();
+
+        hasZones.setProperty("zoneMembership");
+        hasZones.setOperator(PropertyComparisonOperator.NOT_NULL);
+
+        SearchProperties matchProperties = new SearchProperties();
+
+        matchProperties.setConditions(List.of(hasZones));
+
+        ClassificationCondition condition = new ClassificationCondition();
+
+        condition.setName("Anchors");
+        condition.setOverridingClassification("ZoneMembership");
+        condition.setMatchProperties(matchProperties);
+
+        SearchClassifications searchClassifications = new SearchClassifications();
+
+        searchClassifications.setConditions(List.of(condition));
+
+        Classification anchorsWithZones    = this.getClassification("Anchors", true);
+        Classification anchorsWithoutZones = this.getClassification("Anchors", false);
+        Classification ownZones            = this.getClassification("ZoneMembership", true);
+        Classification noOwnZones          = this.getClassification("ZoneMembership", false);
+
+        assertTrue(this.matches(validator, searchClassifications, anchorsWithZones));
+        assertFalse(this.matches(validator, searchClassifications, anchorsWithoutZones));
+        assertTrue(this.matches(validator, searchClassifications, anchorsWithoutZones, ownZones));
+        assertTrue(this.matches(validator, searchClassifications, ownZones, anchorsWithoutZones));
+        assertFalse(this.matches(validator, searchClassifications, anchorsWithZones, noOwnZones));
+        assertFalse(this.matches(validator, searchClassifications, noOwnZones, anchorsWithZones));
+    }
+
+
+    private boolean matches(OMRSRepositoryContentValidator validator,
+                            SearchClassifications          searchClassifications,
+                            Classification...              classifications) throws InvalidParameterException
+    {
+        EntityDetail entity = new EntityDetail();
+
+        entity.setClassifications(List.of(classifications));
+
+        return validator.verifyMatchingClassifications("test", searchClassifications, entity);
+    }
+
+
+    private Classification getClassification(String  name,
+                                             boolean hasZones)
+    {
+        Classification     classification = new Classification();
+        InstanceProperties properties     = new InstanceProperties();
+
+        if (hasZones)
+        {
+            PrimitivePropertyValue value = new PrimitivePropertyValue();
+
+            value.setPrimitiveDefCategory(PrimitiveDefCategory.OM_PRIMITIVE_TYPE_STRING);
+            value.setPrimitiveValue("zone");
+            properties.setProperty("zoneMembership", value);
+        }
+
+        classification.setName(name);
+        classification.setProperties(properties);
+
+        return classification;
     }
 }

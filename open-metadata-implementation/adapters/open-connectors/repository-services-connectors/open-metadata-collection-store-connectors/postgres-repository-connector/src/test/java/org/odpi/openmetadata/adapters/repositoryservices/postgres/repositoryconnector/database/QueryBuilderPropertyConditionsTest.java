@@ -254,6 +254,41 @@ public class QueryBuilderPropertyConditionsTest
     }
 
 
+    /**
+     * An overriding classification is selected instead of the named one if the entity has it.  The property conditions are listed once
+     * and apply to whichever is selected.  Listing them twice, or matching the overriding classification on its type name, was several times
+     * slower on a large repository.
+     *
+     * @throws Exception unexpected
+     */
+    @Test
+    public void testOverridingClassification() throws Exception
+    {
+        SearchProperties        matchProperties       = new SearchProperties();
+        ClassificationCondition condition             = new ClassificationCondition();
+        SearchClassifications   searchClassifications = new SearchClassifications();
+
+        matchProperties.setConditions(List.of(this.getCondition("zoneMembership", PropertyComparisonOperator.NOT_NULL, null)));
+        condition.setName("Anchors");
+        condition.setOverridingClassification("ZoneMembership");
+        condition.setMatchProperties(matchProperties);
+        searchClassifications.setMatchCriteria(MatchCriteria.NONE);
+        searchClassifications.setConditions(List.of(condition));
+
+        QueryBuilder queryBuilder = new QueryBuilder("classification", "classification_attribute_value", null, "TestRepository");
+
+        queryBuilder.setSearchClassifications(searchClassifications);
+
+        String clause = queryBuilder.getClassificationMembershipClause("entity.instance_guid").replaceAll("\\s+", " ");
+
+        assertTrue(clause.contains("(((classification.type_name like '%:Anchors:%' and not exists (select 1 from classification other_classification " +
+                                           "where other_classification.instance_guid = classification.instance_guid and (version_end_time is null) " +
+                                           "and (current_status != 'Deleted') and other_classification.classification_name = 'ZoneMembership' offset 0)) " +
+                                           "or classification.classification_name = 'ZoneMembership') and "), clause);
+        assertTrue(clause.indexOf("attribute_name = 'zoneMembership'") == clause.lastIndexOf("attribute_name = 'zoneMembership'"), clause);
+    }
+
+
     private String getClassificationMembershipClause(MatchCriteria propertyMatchCriteria, PropertyCondition... conditions) throws Exception
     {
         return this.getClassificationMembershipClause(MatchCriteria.NONE, propertyMatchCriteria, conditions);

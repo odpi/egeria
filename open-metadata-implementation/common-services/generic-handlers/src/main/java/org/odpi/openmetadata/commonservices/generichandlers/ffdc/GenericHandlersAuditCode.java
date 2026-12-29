@@ -239,6 +239,22 @@ public enum GenericHandlersAuditCode implements AuditLogMessageSet
                                       "themselves are listed in the message and can be linked manually.",
                               "https://egeria-project.org/features/duplicate-management/overview/"),
 
+    /**
+     * OMAG-GENERIC-HANDLERS-0034 - Method {0} left {1} element {2} unchanged when processing {3} element {4} because user {5} is not
+     * permitted to delete it
+     */
+    RETAINED_PROTECTED_ELEMENT("OMAG-GENERIC-HANDLERS-0034",
+                               AuditLogRecordSeverityLevel.INFO,
+                               "Method {0} left {1} element {2} unchanged when processing {3} element {4} because user {5} is not " +
+                                       "permitted to delete it",
+                               "The element would have been deleted, archived, purged or restored along with the other element.  However, it " +
+                                       "is governed by different zones or ownership, and these do not permit the user to delete it.  The " +
+                                       "request continues with the rest of the elements.",
+                               "No action is needed if the element is meant to be protected.  Otherwise, ask a user that is permitted to " +
+                                       "delete the element to make the request on it.  To make a request to delete or archive elements fail " +
+                                       "if any of them are protected, set strictDelete to true in the delete options.",
+                               "https://egeria-project.org/concepts/security-access-control/"),
+
     ;
 
     private final String                      logMessageId;

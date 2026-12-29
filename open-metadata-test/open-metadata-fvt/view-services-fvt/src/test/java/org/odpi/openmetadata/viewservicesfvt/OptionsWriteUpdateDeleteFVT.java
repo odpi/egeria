@@ -177,7 +177,7 @@ public class OptionsWriteUpdateDeleteFVT
 
 
     /**
-     * cascadedDelete=false refuses to delete a folder that still holds a file (OMAG-GENERIC-HANDLERS-403-005) and
+     * cascadedDelete=false refuses to delete or archive a folder that still holds a file (OMAG-GENERIC-HANDLERS-403-005) and
      * leaves both in place; cascadedDelete=true deletes the folder and the file in it.
      */
     @Test
@@ -201,6 +201,12 @@ public class OptionsWriteUpdateDeleteFVT
 
         assertNotNull(rawOrNull(folder, new GetRequestBody()), "the refused delete removed the folder");
         assertNotNull(rawOrNull(file, new GetRequestBody()), "the refused delete removed the file");
+
+        noCascade.setDeleteMethod(DeleteMethod.ARCHIVE);
+
+        assertRefused(assetMaker, "/assets/" + folder + "/delete", noCascade, DEPENDENT_ELEMENTS_FOUND);
+
+        assertNotNull(rawOrNull(folder, new GetRequestBody()), "the refused archive removed the folder");
 
         DeleteElementRequestBody cascade = new DeleteElementRequestBody();
 

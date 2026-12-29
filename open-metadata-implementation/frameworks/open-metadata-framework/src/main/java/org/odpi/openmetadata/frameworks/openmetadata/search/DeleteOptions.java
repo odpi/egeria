@@ -25,6 +25,7 @@ import static com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.PUBLIC_
 public class DeleteOptions extends MetadataSourceOptions
 {
     private boolean             cascadedDelete    = false;
+    private boolean             strictDelete      = false;
     private DeleteMethod        deleteMethod      = DeleteMethod.LOOK_FOR_LINEAGE;
     private Date                archiveDate       = null;
     private String              archiveProcess    = null;
@@ -52,6 +53,7 @@ public class DeleteOptions extends MetadataSourceOptions
         if (template != null)
         {
             cascadedDelete = template.getCascadedDelete();
+            strictDelete = template.getStrictDelete();
             deleteMethod = template.getDeleteMethod();
             archiveDate = template.getArchiveDate();
             archiveProcess = template.getArchiveProcess();
@@ -72,11 +74,11 @@ public class DeleteOptions extends MetadataSourceOptions
 
 
     /**
-     * Return flag to indicate whether the delete extends to related elements.  For a soft delete, false (the default)
-     * means the delete fails if the element has dependent elements that are not anchored to it (such as the members of a
-     * collection), and true means those dependent elements are deleted too.  For a purge, true means the elements
-     * anchored to the element are purged with it, and false means only the element itself is purged.  Elements
-     * anchored to the element are always deleted or archived with it, whatever this flag's value.
+     * Return flag to indicate whether the delete extends to related elements.  True means that the elements nested in the
+     * element that are not anchored to it (such as the members of a collection) are deleted, archived or purged too.
+     * False (the default) means that a soft delete or an archive fails if there are any of these nested elements.
+     * Elements anchored to the element are always deleted or archived with it, whatever this flag's value.  A purge only
+     * takes the anchored elements if this flag is true; otherwise only the element itself is purged.
      *
      * @return boolean
      */
@@ -87,11 +89,11 @@ public class DeleteOptions extends MetadataSourceOptions
 
 
     /**
-     * Set up flag to indicate whether the delete extends to related elements.  For a soft delete, false (the default)
-     * means the delete fails if the element has dependent elements that are not anchored to it (such as the members of a
-     * collection), and true means those dependent elements are deleted too.  For a purge, true means the elements
-     * anchored to the element are purged with it, and false means only the element itself is purged.  Elements
-     * anchored to the element are always deleted or archived with it, whatever this flag's value.
+     * Set up flag to indicate whether the delete extends to related elements.  True means that the elements nested in the
+     * element that are not anchored to it (such as the members of a collection) are deleted, archived or purged too.
+     * False (the default) means that a soft delete or an archive fails if there are any of these nested elements.
+     * Elements anchored to the element are always deleted or archived with it, whatever this flag's value.  A purge only
+     * takes the anchored elements if this flag is true; otherwise only the element itself is purged.
      *
      * @param cascadedDelete boolean
      */
@@ -99,6 +101,34 @@ public class DeleteOptions extends MetadataSourceOptions
     public void setCascadedDelete(boolean cascadedDelete)
     {
         this.cascadedDelete = cascadedDelete;
+    }
+
+
+    /**
+     * Return flag to indicate what happens if the user is not permitted to delete one of the anchored or nested elements that would be
+     * deleted, archived or purged along with the element.  False (the default) means that such an element is left in place and the
+     * rest are processed.  True means that the request fails and nothing is changed.  The user must always be permitted to delete the
+     * element that the request is made on.
+     *
+     * @return boolean flag
+     */
+    public boolean getStrictDelete()
+    {
+        return strictDelete;
+    }
+
+
+    /**
+     * Set up flag to indicate what happens if the user is not permitted to delete one of the anchored or nested elements that would be
+     * deleted, archived or purged along with the element.  False (the default) means that such an element is left in place and the
+     * rest are processed.  True means that the request fails and nothing is changed.  The user must always be permitted to delete the
+     * element that the request is made on.
+     *
+     * @param strictDelete boolean flag
+     */
+    public void setStrictDelete(boolean strictDelete)
+    {
+        this.strictDelete = strictDelete;
     }
 
 
@@ -208,6 +238,7 @@ public class DeleteOptions extends MetadataSourceOptions
     {
         return "DeleteOptions{" +
                 "cascadedDelete=" + cascadedDelete +
+                ", strictDelete=" + strictDelete +
                 ", deleteMethod=" + deleteMethod +
                 ", archiveDate=" + archiveDate +
                 ", archiveProcess='" + archiveProcess + '\'' +
@@ -230,6 +261,7 @@ public class DeleteOptions extends MetadataSourceOptions
         if (!super.equals(objectToCompare)) return false;
         DeleteOptions that = (DeleteOptions) objectToCompare;
         return cascadedDelete == that.cascadedDelete &&
+                strictDelete == that.strictDelete &&
                 deleteMethod == that.deleteMethod &&
                 Objects.equals(archiveDate, that.archiveDate) &&
                 Objects.equals(archiveProcess, that.archiveProcess) &&
@@ -245,6 +277,6 @@ public class DeleteOptions extends MetadataSourceOptions
     @Override
     public int hashCode()
     {
-        return Objects.hash(super.hashCode(), cascadedDelete, deleteMethod, archiveDate, archiveProcess, archiveProperties);
+        return Objects.hash(super.hashCode(), cascadedDelete, strictDelete, deleteMethod, archiveDate, archiveProcess, archiveProperties);
     }
 }

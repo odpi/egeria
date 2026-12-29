@@ -7,6 +7,8 @@ import org.odpi.openmetadata.frameworks.openmetadata.types.OpenMetadataProperty;
 import org.odpi.openmetadata.frameworks.openmetadata.types.OpenMetadataType;
 import org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.instances.Classification;
 import org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.instances.EntitySummary;
+import org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.instances.Relationship;
+import org.odpi.openmetadata.repositoryservices.events.OMRSInstanceEvent;
 import org.odpi.openmetadata.repositoryservices.ffdc.OMRSErrorCode;
 import org.odpi.openmetadata.repositoryservices.ffdc.exception.OMRSLogicErrorException;
 import org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.instances.InstanceHeader;
@@ -189,8 +191,6 @@ public class OMRSRepositoryEventExchangeRule
      */
     public boolean processInstanceEvent(InstanceHeader instance)
     {
-        final String methodName = "processInstanceEvent";
-
         if (instance == null)
         {
             return false;
@@ -203,41 +203,149 @@ public class OMRSRepositoryEventExchangeRule
             {
                 return false;
             }
-            else if ((excludedZones != null || includedZones != null) && (instance instanceof EntitySummary entitySummary))
+            else if (this.isZoneRule())
             {
-                if (entitySummary.getClassifications() != null)
+                if (instance instanceof EntitySummary entitySummary)
                 {
-                    for (Classification classification : entitySummary.getClassifications())
-                    {
-                        if ((classification != null) && (OpenMetadataType.ZONE_MEMBERSHIP_CLASSIFICATION.typeName.equals(classification.getName())))
-                        {
-                            List<String> zoneMembership = localRepository.getRepositoryHelper().getStringArrayProperty(cohortName,
-                                                                                                                       OpenMetadataProperty.ZONE_MEMBERSHIP.name,
-                                                                                                                       classification.getProperties(),
-                                                                                                                       methodName);
-
-                            if (zoneMembership != null)
-                            {
-                                if (includedZones != null)
-                                {
-                                    return ! Collections.disjoint(zoneMembership, includedZones);
-                                }
-                                else
-                                {
-                                    return Collections.disjoint(zoneMembership, excludedZones);
-                                }
-                            }
-                            else
-                            {
-                                return excludedZones != null;
-                            }
-                        }
-                    }
+                    return this.isInPermittedZones(entitySummary);
+                }
+                else if (instance instanceof Relationship relationship)
+                {
+                    /*
+                     * A relationship includes details of the entities at both ends, so both need to be permitted.
+                     */
+                    return (relationship.getEntityOneProxy() != null) && (relationship.getEntityTwoProxy() != null) &&
+                            (this.isInPermittedZones(relationship.getEntityOneProxy())) &&
+                            (this.isInPermittedZones(relationship.getEntityTwoProxy()));
                 }
             }
 
             return this.processInstanceEvent(type.getTypeDefGUID(), type.getTypeDefName());
         }
+    }
+
+
+    /**
+     * Determine if an instance event should be processed.  If the rule is based on governance zones then the decision is made
+     * from the instance in the event.  Otherwise, it is made from its type.
+     *
+     * @param event event to test (any event except for a batch, where each instance is tested individually)
+     * @return boolean flag
+     */
+    public boolean processInstanceEvent(OMRSInstanceEvent event)
+    {
+        if (event == null)
+        {
+            return false;
+        }
+
+        if (this.isZoneRule())
+        {
+            if (event.getEntity() != null)
+            {
+                return this.processInstanceEvent(event.getEntity());
+            }
+            else if (event.getEntityProxy() != null)
+            {
+                return this.processInstanceEvent(event.getEntityProxy());
+            }
+            else if (event.getRelationship() != null)
+            {
+                return this.processInstanceEvent(event.getRelationship());
+            }
+
+            /*
+             * Purges and refresh requests only identify the instance, so there are no zones to check, and nothing
+             * from the instance is disclosed.
+             */
+            return (event.getTypeDefGUID() != null) && (event.getTypeDefName() != null) && (event.getInstanceGUID() != null);
+        }
+
+        return this.processInstanceEvent(event.getTypeDefGUID(), event.getTypeDefName());
+    }
+
+
+    /**
+     * Is the decision based on governance zones?
+     *
+     * @return boolean flag
+     */
+    private boolean isZoneRule()
+    {
+        return (excludedZones != null) || (includedZones != null);
+    }
+
+
+    /**
+     * Determine if an entity is in the governance zones that are permitted by this rule.  If there is a list of included zones,
+     * the entity must be in at least one of them.  If there is a list of excluded zones, the entity must not be in any of them.
+     *
+     * @param entity entity to test
+     * @return boolean flag
+     */
+    private boolean isInPermittedZones(EntitySummary entity)
+    {
+        if (localRepository == null)
+        {
+            /*
+             * There is nothing to interpret the zones with, so the entity can not be shown to be permitted.
+             */
+            return false;
+        }
+
+        List<String> zoneMembership = this.getZoneMembership(entity);
+
+        if ((includedZones != null) && ((zoneMembership == null) || (Collections.disjoint(zoneMembership, includedZones))))
+        {
+            return false;
+        }
+
+        return (excludedZones == null) || (zoneMembership == null) || (Collections.disjoint(zoneMembership, excludedZones));
+    }
+
+
+    /**
+     * Return the zones that govern an entity.  These are its own zones if it has a ZoneMembership classification.  Otherwise, they are the
+     * zones of its anchor, which are recorded in its Anchors classification.  This means that the anchor, which may not
+     * be available to this server, does not need to be retrieved.
+     *
+     * @param entity entity to test
+     * @return list of zones or null
+     */
+    private List<String> getZoneMembership(EntitySummary entity)
+    {
+        final String methodName = "getZoneMembership";
+
+        Classification governingClassification = null;
+
+        if (entity.getClassifications() != null)
+        {
+            for (Classification classification : entity.getClassifications())
+            {
+                if (classification != null)
+                {
+                    if (OpenMetadataType.ZONE_MEMBERSHIP_CLASSIFICATION.typeName.equals(classification.getName()))
+                    {
+                        governingClassification = classification;
+                        break;
+                    }
+                    else if (OpenMetadataType.ANCHORS_CLASSIFICATION.typeName.equals(classification.getName()))
+                    {
+                        governingClassification = classification;
+                    }
+                }
+            }
+        }
+
+        if (governingClassification == null)
+        {
+            return null;
+        }
+
+        return localRepository.getRepositoryHelper().getStringArrayProperty(cohortName,
+                                                                            OpenMetadataProperty.ZONE_MEMBERSHIP.name,
+                                                                            governingClassification.getProperties(),
+                                                                            methodName);
     }
 
 

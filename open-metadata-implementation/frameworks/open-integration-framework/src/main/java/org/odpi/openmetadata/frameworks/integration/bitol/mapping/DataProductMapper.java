@@ -106,6 +106,17 @@ public class DataProductMapper extends BitolMapperBase
         {
             if (productGUID != null)
             {
+                /*
+                 * The component that describes the product's ports is a member of the product, and a collection with members can not be
+                 * removed without cascading to all of its members, which may include elements that other people have added.
+                 */
+                String componentGUID = findElementGUID(qualifiedName + SEPARATOR + OpenMetadataType.SOLUTION_COMPONENT.typeName);
+
+                if (componentGUID != null)
+                {
+                    context.getSolutionComponentClient().deleteSolutionComponent(componentGUID, context.getSolutionComponentClient().getDeleteOptions(false));
+                }
+
                 productClient.deleteCollection(productGUID, productClient.getDeleteOptions(false));
 
                 result.setElementGUID(productGUID);

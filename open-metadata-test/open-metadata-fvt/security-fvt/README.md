@@ -128,11 +128,22 @@ through the generic handlers, so what is tested is the decision as a user meets 
 * an operation-specific list overrides `DEFAULT` for that operation only: `READ` open to all, update and
   delete refused, and the refusal names the operation
 * the `employeeUsers` dynamic group admits by account type
+* the `instanceOwner` dynamic group admits the users listed in the element's Ownership classification, no-one if there
+  is no such classification, and everyone if it does not list any userIds
 * any one of an element's zones is enough to permit
 * a zone named after a user is that user's own
 * the `newMaintainer` group follows the element's `maintainedBy` history: the creator is refused an update,
   a new user is permitted once and refused the second time
 * an account's `defaultZones` are applied to what it creates, and are added to the zones it asks for
+
+[LinkSecurityFVT](src/test/java/org/odpi/openmetadata/securityfvt/LinkSecurityFVT.java) -
+who may link two elements together. `ATTACH` is checked on the element being changed, and `ATTACH_TO` on the other one.
+
+* a zone with no `ATTACH_TO` list uses its `READ` list, so a reader can add its elements to their own collection
+* an `ATTACH_TO` list refuses readers that are not on it, for the zone's elements and for members anchored to them
+* a reader cannot add to a read-only collection by linking to it, or by creating an element (directly or from a
+  template) with it as the parent, and a refused create leaves nothing behind
+* a parent at end 2 of the relationship is only being linked to, and so needs `ATTACH_TO` rather than `ATTACH`
 
 [PublishWithdrawFVT](src/test/java/org/odpi/openmetadata/securityfvt/PublishWithdrawFVT.java) -
 `publishMetadataElement` and `withdrawMetadataElement`, whose zones come from the caller's account.
@@ -157,19 +168,54 @@ the ownership of an element's anchor, which is recorded in the element's Anchors
   through every level of anchoring
 * an element with an owner of its own still records its anchor's, and passes its own to its members
 * once the anchor has been purged, it decides who can read a kept memento or promise in a zone for owners
+* ownership that lists no userIds (everyone is an owner) is recorded as an empty list, and so is not confused with an
+  anchor that has no ownership (there are no owners)
+
+[AnchorsZonesFVT](src/test/java/org/odpi/openmetadata/securityfvt/AnchorsZonesFVT.java) -
+the zones in an element's *Anchors* classification are always its anchor's, and the element's own zones override them:
+
+* A member that is given zones of its own can be more, or less, visible than its anchor, both to reads and to searches.
+* The elements anchored to that member take its zones, whether they exist already or are created afterwards.
+* When the member loses its zones, it and its members are governed by its anchor's zones again.
+
+[SingleOperationFVT](src/test/java/org/odpi/openmetadata/securityfvt/SingleOperationFVT.java) -
+each type of request needs one operation, as well as `READ`. There is a zone for each operation that permits an employee to
+perform just that operation. The employee makes every type of request in every zone, on an anchor and on an element anchored to it:
+
+* only the requests that need the zone's operation are permitted
+* an update that changes the status and other properties needs both `UPDATE_STATUS` and `UPDATE_PROPERTIES`
+* archiving needs the same operation as deleting, and a member with zones of its own that refuse it is left as it is while the rest are archived
+* the history of a relationship needs `HISTORY_READ` for the elements at both ends
+* anchoring an existing element needs `ADD_TO_ANCHOR`, and nothing is linked if it is refused
+
+[StrictDeleteFVT](src/test/java/org/odpi/openmetadata/securityfvt/StrictDeleteFVT.java) -
+what a soft delete, an archive and a purge do when they reach an element that the user is not permitted to
+delete, whether it is anchored to the requested element or nested in it: the request fails with *strictDelete*
+set, and otherwise leaves the element in place.  It also checks that the element is still protected once its anchor
+has gone, and that a restore leaves out the elements that the user is not permitted to delete.
+
+[GoverningZonesFVT](src/test/java/org/odpi/openmetadata/securityfvt/GoverningZonesFVT.java) -
+every check on an anchored element uses its own zones and ownership if it has them, and otherwise those it inherits, through any number of
+levels of anchor:
+
+* a member's own zones can permit or refuse changes, whatever its anchor's zones say
+* inherited zones refuse an update, a change of zones, a new member, a new identifier, a delete and a restore
+* each member in a list is checked, even if another member of the same anchor has already been checked
+* a member with zones of its own, but no ownership, belongs to the owner of its anchor
 
 [AnchorsZoneResyncFVT](src/test/java/org/odpi/openmetadata/securityfvt/AnchorsZoneResyncFVT.java) -
 the governance zone search filter and the resynchronization of the Anchors classification's zones and ownership that
 keeps it correct, using an archive of elements whose Anchors zones are out of date.
 
-* stale Anchors zones hide readable elements from searches
+* stale Anchors zones hide readable elements from searches, unless the element has zones of its own
 * resynchronizing an anchor corrects it and its members, and a second pass finds nothing to correct
 * a caller can only resynchronize an element it can read
 
 Not covered: `OpenMetadataRepositorySecurity` (the shipped connector permits every repository operation,
 so there is no decision to test), `OpenMetadataEventsSecurity` (needs a cohort), `selectConnection` (see
 `SelectConnectionTest` in the open metadata access security connector's module, and `NamedConnectionFVT` in
-`view-services-fvt` for a server without a security connector), and the anchor-based methods (every element here is its own anchor).
+`view-services-fvt` for a server without a security connector), and most of the anchor-based methods (nearly every element here is
+its own anchor).
 
 ## What it has found
 
@@ -185,6 +231,9 @@ digital account, which is neither an owner nor a steward, could read the element
 `OpenMetadataProperty.USER_IDS` - `userIds`. The lookup could never find anything, the owner list came
 back null, and the method treats a null list as "everyone is an owner" - so every zone that relied on the
 group was open to every admitted user. The connector now reads `USER_IDS`, and the test passes.
+
+An element with no Ownership classification was still treated as owned by everyone. It now has no owners, which
+`anElementWithNoOwnershipHasNoOwners` checks.
 
 ### Fixed: the administration client dropped the userId from a refusal
 

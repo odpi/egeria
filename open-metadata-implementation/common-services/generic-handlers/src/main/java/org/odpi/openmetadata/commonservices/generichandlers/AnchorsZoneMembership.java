@@ -25,11 +25,13 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * The zoneMembership property of an element's Anchors classification holds the governance zones that decide who
- * may see the element: the zones of its own ZoneMembership classification if it has one, and otherwise the zones of
- * its anchor.  This matches the security connector, which judges an anchored element on its own zones when it has
- * any and on its anchor's zones when it does not.  Keeping the effective zones on the element itself means that a
- * query can filter on them without reaching across to the anchor.
+ * The zoneMembership property of an element's Anchors classification always holds the governance zones of its anchor.
+ * They are the zones of the anchor's own ZoneMembership classification if it has one, and otherwise the zones that it inherits from
+ * the element that it is anchored to.  If an anchored element has zones of its own, they are in its own ZoneMembership
+ * classification.  They override its anchor's zones, and do not change its Anchors classification.
+ * <br><br>
+ * The security connector judges an element in the same way: on its own zones if it has any, and on its anchor's zones if it does not.
+ * Keeping the anchor's zones on the element means that both can be tested, and searched for, without retrieving the anchor.
  * <br><br>
  * These helpers work on the classifications only; the handlers decide when to apply them.
  */
@@ -167,10 +169,9 @@ class AnchorsZoneMembership
 
 
     /**
-     * Make the Anchors classification of a new element match its other classifications.  It carries the element's own
-     * zones when it has a ZoneMembership classification.  An element without one keeps the zones its Anchors
-     * classification was given, which are its anchor's.  An element that is its own anchor (so it has no anchorGUID yet)
-     * also carries the ownership from its own Ownership classification.  Any other element keeps its anchor's ownership.
+     * Make the Anchors classification of a new element match its other classifications.  An element that is its own anchor
+     * (so it has no anchorGUID yet) records the zones and ownership from its own ZoneMembership and Ownership classifications.  Any other
+     * element keeps the values its Anchors classification was given, which are its anchor's.
      *
      * @param classifications classifications for the new element
      * @param repositoryHelper helper
@@ -217,6 +218,14 @@ class AnchorsZoneMembership
         InstanceProperties newProperties = anchors.getProperties();
         boolean            changed       = false;
 
+        /*
+         * The Anchors classification describes the anchor, so an element that is anchored to another element has nothing to align.
+         */
+        if (repositoryHelper.getStringProperty(serviceName, OpenMetadataProperty.ANCHOR_GUID.name, anchors.getProperties(), methodName) != null)
+        {
+            return classifications;
+        }
+
         if (zoneMembership != null)
         {
             List<String> ownZones = getZones(zoneMembership, repositoryHelper, serviceName);
@@ -228,8 +237,7 @@ class AnchorsZoneMembership
             }
         }
 
-        if ((ownership != null) &&
-                (repositoryHelper.getStringProperty(serviceName, OpenMetadataProperty.ANCHOR_GUID.name, anchors.getProperties(), methodName) == null))
+        if (ownership != null)
         {
             AnchorsOwnership ownOwnership = AnchorsOwnership.getOwnership(ownership, repositoryHelper, serviceName);
 
@@ -282,9 +290,9 @@ class AnchorsZoneMembership
 
     /**
      * Add to a search the condition that leaves out the elements the user cannot read because of their zones:
-     * those whose Anchors classification lists zones, none of which is readable.  An element whose Anchors
-     * classification lists no zones, or that has no Anchors classification, is left in, and is checked when it is
-     * returned like every other element.
+     * those whose own ZoneMembership classification lists zones, none of which is readable, and those that do not have this classification
+     * and whose Anchors classification lists zones, none of which is readable.  An element that lists no zones is left in, and
+     * is checked when it is returned like every other element.
      * <br><br>
      * The condition is expressed as a NONE search on the classifications.  A search that already has classification
      * conditions can only be combined with it if they are also NONE; otherwise the search is returned unchanged
@@ -326,8 +334,9 @@ class AnchorsZoneMembership
 
 
     /**
-     * Return the condition matching an Anchors classification that lists zones, none of which is readable:
-     * zoneMembership is set, and NONE of (zoneMembership IN readableZones).
+     * Return the condition matching an element governed by zones, none of which is readable: zoneMembership is set, and
+     * NONE of (zoneMembership IN readableZones).  It is tested on the element's own ZoneMembership classification if it has
+     * one, and otherwise on its Anchors classification.
      *
      * @param readableZones zones the user could read
      * @return classification condition
@@ -386,6 +395,7 @@ class AnchorsZoneMembership
 
         classificationCondition.setName(OpenMetadataType.ANCHORS_CLASSIFICATION.typeName);
         classificationCondition.setMatchProperties(matchProperties);
+        classificationCondition.setOverridingClassification(OpenMetadataType.ZONE_MEMBERSHIP_CLASSIFICATION.typeName);
 
         return classificationCondition;
     }

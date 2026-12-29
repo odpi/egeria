@@ -35,9 +35,9 @@ import static org.odpi.openmetadata.securityfvt.SecurityFvtTestSupport.searchFin
 /**
  * AnchorsZoneResyncFVT covers the search filter on governance zones and the resynchronization that keeps it
  * correct.  The suite's server runs with the filter on, the default (see SecurityFvtTestSupport.securityConnection), so a
- * search leaves out, in the repository, the elements whose Anchors classification lists only zones the caller
- * can not read.  The filter is only right if those zones are: an element whose Anchors classification is out
- * of date is hidden from users who are entitled to see it.
+ * search leaves out, in the repository, the elements governed only by zones the caller can not read.  They are the
+ * element's own zones if it has any, and otherwise those in its Anchors classification.  An element with no zones of its
+ * own whose Anchors classification is out of date is hidden from users who are entitled to see it.
  * <br><br>
  * The tests load an archive holding an anchor in the open zone and a member of it, both with Anchors
  * classifications that wrongly say the restricted zone (see StaleAnchorsZoneArchiveWriter).  They show the
@@ -80,8 +80,8 @@ public class AnchorsZoneResyncFVT
 
 
     /**
-     * The stale Anchors zones hide the elements from a search by a user who may read them.  This is the wrong
-     * result that makes the resynchronization necessary before the filter is enabled.
+     * The stale Anchors zones hide the member from a search by a user who may read it.  This is the wrong
+     * result that makes the resynchronization necessary.  The anchor has zones of its own, and so it is found.
      *
      * @throws Exception unexpected failure in the test
      */
@@ -96,11 +96,14 @@ public class AnchorsZoneResyncFVT
 
             assertTrue(searchFinds(stewardClient, STEWARD_USER_ID, element),
                        STEWARD_USER_ID + " should find " + element.qualifiedName() + ", since the steward can read the restricted zone too");
-
-            assertFalse(searchFinds(employeeClient, EMPLOYEE_USER_ID, element),
-                        "The stale Anchors zones of " + element.qualifiedName() + " should hide it from " + EMPLOYEE_USER_ID +
-                                "'s search - if not, the search is not being filtered by zone");
         }
+
+        assertTrue(searchFinds(employeeClient, EMPLOYEE_USER_ID, ANCHOR),
+                   EMPLOYEE_USER_ID + " should find the anchor, because its own zones override the stale zones in its Anchors classification");
+
+        assertFalse(searchFinds(employeeClient, EMPLOYEE_USER_ID, MEMBER),
+                    "The stale Anchors zones of the member should hide it from " + EMPLOYEE_USER_ID +
+                            "'s search - if not, the search is not being filtered by zone");
 
         assertTrue(searchFinds(employeeClient, EMPLOYEE_USER_ID, NO_ANCHORS),
                    EMPLOYEE_USER_ID + " should find an element in no zone that was loaded with no Anchors classification");

@@ -20,6 +20,7 @@ import org.odpi.openmetadata.frameworks.openmetadata.connectorcontext.OpenMetada
 import org.odpi.openmetadata.frameworks.openmetadata.enums.DeleteMethod;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.OpenMetadataElement;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.RelatedMetadataElementList;
+import org.odpi.openmetadata.frameworks.openmetadata.search.MetadataSourceOptions;
 import org.odpi.openmetadata.frameworks.openmetadata.search.PropertyHelper;
 import org.odpi.openmetadata.frameworks.openmetadata.types.OpenMetadataProperty;
 import org.odpi.openmetadata.frameworks.openmetadata.types.OpenMetadataType;
@@ -159,9 +160,44 @@ public class UnityCatalogSyncFVT
         String tableQualifiedName = qualifiedName(UnityCatalogDeployedImplementationType.OSS_UC_TABLE, CATALOG + "." + SCHEMA + "." + TABLE);
 
         UnityCatalogFvtTestSupport.waitForElement(openMetadataStore, tableQualifiedName, "table " + TABLE);
-        UnityCatalogFvtTestSupport.waitForElement(openMetadataStore, tableQualifiedName + "::id", "column id");
-        UnityCatalogFvtTestSupport.waitForElement(openMetadataStore, tableQualifiedName + "::description", "column description");
+
+        /*
+         * Each column has the canonical name of its data type, rather than Unity Catalog's name.
+         */
+        for (Map.Entry<String, String> column : Map.of("id", "int",
+                                                       "description", "string",
+                                                       "quantity", "long",
+                                                       "price", "bigdecimal",
+                                                       "sold_at", "date").entrySet())
+        {
+            assertEquals(column.getValue(),
+                         UnityCatalogFvtTestSupport.getDataType(UnityCatalogFvtTestSupport.waitForElement(openMetadataStore,
+                                                                                                          tableQualifiedName + "::" + column.getKey(),
+                                                                                                          "column " + column.getKey())),
+                         "Data type of column " + column.getKey());
+        }
+
         UnityCatalogFvtTestSupport.waitForElement(openMetadataStore, qualifiedName(UnityCatalogDeployedImplementationType.OSS_UC_VOLUME, CATALOG + "." + SCHEMA + "." + VOLUME), "volume " + VOLUME);
+
+        /*
+         * Make one column look as if it was catalogued by an earlier release.  The next refresh corrects it, although the
+         * table has not changed in Unity Catalog.  Only the synchronizer that owns the column can change it.
+         */
+        OpenMetadataElement quantity = UnityCatalogFvtTestSupport.waitForElement(openMetadataStore, tableQualifiedName + "::quantity", "column quantity");
+
+        MetadataSourceOptions ownerOptions = new MetadataSourceOptions();
+
+        ownerOptions.setExternalSourceGUID(quantity.getOrigin().getHomeMetadataCollectionId());
+        ownerOptions.setExternalSourceName(quantity.getOrigin().getHomeMetadataCollectionName());
+
+        openMetadataStore.declassifyMetadataElementInStore(quantity.getElementGUID(),
+                                                           OpenMetadataType.TYPE_EMBEDDED_ATTRIBUTE_CLASSIFICATION.typeName,
+                                                           ownerOptions);
+
+        refreshInsideCatalogSynchronizer();
+
+        UnityCatalogFvtTestSupport.waitFor("the data type of column quantity to be corrected",
+                                           () -> "long".equals(UnityCatalogFvtTestSupport.getDataType(openMetadataStore.getMetadataElementByGUID(quantity.getElementGUID()))));
 
         /*
          * The registered model, and its version, are both deployed analytics models.  The version carries the

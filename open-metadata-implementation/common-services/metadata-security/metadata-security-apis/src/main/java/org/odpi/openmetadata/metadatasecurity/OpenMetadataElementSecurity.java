@@ -75,6 +75,39 @@ public interface OpenMetadataElementSecurity
 
 
     /**
+     * Tests for whether a specific user should have the right to retrieve the previous versions of an element, or of its
+     * classifications.  The user has already been checked to be able to read the current version.
+     * The default implementation requires the user to be able to update the properties of the element.
+     *
+     * @param userId identifier of user
+     * @param requestedEntity element whose history is requested
+     * @param anchorEntity anchor of the requested entity - this may be the requested entity itself, or null if it is unanchored
+     * @param repositoryHelper helper for OMRS objects
+     * @param serviceName calling service
+     * @param methodName calling method
+     * @throws InvalidParameterException the element is invisible to the requesting user
+     * @throws UserNotAuthorizedException the user is not authorized to retrieve the history of this element
+     * @throws PropertyServerException unable to retrieve necessary information to make the decision
+     */
+    default void validateUserForElementHistoryRead(String               userId,
+                                                   EntityDetail         requestedEntity,
+                                                   EntityDetail         anchorEntity,
+                                                   OMRSRepositoryHelper repositoryHelper,
+                                                   String               serviceName,
+                                                   String               methodName) throws UserNotAuthorizedException,
+                                                                                           InvalidParameterException,
+                                                                                           PropertyServerException
+    {
+        if (anchorEntity != null)
+        {
+            this.validateUserForAnchorMemberUpdate(userId, anchorEntity, repositoryHelper, serviceName, methodName);
+        }
+
+        this.validateUserForElementDetailUpdate(userId, requestedEntity, requestedEntity.getProperties(), repositoryHelper, serviceName, methodName);
+    }
+
+
+    /**
      * Tests for whether a specific user should have the right to update the properties of an element.
      *
      * @param userId identifier of user
@@ -97,11 +130,11 @@ public interface OpenMetadataElementSecurity
 
 
     /**
-     * Tests for whether a specific user should have the right to update the properties of an element.
+     * Tests for whether a specific user should have the right to update the status of an element.
      *
      * @param userId identifier of user
      * @param originalEntity original entity details
-     * @param newStatus new value for status
+     * @param newEntityProperties new properties, including the new status
      * @param repositoryHelper helper for OMRS objects
      * @param serviceName calling service
      * @param methodName calling method
@@ -110,7 +143,7 @@ public interface OpenMetadataElementSecurity
      */
     void validateUserForElementStatusUpdate(String               userId,
                                             EntityDetail         originalEntity,
-                                            InstanceStatus       newStatus,
+                                            InstanceProperties   newEntityProperties,
                                             OMRSRepositoryHelper repositoryHelper,
                                             String               serviceName,
                                             String               methodName) throws UserNotAuthorizedException,
@@ -140,6 +173,35 @@ public interface OpenMetadataElementSecurity
                                       String               methodName) throws UserNotAuthorizedException,
                                                                               InvalidParameterException,
                                                                               PropertyServerException;
+
+
+    /**
+     * Tests for whether a specific user should have the right to link another element to this one.  This element is not changed by
+     * the request - for example, it is being added to a collection.  The right to change the other element is tested
+     * separately, by validateUserForElementAttach or validateUserForAnchorAttach.  The default implementation permits the request.
+     *
+     * @param userId identifier of user
+     * @param requestedEntity element that is being linked to
+     * @param anchorEntity anchor of the requested entity - this may be the requested entity itself, or null if it is unanchored
+     * @param relationshipName name of the relationship
+     * @param repositoryHelper helper for OMRS objects
+     * @param serviceName calling service
+     * @param methodName calling method
+     * @throws InvalidParameterException one of the elements is invisible to the requesting user
+     * @throws UserNotAuthorizedException the user is not authorized to link to this element
+     * @throws PropertyServerException unable to retrieve necessary information to make the decision
+     */
+    default void validateUserForElementAttachTo(String               userId,
+                                                EntityDetail         requestedEntity,
+                                                EntityDetail         anchorEntity,
+                                                String               relationshipName,
+                                                OMRSRepositoryHelper repositoryHelper,
+                                                String               serviceName,
+                                                String               methodName) throws UserNotAuthorizedException,
+                                                                                        InvalidParameterException,
+                                                                                        PropertyServerException
+    {
+    }
 
 
     /**
@@ -280,12 +342,11 @@ public interface OpenMetadataElementSecurity
 
 
     /**
-     * Tests for whether a specific user should have the right to attach feedback - such as comments,
-     * ratings, tags and likes, to the element.
+     * Tests for whether a specific user should have the right to anchor an existing element to this anchor.
      *
      * @param userId identifier of user
      * @param anchorEntity anchor details
-     * @param newMemberEntity feedback element
+     * @param newMemberEntity element that is to be anchored
      * @param relationshipName name of the relationship
      * @param repositoryHelper helper for OMRS objects
      * @param serviceName calling service
@@ -329,7 +390,7 @@ public interface OpenMetadataElementSecurity
 
 
     /**
-     * Tests for whether a specific user should have the right to create new elements as members of an anchor.
+     * Tests for whether a specific user should have the right to create a new element that is anchored to this anchor.
      *
      * @param userId identifier of user
      * @param anchorEntity anchor details
@@ -371,12 +432,12 @@ public interface OpenMetadataElementSecurity
 
 
     /**
-     * Tests for whether a specific user should have the right to update the instance status of an element.
+     * Tests for whether a specific user should have the right to update the status of an element that belongs to an anchor.
      *
      * @param userId identifier of user
      * @param anchorEntity anchor details
      * @param originalEntity entity being updated
-     * @param newStatus new value for status
+     * @param newEntityProperties new properties, including the new status
      * @param repositoryHelper helper for OMRS objects
      * @param serviceName calling service
      * @param methodName calling method
@@ -386,7 +447,7 @@ public interface OpenMetadataElementSecurity
     void validateUserForAnchorMemberStatusUpdate(String               userId,
                                                  EntityDetail         anchorEntity,
                                                  EntityDetail         originalEntity,
-                                                 InstanceStatus       newStatus,
+                                                 InstanceProperties   newEntityProperties,
                                                  OMRSRepositoryHelper repositoryHelper,
                                                  String               serviceName,
                                                  String               methodName) throws UserNotAuthorizedException,

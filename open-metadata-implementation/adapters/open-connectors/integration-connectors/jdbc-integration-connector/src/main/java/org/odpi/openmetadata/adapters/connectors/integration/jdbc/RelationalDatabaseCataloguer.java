@@ -31,8 +31,10 @@ import org.odpi.openmetadata.frameworks.openmetadata.properties.assets.databases
 import org.odpi.openmetadata.frameworks.openmetadata.properties.assets.databases.DeployedDatabaseSchemaProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.schema.AttributeForSchemaProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.schema.ForeignKeyProperties;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.schema.NativeDataTypeMapper;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.schema.NestedSchemaAttributeProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.schema.PrimaryKeyProperties;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.schema.TypeEmbeddedAttributeProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.schema.databases.RelationalColumnProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.schema.databases.RelationalDBSchemaTypeProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.schema.databases.RelationalTableProperties;
@@ -43,7 +45,9 @@ import org.odpi.openmetadata.frameworks.openmetadata.search.GetOptions;
 import org.odpi.openmetadata.frameworks.openmetadata.types.OpenMetadataProperty;
 import org.odpi.openmetadata.frameworks.openmetadata.types.OpenMetadataType;
 
+import java.sql.DatabaseMetaData;
 import java.sql.SQLException;
+import java.sql.Types;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -67,6 +71,11 @@ class RelationalDatabaseCataloguer extends AuditLoggingBase
     private static final String JDBC_SCHEMA_KEY      = "jdbc.schema";
     private static final String JDBC_TABLE_KEY       = "jdbc.table";
     private static final String JDBC_COLUMN_KEY      = "jdbc.column";
+
+    /*
+     * Size reported by Microsoft SQL Server for nvarchar(max).  Other databases use larger numbers for "no limit".
+     */
+    private static final int UNLIMITED_COLUMN_SIZE = 1073741823;
     private static final String JDBC_TABLE_TYPE_KEY  = "jdbc.tableType";
 
     private static final String[] TABLE_TYPES = {"TABLE", "FOREIGN TABLE"};
@@ -905,6 +914,8 @@ class RelationalDatabaseCataloguer extends AuditLoggingBase
     {
         RelationalColumnProperties columnProperties = buildColumnProperties(jdbcColumn, qualifiedName);
 
+        TypeEmbeddedAttributeProperties dataTypeProperties = buildDataTypeProperties(jdbcColumn);
+
         ElementLookup lookup = findExistingSchemaAttribute(databaseColumnClient, qualifiedName);
 
         if (lookup.abort)
@@ -916,12 +927,12 @@ class RelationalDatabaseCataloguer extends AuditLoggingBase
         {
             String columnGUID = lookup.element.getElementHeader().getGUID();
 
-            updateColumn(columnGUID, columnProperties);
+            updateColumn(lookup.element, columnProperties, dataTypeProperties);
             updateOrRemovePrimaryKey(jdbcPrimaryKeys, jdbcColumn, columnGUID, lookup.element.getElementHeader().getPrimaryKey() != null);
         }
         else
         {
-            String columnGUID = createColumn(anchorAsset, tableGUID, columnProperties, isView);
+            String columnGUID = createColumn(anchorAsset, tableGUID, columnProperties, dataTypeProperties, isView);
 
             if (columnGUID != null)
             {
@@ -931,7 +942,11 @@ class RelationalDatabaseCataloguer extends AuditLoggingBase
     }
 
 
-    private String createColumn(OpenMetadataRootElement anchorAsset, String tableGUID, RelationalColumnProperties columnProperties, boolean isView)
+    private String createColumn(OpenMetadataRootElement         anchorAsset,
+                                String                          tableGUID,
+                                RelationalColumnProperties      columnProperties,
+                                TypeEmbeddedAttributeProperties dataTypeProperties,
+                                boolean                         isView)
     {
         final String methodName = "createColumn";
 
@@ -949,13 +964,14 @@ class RelationalDatabaseCataloguer extends AuditLoggingBase
             nestedSchemaAttributeProperties.setMaxCardinality(1);
             nestedSchemaAttributeProperties.setMinCardinality(1);
 
-            Map<String, ClassificationProperties> initialClassifications = null;
+            Map<String, ClassificationProperties> initialClassifications = new HashMap<>();
+
+            initialClassifications.put(OpenMetadataType.TYPE_EMBEDDED_ATTRIBUTE_CLASSIFICATION.typeName, dataTypeProperties);
 
             if (isView)
             {
                 // Matches the CalculatedValue classification already applied to the view itself (see createView) -
                 // a view's column value is not physically stored, it is calculated/derived every time it is read.
-                initialClassifications = new HashMap<>();
                 initialClassifications.put(OpenMetadataType.CALCULATED_VALUE_CLASSIFICATION.typeName, null);
             }
 
@@ -973,13 +989,16 @@ class RelationalDatabaseCataloguer extends AuditLoggingBase
     }
 
 
-    private void updateColumn(String columnGUID, RelationalColumnProperties columnProperties)
+    private void updateColumn(OpenMetadataRootElement         column,
+                              RelationalColumnProperties      columnProperties,
+                              TypeEmbeddedAttributeProperties dataTypeProperties)
     {
         final String methodName = "updateColumn";
 
         try
         {
-            databaseColumnClient.updateSchemaAttribute(columnGUID, databaseColumnClient.getUpdateOptions(false), columnProperties);
+            databaseColumnClient.updateSchemaAttribute(column.getElementHeader().getGUID(), databaseColumnClient.getUpdateOptions(false), columnProperties);
+            databaseColumnClient.maintainDataType(column.getElementHeader(), dataTypeProperties);
             logRecord(methodName, JDBCIntegrationConnectorAuditCode.TRANSFER_COMPLETE_FOR_DB_OBJECT.getMessageDefinition("column " + columnProperties.getQualifiedName()));
         }
         catch (InvalidParameterException | UserNotAuthorizedException | PropertyServerException e)
@@ -991,7 +1010,7 @@ class RelationalDatabaseCataloguer extends AuditLoggingBase
     }
 
 
-    private RelationalColumnProperties buildColumnProperties(JdbcColumn jdbcColumn, String qualifiedName)
+    static RelationalColumnProperties buildColumnProperties(JdbcColumn jdbcColumn, String qualifiedName)
     {
         Map<String, String> additionalProperties = new HashMap<>();
         additionalProperties.put(JDBC_CATALOG_KEY, jdbcColumn.getTableCat());
@@ -1004,7 +1023,70 @@ class RelationalDatabaseCataloguer extends AuditLoggingBase
         properties.setQualifiedName(qualifiedName);
         properties.setAdditionalProperties(additionalProperties);
 
+        if ((jdbcColumn.getRemarks() != null) && (! jdbcColumn.getRemarks().isBlank()))
+        {
+            properties.setDescription(jdbcColumn.getRemarks());
+        }
+
+        if (jdbcColumn.getNullable() == DatabaseMetaData.columnNullable)
+        {
+            properties.setIsNullable(true);
+        }
+        else if (jdbcColumn.getNullable() == DatabaseMetaData.columnNoNulls)
+        {
+            properties.setIsNullable(false);
+        }
+
+        switch (jdbcColumn.getDataType())
+        {
+            case Types.CHAR, Types.VARCHAR, Types.LONGVARCHAR, Types.NCHAR, Types.NVARCHAR, Types.LONGNVARCHAR,
+                 Types.BINARY, Types.VARBINARY, Types.LONGVARBINARY ->
+            {
+                /*
+                 * Zero means unlimited.  Databases report a column with no limit as either zero or a very large number.
+                 */
+                boolean isUnlimited = (jdbcColumn.getColumnSize() <= 0) || (jdbcColumn.getColumnSize() >= UNLIMITED_COLUMN_SIZE);
+
+                properties.setLength(isUnlimited ? 0 : jdbcColumn.getColumnSize());
+            }
+            case Types.NUMERIC, Types.DECIMAL ->
+            {
+                /*
+                 * A number that was declared without a precision has no meaningful number of digits or decimal places.
+                 */
+                if ((jdbcColumn.getColumnSize() > 0) && (jdbcColumn.getDecimalDigits() >= 0))
+                {
+                    properties.setLength(jdbcColumn.getColumnSize());
+                    properties.setPrecision(jdbcColumn.getDecimalDigits());
+                }
+            }
+            default -> { }
+        }
+
         return properties;
+    }
+
+
+    /**
+     * Return the properties that describe the column's data type.  A column of a user-defined type that is based on a
+     * built-in type has the data type of the built-in type.
+     *
+     * @param jdbcColumn description of the column from the database
+     * @return classification properties
+     */
+    static TypeEmbeddedAttributeProperties buildDataTypeProperties(JdbcColumn jdbcColumn)
+    {
+        int jdbcType = jdbcColumn.getDataType();
+
+        if ((jdbcType == Types.DISTINCT) && (jdbcColumn.getSourceDataType() != 0))
+        {
+            jdbcType = jdbcColumn.getSourceDataType();
+        }
+
+        return NativeDataTypeMapper.getTypeEmbeddedAttributeProperties(NativeDataTypeMapper.getDataTypeFromJDBC(jdbcType,
+                                                                                                                jdbcColumn.getTypeName(),
+                                                                                                                jdbcColumn.getColumnSize()),
+                                                                       jdbcColumn.getTypeName());
     }
 
 

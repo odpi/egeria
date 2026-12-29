@@ -16,6 +16,27 @@ Its Jar file includes the IBM Data Server Driver for JDBC and SQLJ (`jcc`) clien
 
 See [](https://egeria-project.org/connectors/databases/db2luw-database-server-survey-action-service/) for documentation.
 
+## Column data types
+
+Columns are catalogued by the [JDBC Integration Connector](../../integration-connectors/jdbc-integration-connector/README.md#column-data-types), which records the canonical name of each column's data type, and keeps the original type name.
+
+| Db2 type | Canonical data type |
+|---|---|
+| `CHAR(n)`, `GRAPHIC(n)`, `VARCHAR`, `VARGRAPHIC`, `CLOB`, `DBCLOB`, `XML`, `TIME` | `string` |
+| `INTEGER` | `int` |
+| `BIGINT` | `long` |
+| `BOOLEAN` | `boolean` |
+| `CHAR(1)`, `GRAPHIC(1)` | `char` |
+| `REAL` | `float` |
+| `DOUBLE` | `double` |
+| `DECIMAL`, `DECFLOAT` | `bigdecimal` |
+| `SMALLINT` | `short` |
+| `DATE` | `localdate` |
+| `TIMESTAMP` | `localdatetime` |
+| `CHAR FOR BIT DATA`, `VARCHAR FOR BIT DATA`, `BINARY`, `VARBINARY`, `BLOB` | `Other` |
+
+The canonical type can hold every value of the native type.  `date` is a point in time, `localdate` is a calendar date, and `localdatetime` is a date and time with no time zone.  `Other` is used where there is no close match.
+
 ----
 Return to [data-manager-connectors](..)
 

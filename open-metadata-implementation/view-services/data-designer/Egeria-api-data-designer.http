@@ -220,6 +220,7 @@ Content-Type: application/json
 {
   "class" : "DeleteRelationshipRequestBody",
   "cascadedDelete": false,
+  "strictDelete": false,
   "deleteMethod": "LOOK_FOR_LINEAGE",
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -239,6 +240,7 @@ Content-Type: application/json
 {
   "class" : "DeleteElementRequestBody",
   "cascadedDelete": false,
+  "strictDelete": false,
   "deleteMethod": "LOOK_FOR_LINEAGE",
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -608,6 +610,7 @@ Content-Type: application/json
 {
   "class" : "DeleteRelationshipRequestBody",
   "cascadedDelete": false,
+  "strictDelete": false,
   "deleteMethod": "LOOK_FOR_LINEAGE",
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -627,6 +630,7 @@ Content-Type: application/json
 {
   "class" : "DeleteElementRequestBody",
   "cascadedDelete": false,
+  "strictDelete": false,
   "deleteMethod": "LOOK_FOR_LINEAGE",
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -2010,6 +2014,7 @@ Content-Type: application/json
 {
   "class" : "DeleteElementRequestBody",
   "cascadedDelete" : false,
+  "strictDelete" : false,
   "deleteMethod" : "LOOK_FOR_LINEAGE",
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",
@@ -2182,6 +2187,7 @@ Content-Type: application/json
 {
   "class" : "DeleteElementRequestBody",
   "cascadedDelete" : false,
+  "strictDelete" : false,
   "deleteMethod" : "LOOK_FOR_LINEAGE",
   "externalSourceGUID": "add guid here",
   "externalSourceName": "add qualified name here",

@@ -1004,6 +1004,10 @@ public abstract class BasicFilesMonitorIntegrationConnectorBase extends Integrat
 
                 DeleteOptions deleteOptions = new DeleteOptions();
 
+                /*
+                 * A file that has gone is removed even if it is part of a data set.
+                 */
+                deleteOptions.setCascadedDelete(true);
                 deleteOptions.setArchiveDate(new Date());
                 deleteOptions.setArchiveProcess(connectorName);
 

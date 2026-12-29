@@ -4300,6 +4300,7 @@ ContentRelevanceFilter.addExclusion(searchClassifications, skippedRelevanceClass
             String       externalSourceGUID     = null;
             String       externalSourceName     = null;
             boolean      cascadedDelete         = false;
+            boolean      strictDelete           = false;
             boolean      forLineage             = false;
             boolean      forDuplicateProcessing = false;
             Date         effectiveTime          = new Date();
@@ -4310,6 +4311,7 @@ ContentRelevanceFilter.addExclusion(searchClassifications, skippedRelevanceClass
                 externalSourceGUID     = requestBody.getExternalSourceGUID();
                 externalSourceName     = requestBody.getExternalSourceName();
                 cascadedDelete         = requestBody.getCascadedDelete();
+                strictDelete           = requestBody.getStrictDelete();
                 forLineage             = requestBody.getForLineage();
                 forDuplicateProcessing = requestBody.getForDuplicateProcessing();
                 effectiveTime          = requestBody.getEffectiveTime();
@@ -4339,6 +4341,7 @@ ContentRelevanceFilter.addExclusion(searchClassifications, skippedRelevanceClass
                                                                          externalSourceName,
                                                                          metadataElementGUID,
                                                                          cascadedDelete,
+                                                                         strictDelete,
                                                                          forLineage,
                                                                          forDuplicateProcessing,
                                                                          effectiveTime,
@@ -4359,6 +4362,7 @@ ContentRelevanceFilter.addExclusion(searchClassifications, skippedRelevanceClass
                                                                   externalSourceName,
                                                                   metadataElementGUID,
                                                                   cascadedDelete,
+                                                                  strictDelete,
                                                                   forLineage,
                                                                   forDuplicateProcessing,
                                                                   effectiveTime,
@@ -5325,6 +5329,7 @@ ContentRelevanceFilter.addExclusion(searchClassifications, skippedRelevanceClass
                                                       null,
                                                       null,
                                                       translation.getElement().getElementGUID(),
+                                                      false,
                                                       false,
                                                       false,
                                                       false,

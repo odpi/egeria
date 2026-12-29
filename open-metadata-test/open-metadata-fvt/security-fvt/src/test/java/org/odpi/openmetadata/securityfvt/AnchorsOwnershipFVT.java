@@ -143,8 +143,8 @@ public class AnchorsOwnershipFVT
 
 
     /**
-     * Once the anchor is purged, only its owner and the stewards can read the kept element in a zone for owners.  An element
-     * with no recorded ownership would be open to everyone, because the security connector treats it as owned by everyone.
+     * Once the anchor is purged, only its owner and the stewards can read the kept element in a zone for owners.  The
+     * recorded ownership is what lets the owner in, because an element with no ownership has no owners.
      *
      * @throws Exception unexpected failure in the test
      */
@@ -195,6 +195,89 @@ public class AnchorsOwnershipFVT
             memberOptions.setDeleteMethod(DeleteMethod.PURGE);
             memberOptions.setForLineage(true);
             stewardClient.deleteMetadataElementInStore(STEWARD_USER_ID, member.guid(), memberOptions);
+        }
+    }
+
+
+    /**
+     * The Anchors classification tells apart an anchor with ownership that lists no userIds, which is owned by everyone, and an
+     * anchor with no ownership, which has no owners - as each changes to the other, and once the anchor has been purged.
+     *
+     * @throws Exception unexpected failure in the test
+     */
+    @Test
+    void ownershipWithoutUserIdsIsNotTheSameAsNoOwnership() throws Exception
+    {
+        GetOptions lineageOptions = new GetOptions();
+
+        lineageOptions.setForLineage(true);
+
+        CreatedElement anchor = createCollection(stewardClient, STEWARD_USER_ID, "owned-by-everyone", List.of(OWNED_ZONE), Map.of(OWNERSHIP, new NewElementProperties()));
+        CreatedElement member = createAnchoredCollection(stewardClient, STEWARD_USER_ID, "member-of-everyone", anchor.guid());
+
+        this.assertHasOwnership("on create", true, anchor, member);
+        assertNotNull(SecurityFvtTestSupport.getElement(digitalClient, DIGITAL_USER_ID, member.guid()));
+
+        stewardClient.declassifyMetadataElementInStore(STEWARD_USER_ID, anchor.guid(), OWNERSHIP, new MetadataSourceOptions());
+        this.assertHasOwnership("after the ownership is removed", false, anchor, member);
+        assertRefused(UNAUTHORIZED_ANCHOR_ACCESS,
+                      DIGITAL_USER_ID,
+                      () -> SecurityFvtTestSupport.getElement(digitalClient, DIGITAL_USER_ID, member.guid()),
+                      "Reading a member of an anchor with no owners");
+
+        stewardClient.classifyMetadataElementInStore(STEWARD_USER_ID, anchor.guid(), OWNERSHIP, new MetadataSourceOptions(), ownershipProperties(List.of(EMPLOYEE_USER_ID)));
+        this.assertOwners("after an owner is named", List.of(EMPLOYEE_USER_ID), anchor, member);
+
+        stewardClient.declassifyMetadataElementInStore(STEWARD_USER_ID, anchor.guid(), OWNERSHIP, new MetadataSourceOptions());
+        stewardClient.classifyMetadataElementInStore(STEWARD_USER_ID, anchor.guid(), OWNERSHIP, new MetadataSourceOptions(), null);
+        this.assertHasOwnership("after ownership is added with no properties", true, anchor, member);
+        this.assertOwners("after ownership is added with no properties", null, anchor, member);
+
+        assertEquals(0L,
+                     stewardClient.resynchronizeAnchorsZoneMembership(STEWARD_USER_ID, anchor.guid(), new MetadataSourceOptions()),
+                     "The Anchors classifications should already be correct");
+
+        stewardClient.classifyMetadataElementInStore(STEWARD_USER_ID, member.guid(), OpenMetadataType.MEMENTO_CLASSIFICATION.typeName, new MetadataSourceOptions(), null);
+        this.purge(anchor.guid(), false);
+        assertNotNull(digitalClient.getMetadataElementByGUID(DIGITAL_USER_ID, member.guid(), lineageOptions), "The purged anchor was owned by everyone");
+        this.purge(member.guid(), true);
+
+        CreatedElement unownedAnchor = createCollection(stewardClient, STEWARD_USER_ID, "owned-by-no-one", List.of(OWNED_ZONE), null);
+        CreatedElement unownedMember = createAnchoredCollection(stewardClient, STEWARD_USER_ID, "member-of-no-one", unownedAnchor.guid());
+
+        this.assertHasOwnership("on create", false, unownedAnchor, unownedMember);
+        stewardClient.classifyMetadataElementInStore(STEWARD_USER_ID, unownedMember.guid(), OpenMetadataType.MEMENTO_CLASSIFICATION.typeName, new MetadataSourceOptions(), null);
+        this.purge(unownedAnchor.guid(), false);
+        assertRefused(UNAUTHORIZED_ANCHOR_ACCESS,
+                      DIGITAL_USER_ID,
+                      () -> digitalClient.getMetadataElementByGUID(DIGITAL_USER_ID, unownedMember.guid(), lineageOptions),
+                      "Reading a memento whose purged anchor had no owners");
+        this.purge(unownedMember.guid(), true);
+    }
+
+
+    private void purge(String  guid,
+                       boolean forLineage) throws Exception
+    {
+        DeleteOptions deleteOptions = new DeleteOptions();
+
+        deleteOptions.setDeleteMethod(DeleteMethod.PURGE);
+        deleteOptions.setCascadedDelete(true);
+        deleteOptions.setForLineage(forLineage);
+
+        stewardClient.deleteMetadataElementInStore(STEWARD_USER_ID, guid, deleteOptions);
+    }
+
+
+    private void assertHasOwnership(String            when,
+                                    boolean           expected,
+                                    CreatedElement... elements) throws Exception
+    {
+        for (CreatedElement element : elements)
+        {
+            assertEquals(expected,
+                         SecurityFvtTestSupport.hasAnchorsOwnership(SecurityFvtTestSupport.getElement(stewardClient, STEWARD_USER_ID, element.guid())),
+                         element.qualifiedName() + " " + when);
         }
     }
 

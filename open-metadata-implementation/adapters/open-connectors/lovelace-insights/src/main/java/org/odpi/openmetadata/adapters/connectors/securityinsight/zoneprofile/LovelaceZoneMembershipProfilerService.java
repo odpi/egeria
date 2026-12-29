@@ -16,6 +16,7 @@ import org.odpi.openmetadata.frameworks.openmetadata.ffdc.InvalidParameterExcept
 import org.odpi.openmetadata.frameworks.openmetadata.ffdc.PropertyServerException;
 import org.odpi.openmetadata.frameworks.openmetadata.ffdc.UserNotAuthorizedException;
 import org.odpi.openmetadata.frameworks.openmetadata.metadataelements.OpenMetadataRootElement;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.AttachedClassification;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.OpenMetadataElement;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.security.GovernanceZoneProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.security.ZoneMembershipProfileProperties;
@@ -204,7 +205,8 @@ public class LovelaceZoneMembershipProfilerService extends GeneralGovernanceActi
         {
             for (OpenMetadataElement element : elements)
             {
-                if (element != null)
+                if ((element != null) &&
+                        ((! OpenMetadataType.ANCHORS_CLASSIFICATION.typeName.equals(classificationName)) || (! this.isAnchorZoneOverridden(element, zoneName))))
                 {
                     membershipCount++;
                     String elementType = element.getType().getTypeName();
@@ -222,5 +224,33 @@ public class LovelaceZoneMembershipProfilerService extends GeneralGovernanceActi
         }
 
         return membershipCount;
+    }
+
+
+    /**
+     * The Anchors classification records the zones of an element's anchor.  If the element has zones of its own, they override them.
+     *
+     * @param element element whose Anchors classification includes the zone
+     * @param zoneName name of the zone
+     * @return true if the element has its own zones, and this zone is not one of them
+     */
+    private boolean isAnchorZoneOverridden(OpenMetadataElement element,
+                                           String              zoneName)
+    {
+        final String methodName = "isAnchorZoneOverridden";
+
+        AttachedClassification zoneMembership = propertyHelper.getClassification(element, OpenMetadataType.ZONE_MEMBERSHIP_CLASSIFICATION.typeName);
+
+        if ((zoneMembership == null) || (zoneMembership.getClassificationProperties() == null))
+        {
+            return false;
+        }
+
+        List<String> ownZones = propertyHelper.getStringArrayProperty(governanceServiceName,
+                                                                      OpenMetadataProperty.ZONE_MEMBERSHIP.name,
+                                                                      zoneMembership.getClassificationProperties(),
+                                                                      methodName);
+
+        return (ownZones == null) || (! ownZones.contains(zoneName));
     }
 }

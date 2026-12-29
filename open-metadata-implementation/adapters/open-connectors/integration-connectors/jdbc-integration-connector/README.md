@@ -24,6 +24,45 @@ If the endpoint information is available, it will also attach the connection inf
 ![Figure 2](docs/jdbc-integration-connector-connection-structure.png)
 > **Figure 2:** Connection information attached to catalogued database enables consumers of the database to get access to the database contents
 
+## Column data types
+
+The data type is recorded in the *dataType* property of the column's [*TypeEmbeddedAttribute*](https://egeria-project.org/types/5/0505-Schema-Attributes) classification.  It is the canonical name from the Open Metadata Framework's `DataType` enumeration, so the same kind of column has the same data type wherever it came from.  The original type name is kept in the *nativeDataType* additional property of the classification.
+
+The canonical type can hold every value of the native type.  `date` is a point in time, `localdate` is a calendar date, and `localdatetime` is a date and time with no time zone.  `Other` is used where there is no close match.
+
+| JDBC type reported by the driver | Canonical data type |
+|---|---|
+| `CHAR` (longer), `NCHAR` (longer), `VARCHAR`, `NVARCHAR`, `LONGVARCHAR`, `LONGNVARCHAR`, `CLOB`, `NCLOB`, `SQLXML`, `ROWID`, `DATALINK`, `TIME`, `TIME_WITH_TIMEZONE`, `BIT` (more than one bit) | `string` |
+| `INTEGER` | `int` |
+| `BIGINT` | `long` |
+| `TIMESTAMP_WITH_TIMEZONE` | `date` |
+| `BOOLEAN`, `BIT` (one bit) | `boolean` |
+| `CHAR` (one character), `NCHAR` (one character) | `char` |
+| `REAL`, `FLOAT` (up to 24 binary digits) | `float` |
+| `FLOAT` (over 24 binary digits, or size not reported), `DOUBLE` | `double` |
+| `NUMERIC`, `DECIMAL` | `bigdecimal` |
+| `TINYINT`, `SMALLINT` | `short` |
+| `DATE` | `localdate` |
+| `TIMESTAMP` | `localdatetime` |
+| `BINARY`, `VARBINARY`, `LONGVARBINARY`, `BLOB`, `STRUCT`, `REF` | `Other` |
+
+A type that the driver reports in another way, for example as `OTHER` or `ARRAY`, is matched on the database's own name for the type.  This is how `jsonb` becomes `string`, and `_int4` becomes `array<int>`.  A column of a user-defined type takes the data type that the type is based on if the driver supplies it.  Otherwise, a type name that is not recognized becomes `Other`.
+
+The README for each database shows the mapping for its own types: [PostgreSQL](../../data-manager-connectors/postgres-server-connectors/README.md#column-data-types), [Microsoft SQL Server](../../data-manager-connectors/mssql-server-connectors/README.md#column-data-types), [Oracle](../../data-manager-connectors/oracle-server-connectors/README.md#column-data-types), [Db2](../../data-manager-connectors/db2luw-server-connectors/README.md#column-data-types) and [DuckDB](../../data-manager-connectors/duckdb-connectors/README.md#column-data-types).
+
+These properties of the column are also set from the values that the driver reports:
+
+| Property | Value |
+|---|---|
+| *description* | The comment on the column. |
+| *isNullable* | Whether the column can be null.  It is not set if the driver does not know. |
+| *length* | The maximum number of characters or bytes for text and binary columns (0 means no limit), or the total number of digits for `NUMERIC` and `DECIMAL` columns. |
+| *precision* | The number of digits after the decimal point for `NUMERIC` and `DECIMAL` columns. |
+
+*length* and *precision* are not set for a `NUMERIC` or `DECIMAL` column that was declared without them.
+
+The data types of columns that are already in the catalog are added, or corrected, the next time the connector refreshes.
+
 ## Configuration
 
 This connector runs in the [Integration Daemon](https://egeria-project.org/concepts/integration-daemon).

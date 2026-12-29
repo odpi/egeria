@@ -64,6 +64,40 @@ Its Jar file includes the DuckDB JDBC (`duckdb_jdbc`) client driver.
 
 See [](https://egeria-project.org/connectors/databases/duckdb-database-survey-action-service/) for documentation.
 
+## Column data types
+
+Columns are catalogued by the [JDBC Integration Connector](../../integration-connectors/jdbc-integration-connector/README.md#column-data-types), which records the canonical name of each column's data type, and keeps the original type name.
+
+| DuckDB type | Canonical data type |
+|---|---|
+| `VARCHAR`, `UUID`, `JSON`, `BIT`, `TIME`, `INTERVAL` | `string` |
+| `USMALLINT`, `INTEGER` | `int` |
+| `UINTEGER`, `BIGINT` | `long` |
+| `TIMESTAMP WITH TIME ZONE` | `date` |
+| `BOOLEAN` | `boolean` |
+| `FLOAT` | `float` |
+| `DOUBLE` | `double` |
+| `UBIGINT`, `HUGEINT`, `UHUGEINT` | `biginteger` |
+| `DECIMAL` | `bigdecimal` |
+| `VARCHAR[]` | `array<string>` |
+| `INTEGER[]`, `SMALLINT[]` | `array<int>` |
+| `MAP(VARCHAR, VARCHAR)` | `map<string,string>` |
+| `MAP(VARCHAR, BOOLEAN)` | `map<string,boolean>` |
+| `MAP(VARCHAR, INTEGER)` | `map<string,int>` |
+| `MAP(VARCHAR, BIGINT)` | `map<string,long>` |
+| `MAP(VARCHAR, DOUBLE)` | `map<string,double>` |
+| `MAP(VARCHAR, TIMESTAMP WITH TIME ZONE)` | `map<string,date>` |
+| `MAP(VARCHAR, DECIMAL)` | `map<string,object>` |
+| `TINYINT`, `UTINYINT`, `SMALLINT` | `short` |
+| `MAP(VARCHAR, VARCHAR[])` | `map<string, array<string>>` |
+| `DATE` | `localdate` |
+| `TIMESTAMP`, `TIMESTAMP_S`, `TIMESTAMP_MS`, `TIMESTAMP_NS` | `localdatetime` |
+| `BLOB`, `BIGINT[]`, `STRUCT(...)`, `UNION(...)` | `Other` |
+
+The same mapping is used for the columns of attached databases and external files.  An array or map with a type of element that is not shown is `Other` or `map<string,object>`.
+
+The canonical type can hold every value of the native type.  `date` is a point in time, `localdate` is a calendar date, and `localdatetime` is a date and time with no time zone.  `Other` is used where there is no close match.
+
 ----
 Return to [data-manager-connectors](..)
 
