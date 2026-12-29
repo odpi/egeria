@@ -316,7 +316,8 @@ the order they are declared.</div>
 <section class="detail" id="INSTANCE_OWNER_GROUP">
 <h3>INSTANCE_OWNER_GROUP</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="OpenMetadataSecurityConfigurationProperty.html" title="enum class in org.odpi.openmetadata.metadatasecurity.accessconnector.controls">OpenMetadataSecurityConfigurationProperty</a></span>&nbsp;<span class="element-name">INSTANCE_OWNER_GROUP</span></div>
-<div class="block">A dynamic group that includes the owners of the element.</div>
+<div class="block">A dynamic group that includes the owners of the element.  It is empty if the element has no Ownership classification,
+ and includes everyone if the classification does not list any userIds.</div>
 </section>
 </li>
 <li>

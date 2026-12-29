@@ -106,10 +106,9 @@ loadScripts(document, 'script');</script>
 <span class="extends-implements">extends <a href="../../../../frameworks/opengovernance/GeneralGovernanceActionService.html" title="class in org.odpi.openmetadata.frameworks.opengovernance">GeneralGovernanceActionService</a></span></div>
 <div class="block">AnchorsZoneResynchronizerGovernanceActionConnector corrects the governance zones and ownership held in Anchors
  classifications.
- An Anchors classification records the zones that govern its element - the element's own if it has a
- ZoneMembership classification, otherwise its anchor's - so that searches can leave out the elements in zones
- the caller can not read, and the ownership of its anchor.  The metadata access server keeps them up to date as they
- change, but they can be out
+ An Anchors classification records the zones and ownership of the element's anchor.  Searches use the zones to leave out
+ the elements that the caller can not read, unless the element has its own ZoneMembership classification, which is used instead.
+ The metadata access server keeps them up to date as they change, but they can be out
  of date in a repository populated before it did, and for elements loaded from an open metadata archive.
  Each correction is sent to the repository named in the classification header, so reference copies of elements
  from other members of the cohort are corrected through the member that owns them.

@@ -1217,9 +1217,9 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">The user requests to attach feedback elements (comments, tags, likes, reviews) to the metadata element in the catalog.</div>
 </dd>
-<dt><a href="org/odpi/openmetadata/frameworks/connectors/properties/users/AccessOperation.html#ADD_MEMBER" class="member-name-link">ADD_MEMBER</a> - Enum constant in enum class org.odpi.openmetadata.frameworks.connectors.properties.users.<a href="org/odpi/openmetadata/frameworks/connectors/properties/users/AccessOperation.html" title="enum class in org.odpi.openmetadata.frameworks.connectors.properties.users">AccessOperation</a></dt>
+<dt><a href="org/odpi/openmetadata/frameworks/connectors/properties/users/AccessOperation.html#ADD_TO_ANCHOR" class="member-name-link">ADD_TO_ANCHOR</a> - Enum constant in enum class org.odpi.openmetadata.frameworks.connectors.properties.users.<a href="org/odpi/openmetadata/frameworks/connectors/properties/users/AccessOperation.html" title="enum class in org.odpi.openmetadata.frameworks.connectors.properties.users">AccessOperation</a></dt>
 <dd>
-<div class="block">The user requests to attach an anchored element to the metadata element in the catalog.</div>
+<div class="block">The user requests to add an element that is anchored to the metadata element in the catalog.</div>
 </dd>
 <dt><a href="org/odpi/openmetadata/opentypes/OpenMetadataTypesArchive2_6.html#add0465DuplicateProcessing()" class="member-name-link">add0465DuplicateProcessing()</a> - Method in class org.odpi.openmetadata.opentypes.<a href="org/odpi/openmetadata/opentypes/OpenMetadataTypesArchive2_6.html" title="class in org.odpi.openmetadata.opentypes">OpenMetadataTypesArchive2_6</a></dt>
 <dd>
@@ -6744,7 +6744,7 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Name of user that performed the archive - or detected the archive.</div>
 </dd>
-<dt><a href="org/odpi/openmetadata/commonservices/generichandlers/OpenMetadataAPIGenericHandler.html#archiveBeanInRepository(java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.instances.InstanceProperties,boolean,boolean,java.util.Date,java.lang.String)" class="member-name-link">archiveBeanInRepository(String, String, String, String, String, String, InstanceProperties, boolean, boolean, Date, String)</a> - Method in class org.odpi.openmetadata.commonservices.generichandlers.<a href="org/odpi/openmetadata/commonservices/generichandlers/OpenMetadataAPIGenericHandler.html" title="class in org.odpi.openmetadata.commonservices.generichandlers">OpenMetadataAPIGenericHandler</a></dt>
+<dt><a href="org/odpi/openmetadata/commonservices/generichandlers/OpenMetadataAPIGenericHandler.html#archiveBeanInRepository(java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.instances.InstanceProperties,boolean,boolean,boolean,boolean,java.util.Date,java.lang.String)" class="member-name-link">archiveBeanInRepository(String, String, String, String, String, String, InstanceProperties, boolean, boolean, boolean, boolean, Date, String)</a> - Method in class org.odpi.openmetadata.commonservices.generichandlers.<a href="org/odpi/openmetadata/commonservices/generichandlers/OpenMetadataAPIGenericHandler.html" title="class in org.odpi.openmetadata.commonservices.generichandlers">OpenMetadataAPIGenericHandler</a></dt>
 <dd>
 <div class="block">Classify an entity in the repository to show that its asset/artifact counterpart in the real world has either
  been deleted or archived.</div>
@@ -8357,6 +8357,10 @@ loadScripts(document, 'script');</script>
 <dt><a href="org/odpi/openmetadata/adapters/connectors/duckdb/controls/DuckDBConfigurationProperty.html#ATTACH_STATEMENTS" class="member-name-link">ATTACH_STATEMENTS</a> - Enum constant in enum class org.odpi.openmetadata.adapters.connectors.duckdb.controls.<a href="org/odpi/openmetadata/adapters/connectors/duckdb/controls/DuckDBConfigurationProperty.html" title="enum class in org.odpi.openmetadata.adapters.connectors.duckdb.controls">DuckDBConfigurationProperty</a></dt>
 <dd>
 <div class="block">DuckDB's ATTACH statements needed to reconnect this database's federation relationships.</div>
+</dd>
+<dt><a href="org/odpi/openmetadata/frameworks/connectors/properties/users/AccessOperation.html#ATTACH_TO" class="member-name-link">ATTACH_TO</a> - Enum constant in enum class org.odpi.openmetadata.frameworks.connectors.properties.users.<a href="org/odpi/openmetadata/frameworks/connectors/properties/users/AccessOperation.html" title="enum class in org.odpi.openmetadata.frameworks.connectors.properties.users">AccessOperation</a></dt>
+<dd>
+<div class="block">The user requests to link another element to the metadata element, without changing it - for example, adding it to a collection.</div>
 </dd>
 <dt><a href="org/odpi/openmetadata/viewservices/datadiscovery/server/DataDiscoveryRESTServices.html#attachAnnotationToReport(java.lang.String,java.lang.String,java.lang.String,org.odpi.openmetadata.commonservices.ffdc.rest.NewRelationshipRequestBody)" class="member-name-link">attachAnnotationToReport(String, String, String, NewRelationshipRequestBody)</a> - Method in class org.odpi.openmetadata.viewservices.datadiscovery.server.<a href="org/odpi/openmetadata/viewservices/datadiscovery/server/DataDiscoveryRESTServices.html" title="class in org.odpi.openmetadata.viewservices.datadiscovery.server">DataDiscoveryRESTServices</a></dt>
 <dd>
@@ -21683,6 +21687,10 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Create a new entity in the repository based on the contents of an existing entity (the template).</div>
 </dd>
+<dt><a href="org/odpi/openmetadata/commonservices/generichandlers/OpenMetadataAPIGenericHandler.html#createBeanInRepository(java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,org.odpi.openmetadata.commonservices.generichandlers.OpenMetadataAPIGenericBuilder,boolean,java.lang.String,java.util.List,boolean,java.util.Date,java.lang.String)" class="member-name-link">createBeanInRepository(String, String, String, String, String, OpenMetadataAPIGenericBuilder, boolean, String, List&lt;String&gt;, boolean, Date, String)</a> - Method in class org.odpi.openmetadata.commonservices.generichandlers.<a href="org/odpi/openmetadata/commonservices/generichandlers/OpenMetadataAPIGenericHandler.html" title="class in org.odpi.openmetadata.commonservices.generichandlers">OpenMetadataAPIGenericHandler</a></dt>
+<dd>
+<div class="block">Create a new entity in the repository assuming all parameters are ok.</div>
+</dd>
 <dt><a href="org/odpi/openmetadata/commonservices/generichandlers/OpenMetadataAPIGenericHandler.html#createBeanInRepository(java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,org.odpi.openmetadata.commonservices.generichandlers.OpenMetadataAPIGenericBuilder,boolean,java.lang.String,java.util.List,java.util.Date,java.lang.String)" class="member-name-link">createBeanInRepository(String, String, String, String, String, OpenMetadataAPIGenericBuilder, boolean, String, List&lt;String&gt;, Date, String)</a> - Method in class org.odpi.openmetadata.commonservices.generichandlers.<a href="org/odpi/openmetadata/commonservices/generichandlers/OpenMetadataAPIGenericHandler.html" title="class in org.odpi.openmetadata.commonservices.generichandlers">OpenMetadataAPIGenericHandler</a></dt>
 <dd>
 <div class="block">Create a new entity in the repository assuming all parameters are ok.</div>
@@ -28020,7 +28028,7 @@ loadScripts(document, 'script');</script>
 </dd>
 <dt><a href="org/odpi/openmetadata/frameworks/connectors/properties/users/AccessOperation.html#DEFAULT" class="member-name-link">DEFAULT</a> - Enum constant in enum class org.odpi.openmetadata.frameworks.connectors.properties.users.<a href="org/odpi/openmetadata/frameworks/connectors/properties/users/AccessOperation.html" title="enum class in org.odpi.openmetadata.frameworks.connectors.properties.users">AccessOperation</a></dt>
 <dd>
-<div class="block">This means any possible operation.</div>
+<div class="block">This means any other possible operation.</div>
 </dd>
 <dt><a href="org/odpi/openmetadata/adapters/repositoryservices/postgres/repositoryconnector/controls/PostgresConfigurationProperty.html#DEFAULT_AS_OF_TIME" class="member-name-link">DEFAULT_AS_OF_TIME</a> - Enum constant in enum class org.odpi.openmetadata.adapters.repositoryservices.postgres.repositoryconnector.controls.<a href="org/odpi/openmetadata/adapters/repositoryservices/postgres/repositoryconnector/controls/PostgresConfigurationProperty.html" title="enum class in org.odpi.openmetadata.adapters.repositoryservices.postgres.repositoryconnector.controls">PostgresConfigurationProperty</a></dt>
 <dd>&nbsp;</dd>
@@ -28340,6 +28348,10 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">delete-file-folder</div>
 </dd>
+<dt><a href="org/odpi/openmetadata/frameworks/connectors/properties/users/AccessOperation.html#DELETE_FROM_ANCHOR" class="member-name-link">DELETE_FROM_ANCHOR</a> - Enum constant in enum class org.odpi.openmetadata.frameworks.connectors.properties.users.<a href="org/odpi/openmetadata/frameworks/connectors/properties/users/AccessOperation.html" title="enum class in org.odpi.openmetadata.frameworks.connectors.properties.users">AccessOperation</a></dt>
+<dd>
+<div class="block">The user requests to delete an element that is anchored to the metadata element in the catalog.</div>
+</dd>
 <dt><a href="org/odpi/openmetadata/frameworks/integration/iterator/MemberAction.html#DELETE_INSTANCE_IN_OPEN_METADATA" class="member-name-link">DELETE_INSTANCE_IN_OPEN_METADATA</a> - Enum constant in enum class org.odpi.openmetadata.frameworks.integration.iterator.<a href="org/odpi/openmetadata/frameworks/integration/iterator/MemberAction.html" title="enum class in org.odpi.openmetadata.frameworks.integration.iterator">MemberAction</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="org/odpi/openmetadata/frameworks/integration/iterator/MemberAction.html#DELETE_INSTANCE_IN_THIRD_PARTY" class="member-name-link">DELETE_INSTANCE_IN_THIRD_PARTY</a> - Enum constant in enum class org.odpi.openmetadata.frameworks.integration.iterator.<a href="org/odpi/openmetadata/frameworks/integration/iterator/MemberAction.html" title="enum class in org.odpi.openmetadata.frameworks.integration.iterator">MemberAction</a></dt>
@@ -28351,10 +28363,6 @@ loadScripts(document, 'script');</script>
 <dt><a href="org/odpi/openmetadata/contentpacks/core/RequestTypeDefinition.html#DELETE_KAFKA_TOPIC" class="member-name-link">DELETE_KAFKA_TOPIC</a> - Enum constant in enum class org.odpi.openmetadata.contentpacks.core.<a href="org/odpi/openmetadata/contentpacks/core/RequestTypeDefinition.html" title="enum class in org.odpi.openmetadata.contentpacks.core">RequestTypeDefinition</a></dt>
 <dd>
 <div class="block">delete-kafka-topic</div>
-</dd>
-<dt><a href="org/odpi/openmetadata/frameworks/connectors/properties/users/AccessOperation.html#DELETE_MEMBER" class="member-name-link">DELETE_MEMBER</a> - Enum constant in enum class org.odpi.openmetadata.frameworks.connectors.properties.users.<a href="org/odpi/openmetadata/frameworks/connectors/properties/users/AccessOperation.html" title="enum class in org.odpi.openmetadata.frameworks.connectors.properties.users">AccessOperation</a></dt>
-<dd>
-<div class="block">The user requests to remove an anchored element from the metadata element in the catalog.</div>
 </dd>
 <dt><a href="org/odpi/openmetadata/adapters/connectors/pasteur/controls/PasteurConfigurationProperty.html#DELETE_METHOD" class="member-name-link">DELETE_METHOD</a> - Enum constant in enum class org.odpi.openmetadata.adapters.connectors.pasteur.controls.<a href="org/odpi/openmetadata/adapters/connectors/pasteur/controls/PasteurConfigurationProperty.html" title="enum class in org.odpi.openmetadata.adapters.connectors.pasteur.controls">PasteurConfigurationProperty</a></dt>
 <dd>
@@ -28451,11 +28459,6 @@ loadScripts(document, 'script');</script>
 <dt><a href="org/odpi/openmetadata/frameworks/openmetadata/connectorcontext/ActorRoleClient.html#deleteActorRole(java.lang.String,org.odpi.openmetadata.frameworks.openmetadata.search.DeleteOptions)" class="member-name-link">deleteActorRole(String, DeleteOptions)</a> - Method in class org.odpi.openmetadata.frameworks.openmetadata.connectorcontext.<a href="org/odpi/openmetadata/frameworks/openmetadata/connectorcontext/ActorRoleClient.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.connectorcontext">ActorRoleClient</a></dt>
 <dd>
 <div class="block">Delete a actor role.</div>
-</dd>
-<dt><a href="org/odpi/openmetadata/commonservices/generichandlers/OpenMetadataAPIGenericHandler.html#deleteAnchoredBeanInRepository(java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,boolean,java.lang.String,java.lang.String,java.lang.String,java.util.Set,boolean,boolean,java.util.Date,java.lang.String)" class="member-name-link">deleteAnchoredBeanInRepository(String, String, String, String, String, String, String, boolean, String, String, String, Set&lt;String&gt;, boolean, boolean, Date, String)</a> - Method in class org.odpi.openmetadata.commonservices.generichandlers.<a href="org/odpi/openmetadata/commonservices/generichandlers/OpenMetadataAPIGenericHandler.html" title="class in org.odpi.openmetadata.commonservices.generichandlers">OpenMetadataAPIGenericHandler</a></dt>
-<dd>
-<div class="block">Delete an entity from the repository and all elements anchored to it, and any element anchored to the anchored elements
- that are deleted.</div>
 </dd>
 <dt><a href="org/odpi/openmetadata/frameworks/opensurvey/AnnotationStore.html#deleteAnnotation(java.lang.String)" class="member-name-link">deleteAnnotation(String)</a> - Method in class org.odpi.openmetadata.frameworks.opensurvey.<a href="org/odpi/openmetadata/frameworks/opensurvey/AnnotationStore.html" title="class in org.odpi.openmetadata.frameworks.opensurvey">AnnotationStore</a></dt>
 <dd>
@@ -28572,7 +28575,7 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Delete an AttributeTypeDef.</div>
 </dd>
-<dt><a href="org/odpi/openmetadata/commonservices/generichandlers/OpenMetadataAPIGenericHandler.html#deleteBeanInRepository(java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,boolean,java.lang.String,java.lang.String,boolean,boolean,java.util.Date,java.lang.String)" class="member-name-link">deleteBeanInRepository(String, String, String, String, String, String, String, boolean, String, String, boolean, boolean, Date, String)</a> - Method in class org.odpi.openmetadata.commonservices.generichandlers.<a href="org/odpi/openmetadata/commonservices/generichandlers/OpenMetadataAPIGenericHandler.html" title="class in org.odpi.openmetadata.commonservices.generichandlers">OpenMetadataAPIGenericHandler</a></dt>
+<dt><a href="org/odpi/openmetadata/commonservices/generichandlers/OpenMetadataAPIGenericHandler.html#deleteBeanInRepository(java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,boolean,boolean,java.lang.String,java.lang.String,boolean,boolean,java.util.Date,java.lang.String)" class="member-name-link">deleteBeanInRepository(String, String, String, String, String, String, String, boolean, boolean, String, String, boolean, boolean, Date, String)</a> - Method in class org.odpi.openmetadata.commonservices.generichandlers.<a href="org/odpi/openmetadata/commonservices/generichandlers/OpenMetadataAPIGenericHandler.html" title="class in org.odpi.openmetadata.commonservices.generichandlers">OpenMetadataAPIGenericHandler</a></dt>
 <dd>
 <div class="block">Delete an entity from the repository.</div>
 </dd>
@@ -29140,10 +29143,6 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Delete a governance definition.</div>
 </dd>
-<dt><a href="org/odpi/openmetadata/commonservices/generichandlers/OpenMetadataAPIGenericHandler.html#deleteIfAppropriatelyAnchoredEntity(java.lang.String,java.util.Set,java.lang.String,java.lang.String,org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.instances.EntityProxy,boolean,boolean,boolean,java.util.Date,java.lang.String)" class="member-name-link">deleteIfAppropriatelyAnchoredEntity(String, Set&lt;String&gt;, String, String, EntityProxy, boolean, boolean, boolean, Date, String)</a> - Method in class org.odpi.openmetadata.commonservices.generichandlers.<a href="org/odpi/openmetadata/commonservices/generichandlers/OpenMetadataAPIGenericHandler.html" title="class in org.odpi.openmetadata.commonservices.generichandlers">OpenMetadataAPIGenericHandler</a></dt>
-<dd>
-<div class="block">Remove an entity if it is anchored to the anchor entity or any of the deleted entities.</div>
-</dd>
 <dt><a href="org/odpi/openmetadata/frameworks/openmetadata/connectorcontext/InformalTagClient.html#deleteInformalTag(java.lang.String,org.odpi.openmetadata.frameworks.openmetadata.search.DeleteOptions)" class="member-name-link">deleteInformalTag(String, DeleteOptions)</a> - Method in class org.odpi.openmetadata.frameworks.openmetadata.connectorcontext.<a href="org/odpi/openmetadata/frameworks/openmetadata/connectorcontext/InformalTagClient.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.connectorcontext">InformalTagClient</a></dt>
 <dd>
 <div class="block">Delete an informal tag.</div>
@@ -29184,7 +29183,7 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Delete a specific metadata element.</div>
 </dd>
-<dt><a href="org/odpi/openmetadata/frameworkservices/omf/handlers/MetadataElementHandler.html#deleteMetadataElementInStore(java.lang.String,java.lang.String,java.lang.String,java.lang.String,boolean,boolean,boolean,java.util.Date,java.lang.String)" class="member-name-link">deleteMetadataElementInStore(String, String, String, String, boolean, boolean, boolean, Date, String)</a> - Method in class org.odpi.openmetadata.frameworkservices.omf.handlers.<a href="org/odpi/openmetadata/frameworkservices/omf/handlers/MetadataElementHandler.html" title="class in org.odpi.openmetadata.frameworkservices.omf.handlers">MetadataElementHandler</a></dt>
+<dt><a href="org/odpi/openmetadata/frameworkservices/omf/handlers/MetadataElementHandler.html#deleteMetadataElementInStore(java.lang.String,java.lang.String,java.lang.String,java.lang.String,boolean,boolean,boolean,boolean,java.util.Date,java.lang.String)" class="member-name-link">deleteMetadataElementInStore(String, String, String, String, boolean, boolean, boolean, boolean, Date, String)</a> - Method in class org.odpi.openmetadata.frameworkservices.omf.handlers.<a href="org/odpi/openmetadata/frameworkservices/omf/handlers/MetadataElementHandler.html" title="class in org.odpi.openmetadata.frameworkservices.omf.handlers">MetadataElementHandler</a></dt>
 <dd>
 <div class="block">Delete a specific metadata element.</div>
 </dd>
@@ -55581,6 +55580,10 @@ loadScripts(document, 'script');</script>
 <dd>&nbsp;</dd>
 <dt><a href="org/odpi/openmetadata/frameworks/opensurvey/measurements/RelationalColumnMeasurement.html#getColumnDataType()" class="member-name-link">getColumnDataType()</a> - Method in class org.odpi.openmetadata.frameworks.opensurvey.measurements.<a href="org/odpi/openmetadata/frameworks/opensurvey/measurements/RelationalColumnMeasurement.html" title="class in org.odpi.openmetadata.frameworks.opensurvey.measurements">RelationalColumnMeasurement</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="org/odpi/openmetadata/adapters/connectors/apacheatlas/integration/modules/DatabaseIntegrationModuleBase.html#getColumnDataTypeProperties(org.odpi.openmetadata.adapters.connectors.apacheatlas.resource.properties.AtlasEntity,java.lang.String,java.lang.String)" class="member-name-link">getColumnDataTypeProperties(AtlasEntity, String, String)</a> - Method in class org.odpi.openmetadata.adapters.connectors.apacheatlas.integration.modules.<a href="org/odpi/openmetadata/adapters/connectors/apacheatlas/integration/modules/DatabaseIntegrationModuleBase.html" title="class in org.odpi.openmetadata.adapters.connectors.apacheatlas.integration.modules">DatabaseIntegrationModuleBase</a></dt>
+<dd>
+<div class="block">Return the properties that describe the data type of a column.</div>
+</dd>
 <dt><a href="org/odpi/openmetadata/adapters/connectors/integration/jdbc/transfer/model/JdbcColumn.html#getColumnDef()" class="member-name-link">getColumnDef()</a> - Method in class org.odpi.openmetadata.adapters.connectors.integration.jdbc.transfer.model.<a href="org/odpi/openmetadata/adapters/connectors/integration/jdbc/transfer/model/JdbcColumn.html" title="class in org.odpi.openmetadata.adapters.connectors.integration.jdbc.transfer.model">JdbcColumn</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="org/odpi/openmetadata/adapters/connectors/db2luw/tabulardatasource/DB2LUWTabularColumn.html#getColumnDescription()" class="member-name-link">getColumnDescription()</a> - Method in class org.odpi.openmetadata.adapters.connectors.db2luw.tabulardatasource.<a href="org/odpi/openmetadata/adapters/connectors/db2luw/tabulardatasource/DB2LUWTabularColumn.html" title="class in org.odpi.openmetadata.adapters.connectors.db2luw.tabulardatasource">DB2LUWTabularColumn</a></dt>
@@ -60141,6 +60144,15 @@ loadScripts(document, 'script');</script>
 <dt><a href="org/odpi/openmetadata/samples/governanceactions/clinicaltrials/CocoClinicalTrialRequestParameter.html#getDataType()" class="member-name-link">getDataType()</a> - Method in enum class org.odpi.openmetadata.samples.governanceactions.clinicaltrials.<a href="org/odpi/openmetadata/samples/governanceactions/clinicaltrials/CocoClinicalTrialRequestParameter.html" title="enum class in org.odpi.openmetadata.samples.governanceactions.clinicaltrials">CocoClinicalTrialRequestParameter</a></dt>
 <dd>
 <div class="block">Return the data type for the request parameter.</div>
+</dd>
+<dt><a href="org/odpi/openmetadata/frameworks/openmetadata/properties/schema/NativeDataTypeMapper.html#getDataTypeFromJDBC(int,java.lang.String,int)" class="member-name-link">getDataTypeFromJDBC(int, String, int)</a> - Static method in class org.odpi.openmetadata.frameworks.openmetadata.properties.schema.<a href="org/odpi/openmetadata/frameworks/openmetadata/properties/schema/NativeDataTypeMapper.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.properties.schema">NativeDataTypeMapper</a></dt>
+<dd>
+<div class="block">Return the canonical data type for a column described by a JDBC driver.</div>
+</dd>
+<dt><a href="org/odpi/openmetadata/frameworks/openmetadata/properties/schema/NativeDataTypeMapper.html#getDataTypeFromName(java.lang.String)" class="member-name-link">getDataTypeFromName(String)</a> - Static method in class org.odpi.openmetadata.frameworks.openmetadata.properties.schema.<a href="org/odpi/openmetadata/frameworks/openmetadata/properties/schema/NativeDataTypeMapper.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.properties.schema">NativeDataTypeMapper</a></dt>
+<dd>
+<div class="block">Return the canonical data type for a native type name such as "varchar(20)", "timestamp with time zone",
+ "array&lt;string&gt;" or "INTEGER[]".</div>
 </dd>
 <dt><a href="org/odpi/openmetadata/samples/archiveutilities/cloudinformationmodel/properties/PropertyDescription.html#getDataTypeId()" class="member-name-link">getDataTypeId()</a> - Method in class org.odpi.openmetadata.samples.archiveutilities.cloudinformationmodel.properties.<a href="org/odpi/openmetadata/samples/archiveutilities/cloudinformationmodel/properties/PropertyDescription.html" title="class in org.odpi.openmetadata.samples.archiveutilities.cloudinformationmodel.properties">PropertyDescription</a></dt>
 <dd>
@@ -83534,6 +83546,10 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Gets the overall asynchronous processing result from all consumers.</div>
 </dd>
+<dt><a href="org/odpi/openmetadata/repositoryservices/connectors/stores/metadatacollectionstore/properties/search/ClassificationCondition.html#getOverridingClassification()" class="member-name-link">getOverridingClassification()</a> - Method in class org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.search.<a href="org/odpi/openmetadata/repositoryservices/connectors/stores/metadatacollectionstore/properties/search/ClassificationCondition.html" title="class in org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.search">ClassificationCondition</a></dt>
+<dd>
+<div class="block">Retrieve the (optional) name of the classification that is tested instead of this one if the entity has it.</div>
+</dd>
 <dt><a href="org/odpi/openmetadata/adapters/connectors/EgeriaInformationSupplyChainDefinition.html#getOwner()" class="member-name-link">getOwner()</a> - Method in enum class org.odpi.openmetadata.adapters.connectors.<a href="org/odpi/openmetadata/adapters/connectors/EgeriaInformationSupplyChainDefinition.html" title="enum class in org.odpi.openmetadata.adapters.connectors">EgeriaInformationSupplyChainDefinition</a></dt>
 <dd>
 <div class="block">Return the identifier of the owner.</div>
@@ -94919,6 +94935,11 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Return the stream name (for example Kinesis).</div>
 </dd>
+<dt><a href="org/odpi/openmetadata/frameworks/openmetadata/search/DeleteOptions.html#getStrictDelete()" class="member-name-link">getStrictDelete()</a> - Method in class org.odpi.openmetadata.frameworks.openmetadata.search.<a href="org/odpi/openmetadata/frameworks/openmetadata/search/DeleteOptions.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.search">DeleteOptions</a></dt>
+<dd>
+<div class="block">Return flag to indicate what happens if the user is not permitted to delete one of the anchored or nested elements that would be
+ deleted, archived or purged along with the element.</div>
+</dd>
 <dt><a href="org/odpi/openmetadata/frameworks/openmetadata/search/BasicOptions.html#getStrictPropertyValidation()" class="member-name-link">getStrictPropertyValidation()</a> - Method in class org.odpi.openmetadata.frameworks.openmetadata.search.<a href="org/odpi/openmetadata/frameworks/openmetadata/search/BasicOptions.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.search">BasicOptions</a></dt>
 <dd>
 <div class="block">Return whether a request that supplies properties that are not defined for the type of properties bean
@@ -98545,6 +98566,10 @@ loadScripts(document, 'script');</script>
 <dt><a href="org/odpi/openmetadata/frameworks/openmetadata/metadataelements/ElementType.html#getTypeDescription()" class="member-name-link">getTypeDescription()</a> - Method in class org.odpi.openmetadata.frameworks.openmetadata.metadataelements.<a href="org/odpi/openmetadata/frameworks/openmetadata/metadataelements/ElementType.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.metadataelements">ElementType</a></dt>
 <dd>
 <div class="block">Return the description for this element's type.</div>
+</dd>
+<dt><a href="org/odpi/openmetadata/frameworks/openmetadata/properties/schema/NativeDataTypeMapper.html#getTypeEmbeddedAttributeProperties(org.odpi.openmetadata.frameworks.openmetadata.types.DataType,java.lang.String)" class="member-name-link">getTypeEmbeddedAttributeProperties(DataType, String)</a> - Static method in class org.odpi.openmetadata.frameworks.openmetadata.properties.schema.<a href="org/odpi/openmetadata/frameworks/openmetadata/properties/schema/NativeDataTypeMapper.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.properties.schema">NativeDataTypeMapper</a></dt>
+<dd>
+<div class="block">Return the properties that describe the data type of a column.</div>
 </dd>
 <dt><a href="org/odpi/openmetadata/adapters/repositoryservices/postgres/repositoryconnector/mappers/TypeDefinitionMapper.html#getTypeGUID()" class="member-name-link">getTypeGUID()</a> - Method in class org.odpi.openmetadata.adapters.repositoryservices.postgres.repositoryconnector.mappers.<a href="org/odpi/openmetadata/adapters/repositoryservices/postgres/repositoryconnector/mappers/TypeDefinitionMapper.html" title="class in org.odpi.openmetadata.adapters.repositoryservices.postgres.repositoryconnector.mappers">TypeDefinitionMapper</a></dt>
 <dd>
@@ -108800,6 +108825,10 @@ loadScripts(document, 'script');</script>
 <dt><a href="org/odpi/openmetadata/frameworks/openmetadata/search/HistoricalQueryOptions.html#%3Cinit%3E(org.odpi.openmetadata.frameworks.openmetadata.search.HistoricalQueryOptions)" class="member-name-link">HistoricalQueryOptions(HistoricalQueryOptions)</a> - Constructor for class org.odpi.openmetadata.frameworks.openmetadata.search.<a href="org/odpi/openmetadata/frameworks/openmetadata/search/HistoricalQueryOptions.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.search">HistoricalQueryOptions</a></dt>
 <dd>
 <div class="block">Copy/clone constructor</div>
+</dd>
+<dt><a href="org/odpi/openmetadata/frameworks/connectors/properties/users/AccessOperation.html#HISTORY_READ" class="member-name-link">HISTORY_READ</a> - Enum constant in enum class org.odpi.openmetadata.frameworks.connectors.properties.users.<a href="org/odpi/openmetadata/frameworks/connectors/properties/users/AccessOperation.html" title="enum class in org.odpi.openmetadata.frameworks.connectors.properties.users">AccessOperation</a></dt>
+<dd>
+<div class="block">The user requests to retrieve the previous versions of the metadata element, or of one of its classifications.</div>
 </dd>
 <dt><a href="org/odpi/openmetadata/frameworkservices/omf/rest/HistoryExternalIdentifiersRequestBody.html" class="type-name-link" title="class in org.odpi.openmetadata.frameworkservices.omf.rest">HistoryExternalIdentifiersRequestBody</a> - Class in <a href="org/odpi/openmetadata/frameworkservices/omf/rest/package-summary.html">org.odpi.openmetadata.frameworkservices.omf.rest</a></dt>
 <dd>
@@ -120683,6 +120712,14 @@ loadScripts(document, 'script');</script>
 <dd>&nbsp;</dd>
 <dt><a href="org/odpi/openmetadata/adapters/connectors/jacquard/solutionblueprint/SolutionComponentWire.html#MAINTAIN_PRODUCT_DELIVERY" class="member-name-link">MAINTAIN_PRODUCT_DELIVERY</a> - Enum constant in enum class org.odpi.openmetadata.adapters.connectors.jacquard.solutionblueprint.<a href="org/odpi/openmetadata/adapters/connectors/jacquard/solutionblueprint/SolutionComponentWire.html" title="enum class in org.odpi.openmetadata.adapters.connectors.jacquard.solutionblueprint">SolutionComponentWire</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="org/odpi/openmetadata/frameworks/openmetadata/connectorcontext/SchemaAttributeClient.html#maintainDataType(org.odpi.openmetadata.frameworks.openmetadata.metadataelements.ElementHeader,org.odpi.openmetadata.frameworks.openmetadata.properties.schema.TypeEmbeddedAttributeProperties)" class="member-name-link">maintainDataType(ElementHeader, TypeEmbeddedAttributeProperties)</a> - Method in class org.odpi.openmetadata.frameworks.openmetadata.connectorcontext.<a href="org/odpi/openmetadata/frameworks/openmetadata/connectorcontext/SchemaAttributeClient.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.connectorcontext">SchemaAttributeClient</a></dt>
+<dd>
+<div class="block">Ensure that the TypeEmbeddedAttribute classification of an existing schema attribute shows the supplied data type.</div>
+</dd>
+<dt><a href="org/odpi/openmetadata/adapters/connectors/unitycatalog/sync/OSSUnityCatalogInsideCatalogSyncBase.html#maintainDataTypes(org.odpi.openmetadata.frameworks.openmetadata.connectorcontext.SchemaAttributeClient,org.odpi.openmetadata.frameworks.integration.iterator.MemberElement,java.lang.String,java.util.List)" class="member-name-link">maintainDataTypes(SchemaAttributeClient, MemberElement, String, List&lt;? extends DataFieldInfo&gt;)</a> - Method in class org.odpi.openmetadata.adapters.connectors.unitycatalog.sync.<a href="org/odpi/openmetadata/adapters/connectors/unitycatalog/sync/OSSUnityCatalogInsideCatalogSyncBase.html" title="class in org.odpi.openmetadata.adapters.connectors.unitycatalog.sync">OSSUnityCatalogInsideCatalogSyncBase</a></dt>
+<dd>
+<div class="block">Correct the data types of the columns, or parameters, of an element that has not changed in Unity Catalog.</div>
+</dd>
 <dt><a href="org/odpi/openmetadata/adapters/connectors/jacquard/productcatalog/ProductDataFieldDefinition.html#MAINTAINED_BY" class="member-name-link">MAINTAINED_BY</a> - Enum constant in enum class org.odpi.openmetadata.adapters.connectors.jacquard.productcatalog.<a href="org/odpi/openmetadata/adapters/connectors/jacquard/productcatalog/ProductDataFieldDefinition.html" title="enum class in org.odpi.openmetadata.adapters.connectors.jacquard.productcatalog">ProductDataFieldDefinition</a></dt>
 <dd>
 <div class="block">Maintained By User Ids</div>
@@ -125113,6 +125150,15 @@ loadScripts(document, 'script');</script>
 <dt><a href="org/odpi/openmetadata/frameworks/openmetadata/types/OpenMetadataProperty.html#NATIVE_CLASS" class="member-name-link">NATIVE_CLASS</a> - Enum constant in enum class org.odpi.openmetadata.frameworks.openmetadata.types.<a href="org/odpi/openmetadata/frameworks/openmetadata/types/OpenMetadataProperty.html" title="enum class in org.odpi.openmetadata.frameworks.openmetadata.types">OpenMetadataProperty</a></dt>
 <dd>
 <div class="block">Native class used by the client to represent this element.</div>
+</dd>
+<dt><a href="org/odpi/openmetadata/frameworks/openmetadata/properties/schema/NativeDataTypeMapper.html#NATIVE_DATA_TYPE_PROPERTY" class="member-name-link">NATIVE_DATA_TYPE_PROPERTY</a> - Static variable in class org.odpi.openmetadata.frameworks.openmetadata.properties.schema.<a href="org/odpi/openmetadata/frameworks/openmetadata/properties/schema/NativeDataTypeMapper.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.properties.schema">NativeDataTypeMapper</a></dt>
+<dd>
+<div class="block">Name of the additional property of the TypeEmbeddedAttribute classification that holds the native type name.</div>
+</dd>
+<dt><a href="org/odpi/openmetadata/frameworks/openmetadata/properties/schema/NativeDataTypeMapper.html" class="type-name-link" title="class in org.odpi.openmetadata.frameworks.openmetadata.properties.schema">NativeDataTypeMapper</a> - Class in <a href="org/odpi/openmetadata/frameworks/openmetadata/properties/schema/package-summary.html">org.odpi.openmetadata.frameworks.openmetadata.properties.schema</a></dt>
+<dd>
+<div class="block">NativeDataTypeMapper converts the data types used by databases and data catalogs into the canonical data types
+ defined in <a href="org/odpi/openmetadata/frameworks/openmetadata/types/DataType.html" title="enum class in org.odpi.openmetadata.frameworks.openmetadata.types"><code>DataType</code></a>.</div>
 </dd>
 <dt><a href="org/odpi/openmetadata/frameworks/openmetadata/enums/KeyPattern.html#NATURAL_KEY" class="member-name-link">NATURAL_KEY</a> - Enum constant in enum class org.odpi.openmetadata.frameworks.openmetadata.enums.<a href="org/odpi/openmetadata/frameworks/openmetadata/enums/KeyPattern.html" title="enum class in org.odpi.openmetadata.frameworks.openmetadata.enums">KeyPattern</a></dt>
 <dd>
@@ -142691,6 +142737,10 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Unpack and deliver an instance event to the InstanceEventProcessor</div>
 </dd>
+<dt><a href="org/odpi/openmetadata/repositoryservices/eventmanagement/OMRSRepositoryEventExchangeRule.html#processInstanceEvent(org.odpi.openmetadata.repositoryservices.events.OMRSInstanceEvent)" class="member-name-link">processInstanceEvent(OMRSInstanceEvent)</a> - Method in class org.odpi.openmetadata.repositoryservices.eventmanagement.<a href="org/odpi/openmetadata/repositoryservices/eventmanagement/OMRSRepositoryEventExchangeRule.html" title="class in org.odpi.openmetadata.repositoryservices.eventmanagement">OMRSRepositoryEventExchangeRule</a></dt>
+<dd>
+<div class="block">Determine if an instance event should be processed.</div>
+</dd>
 <dt><a href="org/odpi/openmetadata/frameworks/integration/openlineage/OpenLineageGovernanceActionResolver.GovernanceActionElements.html#processInstanceGUID()" class="member-name-link">processInstanceGUID()</a> - Method in record class org.odpi.openmetadata.frameworks.integration.openlineage.<a href="org/odpi/openmetadata/frameworks/integration/openlineage/OpenLineageGovernanceActionResolver.GovernanceActionElements.html" title="class in org.odpi.openmetadata.frameworks.integration.openlineage">OpenLineageGovernanceActionResolver.GovernanceActionElements</a></dt>
 <dd>
 <div class="block">Returns the value of the <a href="./org/odpi/openmetadata/frameworks/integration/openlineage/OpenLineageGovernanceActionResolver.GovernanceActionElements.html#param-processInstanceGUID"><code>processInstanceGUID</code></a> record component.</div>
@@ -145886,9 +145936,9 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Permanently remove an entity from the repository.</div>
 </dd>
-<dt><a href="org/odpi/openmetadata/commonservices/generichandlers/OpenMetadataAPIGenericHandler.html#purgeBeanInRepository(java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,boolean,boolean,boolean,java.util.Date,java.lang.String)" class="member-name-link">purgeBeanInRepository(String, String, String, String, String, String, String, boolean, boolean, boolean, Date, String)</a> - Method in class org.odpi.openmetadata.commonservices.generichandlers.<a href="org/odpi/openmetadata/commonservices/generichandlers/OpenMetadataAPIGenericHandler.html" title="class in org.odpi.openmetadata.commonservices.generichandlers">OpenMetadataAPIGenericHandler</a></dt>
+<dt><a href="org/odpi/openmetadata/commonservices/generichandlers/OpenMetadataAPIGenericHandler.html#purgeBeanInRepository(java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,boolean,boolean,boolean,boolean,java.util.Date,java.lang.String)" class="member-name-link">purgeBeanInRepository(String, String, String, String, String, String, String, boolean, boolean, boolean, boolean, Date, String)</a> - Method in class org.odpi.openmetadata.commonservices.generichandlers.<a href="org/odpi/openmetadata/commonservices/generichandlers/OpenMetadataAPIGenericHandler.html" title="class in org.odpi.openmetadata.commonservices.generichandlers">OpenMetadataAPIGenericHandler</a></dt>
 <dd>
-<div class="block">Permanently remove an entity from the repository, optionally taking everything anchored to it as well.</div>
+<div class="block">Permanently remove an entity from the repository, optionally taking everything anchored to it, or nested in it, as well.</div>
 </dd>
 <dt><a href="org/odpi/openmetadata/adapters/repositoryservices/postgres/repositoryconnector/database/DatabaseStore.html#purgeClassification(java.lang.String,java.lang.String)" class="member-name-link">purgeClassification(String, String)</a> - Method in class org.odpi.openmetadata.adapters.repositoryservices.postgres.repositoryconnector.database.<a href="org/odpi/openmetadata/adapters/repositoryservices/postgres/repositoryconnector/database/DatabaseStore.html" title="class in org.odpi.openmetadata.adapters.repositoryservices.postgres.repositoryconnector.database">DatabaseStore</a></dt>
 <dd>
@@ -146090,7 +146140,7 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Remove a reference copy of the entity from the local repository.</div>
 </dd>
-<dt><a href="org/odpi/openmetadata/frameworkservices/omf/handlers/MetadataElementHandler.html#purgeMetadataElementInStore(java.lang.String,java.lang.String,java.lang.String,java.lang.String,boolean,boolean,boolean,java.util.Date,java.lang.String)" class="member-name-link">purgeMetadataElementInStore(String, String, String, String, boolean, boolean, boolean, Date, String)</a> - Method in class org.odpi.openmetadata.frameworkservices.omf.handlers.<a href="org/odpi/openmetadata/frameworkservices/omf/handlers/MetadataElementHandler.html" title="class in org.odpi.openmetadata.frameworkservices.omf.handlers">MetadataElementHandler</a></dt>
+<dt><a href="org/odpi/openmetadata/frameworkservices/omf/handlers/MetadataElementHandler.html#purgeMetadataElementInStore(java.lang.String,java.lang.String,java.lang.String,java.lang.String,boolean,boolean,boolean,boolean,java.util.Date,java.lang.String)" class="member-name-link">purgeMetadataElementInStore(String, String, String, String, boolean, boolean, boolean, boolean, Date, String)</a> - Method in class org.odpi.openmetadata.frameworkservices.omf.handlers.<a href="org/odpi/openmetadata/frameworkservices/omf/handlers/MetadataElementHandler.html" title="class in org.odpi.openmetadata.frameworkservices.omf.handlers">MetadataElementHandler</a></dt>
 <dd>
 <div class="block">Permanently remove a specific metadata element.</div>
 </dd>
@@ -157292,6 +157342,11 @@ loadScripts(document, 'script');</script>
 </dd>
 <dt><a href="org/odpi/openmetadata/adapters/repositoryservices/archiveconnector/directory/DirectoryBasedOpenMetadataArchiveStoreList.html#retainAll(java.util.Collection)" class="member-name-link">retainAll(Collection&lt;?&gt;)</a> - Method in class org.odpi.openmetadata.adapters.repositoryservices.archiveconnector.directory.<a href="org/odpi/openmetadata/adapters/repositoryservices/archiveconnector/directory/DirectoryBasedOpenMetadataArchiveStoreList.html" title="class in org.odpi.openmetadata.adapters.repositoryservices.archiveconnector.directory">DirectoryBasedOpenMetadataArchiveStoreList</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="org/odpi/openmetadata/commonservices/generichandlers/ffdc/GenericHandlersAuditCode.html#RETAINED_PROTECTED_ELEMENT" class="member-name-link">RETAINED_PROTECTED_ELEMENT</a> - Enum constant in enum class org.odpi.openmetadata.commonservices.generichandlers.ffdc.<a href="org/odpi/openmetadata/commonservices/generichandlers/ffdc/GenericHandlersAuditCode.html" title="enum class in org.odpi.openmetadata.commonservices.generichandlers.ffdc">GenericHandlersAuditCode</a></dt>
+<dd>
+<div class="block">OMAG-GENERIC-HANDLERS-0034 - Method {0} left {1} element {2} unchanged when processing {3} element {4} because user {5} is not
+ permitted to delete it</div>
+</dd>
 <dt><a href="org/odpi/openmetadata/frameworks/openmetadata/types/OpenMetadataProperty.html#RETENTION_BASIS" class="member-name-link">RETENTION_BASIS</a> - Enum constant in enum class org.odpi.openmetadata.frameworks.openmetadata.types.<a href="org/odpi/openmetadata/frameworks/openmetadata/types/OpenMetadataProperty.html" title="enum class in org.odpi.openmetadata.frameworks.openmetadata.types">OpenMetadataProperty</a></dt>
 <dd>
 <div class="block">Defines the retention requirements associated with a data item.</div>
@@ -175712,6 +175767,10 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Set up the output types that can be generated from this specification.</div>
 </dd>
+<dt><a href="org/odpi/openmetadata/repositoryservices/connectors/stores/metadatacollectionstore/properties/search/ClassificationCondition.html#setOverridingClassification(java.lang.String)" class="member-name-link">setOverridingClassification(String)</a> - Method in class org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.search.<a href="org/odpi/openmetadata/repositoryservices/connectors/stores/metadatacollectionstore/properties/search/ClassificationCondition.html" title="class in org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.search">ClassificationCondition</a></dt>
+<dd>
+<div class="block">Set the (optional) name of the classification that is tested instead of this one if the entity has it.</div>
+</dd>
 <dt><a href="org/odpi/openmetadata/adapters/connectors/unitycatalog/properties/BasicElementProperties.html#setOwner(java.lang.String)" class="member-name-link">setOwner(String)</a> - Method in class org.odpi.openmetadata.adapters.connectors.unitycatalog.properties.<a href="org/odpi/openmetadata/adapters/connectors/unitycatalog/properties/BasicElementProperties.html" title="class in org.odpi.openmetadata.adapters.connectors.unitycatalog.properties">BasicElementProperties</a></dt>
 <dd>
 <div class="block">Set up the owner of the element.</div>
@@ -181143,6 +181202,11 @@ loadScripts(document, 'script');</script>
 <dt><a href="org/odpi/openmetadata/frameworks/integration/bitol/odcs/DataContractServer.html#setStream(java.lang.String)" class="member-name-link">setStream(String)</a> - Method in class org.odpi.openmetadata.frameworks.integration.bitol.odcs.<a href="org/odpi/openmetadata/frameworks/integration/bitol/odcs/DataContractServer.html" title="class in org.odpi.openmetadata.frameworks.integration.bitol.odcs">DataContractServer</a></dt>
 <dd>
 <div class="block">Set up the stream name (for example Kinesis).</div>
+</dd>
+<dt><a href="org/odpi/openmetadata/frameworks/openmetadata/search/DeleteOptions.html#setStrictDelete(boolean)" class="member-name-link">setStrictDelete(boolean)</a> - Method in class org.odpi.openmetadata.frameworks.openmetadata.search.<a href="org/odpi/openmetadata/frameworks/openmetadata/search/DeleteOptions.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.search">DeleteOptions</a></dt>
+<dd>
+<div class="block">Set up flag to indicate what happens if the user is not permitted to delete one of the anchored or nested elements that would be
+ deleted, archived or purged along with the element.</div>
 </dd>
 <dt><a href="org/odpi/openmetadata/frameworks/openmetadata/search/BasicOptions.html#setStrictPropertyValidation(boolean)" class="member-name-link">setStrictPropertyValidation(boolean)</a> - Method in class org.odpi.openmetadata.frameworks.openmetadata.search.<a href="org/odpi/openmetadata/frameworks/openmetadata/search/BasicOptions.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.search">BasicOptions</a></dt>
 <dd>
@@ -204363,7 +204427,8 @@ loadScripts(document, 'script');</script>
 </dd>
 <dt><a href="org/odpi/openmetadata/frameworks/connectors/properties/users/AccessOperation.html#UPDATE_STATUS" class="member-name-link">UPDATE_STATUS</a> - Enum constant in enum class org.odpi.openmetadata.frameworks.connectors.properties.users.<a href="org/odpi/openmetadata/frameworks/connectors/properties/users/AccessOperation.html" title="enum class in org.odpi.openmetadata.frameworks.connectors.properties.users">AccessOperation</a></dt>
 <dd>
-<div class="block">The user requests to change the status of the metadata element in the catalog.</div>
+<div class="block">The user requests to change the status of the metadata element in the catalog - for example, its content status,
+ deployment status or activity status.</div>
 </dd>
 <dt><a href="org/odpi/openmetadata/adapters/connectors/jacquard/productcatalog/ProductDataFieldDefinition.html#UPDATE_TIME" class="member-name-link">UPDATE_TIME</a> - Enum constant in enum class org.odpi.openmetadata.adapters.connectors.jacquard.productcatalog.<a href="org/odpi/openmetadata/adapters/connectors/jacquard/productcatalog/ProductDataFieldDefinition.html" title="enum class in org.odpi.openmetadata.adapters.connectors.jacquard.productcatalog">ProductDataFieldDefinition</a></dt>
 <dd>
@@ -207527,9 +207592,13 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Validate that the supplied type is a valid active type.</div>
 </dd>
+<dt><a href="org/odpi/openmetadata/commonservices/generichandlers/OpenMetadataAPIGenericHandler.html#validateAddToAnchorRequest(java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,boolean,boolean,java.util.Date,java.lang.String)" class="member-name-link">validateAddToAnchorRequest(String, String, String, String, String, String, boolean, boolean, Date, String)</a> - Method in class org.odpi.openmetadata.commonservices.generichandlers.<a href="org/odpi/openmetadata/commonservices/generichandlers/OpenMetadataAPIGenericHandler.html" title="class in org.odpi.openmetadata.commonservices.generichandlers">OpenMetadataAPIGenericHandler</a></dt>
+<dd>
+<div class="block">Check that the user is permitted to anchor an existing element to another element.</div>
+</dd>
 <dt><a href="org/odpi/openmetadata/commonservices/generichandlers/OpenMetadataAPIGenericHandler.html#validateAnchorEntity(java.lang.String,org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.instances.EntityDetail,org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.instances.EntityDetail,boolean,boolean,boolean,java.lang.String)" class="member-name-link">validateAnchorEntity(String, EntityDetail, EntityDetail, boolean, boolean, boolean, String)</a> - Method in class org.odpi.openmetadata.commonservices.generichandlers.<a href="org/odpi/openmetadata/commonservices/generichandlers/OpenMetadataAPIGenericHandler.html" title="class in org.odpi.openmetadata.commonservices.generichandlers">OpenMetadataAPIGenericHandler</a></dt>
 <dd>
-<div class="block">Check that the anchor attached to an entity allows the entity to be either returned to the caller or acted upon.</div>
+<div class="block">Check that the anchor attached to an entity allows the entity to be seen by the user, and report the activity on the anchor.</div>
 </dd>
 <dt><a href="org/odpi/openmetadata/commonservices/ffdc/InvalidParameterHandler.html#validateAnchorGUID(java.lang.String,java.lang.String,org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.instances.EntityDetail,java.lang.String,java.lang.String,java.lang.String)" class="member-name-link">validateAnchorGUID(String, String, EntityDetail, String, String, String)</a> - Method in class org.odpi.openmetadata.commonservices.ffdc.<a href="org/odpi/openmetadata/commonservices/ffdc/InvalidParameterHandler.html" title="class in org.odpi.openmetadata.commonservices.ffdc">InvalidParameterHandler</a></dt>
 <dd>
@@ -208175,6 +208244,10 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Throw an exception if the supplied parameter is null</div>
 </dd>
+<dt><a href="org/odpi/openmetadata/commonservices/generichandlers/OpenMetadataAPIGenericHandler.html#validateParentLinkRequest(java.lang.String,java.lang.String,java.lang.String,boolean,java.lang.String,org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.instances.EntityDetail,java.lang.String,java.lang.String,boolean,boolean,boolean,java.util.Date,java.lang.String)" class="member-name-link">validateParentLinkRequest(String, String, String, boolean, String, EntityDetail, String, String, boolean, boolean, boolean, Date, String)</a> - Method in class org.odpi.openmetadata.commonservices.generichandlers.<a href="org/odpi/openmetadata/commonservices/generichandlers/OpenMetadataAPIGenericHandler.html" title="class in org.odpi.openmetadata.commonservices.generichandlers">OpenMetadataAPIGenericHandler</a></dt>
+<dd>
+<div class="block">Check that the user is permitted to link a new element to its parent.</div>
+</dd>
 <dt><a href="org/odpi/openmetadata/frameworks/openmetadata/folderlayout/LayoutSegment.html#validatePattern()" class="member-name-link">validatePattern()</a> - Method in class org.odpi.openmetadata.frameworks.openmetadata.folderlayout.<a href="org/odpi/openmetadata/frameworks/openmetadata/folderlayout/LayoutSegment.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.folderlayout">LayoutSegment</a></dt>
 <dd>
 <div class="block">Check that the name pattern, and the regular expressions of its tokens, are valid.</div>
@@ -208643,8 +208716,7 @@ loadScripts(document, 'script');</script>
 </dd>
 <dt><a href="org/odpi/openmetadata/metadatasecurity/OpenMetadataElementSecurity.html#validateUserForAnchorMemberAdd(java.lang.String,org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.instances.EntityDetail,org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.instances.EntityDetail,java.lang.String,org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.repositoryconnector.OMRSRepositoryHelper,java.lang.String,java.lang.String)" class="member-name-link">validateUserForAnchorMemberAdd(String, EntityDetail, EntityDetail, String, OMRSRepositoryHelper, String, String)</a> - Method in interface org.odpi.openmetadata.metadatasecurity.<a href="org/odpi/openmetadata/metadatasecurity/OpenMetadataElementSecurity.html" title="interface in org.odpi.openmetadata.metadatasecurity">OpenMetadataElementSecurity</a></dt>
 <dd>
-<div class="block">Tests for whether a specific user should have the right to attach feedback - such as comments,
- ratings, tags and likes, to the element.</div>
+<div class="block">Tests for whether a specific user should have the right to anchor an existing element to this anchor.</div>
 </dd>
 <dt><a href="org/odpi/openmetadata/metadatasecurity/server/OpenMetadataServerSecurityVerifier.html#validateUserForAnchorMemberAdd(java.lang.String,org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.instances.EntityDetail,org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.instances.EntityDetail,java.lang.String,org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.repositoryconnector.OMRSRepositoryHelper,java.lang.String,java.lang.String)" class="member-name-link">validateUserForAnchorMemberAdd(String, EntityDetail, EntityDetail, String, OMRSRepositoryHelper, String, String)</a> - Method in class org.odpi.openmetadata.metadatasecurity.server.<a href="org/odpi/openmetadata/metadatasecurity/server/OpenMetadataServerSecurityVerifier.html" title="class in org.odpi.openmetadata.metadatasecurity.server">OpenMetadataServerSecurityVerifier</a></dt>
 <dd>
@@ -208653,15 +208725,15 @@ loadScripts(document, 'script');</script>
 </dd>
 <dt><a href="org/odpi/openmetadata/metadatasecurity/accessconnector/OpenMetadataAccessSecurityConnector.html#validateUserForAnchorMemberCreate(java.lang.String,org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.instances.EntityDetail,org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.repositoryconnector.OMRSRepositoryHelper,java.lang.String,java.lang.String)" class="member-name-link">validateUserForAnchorMemberCreate(String, EntityDetail, OMRSRepositoryHelper, String, String)</a> - Method in class org.odpi.openmetadata.metadatasecurity.accessconnector.<a href="org/odpi/openmetadata/metadatasecurity/accessconnector/OpenMetadataAccessSecurityConnector.html" title="class in org.odpi.openmetadata.metadatasecurity.accessconnector">OpenMetadataAccessSecurityConnector</a></dt>
 <dd>
-<div class="block">Tests for whether a specific user should have the right to create new elements as members of an anchor.</div>
+<div class="block">Tests for whether a specific user should have the right to create a new element that is anchored to this anchor.</div>
 </dd>
 <dt><a href="org/odpi/openmetadata/metadatasecurity/OpenMetadataElementSecurity.html#validateUserForAnchorMemberCreate(java.lang.String,org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.instances.EntityDetail,org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.repositoryconnector.OMRSRepositoryHelper,java.lang.String,java.lang.String)" class="member-name-link">validateUserForAnchorMemberCreate(String, EntityDetail, OMRSRepositoryHelper, String, String)</a> - Method in interface org.odpi.openmetadata.metadatasecurity.<a href="org/odpi/openmetadata/metadatasecurity/OpenMetadataElementSecurity.html" title="interface in org.odpi.openmetadata.metadatasecurity">OpenMetadataElementSecurity</a></dt>
 <dd>
-<div class="block">Tests for whether a specific user should have the right to create new elements as members of an anchor.</div>
+<div class="block">Tests for whether a specific user should have the right to create a new element that is anchored to this anchor.</div>
 </dd>
 <dt><a href="org/odpi/openmetadata/metadatasecurity/server/OpenMetadataServerSecurityVerifier.html#validateUserForAnchorMemberCreate(java.lang.String,org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.instances.EntityDetail,org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.repositoryconnector.OMRSRepositoryHelper,java.lang.String,java.lang.String)" class="member-name-link">validateUserForAnchorMemberCreate(String, EntityDetail, OMRSRepositoryHelper, String, String)</a> - Method in class org.odpi.openmetadata.metadatasecurity.server.<a href="org/odpi/openmetadata/metadatasecurity/server/OpenMetadataServerSecurityVerifier.html" title="class in org.odpi.openmetadata.metadatasecurity.server">OpenMetadataServerSecurityVerifier</a></dt>
 <dd>
-<div class="block">Tests for whether a specific user should have the right to create new elements as members of an anchor.</div>
+<div class="block">Tests for whether a specific user should have the right to create a new element that is anchored to this anchor.</div>
 </dd>
 <dt><a href="org/odpi/openmetadata/metadatasecurity/accessconnector/OpenMetadataAccessSecurityConnector.html#validateUserForAnchorMemberDelete(java.lang.String,org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.instances.EntityDetail,org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.instances.EntityDetail,org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.repositoryconnector.OMRSRepositoryHelper,java.lang.String,java.lang.String)" class="member-name-link">validateUserForAnchorMemberDelete(String, EntityDetail, EntityDetail, OMRSRepositoryHelper, String, String)</a> - Method in class org.odpi.openmetadata.metadatasecurity.accessconnector.<a href="org/odpi/openmetadata/metadatasecurity/accessconnector/OpenMetadataAccessSecurityConnector.html" title="class in org.odpi.openmetadata.metadatasecurity.accessconnector">OpenMetadataAccessSecurityConnector</a></dt>
 <dd>
@@ -208687,17 +208759,17 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Tests for whether a specific user should have read access to a specific element and its contents.</div>
 </dd>
-<dt><a href="org/odpi/openmetadata/metadatasecurity/accessconnector/OpenMetadataAccessSecurityConnector.html#validateUserForAnchorMemberStatusUpdate(java.lang.String,org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.instances.EntityDetail,org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.instances.EntityDetail,org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.instances.InstanceStatus,org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.repositoryconnector.OMRSRepositoryHelper,java.lang.String,java.lang.String)" class="member-name-link">validateUserForAnchorMemberStatusUpdate(String, EntityDetail, EntityDetail, InstanceStatus, OMRSRepositoryHelper, String, String)</a> - Method in class org.odpi.openmetadata.metadatasecurity.accessconnector.<a href="org/odpi/openmetadata/metadatasecurity/accessconnector/OpenMetadataAccessSecurityConnector.html" title="class in org.odpi.openmetadata.metadatasecurity.accessconnector">OpenMetadataAccessSecurityConnector</a></dt>
+<dt><a href="org/odpi/openmetadata/metadatasecurity/accessconnector/OpenMetadataAccessSecurityConnector.html#validateUserForAnchorMemberStatusUpdate(java.lang.String,org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.instances.EntityDetail,org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.instances.EntityDetail,org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.instances.InstanceProperties,org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.repositoryconnector.OMRSRepositoryHelper,java.lang.String,java.lang.String)" class="member-name-link">validateUserForAnchorMemberStatusUpdate(String, EntityDetail, EntityDetail, InstanceProperties, OMRSRepositoryHelper, String, String)</a> - Method in class org.odpi.openmetadata.metadatasecurity.accessconnector.<a href="org/odpi/openmetadata/metadatasecurity/accessconnector/OpenMetadataAccessSecurityConnector.html" title="class in org.odpi.openmetadata.metadatasecurity.accessconnector">OpenMetadataAccessSecurityConnector</a></dt>
 <dd>
-<div class="block">Tests for whether a specific user should have the right to update the instance status of an element.</div>
+<div class="block">Tests for whether a specific user should have the right to update the status of an element that belongs to an anchor.</div>
 </dd>
-<dt><a href="org/odpi/openmetadata/metadatasecurity/OpenMetadataElementSecurity.html#validateUserForAnchorMemberStatusUpdate(java.lang.String,org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.instances.EntityDetail,org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.instances.EntityDetail,org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.instances.InstanceStatus,org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.repositoryconnector.OMRSRepositoryHelper,java.lang.String,java.lang.String)" class="member-name-link">validateUserForAnchorMemberStatusUpdate(String, EntityDetail, EntityDetail, InstanceStatus, OMRSRepositoryHelper, String, String)</a> - Method in interface org.odpi.openmetadata.metadatasecurity.<a href="org/odpi/openmetadata/metadatasecurity/OpenMetadataElementSecurity.html" title="interface in org.odpi.openmetadata.metadatasecurity">OpenMetadataElementSecurity</a></dt>
+<dt><a href="org/odpi/openmetadata/metadatasecurity/OpenMetadataElementSecurity.html#validateUserForAnchorMemberStatusUpdate(java.lang.String,org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.instances.EntityDetail,org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.instances.EntityDetail,org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.instances.InstanceProperties,org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.repositoryconnector.OMRSRepositoryHelper,java.lang.String,java.lang.String)" class="member-name-link">validateUserForAnchorMemberStatusUpdate(String, EntityDetail, EntityDetail, InstanceProperties, OMRSRepositoryHelper, String, String)</a> - Method in interface org.odpi.openmetadata.metadatasecurity.<a href="org/odpi/openmetadata/metadatasecurity/OpenMetadataElementSecurity.html" title="interface in org.odpi.openmetadata.metadatasecurity">OpenMetadataElementSecurity</a></dt>
 <dd>
-<div class="block">Tests for whether a specific user should have the right to update the instance status of an element.</div>
+<div class="block">Tests for whether a specific user should have the right to update the status of an element that belongs to an anchor.</div>
 </dd>
-<dt><a href="org/odpi/openmetadata/metadatasecurity/server/OpenMetadataServerSecurityVerifier.html#validateUserForAnchorMemberStatusUpdate(java.lang.String,org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.instances.EntityDetail,org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.instances.EntityDetail,org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.instances.InstanceStatus,org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.repositoryconnector.OMRSRepositoryHelper,java.lang.String,java.lang.String)" class="member-name-link">validateUserForAnchorMemberStatusUpdate(String, EntityDetail, EntityDetail, InstanceStatus, OMRSRepositoryHelper, String, String)</a> - Method in class org.odpi.openmetadata.metadatasecurity.server.<a href="org/odpi/openmetadata/metadatasecurity/server/OpenMetadataServerSecurityVerifier.html" title="class in org.odpi.openmetadata.metadatasecurity.server">OpenMetadataServerSecurityVerifier</a></dt>
+<dt><a href="org/odpi/openmetadata/metadatasecurity/server/OpenMetadataServerSecurityVerifier.html#validateUserForAnchorMemberStatusUpdate(java.lang.String,org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.instances.EntityDetail,org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.instances.EntityDetail,org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.instances.InstanceProperties,org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.repositoryconnector.OMRSRepositoryHelper,java.lang.String,java.lang.String)" class="member-name-link">validateUserForAnchorMemberStatusUpdate(String, EntityDetail, EntityDetail, InstanceProperties, OMRSRepositoryHelper, String, String)</a> - Method in class org.odpi.openmetadata.metadatasecurity.server.<a href="org/odpi/openmetadata/metadatasecurity/server/OpenMetadataServerSecurityVerifier.html" title="class in org.odpi.openmetadata.metadatasecurity.server">OpenMetadataServerSecurityVerifier</a></dt>
 <dd>
-<div class="block">Tests for whether a specific user should have the right to update the instance status of an element.</div>
+<div class="block">Tests for whether a specific user should have the right to update the status of an element that belongs to an anchor.</div>
 </dd>
 <dt><a href="org/odpi/openmetadata/metadatasecurity/accessconnector/OpenMetadataAccessSecurityConnector.html#validateUserForAnchorMemberUpdate(java.lang.String,org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.instances.EntityDetail,org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.repositoryconnector.OMRSRepositoryHelper,java.lang.String,java.lang.String)" class="member-name-link">validateUserForAnchorMemberUpdate(String, EntityDetail, OMRSRepositoryHelper, String, String)</a> - Method in class org.odpi.openmetadata.metadatasecurity.accessconnector.<a href="org/odpi/openmetadata/metadatasecurity/accessconnector/OpenMetadataAccessSecurityConnector.html" title="class in org.odpi.openmetadata.metadatasecurity.accessconnector">OpenMetadataAccessSecurityConnector</a></dt>
 <dd>
@@ -208740,6 +208812,18 @@ loadScripts(document, 'script');</script>
 <dt><a href="org/odpi/openmetadata/metadatasecurity/server/OpenMetadataServerSecurityVerifier.html#validateUserForElementAttach(java.lang.String,org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.instances.EntityDetail,org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.instances.EntityDetail,java.lang.String,org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.repositoryconnector.OMRSRepositoryHelper,java.lang.String,java.lang.String)" class="member-name-link">validateUserForElementAttach(String, EntityDetail, EntityDetail, String, OMRSRepositoryHelper, String, String)</a> - Method in class org.odpi.openmetadata.metadatasecurity.server.<a href="org/odpi/openmetadata/metadatasecurity/server/OpenMetadataServerSecurityVerifier.html" title="class in org.odpi.openmetadata.metadatasecurity.server">OpenMetadataServerSecurityVerifier</a></dt>
 <dd>
 <div class="block">Tests for whether a specific user should have the right to link unanchored elements to this element</div>
+</dd>
+<dt><a href="org/odpi/openmetadata/metadatasecurity/accessconnector/OpenMetadataAccessSecurityConnector.html#validateUserForElementAttachTo(java.lang.String,org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.instances.EntityDetail,org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.instances.EntityDetail,java.lang.String,org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.repositoryconnector.OMRSRepositoryHelper,java.lang.String,java.lang.String)" class="member-name-link">validateUserForElementAttachTo(String, EntityDetail, EntityDetail, String, OMRSRepositoryHelper, String, String)</a> - Method in class org.odpi.openmetadata.metadatasecurity.accessconnector.<a href="org/odpi/openmetadata/metadatasecurity/accessconnector/OpenMetadataAccessSecurityConnector.html" title="class in org.odpi.openmetadata.metadatasecurity.accessconnector">OpenMetadataAccessSecurityConnector</a></dt>
+<dd>
+<div class="block">Tests for whether a specific user should have the right to link another element to this one.</div>
+</dd>
+<dt><a href="org/odpi/openmetadata/metadatasecurity/OpenMetadataElementSecurity.html#validateUserForElementAttachTo(java.lang.String,org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.instances.EntityDetail,org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.instances.EntityDetail,java.lang.String,org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.repositoryconnector.OMRSRepositoryHelper,java.lang.String,java.lang.String)" class="member-name-link">validateUserForElementAttachTo(String, EntityDetail, EntityDetail, String, OMRSRepositoryHelper, String, String)</a> - Method in interface org.odpi.openmetadata.metadatasecurity.<a href="org/odpi/openmetadata/metadatasecurity/OpenMetadataElementSecurity.html" title="interface in org.odpi.openmetadata.metadatasecurity">OpenMetadataElementSecurity</a></dt>
+<dd>
+<div class="block">Tests for whether a specific user should have the right to link another element to this one.</div>
+</dd>
+<dt><a href="org/odpi/openmetadata/metadatasecurity/server/OpenMetadataServerSecurityVerifier.html#validateUserForElementAttachTo(java.lang.String,org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.instances.EntityDetail,org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.instances.EntityDetail,java.lang.String,org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.repositoryconnector.OMRSRepositoryHelper,java.lang.String,java.lang.String)" class="member-name-link">validateUserForElementAttachTo(String, EntityDetail, EntityDetail, String, OMRSRepositoryHelper, String, String)</a> - Method in class org.odpi.openmetadata.metadatasecurity.server.<a href="org/odpi/openmetadata/metadatasecurity/server/OpenMetadataServerSecurityVerifier.html" title="class in org.odpi.openmetadata.metadatasecurity.server">OpenMetadataServerSecurityVerifier</a></dt>
+<dd>
+<div class="block">Tests for whether a specific user should have the right to link another element to this one.</div>
 </dd>
 <dt><a href="org/odpi/openmetadata/metadatasecurity/accessconnector/OpenMetadataAccessSecurityConnector.html#validateUserForElementClassify(java.lang.String,org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.instances.EntityDetail,java.lang.String,org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.instances.InstanceProperties,org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.repositoryconnector.OMRSRepositoryHelper,java.lang.String,java.lang.String)" class="member-name-link">validateUserForElementClassify(String, EntityDetail, String, InstanceProperties, OMRSRepositoryHelper, String, String)</a> - Method in class org.odpi.openmetadata.metadatasecurity.accessconnector.<a href="org/odpi/openmetadata/metadatasecurity/accessconnector/OpenMetadataAccessSecurityConnector.html" title="class in org.odpi.openmetadata.metadatasecurity.accessconnector">OpenMetadataAccessSecurityConnector</a></dt>
 <dd>
@@ -208828,6 +208912,21 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Tests for whether a specific user should have the right to update the properties of an element.</div>
 </dd>
+<dt><a href="org/odpi/openmetadata/metadatasecurity/accessconnector/OpenMetadataAccessSecurityConnector.html#validateUserForElementHistoryRead(java.lang.String,org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.instances.EntityDetail,org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.instances.EntityDetail,org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.repositoryconnector.OMRSRepositoryHelper,java.lang.String,java.lang.String)" class="member-name-link">validateUserForElementHistoryRead(String, EntityDetail, EntityDetail, OMRSRepositoryHelper, String, String)</a> - Method in class org.odpi.openmetadata.metadatasecurity.accessconnector.<a href="org/odpi/openmetadata/metadatasecurity/accessconnector/OpenMetadataAccessSecurityConnector.html" title="class in org.odpi.openmetadata.metadatasecurity.accessconnector">OpenMetadataAccessSecurityConnector</a></dt>
+<dd>
+<div class="block">Tests for whether a specific user should have the right to retrieve the previous versions of an element, or of its
+ classifications.</div>
+</dd>
+<dt><a href="org/odpi/openmetadata/metadatasecurity/OpenMetadataElementSecurity.html#validateUserForElementHistoryRead(java.lang.String,org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.instances.EntityDetail,org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.instances.EntityDetail,org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.repositoryconnector.OMRSRepositoryHelper,java.lang.String,java.lang.String)" class="member-name-link">validateUserForElementHistoryRead(String, EntityDetail, EntityDetail, OMRSRepositoryHelper, String, String)</a> - Method in interface org.odpi.openmetadata.metadatasecurity.<a href="org/odpi/openmetadata/metadatasecurity/OpenMetadataElementSecurity.html" title="interface in org.odpi.openmetadata.metadatasecurity">OpenMetadataElementSecurity</a></dt>
+<dd>
+<div class="block">Tests for whether a specific user should have the right to retrieve the previous versions of an element, or of its
+ classifications.</div>
+</dd>
+<dt><a href="org/odpi/openmetadata/metadatasecurity/server/OpenMetadataServerSecurityVerifier.html#validateUserForElementHistoryRead(java.lang.String,org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.instances.EntityDetail,org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.instances.EntityDetail,org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.repositoryconnector.OMRSRepositoryHelper,java.lang.String,java.lang.String)" class="member-name-link">validateUserForElementHistoryRead(String, EntityDetail, EntityDetail, OMRSRepositoryHelper, String, String)</a> - Method in class org.odpi.openmetadata.metadatasecurity.server.<a href="org/odpi/openmetadata/metadatasecurity/server/OpenMetadataServerSecurityVerifier.html" title="class in org.odpi.openmetadata.metadatasecurity.server">OpenMetadataServerSecurityVerifier</a></dt>
+<dd>
+<div class="block">Tests for whether a specific user should have the right to retrieve the previous versions of an element, or of its
+ classifications.</div>
+</dd>
 <dt><a href="org/odpi/openmetadata/metadatasecurity/accessconnector/OpenMetadataAccessSecurityConnector.html#validateUserForElementRead(java.lang.String,org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.instances.EntityDetail,boolean,org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.repositoryconnector.OMRSRepositoryHelper,java.lang.String,java.lang.String)" class="member-name-link">validateUserForElementRead(String, EntityDetail, boolean, OMRSRepositoryHelper, String, String)</a> - Method in class org.odpi.openmetadata.metadatasecurity.accessconnector.<a href="org/odpi/openmetadata/metadatasecurity/accessconnector/OpenMetadataAccessSecurityConnector.html" title="class in org.odpi.openmetadata.metadatasecurity.accessconnector">OpenMetadataAccessSecurityConnector</a></dt>
 <dd>
 <div class="block">Tests for whether a specific user should have read access to a specific element and its contents.</div>
@@ -208840,15 +208939,15 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Tests for whether a specific user should have read access to a specific element and its contents.</div>
 </dd>
-<dt><a href="org/odpi/openmetadata/metadatasecurity/accessconnector/OpenMetadataAccessSecurityConnector.html#validateUserForElementStatusUpdate(java.lang.String,org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.instances.EntityDetail,org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.instances.InstanceStatus,org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.repositoryconnector.OMRSRepositoryHelper,java.lang.String,java.lang.String)" class="member-name-link">validateUserForElementStatusUpdate(String, EntityDetail, InstanceStatus, OMRSRepositoryHelper, String, String)</a> - Method in class org.odpi.openmetadata.metadatasecurity.accessconnector.<a href="org/odpi/openmetadata/metadatasecurity/accessconnector/OpenMetadataAccessSecurityConnector.html" title="class in org.odpi.openmetadata.metadatasecurity.accessconnector">OpenMetadataAccessSecurityConnector</a></dt>
+<dt><a href="org/odpi/openmetadata/metadatasecurity/accessconnector/OpenMetadataAccessSecurityConnector.html#validateUserForElementStatusUpdate(java.lang.String,org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.instances.EntityDetail,org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.instances.InstanceProperties,org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.repositoryconnector.OMRSRepositoryHelper,java.lang.String,java.lang.String)" class="member-name-link">validateUserForElementStatusUpdate(String, EntityDetail, InstanceProperties, OMRSRepositoryHelper, String, String)</a> - Method in class org.odpi.openmetadata.metadatasecurity.accessconnector.<a href="org/odpi/openmetadata/metadatasecurity/accessconnector/OpenMetadataAccessSecurityConnector.html" title="class in org.odpi.openmetadata.metadatasecurity.accessconnector">OpenMetadataAccessSecurityConnector</a></dt>
 <dd>
 <div class="block">Tests for whether a specific user should have the right to update the properties of an element.</div>
 </dd>
-<dt><a href="org/odpi/openmetadata/metadatasecurity/OpenMetadataElementSecurity.html#validateUserForElementStatusUpdate(java.lang.String,org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.instances.EntityDetail,org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.instances.InstanceStatus,org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.repositoryconnector.OMRSRepositoryHelper,java.lang.String,java.lang.String)" class="member-name-link">validateUserForElementStatusUpdate(String, EntityDetail, InstanceStatus, OMRSRepositoryHelper, String, String)</a> - Method in interface org.odpi.openmetadata.metadatasecurity.<a href="org/odpi/openmetadata/metadatasecurity/OpenMetadataElementSecurity.html" title="interface in org.odpi.openmetadata.metadatasecurity">OpenMetadataElementSecurity</a></dt>
+<dt><a href="org/odpi/openmetadata/metadatasecurity/OpenMetadataElementSecurity.html#validateUserForElementStatusUpdate(java.lang.String,org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.instances.EntityDetail,org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.instances.InstanceProperties,org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.repositoryconnector.OMRSRepositoryHelper,java.lang.String,java.lang.String)" class="member-name-link">validateUserForElementStatusUpdate(String, EntityDetail, InstanceProperties, OMRSRepositoryHelper, String, String)</a> - Method in interface org.odpi.openmetadata.metadatasecurity.<a href="org/odpi/openmetadata/metadatasecurity/OpenMetadataElementSecurity.html" title="interface in org.odpi.openmetadata.metadatasecurity">OpenMetadataElementSecurity</a></dt>
 <dd>
-<div class="block">Tests for whether a specific user should have the right to update the properties of an element.</div>
+<div class="block">Tests for whether a specific user should have the right to update the status of an element.</div>
 </dd>
-<dt><a href="org/odpi/openmetadata/metadatasecurity/server/OpenMetadataServerSecurityVerifier.html#validateUserForElementStatusUpdate(java.lang.String,org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.instances.EntityDetail,org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.instances.InstanceStatus,org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.repositoryconnector.OMRSRepositoryHelper,java.lang.String,java.lang.String)" class="member-name-link">validateUserForElementStatusUpdate(String, EntityDetail, InstanceStatus, OMRSRepositoryHelper, String, String)</a> - Method in class org.odpi.openmetadata.metadatasecurity.server.<a href="org/odpi/openmetadata/metadatasecurity/server/OpenMetadataServerSecurityVerifier.html" title="class in org.odpi.openmetadata.metadatasecurity.server">OpenMetadataServerSecurityVerifier</a></dt>
+<dt><a href="org/odpi/openmetadata/metadatasecurity/server/OpenMetadataServerSecurityVerifier.html#validateUserForElementStatusUpdate(java.lang.String,org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.instances.EntityDetail,org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.instances.InstanceProperties,org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.repositoryconnector.OMRSRepositoryHelper,java.lang.String,java.lang.String)" class="member-name-link">validateUserForElementStatusUpdate(String, EntityDetail, InstanceProperties, OMRSRepositoryHelper, String, String)</a> - Method in class org.odpi.openmetadata.metadatasecurity.server.<a href="org/odpi/openmetadata/metadatasecurity/server/OpenMetadataServerSecurityVerifier.html" title="class in org.odpi.openmetadata.metadatasecurity.server">OpenMetadataServerSecurityVerifier</a></dt>
 <dd>
 <div class="block">Tests for whether a specific user should have the right to update the properties of an element.</div>
 </dd>

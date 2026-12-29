@@ -150,8 +150,13 @@ loadScripts(document, 'script');</script>
 <div class="block">Determine from the type of the instance if an instance event should be processed.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#processTypeDefEvents()" class="member-name-link">processTypeDefEvents</a>()</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#processInstanceEvent(org.odpi.openmetadata.repositoryservices.events.OMRSInstanceEvent)" class="member-name-link">processInstanceEvent</a><wbr>(<a href="../events/OMRSInstanceEvent.html" title="class in org.odpi.openmetadata.repositoryservices.events">OMRSInstanceEvent</a>&nbsp;event)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Determine if an instance event should be processed.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#processTypeDefEvents()" class="member-name-link">processTypeDefEvents</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Determine if TypeDef events should be processed.</div>
 </div>
 </div>
@@ -247,6 +252,20 @@ loadScripts(document, 'script');</script>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>instance</code> - details of the instance to test</dd>
+<dt>Returns:</dt>
+<dd>boolean flag</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="processInstanceEvent(org.odpi.openmetadata.repositoryservices.events.OMRSInstanceEvent)">
+<h3>processInstanceEvent</h3>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">processInstanceEvent</span><wbr><span class="parameters">(<a href="../events/OMRSInstanceEvent.html" title="class in org.odpi.openmetadata.repositoryservices.events">OMRSInstanceEvent</a>&nbsp;event)</span></div>
+<div class="block">Determine if an instance event should be processed.  If the rule is based on governance zones then the decision is made
+ from the instance in the event.  Otherwise, it is made from its type.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>event</code> - event to test (any event except for a batch, where each instance is tested individually)</dd>
 <dt>Returns:</dt>
 <dd>boolean flag</dd>
 </dl>

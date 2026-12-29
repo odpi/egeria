@@ -123,45 +123,53 @@ loadScripts(document, 'script');</script>
 <div class="col-last even-row-color">
 <div class="block">The user requests to attach feedback elements (comments, tags, likes, reviews) to the metadata element in the catalog.</div>
 </div>
-<div class="col-first odd-row-color"><code><a href="#ADD_MEMBER" class="member-name-link">ADD_MEMBER</a></code></div>
+<div class="col-first odd-row-color"><code><a href="#ADD_TO_ANCHOR" class="member-name-link">ADD_TO_ANCHOR</a></code></div>
 <div class="col-last odd-row-color">
-<div class="block">The user requests to attach an anchored element to the metadata element in the catalog.</div>
+<div class="block">The user requests to add an element that is anchored to the metadata element in the catalog.</div>
 </div>
 <div class="col-first even-row-color"><code><a href="#ATTACH" class="member-name-link">ATTACH</a></code></div>
 <div class="col-last even-row-color">
 <div class="block">The user requests to attach a non-anchored element to the metadata element in the catalog.</div>
 </div>
-<div class="col-first odd-row-color"><code><a href="#CLASSIFY" class="member-name-link">CLASSIFY</a></code></div>
+<div class="col-first odd-row-color"><code><a href="#ATTACH_TO" class="member-name-link">ATTACH_TO</a></code></div>
 <div class="col-last odd-row-color">
+<div class="block">The user requests to link another element to the metadata element, without changing it - for example, adding it to a collection.</div>
+</div>
+<div class="col-first even-row-color"><code><a href="#CLASSIFY" class="member-name-link">CLASSIFY</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">The user requests to attach a classification to the metadata element in the catalog, or update an existing classification's properties.</div>
 </div>
-<div class="col-first even-row-color"><code><a href="#CREATE" class="member-name-link">CREATE</a></code></div>
-<div class="col-last even-row-color">
+<div class="col-first odd-row-color"><code><a href="#CREATE" class="member-name-link">CREATE</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">The user requests to create a metadata element in the catalog.</div>
 </div>
-<div class="col-first odd-row-color"><code><a href="#DECLASSIFY" class="member-name-link">DECLASSIFY</a></code></div>
-<div class="col-last odd-row-color">
+<div class="col-first even-row-color"><code><a href="#DECLASSIFY" class="member-name-link">DECLASSIFY</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">The user requests to remove a classification from the metadata element in the catalog.</div>
 </div>
-<div class="col-first even-row-color"><code><a href="#DEFAULT" class="member-name-link">DEFAULT</a></code></div>
-<div class="col-last even-row-color">
-<div class="block">This means any possible operation.</div>
-</div>
-<div class="col-first odd-row-color"><code><a href="#DELETE" class="member-name-link">DELETE</a></code></div>
+<div class="col-first odd-row-color"><code><a href="#DEFAULT" class="member-name-link">DEFAULT</a></code></div>
 <div class="col-last odd-row-color">
+<div class="block">This means any other possible operation.</div>
+</div>
+<div class="col-first even-row-color"><code><a href="#DELETE" class="member-name-link">DELETE</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">The user requests to remove the metadata element from the catalog (archive, soft-delete or purge).</div>
 </div>
-<div class="col-first even-row-color"><code><a href="#DELETE_FEEDBACK" class="member-name-link">DELETE_FEEDBACK</a></code></div>
-<div class="col-last even-row-color">
+<div class="col-first odd-row-color"><code><a href="#DELETE_FEEDBACK" class="member-name-link">DELETE_FEEDBACK</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">The user requests to detach feedback elements (comments, tags, likes, reviews) from the metadata element in the catalog.</div>
 </div>
-<div class="col-first odd-row-color"><code><a href="#DELETE_MEMBER" class="member-name-link">DELETE_MEMBER</a></code></div>
-<div class="col-last odd-row-color">
-<div class="block">The user requests to remove an anchored element from the metadata element in the catalog.</div>
-</div>
-<div class="col-first even-row-color"><code><a href="#DETACH" class="member-name-link">DETACH</a></code></div>
+<div class="col-first even-row-color"><code><a href="#DELETE_FROM_ANCHOR" class="member-name-link">DELETE_FROM_ANCHOR</a></code></div>
 <div class="col-last even-row-color">
+<div class="block">The user requests to delete an element that is anchored to the metadata element in the catalog.</div>
+</div>
+<div class="col-first odd-row-color"><code><a href="#DETACH" class="member-name-link">DETACH</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">The user requests to detach a non-anchored element from the metadata element in the catalog.</div>
+</div>
+<div class="col-first even-row-color"><code><a href="#HISTORY_READ" class="member-name-link">HISTORY_READ</a></code></div>
+<div class="col-last even-row-color">
+<div class="block">The user requests to retrieve the previous versions of the metadata element, or of one of its classifications.</div>
 </div>
 <div class="col-first odd-row-color"><code><a href="#PUBLISH" class="member-name-link">PUBLISH</a></code></div>
 <div class="col-last odd-row-color">
@@ -177,7 +185,8 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first even-row-color"><code><a href="#UPDATE_STATUS" class="member-name-link">UPDATE_STATUS</a></code></div>
 <div class="col-last even-row-color">
-<div class="block">The user requests to change the status of the metadata element in the catalog.</div>
+<div class="block">The user requests to change the status of the metadata element in the catalog - for example, its content status,
+ deployment status or activity status.</div>
 </div>
 </div>
 </section>
@@ -269,7 +278,8 @@ the order they are declared.</div>
 <section class="detail" id="UPDATE_STATUS">
 <h3>UPDATE_STATUS</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="AccessOperation.html" title="enum class in org.odpi.openmetadata.frameworks.connectors.properties.users">AccessOperation</a></span>&nbsp;<span class="element-name">UPDATE_STATUS</span></div>
-<div class="block">The user requests to change the status of the metadata element in the catalog.</div>
+<div class="block">The user requests to change the status of the metadata element in the catalog - for example, its content status,
+ deployment status or activity status.</div>
 </section>
 </li>
 <li>
@@ -294,17 +304,17 @@ the order they are declared.</div>
 </section>
 </li>
 <li>
-<section class="detail" id="ADD_MEMBER">
-<h3>ADD_MEMBER</h3>
-<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="AccessOperation.html" title="enum class in org.odpi.openmetadata.frameworks.connectors.properties.users">AccessOperation</a></span>&nbsp;<span class="element-name">ADD_MEMBER</span></div>
-<div class="block">The user requests to attach an anchored element to the metadata element in the catalog.</div>
+<section class="detail" id="ADD_TO_ANCHOR">
+<h3>ADD_TO_ANCHOR</h3>
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="AccessOperation.html" title="enum class in org.odpi.openmetadata.frameworks.connectors.properties.users">AccessOperation</a></span>&nbsp;<span class="element-name">ADD_TO_ANCHOR</span></div>
+<div class="block">The user requests to add an element that is anchored to the metadata element in the catalog.</div>
 </section>
 </li>
 <li>
-<section class="detail" id="DELETE_MEMBER">
-<h3>DELETE_MEMBER</h3>
-<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="AccessOperation.html" title="enum class in org.odpi.openmetadata.frameworks.connectors.properties.users">AccessOperation</a></span>&nbsp;<span class="element-name">DELETE_MEMBER</span></div>
-<div class="block">The user requests to remove an anchored element from the metadata element in the catalog.</div>
+<section class="detail" id="DELETE_FROM_ANCHOR">
+<h3>DELETE_FROM_ANCHOR</h3>
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="AccessOperation.html" title="enum class in org.odpi.openmetadata.frameworks.connectors.properties.users">AccessOperation</a></span>&nbsp;<span class="element-name">DELETE_FROM_ANCHOR</span></div>
+<div class="block">The user requests to delete an element that is anchored to the metadata element in the catalog.</div>
 </section>
 </li>
 <li>
@@ -343,10 +353,25 @@ the order they are declared.</div>
 </section>
 </li>
 <li>
+<section class="detail" id="ATTACH_TO">
+<h3>ATTACH_TO</h3>
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="AccessOperation.html" title="enum class in org.odpi.openmetadata.frameworks.connectors.properties.users">AccessOperation</a></span>&nbsp;<span class="element-name">ATTACH_TO</span></div>
+<div class="block">The user requests to link another element to the metadata element, without changing it - for example, adding it to a collection.
+ A security access control with no list for this operation uses its READ list.</div>
+</section>
+</li>
+<li>
+<section class="detail" id="HISTORY_READ">
+<h3>HISTORY_READ</h3>
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="AccessOperation.html" title="enum class in org.odpi.openmetadata.frameworks.connectors.properties.users">AccessOperation</a></span>&nbsp;<span class="element-name">HISTORY_READ</span></div>
+<div class="block">The user requests to retrieve the previous versions of the metadata element, or of one of its classifications.</div>
+</section>
+</li>
+<li>
 <section class="detail" id="DEFAULT">
 <h3>DEFAULT</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="AccessOperation.html" title="enum class in org.odpi.openmetadata.frameworks.connectors.properties.users">AccessOperation</a></span>&nbsp;<span class="element-name">DEFAULT</span></div>
-<div class="block">This means any possible operation.</div>
+<div class="block">This means any other possible operation.</div>
 </section>
 </li>
 </ul>
