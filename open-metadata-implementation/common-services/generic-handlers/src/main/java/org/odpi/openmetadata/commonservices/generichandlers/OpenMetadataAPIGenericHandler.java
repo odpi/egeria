@@ -7404,7 +7404,17 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
             /*
              * Note this is a special case because there is no equivalent remove method for DataSetContent relationship.
              */
-            validateNoDataSetContent(userId, startingEntity, deleteScope, forLineage, forDuplicateProcessing, effectiveTime);
+            validateNoDependents(userId,
+                                 startingEntity,
+                                 startingEntity.getGUID(),
+                                 startingEntity.getType().getTypeDefName(),
+                                 OpenMetadataType.DATA_SET_CONTENT_RELATIONSHIP,
+                                 1,
+                                 GenericHandlersErrorCode.DATA_STORE_IN_USE,
+                                 deleteScope,
+                                 forLineage,
+                                 forDuplicateProcessing,
+                                 effectiveTime);
 
             if (repositoryHelper.isTypeOf(serviceName, startingEntity.getType().getTypeDefName(), OpenMetadataType.DEPLOYED_DATABASE_SCHEMA.typeName))
             {
@@ -7412,32 +7422,34 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
             }
             else if (repositoryHelper.isTypeOf(serviceName, startingEntity.getType().getTypeDefName(), OpenMetadataType.FILE_FOLDER.typeName))
             {
-                validateEmptyFolder(userId, startingEntity, deleteScope, forLineage, forDuplicateProcessing, effectiveTime);
+                validateNoDependents(userId, startingEntity, OpenMetadataType.NESTED_FILE_RELATIONSHIP, 2, deleteScope, forLineage, forDuplicateProcessing, effectiveTime);
+                validateNoDependents(userId, startingEntity, OpenMetadataType.FOLDER_HIERARCHY_RELATIONSHIP, 2, deleteScope, forLineage, forDuplicateProcessing, effectiveTime);
             }
             else if (repositoryHelper.isTypeOf(serviceName, startingEntity.getType().getTypeDefName(), OpenMetadataType.IT_INFRASTRUCTURE.typeName))
             {
-                validateNoDeployedAssets(userId, startingEntity, deleteScope, forLineage, forDuplicateProcessing, effectiveTime);
+                validateNoDependents(userId, startingEntity, OpenMetadataType.DEPLOYED_ON_RELATIONSHIP, 1, deleteScope, forLineage, forDuplicateProcessing, effectiveTime);
             }
         }
         else if (repositoryHelper.isTypeOf(serviceName, startingEntity.getType().getTypeDefName(), OpenMetadataType.COMMENT.typeName))
         {
-            validateNoNestedComments(userId, startingEntity, deleteScope, forLineage, forDuplicateProcessing, effectiveTime);
+            validateNoDependents(userId, startingEntity, OpenMetadataType.ATTACHED_COMMENT_RELATIONSHIP, 2, deleteScope, forLineage, forDuplicateProcessing, effectiveTime);
         }
         else if (repositoryHelper.isTypeOf(serviceName, startingEntity.getType().getTypeDefName(), OpenMetadataType.COLLECTION.typeName))
         {
-            validateNoCollectionMembers(userId, startingEntity, deleteScope, forLineage, forDuplicateProcessing, effectiveTime);
+            validateNoDependents(userId, startingEntity, OpenMetadataType.COLLECTION_MEMBERSHIP_RELATIONSHIP, 2, deleteScope, forLineage, forDuplicateProcessing, effectiveTime);
         }
         else if (repositoryHelper.isTypeOf(serviceName, startingEntity.getType().getTypeDefName(), OpenMetadataType.DATA_STRUCTURE.typeName))
         {
-            validateNoMemberDataFields(userId, startingEntity, deleteScope, forLineage, forDuplicateProcessing, effectiveTime);
+            validateNoDependents(userId, startingEntity, OpenMetadataType.MEMBER_DATA_FIELD_RELATIONSHIP, 2, deleteScope, forLineage, forDuplicateProcessing, effectiveTime);
         }
         else if (repositoryHelper.isTypeOf(serviceName, startingEntity.getType().getTypeDefName(), OpenMetadataType.DATA_FIELD.typeName))
         {
-            validateNoNestedDataFields(userId, startingEntity, deleteScope, forLineage, forDuplicateProcessing, effectiveTime);
+            validateNoDependents(userId, startingEntity, OpenMetadataType.NESTED_DATA_FIELD_RELATIONSHIP, 2, deleteScope, forLineage, forDuplicateProcessing, effectiveTime);
         }
         else if (repositoryHelper.isTypeOf(serviceName, startingEntity.getType().getTypeDefName(), OpenMetadataType.DATA_CLASS.typeName))
         {
-            validateNoDependentDataClasses(userId, startingEntity, deleteScope, forLineage, forDuplicateProcessing, effectiveTime);
+            validateNoDependents(userId, startingEntity, OpenMetadataType.DATA_VALUE_HIERARCHY_RELATIONSHIP, 2, deleteScope, forLineage, forDuplicateProcessing, effectiveTime);
+            validateNoDependents(userId, startingEntity, OpenMetadataType.DATA_CLASS_COMPOSITION_RELATIONSHIP, 2, deleteScope, forLineage, forDuplicateProcessing, effectiveTime);
         }
     }
 
@@ -7840,46 +7852,28 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
 
         if (schemaTypeRelationship != null)
         {
-            List<Relationship> relationships = repositoryHandler.getRelationshipsByType(userId,
-                                                                                        schemaTypeRelationship.getEntityTwoProxy().getGUID(),
-                                                                                        schemaTypeRelationship.getEntityTwoProxy().getType().getTypeDefName(),
-                                                                                        OpenMetadataType.ATTRIBUTE_FOR_SCHEMA_RELATIONSHIP.typeGUID,
-                                                                                        OpenMetadataType.ATTRIBUTE_FOR_SCHEMA_RELATIONSHIP.typeName,
-                                                                                        2,
-                                                                                        null,
-                                                                                        null,
-                                                                                        SequencingOrder.CREATION_DATE_RECENT,
-                                                                                        null,
-                                                                                        forLineage,
-                                                                                        forDuplicateProcessing,
-                                                                                        0, 0,
-                                                                                        effectiveTime,
-                                                                                        methodName);
-            if (relationships != null)
-            {
-                for (Relationship dataContentRelationship : relationships)
-                {
-                    if ((dataContentRelationship != null) && (! this.isCoveredByRequest(deleteScope, dataContentRelationship.getEntityTwoProxy())))
-                    {
-                        throw new InvalidParameterException(GenericHandlersErrorCode.DEPENDENT_ELEMENTS_FOUND.getMessageDefinition(startingEntity.getType().getTypeDefName(),
-                                                                                                                                   startingEntity.getGUID(),
-                                                                                                                                   dataContentRelationship.getEntityTwoProxy().getType().getTypeDefName(),
-                                                                                                                                   dataContentRelationship.getEntityTwoProxy().getGUID()),
-                                                            this.getClass().getName(),
-                                                            "relationship: " + dataContentRelationship.getGUID(),
-                                                            methodName);
-                    }
-                }
-            }
+            validateNoDependents(userId,
+                                 startingEntity,
+                                 schemaTypeRelationship.getEntityTwoProxy().getGUID(),
+                                 schemaTypeRelationship.getEntityTwoProxy().getType().getTypeDefName(),
+                                 OpenMetadataType.ATTRIBUTE_FOR_SCHEMA_RELATIONSHIP,
+                                 2,
+                                 GenericHandlersErrorCode.DEPENDENT_ELEMENTS_FOUND,
+                                 deleteScope,
+                                 forLineage,
+                                 forDuplicateProcessing,
+                                 effectiveTime);
         }
     }
 
 
     /**
-     * Check that an asset is not supplying data for a data set
+     * Check that an element has no dependent elements linked directly to it through a type of relationship.
      *
      * @param userId calling user
      * @param startingEntity     starting entity
+     * @param relationshipType type of relationship to the dependent elements
+     * @param dependentEnd end of the relationship that the dependent elements are at
      * @param deleteScope elements covered by the request, which are ignored (null to check for all elements)
      * @param forLineage the request is to support lineage retrieval this means entities with the Memento classification can be returned
      * @param forDuplicateProcessing the request is for duplicate processing and so must not deduplicate
@@ -7888,172 +7882,43 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
      * @throws PropertyServerException problem with repository
      * @throws UserNotAuthorizedException problem with access
      */
-    private void validateNoDataSetContent(String       userId,
-                                          EntityDetail startingEntity,
-                                          DeleteScope  deleteScope,
-                                          boolean      forLineage,
-                                          boolean      forDuplicateProcessing,
-                                          Date         effectiveTime) throws InvalidParameterException,
-                                                                              PropertyServerException,
-                                                                              UserNotAuthorizedException
-    {
-        final String methodName = "validateNoDataSetContent";
-
-        List<Relationship> relationships = repositoryHandler.getRelationshipsByType(userId,
-                                                                                    startingEntity.getGUID(),
-                                                                                    startingEntity.getType().getTypeDefName(),
-                                                                                    OpenMetadataType.DATA_SET_CONTENT_RELATIONSHIP.typeGUID,
-                                                                                    OpenMetadataType.DATA_SET_CONTENT_RELATIONSHIP.typeName,
-                                                                                    1,
-                                                                                    null,
-                                                                                    null,
-                                                                                    SequencingOrder.CREATION_DATE_RECENT,
-                                                                                    null,
-                                                                                    forLineage,
-                                                                                    forDuplicateProcessing,
-                                                                                    0, 0,
-                                                                                    effectiveTime,
-                                                                                    methodName);
-        if (relationships != null)
-        {
-            for (Relationship dataContentRelationship : relationships)
-            {
-                if ((dataContentRelationship != null) && (! this.isCoveredByRequest(deleteScope, dataContentRelationship.getEntityOneProxy())))
-                {
-                    throw new InvalidParameterException(GenericHandlersErrorCode.DATA_STORE_IN_USE.getMessageDefinition(startingEntity.getType().getTypeDefName(),
-                                                                                                                        startingEntity.getGUID(),
-                                                                                                                        dataContentRelationship.getEntityOneProxy().getType().getTypeDefName(),
-                                                                                                                        dataContentRelationship.getEntityOneProxy().getGUID()),
-                                                        this.getClass().getName(),
-                                                        "relationship: " + dataContentRelationship.getGUID(),
-                                                        methodName);
-                }
-            }
-        }
-    }
-
-
-    /**
-     * Check that a comment is has no nested comments.
-     *
-     * @param userId calling user
-     * @param startingEntity     starting entity
-     * @param deleteScope elements covered by the request, which are ignored (null to check for all elements)
-     * @param forLineage the request is to support lineage retrieval this means entities with the Memento classification can be returned
-     * @param forDuplicateProcessing the request is for duplicate processing and so must not deduplicate
-     * @param effectiveTime the time that the retrieved elements must be effective for (null for any time, new Date() for now)
-     * @throws InvalidParameterException delete not allowed
-     * @throws PropertyServerException problem with repository
-     * @throws UserNotAuthorizedException problem with access
-     */
-    private void validateNoNestedComments(String       userId,
-                                          EntityDetail startingEntity,
-                                          DeleteScope  deleteScope,
-                                          boolean      forLineage,
-                                          boolean      forDuplicateProcessing,
-                                          Date         effectiveTime) throws InvalidParameterException,
-                                                                                  PropertyServerException,
-                                                                                  UserNotAuthorizedException
-    {
-        final String methodName = "validateNoNestedComments";
-
-        List<Relationship> relationships = repositoryHandler.getRelationshipsByType(userId,
-                                                                                    startingEntity.getGUID(),
-                                                                                    startingEntity.getType().getTypeDefName(),
-                                                                                    OpenMetadataType.ATTACHED_COMMENT_RELATIONSHIP.typeGUID,
-                                                                                    OpenMetadataType.ATTACHED_COMMENT_RELATIONSHIP.typeName,
-                                                                                    2,
-                                                                                    null,
-                                                                                    null,
-                                                                                    SequencingOrder.CREATION_DATE_RECENT,
-                                                                                    null,
-                                                                                    forLineage,
-                                                                                    forDuplicateProcessing,
-                                                                                    0, 0,
-                                                                                    effectiveTime,
-                                                                                    methodName);
-        if (relationships != null)
-        {
-            for (Relationship relationship : relationships)
-            {
-                if ((relationship != null) && (! this.isCoveredByRequest(deleteScope, relationship.getEntityTwoProxy())))
-                {
-                    throw new InvalidParameterException(GenericHandlersErrorCode.DEPENDENT_ELEMENTS_FOUND.getMessageDefinition(startingEntity.getType().getTypeDefName(),
-                                                                                                                               startingEntity.getGUID(),
-                                                                                                                               relationship.getEntityTwoProxy().getType().getTypeDefName(),
-                                                                                                                               relationship.getEntityTwoProxy().getGUID()),
-                                                        this.getClass().getName(),
-                                                        "relationship: " + relationship.getGUID(),
-                                                        methodName);
-                }
-            }
-        }
-    }
-
-
-    /**
-     * Check that an infrastructure asset has no other assets deployed on it.
-     *
-     * @param userId calling user
-     * @param startingEntity     starting entity
-     * @param deleteScope elements covered by the request, which are ignored (null to check for all elements)
-     * @param forLineage the request is to support lineage retrieval this means entities with the Memento classification can be returned
-     * @param forDuplicateProcessing the request is for duplicate processing and so must not deduplicate
-     * @param effectiveTime the time that the retrieved elements must be effective for (null for any time, new Date() for now)
-     * @throws InvalidParameterException delete not allowed
-     * @throws PropertyServerException problem with repository
-     * @throws UserNotAuthorizedException problem with access
-     */
-    private void validateNoDeployedAssets(String       userId,
-                                          EntityDetail startingEntity,
-                                          DeleteScope  deleteScope,
-                                          boolean      forLineage,
-                                          boolean      forDuplicateProcessing,
-                                          Date         effectiveTime) throws InvalidParameterException,
+    private void validateNoDependents(String           userId,
+                                      EntityDetail     startingEntity,
+                                      OpenMetadataType relationshipType,
+                                      int              dependentEnd,
+                                      DeleteScope      deleteScope,
+                                      boolean          forLineage,
+                                      boolean          forDuplicateProcessing,
+                                      Date             effectiveTime) throws InvalidParameterException,
                                                                              PropertyServerException,
                                                                              UserNotAuthorizedException
     {
-        final String methodName = "validateNoDeployedAssets";
-
-        List<Relationship> relationships = repositoryHandler.getRelationshipsByType(userId,
-                                                                                    startingEntity.getGUID(),
-                                                                                    startingEntity.getType().getTypeDefName(),
-                                                                                    OpenMetadataType.DEPLOYED_ON_RELATIONSHIP.typeGUID,
-                                                                                    OpenMetadataType.DEPLOYED_ON_RELATIONSHIP.typeName,
-                                                                                    1,
-                                                                                    null,
-                                                                                    null,
-                                                                                    SequencingOrder.CREATION_DATE_RECENT,
-                                                                                    null,
-                                                                                    forLineage,
-                                                                                    forDuplicateProcessing,
-                                                                                    0, 0,
-                                                                                    effectiveTime,
-                                                                                    methodName);
-        if (relationships != null)
-        {
-            for (Relationship relationship : relationships)
-            {
-                if ((relationship != null) && (! this.isCoveredByRequest(deleteScope, relationship.getEntityTwoProxy())))
-                {
-                    throw new InvalidParameterException(GenericHandlersErrorCode.DEPENDENT_ELEMENTS_FOUND.getMessageDefinition(startingEntity.getType().getTypeDefName(),
-                                                                                                                               startingEntity.getGUID(),
-                                                                                                                               relationship.getEntityTwoProxy().getType().getTypeDefName(),
-                                                                                                                               relationship.getEntityTwoProxy().getGUID()),
-                                                        this.getClass().getName(),
-                                                        "relationship: " + relationship.getGUID(),
-                                                        methodName);
-                }
-            }
-        }
+        this.validateNoDependents(userId,
+                                  startingEntity,
+                                  startingEntity.getGUID(),
+                                  startingEntity.getType().getTypeDefName(),
+                                  relationshipType,
+                                  dependentEnd,
+                                  GenericHandlersErrorCode.DEPENDENT_ELEMENTS_FOUND,
+                                  deleteScope,
+                                  forLineage,
+                                  forDuplicateProcessing,
+                                  effectiveTime);
     }
 
 
     /**
-     * Check that a collection is has no members.
+     * Check that there is nothing at the other end of a type of relationship that would be left behind by a simple (non-cascaded) delete or
+     * archive.  Elements that the request already covers are ignored, as are the elements that the request must retain because they are
+     * only visible to lineage requests, such as those that have already been archived (see isRetainedForLineage).
      *
      * @param userId calling user
-     * @param startingEntity     starting entity
+     * @param requestedEntity element to be deleted or archived
+     * @param startingGUID unique identifier of the element that the relationships are attached to
+     * @param startingTypeName type of the element that the relationships are attached to
+     * @param relationshipType type of relationship to the dependent elements
+     * @param dependentEnd end of the relationship that the dependent elements are at
+     * @param errorCode error to report if there is a dependent element
      * @param deleteScope elements covered by the request, which are ignored (null to check for all elements)
      * @param forLineage the request is to support lineage retrieval this means entities with the Memento classification can be returned
      * @param forDuplicateProcessing the request is for duplicate processing and so must not deduplicate
@@ -8062,339 +7927,64 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
      * @throws PropertyServerException problem with repository
      * @throws UserNotAuthorizedException problem with access
      */
-    private void validateNoCollectionMembers(String       userId,
-                                             EntityDetail startingEntity,
-                                             DeleteScope  deleteScope,
-                                             boolean      forLineage,
-                                             boolean      forDuplicateProcessing,
-                                             Date         effectiveTime) throws InvalidParameterException,
-                                                                                PropertyServerException,
-                                                                                UserNotAuthorizedException
+    private void validateNoDependents(String                   userId,
+                                      EntityDetail             requestedEntity,
+                                      String                   startingGUID,
+                                      String                   startingTypeName,
+                                      OpenMetadataType         relationshipType,
+                                      int                      dependentEnd,
+                                      GenericHandlersErrorCode errorCode,
+                                      DeleteScope              deleteScope,
+                                      boolean                  forLineage,
+                                      boolean                  forDuplicateProcessing,
+                                      Date                     effectiveTime) throws InvalidParameterException,
+                                                                                     PropertyServerException,
+                                                                                     UserNotAuthorizedException
     {
-        final String methodName = "validateNoCollectionMembers";
+        final String methodName                 = "validateNoDependents";
+        final String dependentGUIDParameterName = "dependentElementGUID";
 
-        List<Relationship> relationships = repositoryHandler.getRelationshipsByType(userId,
-                                                                                    startingEntity.getGUID(),
-                                                                                    startingEntity.getType().getTypeDefName(),
-                                                                                    OpenMetadataType.COLLECTION_MEMBERSHIP_RELATIONSHIP.typeGUID,
-                                                                                    OpenMetadataType.COLLECTION_MEMBERSHIP_RELATIONSHIP.typeName,
-                                                                                    2,
-                                                                                    null,
-                                                                                    null,
-                                                                                    SequencingOrder.CREATION_DATE_RECENT,
-                                                                                    null,
-                                                                                    forLineage,
-                                                                                    forDuplicateProcessing,
-                                                                                    0, 0,
-                                                                                    effectiveTime,
-                                                                                    methodName);
-        if (relationships != null)
+        RepositoryRelationshipsIterator iterator = new RepositoryRelationshipsIterator(repositoryHandler,
+                                                                                       invalidParameterHandler,
+                                                                                       userId,
+                                                                                       startingGUID,
+                                                                                       startingTypeName,
+                                                                                       relationshipType.typeGUID,
+                                                                                       relationshipType.typeName,
+                                                                                       dependentEnd,
+                                                                                       null,
+                                                                                       null,
+                                                                                       SequencingOrder.CREATION_DATE_RECENT,
+                                                                                       null,
+                                                                                       forLineage,
+                                                                                       forDuplicateProcessing,
+                                                                                       0,
+                                                                                       0,
+                                                                                       effectiveTime,
+                                                                                       methodName);
+
+        while (iterator.moreToReceive())
         {
-            for (Relationship relationship : relationships)
+            Relationship relationship = iterator.getNext();
+
+            if (relationship != null)
             {
-                if ((relationship != null) && (! this.isCoveredByRequest(deleteScope, relationship.getEntityTwoProxy())))
+                EntityProxy dependent = (dependentEnd == 1) ? relationship.getEntityOneProxy() : relationship.getEntityTwoProxy();
+
+                if ((! this.isCoveredByRequest(deleteScope, dependent)) &&
+                        (! this.isRetainedForLineage(userId,
+                                                     dependent.getGUID(),
+                                                     dependentGUIDParameterName,
+                                                     dependent.getType().getTypeDefName(),
+                                                     forLineage,
+                                                     forDuplicateProcessing,
+                                                     effectiveTime,
+                                                     methodName)))
                 {
-                    throw new InvalidParameterException(GenericHandlersErrorCode.DEPENDENT_ELEMENTS_FOUND.getMessageDefinition(startingEntity.getType().getTypeDefName(),
-                                                                                                                               startingEntity.getGUID(),
-                                                                                                                               relationship.getEntityTwoProxy().getType().getTypeDefName(),
-                                                                                                                               relationship.getEntityTwoProxy().getGUID()),
-                                                        this.getClass().getName(),
-                                                        "relationship: " + relationship.getGUID(),
-                                                        methodName);
-                }
-            }
-        }
-    }
-
-
-    /**
-     * Check that a data structure is has no nested data fields.
-     *
-     * @param userId calling user
-     * @param startingEntity     starting entity
-     * @param deleteScope elements covered by the request, which are ignored (null to check for all elements)
-     * @param forLineage the request is to support lineage retrieval this means entities with the Memento classification can be returned
-     * @param forDuplicateProcessing the request is for duplicate processing and so must not deduplicate
-     * @param effectiveTime the time that the retrieved elements must be effective for (null for any time, new Date() for now)
-     * @throws InvalidParameterException delete not allowed
-     * @throws PropertyServerException problem with repository
-     * @throws UserNotAuthorizedException problem with access
-     */
-    private void validateNoMemberDataFields(String       userId,
-                                            EntityDetail startingEntity,
-                                            DeleteScope  deleteScope,
-                                            boolean      forLineage,
-                                            boolean      forDuplicateProcessing,
-                                            Date         effectiveTime) throws InvalidParameterException,
-                                                                               PropertyServerException,
-                                                                               UserNotAuthorizedException
-    {
-        final String methodName = "validateNoMemberDataFields";
-
-        List<Relationship> relationships = repositoryHandler.getRelationshipsByType(userId,
-                                                                                    startingEntity.getGUID(),
-                                                                                    startingEntity.getType().getTypeDefName(),
-                                                                                    OpenMetadataType.MEMBER_DATA_FIELD_RELATIONSHIP.typeGUID,
-                                                                                    OpenMetadataType.MEMBER_DATA_FIELD_RELATIONSHIP.typeName,
-                                                                                    2,
-                                                                                    null,
-                                                                                    null,
-                                                                                    SequencingOrder.CREATION_DATE_RECENT,
-                                                                                    null,
-                                                                                    forLineage,
-                                                                                    forDuplicateProcessing,
-                                                                                    0, 0,
-                                                                                    effectiveTime,
-                                                                                    methodName);
-        if (relationships != null)
-        {
-            for (Relationship relationship : relationships)
-            {
-                if ((relationship != null) && (! this.isCoveredByRequest(deleteScope, relationship.getEntityTwoProxy())))
-                {
-                    throw new InvalidParameterException(GenericHandlersErrorCode.DEPENDENT_ELEMENTS_FOUND.getMessageDefinition(startingEntity.getType().getTypeDefName(),
-                                                                                                                               startingEntity.getGUID(),
-                                                                                                                               relationship.getEntityTwoProxy().getType().getTypeDefName(),
-                                                                                                                               relationship.getEntityTwoProxy().getGUID()),
-                                                        this.getClass().getName(),
-                                                        "relationship: " + relationship.getGUID(),
-                                                        methodName);
-                }
-            }
-        }
-    }
-
-
-
-    /**
-     * Check that a data class has no nested or specialized data classes linked off of it
-     *
-     * @param userId calling user
-     * @param startingEntity     starting entity
-     * @param deleteScope elements covered by the request, which are ignored (null to check for all elements)
-     * @param forLineage the request is to support lineage retrieval this means entities with the Memento classification can be returned
-     * @param forDuplicateProcessing the request is for duplicate processing and so must not deduplicate
-     * @param effectiveTime the time that the retrieved elements must be effective for (null for any time, new Date() for now)
-     * @throws InvalidParameterException delete not allowed
-     * @throws PropertyServerException problem with repository
-     * @throws UserNotAuthorizedException problem with access
-     */
-    private void validateNoDependentDataClasses(String       userId,
-                                                EntityDetail startingEntity,
-                                                DeleteScope  deleteScope,
-                                                boolean      forLineage,
-                                                boolean      forDuplicateProcessing,
-                                                Date         effectiveTime) throws InvalidParameterException,
-                                                                                   PropertyServerException,
-                                                                                   UserNotAuthorizedException
-    {
-        final String methodName = "validateNoDependentDataClasses";
-
-        List<Relationship> relationships = repositoryHandler.getRelationshipsByType(userId,
-                                                                                    startingEntity.getGUID(),
-                                                                                    startingEntity.getType().getTypeDefName(),
-                                                                                    OpenMetadataType.DATA_VALUE_HIERARCHY_RELATIONSHIP.typeGUID,
-                                                                                    OpenMetadataType.DATA_VALUE_HIERARCHY_RELATIONSHIP.typeName,
-                                                                                    2,
-                                                                                    null,
-                                                                                    null,
-                                                                                    SequencingOrder.CREATION_DATE_RECENT,
-                                                                                    null,
-                                                                                    forLineage,
-                                                                                    forDuplicateProcessing,
-                                                                                    0, 0,
-                                                                                    effectiveTime,
-                                                                                    methodName);
-        if (relationships != null)
-        {
-            for (Relationship relationship : relationships)
-            {
-                if ((relationship != null) && (! this.isCoveredByRequest(deleteScope, relationship.getEntityTwoProxy())))
-                {
-                    throw new InvalidParameterException(GenericHandlersErrorCode.DEPENDENT_ELEMENTS_FOUND.getMessageDefinition(startingEntity.getType().getTypeDefName(),
-                                                                                                                               startingEntity.getGUID(),
-                                                                                                                               relationship.getEntityTwoProxy().getType().getTypeDefName(),
-                                                                                                                               relationship.getEntityTwoProxy().getGUID()),
-                                                        this.getClass().getName(),
-                                                        "relationship: " + relationship.getGUID(),
-                                                        methodName);
-                }
-            }
-        }
-
-        relationships = repositoryHandler.getRelationshipsByType(userId,
-                                                                 startingEntity.getGUID(),
-                                                                 startingEntity.getType().getTypeDefName(),
-                                                                 OpenMetadataType.DATA_CLASS_COMPOSITION_RELATIONSHIP.typeGUID,
-                                                                 OpenMetadataType.DATA_CLASS_COMPOSITION_RELATIONSHIP.typeName,
-                                                                 2,
-                                                                 null,
-                                                                 null,
-                                                                 SequencingOrder.CREATION_DATE_RECENT,
-                                                                 null,
-                                                                 forLineage,
-                                                                 forDuplicateProcessing,
-                                                                 0, 0,
-                                                                 effectiveTime,
-                                                                 methodName);
-        if (relationships != null)
-        {
-            for (Relationship relationship : relationships)
-            {
-                if ((relationship != null) && (! this.isCoveredByRequest(deleteScope, relationship.getEntityTwoProxy())))
-                {
-                    throw new InvalidParameterException(GenericHandlersErrorCode.DEPENDENT_ELEMENTS_FOUND.getMessageDefinition(startingEntity.getType().getTypeDefName(),
-                                                                                                                               startingEntity.getGUID(),
-                                                                                                                               relationship.getEntityTwoProxy().getType().getTypeDefName(),
-                                                                                                                               relationship.getEntityTwoProxy().getGUID()),
-                                                        this.getClass().getName(),
-                                                        "relationship: " + relationship.getGUID(),
-                                                        methodName);
-                }
-            }
-        }
-    }
-
-
-    /**
-     * Check that a data field is has no nested data fields.
-     *
-     * @param userId calling user
-     * @param startingEntity     starting entity
-     * @param deleteScope elements covered by the request, which are ignored (null to check for all elements)
-     * @param forLineage the request is to support lineage retrieval this means entities with the Memento classification can be returned
-     * @param forDuplicateProcessing the request is for duplicate processing and so must not deduplicate
-     * @param effectiveTime the time that the retrieved elements must be effective for (null for any time, new Date() for now)
-     * @throws InvalidParameterException delete not allowed
-     * @throws PropertyServerException problem with repository
-     * @throws UserNotAuthorizedException problem with access
-     */
-    private void validateNoNestedDataFields(String       userId,
-                                            EntityDetail startingEntity,
-                                            DeleteScope  deleteScope,
-                                            boolean      forLineage,
-                                            boolean      forDuplicateProcessing,
-                                            Date         effectiveTime) throws InvalidParameterException,
-                                                                               PropertyServerException,
-                                                                               UserNotAuthorizedException
-    {
-        final String methodName = "validateNoNestedDataFields";
-
-        List<Relationship> relationships = repositoryHandler.getRelationshipsByType(userId,
-                                                                                    startingEntity.getGUID(),
-                                                                                    startingEntity.getType().getTypeDefName(),
-                                                                                    OpenMetadataType.NESTED_DATA_FIELD_RELATIONSHIP.typeGUID,
-                                                                                    OpenMetadataType.NESTED_DATA_FIELD_RELATIONSHIP.typeName,
-                                                                                    2,
-                                                                                    null,
-                                                                                    null,
-                                                                                    SequencingOrder.CREATION_DATE_RECENT,
-                                                                                    null,
-                                                                                    forLineage,
-                                                                                    forDuplicateProcessing,
-                                                                                    0, 0,
-                                                                                    effectiveTime,
-                                                                                    methodName);
-        if (relationships != null)
-        {
-            for (Relationship relationship : relationships)
-            {
-                if ((relationship != null) && (! this.isCoveredByRequest(deleteScope, relationship.getEntityTwoProxy())))
-                {
-                    throw new InvalidParameterException(GenericHandlersErrorCode.DEPENDENT_ELEMENTS_FOUND.getMessageDefinition(startingEntity.getType().getTypeDefName(),
-                                                                                                                               startingEntity.getGUID(),
-                                                                                                                               relationship.getEntityTwoProxy().getType().getTypeDefName(),
-                                                                                                                               relationship.getEntityTwoProxy().getGUID()),
-                                                        this.getClass().getName(),
-                                                        "relationship: " + relationship.getGUID(),
-                                                        methodName);
-                }
-            }
-        }
-    }
-
-
-    /**
-     * Check that a folder is empty
-     *
-     * @param userId calling user
-     * @param startingEntity     starting entity
-     * @param deleteScope elements covered by the request, which are ignored (null to check for all elements)
-     * @param forLineage the request is to support lineage retrieval this means entities with the Memento classification can be returned
-     * @param forDuplicateProcessing the request is for duplicate processing and so must not deduplicate
-     * @param effectiveTime the time that the retrieved elements must be effective for (null for any time, new Date() for now)
-     * @throws InvalidParameterException delete not allowed
-     * @throws PropertyServerException problem with repository
-     * @throws UserNotAuthorizedException problem with access
-     */
-    private void validateEmptyFolder(String       userId,
-                                     EntityDetail startingEntity,
-                                     DeleteScope  deleteScope,
-                                     boolean      forLineage,
-                                     boolean      forDuplicateProcessing,
-                                     Date         effectiveTime) throws InvalidParameterException,
-                                                                        PropertyServerException,
-                                                                        UserNotAuthorizedException
-    {
-        final String methodName = "validateEmptyFolder";
-
-        List<Relationship> relationships = repositoryHandler.getRelationshipsByType(userId,
-                                                                                    startingEntity.getGUID(),
-                                                                                    startingEntity.getType().getTypeDefName(),
-                                                                                    OpenMetadataType.NESTED_FILE_RELATIONSHIP.typeGUID,
-                                                                                    OpenMetadataType.NESTED_FILE_RELATIONSHIP.typeName,
-                                                                                    2,
-                                                                                    null,
-                                                                                    null,
-                                                                                    SequencingOrder.CREATION_DATE_RECENT,
-                                                                                    null,
-                                                                                    forLineage,
-                                                                                    forDuplicateProcessing,
-                                                                                    0, 0,
-                                                                                    effectiveTime,
-                                                                                    methodName);
-        if (relationships != null)
-        {
-            for (Relationship relationship : relationships)
-            {
-                if ((relationship != null) && (! this.isCoveredByRequest(deleteScope, relationship.getEntityTwoProxy())))
-                {
-                    throw new InvalidParameterException(GenericHandlersErrorCode.DEPENDENT_ELEMENTS_FOUND.getMessageDefinition(startingEntity.getType().getTypeDefName(),
-                                                                                                                               startingEntity.getGUID(),
-                                                                                                                               relationship.getEntityTwoProxy().getType().getTypeDefName(),
-                                                                                                                               relationship.getEntityTwoProxy().getGUID()),
-                                                        this.getClass().getName(),
-                                                        "relationship: " + relationship.getGUID(),
-                                                        methodName);
-                }
-            }
-        }
-
-        relationships = repositoryHandler.getRelationshipsByType(userId,
-                                                                 startingEntity.getGUID(),
-                                                                 startingEntity.getType().getTypeDefName(),
-                                                                 OpenMetadataType.FOLDER_HIERARCHY_RELATIONSHIP.typeGUID,
-                                                                 OpenMetadataType.FOLDER_HIERARCHY_RELATIONSHIP.typeName,
-                                                                 2,
-                                                                 null,
-                                                                 null,
-                                                                 SequencingOrder.CREATION_DATE_RECENT,
-                                                                 null,
-                                                                 forLineage,
-                                                                 forDuplicateProcessing,
-                                                                 0, 0,
-                                                                 effectiveTime,
-                                                                 methodName);
-        if (relationships != null)
-        {
-            for (Relationship relationship : relationships)
-            {
-                if ((relationship != null) && (! this.isCoveredByRequest(deleteScope, relationship.getEntityTwoProxy())))
-                {
-                    throw new InvalidParameterException(GenericHandlersErrorCode.DEPENDENT_ELEMENTS_FOUND.getMessageDefinition(startingEntity.getType().getTypeDefName(),
-                                                                                                                               startingEntity.getGUID(),
-                                                                                                                               relationship.getEntityTwoProxy().getType().getTypeDefName(),
-                                                                                                                               relationship.getEntityTwoProxy().getGUID()),
+                    throw new InvalidParameterException(errorCode.getMessageDefinition(requestedEntity.getType().getTypeDefName(),
+                                                                                       requestedEntity.getGUID(),
+                                                                                       dependent.getType().getTypeDefName(),
+                                                                                       dependent.getGUID()),
                                                         this.getClass().getName(),
                                                         "relationship: " + relationship.getGUID(),
                                                         methodName);

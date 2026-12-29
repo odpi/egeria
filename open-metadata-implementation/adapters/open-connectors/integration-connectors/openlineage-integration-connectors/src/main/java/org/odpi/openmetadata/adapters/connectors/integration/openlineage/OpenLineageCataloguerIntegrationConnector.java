@@ -36,6 +36,7 @@ import org.odpi.openmetadata.frameworks.connectors.ffdc.ConnectorCheckedExceptio
 import org.odpi.openmetadata.frameworks.openmetadata.ffdc.InvalidParameterException;
 import org.odpi.openmetadata.frameworks.openmetadata.ffdc.PropertyServerException;
 import org.odpi.openmetadata.frameworks.openmetadata.ffdc.UserNotAuthorizedException;
+import org.odpi.openmetadata.frameworks.openmetadata.metadataelements.ElementHeader;
 import org.odpi.openmetadata.frameworks.openmetadata.metadataelements.OpenMetadataRootElement;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.ClassificationProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.OpenMetadataRelationship;
@@ -62,6 +63,9 @@ import org.odpi.openmetadata.frameworks.openmetadata.properties.lineage.DataMapp
 import org.odpi.openmetadata.frameworks.openmetadata.properties.lineage.LineageRelationshipProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.schema.AttributeForSchemaProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.schema.NestedSchemaAttributeProperties;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.schema.NativeDataTypeMapper;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.schema.SchemaTypeProperties;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.schema.SchemaAttributeProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.schema.TypeEmbeddedAttributeProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.schema.tabular.TabularColumnProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.schema.tabular.TabularSchemaTypeProperties;
@@ -239,6 +243,17 @@ public class OpenLineageCataloguerIntegrationConnector extends IntegrationConnec
      */
     private final Set<String> knownInnerPaths = ConcurrentHashMap.newKeySet();
     private static final int  MAX_INNER_PATHS = 100;
+
+    /*
+     * Display name of the schemas that this connector creates.  Other schemas are maintained by the connector that created them.
+     */
+    private static final String SCHEMA_DISPLAY_NAME = "Schema from OpenLineage";
+
+    /*
+     * Unique identifiers of the schemas whose data types have been checked since this connector started.
+     */
+    private final Set<String> checkedSchemaTypeGUIDs = ConcurrentHashMap.newKeySet();
+
     private boolean catalogSchemas       = true;
     private boolean captureStatistics    = true;
     private boolean captureDataQuality   = true;
@@ -2647,9 +2662,15 @@ public class OpenLineageCataloguerIntegrationConnector extends IntegrationConnec
         {
             SchemaTypeClient schemaTypeClient = myContext.getSchemaTypeClient();
 
-            if (schemaTypeClient.getSchemaTypeForAsset(assetGUID, elementOnly(schemaTypeClient.getGetOptions())) == null)
+            OpenMetadataRootElement schemaType = schemaTypeClient.getSchemaTypeForAsset(assetGUID, elementOnly(schemaTypeClient.getGetOptions()));
+
+            if (schemaType == null)
             {
                 createSchema(assetGUID, getQualifiedName(existingAsset), facets.getSchema(), eventDescription);
+            }
+            else
+            {
+                maintainSchemaDataTypes(schemaType, getQualifiedName(existingAsset), facets.getSchema(), eventDescription);
             }
         }
     }
@@ -3838,7 +3859,7 @@ public class OpenLineageCataloguerIntegrationConnector extends IntegrationConnec
 
             schemaTypeProperties.setTypeName(OpenMetadataType.TABULAR_SCHEMA_TYPE.typeName);
             schemaTypeProperties.setQualifiedName(assetQualifiedName + QUALIFIED_NAME_SEPARATOR + "schema");
-            schemaTypeProperties.setDisplayName("Schema from OpenLineage");
+            schemaTypeProperties.setDisplayName(SCHEMA_DISPLAY_NAME);
 
             NewElementOptions newElementOptions = new NewElementOptions(schemaTypeClient.getMetadataSourceOptions());
 
@@ -3855,6 +3876,119 @@ public class OpenLineageCataloguerIntegrationConnector extends IntegrationConnec
         {
             logOptionalMetadataFailed(methodName, "schema for " + assetQualifiedName, eventDescription, error);
         }
+    }
+
+
+    /**
+     * Correct the data types of the columns in a schema that this connector has already created.  Those that were
+     * catalogued by earlier releases have the event's name for the data type.  Each schema is checked once after the
+     * connector starts, and nothing is written if the data types are correct.
+     *
+     * @param schemaType schema attached to the asset
+     * @param assetQualifiedName qualified name of the asset
+     * @param schemaFacet schema facet
+     * @param eventDescription description of the event for logging
+     */
+    private void maintainSchemaDataTypes(OpenMetadataRootElement       schemaType,
+                                         String                        assetQualifiedName,
+                                         OpenLineageSchemaDataSetFacet schemaFacet,
+                                         String                        eventDescription)
+    {
+        final String methodName = "maintainSchemaDataTypes";
+
+        String schemaTypeGUID = schemaType.getElementHeader().getGUID();
+
+        if ((schemaFacet.getFields() == null) ||
+            (! (schemaType.getProperties() instanceof SchemaTypeProperties schemaTypeProperties)) ||
+            (! SCHEMA_DISPLAY_NAME.equals(schemaTypeProperties.getDisplayName())) ||
+            (! checkedSchemaTypeGUIDs.add(schemaTypeGUID)))
+        {
+            return;
+        }
+
+        try
+        {
+            maintainColumnDataTypes(schemaTypeGUID, true, schemaFacet.getFields());
+        }
+        catch (Exception error)
+        {
+            checkedSchemaTypeGUIDs.remove(schemaTypeGUID);
+            logOptionalMetadataFailed(methodName, "schema for " + assetQualifiedName, eventDescription, error);
+        }
+    }
+
+
+    /**
+     * Correct the data types of the columns below a schema type or a column.
+     *
+     * @param parentGUID unique identifier of the schema type or parent attribute
+     * @param parentIsSchemaType is the parent a schema type?
+     * @param fields fields from the schema facet that describe the columns
+     * @throws InvalidParameterException invalid parameter
+     * @throws PropertyServerException repository problem
+     * @throws UserNotAuthorizedException security problem
+     */
+    private void maintainColumnDataTypes(String                                   parentGUID,
+                                         boolean                                  parentIsSchemaType,
+                                         List<OpenLineageSchemaDataSetFacetField> fields) throws InvalidParameterException,
+                                                                                                 PropertyServerException,
+                                                                                                 UserNotAuthorizedException
+    {
+        SchemaAttributeClient      schemaAttributeClient = myContext.getSchemaAttributeClient();
+        Map<String, ElementHeader> columns               = new HashMap<>();
+        int                        pageSize              = myContext.getMaxPageSize();
+        int                        startFrom             = 0;
+
+        List<OpenMetadataRootElement> elements;
+
+        do
+        {
+            QueryOptions queryOptions = elementOnly(schemaAttributeClient.getQueryOptions(startFrom, pageSize));
+
+            elements = parentIsSchemaType ? schemaAttributeClient.getAttributesForSchemaType(parentGUID, queryOptions)
+                                          : schemaAttributeClient.getNestedSchemaAttributes(parentGUID, queryOptions);
+
+            if (elements != null)
+            {
+                for (OpenMetadataRootElement element : elements)
+                {
+                    if ((element != null) && (element.getProperties() instanceof SchemaAttributeProperties columnProperties))
+                    {
+                        columns.put(columnProperties.getDisplayName(), element.getElementHeader());
+                    }
+                }
+            }
+
+            startFrom = startFrom + pageSize;
+        }
+        while ((elements != null) && (pageSize > 0));
+
+        for (OpenLineageSchemaDataSetFacetField field : fields)
+        {
+            ElementHeader column = (field == null) ? null : columns.get(field.getName());
+
+            if (column != null)
+            {
+                schemaAttributeClient.maintainDataType(column, getDataTypeProperties(field));
+
+                if ((field.getFields() != null) && (! field.getFields().isEmpty()))
+                {
+                    maintainColumnDataTypes(column.getGUID(), false, field.getFields());
+                }
+            }
+        }
+    }
+
+
+    /**
+     * Return the canonical data type of a field, along with the name for the type that was in the event.
+     *
+     * @param field field from the schema facet
+     * @return classification properties, or null if the event does not give the field's type
+     */
+    static TypeEmbeddedAttributeProperties getDataTypeProperties(OpenLineageSchemaDataSetFacetField field)
+    {
+        return NativeDataTypeMapper.getTypeEmbeddedAttributeProperties(NativeDataTypeMapper.getDataTypeFromName(field.getType()), field.getType());
     }
 
 
@@ -3920,13 +4054,10 @@ public class OpenLineageCataloguerIntegrationConnector extends IntegrationConnec
 
                 Map<String, ClassificationProperties> initialClassifications = null;
 
-                if (field.getType() != null)
+                TypeEmbeddedAttributeProperties typeEmbeddedAttributeProperties = getDataTypeProperties(field);
+
+                if (typeEmbeddedAttributeProperties != null)
                 {
-                    TypeEmbeddedAttributeProperties typeEmbeddedAttributeProperties = new TypeEmbeddedAttributeProperties();
-
-                    typeEmbeddedAttributeProperties.setSchemaTypeName(OpenMetadataType.PRIMITIVE_SCHEMA_TYPE.typeName);
-                    typeEmbeddedAttributeProperties.setDataType(field.getType());
-
                     initialClassifications = new HashMap<>();
                     initialClassifications.put(OpenMetadataType.TYPE_EMBEDDED_ATTRIBUTE_CLASSIFICATION.typeName, typeEmbeddedAttributeProperties);
                 }

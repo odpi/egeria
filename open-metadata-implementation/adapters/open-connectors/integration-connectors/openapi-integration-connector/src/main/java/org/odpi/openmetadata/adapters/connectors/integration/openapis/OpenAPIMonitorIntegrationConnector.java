@@ -30,6 +30,7 @@ import org.odpi.openmetadata.frameworks.openmetadata.ffdc.InvalidParameterExcept
 import org.odpi.openmetadata.frameworks.openmetadata.ffdc.OMFCheckedExceptionBase;
 import org.odpi.openmetadata.frameworks.openmetadata.ffdc.PropertyServerException;
 import org.odpi.openmetadata.frameworks.openmetadata.ffdc.UserNotAuthorizedException;
+import org.odpi.openmetadata.frameworks.openmetadata.metadataelements.ElementHeader;
 import org.odpi.openmetadata.frameworks.openmetadata.metadataelements.OpenMetadataRootElement;
 import org.odpi.openmetadata.frameworks.openmetadata.metadataelements.RelatedMetadataElementSummary;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.ClassificationProperties;
@@ -44,6 +45,7 @@ import org.odpi.openmetadata.frameworks.openmetadata.properties.schema.SchemaTyp
 import org.odpi.openmetadata.frameworks.openmetadata.properties.schema.SchemaTypeOptionProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.schema.SchemaTypeProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.schema.StructSchemaTypeProperties;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.schema.NativeDataTypeMapper;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.schema.TypeEmbeddedAttributeProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.schema.apis.APIHeaderProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.schema.apis.APIOperationProperties;
@@ -1469,7 +1471,8 @@ public class OpenAPIMonitorIntegrationConnector extends IntegrationConnectorBase
                                                                    PropertyServerException
     {
         SchemaAttributeClient schemaAttributeClient = myContext.getSchemaAttributeClient(OpenMetadataType.API_PARAMETER.typeName);
-        String                groupGUID = this.findExistingSchemaAttribute(schemaAttributeClient, qualifiedName);
+        ElementHeader         existingGroup         = this.findExistingSchemaAttribute(schemaAttributeClient, qualifiedName);
+        String                groupGUID             = (existingGroup == null) ? null : existingGroup.getGUID();
 
         if (groupGUID != null)
         {
@@ -1552,15 +1555,20 @@ public class OpenAPIMonitorIntegrationConnector extends IntegrationConnectorBase
                                                                                            PropertyServerException
     {
         SchemaAttributeClient schemaAttributeClient = myContext.getSchemaAttributeClient(OpenMetadataType.API_PARAMETER.typeName);
-        String                existingGUID = this.findExistingSchemaAttribute(schemaAttributeClient, qualifiedName);
-
-        if (existingGUID != null)
-        {
-            return existingGUID;
-        }
+        ElementHeader         existingAttribute     = this.findExistingSchemaAttribute(schemaAttributeClient, qualifiedName);
 
         OpenAPISchema resolvedSchema = this.resolveSchema(schema, openAPISpecification);
         List<String>  beanNames      = BeanReferences.getReferencedBeans(schema, this.getComponentSchemas(openAPISpecification));
+
+        if (existingAttribute != null)
+        {
+            if (beanNames == null)
+            {
+                this.maintainDataTypes(schemaAttributeClient, existingAttribute, qualifiedName, resolvedSchema, openAPISpecification);
+            }
+
+            return existingAttribute.getGUID();
+        }
 
         APIParameterProperties properties = new APIParameterProperties();
 
@@ -1587,7 +1595,7 @@ public class OpenAPIMonitorIntegrationConnector extends IntegrationConnectorBase
         }
         else
         {
-            typeEmbeddedAttribute = this.buildTypeEmbeddedAttribute(resolvedSchema);
+            typeEmbeddedAttribute = buildTypeEmbeddedAttribute(resolvedSchema);
         }
 
         Map<String, ClassificationProperties> initialClassifications = new HashMap<>();
@@ -1650,12 +1658,7 @@ public class OpenAPIMonitorIntegrationConnector extends IntegrationConnectorBase
             /*
              * Catalogue the fields of an inline structure (its own properties, or those of its array element type).
              */
-            OpenAPISchema structureSchema = resolvedSchema;
-
-            if (isArray && (resolvedSchema.getItems() != null))
-            {
-                structureSchema = this.resolveSchema(resolvedSchema.getItems(), openAPISpecification);
-            }
+            OpenAPISchema structureSchema = this.getStructureSchema(resolvedSchema, openAPISpecification);
 
             if (structureSchema != null)
             {
@@ -1685,6 +1688,90 @@ public class OpenAPIMonitorIntegrationConnector extends IntegrationConnectorBase
         }
 
         return newGUID;
+    }
+
+
+    /**
+     * Correct the data type of an API parameter that is already catalogued, and those of the fields nested inside it.
+     * Those that were catalogued by earlier releases have the specification's name for the data type.  Nothing is
+     * written if they are correct, and only parameters that are described as a primitive type are changed.
+     *
+     * @param schemaAttributeClient client to access the parameters
+     * @param schemaAttribute header of the parameter retrieved from open metadata (or null if it is not catalogued)
+     * @param qualifiedName qualified name of the parameter
+     * @param resolvedSchema the open API schema describing this parameter's type - may be null
+     * @param openAPISpecification the parsed open API specification (for resolving $ref schemas)
+     * @throws InvalidParameterException one of the parameters is not correct
+     * @throws UserNotAuthorizedException the connector's userId is not able to work with open metadata
+     * @throws PropertyServerException there is an issue with one of the open metadata repositories
+     */
+    void maintainDataTypes(SchemaAttributeClient schemaAttributeClient,
+                           ElementHeader         schemaAttribute,
+                           String                qualifiedName,
+                           OpenAPISchema         resolvedSchema,
+                           OpenAPISpecification  openAPISpecification) throws InvalidParameterException,
+                                                                              UserNotAuthorizedException,
+                                                                              PropertyServerException
+    {
+        if ((schemaAttribute == null) || (resolvedSchema == null))
+        {
+            return;
+        }
+
+        TypeEmbeddedAttributeProperties expectedProperties = buildTypeEmbeddedAttribute(resolvedSchema);
+
+        if ((expectedProperties.getDataType() != null) &&
+            (schemaAttribute.getSchemaType() != null) &&
+            (schemaAttribute.getSchemaType().getClassificationProperties() instanceof TypeEmbeddedAttributeProperties currentProperties) &&
+            (expectedProperties.getSchemaTypeName().equals(currentProperties.getSchemaTypeName())))
+        {
+            schemaAttributeClient.maintainDataType(schemaAttribute, expectedProperties);
+        }
+
+        OpenAPISchema structureSchema = this.getStructureSchema(resolvedSchema, openAPISpecification);
+
+        if (structureSchema != null)
+        {
+            Map<String, OpenAPISchema> fields = BeanReferences.getOwnFields(structureSchema);
+
+            for (String fieldName : fields.keySet())
+            {
+                OpenAPISchema fieldSchema = fields.get(fieldName);
+
+                /*
+                 * The fields of a bean are maintained with the bean.
+                 */
+                if (BeanReferences.getReferencedBeans(fieldSchema, this.getComponentSchemas(openAPISpecification)) == null)
+                {
+                    String fieldQualifiedName = qualifiedName + "::" + fieldName;
+
+                    this.maintainDataTypes(schemaAttributeClient,
+                                           this.findExistingSchemaAttribute(schemaAttributeClient, fieldQualifiedName),
+                                           fieldQualifiedName,
+                                           this.resolveSchema(fieldSchema, openAPISpecification),
+                                           openAPISpecification);
+                }
+            }
+        }
+    }
+
+
+    /**
+     * Return the schema that holds the fields of a value: the value's own schema or, for an array, that of its elements.
+     *
+     * @param resolvedSchema the open API schema describing the value
+     * @param openAPISpecification the parsed open API specification (for resolving $ref schemas)
+     * @return schema
+     */
+    private OpenAPISchema getStructureSchema(OpenAPISchema        resolvedSchema,
+                                             OpenAPISpecification openAPISpecification)
+    {
+        if (("array".equals(resolvedSchema.getType())) && (resolvedSchema.getItems() != null))
+        {
+            return this.resolveSchema(resolvedSchema.getItems(), openAPISpecification);
+        }
+
+        return resolvedSchema;
     }
 
 
@@ -1900,15 +1987,15 @@ public class OpenAPIMonitorIntegrationConnector extends IntegrationConnectorBase
 
     /**
      * Build the TypeEmbeddedAttribute classification that captures the type of a schema attribute.  Struct types
-     * (objects) and arrays of objects only carry the schemaTypeName; primitive types also carry the data type and,
-     * where present, the format as the encoding standard.
+     * (objects) and arrays of objects only carry the schemaTypeName; primitive types also carry the canonical data type,
+     * the specification's name for the type (as an additional property) and, where present, the format as the encoding standard.
      *
      * @param schema the resolved open API schema describing this attribute's type - may be null if not known
      * @return classification properties
      */
-    private TypeEmbeddedAttributeProperties buildTypeEmbeddedAttribute(OpenAPISchema schema)
+    static TypeEmbeddedAttributeProperties buildTypeEmbeddedAttribute(OpenAPISchema schema)
     {
-        TypeEmbeddedAttributeProperties classification = new TypeEmbeddedAttributeProperties();
+        TypeEmbeddedAttributeProperties classification;
 
         OpenAPISchema effectiveSchema = schema;
 
@@ -1919,12 +2006,20 @@ public class OpenAPIMonitorIntegrationConnector extends IntegrationConnectorBase
 
         if ((effectiveSchema == null) || ("object".equals(effectiveSchema.getType())) || (effectiveSchema.getProperties() != null))
         {
+            classification = new TypeEmbeddedAttributeProperties();
             classification.setSchemaTypeName(OpenMetadataType.STRUCT_SCHEMA_TYPE.typeName);
         }
         else
         {
-            classification.setSchemaTypeName(OpenMetadataType.PRIMITIVE_SCHEMA_TYPE.typeName);
-            classification.setDataType(effectiveSchema.getType());
+            classification = NativeDataTypeMapper.getTypeEmbeddedAttributeProperties(NativeDataTypeMapper.getDataTypeFromOpenAPI(effectiveSchema.getType(), effectiveSchema.getFormat()),
+                                                                                     effectiveSchema.getType());
+
+            if (classification == null)
+            {
+                classification = new TypeEmbeddedAttributeProperties();
+                classification.setSchemaTypeName(OpenMetadataType.PRIMITIVE_SCHEMA_TYPE.typeName);
+            }
+
             classification.setEncodingStandard(effectiveSchema.getFormat());
         }
 
@@ -2114,15 +2209,15 @@ public class OpenAPIMonitorIntegrationConnector extends IntegrationConnectorBase
      *
      * @param schemaAttributeClient client to search with
      * @param qualifiedName unique name to search for
-     * @return GUID of the matching schema attribute, or null if not found
+     * @return header of the matching schema attribute, or null if not found
      * @throws InvalidParameterException one of the parameters is not correct
      * @throws UserNotAuthorizedException the connector's userId is not able to work with open metadata
      * @throws PropertyServerException there is an issue with one of the open metadata repositories
      */
-    private String findExistingSchemaAttribute(SchemaAttributeClient schemaAttributeClient,
-                                               String                qualifiedName) throws InvalidParameterException,
-                                                                                           UserNotAuthorizedException,
-                                                                                           PropertyServerException
+    private ElementHeader findExistingSchemaAttribute(SchemaAttributeClient schemaAttributeClient,
+                                                      String                qualifiedName) throws InvalidParameterException,
+                                                                                                  UserNotAuthorizedException,
+                                                                                                  PropertyServerException
     {
         QueryOptions queryOptions = schemaAttributeClient.getQueryOptions();
 
@@ -2141,7 +2236,7 @@ public class OpenAPIMonitorIntegrationConnector extends IntegrationConnectorBase
                 {
                     if (qualifiedName.equals(schemaAttributeProperties.getQualifiedName()))
                     {
-                        return element.getElementHeader().getGUID();
+                        return element.getElementHeader();
                     }
                 }
             }

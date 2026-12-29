@@ -13,6 +13,8 @@ import org.odpi.openmetadata.frameworks.integration.openlineage.OpenLineageRunEv
 import org.odpi.openmetadata.frameworks.openmetadata.connectorcontext.ConnectorContextBase;
 import org.odpi.openmetadata.frameworks.openmetadata.connectorcontext.SchemaAttributeClient;
 import org.odpi.openmetadata.frameworks.openmetadata.connectorcontext.SchemaTypeClient;
+import org.odpi.openmetadata.frameworks.openmetadata.metadataelements.ElementHeader;
+import org.odpi.openmetadata.frameworks.openmetadata.search.ElementOriginCategory;
 import org.odpi.openmetadata.frameworks.openmetadata.metadataelements.OpenMetadataRootElement;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.RelatedMetadataElement;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.ReferenceableProperties;
@@ -21,12 +23,17 @@ import org.odpi.openmetadata.frameworks.openmetadata.properties.assets.DataScope
 import org.odpi.openmetadata.frameworks.openmetadata.properties.assets.processes.ProcessProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.assets.processes.RunMetricsProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.governance.OwnershipProperties;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.schema.NativeDataTypeMapper;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.schema.TypeEmbeddedAttributeProperties;
+import org.odpi.openmetadata.frameworks.openmetadata.search.UpdateOptions;
 import org.odpi.openmetadata.frameworks.openmetadata.types.OpenMetadataProperty;
 import org.odpi.openmetadata.frameworks.openmetadata.types.OpenMetadataType;
 
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -345,5 +352,136 @@ public class OpenLineageCataloguerFVT
         OpenLineageFvtTestSupport.publish(complete);
 
         OpenLineageFvtTestSupport.waitForAssetToGo(RENAMED_COUNTS_QN, "the dropped table's asset to be removed");
+    }
+
+
+    /**
+     * Columns have the canonical name of their data type, along with the name in the event.  Columns that were
+     * catalogued by earlier releases, which recorded the name in the event as the data type, are corrected.
+     *
+     * @throws Exception test failure
+     */
+    @Test
+    @Order(6)
+    @DisplayName("Columns have canonical data types, and those from earlier releases are corrected")
+    void columnsHaveCanonicalDataTypes() throws Exception
+    {
+        final String tableName     = "sales.public.typed_orders";
+        final String qualifiedName = OpenLineageFvtTestSupport.assetQualifiedName(OpenMetadataType.DATA_SET.typeName, OpenLineageEventFactory.TABLE_NAMESPACE, tableName);
+
+        final Map<String, String> expectedDataTypes = Map.of("id", "int", "customer_id", "int", "order_date", "localdate", "total", "bigdecimal");
+
+        publishTypedOrders(tableName);
+
+        String assetGUID = OpenLineageFvtTestSupport.waitForAsset(qualifiedName, "the typed orders table to be catalogued").getElementHeader().getGUID();
+
+        OpenLineageFvtTestSupport.waitFor("the columns to have canonical data types", () -> expectedDataTypes.equals(getDataTypes(assetGUID)));
+
+        ElementHeader                   total          = getColumns(assetGUID).get("total");
+        TypeEmbeddedAttributeProperties totalType      = (TypeEmbeddedAttributeProperties) total.getSchemaType().getClassificationProperties();
+        Map<String, String>             nativeDataType = Map.of(NativeDataTypeMapper.NATIVE_DATA_TYPE_PROPERTY, "NUMERIC");
+
+        assertEquals(nativeDataType, totalType.getAdditionalProperties(), "The type name in the event should be kept");
+
+        /*
+         * Make the column look as it did in earlier releases.
+         */
+        SchemaAttributeClient schemaAttributeClient = ConnectorContextFactory.newContext().getSchemaAttributeClient();
+        UpdateOptions         updateOptions         = schemaAttributeClient.getUpdateOptions(false);
+
+        if (total.getOrigin().getOriginCategory() == ElementOriginCategory.EXTERNAL_SOURCE)
+        {
+            updateOptions.setExternalSourceGUID(total.getOrigin().getHomeMetadataCollectionId());
+            updateOptions.setExternalSourceName(total.getOrigin().getHomeMetadataCollectionName());
+        }
+
+        TypeEmbeddedAttributeProperties earlierType = new TypeEmbeddedAttributeProperties();
+
+        earlierType.setSchemaTypeName(OpenMetadataType.PRIMITIVE_SCHEMA_TYPE.typeName);
+        earlierType.setDataType("NUMERIC");
+
+        schemaAttributeClient.updateTypeEmbeddedAttribute(total.getGUID(), updateOptions, earlierType);
+
+        assertEquals("NUMERIC", getDataTypes(assetGUID).get("total"), "The column should have the earlier data type");
+
+        publishTypedOrders(tableName);
+
+        OpenLineageFvtTestSupport.waitFor("the data type of the column to be corrected", () -> expectedDataTypes.equals(getDataTypes(assetGUID)));
+
+        totalType = (TypeEmbeddedAttributeProperties) getColumns(assetGUID).get("total").getSchemaType().getClassificationProperties();
+
+        assertEquals(nativeDataType, totalType.getAdditionalProperties(), "The type name in the event should be added");
+    }
+
+
+    /**
+     * Publish a run that reads a copy of the orders table.
+     *
+     * @param tableName name of the table
+     * @throws Exception problem publishing the event
+     */
+    private void publishTypedOrders(String tableName) throws Exception
+    {
+        OpenLineageRunEvent complete = OpenLineageEventFactory.runEvent("COMPLETE", Instant.now(), UUID.randomUUID(), OpenLineageEventFactory.JOB_NAME);
+
+        OpenLineageEventFactory.withInputs(complete, false);
+        complete.getInputs().get(0).setName(tableName);
+        OpenLineageFvtTestSupport.publish(complete);
+    }
+
+
+    /**
+     * Return the columns of an asset.
+     *
+     * @param assetGUID unique identifier of the asset
+     * @return map from column name to header (empty if the schema is not catalogued)
+     * @throws Exception repository problem
+     */
+    private Map<String, ElementHeader> getColumns(String assetGUID) throws Exception
+    {
+        ConnectorContextBase       context               = ConnectorContextFactory.newContext();
+        SchemaTypeClient           schemaTypeClient      = context.getSchemaTypeClient();
+        SchemaAttributeClient      schemaAttributeClient = context.getSchemaAttributeClient();
+        Map<String, ElementHeader> columns               = new HashMap<>();
+        OpenMetadataRootElement    schemaType            = schemaTypeClient.getSchemaTypeForAsset(assetGUID, schemaTypeClient.getGetOptions());
+
+        if (schemaType != null)
+        {
+            List<OpenMetadataRootElement> elements = schemaAttributeClient.getAttributesForSchemaType(schemaType.getElementHeader().getGUID(), schemaAttributeClient.getQueryOptions());
+
+            if (elements != null)
+            {
+                for (OpenMetadataRootElement element : elements)
+                {
+                    columns.put(((ReferenceableProperties) element.getProperties()).getDisplayName(), element.getElementHeader());
+                }
+            }
+        }
+
+        return columns;
+    }
+
+
+    /**
+     * Return the data type of each column of an asset.
+     *
+     * @param assetGUID unique identifier of the asset
+     * @return map from column name to data type
+     * @throws Exception repository problem
+     */
+    private Map<String, String> getDataTypes(String assetGUID) throws Exception
+    {
+        Map<String, String> dataTypes = new HashMap<>();
+
+        for (Map.Entry<String, ElementHeader> column : getColumns(assetGUID).entrySet())
+        {
+            if ((column.getValue().getSchemaType() != null) &&
+                (column.getValue().getSchemaType().getClassificationProperties() instanceof TypeEmbeddedAttributeProperties properties))
+            {
+                dataTypes.put(column.getKey(), properties.getDataType());
+            }
+        }
+
+        return dataTypes;
     }
 }

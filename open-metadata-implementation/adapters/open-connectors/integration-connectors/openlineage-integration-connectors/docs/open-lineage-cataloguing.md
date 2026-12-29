@@ -90,7 +90,7 @@ are parsed and delivered through new default methods on `OpenLineageEventListene
 | `dataSource`, `storage`, `catalog`, `symlinks`, `hierarchy`, `tags`, `datasetType`, `lifecycleStateChange` dataset facets | additional properties | When nothing is catalogued under the dataset's own namespace and name, each identifier in the `symlinks` facet is looked up in the same way and the first that is catalogued is used for the dataset. |
 | `lifecycleStateChange` RENAME (assets this connector created) | asset's `displayName`, `resourceName`, `namespacePath` (and `pathName`, `qualifiedName` when it used this connector's convention) updated in place | The repository is bi-temporal so the previous names remain visible at their point in time. |
 | `lifecycleStateChange` DROP (assets this connector created) | asset archived (`Memento`) or deleted according to the connector's delete method | The dropped dataset takes no further part in the event's lineage. |
-| `schema` dataset facet | `TabularSchemaType` + `TabularColumn`s (nested fields as nested attributes; type in `TypeEmbeddedAttribute`; ordinal position on the parent relationship) | Optional (`catalogSchemas`); only for assets this connector created, and only when the asset has no schema - the columns of a catalogued table come from the technology connector. |
+| `schema` dataset facet | `TabularSchemaType` + `TabularColumn`s (nested fields as nested attributes; canonical data type in `TypeEmbeddedAttribute`, see "Field data types" below; ordinal position on the parent relationship) | Optional (`catalogSchemas`); only for assets this connector created, and only when the asset has no schema - the columns of a catalogued table come from the technology connector. |
 | inputs → job → outputs | `DataFlow` relationships (input → process, process → output) when the dataset is an asset; `DataMapping` when it is a table (a schema attribute) | When a dataset is a table, a `DataFlow` is also created between the process and the table's schema (or database) asset, so the lineage is visible at the asset level as well as in detail.  Duplicate relationships are avoided by querying (and caching) existing ones. |
 | `columnLineage` dataset facet, field entries of the `lineage` facets | `DataMapping` between columns, and between the tables that hold them | label/description from the transformations. |
 | DATASET entries of the `lineage` job/dataset facets | `DataFlow` between assets; `DataMapping` when either end is a table, plus a `DataFlow` between the table's asset and the other end | |
@@ -187,6 +187,37 @@ The dataset facets only update the properties of assets this connector created; 
 connectors gain an ownership classification if they have none, and the OpenLineage identity (`resourceName` and
 `namespacePath`) if they have neither.  Renames and drops are only applied to assets this connector created.
 Results are cached for a few minutes.
+
+### Field data types
+
+The data type is recorded in the *dataType* property of the column's [*TypeEmbeddedAttribute*](https://egeria-project.org/types/5/0505-Schema-Attributes) classification.  It is the canonical name from the Open Metadata Framework's `DataType` enumeration, so the same kind of value has the same data type wherever it came from.  The original type name is kept in the *nativeDataType* additional property of the classification.
+
+| Type in the event (upper or lower case) | Canonical data type |
+|---|---|
+| `string`, `varchar`, `nvarchar`, `varchar2`, `text`, `clob`, `char` longer than one character, `uuid`, `json`, `xml`, `enum`, `time`, `interval`, `bit` | `string` |
+| `char` of one character | `char` |
+| `boolean`, `bool` | `boolean` |
+| `byte` | `byte` |
+| `tinyint`, `smallint`, `short`, `int2`, `int16` | `short` |
+| `int`, `integer`, `int4`, `int32`, `serial`, `mediumint` | `int` |
+| `bigint`, `long`, `int8`, `int64`, `bigserial` | `long` |
+| `hugeint`, `biginteger`, `bigint unsigned` | `biginteger` |
+| `real`, `float` (up to 24 binary digits, or no size), `float4`, `float32` | `float` |
+| `double`, `double precision`, `float` (over 24 binary digits), `float8`, `float64` | `double` |
+| `decimal`, `numeric`, `number`, `money`, `bignumeric` | `bigdecimal` |
+| `date` | `localdate` |
+| `timestamp`, `timestamp_ntz`, `datetime`, `datetime2` | `localdatetime` |
+| `timestamptz`, `timestamp with time zone`, `timestamp_ltz`, `timestamp_tz`, `datetimeoffset` | `date` |
+| `array<string>`, `varchar[]` | `array<string>` |
+| `array<int>`, `integer[]` | `array<int>` |
+| `map<string,...>` | `map<string,string>`, `map<string,int>`, `map<string,long>`, `map<string,double>`, `map<string,boolean>`, `map<string,date>` or `map<string, array<string>>` to match the values, otherwise `map<string,object>` |
+| `binary`, `bytes`, `struct`, `record`, `array` with no element type, other arrays and maps, any other name | `Other` |
+
+The canonical type can hold every value of the native type.  `date` is a point in time, `localdate` is a calendar date, and `localdatetime` is a date and time with no time zone.  `Other` is used where there is no close match.
+
+An event only has the name of each type, and `int8` and `timestamp` mean different things in different technologies.  They are treated as an eight-byte integer and a date and time with no time zone, as they are in PostgreSQL.  A field with no type in the event has no data type.
+
+The data types of the columns that this connector has already catalogued are corrected when the first event with a schema facet for the dataset arrives after the connector starts.
 
 ### Creating datasets and jobs that are not catalogued
 

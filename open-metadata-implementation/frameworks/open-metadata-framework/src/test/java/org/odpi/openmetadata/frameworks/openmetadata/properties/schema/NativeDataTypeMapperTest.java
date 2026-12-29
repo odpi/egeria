@@ -136,6 +136,12 @@ public class NativeDataTypeMapperTest
                 {"uniontype<int,string>", DataType.OBJECT},
                 {"binary", DataType.OBJECT},
                 {"void", DataType.OBJECT},
+                {"INT16", DataType.SHORT},
+                {"INT32", DataType.INT},
+                {"INT64", DataType.LONG},
+                {"FLOAT32", DataType.FLOAT},
+                {"FLOAT64", DataType.DOUBLE},
+                {"BIGNUMERIC", DataType.BIGDECIMAL},
                 {"my_type", DataType.OBJECT},
         };
     }
@@ -145,6 +151,38 @@ public class NativeDataTypeMapperTest
     public void testTypeNames(String nativeTypeName, DataType expected)
     {
         assertEquals(NativeDataTypeMapper.getDataTypeFromName(nativeTypeName), expected);
+    }
+
+
+    @DataProvider(name = "openAPITypes")
+    public Object[][] getOpenAPITypes()
+    {
+        return new Object[][] {
+                {"string", null, DataType.STRING},
+                {"string", "uuid", DataType.STRING},
+                {"string", "date", DataType.LOCAL_DATE},
+                {"string", "date-time", DataType.DATE},
+                {"string", "byte", DataType.OBJECT},
+                {"string", "binary", DataType.OBJECT},
+                {"integer", "int32", DataType.INT},
+                {"integer", "int64", DataType.LONG},
+                {"integer", null, DataType.BIGINTEGER},
+                {"number", "float", DataType.FLOAT},
+                {"number", "double", DataType.DOUBLE},
+                {"number", null, DataType.BIGDECIMAL},
+                {"boolean", null, DataType.BOOLEAN},
+                {"array", null, DataType.OBJECT},
+                {"null", null, DataType.OBJECT},
+                {null, "int64", null},
+                {" ", null, null},
+        };
+    }
+
+
+    @Test(dataProvider = "openAPITypes")
+    public void testOpenAPITypes(String type, String format, DataType expected)
+    {
+        assertEquals(NativeDataTypeMapper.getDataTypeFromOpenAPI(type, format), expected);
     }
 
 

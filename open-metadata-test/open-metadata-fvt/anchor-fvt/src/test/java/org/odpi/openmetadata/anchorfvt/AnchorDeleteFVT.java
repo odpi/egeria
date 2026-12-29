@@ -102,6 +102,61 @@ public class AnchorDeleteFVT
 
 
     /**
+     * Tables that have already been archived do not prevent their database schema from being deleted or archived without cascade.  They are
+     * left as they are, and can still be retrieved for lineage.  The request is refused while there is still an active table, or if it
+     * sets forLineage, since the archived tables are then visible to it.
+     *
+     * @param deleteMethod how the database schema is removed
+     * @throws Exception problem talking to the server
+     */
+    @ParameterizedTest
+    @EnumSource(value = DeleteMethod.class, names = {"SOFT_DELETE", "ARCHIVE"})
+    void archivedTablesDoNotPreventRemovalOfDatabaseSchema(DeleteMethod deleteMethod) throws Exception
+    {
+        OpenMetadataStore openMetadataStore = ConnectorContextFactory.newContext().getOpenMetadataStore();
+        AnchoredGraph     graph             = null;
+
+        try
+        {
+            final AnchoredGraph builtGraph = AnchorFvtTestSupport.buildAnchoredGraph(openMetadataStore, "ArchiveTablesFirst");
+
+            graph = builtGraph;
+
+            final String databaseSchemaGUID = graph.guid(AnchoredGraph.DATABASE_SCHEMA);
+
+            openMetadataStore.deleteMetadataElementInStore(graph.guid(AnchoredGraph.TABLE1), AnchorFvtTestSupport.getDeleteOptions(DeleteMethod.ARCHIVE, false));
+
+            assertThrows(InvalidParameterException.class,
+                         () -> openMetadataStore.deleteMetadataElementInStore(databaseSchemaGUID, AnchorFvtTestSupport.getDeleteOptions(deleteMethod, false)),
+                         "One of the tables is still active");
+
+            openMetadataStore.deleteMetadataElementInStore(graph.guid(AnchoredGraph.TABLE2), AnchorFvtTestSupport.getDeleteOptions(DeleteMethod.ARCHIVE, false));
+
+            DeleteOptions lineageOptions = AnchorFvtTestSupport.getDeleteOptions(deleteMethod, false);
+
+            lineageOptions.setForLineage(true);
+
+            assertThrows(InvalidParameterException.class,
+                         () -> openMetadataStore.deleteMetadataElementInStore(databaseSchemaGUID, lineageOptions),
+                         "The archived tables are visible to a lineage request");
+
+            assertTrue(AnchorFvtTestSupport.isActive(openMetadataStore, databaseSchemaGUID), "A refused request should change nothing");
+
+            openMetadataStore.deleteMetadataElementInStore(databaseSchemaGUID, AnchorFvtTestSupport.getDeleteOptions(deleteMethod, false));
+
+            assertEquals(Set.of(AnchoredGraph.GLOSSARY_TERM), AnchorFvtTestSupport.getActiveRoles(openMetadataStore, graph), "Only the glossary term should be active");
+
+            assertTrue(AnchorFvtTestSupport.getRolesForLineage(openMetadataStore, graph).containsAll(Set.of(AnchoredGraph.TABLE1, AnchoredGraph.TABLE2)),
+                       "The archived tables should still be available for lineage");
+        }
+        finally
+        {
+            AnchorFvtTestSupport.purgeGraph(openMetadataStore, graph);
+        }
+    }
+
+
+    /**
      * Archiving the database schema archives every element of its graph - each one classified as a Memento and
      * renamed with the same "_archivedOn_" suffix, not just the anchor - and leaves the glossary term alone.
      *
