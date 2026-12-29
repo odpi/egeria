@@ -20,7 +20,6 @@ import org.odpi.openmetadata.frameworks.openmetadata.properties.schema.SchemaAtt
 import org.odpi.openmetadata.frameworks.openmetadata.properties.schema.TypeEmbeddedAttributeProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.schema.databases.RelationalColumnProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.schema.databases.RelationalTableProperties;
-import org.odpi.openmetadata.frameworks.openmetadata.types.DataType;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -180,8 +179,6 @@ public class ApacheHiveIntegrationModule extends DatabaseIntegrationModuleBase
     protected RelationalColumnProperties getEgeriaDatabaseColumnProperties(AtlasEntity atlasEntity,
                                                                            String      egeriaSchemaTypeTypeName)
     {
-        final String typeNamePropertyName = "type";
-
         /*
          * Begin by mapping the common DataSet properties.
          */
@@ -207,19 +204,6 @@ public class ApacheHiveIntegrationModule extends DatabaseIntegrationModuleBase
     @Override
     protected TypeEmbeddedAttributeProperties getEgeriaDatabaseColumnTypeProperties(AtlasEntity atlasEntity, String egeriaSchemaTypeTypeName)
     {
-        final String typeNamePropertyName = "data_type";
-
-        TypeEmbeddedAttributeProperties properties = new TypeEmbeddedAttributeProperties();
-
-        String dataTypeName = getAtlasStringProperty(atlasEntity.getAttributes(), typeNamePropertyName);
-
-        if (dataTypeName == null)
-        {
-            dataTypeName = DataType.STRING.getDisplayName();
-        }
-
-        properties.setSchemaTypeName(egeriaSchemaTypeTypeName);
-        properties.setDataType(dataTypeName);
-        return properties;
+        return super.getColumnDataTypeProperties(atlasEntity, "type", egeriaSchemaTypeTypeName);
     }
 }

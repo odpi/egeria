@@ -130,6 +130,16 @@ public class OMAGPlatformExtension implements BeforeAllCallback, ExtensionContex
     public static final String OWNED_ZONE      = "secfvt-owned";
     /** READ open to all; UPDATE_PROPERTIES only for someone who has not maintained the element before. */
     public static final String FOUR_EYES_ZONE  = "secfvt-four-eyes";
+    /** READ open to all, but only stewards may link to its elements, or do anything else with them. */
+    public static final String NO_LINK_ZONE    = "secfvt-no-link";
+    /**
+     * There is a zone for each of these operations, called {@link #SINGLE_OPERATION_ZONE_PREFIX} followed by the operation.  Every account can
+     * read its elements, employees are permitted the one operation, and everything else is for stewards.
+     */
+    static final List<String> SINGLE_OPERATIONS = List.of("CREATE", "UPDATE_PROPERTIES", "UPDATE_STATUS", "HISTORY_READ", "DELETE",
+                                                          "ADD_TO_ANCHOR", "DELETE_FROM_ANCHOR", "ADD_FEEDBACK", "DELETE_FEEDBACK",
+                                                          "CLASSIFY", "DECLASSIFY", "PUBLISH");
+    static final String SINGLE_OPERATION_ZONE_PREFIX = "secfvt-only-";
     /** A zone with no access control at all, and so no-one may use it. */
     public static final String UNLISTED_ZONE   = "secfvt-unlisted";
 
@@ -365,6 +375,10 @@ public class OMAGPlatformExtension implements BeforeAllCallback, ExtensionContex
         appendControl(yaml, OPEN_ZONE, "Open Zone", zoneType,
                       lists("READ", List.of(ALL_USERS_GROUP),
                             "DEFAULT", List.of(STEWARDS_GROUP)));
+        appendControl(yaml, NO_LINK_ZONE, "No Link Zone", zoneType,
+                      lists("READ", List.of(ALL_USERS_GROUP),
+                            "ATTACH_TO", List.of(STEWARDS_GROUP),
+                            "DEFAULT", List.of(STEWARDS_GROUP)));
         appendControl(yaml, RESTRICTED_ZONE, "Restricted Zone", zoneType,
                       lists("DEFAULT", List.of(STEWARDS_GROUP)));
         appendControl(yaml, EMPLOYEES_ZONE, "Employees Zone", zoneType,
@@ -375,6 +389,14 @@ public class OMAGPlatformExtension implements BeforeAllCallback, ExtensionContex
                       lists("READ", List.of(ALL_USERS_GROUP),
                             "UPDATE_PROPERTIES", List.of(NEW_MAINTAINER_GROUP),
                             "DEFAULT", List.of(STEWARDS_GROUP)));
+        for (String operation : SINGLE_OPERATIONS)
+        {
+            appendControl(yaml, SINGLE_OPERATION_ZONE_PREFIX + operation, "Zone for " + operation, zoneType,
+                          lists("READ", List.of(ALL_USERS_GROUP),
+                                operation, List.of(EMPLOYEE_USERS_GROUP),
+                                "DEFAULT", List.of(STEWARDS_GROUP)));
+        }
+
         /*
          * A zone named after a user is that user's personal zone.  This control exists so that the zone is
          * secured for everybody else; the user gets in by name, not by being on this list.

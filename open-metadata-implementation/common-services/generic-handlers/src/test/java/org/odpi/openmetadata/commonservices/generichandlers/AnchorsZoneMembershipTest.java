@@ -46,8 +46,8 @@ import static org.testng.Assert.assertTrue;
 import static org.testng.Assert.expectThrows;
 
 /**
- * The zoneMembership property of the Anchors classification holds the zones that govern each element: its own
- * zones if it has a ZoneMembership classification, otherwise its anchor's.  A query can then filter on the zones
+ * The zoneMembership property of the Anchors classification always holds the zones of the element's anchor.  An element's own
+ * zones are in its ZoneMembership classification, and override them.  A query can then filter on the zones
  * without reaching across to the anchor.  It used to be set only when a member was created, so it went stale as
  * soon as the anchor's zones changed.
  */
@@ -59,8 +59,8 @@ public class AnchorsZoneMembershipTest
 
 
     /**
-     * Changing the anchor's zones updates its own Anchors classification and those of its members without zones
-     * of their own.  A member with its own zones keeps them.
+     * Changing the anchor's zones updates its own Anchors classification and those of all its members, including
+     * those with zones of their own.
      */
     @Test
     public void testAnchorZoneChangeReachesMembers()
@@ -71,13 +71,13 @@ public class AnchorsZoneMembershipTest
         repository.addEntity(PLAIN, ANCHOR, List.of("old"), null);
         repository.addEntity(ZONED, ANCHOR, List.of("own"), List.of("own"));
 
-        OpenMetadataAPIAnchorHandler.AnchorsZoneCorrections corrections = repository.handler.synchronizeAnchorsZoneMembership(ANCHOR, "guid", "Referenceable", false, false, false, null, "test");
+        OpenMetadataAPIAnchorHandler.AnchorsZoneCorrections corrections = repository.handler.synchronizeAnchorsZoneMembership(ANCHOR, "guid", "Referenceable", false, false, null, "test");
 
-        assertEquals(corrections.getCorrected(), 2L);
+        assertEquals(corrections.getCorrected(), 3L);
         assertEquals(corrections.getFailed(), 0L);
         assertEquals(repository.anchorsZones.get(ANCHOR), List.of("new"));
         assertEquals(repository.anchorsZones.get(PLAIN), List.of("new"));
-        assertFalse(repository.anchorsZones.containsKey(ZONED), "A member with its own zones was changed");
+        assertEquals(repository.anchorsZones.get(ZONED), List.of("new"), "A member with its own zones should record its anchor's");
     }
 
 
@@ -92,7 +92,7 @@ public class AnchorsZoneMembershipTest
         repository.addEntity(ANCHOR, ANCHOR, List.of("anchor-zone"), List.of("anchor-zone"));
         repository.addEntity(PLAIN, ANCHOR, List.of("its-old-zone"), null);
 
-        repository.handler.synchronizeAnchorsZoneMembership(PLAIN, "guid", "Referenceable", false, false, false, null, "test");
+        repository.handler.synchronizeAnchorsZoneMembership(PLAIN, "guid", "Referenceable", false, false, null, "test");
 
         assertEquals(repository.anchorsZones.get(PLAIN), List.of("anchor-zone"));
         assertFalse(repository.anchorsZones.containsKey(ANCHOR), "The anchor was changed");
@@ -139,7 +139,7 @@ public class AnchorsZoneMembershipTest
         repository.addEntity("database", ANCHOR, List.of("data-lake"), null);
         repository.addEntity("schema", "database", List.of("its-old-zone"), null);
 
-        repository.handler.synchronizeAnchorsZoneMembership("schema", "guid", "Referenceable", false, false, false, null, "test");
+        repository.handler.synchronizeAnchorsZoneMembership("schema", "guid", "Referenceable", false, false, null, "test");
 
         assertEquals(repository.anchorsZones.get("schema"), List.of("data-lake"));
     }
@@ -148,7 +148,7 @@ public class AnchorsZoneMembershipTest
     /**
      * A change to an anchor's zones reaches every level of nested anchoring.  The database is anchored to the
      * server, and its schema and column are anchored to the database, so they are corrected once the database's
-     * zones have changed.  A member with zones of its own keeps them, and its members are not looked into.
+     * zones have changed.  A member with zones of its own records the change, but its members take its own zones and so do not change.
      */
     @Test
     public void testZoneChangeCascadesThroughNestedAnchors()
@@ -162,17 +162,16 @@ public class AnchorsZoneMembershipTest
         repository.addEntity("zoned-database", "server", List.of("own"), List.of("own"));
         repository.addEntity("zoned-schema", "zoned-database", List.of("own"), null);
 
-        OpenMetadataAPIAnchorHandler.AnchorsZoneCorrections corrections = repository.handler.synchronizeAnchorsZoneMembership("server", "guid", "Referenceable", false, false, false, null, "test");
+        OpenMetadataAPIAnchorHandler.AnchorsZoneCorrections corrections = repository.handler.synchronizeAnchorsZoneMembership("server", "guid", "Referenceable", false, false, null, "test");
 
-        assertEquals(corrections.getCorrected(), 4L);
+        assertEquals(corrections.getCorrected(), 5L);
         assertEquals(corrections.getFailed(), 0L);
         assertEquals(repository.anchorsZones.get("server"), List.of("new"));
         assertEquals(repository.anchorsZones.get("database"), List.of("new"));
         assertEquals(repository.anchorsZones.get("schema"), List.of("new"), "The change did not reach the second level");
         assertEquals(repository.anchorsZones.get("column"), List.of("new"), "The change did not reach the second level");
-        assertFalse(repository.anchorsZones.containsKey("zoned-database"), "A member with its own zones was changed");
+        assertEquals(repository.anchorsZones.get("zoned-database"), List.of("new"), "A member with its own zones does not record its anchor's");
         assertFalse(repository.anchorsZones.containsKey("zoned-schema"), "A member of a member with its own zones was changed");
-        assertFalse(repository.memberSearches.containsKey("zoned-database"), "The members of a member with its own zones were searched");
     }
 
 
@@ -189,7 +188,7 @@ public class AnchorsZoneMembershipTest
         repository.addEntity("database", "server", List.of("new"), null);
         repository.addEntity("schema", "database", List.of("new"), null);
 
-        OpenMetadataAPIAnchorHandler.AnchorsZoneCorrections corrections = repository.handler.synchronizeAnchorsZoneMembership("server", "guid", "Referenceable", false, false, false, null, "test");
+        OpenMetadataAPIAnchorHandler.AnchorsZoneCorrections corrections = repository.handler.synchronizeAnchorsZoneMembership("server", "guid", "Referenceable", false, false, null, "test");
 
         assertEquals(corrections.getCorrected(), 1L);
         assertEquals(repository.memberSearches.get("server"), Integer.valueOf(1));
@@ -210,19 +209,19 @@ public class AnchorsZoneMembershipTest
         repository.addEntity("database", "server", List.of("data-lake"), List.of("restricted"));
         repository.addEntity("schema", "database", List.of("data-lake"), null);
 
-        repository.handler.synchronizeAnchorsZoneMembership("database", "guid", "Referenceable", false, false, false, null, "test");
+        repository.handler.synchronizeAnchorsZoneMembership("database", "guid", "Referenceable", false, false, null, "test");
 
-        assertEquals(repository.anchorsZones.get("database"), List.of("restricted"));
+        assertFalse(repository.anchorsZones.containsKey("database"), "The element's own zones do not change what it records about its anchor");
         assertEquals(repository.anchorsZones.get("schema"), List.of("restricted"));
         assertFalse(repository.anchorsZones.containsKey("server"), "The anchor was changed");
 
-        repository.addEntity("database", "server", List.of("restricted"), null);
+        repository.addEntity("database", "server", List.of("data-lake"), null);
         repository.addEntity("schema", "database", List.of("restricted"), null);
         repository.anchorsZones.clear();
 
-        repository.handler.synchronizeAnchorsZoneMembership("database", "guid", "Referenceable", false, false, false, null, "test");
+        repository.handler.synchronizeAnchorsZoneMembership("database", "guid", "Referenceable", false, false, null, "test");
 
-        assertEquals(repository.anchorsZones.get("database"), List.of("data-lake"));
+        assertFalse(repository.anchorsZones.containsKey("database"), "The element's own zones do not change what it records about its anchor");
         assertEquals(repository.anchorsZones.get("schema"), List.of("data-lake"));
     }
 
@@ -238,11 +237,9 @@ public class AnchorsZoneMembershipTest
         repository.addEntity("a", "b", List.of("old"), List.of("new"));
         repository.addEntity("b", "a", List.of("old"), null);
 
-        OpenMetadataAPIAnchorHandler.AnchorsZoneCorrections corrections = repository.handler.synchronizeAnchorsZoneMembership("a", "guid", "Referenceable", false, false, false, null, "test");
+        OpenMetadataAPIAnchorHandler.AnchorsZoneCorrections corrections = repository.handler.synchronizeAnchorsZoneMembership("a", "guid", "Referenceable", false, false, null, "test");
 
-        assertEquals(corrections.getCorrected(), 2L);
         assertEquals(corrections.getFailed(), 0L);
-        assertEquals(repository.anchorsZones.get("a"), List.of("new"));
         assertEquals(repository.anchorsZones.get("b"), List.of("new"));
         assertEquals(repository.memberSearches.get("a"), Integer.valueOf(1));
         assertEquals(repository.memberSearches.get("b"), Integer.valueOf(1));
@@ -260,7 +257,7 @@ public class AnchorsZoneMembershipTest
         repository.addEntity(ANCHOR, ANCHOR, List.of("old"), null);
         repository.addEntity(PLAIN, ANCHOR, List.of("old"), null);
 
-        repository.handler.synchronizeAnchorsZoneMembership(ANCHOR, "guid", "Referenceable", false, false, false, null, "test");
+        repository.handler.synchronizeAnchorsZoneMembership(ANCHOR, "guid", "Referenceable", false, false, null, "test");
 
         assertNull(repository.anchorsZones.get(ANCHOR));
         assertNull(repository.anchorsZones.get(PLAIN));
@@ -281,7 +278,7 @@ public class AnchorsZoneMembershipTest
         repository.addEntity("anchor-a", "anchor-a", List.of("stale"), List.of("a"));
         repository.addEntity("a-stale-member", "anchor-a", List.of("old"), null);
         repository.addEntity("a-correct-member", "anchor-a", List.of("a"), null);
-        repository.addEntity("a-member-with-own-zones", "anchor-a", List.of("a"), List.of("m"));
+        repository.addEntity("a-member-with-own-zones", "anchor-a", List.of("m"), List.of("m"));
         repository.addEntity("anchor-b", "anchor-b", List.of("x"), null);
         repository.addEntity("b-member", "anchor-b", null, null);
 
@@ -291,7 +288,7 @@ public class AnchorsZoneMembershipTest
         assertEquals(corrections.getFailed(), 0L);
         assertEquals(repository.anchorsZones.get("anchor-a"), List.of("a"));
         assertEquals(repository.anchorsZones.get("a-stale-member"), List.of("a"));
-        assertEquals(repository.anchorsZones.get("a-member-with-own-zones"), List.of("m"));
+        assertEquals(repository.anchorsZones.get("a-member-with-own-zones"), List.of("a"));
         assertTrue(repository.anchorsZones.containsKey("anchor-b"));
         assertNull(repository.anchorsZones.get("anchor-b"));
         assertFalse(repository.anchorsZones.containsKey("a-correct-member"), "A correct classification was rewritten");
@@ -310,7 +307,7 @@ public class AnchorsZoneMembershipTest
 
         repository.addEntity(ANCHOR, ANCHOR, List.of("z"), List.of("z"));
         repository.addEntity(PLAIN, ANCHOR, List.of("z"), null);
-        repository.addEntity(ZONED, ANCHOR, List.of("own"), List.of("own"));
+        repository.addEntity(ZONED, ANCHOR, List.of("z"), List.of("own"));
 
         assertEquals(repository.handler.synchronizeAllAnchorsZoneMembership(false, false, null, "test").getCorrected(), 0L);
         assertEquals(repository.handler.resynchronizeAnchorsZoneMembership("user", null, "guid", false, false, null, "test"), 0L);
@@ -384,7 +381,7 @@ public class AnchorsZoneMembershipTest
 
 
     /**
-     * A new element given zones of its own carries them in its Anchors classification, rather than its anchor's.
+     * A new element given zones of its own carries them in its Anchors classification only if it is its own anchor.
      */
     @Test
     public void testNewElementWithOwnZones()
@@ -394,10 +391,13 @@ public class AnchorsZoneMembershipTest
         Classification anchors        = FakeRepository.getClassification(OpenMetadataType.ANCHORS_CLASSIFICATION.typeName, ANCHOR, List.of("anchor-zone"));
         Classification zoneMembership = FakeRepository.getClassification(OpenMetadataType.ZONE_MEMBERSHIP_CLASSIFICATION.typeName, null, List.of("own"));
 
-        List<Classification> aligned = AnchorsZoneMembership.alignNewClassifications(List.of(anchors, zoneMembership), repositoryHelper, "test");
+        assertSame(AnchorsZoneMembership.alignNewClassifications(List.of(anchors, zoneMembership), repositoryHelper, "test").get(0), anchors);
+
+        Classification       selfAnchored = FakeRepository.getClassification(OpenMetadataType.ANCHORS_CLASSIFICATION.typeName, null, null);
+        List<Classification> aligned      = AnchorsZoneMembership.alignNewClassifications(List.of(selfAnchored, zoneMembership), repositoryHelper, "test");
 
         assertEquals(AnchorsZoneMembership.getZones(aligned.get(0), repositoryHelper, "test"), List.of("own"));
-        assertEquals(AnchorsZoneMembership.getZones(anchors, repositoryHelper, "test"), List.of("anchor-zone"), "The caller's classification was changed");
+        assertNull(AnchorsZoneMembership.getZones(selfAnchored, repositoryHelper, "test"), "The caller's classification was changed");
     }
 
 
@@ -416,14 +416,14 @@ public class AnchorsZoneMembershipTest
         repository.setOwner(ANCHOR, "new-owner");
         repository.setOwner(PLAIN, "member-owner");
 
-        repository.handler.synchronizeAnchorsZoneMembership(ANCHOR, "guid", "Referenceable", true, false, false, null, "test");
+        repository.handler.synchronizeAnchorsZoneMembership(ANCHOR, "guid", "Referenceable", false, false, null, "test");
 
         for (String guid : List.of(ANCHOR, PLAIN, ZONED))
         {
             assertEquals(repository.anchorsOwners.get(guid), "new-owner", guid);
         }
 
-        assertEquals(repository.anchorsZones.get(ZONED), List.of("own"), "The member's own zones were changed");
+        assertNull(repository.anchorsZones.get(ZONED), "The anchor has no zones");
     }
 
 
@@ -444,7 +444,7 @@ public class AnchorsZoneMembershipTest
         repository.setOwner("server", "server-owner");
         repository.setOwner("owned-database", "database-owner");
 
-        repository.handler.synchronizeAnchorsZoneMembership("server", "guid", "Referenceable", true, false, false, null, "test");
+        repository.handler.synchronizeAnchorsZoneMembership("server", "guid", "Referenceable", false, false, null, "test");
 
         assertEquals(repository.anchorsOwners.get("database"), "server-owner");
         assertEquals(repository.anchorsOwners.get("schema"), "server-owner");
@@ -454,7 +454,7 @@ public class AnchorsZoneMembershipTest
         /*
          * The ownership of an element that is not its own anchor is only visible in its members.
          */
-        repository.handler.synchronizeAnchorsZoneMembership("owned-database", "guid", "Referenceable", true, false, false, null, "test");
+        repository.handler.synchronizeAnchorsZoneMembership("owned-database", "guid", "Referenceable", false, false, null, "test");
 
         assertEquals(repository.anchorsOwners.get("owned-schema"), "database-owner");
     }
@@ -473,7 +473,7 @@ public class AnchorsZoneMembershipTest
         repository.setRecordedOwner(ANCHOR, "old-owner");
         repository.setRecordedOwner(PLAIN, "old-owner");
 
-        assertEquals(repository.handler.synchronizeAnchorsZoneMembership(ANCHOR, "guid", "Referenceable", true, false, false, null, "test").getCorrected(), 2L);
+        assertEquals(repository.handler.synchronizeAnchorsZoneMembership(ANCHOR, "guid", "Referenceable", false, false, null, "test").getCorrected(), 2L);
         assertNull(repository.anchorsOwners.get(ANCHOR));
         assertNull(repository.anchorsOwners.get(PLAIN));
     }
@@ -534,8 +534,80 @@ public class AnchorsZoneMembershipTest
 
 
     /**
-     * The zone filter leaves out elements whose Anchors classification lists zones, none of them readable:
-     * NONE of [Anchors where zoneMembership is set and NONE of (zoneMembership IN readable zones)].
+     * Ownership without any userIds means that everyone is an owner, whereas no ownership means there are no owners.  They are
+     * different in the Anchors classification of a new element.
+     */
+    @Test
+    public void testOwnershipWithoutUserIdsIsRecorded()
+    {
+        OMRSRepositoryHelper repositoryHelper = Mockito.mock(OMRSRepositoryHelper.class, FakeRepository::answerRepositoryHelper);
+        AnchorsOwnership     everyone         = new AnchorsOwnership(null, null, null, null);
+
+        for (InstanceProperties ownershipProperties : new InstanceProperties[]{null, new InstanceProperties()})
+        {
+            Classification anchors   = FakeRepository.getClassification(OpenMetadataType.ANCHORS_CLASSIFICATION.typeName, null, null);
+            Classification ownership = FakeRepository.getClassification(OpenMetadataType.OWNERSHIP_CLASSIFICATION.typeName, null, null);
+
+            ownership.setProperties(ownershipProperties);
+
+            assertNull(AnchorsOwnership.getOwnership(anchors, repositoryHelper, "test"));
+            assertEquals(AnchorsOwnership.getOwnership(ownership, repositoryHelper, "test"), everyone);
+
+            Classification aligned = AnchorsZoneMembership.alignNewClassifications(List.of(anchors, ownership), repositoryHelper, "test").get(0);
+
+            assertEquals(((ArrayPropertyValue)aligned.getProperties().getPropertyValue(OpenMetadataProperty.USER_IDS.name)).getArrayCount(), 0);
+            assertEquals(AnchorsOwnership.getOwnership(aligned, repositoryHelper, "test"), everyone);
+
+            /*
+             * Removing the ownership removes the marker.
+             */
+            aligned.setProperties(AnchorsOwnership.setOwnership(aligned.getProperties(), null, repositoryHelper, "test"));
+            assertNull(AnchorsOwnership.getOwnership(aligned, repositoryHelper, "test"));
+        }
+    }
+
+
+    /**
+     * An owner recorded without the empty list of userIds means the same as one with it, so it is not corrected.
+     */
+    @Test
+    public void testOwnerWithoutUserIdsProperty()
+    {
+        FakeRepository repository = new FakeRepository();
+
+        repository.addEntity(ANCHOR, ANCHOR, null, null);
+        repository.setOwner(ANCHOR, "owner");
+        repository.setRecordedOwner(ANCHOR, "owner");
+
+        for (Classification classification : repository.entities.get(ANCHOR).getClassifications())
+        {
+            classification.getProperties().setProperty(OpenMetadataProperty.USER_IDS.name, null);
+        }
+
+        assertEquals(repository.handler.synchronizeAnchorsZoneMembership(ANCHOR, "guid", "Referenceable", false, false, null, "test").getCorrected(), 0L);
+    }
+
+
+    /**
+     * An element with ownership that does not list any userIds passes it on to its members.
+     */
+    @Test
+    public void testOwnershipWithoutUserIdsReachesTheMembers()
+    {
+        FakeRepository repository = new FakeRepository();
+
+        repository.addEntity(ANCHOR, ANCHOR, null, null);
+        repository.addEntity(PLAIN, ANCHOR, null, null);
+        repository.addClassification(ANCHOR, OpenMetadataType.OWNERSHIP_CLASSIFICATION.typeName);
+
+        assertEquals(repository.handler.synchronizeAnchorsZoneMembership(ANCHOR, "guid", "Referenceable", false, false, null, "test").getCorrected(), 2L);
+    }
+
+
+    /**
+     * The zone filter leaves out elements governed by zones, none of them readable:
+     * NONE of [Anchors where zoneMembership is set and NONE of (zoneMembership IN readable zones)].  The element's own
+     * ZoneMembership classification is tested instead if it has one.
      */
     @Test
     public void testZoneFilterShape()
@@ -548,6 +620,7 @@ public class AnchorsZoneMembershipTest
         ClassificationCondition condition = filter.getConditions().get(0);
 
         assertEquals(condition.getName(), OpenMetadataType.ANCHORS_CLASSIFICATION.typeName);
+        assertEquals(condition.getOverridingClassification(), OpenMetadataType.ZONE_MEMBERSHIP_CLASSIFICATION.typeName);
         assertEquals(condition.getMatchProperties().getMatchCriteria(), MatchCriteria.ALL);
 
         PropertyCondition hasZones = condition.getMatchProperties().getConditions().get(0);

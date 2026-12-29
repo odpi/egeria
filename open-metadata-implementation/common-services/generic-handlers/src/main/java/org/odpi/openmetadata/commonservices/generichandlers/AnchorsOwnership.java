@@ -3,10 +3,12 @@
 package org.odpi.openmetadata.commonservices.generichandlers;
 
 import org.odpi.openmetadata.frameworks.openmetadata.types.OpenMetadataProperty;
+import org.odpi.openmetadata.frameworks.openmetadata.types.OpenMetadataType;
 import org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.instances.Classification;
 import org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.instances.InstanceProperties;
 import org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.repositoryconnector.OMRSRepositoryHelper;
 
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -15,13 +17,16 @@ import java.util.List;
  * element is judged on its anchor's zones.  Keeping the ownership with the element means that the same decision can be
  * made if the anchor is no longer available.
  * <br><br>
- * This is different from zoneMembership in the same classification, which holds the element's own zones if it has any.
- * An element's own ownership is only ever in its own Ownership classification.
+ * As with the zones in the same classification, an element's own ownership is only ever in its own Ownership classification.
+ * <br><br>
+ * An anchor with an Ownership classification that lists no userIds is owned by everyone, whereas an anchor with no Ownership
+ * classification has no owners.  To keep these apart, userIds is always set in the Anchors classification if the
+ * anchor has ownership, and is an empty list if there are no userIds.  None of the attributes are set if it has no ownership.
  *
  * @param owner identifier of the owner
  * @param ownerTypeName type of element that describes the owner
  * @param ownerPropertyName name of the property that identifies the owner
- * @param userIds userIds of the owners
+ * @param userIds userIds of the owners - empty (never null) means that everyone is an owner
  */
 record AnchorsOwnership(String       owner,
                         String       ownerTypeName,
@@ -32,7 +37,26 @@ record AnchorsOwnership(String       owner,
 
 
     /**
-     * Return the ownership in an Ownership or Anchors classification.
+     * Constructor.
+     *
+     * @param owner identifier of the owner
+     * @param ownerTypeName type of element that describes the owner
+     * @param ownerPropertyName name of the property that identifies the owner
+     * @param userIds userIds of the owners (null is the same as an empty list)
+     */
+    AnchorsOwnership
+    {
+        if (userIds == null)
+        {
+            userIds = Collections.emptyList();
+        }
+    }
+
+
+    /**
+     * Return the ownership in an Ownership or Anchors classification.  The presence of an Ownership classification
+     * means that there is ownership, even if it has no properties.  An Anchors classification has ownership if any of the ownership
+     * attributes are set, including an empty list of userIds.
      *
      * @param classification classification (may be null)
      * @param repositoryHelper helper
@@ -43,19 +67,29 @@ record AnchorsOwnership(String       owner,
                                          OMRSRepositoryHelper repositoryHelper,
                                          String               serviceName)
     {
-        if ((classification == null) || (classification.getProperties() == null))
+        if (classification == null)
         {
             return null;
         }
 
-        InstanceProperties properties = classification.getProperties();
+        boolean            isOwnership = OpenMetadataType.OWNERSHIP_CLASSIFICATION.typeName.equals(classification.getName());
+        InstanceProperties properties  = classification.getProperties();
+
+        if (properties == null)
+        {
+            return isOwnership ? new AnchorsOwnership(null, null, null, null) : null;
+        }
 
         String       owner             = repositoryHelper.getStringProperty(serviceName, OpenMetadataProperty.OWNER.name, properties, methodName);
         String       ownerTypeName     = repositoryHelper.getStringProperty(serviceName, OpenMetadataProperty.OWNER_TYPE_NAME.name, properties, methodName);
         String       ownerPropertyName = repositoryHelper.getStringProperty(serviceName, OpenMetadataProperty.OWNER_PROPERTY_NAME.name, properties, methodName);
         List<String> userIds           = repositoryHelper.getStringArrayProperty(serviceName, OpenMetadataProperty.USER_IDS.name, properties, methodName);
 
-        if ((owner == null) && (ownerTypeName == null) && (ownerPropertyName == null) && (userIds == null))
+        /*
+         * The helper returns null for an empty list, so the property itself is checked.
+         */
+        if ((! isOwnership) && (owner == null) && (ownerTypeName == null) && (ownerPropertyName == null) &&
+                (properties.getPropertyValue(OpenMetadataProperty.USER_IDS.name) == null))
         {
             return null;
         }

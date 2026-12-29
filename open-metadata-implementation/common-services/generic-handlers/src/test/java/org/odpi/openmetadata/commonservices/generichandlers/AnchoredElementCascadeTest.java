@@ -71,7 +71,7 @@ public class AnchoredElementCascadeTest
     {
         FakeRepository repository = this.getAnchoredGraph();
 
-        repository.handler.deleteBeanInRepository(USER, null, null, "B", "guid", null, ELEMENT_TYPE, false, null, null, false, false, null, "test");
+        repository.handler.deleteBeanInRepository(USER, null, null, "B", "guid", null, ELEMENT_TYPE, false, false, null, null, false, false, null, "test");
 
         assertEquals(repository.deletedEntities, Set.of("B", "C", "D", "E"));
     }
@@ -82,7 +82,7 @@ public class AnchoredElementCascadeTest
     {
         FakeRepository repository = this.getAnchoredGraph();
 
-        repository.handler.archiveBeanInRepository(USER, null, null, "B", "guid", ELEMENT_TYPE, null, false, false, null, "test");
+        repository.handler.archiveBeanInRepository(USER, null, null, "B", "guid", ELEMENT_TYPE, null, false, false, false, false, null, "test");
 
         assertEquals(repository.archivedEntities, Set.of("B", "C", "D", "E"));
     }
@@ -93,7 +93,7 @@ public class AnchoredElementCascadeTest
     {
         FakeRepository repository = this.getAnchoredGraph();
 
-        repository.handler.deleteBeanInRepository(USER, null, null, "A", "guid", null, ELEMENT_TYPE, false, null, null, false, false, null, "test");
+        repository.handler.deleteBeanInRepository(USER, null, null, "A", "guid", null, ELEMENT_TYPE, false, false, null, null, false, false, null, "test");
 
         assertEquals(repository.deletedEntities, Set.of("A", "B", "C", "D", "E", "F", "G", "S"));
     }
@@ -104,7 +104,7 @@ public class AnchoredElementCascadeTest
     {
         FakeRepository repository = this.getAnchoredGraph();
 
-        repository.handler.archiveBeanInRepository(USER, null, null, "A", "guid", ELEMENT_TYPE, null, false, false, null, "test");
+        repository.handler.archiveBeanInRepository(USER, null, null, "A", "guid", ELEMENT_TYPE, null, false, false, false, false, null, "test");
 
         assertEquals(repository.archivedEntities, Set.of("A", "B", "C", "D", "E", "F", "G", "S"));
     }
@@ -125,7 +125,7 @@ public class AnchoredElementCascadeTest
         repository.addEntity("E", ELEMENT_TYPE, "E");
         repository.addRelationship("E", "H", OpenMetadataType.DEPLOYED_ON_RELATIONSHIP.typeName);
 
-        repository.handler.deleteBeanInRepository(USER, null, null, "H", "guid", null, OpenMetadataType.IT_INFRASTRUCTURE.typeName, true, null, null, false, false, null, "test");
+        repository.handler.deleteBeanInRepository(USER, null, null, "H", "guid", null, OpenMetadataType.IT_INFRASTRUCTURE.typeName, true, false, null, null, false, false, null, "test");
 
         assertEquals(repository.deletedEntities, Set.of("E", "H"));
     }
@@ -146,7 +146,7 @@ public class AnchoredElementCascadeTest
         repository.addEntity("M", ELEMENT_TYPE, "U");
         repository.addRelationship("U", "M", LINK_TYPE);
 
-        repository.handler.deleteBeanInRepository(USER, null, null, "U", "guid", null, ELEMENT_TYPE, false, null, null, false, false, null, "test");
+        repository.handler.deleteBeanInRepository(USER, null, null, "U", "guid", null, ELEMENT_TYPE, false, false, null, null, false, false, null, "test");
 
         assertEquals(repository.deletedEntities, Set.of("M", "U"));
     }
@@ -167,7 +167,7 @@ public class AnchoredElementCascadeTest
     {
         FakeRepository repository = this.getSharedChildGraph();
 
-        repository.handler.deleteBeanInRepository(USER, null, null, "P1", "guid", null, ELEMENT_TYPE, false, null, null, false, false, null, "test");
+        repository.handler.deleteBeanInRepository(USER, null, null, "P1", "guid", null, ELEMENT_TYPE, false, false, null, null, false, false, null, "test");
 
         assertEquals(repository.deletedEntities, Set.of("P1"));
     }
@@ -178,8 +178,8 @@ public class AnchoredElementCascadeTest
     {
         FakeRepository repository = this.getSharedChildGraph();
 
-        repository.handler.deleteBeanInRepository(USER, null, null, "P1", "guid", null, ELEMENT_TYPE, false, null, null, false, false, null, "test");
-        repository.handler.deleteBeanInRepository(USER, null, null, "P2", "guid", null, ELEMENT_TYPE, false, null, null, false, false, null, "test");
+        repository.handler.deleteBeanInRepository(USER, null, null, "P1", "guid", null, ELEMENT_TYPE, false, false, null, null, false, false, null, "test");
+        repository.handler.deleteBeanInRepository(USER, null, null, "P2", "guid", null, ELEMENT_TYPE, false, false, null, null, false, false, null, "test");
 
         assertEquals(repository.deletedEntities, Set.of("P1", "P2", "T"));
     }
@@ -190,7 +190,7 @@ public class AnchoredElementCascadeTest
     {
         FakeRepository repository = this.getSharedChildGraph();
 
-        repository.handler.archiveBeanInRepository(USER, null, null, "P1", "guid", ELEMENT_TYPE, null, false, false, null, "test");
+        repository.handler.archiveBeanInRepository(USER, null, null, "P1", "guid", ELEMENT_TYPE, null, false, false, false, false, null, "test");
 
         assertEquals(repository.archivedEntities, Set.of("P1"));
     }
@@ -201,7 +201,7 @@ public class AnchoredElementCascadeTest
     {
         FakeRepository repository = this.getSharedChildGraph();
 
-        repository.handler.deleteBeanInRepository(USER, null, null, "L", "guid", null, ELEMENT_TYPE, false, null, null, false, false, null, "test");
+        repository.handler.deleteBeanInRepository(USER, null, null, "L", "guid", null, ELEMENT_TYPE, false, false, null, null, false, false, null, "test");
 
         assertEquals(repository.deletedEntities, Set.of("L", "P1", "P2", "T"));
     }
@@ -212,7 +212,7 @@ public class AnchoredElementCascadeTest
     {
         FakeRepository repository = this.getSharedChildGraph();
 
-        repository.handler.archiveBeanInRepository(USER, null, null, "L", "guid", ELEMENT_TYPE, null, false, false, null, "test");
+        repository.handler.archiveBeanInRepository(USER, null, null, "L", "guid", ELEMENT_TYPE, null, false, false, false, false, null, "test");
 
         assertEquals(repository.archivedEntities, Set.of("L", "P1", "P2", "T"));
     }
@@ -223,7 +223,7 @@ public class AnchoredElementCascadeTest
     {
         FakeRepository repository = this.getSharedChildGraph();
 
-        repository.handler.deleteBeanInRepository(USER, null, null, "A", "guid", null, ELEMENT_TYPE, false, null, null, false, false, null, "test");
+        repository.handler.deleteBeanInRepository(USER, null, null, "A", "guid", null, ELEMENT_TYPE, false, false, null, null, false, false, null, "test");
 
         assertEquals(repository.deletedEntities, Set.of("A", "L", "P1", "P2", "T", "Q"));
     }
@@ -254,14 +254,14 @@ public class AnchoredElementCascadeTest
         FakeRepository repository = this.getAnchoredGraph();
 
         repository.classify("F", classificationName);
-        repository.handler.deleteBeanInRepository(USER, null, null, "A", "guid", null, ELEMENT_TYPE, true, null, null, false, false, null, "test");
+        repository.handler.deleteBeanInRepository(USER, null, null, "A", "guid", null, ELEMENT_TYPE, true, false, null, null, false, false, null, "test");
         assertEquals(repository.deletedEntities, Set.of("A", "B", "C", "D", "S", "G", "E"));
         assertTrue(repository.relationships.isEmpty(), "The kept element should no longer be linked to the deleted elements.");
 
         repository = this.getAnchoredGraph();
 
         repository.classify("F", classificationName);
-        repository.handler.deleteBeanInRepository(USER, null, null, "A", "guid", null, ELEMENT_TYPE, true, null, null, true, false, null, "test");
+        repository.handler.deleteBeanInRepository(USER, null, null, "A", "guid", null, ELEMENT_TYPE, true, false, null, null, true, false, null, "test");
         assertEquals(repository.deletedEntities, Set.of("A", "B", "C", "D", "S", "F", "G", "E"));
     }
 
@@ -278,13 +278,13 @@ public class AnchoredElementCascadeTest
         FakeRepository repository = this.getAnchoredGraph();
 
         repository.classify("C", classificationName);
-        repository.handler.deleteBeanInRepository(USER, null, null, "B", "guid", null, ELEMENT_TYPE, true, null, null, false, false, null, "test");
+        repository.handler.deleteBeanInRepository(USER, null, null, "B", "guid", null, ELEMENT_TYPE, true, false, null, null, false, false, null, "test");
         assertEquals(repository.deletedEntities, Set.of("B", "E"));
 
         repository = this.getAnchoredGraph();
 
         repository.classify("C", classificationName);
-        repository.handler.deleteBeanInRepository(USER, null, null, "B", "guid", null, ELEMENT_TYPE, true, null, null, true, false, null, "test");
+        repository.handler.deleteBeanInRepository(USER, null, null, "B", "guid", null, ELEMENT_TYPE, true, false, null, null, true, false, null, "test");
         assertEquals(repository.deletedEntities, Set.of("B", "C", "D", "E"));
     }
 
@@ -340,7 +340,7 @@ public class AnchoredElementCascadeTest
             }
 
             repository.classify("HIDDEN", classificationName);
-            repository.handler.deleteBeanInRepository(USER, null, null, "PARENT", "guid", null, parentType.typeName, true, null, null, forLineage, false, null, "test");
+            repository.handler.deleteBeanInRepository(USER, null, null, "PARENT", "guid", null, parentType.typeName, true, false, null, null, forLineage, false, null, "test");
 
             assertEquals(repository.deletedEntities,
                          forLineage ? Set.of("PARENT", "LIVE", "HIDDEN") : Set.of("PARENT", "LIVE"),
@@ -365,7 +365,7 @@ public class AnchoredElementCascadeTest
             FakeRepository repository = this.getAnchoredGraph();
 
             repository.classify("X", classificationName);
-            repository.handler.deleteBeanInRepository(USER, null, null, "B", "guid", null, ELEMENT_TYPE, true, null, null, forLineage, false, null, "test");
+            repository.handler.deleteBeanInRepository(USER, null, null, "B", "guid", null, ELEMENT_TYPE, true, false, null, null, forLineage, false, null, "test");
             assertEquals(repository.deletedEntities, Set.of("B", "C", "D", "E"));
         }
     }
@@ -381,7 +381,7 @@ public class AnchoredElementCascadeTest
     {
         FakeRepository repository = this.getArchivedSchemaGraph();
 
-        repository.handler.deleteBeanInRepository(USER, null, null, "DB", "guid", null, OpenMetadataType.DATABASE.typeName, true, null, null, true, false, null, "test");
+        repository.handler.deleteBeanInRepository(USER, null, null, "DB", "guid", null, OpenMetadataType.DATABASE.typeName, true, false, null, null, true, false, null, "test");
 
         assertEquals(repository.deletedEntities, Set.of("DB", "LIVE", "OLD"));
     }

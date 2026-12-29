@@ -50,7 +50,8 @@ public enum OpenMetadataSecurityConfigurationProperty
                     false),
 
     /**
-     * A dynamic group that includes the owners of the element.
+     * A dynamic group that includes the owners of the element.  It is empty if the element has no Ownership classification,
+     * and includes everyone if the classification does not list any userIds.
      */
     INSTANCE_OWNER_GROUP("instanceOwnerGroupName",
                          "A dynamic group that includes the owners of the element.",

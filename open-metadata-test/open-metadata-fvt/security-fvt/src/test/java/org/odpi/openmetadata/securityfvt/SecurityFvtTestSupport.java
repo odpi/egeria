@@ -443,6 +443,43 @@ final class SecurityFvtTestSupport
 
 
     /**
+     * Return the zones recorded in an element's Anchors classification, which are those of its anchor.
+     *
+     * @param element element to query
+     * @return zones, or null if there are none
+     */
+    static List<String> anchorsZonesOf(OpenMetadataElement element)
+    {
+        final String methodName = "anchorsZonesOf";
+
+        for (AttachedClassification classification : element.getClassifications())
+        {
+            if (OpenMetadataType.ANCHORS_CLASSIFICATION.typeName.equals(classification.getClassificationName()))
+            {
+                return propertyHelper.getStringArrayProperty("security-fvt",
+                                                             OpenMetadataProperty.ZONE_MEMBERSHIP.name,
+                                                             classification.getClassificationProperties(),
+                                                             methodName);
+            }
+        }
+
+        return null;
+    }
+
+
+    /**
+     * Return the properties of a ZoneMembership classification.
+     *
+     * @param zones zones to include
+     * @return properties
+     */
+    static NewElementProperties zoneProperties(List<String> zones)
+    {
+        return new NewElementProperties(propertyHelper.addStringArrayProperty(null, OpenMetadataProperty.ZONE_MEMBERSHIP.name, zones));
+    }
+
+
+    /**
      * Return the userIds of the owners recorded in an element's Anchors classification.
      *
      * @param element element to read
@@ -460,6 +497,28 @@ final class SecurityFvtTestSupport
                                                              OpenMetadataProperty.USER_IDS.name,
                                                              classification.getClassificationProperties(),
                                                              methodName);
+            }
+        }
+
+        throw new IllegalStateException(element.getElementGUID() + " has no Anchors classification");
+    }
+
+
+    /**
+     * Does an element's Anchors classification record that its anchor has ownership?  The userIds property is always set if it does,
+     * and is an empty list if everyone is an owner.
+     *
+     * @param element element to read
+     * @return boolean
+     */
+    static boolean hasAnchorsOwnership(OpenMetadataElement element)
+    {
+        for (AttachedClassification classification : element.getClassifications())
+        {
+            if (OpenMetadataType.ANCHORS_CLASSIFICATION.typeName.equals(classification.getClassificationName()))
+            {
+                return (classification.getClassificationProperties() != null) &&
+                        (classification.getClassificationProperties().getPropertyValue(OpenMetadataProperty.USER_IDS.name) != null);
             }
         }
 

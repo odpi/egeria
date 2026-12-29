@@ -1225,7 +1225,7 @@ Validate that the governance action process is responding to the guard as expect
 
 **System action**
 
-The governance action service asks the metadata access server to compare the zones and ownership held in each Anchors classification with the zones that govern its element and the ownership of its anchor, and to correct those that differ.
+The governance action service asks the metadata access server to compare the zones and ownership held in each Anchors classification with those of its anchor, and to correct those that differ.
 
 **User action**
 
@@ -1247,7 +1247,7 @@ No action is required.  Checking the whole repository reads every anchored eleme
 
 **System action**
 
-The Anchors classifications that were checked now hold the zones that govern their elements.
+The Anchors classifications that were checked now hold the zones and ownership of the anchor.
 
 **User action**
 

@@ -19,6 +19,7 @@ import org.odpi.openmetadata.frameworks.openmetadata.properties.RelatedMetadataE
 import org.odpi.openmetadata.frameworks.openmetadata.properties.RelatedMetadataElementList;
 import org.odpi.openmetadata.frameworks.openmetadata.search.DeleteOptions;
 import org.odpi.openmetadata.frameworks.openmetadata.search.GetOptions;
+import org.odpi.openmetadata.frameworks.openmetadata.search.MetadataSourceOptions;
 import org.odpi.openmetadata.frameworks.openmetadata.types.OpenMetadataProperty;
 import org.odpi.openmetadata.frameworks.openmetadata.types.OpenMetadataType;
 
@@ -430,6 +431,163 @@ public class PostgresJDBCCatalogFVT
         {
             assertEquals(expectedNames, database.getTablesAndViews().keySet(), "Configuration: " + configurationProperties);
         }
+    }
+
+
+    /**
+     * Columns are catalogued with their data type, size, nullability and comment.  A column that has no data type, or
+     * whose type changes, is corrected by the next refresh.
+     *
+     * @throws Exception the connector did not catalogue what it should
+     */
+    @Test
+    @DisplayName("The JDBC Database Cataloguer catalogues the canonical data type of each column")
+    public void testColumnDataTypes() throws Exception
+    {
+        final String tableName = SCHEMA_NAME + ".data_types";
+
+        Map<String, String> expectedDataTypes = new HashMap<>();
+
+        expectedDataTypes.put("c_small", "short");
+        expectedDataTypes.put("c_int", "int");
+        expectedDataTypes.put("c_big", "long");
+        expectedDataTypes.put("c_numeric", "bigdecimal");
+        expectedDataTypes.put("c_any_numeric", "bigdecimal");
+        expectedDataTypes.put("c_real", "float");
+        expectedDataTypes.put("c_double", "double");
+        expectedDataTypes.put("c_money", "bigdecimal");
+        expectedDataTypes.put("c_boolean", "boolean");
+        expectedDataTypes.put("c_bits", "string");
+        expectedDataTypes.put("c_char", "char");
+        expectedDataTypes.put("c_chars", "string");
+        expectedDataTypes.put("c_varchar", "string");
+        expectedDataTypes.put("c_text", "string");
+        expectedDataTypes.put("c_date", "localdate");
+        expectedDataTypes.put("c_time", "string");
+        expectedDataTypes.put("c_timestamp", "localdatetime");
+        expectedDataTypes.put("c_timestamptz", "date");
+        expectedDataTypes.put("c_uuid", "string");
+        expectedDataTypes.put("c_jsonb", "string");
+        expectedDataTypes.put("c_bytes", "Other");
+        expectedDataTypes.put("c_ints", "array<int>");
+        expectedDataTypes.put("c_texts", "array<string>");
+        expectedDataTypes.put("c_domain", "int");
+
+        executeSQL("create domain " + SCHEMA_NAME + ".order_number as integer",
+                   "create table " + tableName + " (c_small smallint, c_int integer not null, c_big bigint, c_numeric numeric(10,2), " +
+                           "c_any_numeric numeric, c_real real, c_double double precision, c_money money, c_boolean boolean, c_bits bit(8), c_char char(1), " +
+                           "c_chars char(10), c_varchar varchar(20), c_text text, c_date date, c_time time, c_timestamp timestamp, " +
+                           "c_timestamptz timestamptz, c_uuid uuid, c_jsonb jsonb, c_bytes bytea, c_ints integer[], c_texts text[], " +
+                           "c_domain " + SCHEMA_NAME + ".order_number)",
+                   "comment on column " + tableName + ".c_varchar is 'A short name'");
+
+        try (CataloguedDatabase database = new CataloguedDatabase("jdbc-types", Map.of()))
+        {
+            Map<String, OpenMetadataElement> columns = database.getColumns(database.getTablesAndViews().get("data_types"));
+
+            assertEquals(expectedDataTypes, getDataTypes(columns));
+
+            assertEquals("A short name", getProperty(columns.get("c_varchar"), OpenMetadataProperty.DESCRIPTION.name));
+            assertEquals("20", getProperty(columns.get("c_varchar"), OpenMetadataProperty.LENGTH.name));
+            assertEquals("0", getProperty(columns.get("c_text"), OpenMetadataProperty.LENGTH.name));
+            assertEquals("10", getProperty(columns.get("c_numeric"), OpenMetadataProperty.LENGTH.name));
+            assertEquals("2", getProperty(columns.get("c_numeric"), OpenMetadataProperty.PRECISION.name));
+            assertNull(getProperty(columns.get("c_any_numeric"), OpenMetadataProperty.PRECISION.name));
+            assertEquals("false", getProperty(columns.get("c_int"), OpenMetadataProperty.IS_NULLABLE.name));
+            assertEquals("true", getProperty(columns.get("c_big"), OpenMetadataProperty.IS_NULLABLE.name));
+
+            /*
+             * Make one column look as if it was catalogued by an earlier release, and change the type of another.
+             * Only the cataloguer that owns the column can change it.
+             */
+            MetadataSourceOptions ownerOptions = new MetadataSourceOptions();
+
+            ownerOptions.setExternalSourceGUID(columns.get("c_big").getOrigin().getHomeMetadataCollectionId());
+            ownerOptions.setExternalSourceName(columns.get("c_big").getOrigin().getHomeMetadataCollectionName());
+
+            database.openMetadataStore.declassifyMetadataElementInStore(columns.get("c_big").getElementGUID(),
+                                                                        OpenMetadataType.TYPE_EMBEDDED_ATTRIBUTE_CLASSIFICATION.typeName,
+                                                                        ownerOptions);
+
+            executeSQL("alter table " + tableName + " alter column c_small type integer");
+
+            refreshCataloguer();
+
+            expectedDataTypes.put("c_small", "int");
+
+            Map<String, OpenMetadataElement> refreshedColumns = database.getColumns(database.getTablesAndViews().get("data_types"));
+
+            assertEquals(expectedDataTypes, getDataTypes(refreshedColumns));
+
+            /*
+             * A data type that is already correct is not written again.
+             */
+            assertEquals(getDataTypeClassification(columns.get("c_text")).getVersions().getVersion(),
+                         getDataTypeClassification(refreshedColumns.get("c_text")).getVersions().getVersion());
+        }
+        finally
+        {
+            executeSQL("drop table if exists " + tableName,
+                       "drop domain if exists " + SCHEMA_NAME + ".order_number");
+        }
+    }
+
+
+    /**
+     * Return the data type recorded for each column.
+     *
+     * @param columns map from column name to column
+     * @return map from column name to data type
+     */
+    private Map<String, String> getDataTypes(Map<String, OpenMetadataElement> columns)
+    {
+        Map<String, String> dataTypes = new HashMap<>();
+
+        for (Map.Entry<String, OpenMetadataElement> column : columns.entrySet())
+        {
+            AttachedClassification classification = getDataTypeClassification(column.getValue());
+
+            dataTypes.put(column.getKey(),
+                          (classification == null) ? null : classification.getClassificationProperties().getPropertiesAsStrings().get(OpenMetadataProperty.DATA_TYPE.name));
+        }
+
+        return dataTypes;
+    }
+
+
+    /**
+     * Return the classification that holds a column's data type.
+     *
+     * @param column column to look at
+     * @return classification or null
+     */
+    private AttachedClassification getDataTypeClassification(OpenMetadataElement column)
+    {
+        if (column.getClassifications() != null)
+        {
+            for (AttachedClassification classification : column.getClassifications())
+            {
+                if (OpenMetadataType.TYPE_EMBEDDED_ATTRIBUTE_CLASSIFICATION.typeName.equals(classification.getClassificationName()))
+                {
+                    return classification;
+                }
+            }
+        }
+
+        return null;
+    }
+
+
+    /**
+     * Return a property of an element as a string.
+     *
+     * @param element element to look at
+     * @param propertyName name of the property
+     * @return value or null
+     */
+    private String getProperty(OpenMetadataElement element, String propertyName)
+    {
+        return element.getElementProperties().getPropertiesAsStrings().get(propertyName);
     }
 
 

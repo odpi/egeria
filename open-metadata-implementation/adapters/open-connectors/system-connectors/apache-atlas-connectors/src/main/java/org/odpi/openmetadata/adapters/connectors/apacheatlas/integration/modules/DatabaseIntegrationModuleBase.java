@@ -7,6 +7,7 @@ import org.odpi.openmetadata.adapters.connectors.controls.AtlasDeployedImplement
 import org.odpi.openmetadata.frameworks.connectors.properties.beans.Connection;
 import org.odpi.openmetadata.frameworks.integration.context.IntegrationContext;
 import org.odpi.openmetadata.frameworks.openmetadata.events.OpenMetadataOutTopicEvent;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.schema.NativeDataTypeMapper;
 import org.odpi.openmetadata.frameworks.openmetadata.search.GetOptions;
 import org.odpi.openmetadata.frameworks.openmetadata.metadataelements.OpenMetadataRootElement;
 import org.odpi.openmetadata.frameworks.openmetadata.metadataelements.RelatedMetadataElementSummary;
@@ -32,6 +33,7 @@ import org.odpi.openmetadata.frameworks.openmetadata.properties.schema.TypeEmbed
 import org.odpi.openmetadata.frameworks.openmetadata.properties.schema.databases.RelationalColumnProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.schema.databases.RelationalTableProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.search.NewElementOptions;
+import org.odpi.openmetadata.frameworks.openmetadata.types.DataType;
 import org.odpi.openmetadata.frameworks.openmetadata.types.OpenMetadataType;
 
 import java.util.Collections;
@@ -898,6 +900,12 @@ public abstract class DatabaseIntegrationModuleBase extends AtlasRegisteredInteg
 
             if (atlasEntity != null)
             {
+                /*
+                 * The data type is checked every time, so that columns catalogued before it was recorded correctly are fixed.
+                 */
+                schemaAttributeClient.maintainDataType(egeriaDatabaseColumn.getElementHeader(),
+                                                       this.getEgeriaDatabaseColumnTypeProperties(atlasEntity, OpenMetadataType.PRIMITIVE_SCHEMA_TYPE.typeName));
+
                 if (this.egeriaUpdateRequired(egeriaDatabaseColumn, atlasEntity))
                 {
                     SchemaAttributeProperties databaseColumnProperties = this.getEgeriaDatabaseColumnProperties(atlasEntity,
@@ -1050,4 +1058,28 @@ public abstract class DatabaseIntegrationModuleBase extends AtlasRegisteredInteg
      */
     protected abstract TypeEmbeddedAttributeProperties getEgeriaDatabaseColumnTypeProperties(AtlasEntity atlasEntity,
                                                                                              String      egeriaSchemaTypeTypeName);
+
+
+    /**
+     * Return the properties that describe the data type of a column.
+     *
+     * @param atlasEntity retrieved entity from Apache Atlas
+     * @param atlasPropertyName name of the Apache Atlas property that holds the native type name
+     * @param egeriaSchemaTypeTypeName name of the type used in the open metadata ecosystem
+     * @return properties to pass to Egeria
+     */
+    protected TypeEmbeddedAttributeProperties getColumnDataTypeProperties(AtlasEntity atlasEntity,
+                                                                          String      atlasPropertyName,
+                                                                          String      egeriaSchemaTypeTypeName)
+    {
+        String   nativeTypeName = getAtlasStringProperty(atlasEntity.getAttributes(), atlasPropertyName);
+        DataType dataType       = NativeDataTypeMapper.getDataTypeFromName(nativeTypeName);
+
+        TypeEmbeddedAttributeProperties properties = NativeDataTypeMapper.getTypeEmbeddedAttributeProperties((dataType == null) ? DataType.OBJECT : dataType,
+                                                                                                            nativeTypeName);
+
+        properties.setSchemaTypeName(egeriaSchemaTypeTypeName);
+
+        return properties;
+    }
 }

@@ -120,7 +120,9 @@ These zones are security access controls determining the actions that can be per
 
 
 * **data-lake** zone - Elements that are read-only to all employees of Coco Pharmaceuticals with access to the open metadata services.
-  The non-personal accounts (NPAs) used by the engines that manage the data lake are the only users that can update or delete these elements.
+  They can be updated or deleted by the non-personal accounts (NPAs) used by the engines that manage the data lake, by metadata architects,
+  and by the owners recorded in an element's *Ownership* classification.  An element with no *Ownership* classification has no owners.
+  If the classification has no *userIds*, everyone is an owner.
 * **external-access** - Assets that can be seen by external collaborators, such as partners from the hospitals.
 * **research** zone - Assets for the research team Callie Quartile (`calliequartile`) and Tessa Tube (`tessatube`).
 * **human-resources** zone - Assets for the HR team, currently just Faith Broker (`faithbroker`).

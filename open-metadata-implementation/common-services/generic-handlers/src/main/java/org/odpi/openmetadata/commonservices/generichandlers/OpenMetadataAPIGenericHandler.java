@@ -51,6 +51,21 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
      */
     private static final String archivedQualifiedNameMarker = "_archivedOn_";
 
+    /**
+     * The properties that hold the status of an element.  Changing them needs permission to update the status of the element rather than
+     * its properties.
+     */
+    private static final Set<String> statusPropertyNames = Set.of(OpenMetadataProperty.ACTIVITY_STATUS.name,
+                                                                  OpenMetadataProperty.USER_DEFINED_ACTIVITY_STATUS.name,
+                                                                  OpenMetadataProperty.CONTENT_STATUS.name,
+                                                                  OpenMetadataProperty.USER_DEFINED_CONTENT_STATUS.name,
+                                                                  OpenMetadataProperty.DEPLOYMENT_STATUS.name,
+                                                                  OpenMetadataProperty.USER_DEFINED_DEPLOYMENT_STATUS.name,
+                                                                  OpenMetadataProperty.USER_DEFINED_STATUS.name,
+                                                                  OpenMetadataProperty.PROJECT_STATUS.name,
+                                                                  OpenMetadataProperty.INCIDENT_STATUS.name,
+                                                                  OpenMetadataProperty.ANNOTATION_STATUS.name);
+
     /*
      * The operation running on this thread.  Every instance a single command writes - a delete, an archive, a
      * create from a template, a restore - is stamped with its identifier, so that the scope of the command can be
@@ -217,7 +232,7 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
          * is validated once the properties have been updated.
          */
         securityVerifier.validateUserForElementRead(userId,
-                                                    connectToEntity,
+                                                    this.getGovernedElement(connectToEntity, methodName),
                                                     isExplicitGetRequest,
                                                     repositoryHelper,
                                                     serviceName,
@@ -642,7 +657,7 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
                                 {
                                     validateAnchorEntity(userId,
                                                          connectToEntity,
-                                                         anchorEntity,
+                                                         this.getGoverningAnchor(connectToEntity, anchorEntity, methodName),
                                                          false,
                                                          false,
                                                          ! reportedAnchors.contains(anchorEntity.getGUID()),
@@ -755,48 +770,17 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
          */
         if (anchorIdentifiers.anchorGUID != null)
         {
-            final String anchorGUIDParameterName = "anchorIdentifiers";
-
             if (! anchorIdentifiers.anchorGUID.equals(connectToEntity.getGUID()))
             {
-                EntityDetail anchorEntity;
-
-                try
-                {
-                    anchorEntity = repositoryHandler.getEntityByGUID(userId,
-                                                                     anchorIdentifiers.anchorGUID,
-                                                                     anchorGUIDParameterName,
-                                                                     OpenMetadataType.REFERENCEABLE.typeName,
-                                                                     forLineage,
-                                                                     forDuplicateProcessing,
-                                                                     effectiveTime,
-                                                                     methodName);
-                }
-                catch (InvalidParameterException anchorNotFound)
-                {
-                    /*
-                     * A memento or promise is retained when its anchor is deleted without forLineage (see isRetainedForLineage).
-                     * It is still governed by the zones of that anchor, so the deleted anchor is used for the checks.  If the
-                     * anchor has been purged, the element's own record of the anchor is used instead.
-                     */
-                    anchorEntity = null;
-
-                    if ((forLineage) && (anchorNotFound.getReportedHTTPCode() == 404) &&
-                        ((this.hasMementoClassification(connectToEntity)) || (this.hasPromiseClassification(connectToEntity))))
-                    {
-                        anchorEntity = repositoryHandler.getEntityIncludingDeleted(userId, anchorIdentifiers.anchorGUID, methodName);
-
-                        if (anchorEntity == null)
-                        {
-                            anchorEntity = this.getRecordedAnchor(anchorIdentifiers, methodName);
-                        }
-                    }
-
-                    if (anchorEntity == null)
-                    {
-                        throw anchorNotFound;
-                    }
-                }
+                EntityDetail anchorEntity = this.getGoverningAnchor(connectToEntity,
+                                                                    this.getAnchorEntity(userId,
+                                                                                         connectToEntity,
+                                                                                         anchorIdentifiers,
+                                                                                         forLineage,
+                                                                                         forDuplicateProcessing,
+                                                                                         effectiveTime,
+                                                                                         methodName),
+                                                                    methodName);
 
                 /*
                  * Perform any special processing on the anchor entity
@@ -824,8 +808,116 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
 
 
     /**
+     * Retrieve the anchor of an element.  If it is not available, a stand-in is built from the element's Anchors classification
+     * where that is permitted.
+     *
+     * @param userId userId of the user making the request.
+     * @param connectToEntity entity retrieved from the repository
+     * @param anchorIdentifiers details of the anchor
+     * @param forLineage             the query is to support lineage retrieval
+     * @param forDuplicateProcessing the query is for duplicate processing and so must not deduplicate
+     * @param effectiveTime the time that the retrieved elements must be effective for (null for any time, new Date() for now)
+     * @param methodName       calling method
+     * @return anchor
+     * @throws InvalidParameterException the anchor is not available
+     * @throws PropertyServerException a problem accessing the properties in the repositories.
+     * @throws UserNotAuthorizedException the requesting user is not authorized to issue this request.
+     */
+    private EntityDetail getAnchorEntity(String            userId,
+                                         EntityDetail      connectToEntity,
+                                         AnchorIdentifiers anchorIdentifiers,
+                                         boolean           forLineage,
+                                         boolean           forDuplicateProcessing,
+                                         Date              effectiveTime,
+                                         String            methodName) throws InvalidParameterException,
+                                                                              PropertyServerException,
+                                                                              UserNotAuthorizedException
+    {
+        final String anchorGUIDParameterName = "anchorIdentifiers";
+
+        EntityDetail anchorEntity;
+
+        try
+        {
+            anchorEntity = repositoryHandler.getEntityByGUID(userId,
+                                                             anchorIdentifiers.anchorGUID,
+                                                             anchorGUIDParameterName,
+                                                             OpenMetadataType.REFERENCEABLE.typeName,
+                                                             forLineage,
+                                                             forDuplicateProcessing,
+                                                             effectiveTime,
+                                                             methodName);
+        }
+        catch (InvalidParameterException anchorNotFound)
+        {
+            /*
+             * A memento or promise is retained when its anchor is deleted without forLineage (see isRetainedForLineage).
+             * It is still governed by the zones of that anchor, so the deleted anchor is used for the checks.  If the
+             * anchor has been purged, the element's own record of the anchor is used instead.
+             */
+            anchorEntity = null;
+
+            if (anchorNotFound.getReportedHTTPCode() == 404)
+            {
+                if ((this.hasMementoClassification(connectToEntity)) || (this.hasPromiseClassification(connectToEntity)))
+                {
+                    if (forLineage)
+                    {
+                        anchorEntity = repositoryHandler.getEntityIncludingDeleted(userId, anchorIdentifiers.anchorGUID, methodName);
+
+                        if (anchorEntity == null)
+                        {
+                            anchorEntity = this.getRecordedAnchor(anchorIdentifiers, methodName);
+                        }
+                    }
+                }
+                else if (((anchorIdentifiers.zoneMembership != null) && (! anchorIdentifiers.zoneMembership.isEmpty())) ||
+                         (this.hasOwnZones(connectToEntity)))
+                {
+                    /*
+                     * The anchor has been deleted without this element, because the user that deleted it was not permitted to
+                     * delete the element.  Alternatively, the anchor is not known to this server.  For example, the element may have come
+                     * from another member of the cohort that does not share the anchor.  The element's own record of the anchor's zones and
+                     * ownership is used for the checks.  If no zones are recorded, and the element has none of its own, it is not
+                     * known whether the anchor has no zones, or they have not been recorded, and so the request is refused.
+                     */
+                    anchorEntity = this.getRecordedAnchor(anchorIdentifiers, methodName);
+                }
+            }
+            else if (! forLineage)
+            {
+                /*
+                 * The anchor may have been archived without this element, for example because the user that archived it was not
+                 * permitted to archive the element.  The element is still active, and is governed by the archived anchor's zones.
+                 */
+                EntityDetail archivedAnchor = repositoryHandler.getEntityByGUID(userId,
+                                                                                anchorIdentifiers.anchorGUID,
+                                                                                anchorGUIDParameterName,
+                                                                                OpenMetadataType.REFERENCEABLE.typeName,
+                                                                                true,
+                                                                                forDuplicateProcessing,
+                                                                                effectiveTime,
+                                                                                methodName);
+
+                if (this.hasMementoClassification(archivedAnchor))
+                {
+                    anchorEntity = archivedAnchor;
+                }
+            }
+
+            if (anchorEntity == null)
+            {
+                throw anchorNotFound;
+            }
+        }
+
+        return anchorEntity;
+    }
+
+
+    /**
      * Build a description of an anchor that is no longer in the repository from what an element's Anchors classification
-     * records about it: its unique identifier, its type, its ownership and the zones that govern the element.  This is what
+     * records about it: its unique identifier, its type, its ownership and its zones.  This is what
      * the security checks need to decide whether a user can access the element.
      *
      * @param anchorIdentifiers contents of the element's Anchors classification
@@ -844,26 +936,16 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
         anchorEntity.setType(anchorType);
 
         List<Classification> classifications = new ArrayList<>();
+        Classification       zoneMembership  = this.getZoneMembershipClassification(anchorIdentifiers.zoneMembership, methodName);
+        Classification       ownership       = this.getOwnershipClassification(anchorIdentifiers.ownership);
 
-        if ((anchorIdentifiers.zoneMembership != null) && (! anchorIdentifiers.zoneMembership.isEmpty()))
+        if (zoneMembership != null)
         {
-            Classification zoneMembership = new Classification();
-
-            zoneMembership.setName(OpenMetadataType.ZONE_MEMBERSHIP_CLASSIFICATION.typeName);
-            zoneMembership.setProperties(repositoryHelper.addStringArrayPropertyToInstance(serviceName,
-                                                                                           null,
-                                                                                           OpenMetadataProperty.ZONE_MEMBERSHIP.name,
-                                                                                           anchorIdentifiers.zoneMembership,
-                                                                                           methodName));
             classifications.add(zoneMembership);
         }
 
-        if (anchorIdentifiers.ownership != null)
+        if (ownership != null)
         {
-            Classification ownership = new Classification();
-
-            ownership.setName(OpenMetadataType.OWNERSHIP_CLASSIFICATION.typeName);
-            ownership.setProperties(AnchorsOwnership.setOwnership(null, anchorIdentifiers.ownership, repositoryHelper, serviceName));
             classifications.add(ownership);
         }
 
@@ -873,6 +955,289 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
         }
 
         return anchorEntity;
+    }
+
+
+    /**
+     * Return the anchor to use in the security checks on an element, using the values recorded in its Anchors classification
+     * rather than retrieving the anchor.
+     *
+     * @param entity element being accessed
+     * @param methodName calling method
+     * @return anchor, or null if the element is not anchored to another element
+     */
+    private EntityDetail getRecordedGoverningAnchor(EntityDetail entity,
+                                                    String       methodName)
+    {
+        AnchorIdentifiers anchorIdentifiers = this.getAnchorsFromAnchorsClassification(entity, methodName);
+
+        if ((anchorIdentifiers == null) || (anchorIdentifiers.anchorGUID == null) || (anchorIdentifiers.anchorGUID.equals(entity.getGUID())))
+        {
+            return null;
+        }
+
+        return this.getGoverningAnchor(entity, this.getRecordedAnchor(anchorIdentifiers, methodName), methodName);
+    }
+
+
+    /**
+     * Check that the user can change the control information of an element, such as its type or home repository.
+     *
+     * @param userId calling user
+     * @param entity element to change
+     * @param methodName calling method
+     * @throws InvalidParameterException the element is not visible to the user
+     * @throws PropertyServerException a problem with the security service
+     * @throws UserNotAuthorizedException the user is not permitted to update the element
+     */
+    private void validateControlUpdate(String       userId,
+                                       EntityDetail entity,
+                                       String       methodName) throws InvalidParameterException,
+                                                                       PropertyServerException,
+                                                                       UserNotAuthorizedException
+    {
+        EntityDetail governingAnchor = this.getRecordedGoverningAnchor(entity, methodName);
+
+        if (governingAnchor != null)
+        {
+            securityVerifier.validateUserForAnchorMemberUpdate(userId, governingAnchor, repositoryHelper, serviceName, methodName);
+        }
+
+        securityVerifier.validateUserForElementDetailUpdate(userId,
+                                                            this.getGovernedElement(entity, methodName),
+                                                            entity.getProperties(),
+                                                            repositoryHelper,
+                                                            serviceName,
+                                                            methodName);
+    }
+
+
+    /**
+     * Check that the user can make a change to the properties of an element.  Changes to its status need one permission, and
+     * changes to any other property, or to its effectivity dates, need another.  Both are only needed if both are changed.
+     * Changes to feedback, such as a comment, that is anchored to another element are checked as feedback.
+     *
+     * @param userId calling user
+     * @param entity element to change, already checked to be visible to the user
+     * @param anchorEntity anchor with the zones and ownership that govern the element - this may be the element itself, or null
+     * @param newProperties complete set of properties for the element once it has been changed
+     * @param methodName calling method
+     * @throws InvalidParameterException the element is not visible to the user
+     * @throws PropertyServerException a problem with the security service
+     * @throws UserNotAuthorizedException the user is not permitted to make the change
+     */
+    private void validatePropertiesUpdate(String             userId,
+                                          EntityDetail       entity,
+                                          EntityDetail       anchorEntity,
+                                          InstanceProperties newProperties,
+                                          String             methodName) throws InvalidParameterException,
+                                                                                PropertyServerException,
+                                                                                UserNotAuthorizedException
+    {
+        EntityDetail governedElement = this.getGovernedElement(entity, methodName);
+        boolean      isAnchored      = (anchorEntity != null) && (! Objects.equals(anchorEntity.getGUID(), entity.getGUID()));
+
+        if ((isAnchored) && (this.isFeedbackType(entity.getType().getTypeDefName())))
+        {
+            securityVerifier.validateUserForAnchorAddFeedback(userId, anchorEntity, governedElement, repositoryHelper, serviceName, methodName);
+            return;
+        }
+
+        Set<String> changedPropertyNames = this.getChangedPropertyNames(entity.getProperties(), newProperties);
+        Set<String> changedStatusNames   = new HashSet<>(changedPropertyNames);
+
+        changedStatusNames.retainAll(statusPropertyNames);
+
+        if (! changedStatusNames.isEmpty())
+        {
+            if (isAnchored)
+            {
+                securityVerifier.validateUserForAnchorMemberStatusUpdate(userId, anchorEntity, governedElement, newProperties, repositoryHelper, serviceName, methodName);
+            }
+
+            securityVerifier.validateUserForElementStatusUpdate(userId, governedElement, newProperties, repositoryHelper, serviceName, methodName);
+        }
+
+        if ((changedStatusNames.isEmpty()) ||
+                (changedPropertyNames.size() > changedStatusNames.size()) ||
+                (this.isEffectivityChanged(entity.getProperties(), newProperties)))
+        {
+            if (isAnchored)
+            {
+                securityVerifier.validateUserForAnchorMemberUpdate(userId, anchorEntity, repositoryHelper, serviceName, methodName);
+            }
+
+            securityVerifier.validateUserForElementDetailUpdate(userId, governedElement, newProperties, repositoryHelper, serviceName, methodName);
+        }
+    }
+
+
+    /**
+     * Return the names of the properties that are added, changed or removed by an update.
+     *
+     * @param originalProperties properties before the update, or null
+     * @param newProperties properties after the update, or null
+     * @return set of names
+     */
+    private Set<String> getChangedPropertyNames(InstanceProperties originalProperties,
+                                                InstanceProperties newProperties)
+    {
+        Map<String, InstancePropertyValue> originalValues = this.getPropertyValues(originalProperties);
+        Map<String, InstancePropertyValue> newValues      = this.getPropertyValues(newProperties);
+        Set<String>                        changedNames   = new HashSet<>(originalValues.keySet());
+
+        changedNames.addAll(newValues.keySet());
+        changedNames.removeIf(propertyName -> Objects.equals(originalValues.get(propertyName), newValues.get(propertyName)));
+
+        return changedNames;
+    }
+
+
+    /**
+     * Return the values from a set of properties.
+     *
+     * @param properties properties, or null
+     * @return map of property name to value, which is empty if there are no properties
+     */
+    private Map<String, InstancePropertyValue> getPropertyValues(InstanceProperties properties)
+    {
+        if ((properties == null) || (properties.getInstanceProperties() == null))
+        {
+            return Collections.emptyMap();
+        }
+
+        return properties.getInstanceProperties();
+    }
+
+
+    /**
+     * Does an update change the dates that the element is effective?
+     *
+     * @param originalProperties properties before the update, or null
+     * @param newProperties properties after the update, or null
+     * @return boolean
+     */
+    private boolean isEffectivityChanged(InstanceProperties originalProperties,
+                                         InstanceProperties newProperties)
+    {
+        Date originalFrom = (originalProperties == null) ? null : originalProperties.getEffectiveFromTime();
+        Date originalTo   = (originalProperties == null) ? null : originalProperties.getEffectiveToTime();
+        Date newFrom      = (newProperties == null) ? null : newProperties.getEffectiveFromTime();
+        Date newTo        = (newProperties == null) ? null : newProperties.getEffectiveToTime();
+
+        return (! Objects.equals(originalFrom, newFrom)) || (! Objects.equals(originalTo, newTo));
+    }
+
+
+    /**
+     * Check that the user can retrieve the history of an element.
+     *
+     * @param userId calling user
+     * @param guid unique identifier of the element
+     * @param guidParameterName name of the parameter supplying the unique identifier
+     * @param entityTypeName type of the element
+     * @param isExplicitGetRequest is the element itself requested, rather than one of its relationships
+     * @param forLineage the request is to support lineage retrieval this means entities with the Memento classification can be returned
+     * @param forDuplicateProcessing the request is for duplicate processing and so must not deduplicate
+     * @param effectiveTime the time that the retrieved elements must be effective for (null for any time, new Date() for now)
+     * @param methodName calling method
+     * @throws InvalidParameterException the element is not known or is not visible to the user
+     * @throws PropertyServerException a problem retrieving the element, or with the security service
+     * @throws UserNotAuthorizedException the user is not permitted to retrieve the history of the element
+     */
+    private void validateHistoryRead(String  userId,
+                                     String  guid,
+                                     String  guidParameterName,
+                                     String  entityTypeName,
+                                     boolean isExplicitGetRequest,
+                                     boolean forLineage,
+                                     boolean forDuplicateProcessing,
+                                     Date    effectiveTime,
+                                     String  methodName) throws InvalidParameterException,
+                                                                PropertyServerException,
+                                                                UserNotAuthorizedException
+    {
+        EntityDetail entity = repositoryHandler.getEntityByGUID(userId,
+                                                                guid,
+                                                                guidParameterName,
+                                                                entityTypeName,
+                                                                forLineage,
+                                                                forDuplicateProcessing,
+                                                                effectiveTime,
+                                                                methodName);
+
+        EntityDetail anchorEntity = this.validateEntityAndAnchorForRead(userId,
+                                                                        entityTypeName,
+                                                                        entity,
+                                                                        guidParameterName,
+                                                                        isExplicitGetRequest,
+                                                                        false,
+                                                                        forLineage,
+                                                                        forDuplicateProcessing,
+                                                                        effectiveTime,
+                                                                        methodName);
+
+        securityVerifier.validateUserForElementHistoryRead(userId, this.getGovernedElement(entity, methodName), anchorEntity, repositoryHelper, serviceName, methodName);
+    }
+
+
+    /**
+     * Check that the user can delete an element that is anchored to another element.  Feedback, such as a comment, is checked as feedback.
+     *
+     * @param userId calling user
+     * @param anchorEntity anchor with the zones and ownership that govern the element
+     * @param entity element to delete, purge or restore
+     * @param methodName calling method
+     * @throws InvalidParameterException the element is not visible to the user
+     * @throws PropertyServerException a problem with the security service
+     * @throws UserNotAuthorizedException the user is not permitted to delete the element
+     */
+    private void validateDeleteFromAnchor(String       userId,
+                                          EntityDetail anchorEntity,
+                                          EntityDetail entity,
+                                          String       methodName) throws InvalidParameterException,
+                                                                          PropertyServerException,
+                                                                          UserNotAuthorizedException
+    {
+        EntityDetail governedElement = this.getGovernedElement(entity, methodName);
+
+        if (this.isFeedbackType(entity.getType().getTypeDefName()))
+        {
+            securityVerifier.validateUserForAnchorDeleteFeedback(userId, anchorEntity, governedElement, repositoryHelper, serviceName, methodName);
+        }
+        else
+        {
+            securityVerifier.validateUserForAnchorMemberDelete(userId, anchorEntity, governedElement, repositoryHelper, serviceName, methodName);
+        }
+    }
+
+
+    /**
+     * Check that the user can delete an element whose anchor may already have been deleted.
+     *
+     * @param userId calling user
+     * @param entity element to purge or restore
+     * @param methodName calling method
+     * @throws InvalidParameterException the element is not visible to the user
+     * @throws PropertyServerException a problem with the security service
+     * @throws UserNotAuthorizedException the user is not permitted to delete the element
+     */
+    private void validateDeleteAuthority(String       userId,
+                                         EntityDetail entity,
+                                         String       methodName) throws InvalidParameterException,
+                                                                         PropertyServerException,
+                                                                         UserNotAuthorizedException
+    {
+        EntityDetail governingAnchor = this.getRecordedGoverningAnchor(entity, methodName);
+
+        if (governingAnchor != null)
+        {
+            this.validateDeleteFromAnchor(userId, governingAnchor, entity, methodName);
+        }
+        else
+        {
+            securityVerifier.validateUserForElementDelete(userId, entity, repositoryHelper, serviceName, methodName);
+        }
     }
 
 
@@ -892,13 +1257,14 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
 
 
     /**
-     * Check that the anchor attached to an entity allows the entity to be either returned to the caller or acted upon.
+     * Check that the anchor attached to an entity allows the entity to be seen by the user, and report the activity on the anchor.
+     * If the request is to change the entity, the caller also checks the permission for that type of change.
      *
      * @param userId userId of the user making the request.
      * @param connectToEntity entity retrieved from the repository
-     * @param anchorEntity retrieved anchors entity
+     * @param anchorEntity anchor with the zones and ownership that govern the entity (see getGoverningAnchor)
      * @param isExplicitGetRequest Is this request an explicit get request for the asset or a find request.
-     * @param isUpdate         is this an update request?
+     * @param isUpdate         is the activity to report an update?
      * @param reportActivity   should the access be reported as user activity?  It is not when the validation is made
      *                         on behalf of another operation that reports its own activity, or by the server itself.
      * @param methodName       calling method
@@ -930,36 +1296,16 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
                 boolean isFeedbackEntity = this.isFeedbackType(connectToEntity.getType().getTypeDefName());
 
                 /*
-                 * Adding or updating feedback is checked as feedback; reading it is checked like any other read of
-                 * an anchored element.  (Private feedback is protected by the visibility check made before this.)
+                 * The user must be able to see the element whatever the request is.  The permission needed to change it depends on
+                 * the type of change, and so it is checked by the caller.
                  */
-                if ((isFeedbackEntity) && (isUpdate))
-                {
-                    securityVerifier.validateUserForAnchorAddFeedback(userId,
-                                                                      anchorEntity,
-                                                                      connectToEntity,
-                                                                      repositoryHelper,
-                                                                      serviceName,
-                                                                      methodName);
-                }
-                else if (isUpdate)
-                {
-                    securityVerifier.validateUserForAnchorMemberUpdate(userId,
-                                                                       anchorEntity,
-                                                                       repositoryHelper,
-                                                                       serviceName,
-                                                                       methodName);
-                }
-                else
-                {
-                    securityVerifier.validateUserForAnchorMemberRead(userId,
-                                                                     anchorEntity,
-                                                                     connectToEntity,
-                                                                     isExplicitGetRequest,
-                                                                     repositoryHelper,
-                                                                     serviceName,
-                                                                     methodName);
-                }
+                securityVerifier.validateUserForAnchorMemberRead(userId,
+                                                                 anchorEntity,
+                                                                 this.getGovernedElement(connectToEntity, methodName),
+                                                                 isExplicitGetRequest,
+                                                                 repositoryHelper,
+                                                                 serviceName,
+                                                                 methodName);
 
                 /*
                  * The attachment messages describe activity on an element anchored to the anchor element.  An
@@ -1240,14 +1586,12 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
                                                    methodName);
             }
 
-            boolean ownershipChanged = OpenMetadataType.OWNERSHIP_CLASSIFICATION.typeName.equals(classificationTypeName);
-
-            if ((ownershipChanged) || (OpenMetadataType.ZONE_MEMBERSHIP_CLASSIFICATION.typeName.equals(classificationTypeName)))
+            if ((OpenMetadataType.OWNERSHIP_CLASSIFICATION.typeName.equals(classificationTypeName)) ||
+                    (OpenMetadataType.ZONE_MEMBERSHIP_CLASSIFICATION.typeName.equals(classificationTypeName)))
             {
                 super.synchronizeAnchorsZoneMembership(beanEntity.getGUID(),
                                                        beanGUIDParameterName,
                                                        beanGUIDTypeName,
-                                                       ownershipChanged,
                                                        forLineage,
                                                        forDuplicateProcessing,
                                                        effectiveTime,
@@ -1396,14 +1740,12 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
                                                    methodName);
             }
 
-            boolean ownershipChanged = OpenMetadataType.OWNERSHIP_CLASSIFICATION.typeName.equals(classificationTypeName);
-
-            if ((ownershipChanged) || (OpenMetadataType.ZONE_MEMBERSHIP_CLASSIFICATION.typeName.equals(classificationTypeName)))
+            if ((OpenMetadataType.OWNERSHIP_CLASSIFICATION.typeName.equals(classificationTypeName)) ||
+                    (OpenMetadataType.ZONE_MEMBERSHIP_CLASSIFICATION.typeName.equals(classificationTypeName)))
             {
                 super.synchronizeAnchorsZoneMembership(beanEntity.getGUID(),
                                                        beanGUIDParameterName,
                                                        beanGUIDTypeName,
-                                                       ownershipChanged,
                                                        forLineage,
                                                        forDuplicateProcessing,
                                                        effectiveTime,
@@ -1603,25 +1945,9 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
             InstanceProperties newProperties = this.setUpEffectiveDates(beanEntity.getProperties(), effectiveFrom, effectiveTo);
 
             /*
-             * Check that the user is able to classify the element.
+             * Check that the user is able to update the element.
              */
-            if (anchorEntity != null)
-            {
-                securityVerifier.validateUserForAnchorMemberUpdate(userId,
-                                                                   anchorEntity,
-                                                                   repositoryHelper,
-                                                                   serviceName,
-                                                                   methodName);
-            }
-            else
-            {
-                securityVerifier.validateUserForElementDetailUpdate(userId,
-                                                                    beanEntity,
-                                                                    newProperties,
-                                                                    repositoryHelper,
-                                                                    serviceName,
-                                                                    methodName);
-            }
+            this.validatePropertiesUpdate(userId, beanEntity, anchorEntity, newProperties, methodName);
 
             repositoryHandler.updateEntityProperties(userId,
                                                      externalSourceGUID,
@@ -2092,6 +2418,57 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
                                                                                           PropertyServerException,
                                                                                           UserNotAuthorizedException
     {
+        return this.createBeanInRepository(userId,
+                                           externalSourceGUID,
+                                           externalSourceName,
+                                           entityTypeGUID,
+                                           entityTypeName,
+                                           propertyBuilder,
+                                           isOwnAnchor,
+                                           anchorGUID,
+                                           anchorScopeGUIDs,
+                                           false,
+                                           effectiveTime,
+                                           methodName);
+    }
+
+
+    /**
+     * Create a new entity in the repository assuming all parameters are ok.
+     *
+     * @param userId           userId of the user making the request.
+     * @param externalSourceGUID guid of the software capability entity that represented the external source - null for local
+     * @param externalSourceName name of the software capability entity that represented the external source
+     * @param entityTypeGUID unique identifier of the type of entity to create
+     * @param entityTypeName unique name of the type of entity to create
+     * @param propertyBuilder builder pre-populated with the properties and classifications of the new entity
+     * @param isOwnAnchor flag to indicate if the new entity should be anchored to itself
+     * @param anchorGUID optional anchor guid
+     * @param anchorScopeGUIDs unique identifiers of the scope of this element
+     * @param validateAnchor should the user be checked for permission to add a member to the anchor?  It is not when the server creates the element as a
+     *                       result of another request, such as running a governance action process
+     * @param effectiveTime the time that the retrieved elements must be effective for
+     * @param methodName calling method
+     * @return unique identifier of new entity
+     * @throws InvalidParameterException one of the parameters is null or invalid.
+     * @throws PropertyServerException a problem adding the properties to the repositories.
+     * @throws UserNotAuthorizedException the requesting user is not authorized to issue this request.
+     */
+    public String createBeanInRepository(String                        userId,
+                                         String                        externalSourceGUID,
+                                         String                        externalSourceName,
+                                         String                        entityTypeGUID,
+                                         String                        entityTypeName,
+                                         OpenMetadataAPIGenericBuilder propertyBuilder,
+                                         boolean                       isOwnAnchor,
+                                         String                        anchorGUID,
+                                         List<String>                  anchorScopeGUIDs,
+                                         boolean                       validateAnchor,
+                                         Date                          effectiveTime,
+                                         String                        methodName) throws InvalidParameterException,
+                                                                                          PropertyServerException,
+                                                                                          UserNotAuthorizedException
+    {
         invalidParameterHandler.validateUserId(userId, methodName);
 
         /*
@@ -2166,6 +2543,11 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
 
                 if (anchorEntity != null)
                 {
+                    if (validateAnchor)
+                    {
+                        this.validateAnchorMemberCreate(userId, anchorEntity, entityTypeGUID, entityTypeName, methodName);
+                    }
+
                     /*
                      * Make sure the anchors classification includes the zome membership for the anchor.
                      */
@@ -2563,14 +2945,9 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
                                      methodName);
 
             /*
-             * There is an extra security check if the update is for an element.
+             * Check that the user is able to update the element.  The permission needed depends on which properties are changing.
              */
-            securityVerifier.validateUserForElementDetailUpdate(userId,
-                                                                originalEntity,
-                                                                newProperties,
-                                                                repositoryHelper,
-                                                                serviceName,
-                                                                methodName);
+            this.validatePropertiesUpdate(userId, originalEntity, anchorEntity, newProperties, methodName);
 
             repositoryHandler.updateEntityProperties(userId,
                                                      externalSourceGUID,
@@ -2660,12 +3037,7 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
 
         if ((originalEntity != null) && (originalEntity.getType() != null))
         {
-            securityVerifier.validateUserForElementDetailUpdate(userId,
-                                                                originalEntity,
-                                                                originalEntity.getProperties(),
-                                                                repositoryHelper,
-                                                                serviceName,
-                                                                methodName);
+            this.validateControlUpdate(userId, originalEntity, methodName);
 
             repositoryHandler.reIdentifyEntity(userId,
                                                originalEntity.getGUID(),
@@ -2733,12 +3105,7 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
 
         if ((originalEntity != null) && (originalEntity.getType() != null))
         {
-            securityVerifier.validateUserForElementDetailUpdate(userId,
-                                                                originalEntity,
-                                                                originalEntity.getProperties(),
-                                                                repositoryHelper,
-                                                                serviceName,
-                                                                methodName);
+            this.validateControlUpdate(userId, originalEntity, methodName);
 
             repositoryHandler.reTypeEntity(userId,
                                            originalEntity.getGUID(),
@@ -2801,12 +3168,7 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
 
         if ((originalEntity != null) && (originalEntity.getType() != null))
         {
-            securityVerifier.validateUserForElementDetailUpdate(userId,
-                                                                originalEntity,
-                                                                originalEntity.getProperties(),
-                                                                repositoryHelper,
-                                                                serviceName,
-                                                                methodName);
+            this.validateControlUpdate(userId, originalEntity, methodName);
 
             repositoryHandler.reHomeEntity(userId,
                                            originalEntity.getGUID(),
@@ -3336,7 +3698,6 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
             corrections = super.synchronizeAnchorsZoneMembership(entity.getGUID(),
                                                                  elementGUIDParameterName,
                                                                  entity.getType().getTypeDefName(),
-                                                                 true,
                                                                  forLineage,
                                                                  forDuplicateProcessing,
                                                                  effectiveTime,
@@ -3430,12 +3791,7 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
              */
             try
             {
-                securityVerifier.validateUserForElementDetailUpdate(userId,
-                                                                    originalEntity,
-                                                                    recoveredEntity.getProperties(),
-                                                                    repositoryHelper,
-                                                                    serviceName,
-                                                                    methodName);
+                this.validatePropertiesUpdate(userId, originalEntity, anchorEntity, recoveredEntity.getProperties(), methodName);
             }
             catch (UserNotAuthorizedException notAuth)
             {
@@ -3615,7 +3971,8 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
      * @param classificationOrigin whether the Memento classification is assigned to this entity or propagated
      * @param anchorEntity anchor that the anchored elements must share - null means elements anchored to this entity
      * @param downstreamOnly collect elements sharing the anchor only where they are at end 2 of a parent-child relationship
-     * @param processedGUIDs entities already visited
+     * @param includeLineageOnly should elements with the Memento or Promise classification be collected?
+     * @param deleteScope elements already covered by this request, and those that the user is not permitted to delete
      * @param archiveTargets list to add the elements to
      * @param forDuplicateProcessing the request is for duplicate processing and so must not deduplicate
      * @param effectiveTime the time that the retrieved elements must be effective for (null for any time, new Date() for now)
@@ -3630,7 +3987,8 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
                                        ClassificationOrigin classificationOrigin,
                                        EntityDetail         anchorEntity,
                                        boolean              downstreamOnly,
-                                       List<String>         processedGUIDs,
+                                       boolean              includeLineageOnly,
+                                       DeleteScope          deleteScope,
                                        List<ArchiveTarget>  archiveTargets,
                                        boolean              forDuplicateProcessing,
                                        Date                 effectiveTime,
@@ -3640,7 +3998,7 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
     {
         final String anchoredEntityParameterName = "potentialAnchoredEntity";
 
-        processedGUIDs.add(entity.getGUID());
+        deleteScope.include(entity.getGUID());
 
         String       entityTypeName      = entity.getType().getTypeDefName();
         EntityDetail anchorToMatch       = anchorEntity == null ? entity : anchorEntity;
@@ -3673,7 +4031,7 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
              * The anchor carries its own GUID as its anchorGUID, so it would match below; it is reachable from one
              * of its members, and is never part of archiving that member.
              */
-            if ((otherEnd != null) && (otherEnd.getType() != null) && (! processedGUIDs.contains(otherEnd.getGUID()))
+            if ((otherEnd != null) && (otherEnd.getType() != null) && (! deleteScope.isIncluded(otherEnd.getGUID())) && (! deleteScope.isRetained(otherEnd.getGUID()))
                     && (! anchorToMatch.getGUID().equals(otherEnd.getGUID())))
             {
                 EntityDetail otherEntity = repositoryHandler.getEntityByGUID(userId,
@@ -3687,12 +4045,13 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
 
                 AnchorIdentifiers anchorIdentifiers = this.getAnchorsFromAnchorsClassification(otherEntity, methodName);
 
-                if (anchorIdentifiers == null)
+                if ((anchorIdentifiers == null) ||
+                        ((! includeLineageOnly) && ((this.hasMementoClassification(otherEntity)) || (this.hasPromiseClassification(otherEntity)))))
                 {
                     continue;
                 }
 
-                boolean anchoredToCollectedEntity = processedGUIDs.contains(anchorIdentifiers.anchorGUID);
+                boolean anchoredToCollectedEntity = deleteScope.isIncluded(anchorIdentifiers.anchorGUID);
                 boolean sharesAnchor              = anchorToMatch.getGUID().equals(anchorIdentifiers.anchorGUID);
                 boolean isDownstream              = (entity.getGUID().equals(relationship.getEntityOneProxy().getGUID()))
                                                             && (otherEnd.getGUID().equals(relationship.getEntityTwoProxy().getGUID()))
@@ -3701,21 +4060,31 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
                 /*
                  * When only the downstream elements are archived, one that another parent outside this archive
                  * still links to is left in place - see deleteIfAppropriatelyAnchoredEntity.  The walk adds each
-                 * element to processedGUIDs as it reaches it, so an element shared by two parents that are both
+                 * element to the scope as it reaches it, so an element shared by two parents that are both
                  * archived is collected when the walk reaches it from the second.
                  */
                 if (anchoredToCollectedEntity
                         || (sharesAnchor
                                 && ((! downstreamOnly)
-                                        || (isDownstream && (! this.hasOtherParent(userId, otherEntity, processedGUIDs, true, forDuplicateProcessing, effectiveTime, methodName))))))
+                                        || (isDownstream && (! this.hasOtherParent(userId, otherEntity, deleteScope.getIncludedGUIDs(), true, forDuplicateProcessing, effectiveTime, methodName))))))
                 {
+                    /*
+                     * What lies downstream of an element that is left in place still belongs to that element.  When a whole anchored
+                     * graph is archived, each of its elements is considered on its own.
+                     */
+                    if ((! this.isDeletePermitted(deleteScope, otherEntity, true, forDuplicateProcessing, effectiveTime, methodName)) && (downstreamOnly))
+                    {
+                        continue;
+                    }
+
                     this.collectArchiveTargets(userId,
                                                otherEntity,
                                                anchoredEntityParameterName,
                                                ClassificationOrigin.PROPAGATED,
                                                anchorEntity,
                                                downstreamOnly,
-                                               processedGUIDs,
+                                               includeLineageOnly,
+                                               deleteScope,
                                                archiveTargets,
                                                forDuplicateProcessing,
                                                effectiveTime,
@@ -3724,7 +4093,195 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
             }
         }
 
-        archiveTargets.add(new ArchiveTarget(entity, entityGUIDParameterName, classificationOrigin));
+        if (! deleteScope.isRetained(entity.getGUID()))
+        {
+            archiveTargets.add(new ArchiveTarget(entity, entityGUIDParameterName, classificationOrigin));
+        }
+    }
+
+
+    /**
+     * Add the elements that are anchored to an element, directly or indirectly, but can not be reached from it through relationships.
+     *
+     * @param userId calling user
+     * @param entity anchor element
+     * @param includeLineageOnly should elements with the Memento or Promise classification be collected?
+     * @param deleteScope elements already covered by this request, and those that the user is not permitted to delete
+     * @param archiveTargets list to add to - the elements are added to the front, so that they come before their anchor
+     * @param forDuplicateProcessing the request is for duplicate processing and so must not deduplicate
+     * @param effectiveTime the time that the retrieved elements must be effective for (null for any time, new Date() for now)
+     * @param methodName calling method
+     * @throws InvalidParameterException one of the parameters is null or invalid
+     * @throws PropertyServerException a problem with the repositories
+     * @throws UserNotAuthorizedException the user is not permitted to make this request
+     */
+    private void collectUnlinkedMembers(String              userId,
+                                        EntityDetail        entity,
+                                        boolean             includeLineageOnly,
+                                        DeleteScope         deleteScope,
+                                        List<ArchiveTarget> archiveTargets,
+                                        boolean             forDuplicateProcessing,
+                                        Date                effectiveTime,
+                                        String              methodName) throws InvalidParameterException,
+                                                                               PropertyServerException,
+                                                                               UserNotAuthorizedException
+    {
+        final String memberGUIDParameterName = "anchoredMemberGUID";
+
+        Deque<String> anchorsToProcess = new ArrayDeque<>();
+        Set<String>   anchorsProcessed = new HashSet<>();
+
+        anchorsToProcess.add(entity.getGUID());
+
+        for (ArchiveTarget archiveTarget : archiveTargets)
+        {
+            anchorsToProcess.add(archiveTarget.entity().getGUID());
+        }
+
+        while (! anchorsToProcess.isEmpty())
+        {
+            String anchorGUID = anchorsToProcess.poll();
+
+            if (anchorsProcessed.add(anchorGUID))
+            {
+                int                startingFrom = 0;
+                List<EntityDetail> members      = this.getAnchoredMembers(userId, anchorGUID, includeLineageOnly, forDuplicateProcessing, startingFrom, effectiveTime, methodName);
+
+                while ((members != null) && (! members.isEmpty()))
+                {
+                    for (EntityDetail member : members)
+                    {
+                        if ((member != null) && (! anchorGUID.equals(member.getGUID())))
+                        {
+                            /*
+                             * The elements anchored to a member that is left in place are still considered.
+                             */
+                            anchorsToProcess.add(member.getGUID());
+
+                            if ((! deleteScope.isKnown(member.getGUID())) &&
+                                    (this.isDeletePermitted(deleteScope, member, true, forDuplicateProcessing, effectiveTime, methodName)))
+                            {
+                                List<ArchiveTarget> memberTargets = new ArrayList<>();
+
+                                this.collectArchiveTargets(userId,
+                                                           member,
+                                                           memberGUIDParameterName,
+                                                           ClassificationOrigin.PROPAGATED,
+                                                           null,
+                                                           false,
+                                                           includeLineageOnly,
+                                                           deleteScope,
+                                                           memberTargets,
+                                                           forDuplicateProcessing,
+                                                           effectiveTime,
+                                                           methodName);
+
+                                archiveTargets.addAll(0, memberTargets);
+                            }
+                        }
+                    }
+
+                    startingFrom = startingFrom + members.size();
+                    members      = this.getAnchoredMembers(userId, anchorGUID, includeLineageOnly, forDuplicateProcessing, startingFrom, effectiveTime, methodName);
+                }
+            }
+        }
+    }
+
+
+    /**
+     * Find everything that a request on an element covers: the element, the elements that are anchored to it or lie downstream of it and, if
+     * the request is cascaded, the elements nested in any of these, with everything that they cover in turn.
+     * <br>
+     * An element that the user is not permitted to delete is left out, or fails the request (see DeleteScope).  The elements beneath a
+     * nested element that is left out are not looked at, since they are only covered by the request because of that element.
+     *
+     * @param userId calling user
+     * @param entity element to start from - the user has been checked to be able to delete it
+     * @param entityGUIDParameterName name of the parameter supplying its GUID
+     * @param classificationOrigin is the archive requested on this element, or propagated to it?
+     * @param cascadedDelete should nested elements be included?
+     * @param includeLineageOnly should elements with the Memento or Promise classification be collected?
+     * @param deleteScope elements already covered by this request, and those that the user is not permitted to delete
+     * @param archiveTargets list to add to - nested elements come before the elements that they are nested in
+     * @param forLineage the request is to support lineage retrieval this means entities with the Memento classification can be returned
+     * @param forDuplicateProcessing the request is for duplicate processing and so must not deduplicate
+     * @param effectiveTime the time that the retrieved elements must be effective for (null for any time, new Date() for now)
+     * @param methodName calling method
+     * @throws InvalidParameterException one of the parameters is null or invalid
+     * @throws PropertyServerException a problem with the repositories
+     * @throws UserNotAuthorizedException the user is not permitted to make this request
+     */
+    private void collectRequestTargets(String               userId,
+                                       EntityDetail         entity,
+                                       String               entityGUIDParameterName,
+                                       ClassificationOrigin classificationOrigin,
+                                       boolean              cascadedDelete,
+                                       boolean              includeLineageOnly,
+                                       DeleteScope          deleteScope,
+                                       List<ArchiveTarget>  archiveTargets,
+                                       boolean              forLineage,
+                                       boolean              forDuplicateProcessing,
+                                       Date                 effectiveTime,
+                                       String               methodName) throws InvalidParameterException,
+                                                            PropertyServerException,
+                                                            UserNotAuthorizedException
+    {
+        final String nestedGUIDParameterName = "nestedElementGUID";
+
+        List<ArchiveTarget> elementTargets   = new ArrayList<>();
+        EntityDetail        previouslyChecked = deleteScope.getAuthorizedEntity();
+        EntityDetail        anchorEntity      = this.getRecordedGoverningAnchor(entity, methodName);
+
+        deleteScope.setAuthorizedEntity(entity);
+
+        this.collectArchiveTargets(userId,
+                                   entity,
+                                   entityGUIDParameterName,
+                                   classificationOrigin,
+                                   anchorEntity,
+                                   anchorEntity != null,
+                                   includeLineageOnly,
+                                   deleteScope,
+                                   elementTargets,
+                                   forDuplicateProcessing,
+                                   effectiveTime,
+                                   methodName);
+
+        if (anchorEntity == null)
+        {
+            this.collectUnlinkedMembers(userId, entity, includeLineageOnly, deleteScope, elementTargets, forDuplicateProcessing, effectiveTime, methodName);
+        }
+
+        if (cascadedDelete)
+        {
+            for (ArchiveTarget elementTarget : elementTargets)
+            {
+                for (NestedElement nestedElement : this.getNestedElements(userId, elementTarget.entity(), forLineage, forDuplicateProcessing, effectiveTime, methodName))
+                {
+                    EntityDetail nestedEntity = this.getPermittedNestedEntity(userId, nestedElement, deleteScope, forLineage, forDuplicateProcessing, effectiveTime, methodName);
+
+                    if (nestedEntity != null)
+                    {
+                        this.collectRequestTargets(userId,
+                                                   nestedEntity,
+                                                   nestedGUIDParameterName,
+                                                   ClassificationOrigin.PROPAGATED,
+                                                   true,
+                                                   includeLineageOnly,
+                                                   deleteScope,
+                                                   archiveTargets,
+                                                   forLineage,
+                                                   forDuplicateProcessing,
+                                                   effectiveTime,
+                                                   methodName);
+                    }
+                }
+            }
+        }
+
+        archiveTargets.addAll(elementTargets);
+        deleteScope.setAuthorizedEntity(previouslyChecked);
     }
 
 
@@ -3740,6 +4297,9 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
      * @param entityGUIDParameterName name of parameter supplying the GUID
      * @param entityTypeName unique name of the entity's type
      * @param classificationProperties properties for the classification
+     * @param cascadedDelete should the elements nested in this one be archived too?  If not, the request fails if there are any.
+     * @param strictDelete should the request fail if the user is not permitted to archive all of the elements?  If not, those elements are
+     *                     left as they are, and the rest are archived.
      * @param forLineage the request is to support lineage retrieval this means entities with the Memento classification can be returned
      * @param forDuplicateProcessing the request is for duplicate processing and so must not deduplicate
      * @param effectiveTime the time that the retrieved elements must be effective for (null for any time, new Date() for now)
@@ -3756,6 +4316,8 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
                                         String             entityGUIDParameterName,
                                         String             entityTypeName,
                                         InstanceProperties classificationProperties,
+                                        boolean            cascadedDelete,
+                                        boolean            strictDelete,
                                         boolean            forLineage,
                                         boolean            forDuplicateProcessing,
                                         Date               effectiveTime,
@@ -3766,16 +4328,37 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
         invalidParameterHandler.validateUserId(userId, methodName);
         invalidParameterHandler.validateGUID(entityGUID, entityGUIDParameterName, methodName);
 
+        EntityDetail entity = repositoryHandler.getEntityByGUID(userId,
+                                                                entityGUID,
+                                                                entityGUIDParameterName,
+                                                                entityTypeName,
+                                                                forLineage,
+                                                                forDuplicateProcessing,
+                                                                effectiveTime,
+                                                                methodName);
+
         EntityDetail anchorEntity = this.validateEntityAndAnchorForRead(userId,
-                                                                        entityGUID,
-                                                                        entityGUIDParameterName,
                                                                         entityTypeName,
+                                                                        entity,
+                                                                        entityGUIDParameterName,
                                                                         true,
                                                                         true,
                                                                         forLineage,
                                                                         forDuplicateProcessing,
                                                                         effectiveTime,
                                                                         methodName);
+
+        /*
+         * Archiving needs the same permission as deleting.
+         */
+        if ((anchorEntity != null) && (! anchorEntity.getGUID().equals(entity.getGUID())))
+        {
+            this.validateDeleteFromAnchor(userId, anchorEntity, entity, methodName);
+        }
+        else
+        {
+            securityVerifier.validateUserForElementDelete(userId, entity, repositoryHelper, serviceName, methodName);
+        }
 
         /*
          * One operation: every Memento it writes and every rename it makes carries the same lastOperationId, which
@@ -3791,11 +4374,9 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
                                          entityGUID,
                                          entityGUIDParameterName,
                                          entityTypeName,
-                                         ClassificationOrigin.ASSIGNED,
-                                         entityGUID,
                                          classificationProperties,
-                                         anchorEntity,
-                                         new ArrayList<>(),
+                                         cascadedDelete,
+                                         new DeleteScope(userId, strictDelete),
                                          forLineage,
                                          forDuplicateProcessing,
                                          effectiveTime,
@@ -3825,11 +4406,9 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
      * @param entityGUID unique identifier of object to update
      * @param entityGUIDParameterName parameter name supplying entityGUID
      * @param entityTypeName unique name of the entity's type
-     * @param classificationOrigin is this classification assigned or propagated?
-     * @param classificationOriginGUID which entity did a propagated classification originate from?
      * @param classificationProperties properties for the classification
-     * @param anchorEntity anchor entity for the bean (can be null)
-     * @param processedGUIDs list of processed GUIDs
+     * @param cascadedDelete should the elements nested in this one be archived too?  If not, the request fails if there are any.
+     * @param deleteScope elements covered by this request, and those that the user is not permitted to archive
      * @param forLineage the request is to support lineage retrieval this means entities with the Memento classification can be returned
      * @param forDuplicateProcessing the request is for duplicate processing and so must not deduplicate
      * @param effectiveTime the time that the retrieved elements must be effective for (null for any time, new Date() for now)
@@ -3845,11 +4424,9 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
                                                  String               entityGUID,
                                                  String               entityGUIDParameterName,
                                                  String               entityTypeName,
-                                                 ClassificationOrigin classificationOrigin,
-                                                 String               classificationOriginGUID,
                                                  InstanceProperties   classificationProperties,
-                                                 EntityDetail         anchorEntity,
-                                                 List<String>         processedGUIDs,
+                                                 boolean              cascadedDelete,
+                                                 DeleteScope          deleteScope,
                                                  boolean              forLineage,
                                                  boolean              forDuplicateProcessing,
                                                  Date                 effectiveTime,
@@ -3871,22 +4448,32 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
         if (targetEntity != null)
         {
             /*
-             * Pass 1: find everything to archive.
+             * Pass 1: find everything to archive.  Elements that the user is not permitted to archive are left out.
              */
             List<ArchiveTarget> archiveTargets = new ArrayList<>();
-            boolean             isAnchored     = (anchorEntity != null) && (! anchorEntity.getGUID().equals(targetEntity.getGUID()));
 
-            this.collectArchiveTargets(userId,
+            if (! cascadedDelete)
+            {
+                this.validateNoNestedElements(userId, targetEntity, null, forLineage, forDuplicateProcessing, effectiveTime);
+            }
+
+            this.collectRequestTargets(userId,
                                        targetEntity,
                                        entityGUIDParameterName,
-                                       classificationOrigin,
-                                       anchorEntity,
-                                       isAnchored,
-                                       processedGUIDs,
+                                       ClassificationOrigin.ASSIGNED,
+                                       cascadedDelete,
+                                       true,
+                                       deleteScope,
                                        archiveTargets,
+                                       forLineage,
                                        forDuplicateProcessing,
                                        effectiveTime,
                                        methodName);
+
+            if (! cascadedDelete)
+            {
+                this.validateNoOtherNestedElements(userId, targetEntity, archiveTargets, deleteScope, forLineage, forDuplicateProcessing, effectiveTime);
+            }
 
             /*
              * Pass 2: archive each element, deepest first.  The element's own type is used rather than the type
@@ -3911,19 +4498,16 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
 
                     if ((currentQualifiedName != null) && (! currentQualifiedName.contains(archivedQualifiedNameMarker)))
                     {
-                        this.updateBeanPropertyInRepository(userId,
-                                                            externalSourceGUID,
-                                                            externalSourceName,
-                                                            archiveEntityGUID,
-                                                            archiveTarget.guidParameterName(),
-                                                            archiveEntity.getType().getTypeDefGUID(),
-                                                            archiveEntityType,
-                                                            OpenMetadataProperty.QUALIFIED_NAME.name,
-                                                            currentQualifiedName + archivedSuffix,
-                                                            true,
-                                                            forDuplicateProcessing,
-                                                            effectiveTime,
-                                                            methodName);
+                        this.renameArchivedBean(userId,
+                                                externalSourceGUID,
+                                                externalSourceName,
+                                                archiveEntityGUID,
+                                                archiveTarget.guidParameterName(),
+                                                archiveEntityType,
+                                                currentQualifiedName + archivedSuffix,
+                                                forDuplicateProcessing,
+                                                effectiveTime,
+                                                methodName);
                     }
                 }
 
@@ -3939,7 +4523,7 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
                                                      OpenMetadataType.MEMENTO_CLASSIFICATION.typeGUID,
                                                      OpenMetadataType.MEMENTO_CLASSIFICATION.typeName,
                                                      archiveTarget.classificationOrigin(),
-                                                     classificationOriginGUID,
+                                                     entityGUID,
                                                      classificationProperties,
                                                      true,
                                                      forDuplicateProcessing,
@@ -4023,50 +4607,6 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
 
 
     /**
-     * Remove an entity if it is anchored to the anchor entity or any of the deleted entities.
-     *
-     * @param anchorEntityGUID original entity's anchor
-     * @param deletedEntityGUIDs entities that have been deleted
-     * @param externalSourceGUID unique identifier (guid) for the external source, or null for local.
-     * @param externalSourceName unique name for the external source.
-     * @param potentialAnchoredEntity entity to validate
-     * @param cascadedDelete     boolean indicating whether the delete request can cascade to dependent elements
-     * @param forLineage the request is to support lineage retrieval this means entities with the Memento classification can be returned
-     * @param forDuplicateProcessing the request is for duplicate processing and so must not deduplicate
-     * @param effectiveTime the time that the retrieved elements must be effective for (null for any time, new Date() for now)
-     * @param methodName calling method
-     * @throws InvalidParameterException problem with the parameters
-     * @throws PropertyServerException problem in the repository services
-     * @throws UserNotAuthorizedException calling user is not authorize to issue this request
-     */
-    public void deleteIfAppropriatelyAnchoredEntity(String       anchorEntityGUID,
-                                                    Set<String>  deletedEntityGUIDs,
-                                                    String       externalSourceGUID,
-                                                    String       externalSourceName,
-                                                    EntityProxy  potentialAnchoredEntity,
-                                                    boolean      cascadedDelete,
-                                                    boolean      forLineage,
-                                                    boolean      forDuplicateProcessing,
-                                                    Date         effectiveTime,
-                                                    String       methodName) throws InvalidParameterException,
-                                                                                    PropertyServerException,
-                                                                                    UserNotAuthorizedException
-    {
-        this.deleteIfAppropriatelyAnchoredEntity(anchorEntityGUID,
-                                                 deletedEntityGUIDs,
-                                                 externalSourceGUID,
-                                                 externalSourceName,
-                                                 potentialAnchoredEntity,
-                                                 false,
-                                                 cascadedDelete,
-                                                 forLineage,
-                                                 forDuplicateProcessing,
-                                                 effectiveTime,
-                                                 methodName);
-    }
-
-
-    /**
      * Remove an entity if it is anchored to any of the deleted entities, or if it lies downstream of the entity
      * being deleted and shares its anchor.
      * <br><br>
@@ -4079,7 +4619,7 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
      * assignment, membership, association, peer or lineage relationship is independent of the deleted element.
      *
      * @param anchorEntityGUID original entity's anchor
-     * @param deletedEntityGUIDs entities that have been deleted
+     * @param deleteScope elements covered by the request
      * @param externalSourceGUID unique identifier (guid) for the external source, or null for local.
      * @param externalSourceName unique name for the external source.
      * @param potentialAnchoredEntity entity to validate
@@ -4094,7 +4634,7 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
      * @throws UserNotAuthorizedException calling user is not authorize to issue this request
      */
     private void deleteIfAppropriatelyAnchoredEntity(String       anchorEntityGUID,
-                                                     Set<String>  deletedEntityGUIDs,
+                                                     DeleteScope  deleteScope,
                                                      String       externalSourceGUID,
                                                      String       externalSourceName,
                                                      EntityProxy  potentialAnchoredEntity,
@@ -4121,7 +4661,7 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
          * being maintained makes each element the responsibility of exactly one traversal, whichever reaches
          * it first, and removes the repeated retrieve-and-discard for the rest.
          */
-        if (deletedEntityGUIDs.contains(potentialAnchoredEntity.getGUID()))
+        if (deleteScope.isKnown(potentialAnchoredEntity.getGUID()))
         {
             return;
         }
@@ -4168,7 +4708,7 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
 
             if ((anchorIdentifiers != null) && (anchorIdentifiers.anchorGUID != null))
             {
-                boolean anchoredToDeletedEntity = deletedEntityGUIDs.contains(anchorIdentifiers.anchorGUID);
+                boolean anchoredToDeletedEntity = deleteScope.isIncluded(anchorIdentifiers.anchorGUID);
                 boolean downstreamOfSameAnchor  = (isDownstream)
                                                     && (anchorIdentifiers.anchorGUID.equals(anchorEntityGUID))
                                                     && (! entity.getGUID().equals(anchorEntityGUID));
@@ -4181,10 +4721,21 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
                  * element already deleted in this request is excluded, so the last remaining parent to go takes
                  * it.  An element anchored to an element being deleted goes regardless: its anchor is going.
                  */
-                if (anchoredToDeletedEntity
+                if ((anchoredToDeletedEntity
                         || ((downstreamOfSameAnchor)
-                                && (! this.hasOtherParent(localServerUserId, entity, deletedEntityGUIDs, forLineage, forDuplicateProcessing, effectiveTime, methodName))))
+                                && (! this.hasOtherParent(localServerUserId, entity, deleteScope.getIncludedGUIDs(), forLineage, forDuplicateProcessing, effectiveTime, methodName))))
+                        && (this.isDeletePermitted(deleteScope, entity, forLineage, forDuplicateProcessing, effectiveTime, methodName)))
                 {
+                    if (! anchoredToDeletedEntity)
+                    {
+                        this.logAttachmentActivity(localServerUserId,
+                                                   entity.getType().getTypeDefName(),
+                                                   entity.getGUID(),
+                                                   this.getRecordedAnchor(anchorIdentifiers, methodName),
+                                                   true,
+                                                   methodName);
+                    }
+
                     this.deleteAnchoredBeanInRepository(localServerUserId,
                                                         externalSourceGUID,
                                                         externalSourceName,
@@ -4196,7 +4747,7 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
                                                         null,
                                                         null,
                                                         anchorIdentifiers.anchorGUID,
-                                                        deletedEntityGUIDs,
+                                                        deleteScope,
                                                         forLineage,
                                                         forDuplicateProcessing,
                                                         effectiveTime,
@@ -4351,7 +4902,7 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
      * @param externalSourceName name of the software capability that represents the external source
      * @param anchorGUID the element being deleted, which is its own anchor
      * @param cascadedDelete can the delete cascade to dependent elements?
-     * @param deletedEntityGUIDs entities that have already been deleted in this cascade
+     * @param deleteScope elements covered by this request
      * @param forLineage the request is to support lineage retrieval
      * @param forDuplicateProcessing the request is for duplicate processing and so must not deduplicate
      * @param effectiveTime the time that the retrieved elements must be effective for
@@ -4367,7 +4918,7 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
                                                  String      externalSourceName,
                                                  String      anchorGUID,
                                                  boolean     cascadedDelete,
-                                                 Set<String> deletedEntityGUIDs,
+                                                 DeleteScope deleteScope,
                                                  boolean     forLineage,
                                                  boolean     forDuplicateProcessing,
                                                  Date        effectiveTime,
@@ -4377,6 +4928,97 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
     {
         final String memberGUIDParameterName = "anchoredMemberGUID";
 
+        List<String> nestedAnchorGUIDs = this.claimAnchoredMembers(userId, anchorGUID, deleteScope, forLineage, forDuplicateProcessing, effectiveTime, methodName);
+
+        if (nestedAnchorGUIDs == null)
+        {
+            return false;
+        }
+
+        /*
+         * The nested anchors, deepest first - see the note at the top of this loop.
+         */
+        for (int nestedAnchor = nestedAnchorGUIDs.size() - 1; nestedAnchor >= 0; nestedAnchor--)
+        {
+            String nestedAnchorGUID = nestedAnchorGUIDs.get(nestedAnchor);
+
+            /*
+             * The member is re-read because the traversal may already have removed it: deleting one member
+             * removes its own relationships, and a member that was reached that way is gone before this walk
+             * reaches it.  An ordinary read of a soft-deleted entity does not answer with null - it refuses -
+             * so the refusal is caught here rather than allowed to abandon the rest of the walk, which would
+             * leave everything after it in place and fail the caller's delete outright.
+             */
+            EntityDetail nestedAnchorEntity = null;
+
+            try
+            {
+                nestedAnchorEntity = repositoryHandler.getEntityByGUID(userId,
+                                                                       nestedAnchorGUID,
+                                                                       memberGUIDParameterName,
+                                                                       OpenMetadataType.OPEN_METADATA_ROOT.typeName,
+                                                                       forLineage,
+                                                                       forDuplicateProcessing,
+                                                                       effectiveTime,
+                                                                       methodName);
+            }
+            catch (Exception alreadyGone)
+            {
+                log.debug("Anchored member " + nestedAnchorGUID + " is no longer retrievable ("
+                                  + alreadyGone.getClass().getName() + "); the traversal has already removed it", alreadyGone);
+            }
+
+            if (nestedAnchorEntity != null)
+            {
+                this.deleteAnchoredBeanInRepository(userId,
+                                                    externalSourceGUID,
+                                                    externalSourceName,
+                                                    nestedAnchorEntity.getGUID(),
+                                                    memberGUIDParameterName,
+                                                    nestedAnchorEntity.getType().getTypeDefGUID(),
+                                                    nestedAnchorEntity.getType().getTypeDefName(),
+                                                    cascadedDelete,
+                                                    null,
+                                                    null,
+                                                    anchorGUID,
+                                                    deleteScope,
+                                                    forLineage,
+                                                    forDuplicateProcessing,
+                                                    effectiveTime,
+                                                    methodName);
+            }
+        }
+
+        return true;
+    }
+
+
+    /**
+     * Find all of the elements that are anchored to an element, directly or indirectly, and claim them for the request.  Those that the user
+     * is not permitted to delete are left out, or fail the request (see isDeletePermitted).  Nothing is deleted.
+     *
+     * @param userId calling user
+     * @param anchorGUID element whose members are required - the user has been checked to be able to delete it
+     * @param deleteScope elements covered by this request
+     * @param forLineage the request is to support lineage retrieval this means entities with the Memento classification can be returned
+     * @param forDuplicateProcessing the request is for duplicate processing and so must not deduplicate
+     * @param effectiveTime the time that the retrieved elements must be effective for (null for any time, new Date() for now)
+     * @param methodName calling method
+     * @return list of guids, with the members of an element after the element itself, or null if the repository can not answer the query
+     * @throws InvalidParameterException one of the parameters is null or invalid
+     * @throws PropertyServerException a problem with the repositories
+     * @throws UserNotAuthorizedException the user is not permitted to make this request
+     */
+    private List<String> claimAnchoredMembers(String      userId,
+                                              String      anchorGUID,
+                                              DeleteScope deleteScope,
+                                              boolean     forLineage,
+                                              boolean     forDuplicateProcessing,
+                                              Date        effectiveTime,
+                                              String      methodName) throws InvalidParameterException,
+                                                            PropertyServerException,
+                                                            UserNotAuthorizedException
+    {
         List<EntityDetail> firstPage;
 
         try
@@ -4388,7 +5030,7 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
             log.debug("Anchored members of " + anchorGUID + " can not be retrieved by query (" +
                               queryNotSupported.getClass().getName() + ": " + queryNotSupported.getMessage() +
                               "); falling back to walking the relationships", queryNotSupported);
-            return false;
+            return null;
         }
 
         /*
@@ -4450,8 +5092,18 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
                  */
                 for (EntityDetail member : members)
                 {
-                    if ((member != null) && (! currentAnchorGUID.equals(member.getGUID())) && (deletedEntityGUIDs.add(member.getGUID())))
+                    if ((member != null) && (! currentAnchorGUID.equals(member.getGUID())) && (! deleteScope.isKnown(member.getGUID())))
                     {
+                        /*
+                         * A member that the user is not permitted to delete is left in place, but any element anchored to it is
+                         * still considered.
+                         */
+                        if (this.isDeletePermitted(deleteScope, member, forLineage, forDuplicateProcessing, effectiveTime, methodName))
+                        {
+                            deleteScope.include(member.getGUID());
+                            nestedAnchorGUIDs.add(member.getGUID());
+                        }
+
                         /*
                          * Every member is queued as an anchor in its own right, and its own deletion deferred
                          * until the reverse walk, so that anything anchored to it is found first.
@@ -4467,7 +5119,6 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
                          * returns nothing, and anchorsProcessed keeps the traversal finite.
                          */
                         anchorsToProcess.add(member.getGUID());
-                        nestedAnchorGUIDs.add(member.getGUID());
                     }
                 }
 
@@ -4477,61 +5128,7 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
             }
         }
 
-        /*
-         * The nested anchors, deepest first - see the note at the top of this loop.
-         */
-        for (int nestedAnchor = nestedAnchorGUIDs.size() - 1; nestedAnchor >= 0; nestedAnchor--)
-        {
-            String nestedAnchorGUID = nestedAnchorGUIDs.get(nestedAnchor);
-
-            /*
-             * The member is re-read because the traversal may already have removed it: deleting one member
-             * removes its own relationships, and a member that was reached that way is gone before this walk
-             * reaches it.  An ordinary read of a soft-deleted entity does not answer with null - it refuses -
-             * so the refusal is caught here rather than allowed to abandon the rest of the walk, which would
-             * leave everything after it in place and fail the caller's delete outright.
-             */
-            EntityDetail nestedAnchorEntity = null;
-
-            try
-            {
-                nestedAnchorEntity = repositoryHandler.getEntityByGUID(userId,
-                                                                       nestedAnchorGUID,
-                                                                       memberGUIDParameterName,
-                                                                       OpenMetadataType.OPEN_METADATA_ROOT.typeName,
-                                                                       forLineage,
-                                                                       forDuplicateProcessing,
-                                                                       effectiveTime,
-                                                                       methodName);
-            }
-            catch (Exception alreadyGone)
-            {
-                log.debug("Anchored member " + nestedAnchorGUID + " is no longer retrievable ("
-                                  + alreadyGone.getClass().getName() + "); the traversal has already removed it", alreadyGone);
-            }
-
-            if (nestedAnchorEntity != null)
-            {
-                this.deleteAnchoredBeanInRepository(userId,
-                                                    externalSourceGUID,
-                                                    externalSourceName,
-                                                    nestedAnchorEntity.getGUID(),
-                                                    memberGUIDParameterName,
-                                                    nestedAnchorEntity.getType().getTypeDefGUID(),
-                                                    nestedAnchorEntity.getType().getTypeDefName(),
-                                                    cascadedDelete,
-                                                    null,
-                                                    null,
-                                                    anchorGUID,
-                                                    deletedEntityGUIDs,
-                                                    forLineage,
-                                                    forDuplicateProcessing,
-                                                    effectiveTime,
-                                                    methodName);
-            }
-        }
-
-        return true;
+        return nestedAnchorGUIDs;
     }
 
 
@@ -4546,6 +5143,8 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
      * @param entityTypeGUID unique identifier of the entity's type
      * @param entityTypeName unique name of the entity's type
      * @param cascadedDelete     boolean indicating whether the delete request can cascade to dependent elements
+     * @param strictDelete should the request fail if the user is not permitted to delete all of the elements that it covers?  If not, those
+     *                     elements are left in place, and the rest are deleted.
      * @param validatingPropertyName name of property to verify - or null if no verification is required
      * @param validatingPropertyValue value of property to verify
      * @param forLineage the request is to support lineage retrieval this means entities with the Memento classification can be returned
@@ -4564,6 +5163,7 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
                                        String       entityTypeGUID,
                                        String       entityTypeName,
                                        boolean      cascadedDelete,
+                                       boolean      strictDelete,
                                        String       validatingPropertyName,
                                        String       validatingPropertyValue,
                                        boolean      forLineage,
@@ -4580,7 +5180,21 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
          * it is the large deletes that are slow to begin with.  Insertion order is preserved so that the
          * sequence remains readable when debugging.
          */
-        Set<String> deletedEntityGUIDs = new LinkedHashSet<>();
+        DeleteScope deleteScope = new DeleteScope(userId, strictDelete);
+
+        if ((strictDelete) || (! cascadedDelete))
+        {
+            this.validateDeleteRequest(userId,
+                                       entityGUID,
+                                       entityGUIDParameterName,
+                                       entityTypeName,
+                                       cascadedDelete,
+                                       strictDelete,
+                                       forLineage,
+                                       forDuplicateProcessing,
+                                       effectiveTime,
+                                       methodName);
+        }
 
         /*
          * This is one operation, however far it cascades.  Starting it here stamps every instance it soft-deletes
@@ -4601,7 +5215,7 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
                                         cascadedDelete,
                                         validatingPropertyName,
                                         validatingPropertyValue,
-                                        deletedEntityGUIDs,
+                                        deleteScope,
                                         forLineage,
                                         forDuplicateProcessing,
                                         effectiveTime,
@@ -4737,7 +5351,7 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
         /*
          * Restoring an element puts back what a delete removed, so it needs the authority to delete it.
          */
-        securityVerifier.validateUserForElementDelete(userId, entity, repositoryHelper, serviceName, methodName);
+        this.validateDeleteAuthority(userId, entity, methodName);
 
         if (entity.getStatus() == InstanceStatus.DELETED)
         {
@@ -4806,7 +5420,7 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
         {
             for (EntityDetail entity : entities)
             {
-                if (entity != null)
+                if ((entity != null) && (this.isRestorePermitted(userId, deletedEntity, entity, methodName)))
                 {
                     entityGUIDs.add(entity.getGUID());
                 }
@@ -4828,25 +5442,7 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
             repositoryHandler.restoreEntity(userId, externalSourceGUID, externalSourceName, guid, methodName);
         }
 
-        List<Relationship> deletedRelationships = new ArrayList<>();
-
-        startFrom = 0;
-
-        List<Relationship> relationships = repositoryHandler.findRelationships(userId, null, null, false, null, null, null, null, null,
-                                                                               operationSearch, deletedOnly, null, null,
-                                                                               SequencingOrder.CREATION_DATE_RECENT, forDuplicateProcessing,
-                                                                               startFrom, cascadeTraversalPageSize, null, methodName);
-
-        while ((relationships != null) && (! relationships.isEmpty()))
-        {
-            deletedRelationships.addAll(relationships);
-
-            startFrom     = startFrom + relationships.size();
-            relationships = repositoryHandler.findRelationships(userId, null, null, false, null, null, null, null, null,
-                                                                operationSearch, deletedOnly, null, null,
-                                                                SequencingOrder.CREATION_DATE_RECENT, forDuplicateProcessing,
-                                                                startFrom, cascadeTraversalPageSize, null, methodName);
-        }
+        List<Relationship> deletedRelationships = this.getRelationshipsDeletedBy(userId, deletedEntity.getLastOperationId(), forDuplicateProcessing, methodName);
 
         /*
          * A relationship comes back only if both its ends are active again.  An end outside the restored graph
@@ -4924,12 +5520,19 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
                                                            startFrom, cascadeTraversalPageSize, null, methodName);
             }
 
+            List<EntityDetail> permittedEntities = new ArrayList<>();
+
             for (EntityDetail entity : archivedEntities)
             {
-                if (entity != null)
+                if ((entity != null) && (this.isRestorePermitted(userId, archivedEntity, entity, methodName)))
                 {
-                    this.restoreArchivedBean(userId, externalSourceGUID, externalSourceName, entity, archiveRootGUIDParameterName, forDuplicateProcessing, methodName);
+                    permittedEntities.add(entity);
                 }
+            }
+
+            for (EntityDetail entity : permittedEntities)
+            {
+                this.restoreArchivedBean(userId, externalSourceGUID, externalSourceName, entity, archiveRootGUIDParameterName, forDuplicateProcessing, methodName);
             }
 
             return;
@@ -4985,23 +5588,296 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
                                    ClassificationOrigin.ASSIGNED,
                                    anchorEntity,
                                    isAnchored,
-                                   new ArrayList<>(),
+                                   true,
+                                   new DeleteScope(null, false),
                                    archiveTargets,
                                    forDuplicateProcessing,
                                    null,
                                    methodName);
 
+        List<ArchiveTarget> restoreTargets = new ArrayList<>();
+
         for (ArchiveTarget archiveTarget : archiveTargets)
         {
-            EntityDetail   entity         = archiveTarget.entity();
-            Classification entityMemento  = this.getMementoClassification(entity);
+            Classification entityMemento = this.getMementoClassification(archiveTarget.entity());
 
             if ((entityMemento != null)
-                    && ((entityMemento.getClassificationOriginGUID() == null) || (entityMemento.getClassificationOriginGUID().equals(archiveRoot.getGUID()))))
+                    && ((entityMemento.getClassificationOriginGUID() == null) || (entityMemento.getClassificationOriginGUID().equals(archiveRoot.getGUID())))
+                    && (this.isRestorePermitted(userId, archivedEntity, archiveTarget.entity(), methodName)))
             {
-                this.restoreArchivedBean(userId, externalSourceGUID, externalSourceName, entity, archiveTarget.guidParameterName(), forDuplicateProcessing, methodName);
+                restoreTargets.add(archiveTarget);
             }
         }
+
+        for (ArchiveTarget restoreTarget : restoreTargets)
+        {
+            this.restoreArchivedBean(userId, externalSourceGUID, externalSourceName, restoreTarget.entity(), restoreTarget.guidParameterName(), forDuplicateProcessing, methodName);
+        }
+    }
+
+
+    /**
+     * Decide whether an element is to be restored along with the requested element.  An element that the user is not permitted to delete is
+     * logged and left as it is.
+     *
+     * @param userId calling user
+     * @param requestedEntity element that the request is for - the user has been checked to be able to restore it
+     * @param entity element that may be restored with it - this may be the requested element
+     * @param methodName calling method
+     * @return true if the element can be restored
+     * @throws PropertyServerException a problem with the security service
+     */
+    private boolean isRestorePermitted(String       userId,
+                                       EntityDetail requestedEntity,
+                                       EntityDetail entity,
+                                       String       methodName) throws PropertyServerException
+    {
+        try
+        {
+            this.validateMemberDelete(userId, requestedEntity, entity, methodName);
+
+            return true;
+        }
+        catch (UserNotAuthorizedException | InvalidParameterException refused)
+        {
+            this.logRetainedElement(userId, requestedEntity, entity, methodName);
+
+            return false;
+        }
+    }
+
+
+    /**
+     * Decide whether an element is to be deleted, archived or purged as part of a wider request.  If the user is not permitted to delete
+     * the element, the request fails if it has strictDelete set.  Otherwise, the element is left as it is.  Its anchor is about to go, and
+     * so the anchor's zones and ownership in its Anchors classification are checked, because they are used to control access to the element
+     * from now on.
+     *
+     * @param deleteScope details of the request
+     * @param entity element that may be deleted
+     * @param forLineage the request is to support lineage retrieval
+     * @param forDuplicateProcessing the request is for duplicate processing and so must not deduplicate
+     * @param effectiveTime the time that the retrieved elements must be effective for
+     * @param methodName calling method
+     * @return true if the element can be deleted
+     * @throws InvalidParameterException strictDelete is set, and the element is not visible to the user
+     * @throws PropertyServerException a problem with the security service
+     * @throws UserNotAuthorizedException strictDelete is set, and the user is not permitted to delete the element
+     */
+    private boolean isDeletePermitted(DeleteScope  deleteScope,
+                                      EntityDetail entity,
+                                      boolean      forLineage,
+                                      boolean      forDuplicateProcessing,
+                                      Date         effectiveTime,
+                                      String       methodName) throws InvalidParameterException,
+                                                                      PropertyServerException,
+                                                                      UserNotAuthorizedException
+    {
+        final String entityGUIDParameterName = "retainedElementGUID";
+
+        if (deleteScope.getUserId() == null)
+        {
+            return true;
+        }
+
+        if (deleteScope.isRetained(entity.getGUID()))
+        {
+            return false;
+        }
+
+        try
+        {
+            this.validateMemberDelete(deleteScope.getUserId(), deleteScope.getAuthorizedEntity(), entity, methodName);
+
+            return true;
+        }
+        catch (UserNotAuthorizedException | InvalidParameterException refused)
+        {
+            if (deleteScope.isStrictDelete())
+            {
+                throw refused;
+            }
+
+            deleteScope.retain(entity.getGUID());
+
+            if (deleteScope.isCheckOnly())
+            {
+                return false;
+            }
+
+            this.logRetainedElement(deleteScope.getUserId(), deleteScope.getAuthorizedEntity(), entity, methodName);
+
+            if ((entity.getStatus() != InstanceStatus.DELETED) && (this.getRecordedGoverningAnchor(entity, methodName) != null))
+            {
+                this.synchronizeAnchorsZoneMembership(entity.getGUID(),
+                                                      entityGUIDParameterName,
+                                                      entity.getType().getTypeDefName(),
+                                                      forLineage,
+                                                      forDuplicateProcessing,
+                                                      effectiveTime,
+                                                      methodName);
+            }
+
+            return false;
+        }
+    }
+
+
+    /**
+     * Check that a user is permitted to delete an element as part of a wider request.  The user has already been checked to be able to delete
+     * the authorized element, and that covers the members that are governed by the same zones and ownership.  All others are checked.
+     *
+     * @param userId calling user
+     * @param authorizedEntity element that the user can delete
+     * @param entity element to check
+     * @param methodName calling method
+     * @throws InvalidParameterException the element is not visible to the user
+     * @throws PropertyServerException a problem with the security service
+     * @throws UserNotAuthorizedException the user is not permitted to delete the element
+     */
+    private void validateMemberDelete(String       userId,
+                                      EntityDetail authorizedEntity,
+                                      EntityDetail entity,
+                                      String       methodName) throws InvalidParameterException,
+                                                                      PropertyServerException,
+                                                                      UserNotAuthorizedException
+    {
+        if ((authorizedEntity != null)
+                && ((entity.getGUID().equals(authorizedEntity.getGUID())) || (this.isGovernedWith(authorizedEntity, entity, methodName))))
+        {
+            return;
+        }
+
+        EntityDetail governingAnchor = this.getRecordedGoverningAnchor(entity, methodName);
+
+        if (governingAnchor != null)
+        {
+            this.validateAnchorEntity(userId, entity, governingAnchor, false, false, false, methodName);
+        }
+        else
+        {
+            securityVerifier.validateUserForElementRead(userId, entity, false, repositoryHelper, serviceName, methodName);
+        }
+
+        this.validateDeleteAuthority(userId, entity, methodName);
+    }
+
+
+    /**
+     * Log that an element has been left as it is because the user is not permitted to delete it.
+     *
+     * @param userId calling user
+     * @param authorizedEntity element that it would have been deleted, archived or restored with
+     * @param entity element that is left
+     * @param methodName calling method
+     */
+    private void logRetainedElement(String       userId,
+                                    EntityDetail authorizedEntity,
+                                    EntityDetail entity,
+                                    String       methodName)
+    {
+        EntityDetail relatedEntity = (authorizedEntity == null) ? entity : authorizedEntity;
+
+        auditLog.logMessage(methodName,
+                            GenericHandlersAuditCode.RETAINED_PROTECTED_ELEMENT.getMessageDefinition(methodName,
+                                                                                                     entity.getType().getTypeDefName(),
+                                                                                                     entity.getGUID(),
+                                                                                                     relatedEntity.getType().getTypeDefName(),
+                                                                                                     relatedEntity.getGUID(),
+                                                                                                     userId));
+    }
+
+
+    /**
+     * Do the zones and ownership that were used to check the requested element also govern this member?  They do not if the member has
+     * zones or ownership of its own, if it is anchored to a different element, or if the requested element is itself a member of the same
+     * anchor and overrides the anchor's zones or ownership.
+     *
+     * @param requestedEntity element that the request is for
+     * @param entity element that is being archived or restored with it
+     * @param methodName calling method
+     * @return boolean
+     */
+    private boolean isGovernedWith(EntityDetail requestedEntity,
+                                   EntityDetail entity,
+                                   String       methodName)
+    {
+        AnchorIdentifiers entityAnchor = this.getAnchorsFromAnchorsClassification(entity, methodName);
+
+        if ((this.hasOwnGovernance(entity)) || (entityAnchor == null) || (entityAnchor.anchorGUID == null))
+        {
+            return false;
+        }
+
+        if (entityAnchor.anchorGUID.equals(requestedEntity.getGUID()))
+        {
+            return true;
+        }
+
+        AnchorIdentifiers requestedAnchor = this.getAnchorsFromAnchorsClassification(requestedEntity, methodName);
+
+        return (requestedAnchor != null)
+                && (entityAnchor.anchorGUID.equals(requestedAnchor.anchorGUID))
+                && (! this.hasOwnGovernance(requestedEntity));
+    }
+
+
+    /**
+     * Change the qualified name of an element as part of archiving or restoring it.  The user has already been checked to be able to
+     * archive the element, and so does not need permission to update its properties as well.
+     *
+     * @param userId calling user
+     * @param externalSourceGUID guid of the software capability entity that represented the external source - null for local
+     * @param externalSourceName name of the software capability entity that represented the external source
+     * @param entityGUID unique identifier of the element
+     * @param entityGUIDParameterName name of the parameter supplying its GUID
+     * @param entityTypeName type of the element
+     * @param qualifiedName new qualified name
+     * @param forDuplicateProcessing the request is for duplicate processing and so must not deduplicate
+     * @param effectiveTime the time that the retrieved elements must be effective for (null for any time, new Date() for now)
+     * @param methodName calling method
+     * @throws InvalidParameterException the qualified name is already in use
+     * @throws PropertyServerException a problem updating the entity in the repositories
+     * @throws UserNotAuthorizedException the repository refused the request
+     */
+    private void renameArchivedBean(String  userId,
+                                    String  externalSourceGUID,
+                                    String  externalSourceName,
+                                    String  entityGUID,
+                                    String  entityGUIDParameterName,
+                                    String  entityTypeName,
+                                    String  qualifiedName,
+                                    boolean forDuplicateProcessing,
+                                    Date    effectiveTime,
+                                    String  methodName) throws InvalidParameterException,
+                                                               PropertyServerException,
+                                                               UserNotAuthorizedException
+    {
+        /*
+         * The current version is needed, since the classifications of a restored element have just been changed.
+         */
+        EntityDetail entity = repositoryHandler.getEntityByGUID(userId,
+                                                                entityGUID,
+                                                                entityGUIDParameterName,
+                                                                entityTypeName,
+                                                                true,
+                                                                forDuplicateProcessing,
+                                                                effectiveTime,
+                                                                methodName);
+
+        InstanceProperties updateProperties = repositoryHelper.addStringPropertyToInstance(serviceName, null, OpenMetadataProperty.QUALIFIED_NAME.name, qualifiedName, methodName);
+
+        this.validateUniqueProperties(entityGUID, entityTypeName, updateProperties, effectiveTime, methodName);
+
+        repositoryHandler.updateEntityProperties(userId,
+                                                 externalSourceGUID,
+                                                 externalSourceName,
+                                                 entityGUID,
+                                                 entity,
+                                                 entity.getType().getTypeDefGUID(),
+                                                 entityTypeName,
+                                                 this.setUpNewProperties(true, updateProperties, entity.getProperties(), entityTypeName, methodName),
+                                                 methodName);
     }
 
 
@@ -5056,19 +5932,16 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
 
             if ((qualifiedName != null) && (qualifiedName.contains(archivedQualifiedNameMarker)))
             {
-                this.updateBeanPropertyInRepository(userId,
-                                                    externalSourceGUID,
-                                                    externalSourceName,
-                                                    entity.getGUID(),
-                                                    entityGUIDParameterName,
-                                                    entity.getType().getTypeDefGUID(),
-                                                    entity.getType().getTypeDefName(),
-                                                    OpenMetadataProperty.QUALIFIED_NAME.name,
-                                                    qualifiedName.substring(0, qualifiedName.lastIndexOf(archivedQualifiedNameMarker)),
-                                                    true,
-                                                    forDuplicateProcessing,
-                                                    null,
-                                                    methodName);
+                this.renameArchivedBean(userId,
+                                        externalSourceGUID,
+                                        externalSourceName,
+                                        entity.getGUID(),
+                                        entityGUIDParameterName,
+                                        entity.getType().getTypeDefName(),
+                                        qualifiedName.substring(0, qualifiedName.lastIndexOf(archivedQualifiedNameMarker)),
+                                        forDuplicateProcessing,
+                                        null,
+                                        methodName);
             }
         }
     }
@@ -5262,7 +6135,7 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
      * @param cascadedDelete     boolean indicating whether the delete request can cascade to dependent elements
      * @param validatingPropertyName name of property to verify - or null if no verification is required
      * @param validatingPropertyValue value of property to verify
-     * @param deletedEntityGUIDs entities already deleted, or claimed for deletion, by the cascade this delete is part of
+     * @param deleteScope elements covered by the request that this delete is part of
      * @param forLineage the request is to support lineage retrieval this means entities with the Memento classification can be returned
      * @param forDuplicateProcessing the request is for duplicate processing and so must not deduplicate
      * @param effectiveTime the time that the retrieved elements must be effective for (null for any time, new Date() for now)
@@ -5281,7 +6154,7 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
                                         boolean      cascadedDelete,
                                         String       validatingPropertyName,
                                         String       validatingPropertyValue,
-                                        Set<String>  deletedEntityGUIDs,
+                                        DeleteScope  deleteScope,
                                         boolean      forLineage,
                                         boolean      forDuplicateProcessing,
                                         Date         effectiveTime,
@@ -5301,28 +6174,28 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
                                                                  effectiveTime,
                                                                  methodName);
 
-        EntityDetail anchorEntity = this.validateEntityAndAnchorForRead(userId,
-                                                                        entityTypeName,
-                                                                        entity,
-                                                                        entityGUIDParameterName,
-                                                                        true,
-                                                                        false,
-                                                                        false,
-                                                                        forLineage,
-                                                                        forDuplicateProcessing,
-                                                                        effectiveTime,
-                                                                        methodName);
+        /*
+         * An element that is deleted along with another one has already been checked (see getPermittedNestedEntity).
+         */
+        boolean isRequestedElement = (deleteScope.getAuthorizedEntity() == null);
 
-        deletedEntityGUIDs.add(entity.getGUID());
+        if (isRequestedElement)
+        {
+            this.validateElementDelete(userId, entity, entityGUIDParameterName, entityTypeName, deleteScope, forLineage, forDuplicateProcessing, effectiveTime, methodName);
+        }
+
+        EntityDetail previouslyChecked = deleteScope.getAuthorizedEntity();
+        EntityDetail anchorEntity      = this.getRecordedGoverningAnchor(entity, methodName);
+
+        deleteScope.setAuthorizedEntity(entity);
+        deleteScope.include(entity.getGUID());
 
         /*
-         * The call above has validated that the entity to delete exists.  The anchorEntity is null when the
-         * entity has no Anchors classification, and is the entity itself when it is its own anchor - which is
-         * the case for every element created through the handlers as an anchor, since they carry an Anchors
-         * classification that names no other element.  Both mean the entity is the anchor of its own graph.
+         * The anchorEntity is null when the entity has no Anchors classification, and when it is its own anchor.
+         * Both mean the entity is the anchor of its own graph.
          * Only an entity anchored to something else is deleted as a member of that other element's graph.
          */
-        if ((anchorEntity != null) && (! anchorEntity.getGUID().equals(entity.getGUID())))
+        if (anchorEntity != null)
         {
             this.deleteAnchoredBeanInRepository(userId,
                                                 externalSourceGUID,
@@ -5335,7 +6208,7 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
                                                 validatingPropertyName,
                                                 validatingPropertyValue,
                                                 anchorEntity.getGUID(),
-                                                deletedEntityGUIDs,
+                                                deleteScope,
                                                 forLineage,
                                                 forDuplicateProcessing,
                                                 effectiveTime,
@@ -5349,36 +6222,13 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
              * discovering them by descending through the relationships.  See deleteAnchoredMembersByQuery for
              * why that matters and for what happens on a repository that cannot answer the query: it returns
              * false, and the traversal below finds the members exactly as it always did.
-             *
-             * The checks that may refuse this delete are made first.  deleteAnchoredBeanInRepository makes them
-             * too, but only once the members are gone: by then a database schema with tables has been emptied
-             * and passes the check that it is empty, so a delete that should have been refused goes through.
              */
-            securityVerifier.validateUserForElementDelete(userId,
-                                                          entity,
-                                                          repositoryHelper,
-                                                          serviceName,
-                                                          methodName);
-
-            if (! cascadedDelete)
-            {
-                this.validateCascadedDelete(userId,
-                                            externalSourceGUID,
-                                            externalSourceName,
-                                            entity,
-                                            false,
-                                            deletedEntityGUIDs,
-                                            forLineage,
-                                            forDuplicateProcessing,
-                                            effectiveTime);
-            }
-
             this.deleteAnchoredMembersByQuery(userId,
                                               externalSourceGUID,
                                               externalSourceName,
                                               entity.getGUID(),
                                               cascadedDelete,
-                                              deletedEntityGUIDs,
+                                              deleteScope,
                                               forLineage,
                                               forDuplicateProcessing,
                                               effectiveTime,
@@ -5395,11 +6245,146 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
                                                 validatingPropertyName,
                                                 validatingPropertyValue,
                                                 entity.getGUID(),
-                                                deletedEntityGUIDs,
+                                                deleteScope,
                                                 forLineage,
                                                 forDuplicateProcessing,
                                                 effectiveTime,
                                                 methodName);
+        }
+
+        deleteScope.setAuthorizedEntity(previouslyChecked);
+    }
+
+
+    /**
+     * Check that the user is permitted to delete the element that a request is made on.
+     *
+     * @param userId calling user
+     * @param entity element to delete
+     * @param entityGUIDParameterName name of the parameter supplying its GUID
+     * @param entityTypeName type of the element
+     * @param deleteScope elements covered by this request
+     * @param forLineage the request is to support lineage retrieval this means entities with the Memento classification can be returned
+     * @param forDuplicateProcessing the request is for duplicate processing and so must not deduplicate
+     * @param effectiveTime the time that the retrieved elements must be effective for (null for any time, new Date() for now)
+     * @param methodName calling method
+     * @throws InvalidParameterException one of the parameters is null or invalid
+     * @throws PropertyServerException a problem with the repositories
+     * @throws UserNotAuthorizedException the user is not permitted to make this request
+     */
+    private void validateElementDelete(String       userId,
+                                       EntityDetail entity,
+                                       String       entityGUIDParameterName,
+                                       String       entityTypeName,
+                                       DeleteScope  deleteScope,
+                                       boolean      forLineage,
+                                       boolean      forDuplicateProcessing,
+                                       Date         effectiveTime,
+                                       String       methodName) throws InvalidParameterException,
+                                                            PropertyServerException,
+                                                            UserNotAuthorizedException
+    {
+        EntityDetail anchorEntity = this.validateEntityAndAnchorForRead(userId,
+                                                                        entityTypeName,
+                                                                        entity,
+                                                                        entityGUIDParameterName,
+                                                                        true,
+                                                                        true,
+                                                                        false,
+                                                                        forLineage,
+                                                                        forDuplicateProcessing,
+                                                                        effectiveTime,
+                                                                        methodName);
+
+        if ((anchorEntity == null) || (anchorEntity.getGUID().equals(entity.getGUID())))
+        {
+            securityVerifier.validateUserForElementDelete(userId, entity, repositoryHelper, serviceName, methodName);
+        }
+        else
+        {
+            this.validateDeleteFromAnchor(userId, anchorEntity, entity, methodName);
+
+            /*
+             * Nothing is reported if the anchor element is itself being deleted in the same request, since its
+             * attachments are then deleted along with it rather than being curated.
+             */
+            if (! deleteScope.isIncluded(anchorEntity.getGUID()))
+            {
+                this.logAttachmentActivity(userId, entity.getType().getTypeDefName(), entity.getGUID(), anchorEntity, true, methodName);
+            }
+        }
+    }
+
+
+    /**
+     * Check that a delete request can complete before anything is changed.  If strictDelete is set, the user must be permitted to delete
+     * everything that the request covers.  If the request is not cascaded, there must be no nested elements.
+     *
+     * @param userId calling user
+     * @param entityGUID unique identifier of the element to delete
+     * @param entityGUIDParameterName name of the parameter supplying its GUID
+     * @param entityTypeName type of the element
+     * @param cascadedDelete does the request cover nested elements?
+     * @param strictDelete should the request fail if the user is not permitted to delete all of the elements that it covers?
+     * @param forLineage the request is to support lineage retrieval this means entities with the Memento classification can be returned
+     * @param forDuplicateProcessing the request is for duplicate processing and so must not deduplicate
+     * @param effectiveTime the time that the retrieved elements must be effective for (null for any time, new Date() for now)
+     * @param methodName calling method
+     * @throws InvalidParameterException one of the parameters is null or invalid
+     * @throws PropertyServerException a problem with the repositories
+     * @throws UserNotAuthorizedException the user is not permitted to make this request
+     */
+    private void validateDeleteRequest(String  userId,
+                                        String  entityGUID,
+                                        String  entityGUIDParameterName,
+                                        String  entityTypeName,
+                                        boolean cascadedDelete,
+                                        boolean strictDelete,
+                                        boolean forLineage,
+                                        boolean forDuplicateProcessing,
+                                        Date    effectiveTime,
+                                        String  methodName) throws InvalidParameterException,
+                                                            PropertyServerException,
+                                                            UserNotAuthorizedException
+    {
+        EntityDetail entity = repositoryHandler.getEntityByGUID(userId,
+                                                                entityGUID,
+                                                                entityGUIDParameterName,
+                                                                entityTypeName,
+                                                                forLineage,
+                                                                forDuplicateProcessing,
+                                                                effectiveTime,
+                                                                methodName);
+
+        this.validateMemberDelete(userId, null, entity, methodName);
+
+        if (! cascadedDelete)
+        {
+            this.validateNoNestedElements(userId, entity, null, forLineage, forDuplicateProcessing, effectiveTime);
+        }
+
+        /*
+         * These checks have their own scope since the delete starts afresh.
+         */
+        DeleteScope         checkScope     = new DeleteScope(userId, strictDelete, true);
+        List<ArchiveTarget> requestTargets = new ArrayList<>();
+
+        this.collectRequestTargets(userId,
+                                   entity,
+                                   entityGUIDParameterName,
+                                   ClassificationOrigin.ASSIGNED,
+                                   cascadedDelete,
+                                   forLineage,
+                                   checkScope,
+                                   requestTargets,
+                                   forLineage,
+                                   forDuplicateProcessing,
+                                   effectiveTime,
+                                   methodName);
+
+        if (! cascadedDelete)
+        {
+            this.validateNoOtherNestedElements(userId, entity, requestTargets, checkScope, forLineage, forDuplicateProcessing, effectiveTime);
         }
     }
 
@@ -5450,6 +6435,7 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
                                    entityTypeGUID,
                                    entityTypeName,
                                    false,
+                                   false,
                                    forLineage,
                                    forDuplicateProcessing,
                                    effectiveTime,
@@ -5458,7 +6444,7 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
 
 
     /**
-     * Permanently remove an entity from the repository, optionally taking everything anchored to it as well.
+     * Permanently remove an entity from the repository, optionally taking everything anchored to it, or nested in it, as well.
      * <br><br>
      * A delete has always been able to cascade to anchored elements; a purge could not, and its
      * cascadedDelete flag was silently ignored.  That left anchored content behind whenever an element was
@@ -5479,7 +6465,9 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
      * @param entityGUIDParameterName name of parameter supplying the GUID
      * @param entityTypeGUID unique identifier of the entity's type
      * @param entityTypeName unique name of the entity's type
-     * @param cascadedDelete purge the elements anchored to this one as well
+     * @param cascadedDelete purge the elements anchored to this one, and those nested in it, as well
+     * @param strictDelete should the request fail if the user is not permitted to purge all of these elements?  If not, those
+     *                     elements are left in place, and the rest are purged.
      * @param forLineage the request is to support lineage retrieval
      * @param forDuplicateProcessing the request is for duplicate processing and so must not deduplicate
      * @param effectiveTime the time that the retrieved elements must be effective for
@@ -5497,6 +6485,7 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
                                       String  entityTypeGUID,
                                       String  entityTypeName,
                                       boolean cascadedDelete,
+                                      boolean strictDelete,
                                       boolean forLineage,
                                       boolean forDuplicateProcessing,
                                       Date    effectiveTime,
@@ -5518,7 +6507,7 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
 
         if (entity != null)
         {
-            securityVerifier.validateUserForElementDelete(userId, entity, repositoryHelper, serviceName, methodName);
+            this.validateDeleteAuthority(userId, entity, methodName);
 
             /*
              * An element owned by an external source can only be purged by that source, as for any other change.
@@ -5530,7 +6519,8 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
                 this.purgeAnchoredBeansInRepository(userId,
                                                     externalSourceGUID,
                                                     externalSourceName,
-                                                    entityGUID,
+                                                    entity,
+                                                    strictDelete,
                                                     forLineage,
                                                     forDuplicateProcessing,
                                                     effectiveTime,
@@ -5567,86 +6557,37 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
 
 
     /**
-     * Permanently remove everything anchored to the supplied element, deepest first.
+     * Permanently remove everything that a cascaded purge of an element extends to.  The element itself is left for the caller.
      *
      * @param userId calling user
-     * @param externalSourceGUID guid of the software capability that owns the content - null for local
-     * @param externalSourceName name of the software capability that owns the content - null for local
-     * @param anchorGUID the element whose anchored content is to be purged
-     * @param forLineage the request is to support lineage retrieval
+     * @param externalSourceGUID guid of the software capability entity that represented the external source - null for local
+     * @param externalSourceName name of the software capability entity that represented the external source
+     * @param requestedEntity element that is being purged - the user has been checked to be able to delete it
+     * @param strictDelete should the request fail if the user is not permitted to purge all of the elements?
+     * @param forLineage the request is to support lineage retrieval this means entities with the Memento classification can be returned
      * @param forDuplicateProcessing the request is for duplicate processing and so must not deduplicate
-     * @param effectiveTime the time that the retrieved elements must be effective for
+     * @param effectiveTime the time that the retrieved elements must be effective for (null for any time, new Date() for now)
      * @param methodName calling method
-     *
-     * @throws PropertyServerException a problem with the metadata store
-     * @throws UserNotAuthorizedException the requesting user is not authorized to issue this request
+     * @throws InvalidParameterException one of the parameters is null or invalid
+     * @throws PropertyServerException a problem with the repositories
+     * @throws UserNotAuthorizedException the user is not permitted to make this request
      */
-    private void purgeAnchoredBeansInRepository(String  userId,
-                                                String  externalSourceGUID,
-                                                String  externalSourceName,
-                                                String  anchorGUID,
-                                                boolean forLineage,
-                                                boolean forDuplicateProcessing,
-                                                Date    effectiveTime,
-                                                String  methodName) throws PropertyServerException,
-                                                                           UserNotAuthorizedException
+    private void purgeAnchoredBeansInRepository(String       userId,
+                                                String       externalSourceGUID,
+                                                String       externalSourceName,
+                                                EntityDetail requestedEntity,
+                                                boolean      strictDelete,
+                                                boolean      forLineage,
+                                                boolean      forDuplicateProcessing,
+                                                Date         effectiveTime,
+                                                String       methodName) throws InvalidParameterException,
+                                                            PropertyServerException,
+                                                            UserNotAuthorizedException
     {
         final String memberGUIDParameterName = "anchoredMemberGUID";
 
-        /*
-         * Discovery is breadth-first and every member is queued as an anchor in its own right, because a
-         * member does not have to be its own anchor to own a subgraph - an annotation created before
-         * annotations were shared between surveys is anchored to its survey report, which is anchored to the
-         * asset, so the chain is two anchors deep.
-         *
-         * Nothing is removed during discovery, so - unlike the delete cascade, which relies on the result set
-         * shrinking - each anchor's members are paged through with an advancing offset.
-         */
-        Deque<String>      anchorsToProcess = new ArrayDeque<>();
-        Set<String>        anchorsProcessed = new HashSet<>();
-        Set<String>        claimed          = new HashSet<>();
-        List<EntityDetail> orderedMembers   = new ArrayList<>();
-
-        anchorsToProcess.add(anchorGUID);
-        claimed.add(anchorGUID);
-
-        while (! anchorsToProcess.isEmpty())
+        for (EntityDetail memberEntity : this.getPurgeTargets(userId, requestedEntity, strictDelete, forLineage, forDuplicateProcessing, effectiveTime, methodName))
         {
-            String currentAnchorGUID = anchorsToProcess.poll();
-
-            if (! anchorsProcessed.add(currentAnchorGUID))
-            {
-                continue;
-            }
-
-            int startingFrom = 0;
-
-            List<EntityDetail> members = this.getAnchoredMembers(userId, currentAnchorGUID, true, forLineage, forDuplicateProcessing, startingFrom, effectiveTime, methodName);
-
-            while ((members != null) && (! members.isEmpty()))
-            {
-                for (EntityDetail member : members)
-                {
-                    if ((member != null) && (claimed.add(member.getGUID())))
-                    {
-                        orderedMembers.add(member);
-                        anchorsToProcess.add(member.getGUID());
-                    }
-                }
-
-                startingFrom = startingFrom + members.size();
-
-                members = this.getAnchoredMembers(userId, currentAnchorGUID, true, forLineage, forDuplicateProcessing, startingFrom, effectiveTime, methodName);
-            }
-        }
-
-        /*
-         * Deepest first, so a member is always gone before the anchor it belongs to.
-         */
-        for (int member = orderedMembers.size() - 1; member >= 0; member--)
-        {
-            EntityDetail memberEntity = orderedMembers.get(member);
-
             /*
              * A purge only succeeds on an instance that is already soft-deleted.  The member is re-read rather
              * than trusted from discovery, because the traversal may have removed it already - anything
@@ -5712,6 +6653,318 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
                                   + notPurged.getClass().getName() + ")", notPurged);
             }
         }
+    }
+
+
+    /**
+     * Find everything that a cascaded purge of an element extends to.  This covers the same elements as a cascaded delete (see
+     * collectRequestTargets), and those that an earlier delete has already soft-deleted.
+     * <br>
+     * Every element found is also looked up as an anchor in its own right, because a member does not have to be its own anchor to own a
+     * subgraph - an annotation created before annotations were shared between surveys is anchored to its survey report, which is
+     * anchored to the asset, so the chain is two anchors deep.  Nothing is removed until everything has been found.
+     *
+     * @param userId calling user
+     * @param requestedEntity element that is being purged
+     * @param strictDelete should the request fail if the user is not permitted to purge all of the elements?
+     * @param forLineage the request is to support lineage retrieval this means entities with the Memento classification can be returned
+     * @param forDuplicateProcessing the request is for duplicate processing and so must not deduplicate
+     * @param effectiveTime the time that the retrieved elements must be effective for (null for any time, new Date() for now)
+     * @param methodName calling method
+     * @return elements to purge, not including the requested element, with members before their anchors
+     * @throws InvalidParameterException one of the parameters is null or invalid
+     * @throws PropertyServerException a problem with the repositories
+     * @throws UserNotAuthorizedException the user is not permitted to make this request
+     */
+    private List<EntityDetail> getPurgeTargets(String       userId,
+                                               EntityDetail requestedEntity,
+                                               boolean      strictDelete,
+                                               boolean      forLineage,
+                                               boolean      forDuplicateProcessing,
+                                               Date         effectiveTime,
+                                               String       methodName) throws InvalidParameterException,
+                                                            PropertyServerException,
+                                                            UserNotAuthorizedException
+    {
+        LinkedList<EntityDetail>        purgeTargets         = new LinkedList<>();
+        Map<String, List<Relationship>> deletedRelationships = new HashMap<>();
+        Deque<EntityDetail>             entitiesToProcess    = new ArrayDeque<>();
+        DeleteScope                     deleteScope          = new DeleteScope(userId, strictDelete);
+
+        deleteScope.setAuthorizedEntity(requestedEntity);
+        entitiesToProcess.add(requestedEntity);
+
+        while (! entitiesToProcess.isEmpty())
+        {
+            EntityDetail       entity           = entitiesToProcess.poll();
+            Deque<String>      anchorsToProcess = new ArrayDeque<>();
+            List<EntityDetail> linkedEntities   = new ArrayList<>();
+
+            if ((entity.getStatus() == InstanceStatus.DELETED) || (! this.isVisible(userId, entity, forDuplicateProcessing, effectiveTime, methodName)))
+            {
+                deleteScope.include(entity.getGUID());
+                purgeTargets.addFirst(entity);
+                anchorsToProcess.add(entity.getGUID());
+                linkedEntities.addAll(this.getEntitiesDeletedWith(userId, entity, deletedRelationships, forDuplicateProcessing, methodName));
+            }
+            else if (! deleteScope.isIncluded(entity.getGUID()))
+            {
+                List<ArchiveTarget> requestTargets = new ArrayList<>();
+
+                this.collectRequestTargets(userId,
+                                           entity,
+                                           "purgedElementGUID",
+                                           ClassificationOrigin.PROPAGATED,
+                                           true,
+                                           forLineage,
+                                           deleteScope,
+                                           requestTargets,
+                                           forLineage,
+                                           forDuplicateProcessing,
+                                           effectiveTime,
+                                           methodName);
+
+                for (int target = requestTargets.size() - 1; target >= 0; target--)
+                {
+                    purgeTargets.addFirst(requestTargets.get(target).entity());
+                    anchorsToProcess.add(requestTargets.get(target).entity().getGUID());
+                }
+            }
+
+            /*
+             * The members of an element that is left in place are still considered.
+             */
+            Set<String> anchorsProcessed = new HashSet<>();
+
+            while (! anchorsToProcess.isEmpty())
+            {
+                String anchorGUID = anchorsToProcess.poll();
+
+                if (anchorsProcessed.add(anchorGUID))
+                {
+                    int                startingFrom = 0;
+                    List<EntityDetail> members      = this.getAnchoredMembers(userId, anchorGUID, true, forLineage, forDuplicateProcessing, startingFrom, effectiveTime, methodName);
+
+                    while ((members != null) && (! members.isEmpty()))
+                    {
+                        for (EntityDetail member : members)
+                        {
+                            if ((member != null) && (! deleteScope.isKnown(member.getGUID())))
+                            {
+                                linkedEntities.add(member);
+                            }
+                        }
+
+                        startingFrom = startingFrom + members.size();
+
+                        members = this.getAnchoredMembers(userId, anchorGUID, true, forLineage, forDuplicateProcessing, startingFrom, effectiveTime, methodName);
+                    }
+                }
+
+                for (EntityDetail linkedEntity : linkedEntities)
+                {
+                    if ((! deleteScope.isKnown(linkedEntity.getGUID())) &&
+                            ((forLineage) || ((! this.hasMementoClassification(linkedEntity)) && (! this.hasPromiseClassification(linkedEntity)))))
+                    {
+                        if (this.isDeletePermitted(deleteScope, linkedEntity, forLineage, forDuplicateProcessing, effectiveTime, methodName))
+                        {
+                            entitiesToProcess.add(linkedEntity);
+                        }
+                        else
+                        {
+                            anchorsToProcess.add(linkedEntity.getGUID());
+                        }
+                    }
+                }
+
+                linkedEntities.clear();
+            }
+        }
+
+        purgeTargets.removeIf(entity -> entity.getGUID().equals(requestedEntity.getGUID()));
+
+        return purgeTargets;
+    }
+
+
+    /**
+     * Can the relationships of an entity be followed by an ordinary request?
+     *
+     * @param userId calling user
+     * @param entity entity to test
+     * @param forDuplicateProcessing the request is for duplicate processing and so must not deduplicate
+     * @param effectiveTime the time that the entity must be effective for
+     * @param methodName calling method
+     * @return boolean
+     */
+    private boolean isVisible(String       userId,
+                              EntityDetail entity,
+                              boolean      forDuplicateProcessing,
+                              Date         effectiveTime,
+                              String       methodName)
+    {
+        final String entityGUIDParameterName = "entity.getGUID()";
+
+        try
+        {
+            return repositoryHandler.getEntityByGUID(userId,
+                                                     entity.getGUID(),
+                                                     entityGUIDParameterName,
+                                                     entity.getType().getTypeDefName(),
+                                                     true,
+                                                     forDuplicateProcessing,
+                                                     effectiveTime,
+                                                     methodName) != null;
+        }
+        catch (Exception notVisible)
+        {
+            log.debug("Element " + entity.getGUID() + " is not visible to this request", notVisible);
+            return false;
+        }
+    }
+
+
+    /**
+     * Return the elements that were soft-deleted along with an element because they were nested in it, or downstream of it.  The
+     * relationships to them were deleted in the same operation.
+     *
+     * @param userId calling user
+     * @param entity soft-deleted element
+     * @param deletedRelationships relationships already retrieved for each operation, which is added to
+     * @param forDuplicateProcessing the request is for duplicate processing and so must not deduplicate
+     * @param methodName calling method
+     * @return list of soft-deleted elements
+     * @throws PropertyServerException a problem with the repositories
+     * @throws UserNotAuthorizedException the user is not permitted to make this request
+     */
+    private List<EntityDetail> getEntitiesDeletedWith(String                          userId,
+                                                      EntityDetail                    entity,
+                                                      Map<String, List<Relationship>> deletedRelationships,
+                                                      boolean                         forDuplicateProcessing,
+                                                      String                          methodName) throws PropertyServerException,
+                                                                                                         UserNotAuthorizedException
+    {
+        List<EntityDetail> deletedEntities = new ArrayList<>();
+        String             operationId     = entity.getLastOperationId();
+
+        if ((entity.getStatus() != InstanceStatus.DELETED) || (operationId == null))
+        {
+            return deletedEntities;
+        }
+
+        if (! deletedRelationships.containsKey(operationId))
+        {
+            deletedRelationships.put(operationId, this.getRelationshipsDeletedBy(userId, operationId, forDuplicateProcessing, methodName));
+        }
+
+        AnchorIdentifiers entityAnchor = this.getAnchorsFromAnchorsClassification(entity, methodName);
+
+        for (Relationship relationship : deletedRelationships.get(operationId))
+        {
+            boolean     startsAtEnd1 = entity.getGUID().equals(relationship.getEntityOneProxy().getGUID());
+            boolean     startsAtEnd2 = entity.getGUID().equals(relationship.getEntityTwoProxy().getGUID());
+            EntityProxy otherEnd     = startsAtEnd1 ? relationship.getEntityTwoProxy() : relationship.getEntityOneProxy();
+
+            if ((startsAtEnd1 != startsAtEnd2))
+            {
+                boolean isNested     = this.isNestedElement(entity, relationship, otherEnd, startsAtEnd1 ? 2 : 1);
+                boolean isDownstream = (startsAtEnd1) && (this.isPartOfAnchoredGraph(relationship));
+
+                if ((isNested) || (isDownstream))
+                {
+                    EntityDetail otherEntity = repositoryHandler.getEntityIncludingDeleted(userId, otherEnd.getGUID(), methodName);
+
+                    if ((otherEntity != null) && (otherEntity.getStatus() == InstanceStatus.DELETED) && (operationId.equals(otherEntity.getLastOperationId())))
+                    {
+                        AnchorIdentifiers otherAnchor = this.getAnchorsFromAnchorsClassification(otherEntity, methodName);
+
+                        if ((isNested) ||
+                                ((entityAnchor != null) && (entityAnchor.anchorGUID != null) && (otherAnchor != null) && (entityAnchor.anchorGUID.equals(otherAnchor.anchorGUID))))
+                        {
+                            deletedEntities.add(otherEntity);
+                        }
+                    }
+                }
+            }
+        }
+
+        return deletedEntities;
+    }
+
+
+    /**
+     * Does this relationship link an element to one that is nested in it?  See nestingRules.
+     *
+     * @param entity element
+     * @param relationship relationship to test
+     * @param otherEnd element at the other end
+     * @param otherEndNumber end of the relationship that it is at
+     * @return boolean
+     */
+    private boolean isNestedElement(EntityDetail entity,
+                                    Relationship relationship,
+                                    EntityProxy  otherEnd,
+                                    int          otherEndNumber)
+    {
+        for (NestingRule nestingRule : this.getNestingRules(entity))
+        {
+            if ((nestingRule.nestedEnd() == otherEndNumber) &&
+                    (nestingRule.relationshipType().typeName.equals(relationship.getType().getTypeDefName())) &&
+                    (repositoryHelper.isTypeOf(serviceName, otherEnd.getType().getTypeDefName(), nestingRule.nestedType().typeName)))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+
+    /**
+     * Return all of the relationships that were soft-deleted by an operation.
+     *
+     * @param userId calling user
+     * @param operationId identifier of the operation
+     * @param forDuplicateProcessing the request is for duplicate processing and so must not deduplicate
+     * @param methodName calling method
+     * @return list of relationships
+     * @throws PropertyServerException a problem with the repositories
+     * @throws UserNotAuthorizedException the user is not permitted to make this request
+     */
+    private List<Relationship> getRelationshipsDeletedBy(String  userId,
+                                                         String  operationId,
+                                                         boolean forDuplicateProcessing,
+                                                         String  methodName) throws PropertyServerException,
+                                                                                    UserNotAuthorizedException
+    {
+        SearchProperties     operationSearch      = this.getOperationIdSearchProperties(operationId);
+        List<InstanceStatus> deletedOnly          = Collections.singletonList(InstanceStatus.DELETED);
+        List<Relationship>   deletedRelationships = new ArrayList<>();
+        int                  startFrom            = 0;
+
+        List<Relationship> relationships = repositoryHandler.findRelationships(userId, null, null, false, null, null, null, null, null,
+                                                                               operationSearch, deletedOnly, null, null,
+                                                                               SequencingOrder.CREATION_DATE_RECENT, forDuplicateProcessing,
+                                                                               startFrom, cascadeTraversalPageSize, null, methodName);
+
+        while ((relationships != null) && (! relationships.isEmpty()))
+        {
+            for (Relationship relationship : relationships)
+            {
+                if (relationship != null)
+                {
+                    deletedRelationships.add(relationship);
+                }
+            }
+
+            startFrom     = startFrom + relationships.size();
+            relationships = repositoryHandler.findRelationships(userId, null, null, false, null, null, null, null, null,
+                                                                operationSearch, deletedOnly, null, null,
+                                                                SequencingOrder.CREATION_DATE_RECENT, forDuplicateProcessing,
+                                                                startFrom, cascadeTraversalPageSize, null, methodName);
+        }
+
+        return deletedRelationships;
     }
 
 
@@ -5827,7 +7080,7 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
 
     /**
      * Delete an entity from the repository and all elements anchored to it, and any element anchored to the anchored elements
-     * that are deleted.
+     * that are deleted.  The caller has checked that the user is permitted to delete the entity.
      *
      * @param userId calling user
      * @param externalSourceGUID guid of the software capability entity that represented the external source - null for local
@@ -5840,7 +7093,7 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
      * @param validatingPropertyName name of property to verify - null if no verification is required
      * @param validatingPropertyValue value of property to verify
      * @param anchorEntityGUID unique identifier of the anchor entity
-     * @param deletedEntityGUIDs entities that have already been deleted in this cascade
+     * @param deleteScope elements covered by the request that this delete is part of
      * @param forLineage the request is to support lineage retrieval this means entities with the Memento classification can be returned
      * @param forDuplicateProcessing the request is for duplicate processing and so must not deduplicate
      * @param effectiveTime the time that the retrieved elements must be effective for (null for any time, new Date() for now)
@@ -5849,7 +7102,7 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
      * @throws PropertyServerException a problem removing the properties from the repository.
      * @throws UserNotAuthorizedException the requesting user is not authorized to issue this request.
      */
-    public void deleteAnchoredBeanInRepository(String       userId,
+    private void deleteAnchoredBeanInRepository(String       userId,
                                                String       externalSourceGUID,
                                                String       externalSourceName,
                                                String       entityGUID,
@@ -5860,7 +7113,7 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
                                                String       validatingPropertyName,
                                                String       validatingPropertyValue,
                                                String       anchorEntityGUID,
-                                               Set<String>  deletedEntityGUIDs,
+                                               DeleteScope  deleteScope,
                                                boolean      forLineage,
                                                boolean      forDuplicateProcessing,
                                                Date         effectiveTime,
@@ -5880,65 +7133,29 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
                                                                         effectiveTime,
                                                                         methodName);
 
-        EntityDetail anchorEntity = validateEntityAndAnchorForRead(userId, entityTypeName, startingEntity, entityGUIDParameterName, true, true, false, forLineage, forDuplicateProcessing, effectiveTime, methodName);
-
-        /*
-         * An entity with no Anchors classification is the anchor of its own graph, just as one that names
-         * itself as its anchor.  It reaches here when it is deleted directly, or when removing a relationship
-         * has just left it without an anchor.
-         */
-        if ((anchorEntity == null) || (anchorEntity.getGUID().equals(startingEntity.getGUID())))
-        {
-            securityVerifier.validateUserForElementDelete(userId,
-                                                          startingEntity,
-                                                          repositoryHelper,
-                                                          serviceName,
-                                                          methodName);
-        }
-        else
-        {
-            securityVerifier.validateUserForAnchorMemberDelete(userId,
-                                                               anchorEntity,
-                                                               startingEntity,
-                                                               repositoryHelper,
-                                                               serviceName,
-                                                               methodName);
-
-            /*
-             * Nothing is reported if the anchor element is itself being deleted in the same request, since its
-             * attachments are then deleted along with it rather than being curated.
-             */
-            if (! deletedEntityGUIDs.contains(anchorEntity.getGUID()))
-            {
-                this.logAttachmentActivity(userId,
-                                           startingEntity.getType().getTypeDefName(),
-                                           startingEntity.getGUID(),
-                                           anchorEntity,
-                                           true,
-                                           methodName);
-            }
-        }
-
-
         /*
          * Registered before the cascade to the dependent elements begins, so that an element anchored to this
          * one but reached through a dependent element - a digital product's connection, found through its
          * asset - is recognised as part of this delete.  If the delete is refused below the exception abandons
          * the whole cascade, so an entry for an entity that was not deleted is never acted upon.
          */
-        deletedEntityGUIDs.add(entityGUID);
+        deleteScope.include(entityGUID);
 
         /*
-         * Check that the cascaded delete option is true or there are no protected relationships present.
+         * If the delete is not cascaded, the check that there are no nested elements was made before anything was deleted
+         * (see validateDeleteRequest).
          */
-        validateCascadedDelete(userId, externalSourceGUID, externalSourceName, startingEntity, cascadedDelete, deletedEntityGUIDs, forLineage, forDuplicateProcessing, effectiveTime);
+        if (cascadedDelete)
+        {
+            this.deleteNestedBeans(userId, externalSourceGUID, externalSourceName, startingEntity, deleteScope, forLineage, forDuplicateProcessing, effectiveTime, methodName);
+        }
 
         /*
          * Each relationship is removed before the element at its far end is examined, so a far end that refuses
          * the request - one that is not effective at the requested time, for example - would leave the delete half
          * done.  Checking them all first means a refused delete changes nothing at this level.
          */
-        validateLinkedEntitiesVisible(userId, startingEntity, entityTypeName, deletedEntityGUIDs, forLineage, forDuplicateProcessing, effectiveTime, methodName);
+        validateLinkedEntitiesVisible(userId, startingEntity, entityTypeName, deleteScope, forLineage, forDuplicateProcessing, effectiveTime, methodName);
 
         /*
          * Retrieve the entities attached to this element.  Any entity that is anchored, directly or indirectly, to the anchor entity is deleted.
@@ -5992,7 +7209,7 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
                                                                  methodName);
 
             this.deleteIfAppropriatelyAnchoredEntity(anchorEntityGUID,
-                                                     deletedEntityGUIDs,
+                                                     deleteScope,
                                                      externalSourceGUID,
                                                      externalSourceName,
                                                      otherEnd,
@@ -6038,7 +7255,7 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
      * @param userId calling user
      * @param startingEntity element about to be deleted
      * @param entityTypeName type of the element about to be deleted
-     * @param deletedEntityGUIDs elements already part of this delete
+     * @param deleteScope elements already part of this delete
      * @param forLineage the request is to support lineage retrieval
      * @param forDuplicateProcessing the request is for duplicate processing and so must not deduplicate
      * @param effectiveTime the time that the retrieved elements must be effective for
@@ -6050,7 +7267,7 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
     private void validateLinkedEntitiesVisible(String       userId,
                                                EntityDetail startingEntity,
                                                String       entityTypeName,
-                                               Set<String>  deletedEntityGUIDs,
+                                               DeleteScope  deleteScope,
                                                boolean      forLineage,
                                                boolean      forDuplicateProcessing,
                                                Date         effectiveTime,
@@ -6084,7 +7301,7 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
             Relationship relationship = iterator.getNext();
             EntityProxy  linkedEntity = repositoryHandler.getOtherEnd(startingEntity.getGUID(), entityTypeName, relationship, 0, methodName);
 
-            if ((linkedEntity != null) && (! deletedEntityGUIDs.contains(linkedEntity.getGUID())))
+            if ((linkedEntity != null) && (! deleteScope.isKnown(linkedEntity.getGUID())))
             {
                 try
                 {
@@ -6118,111 +7335,165 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
 
 
     /**
-     * Check for relationships that would prevent a simple (non-cascaded) delete
+     * Delete the elements that are nested in an element.
      *
      * @param userId calling user
      * @param externalSourceGUID guid of the software capability entity that represented the external source - null for local
      * @param externalSourceName name of the software capability entity that represented the external source
-     * @param startingEntity     starting entity
-     * @param cascadedDelete     boolean indicating whether the delete request can cascade to dependent elements
-     * @param deletedEntityGUIDs entities already deleted, or claimed for deletion, by the cascade this delete is part of
+     * @param startingEntity element that is being deleted
+     * @param deleteScope elements covered by the request that this delete is part of
      * @param forLineage the request is to support lineage retrieval this means entities with the Memento classification can be returned
      * @param forDuplicateProcessing the request is for duplicate processing and so must not deduplicate
      * @param effectiveTime the time that the retrieved elements must be effective for (null for any time, new Date() for now)
-     * @throws InvalidParameterException delete not allowed
+     * @param methodName calling method
+     * @throws InvalidParameterException there are nested elements, or one of the parameters is invalid
      * @throws PropertyServerException problem with repository
      * @throws UserNotAuthorizedException problem with access
      */
-    private void validateCascadedDelete(String       userId,
-                                        String       externalSourceGUID,
-                                        String       externalSourceName,
-                                        EntityDetail startingEntity,
-                                        boolean      cascadedDelete,
-                                        Set<String>  deletedEntityGUIDs,
-                                        boolean      forLineage,
-                                        boolean      forDuplicateProcessing,
-                                        Date         effectiveTime) throws InvalidParameterException,
-                                                                           PropertyServerException,
-                                                                           UserNotAuthorizedException
+    private void deleteNestedBeans(String       userId,
+                                   String       externalSourceGUID,
+                                   String       externalSourceName,
+                                   EntityDetail startingEntity,
+                                   DeleteScope  deleteScope,
+                                   boolean      forLineage,
+                                   boolean      forDuplicateProcessing,
+                                   Date         effectiveTime,
+                                   String       methodName) throws InvalidParameterException,
+                                                                                 PropertyServerException,
+                                                                                 UserNotAuthorizedException
     {
-        if (cascadedDelete)
+        for (NestedElement nestedElement : this.getNestedElements(userId, startingEntity, forLineage, forDuplicateProcessing, effectiveTime, methodName))
         {
-            if (repositoryHelper.isTypeOf(serviceName, startingEntity.getType().getTypeDefName(), OpenMetadataType.DATABASE.typeName))
-            {
-                this.removeLinkedDatabaseSchemas(userId, externalSourceGUID, externalSourceName, startingEntity.getGUID(), deletedEntityGUIDs, forLineage, forDuplicateProcessing, effectiveTime);
-            }
-            else if (repositoryHelper.isTypeOf(serviceName, startingEntity.getType().getTypeDefName(), OpenMetadataType.FILE_FOLDER.typeName))
-            {
-                this.removeFolderContents(userId, externalSourceGUID, externalSourceName, startingEntity.getGUID(), deletedEntityGUIDs, forLineage, forDuplicateProcessing, effectiveTime);
-            }
-            else if (repositoryHelper.isTypeOf(serviceName, startingEntity.getType().getTypeDefName(), OpenMetadataType.IT_INFRASTRUCTURE.typeName))
-            {
-                this.removeDeployedAssets(userId, externalSourceGUID, externalSourceName, startingEntity.getGUID(), deletedEntityGUIDs, forLineage, forDuplicateProcessing, effectiveTime);
-            }
-            else if (repositoryHelper.isTypeOf(serviceName, startingEntity.getType().getTypeDefName(), OpenMetadataType.DATA_STRUCTURE.typeName))
-            {
-                this.removeDataStructureMembers(userId, externalSourceGUID, externalSourceName, startingEntity.getGUID(), deletedEntityGUIDs, forLineage, forDuplicateProcessing, effectiveTime);
-            }
-            else if (repositoryHelper.isTypeOf(serviceName, startingEntity.getType().getTypeDefName(), OpenMetadataType.DATA_FIELD.typeName))
-            {
-                this.removeNestedDataFields(userId, externalSourceGUID, externalSourceName, startingEntity.getGUID(), deletedEntityGUIDs, forLineage, forDuplicateProcessing, effectiveTime);
-            }
-            else if (repositoryHelper.isTypeOf(serviceName, startingEntity.getType().getTypeDefName(), OpenMetadataType.DATA_CLASS.typeName))
-            {
-                this.removeLinkedDataClasses(userId, externalSourceGUID, externalSourceName, startingEntity.getGUID(), deletedEntityGUIDs, forLineage, forDuplicateProcessing, effectiveTime);
-            }
-            else if (repositoryHelper.isTypeOf(serviceName, startingEntity.getType().getTypeDefName(), OpenMetadataType.COMMENT.typeName))
-            {
-                this.removeNestedComments(userId, externalSourceGUID, externalSourceName, startingEntity.getGUID(), deletedEntityGUIDs, forLineage, forDuplicateProcessing, effectiveTime);
-            }
-            else if (repositoryHelper.isTypeOf(serviceName, startingEntity.getType().getTypeDefName(), OpenMetadataType.COLLECTION.typeName))
-            {
-                this.removeCollectionMembers(userId, externalSourceGUID, externalSourceName, startingEntity.getGUID(), deletedEntityGUIDs, forLineage, forDuplicateProcessing, effectiveTime);
-            }
-
-            return;
+            this.deleteNestedBean(userId,
+                                  externalSourceGUID,
+                                  externalSourceName,
+                                  nestedElement,
+                                  deleteScope,
+                                  forLineage,
+                                  forDuplicateProcessing,
+                                  effectiveTime,
+                                  methodName);
         }
+    }
 
+
+    /**
+     * Check that an element does not have nested elements that would prevent a simple (non-cascaded) delete or archive.
+     *
+     * @param userId calling user
+     * @param startingEntity     starting entity
+     * @param deleteScope elements covered by the request, which are ignored (null to check for all elements)
+     * @param forLineage the request is to support lineage retrieval this means entities with the Memento classification can be returned
+     * @param forDuplicateProcessing the request is for duplicate processing and so must not deduplicate
+     * @param effectiveTime the time that the retrieved elements must be effective for (null for any time, new Date() for now)
+     * @throws InvalidParameterException there are nested elements, or one of the parameters is invalid
+     * @throws PropertyServerException problem with repository
+     * @throws UserNotAuthorizedException problem with access
+     */
+    private void validateNoNestedElements(String       userId,
+                                          EntityDetail startingEntity,
+                                          DeleteScope  deleteScope,
+                                          boolean      forLineage,
+                                          boolean      forDuplicateProcessing,
+                                          Date         effectiveTime) throws InvalidParameterException,
+                                                                                 PropertyServerException,
+                                                                                 UserNotAuthorizedException
+    {
         if (repositoryHelper.isTypeOf(serviceName, startingEntity.getType().getTypeDefName(), OpenMetadataType.ASSET.typeName))
         {
             /*
              * Note this is a special case because there is no equivalent remove method for DataSetContent relationship.
              */
-            validateNoDataSetContent(userId, startingEntity, forLineage, forDuplicateProcessing, effectiveTime);
+            validateNoDataSetContent(userId, startingEntity, deleteScope, forLineage, forDuplicateProcessing, effectiveTime);
 
             if (repositoryHelper.isTypeOf(serviceName, startingEntity.getType().getTypeDefName(), OpenMetadataType.DEPLOYED_DATABASE_SCHEMA.typeName))
             {
-                validateEmptyDatabaseSchema(userId, startingEntity, forLineage, forDuplicateProcessing, effectiveTime);
+                validateEmptyDatabaseSchema(userId, startingEntity, deleteScope, forLineage, forDuplicateProcessing, effectiveTime);
             }
             else if (repositoryHelper.isTypeOf(serviceName, startingEntity.getType().getTypeDefName(), OpenMetadataType.FILE_FOLDER.typeName))
             {
-                validateEmptyFolder(userId, startingEntity, forLineage, forDuplicateProcessing, effectiveTime);
+                validateEmptyFolder(userId, startingEntity, deleteScope, forLineage, forDuplicateProcessing, effectiveTime);
             }
             else if (repositoryHelper.isTypeOf(serviceName, startingEntity.getType().getTypeDefName(), OpenMetadataType.IT_INFRASTRUCTURE.typeName))
             {
-                validateNoDeployedAssets(userId, startingEntity, forLineage, forDuplicateProcessing, effectiveTime);
+                validateNoDeployedAssets(userId, startingEntity, deleteScope, forLineage, forDuplicateProcessing, effectiveTime);
             }
         }
         else if (repositoryHelper.isTypeOf(serviceName, startingEntity.getType().getTypeDefName(), OpenMetadataType.COMMENT.typeName))
         {
-            validateNoNestedComments(userId, startingEntity, forLineage, forDuplicateProcessing, effectiveTime);
+            validateNoNestedComments(userId, startingEntity, deleteScope, forLineage, forDuplicateProcessing, effectiveTime);
         }
         else if (repositoryHelper.isTypeOf(serviceName, startingEntity.getType().getTypeDefName(), OpenMetadataType.COLLECTION.typeName))
         {
-            validateNoCollectionMembers(userId, startingEntity, forLineage, forDuplicateProcessing, effectiveTime);
+            validateNoCollectionMembers(userId, startingEntity, deleteScope, forLineage, forDuplicateProcessing, effectiveTime);
         }
         else if (repositoryHelper.isTypeOf(serviceName, startingEntity.getType().getTypeDefName(), OpenMetadataType.DATA_STRUCTURE.typeName))
         {
-            validateNoMemberDataFields(userId, startingEntity, forLineage, forDuplicateProcessing, effectiveTime);
+            validateNoMemberDataFields(userId, startingEntity, deleteScope, forLineage, forDuplicateProcessing, effectiveTime);
         }
         else if (repositoryHelper.isTypeOf(serviceName, startingEntity.getType().getTypeDefName(), OpenMetadataType.DATA_FIELD.typeName))
         {
-            validateNoNestedDataFields(userId, startingEntity, forLineage, forDuplicateProcessing, effectiveTime);
+            validateNoNestedDataFields(userId, startingEntity, deleteScope, forLineage, forDuplicateProcessing, effectiveTime);
         }
         else if (repositoryHelper.isTypeOf(serviceName, startingEntity.getType().getTypeDefName(), OpenMetadataType.DATA_CLASS.typeName))
         {
-            validateNoDependentDataClasses(userId, startingEntity, forLineage, forDuplicateProcessing, effectiveTime);
+            validateNoDependentDataClasses(userId, startingEntity, deleteScope, forLineage, forDuplicateProcessing, effectiveTime);
         }
+    }
+
+
+    /**
+     * Check that the anchored elements that a simple (non-cascaded) request covers do not have nested elements that it does not cover.  Nested
+     * elements that are to be left in place, because the user is not permitted to delete them, are ignored.
+     *
+     * @param userId calling user
+     * @param requestedEntity element that the request is for, which has already been checked (see validateNoNestedElements)
+     * @param requestTargets elements that the request covers
+     * @param deleteScope elements covered by the request
+     * @param forLineage the request is to support lineage retrieval this means entities with the Memento classification can be returned
+     * @param forDuplicateProcessing the request is for duplicate processing and so must not deduplicate
+     * @param effectiveTime the time that the retrieved elements must be effective for (null for any time, new Date() for now)
+     * @throws InvalidParameterException there are nested elements, or one of the parameters is invalid
+     * @throws PropertyServerException problem with repository
+     * @throws UserNotAuthorizedException problem with access
+     */
+    private void validateNoOtherNestedElements(String              userId,
+                                               EntityDetail        requestedEntity,
+                                               List<ArchiveTarget> requestTargets,
+                                               DeleteScope         deleteScope,
+                                               boolean             forLineage,
+                                               boolean             forDuplicateProcessing,
+                                               Date                effectiveTime) throws InvalidParameterException,
+                                                                                 PropertyServerException,
+                                                                                 UserNotAuthorizedException
+    {
+        for (ArchiveTarget requestTarget : requestTargets)
+        {
+            EntityDetail entity = requestTarget.entity();
+
+            /*
+             * An element that is only visible to lineage requests is not checked by any other request.
+             */
+            if ((! entity.getGUID().equals(requestedEntity.getGUID())) &&
+                    ((forLineage) || ((! this.hasMementoClassification(entity)) && (! this.hasPromiseClassification(entity)))))
+            {
+                this.validateNoNestedElements(userId, entity, deleteScope, forLineage, forDuplicateProcessing, effectiveTime);
+            }
+        }
+    }
+
+
+    /**
+     * Is this element already dealt with by the request?
+     *
+     * @param deleteScope elements covered by the request (null if this is not to be considered)
+     * @param entity element to test
+     * @return boolean
+     */
+    private boolean isCoveredByRequest(DeleteScope deleteScope,
+                                       EntityProxy entity)
+    {
+        return (deleteScope != null) && (deleteScope.isKnown(entity.getGUID()));
     }
 
 
@@ -6288,61 +7559,238 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
 
 
     /**
-     * Delete an element that is nested in an element that is being deleted, and everything beneath it, unless it is an
-     * element that the delete must retain (see isRetainedForLineage).
+     * Describes elements that are nested in another element, without being anchored to it.
+     *
+     * @param elementType type of the element
+     * @param relationshipType relationship to its nested elements
+     * @param nestedEnd end of the relationship that the nested elements are at
+     * @param nestedType type of the nested elements
+     */
+    private record NestingRule(OpenMetadataType elementType,
+                               OpenMetadataType relationshipType,
+                               int              nestedEnd,
+                               OpenMetadataType nestedType) {}
+
+
+    /**
+     * An element that is nested in another element.
+     *
+     * @param guid unique identifier
+     * @param type type used to locate it
+     */
+    private record NestedElement(String guid, OpenMetadataType type) {}
+
+
+    /**
+     * The elements that a cascaded request extends to.  An element only uses the rules for the first of the element types that it matches.
+     */
+    private static final List<NestingRule> nestingRules = List.of(
+            new NestingRule(OpenMetadataType.DATABASE, OpenMetadataType.DATA_SET_CONTENT_RELATIONSHIP, 1, OpenMetadataType.DEPLOYED_DATABASE_SCHEMA),
+            new NestingRule(OpenMetadataType.FILE_FOLDER, OpenMetadataType.NESTED_FILE_RELATIONSHIP, 2, OpenMetadataType.DATA_FILE),
+            new NestingRule(OpenMetadataType.FILE_FOLDER, OpenMetadataType.FOLDER_HIERARCHY_RELATIONSHIP, 2, OpenMetadataType.FILE_FOLDER),
+            new NestingRule(OpenMetadataType.IT_INFRASTRUCTURE, OpenMetadataType.DEPLOYED_ON_RELATIONSHIP, 1, OpenMetadataType.ASSET),
+            new NestingRule(OpenMetadataType.DATA_STRUCTURE, OpenMetadataType.MEMBER_DATA_FIELD_RELATIONSHIP, 2, OpenMetadataType.DATA_FIELD),
+            new NestingRule(OpenMetadataType.DATA_FIELD, OpenMetadataType.NESTED_DATA_FIELD_RELATIONSHIP, 2, OpenMetadataType.DATA_FIELD),
+            new NestingRule(OpenMetadataType.DATA_CLASS, OpenMetadataType.DATA_CLASS_COMPOSITION_RELATIONSHIP, 2, OpenMetadataType.DATA_CLASS),
+            new NestingRule(OpenMetadataType.DATA_CLASS, OpenMetadataType.DATA_VALUE_HIERARCHY_RELATIONSHIP, 2, OpenMetadataType.DATA_CLASS),
+            new NestingRule(OpenMetadataType.COMMENT, OpenMetadataType.ATTACHED_COMMENT_RELATIONSHIP, 2, OpenMetadataType.COMMENT),
+            new NestingRule(OpenMetadataType.COLLECTION, OpenMetadataType.COLLECTION_MEMBERSHIP_RELATIONSHIP, 2, OpenMetadataType.REFERENCEABLE));
+
+
+    /**
+     * Return the nesting rules that apply to an element.
+     *
+     * @param entity element
+     * @return list of rules - empty if elements of this type do not have nested elements
+     */
+    private List<NestingRule> getNestingRules(EntityDetail entity)
+    {
+        for (NestingRule firstRule : nestingRules)
+        {
+            if (repositoryHelper.isTypeOf(serviceName, entity.getType().getTypeDefName(), firstRule.elementType().typeName))
+            {
+                return nestingRules.stream().filter(nestingRule -> nestingRule.elementType() == firstRule.elementType()).toList();
+            }
+        }
+
+        return Collections.emptyList();
+    }
+
+
+    /**
+     * Return the elements that are nested in an element.  These are the ones that a cascaded delete or archive takes with it.
      *
      * @param userId calling user
-     * @param externalSourceGUID unique identifier of software capability representing the caller
-     * @param externalSourceName unique name of software capability representing the caller
-     * @param nestedEntityGUID unique identifier of the nested element
-     * @param nestedEntityGUIDParameterName parameter name supplying the unique identifier
-     * @param nestedEntityTypeGUID unique identifier of the nested element's type
-     * @param nestedEntityTypeName name of the nested element's type
-     * @param deletedEntityGUIDs entities already deleted, or claimed for deletion, by the cascade this delete is part of
+     * @param entity element to start from
      * @param forLineage the request is to support lineage retrieval this means entities with the Memento classification can be returned
      * @param forDuplicateProcessing the request is for duplicate processing and so must not deduplicate
      * @param effectiveTime the time that the retrieved elements must be effective for (null for any time, new Date() for now)
      * @param methodName calling method
-     *
-     * @throws InvalidParameterException one of the parameters is null or invalid.
-     * @throws PropertyServerException a problem retrieving information from the property server(s).
-     * @throws UserNotAuthorizedException the requesting user is not authorized to issue this request.
+     * @return list of nested elements - all are found before any are deleted, so that a delete does not disturb the paging
+     * @throws InvalidParameterException one of the parameters is null or invalid
+     * @throws PropertyServerException a problem with the repositories
+     * @throws UserNotAuthorizedException the user is not permitted to make this request
      */
-    private void deleteNestedBean(String      userId,
-                                  String      externalSourceGUID,
-                                  String      externalSourceName,
-                                  String      nestedEntityGUID,
-                                  String      nestedEntityGUIDParameterName,
-                                  String      nestedEntityTypeGUID,
-                                  String      nestedEntityTypeName,
-                                  Set<String> deletedEntityGUIDs,
-                                  boolean     forLineage,
-                                  boolean     forDuplicateProcessing,
-                                  Date        effectiveTime,
-                                  String      methodName) throws InvalidParameterException,
-                                                                 PropertyServerException,
-                                                                 UserNotAuthorizedException
+    private List<NestedElement> getNestedElements(String       userId,
+                                                  EntityDetail entity,
+                                                  boolean      forLineage,
+                                                  boolean      forDuplicateProcessing,
+                                                  Date         effectiveTime,
+                                                  String       methodName) throws InvalidParameterException,
+                                                            PropertyServerException,
+                                                            UserNotAuthorizedException
     {
-        if (! this.isRetainedForLineage(userId,
-                                        nestedEntityGUID,
-                                        nestedEntityGUIDParameterName,
-                                        nestedEntityTypeName,
-                                        forLineage,
-                                        forDuplicateProcessing,
-                                        effectiveTime,
-                                        methodName))
+        List<NestedElement> nestedElements = new ArrayList<>();
+
+        for (NestingRule nestingRule : this.getNestingRules(entity))
+        {
+            RepositoryRelationshipsIterator iterator = new RepositoryRelationshipsIterator(repositoryHandler,
+                                                                                           invalidParameterHandler,
+                                                                                           userId,
+                                                                                           entity.getGUID(),
+                                                                                           nestingRule.elementType().typeName,
+                                                                                           nestingRule.relationshipType().typeGUID,
+                                                                                           nestingRule.relationshipType().typeName,
+                                                                                           nestingRule.nestedEnd(),
+                                                                                           null,
+                                                                                           null,
+                                                                                           SequencingOrder.CREATION_DATE_RECENT,
+                                                                                           null,
+                                                                                           forLineage,
+                                                                                           forDuplicateProcessing,
+                                                                                           0,
+                                                                                           0,
+                                                                                           effectiveTime,
+                                                                                           methodName);
+
+            while (iterator.moreToReceive())
+            {
+                Relationship relationship = iterator.getNext();
+
+                if (relationship != null)
+                {
+                    EntityProxy nestedEntity = (nestingRule.nestedEnd() == 1) ? relationship.getEntityOneProxy() : relationship.getEntityTwoProxy();
+
+                    /*
+                     * DataSetContent links a database to more than its schemas.
+                     */
+                    if ((nestingRule.relationshipType() != OpenMetadataType.DATA_SET_CONTENT_RELATIONSHIP) ||
+                            (repositoryHelper.isTypeOf(serviceName, nestedEntity.getType().getTypeDefName(), nestingRule.nestedType().typeName)))
+                    {
+                        nestedElements.add(new NestedElement(nestedEntity.getGUID(), nestingRule.nestedType()));
+                    }
+                }
+            }
+        }
+
+        return nestedElements;
+    }
+
+
+    /**
+     * Retrieve an element that is nested in an element that is being deleted or archived.
+     *
+     * @param userId calling user
+     * @param nestedElement nested element
+     * @param deleteScope elements covered by the request
+     * @param forLineage the request is to support lineage retrieval this means entities with the Memento classification can be returned
+     * @param forDuplicateProcessing the request is for duplicate processing and so must not deduplicate
+     * @param effectiveTime the time that the retrieved elements must be effective for (null for any time, new Date() for now)
+     * @param methodName calling method
+     * @return entity, or null if it is not to be deleted: it is already covered by the request, the user is not permitted to delete it, or it is
+     *         an element that a delete must retain (see isRetainedForLineage)
+     * @throws InvalidParameterException one of the parameters is null or invalid
+     * @throws PropertyServerException a problem with the repositories
+     * @throws UserNotAuthorizedException the user is not permitted to make this request
+     */
+    private EntityDetail getPermittedNestedEntity(String        userId,
+                                                  NestedElement nestedElement,
+                                                  DeleteScope   deleteScope,
+                                                  boolean       forLineage,
+                                                  boolean       forDuplicateProcessing,
+                                                  Date          effectiveTime,
+                                                  String        methodName) throws InvalidParameterException,
+                                                            PropertyServerException,
+                                                            UserNotAuthorizedException
+    {
+        final String nestedGUIDParameterName = "nestedElementGUID";
+
+        if ((deleteScope.isKnown(nestedElement.guid())) ||
+                (this.isRetainedForLineage(userId,
+                                           nestedElement.guid(),
+                                           nestedGUIDParameterName,
+                                           nestedElement.type().typeName,
+                                           forLineage,
+                                           forDuplicateProcessing,
+                                           effectiveTime,
+                                           methodName)))
+        {
+            return null;
+        }
+
+        EntityDetail nestedEntity = repositoryHandler.getEntityByGUID(userId,
+                                                                      nestedElement.guid(),
+                                                                      nestedGUIDParameterName,
+                                                                      nestedElement.type().typeName,
+                                                                      forLineage,
+                                                                      forDuplicateProcessing,
+                                                                      effectiveTime,
+                                                                      methodName);
+
+        if ((nestedEntity != null) &&
+                (this.isDeletePermitted(deleteScope, nestedEntity, forLineage, forDuplicateProcessing, effectiveTime, methodName)))
+        {
+            return nestedEntity;
+        }
+
+        return null;
+    }
+
+
+    /**
+     * Delete an element that is nested in an element that is being deleted, and everything beneath it, unless the user is not permitted to
+     * delete it, or it is an element that the delete must retain (see isRetainedForLineage).
+     *
+     * @param userId calling user
+     * @param externalSourceGUID guid of the software capability entity that represented the external source - null for local
+     * @param externalSourceName name of the software capability entity that represented the external source
+     * @param nestedElement nested element
+     * @param deleteScope elements covered by the request
+     * @param forLineage the request is to support lineage retrieval this means entities with the Memento classification can be returned
+     * @param forDuplicateProcessing the request is for duplicate processing and so must not deduplicate
+     * @param effectiveTime the time that the retrieved elements must be effective for (null for any time, new Date() for now)
+     * @param methodName calling method
+     * @throws InvalidParameterException one of the parameters is null or invalid
+     * @throws PropertyServerException a problem with the repositories
+     * @throws UserNotAuthorizedException the user is not permitted to make this request
+     */
+    private void deleteNestedBean(String        userId,
+                                  String        externalSourceGUID,
+                                  String        externalSourceName,
+                                  NestedElement nestedElement,
+                                  DeleteScope   deleteScope,
+                                  boolean       forLineage,
+                                  boolean       forDuplicateProcessing,
+                                  Date          effectiveTime,
+                                  String        methodName) throws InvalidParameterException,
+                                                            PropertyServerException,
+                                                            UserNotAuthorizedException
+    {
+        final String nestedGUIDParameterName = "nestedElementGUID";
+
+        if (this.getPermittedNestedEntity(userId, nestedElement, deleteScope, forLineage, forDuplicateProcessing, effectiveTime, methodName) != null)
         {
             this.deleteBeanInRepository(userId,
                                         externalSourceGUID,
                                         externalSourceName,
-                                        nestedEntityGUID,
-                                        nestedEntityGUIDParameterName,
-                                        nestedEntityTypeGUID,
-                                        nestedEntityTypeName,
+                                        nestedElement.guid(),
+                                        nestedGUIDParameterName,
+                                        nestedElement.type().typeGUID,
+                                        nestedElement.type().typeName,
                                         true,
                                         null,
                                         null,
-                                        deletedEntityGUIDs,
+                                        deleteScope,
                                         forLineage,
                                         forDuplicateProcessing,
                                         effectiveTime,
@@ -6352,687 +7800,11 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
 
 
     /**
-     * Remove any database schemas connected to the database asset by the DataSetContent relationship.
-     * This is because the database schemas are not anchored to the database
-     *
-     * @param userId calling user
-     * @param externalSourceGUID unique identifier of software capability representing the caller
-     * @param externalSourceName unique name of software capability representing the caller
-     * @param databaseGUID unique identifier for database asset
-     * @param deletedEntityGUIDs entities already deleted, or claimed for deletion, by the cascade this delete is part of
-     * @param forLineage the request is to support lineage retrieval this means entities with the Memento classification can be returned
-     * @param forDuplicateProcessing the request is for duplicate processing and so must not deduplicate
-     * @param effectiveTime the time that the retrieved elements must be effective for (null for any time, new Date() for now)
-     *
-     * @throws InvalidParameterException one of the parameters is null or invalid.
-     * @throws PropertyServerException a problem retrieving information from the property server(s).
-     * @throws UserNotAuthorizedException the requesting user is not authorized to issue this request.
-     */
-    private void removeLinkedDatabaseSchemas(String  userId,
-                                            String  externalSourceGUID,
-                                            String  externalSourceName,
-                                            String  databaseGUID,
-                                            Set<String> deletedEntityGUIDs,
-                                            boolean forLineage,
-                                            boolean forDuplicateProcessing,
-                                            Date    effectiveTime) throws InvalidParameterException,
-                                                                          PropertyServerException,
-                                                                          UserNotAuthorizedException
-    {
-        final String methodName = "removeLinkedDatabaseSchemas";
-
-        RepositoryRelationshipsIterator iterator = new RepositoryRelationshipsIterator(repositoryHandler,
-                                                                                       invalidParameterHandler,
-                                                                                       userId,
-                                                                                       databaseGUID,
-                                                                                       OpenMetadataType.DATABASE.typeName,
-                                                                                       OpenMetadataType.DATA_SET_CONTENT_RELATIONSHIP.typeGUID,
-                                                                                       OpenMetadataType.DATA_SET_CONTENT_RELATIONSHIP.typeName,
-                                                                                       1,
-                                                                                       null,
-                                                                                       null,
-                                                                                       SequencingOrder.CREATION_DATE_RECENT,
-                                                                                       null,
-                                                                                       forLineage,
-                                                                                       forDuplicateProcessing,
-                                                                                       0,
-                                                                                       0,
-                                                                                       effectiveTime,
-                                                                                       methodName);
-
-        while (iterator.moreToReceive())
-        {
-            Relationship relationship = iterator.getNext();
-
-            if ((relationship != null) && (repositoryHelper.isTypeOf(serviceName,
-                                                                     relationship.getEntityOneProxy().getType().getTypeDefName(),
-                                                                     OpenMetadataType.DEPLOYED_DATABASE_SCHEMA.typeName)))
-            {
-                final String elementGUIDParameterName = "relationship.getEntityOneProxy().getGUID()";
-
-                this.deleteNestedBean(userId,
-                                      externalSourceGUID,
-                                      externalSourceName,
-                                      relationship.getEntityOneProxy().getGUID(),
-                                      elementGUIDParameterName,
-                                      OpenMetadataType.DEPLOYED_DATABASE_SCHEMA.typeGUID,
-                                      OpenMetadataType.DEPLOYED_DATABASE_SCHEMA.typeName,
-                                      deletedEntityGUIDs,
-                                      forLineage,
-                                      forDuplicateProcessing,
-                                      effectiveTime,
-                                      methodName);
-            }
-        }
-    }
-
-
-    /**
-     * Remove any data classes connected to the data class by the DataClassComposition or DataClassHierarchy relationships.
-     *
-     * @param userId calling user
-     * @param externalSourceGUID unique identifier of software capability representing the caller
-     * @param externalSourceName unique name of software capability representing the caller
-     * @param dataClassGUID unique identifier for glossary
-     * @param deletedEntityGUIDs entities already deleted, or claimed for deletion, by the cascade this delete is part of
-     * @param forLineage the request is to support lineage retrieval this means entities with the Memento classification can be returned
-     * @param forDuplicateProcessing the request is for duplicate processing and so must not deduplicate
-     * @param effectiveTime the time that the retrieved elements must be effective for (null for any time, new Date() for now)
-     *
-     * @throws InvalidParameterException one of the parameters is null or invalid.
-     * @throws PropertyServerException a problem retrieving information from the property server(s).
-     * @throws UserNotAuthorizedException the requesting user is not authorized to issue this request.
-     */
-    private void removeLinkedDataClasses(String  userId,
-                                        String  externalSourceGUID,
-                                        String  externalSourceName,
-                                        String  dataClassGUID,
-                                        Set<String> deletedEntityGUIDs,
-                                        boolean forLineage,
-                                        boolean forDuplicateProcessing,
-                                        Date    effectiveTime) throws InvalidParameterException,
-                                                                          PropertyServerException,
-                                                                          UserNotAuthorizedException
-    {
-        final String methodName = "removeLinkedDataClasses";
-
-        RepositoryRelationshipsIterator iterator = new RepositoryRelationshipsIterator(repositoryHandler,
-                                                                                       invalidParameterHandler,
-                                                                                       userId,
-                                                                                       dataClassGUID,
-                                                                                       OpenMetadataType.DATA_CLASS.typeName,
-                                                                                       OpenMetadataType.DATA_CLASS_COMPOSITION_RELATIONSHIP.typeGUID,
-                                                                                       OpenMetadataType.DATA_CLASS_COMPOSITION_RELATIONSHIP.typeName,
-                                                                                       2,
-                                                                                       null,
-                                                                                       null,
-                                                                                       SequencingOrder.CREATION_DATE_RECENT,
-                                                                                       null,
-                                                                                       forLineage,
-                                                                                       forDuplicateProcessing,
-                                                                                       0,
-                                                                                       0,
-                                                                                       effectiveTime,
-                                                                                       methodName);
-
-        while (iterator.moreToReceive())
-        {
-            Relationship relationship = iterator.getNext();
-
-            if (relationship != null)
-            {
-                final String elementGUIDParameterName = "dataClass.getGUID()";
-
-                this.deleteNestedBean(userId,
-                                      externalSourceGUID,
-                                      externalSourceName,
-                                      relationship.getEntityTwoProxy().getGUID(),
-                                      elementGUIDParameterName,
-                                      OpenMetadataType.DATA_CLASS.typeGUID,
-                                      OpenMetadataType.DATA_CLASS.typeName,
-                                      deletedEntityGUIDs,
-                                      forLineage,
-                                      forDuplicateProcessing,
-                                      effectiveTime,
-                                      methodName);
-            }
-        }
-
-        iterator = new RepositoryRelationshipsIterator(repositoryHandler,
-                                                       invalidParameterHandler,
-                                                       userId,
-                                                       dataClassGUID,
-                                                       OpenMetadataType.DATA_CLASS.typeName,
-                                                       OpenMetadataType.DATA_VALUE_HIERARCHY_RELATIONSHIP.typeGUID,
-                                                       OpenMetadataType.DATA_VALUE_HIERARCHY_RELATIONSHIP.typeName,
-                                                       2,
-                                                       null,
-                                                       null,
-                                                       SequencingOrder.CREATION_DATE_RECENT,
-                                                       null,
-                                                       forLineage,
-                                                       forDuplicateProcessing,
-                                                       0,
-                                                       0,
-                                                       effectiveTime,
-                                                       methodName);
-
-        while (iterator.moreToReceive())
-        {
-            Relationship relationship = iterator.getNext();
-
-            if (relationship != null)
-            {
-                final String elementGUIDParameterName = "dataClass.getGUID()";
-
-                this.deleteNestedBean(userId,
-                                      externalSourceGUID,
-                                      externalSourceName,
-                                      relationship.getEntityTwoProxy().getGUID(),
-                                      elementGUIDParameterName,
-                                      OpenMetadataType.DATA_CLASS.typeGUID,
-                                      OpenMetadataType.DATA_CLASS.typeName,
-                                      deletedEntityGUIDs,
-                                      forLineage,
-                                      forDuplicateProcessing,
-                                      effectiveTime,
-                                      methodName);
-            }
-        }
-    }
-
-
-    /**
-     * Remove any files and folders connected to the folder by the NestedFile or FolderHierarchy relationships.
-     *
-     * @param userId calling user
-     * @param externalSourceGUID unique identifier of software capability representing the caller
-     * @param externalSourceName unique name of software capability representing the caller
-     * @param glossaryGUID unique identifier for glossary
-     * @param deletedEntityGUIDs entities already deleted, or claimed for deletion, by the cascade this delete is part of
-     * @param forLineage the request is to support lineage retrieval this means entities with the Memento classification can be returned
-     * @param forDuplicateProcessing the request is for duplicate processing and so must not deduplicate
-     * @param effectiveTime the time that the retrieved elements must be effective for (null for any time, new Date() for now)
-     *
-     * @throws InvalidParameterException one of the parameters is null or invalid.
-     * @throws PropertyServerException a problem retrieving information from the property server(s).
-     * @throws UserNotAuthorizedException the requesting user is not authorized to issue this request.
-     */
-    private void removeFolderContents(String  userId,
-                                     String  externalSourceGUID,
-                                     String  externalSourceName,
-                                     String  glossaryGUID,
-                                     Set<String> deletedEntityGUIDs,
-                                     boolean forLineage,
-                                     boolean forDuplicateProcessing,
-                                     Date    effectiveTime) throws InvalidParameterException,
-                                                                   PropertyServerException,
-                                                                   UserNotAuthorizedException
-    {
-        final String methodName = "removeFolderContents";
-
-        RepositoryRelationshipsIterator iterator = new RepositoryRelationshipsIterator(repositoryHandler,
-                                                                                       invalidParameterHandler,
-                                                                                       userId,
-                                                                                       glossaryGUID,
-                                                                                       OpenMetadataType.FILE_FOLDER.typeName,
-                                                                                       OpenMetadataType.NESTED_FILE_RELATIONSHIP.typeGUID,
-                                                                                       OpenMetadataType.NESTED_FILE_RELATIONSHIP.typeName,
-                                                                                       2,
-                                                                                       null,
-                                                                                       null,
-                                                                                       SequencingOrder.CREATION_DATE_RECENT,
-                                                                                       null,
-                                                                                       forLineage,
-                                                                                       forDuplicateProcessing,
-                                                                                       0,
-                                                                                       0,
-                                                                                       effectiveTime,
-                                                                                       methodName);
-
-        while (iterator.moreToReceive())
-        {
-            Relationship relationship = iterator.getNext();
-
-            if (relationship != null)
-            {
-                final String elementGUIDParameterName = "file.getGUID()";
-
-                this.deleteNestedBean(userId,
-                                      externalSourceGUID,
-                                      externalSourceName,
-                                      relationship.getEntityTwoProxy().getGUID(),
-                                      elementGUIDParameterName,
-                                      OpenMetadataType.DATA_FILE.typeGUID,
-                                      OpenMetadataType.DATA_FILE.typeName,
-                                      deletedEntityGUIDs,
-                                      forLineage,
-                                      forDuplicateProcessing,
-                                      effectiveTime,
-                                      methodName);
-            }
-        }
-
-        iterator = new RepositoryRelationshipsIterator(repositoryHandler,
-                                                       invalidParameterHandler,
-                                                       userId,
-                                                       glossaryGUID,
-                                                       OpenMetadataType.FILE_FOLDER.typeName,
-                                                       OpenMetadataType.FOLDER_HIERARCHY_RELATIONSHIP.typeGUID,
-                                                       OpenMetadataType.FOLDER_HIERARCHY_RELATIONSHIP.typeName,
-                                                       2,
-                                                       null,
-                                                       null,
-                                                       SequencingOrder.CREATION_DATE_RECENT,
-                                                       null,
-                                                       forLineage,
-                                                       forDuplicateProcessing,
-                                                       0,
-                                                       0,
-                                                       effectiveTime,
-                                                       methodName);
-
-        while (iterator.moreToReceive())
-        {
-            Relationship relationship = iterator.getNext();
-
-            if (relationship != null)
-            {
-                final String elementGUIDParameterName = "folder.getGUID()";
-
-                this.deleteNestedBean(userId,
-                                      externalSourceGUID,
-                                      externalSourceName,
-                                      relationship.getEntityTwoProxy().getGUID(),
-                                      elementGUIDParameterName,
-                                      OpenMetadataType.FILE_FOLDER.typeGUID,
-                                      OpenMetadataType.FILE_FOLDER.typeName,
-                                      deletedEntityGUIDs,
-                                      forLineage,
-                                      forDuplicateProcessing,
-                                      effectiveTime,
-                                      methodName);
-            }
-        }
-    }
-
-
-    /**
-     * Remove any members connected to the collection by the CollectionMembership  relationship.
-     *
-     * @param userId calling user
-     * @param externalSourceGUID unique identifier of software capability representing the caller
-     * @param externalSourceName unique name of software capability representing the caller
-     * @param collectionGUID unique identifier for glossary
-     * @param deletedEntityGUIDs entities already deleted, or claimed for deletion, by the cascade this delete is part of
-     * @param forLineage the request is to support lineage retrieval this means entities with the Memento classification can be returned
-     * @param forDuplicateProcessing the request is for duplicate processing and so must not deduplicate
-     * @param effectiveTime the time that the retrieved elements must be effective for (null for any time, new Date() for now)
-     *
-     * @throws InvalidParameterException one of the parameters is null or invalid.
-     * @throws PropertyServerException a problem retrieving information from the property server(s).
-     * @throws UserNotAuthorizedException the requesting user is not authorized to issue this request.
-     */
-    private void removeCollectionMembers(String  userId,
-                                        String  externalSourceGUID,
-                                        String  externalSourceName,
-                                        String  collectionGUID,
-                                        Set<String> deletedEntityGUIDs,
-                                        boolean forLineage,
-                                        boolean forDuplicateProcessing,
-                                        Date    effectiveTime) throws InvalidParameterException,
-                                                                      PropertyServerException,
-                                                                      UserNotAuthorizedException
-    {
-        final String methodName = "removeCollectionMembers";
-
-        RepositoryRelationshipsIterator iterator = new RepositoryRelationshipsIterator(repositoryHandler,
-                                                                                       invalidParameterHandler,
-                                                                                       userId,
-                                                                                       collectionGUID,
-                                                                                       OpenMetadataType.COLLECTION.typeName,
-                                                                                       OpenMetadataType.COLLECTION_MEMBERSHIP_RELATIONSHIP.typeGUID,
-                                                                                       OpenMetadataType.COLLECTION_MEMBERSHIP_RELATIONSHIP.typeName,
-                                                                                       2,
-                                                                                       null,
-                                                                                       null,
-                                                                                       SequencingOrder.CREATION_DATE_RECENT,
-                                                                                       null,
-                                                                                       forLineage,
-                                                                                       forDuplicateProcessing,
-                                                                                       0,
-                                                                                       0,
-                                                                                       effectiveTime,
-                                                                                       methodName);
-
-        while (iterator.moreToReceive())
-        {
-            Relationship relationship = iterator.getNext();
-
-            if (relationship != null)
-            {
-                final String elementGUIDParameterName = "member.getGUID()";
-
-                this.deleteNestedBean(userId,
-                                      externalSourceGUID,
-                                      externalSourceName,
-                                      relationship.getEntityTwoProxy().getGUID(),
-                                      elementGUIDParameterName,
-                                      OpenMetadataType.REFERENCEABLE.typeGUID,
-                                      OpenMetadataType.REFERENCEABLE.typeName,
-                                      deletedEntityGUIDs,
-                                      forLineage,
-                                      forDuplicateProcessing,
-                                      effectiveTime,
-                                      methodName);
-            }
-        }
-
-    }
-
-
-    /**
-     * Remove any members connected to the collection by the CollectionMembership  relationship.
-     *
-     * @param userId calling user
-     * @param externalSourceGUID unique identifier of software capability representing the caller
-     * @param externalSourceName unique name of software capability representing the caller
-     * @param dataStructureGUID unique identifier for data structure
-     * @param deletedEntityGUIDs entities already deleted, or claimed for deletion, by the cascade this delete is part of
-     * @param forLineage the request is to support lineage retrieval this means entities with the Memento classification can be returned
-     * @param forDuplicateProcessing the request is for duplicate processing and so must not deduplicate
-     * @param effectiveTime the time that the retrieved elements must be effective for (null for any time, new Date() for now)
-     *
-     * @throws InvalidParameterException one of the parameters is null or invalid.
-     * @throws PropertyServerException a problem retrieving information from the property server(s).
-     * @throws UserNotAuthorizedException the requesting user is not authorized to issue this request.
-     */
-    private void removeDataStructureMembers(String  userId,
-                                           String  externalSourceGUID,
-                                           String  externalSourceName,
-                                           String  dataStructureGUID,
-                                           Set<String> deletedEntityGUIDs,
-                                           boolean forLineage,
-                                           boolean forDuplicateProcessing,
-                                           Date    effectiveTime) throws InvalidParameterException,
-                                                                         PropertyServerException,
-                                                                         UserNotAuthorizedException
-    {
-        final String methodName = "removeDataStructureMembers";
-
-        RepositoryRelationshipsIterator iterator = new RepositoryRelationshipsIterator(repositoryHandler,
-                                                                                       invalidParameterHandler,
-                                                                                       userId,
-                                                                                       dataStructureGUID,
-                                                                                       OpenMetadataType.DATA_STRUCTURE.typeName,
-                                                                                       OpenMetadataType.MEMBER_DATA_FIELD_RELATIONSHIP.typeGUID,
-                                                                                       OpenMetadataType.MEMBER_DATA_FIELD_RELATIONSHIP.typeName,
-                                                                                       2,
-                                                                                       null,
-                                                                                       null,
-                                                                                       SequencingOrder.CREATION_DATE_RECENT,
-                                                                                       null,
-                                                                                       forLineage,
-                                                                                       forDuplicateProcessing,
-                                                                                       0,
-                                                                                       0,
-                                                                                       effectiveTime,
-                                                                                       methodName);
-
-        while (iterator.moreToReceive())
-        {
-            Relationship relationship = iterator.getNext();
-
-            if (relationship != null)
-            {
-                final String elementGUIDParameterName = "member.getGUID()";
-
-                this.deleteNestedBean(userId,
-                                      externalSourceGUID,
-                                      externalSourceName,
-                                      relationship.getEntityTwoProxy().getGUID(),
-                                      elementGUIDParameterName,
-                                      OpenMetadataType.DATA_FIELD.typeGUID,
-                                      OpenMetadataType.DATA_FIELD.typeName,
-                                      deletedEntityGUIDs,
-                                      forLineage,
-                                      forDuplicateProcessing,
-                                      effectiveTime,
-                                      methodName);
-            }
-        }
-
-    }
-
-
-    /**
-     * Remove any data fields connected to the data field by the NestedDataFile  relationship.
-     *
-     * @param userId calling user
-     * @param externalSourceGUID unique identifier of software capability representing the caller
-     * @param externalSourceName unique name of software capability representing the caller
-     * @param dataFieldGUID unique identifier for data field
-     * @param deletedEntityGUIDs entities already deleted, or claimed for deletion, by the cascade this delete is part of
-     * @param forLineage the request is to support lineage retrieval this means entities with the Memento classification can be returned
-     * @param forDuplicateProcessing the request is for duplicate processing and so must not deduplicate
-     * @param effectiveTime the time that the retrieved elements must be effective for (null for any time, new Date() for now)
-     *
-     * @throws InvalidParameterException one of the parameters is null or invalid.
-     * @throws PropertyServerException a problem retrieving information from the property server(s).
-     * @throws UserNotAuthorizedException the requesting user is not authorized to issue this request.
-     */
-    private void removeNestedDataFields(String  userId,
-                                       String  externalSourceGUID,
-                                       String  externalSourceName,
-                                       String  dataFieldGUID,
-                                       Set<String> deletedEntityGUIDs,
-                                       boolean forLineage,
-                                       boolean forDuplicateProcessing,
-                                       Date    effectiveTime) throws InvalidParameterException,
-                                                                         PropertyServerException,
-                                                                         UserNotAuthorizedException
-    {
-        final String methodName = "removeNestedDataFields";
-
-        RepositoryRelationshipsIterator iterator = new RepositoryRelationshipsIterator(repositoryHandler,
-                                                                                       invalidParameterHandler,
-                                                                                       userId,
-                                                                                       dataFieldGUID,
-                                                                                       OpenMetadataType.DATA_FIELD.typeName,
-                                                                                       OpenMetadataType.NESTED_DATA_FIELD_RELATIONSHIP.typeGUID,
-                                                                                       OpenMetadataType.NESTED_DATA_FIELD_RELATIONSHIP.typeName,
-                                                                                       2,
-                                                                                       null,
-                                                                                       null,
-                                                                                       SequencingOrder.CREATION_DATE_RECENT,
-                                                                                       null,
-                                                                                       forLineage,
-                                                                                       forDuplicateProcessing,
-                                                                                       0,
-                                                                                       0,
-                                                                                       effectiveTime,
-                                                                                       methodName);
-
-        while (iterator.moreToReceive())
-        {
-            Relationship relationship = iterator.getNext();
-
-            if (relationship != null)
-            {
-                final String elementGUIDParameterName = "nestedDataField.getGUID()";
-
-                this.deleteNestedBean(userId,
-                                      externalSourceGUID,
-                                      externalSourceName,
-                                      relationship.getEntityTwoProxy().getGUID(),
-                                      elementGUIDParameterName,
-                                      OpenMetadataType.DATA_FIELD.typeGUID,
-                                      OpenMetadataType.DATA_FIELD.typeName,
-                                      deletedEntityGUIDs,
-                                      forLineage,
-                                      forDuplicateProcessing,
-                                      effectiveTime,
-                                      methodName);
-            }
-        }
-    }
-
-
-    /**
-     * Remove any comments connected to the comment by the AttachedComment relationship.
-     *
-     * @param userId calling user
-     * @param externalSourceGUID unique identifier of software capability representing the caller
-     * @param externalSourceName unique name of software capability representing the caller
-     * @param commentGUID unique identifier for comment
-     * @param deletedEntityGUIDs entities already deleted, or claimed for deletion, by the cascade this delete is part of
-     * @param forLineage the request is to support lineage retrieval this means entities with the Memento classification can be returned
-     * @param forDuplicateProcessing the request is for duplicate processing and so must not deduplicate
-     * @param effectiveTime the time that the retrieved elements must be effective for (null for any time, new Date() for now)
-     *
-     * @throws InvalidParameterException one of the parameters is null or invalid.
-     * @throws PropertyServerException a problem retrieving information from the property server(s).
-     * @throws UserNotAuthorizedException the requesting user is not authorized to issue this request.
-     */
-    private void removeNestedComments(String  userId,
-                                     String  externalSourceGUID,
-                                     String  externalSourceName,
-                                     String  commentGUID,
-                                     Set<String> deletedEntityGUIDs,
-                                     boolean forLineage,
-                                     boolean forDuplicateProcessing,
-                                     Date    effectiveTime) throws InvalidParameterException,
-                                                                   PropertyServerException,
-                                                                   UserNotAuthorizedException
-    {
-        final String methodName = "removeNestedComments";
-
-        RepositoryRelationshipsIterator iterator = new RepositoryRelationshipsIterator(repositoryHandler,
-                                                                                       invalidParameterHandler,
-                                                                                       userId,
-                                                                                       commentGUID,
-                                                                                       OpenMetadataType.COMMENT.typeName,
-                                                                                       OpenMetadataType.ATTACHED_COMMENT_RELATIONSHIP.typeGUID,
-                                                                                       OpenMetadataType.ATTACHED_COMMENT_RELATIONSHIP.typeName,
-                                                                                       2,
-                                                                                       null,
-                                                                                       null,
-                                                                                       SequencingOrder.CREATION_DATE_RECENT,
-                                                                                       null,
-                                                                                       forLineage,
-                                                                                       forDuplicateProcessing,
-                                                                                       0,
-                                                                                       0,
-                                                                                       effectiveTime,
-                                                                                       methodName);
-
-        while (iterator.moreToReceive())
-        {
-            Relationship relationship = iterator.getNext();
-
-            if (relationship != null)
-            {
-                final String elementGUIDParameterName = "comment.getGUID()";
-
-                this.deleteNestedBean(userId,
-                                      externalSourceGUID,
-                                      externalSourceName,
-                                      relationship.getEntityTwoProxy().getGUID(),
-                                      elementGUIDParameterName,
-                                      OpenMetadataType.COMMENT.typeGUID,
-                                      OpenMetadataType.COMMENT.typeName,
-                                      deletedEntityGUIDs,
-                                      forLineage,
-                                      forDuplicateProcessing,
-                                      effectiveTime,
-                                      methodName);
-            }
-        }
-    }
-
-
-    /**
-     * Remove any assets connected to the infrastructure by the DeployedOn relationship.
-     *
-     * @param userId calling user
-     * @param externalSourceGUID unique identifier of software capability representing the caller
-     * @param externalSourceName unique name of software capability representing the caller
-     * @param itInfrastructureGUID unique identifier for infrastructure
-     * @param deletedEntityGUIDs entities already deleted, or claimed for deletion, by the cascade this delete is part of
-     * @param forLineage the request is to support lineage retrieval this means entities with the Memento classification can be returned
-     * @param forDuplicateProcessing the request is for duplicate processing and so must not deduplicate
-     * @param effectiveTime the time that the retrieved elements must be effective for (null for any time, new Date() for now)
-     *
-     * @throws InvalidParameterException one of the parameters is null or invalid.
-     * @throws PropertyServerException a problem retrieving information from the property server(s).
-     * @throws UserNotAuthorizedException the requesting user is not authorized to issue this request.
-     */
-    private void removeDeployedAssets(String  userId,
-                                     String  externalSourceGUID,
-                                     String  externalSourceName,
-                                     String  itInfrastructureGUID,
-                                     Set<String> deletedEntityGUIDs,
-                                     boolean forLineage,
-                                     boolean forDuplicateProcessing,
-                                     Date    effectiveTime) throws InvalidParameterException,
-                                                                   PropertyServerException,
-                                                                   UserNotAuthorizedException
-    {
-        final String methodName = "removeDeployedAssets";
-
-        RepositoryRelationshipsIterator iterator = new RepositoryRelationshipsIterator(repositoryHandler,
-                                                                                       invalidParameterHandler,
-                                                                                       userId,
-                                                                                       itInfrastructureGUID,
-                                                                                       OpenMetadataType.IT_INFRASTRUCTURE.typeName,
-                                                                                       OpenMetadataType.DEPLOYED_ON_RELATIONSHIP.typeGUID,
-                                                                                       OpenMetadataType.DEPLOYED_ON_RELATIONSHIP.typeName,
-                                                                                       1,
-                                                                                       null,
-                                                                                       null,
-                                                                                       SequencingOrder.CREATION_DATE_RECENT,
-                                                                                       null,
-                                                                                       forLineage,
-                                                                                       forDuplicateProcessing,
-                                                                                       0,
-                                                                                       0,
-                                                                                       effectiveTime,
-                                                                                       methodName);
-
-        while (iterator.moreToReceive())
-        {
-            Relationship relationship = iterator.getNext();
-
-            if (relationship != null)
-            {
-                final String elementGUIDParameterName = "asset.getGUID()";
-
-                /*
-                 * The deployed element is at end 1 of DeployedOn; end 2 is the infrastructure being deleted, and
-                 * deleting it again from here recursed until the stack ran out.
-                 */
-                this.deleteNestedBean(userId,
-                                      externalSourceGUID,
-                                      externalSourceName,
-                                      relationship.getEntityOneProxy().getGUID(),
-                                      elementGUIDParameterName,
-                                      OpenMetadataType.ASSET.typeGUID,
-                                      OpenMetadataType.ASSET.typeName,
-                                      deletedEntityGUIDs,
-                                      forLineage,
-                                      forDuplicateProcessing,
-                                      effectiveTime,
-                                      methodName);
-            }
-        }
-    }
-
-
-    /**
      * Check that a database schema has no tables defined.
      *
      * @param userId calling user
      * @param startingEntity     starting entity
+     * @param deleteScope elements covered by the request, which are ignored (null to check for all elements)
      * @param forLineage the request is to support lineage retrieval this means entities with the Memento classification can be returned
      * @param forDuplicateProcessing the request is for duplicate processing and so must not deduplicate
      * @param effectiveTime the time that the retrieved elements must be effective for (null for any time, new Date() for now)
@@ -7042,6 +7814,7 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
      */
     private void validateEmptyDatabaseSchema(String       userId,
                                              EntityDetail startingEntity,
+                                             DeleteScope  deleteScope,
                                              boolean      forLineage,
                                              boolean      forDuplicateProcessing,
                                              Date         effectiveTime) throws InvalidParameterException,
@@ -7086,7 +7859,7 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
             {
                 for (Relationship dataContentRelationship : relationships)
                 {
-                    if (dataContentRelationship != null)
+                    if ((dataContentRelationship != null) && (! this.isCoveredByRequest(deleteScope, dataContentRelationship.getEntityTwoProxy())))
                     {
                         throw new InvalidParameterException(GenericHandlersErrorCode.DEPENDENT_ELEMENTS_FOUND.getMessageDefinition(startingEntity.getType().getTypeDefName(),
                                                                                                                                    startingEntity.getGUID(),
@@ -7107,6 +7880,7 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
      *
      * @param userId calling user
      * @param startingEntity     starting entity
+     * @param deleteScope elements covered by the request, which are ignored (null to check for all elements)
      * @param forLineage the request is to support lineage retrieval this means entities with the Memento classification can be returned
      * @param forDuplicateProcessing the request is for duplicate processing and so must not deduplicate
      * @param effectiveTime the time that the retrieved elements must be effective for (null for any time, new Date() for now)
@@ -7116,6 +7890,7 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
      */
     private void validateNoDataSetContent(String       userId,
                                           EntityDetail startingEntity,
+                                          DeleteScope  deleteScope,
                                           boolean      forLineage,
                                           boolean      forDuplicateProcessing,
                                           Date         effectiveTime) throws InvalidParameterException,
@@ -7143,7 +7918,7 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
         {
             for (Relationship dataContentRelationship : relationships)
             {
-                if (dataContentRelationship != null)
+                if ((dataContentRelationship != null) && (! this.isCoveredByRequest(deleteScope, dataContentRelationship.getEntityOneProxy())))
                 {
                     throw new InvalidParameterException(GenericHandlersErrorCode.DATA_STORE_IN_USE.getMessageDefinition(startingEntity.getType().getTypeDefName(),
                                                                                                                         startingEntity.getGUID(),
@@ -7163,6 +7938,7 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
      *
      * @param userId calling user
      * @param startingEntity     starting entity
+     * @param deleteScope elements covered by the request, which are ignored (null to check for all elements)
      * @param forLineage the request is to support lineage retrieval this means entities with the Memento classification can be returned
      * @param forDuplicateProcessing the request is for duplicate processing and so must not deduplicate
      * @param effectiveTime the time that the retrieved elements must be effective for (null for any time, new Date() for now)
@@ -7172,6 +7948,7 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
      */
     private void validateNoNestedComments(String       userId,
                                           EntityDetail startingEntity,
+                                          DeleteScope  deleteScope,
                                           boolean      forLineage,
                                           boolean      forDuplicateProcessing,
                                           Date         effectiveTime) throws InvalidParameterException,
@@ -7199,7 +7976,7 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
         {
             for (Relationship relationship : relationships)
             {
-                if (relationship != null)
+                if ((relationship != null) && (! this.isCoveredByRequest(deleteScope, relationship.getEntityTwoProxy())))
                 {
                     throw new InvalidParameterException(GenericHandlersErrorCode.DEPENDENT_ELEMENTS_FOUND.getMessageDefinition(startingEntity.getType().getTypeDefName(),
                                                                                                                                startingEntity.getGUID(),
@@ -7219,6 +7996,7 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
      *
      * @param userId calling user
      * @param startingEntity     starting entity
+     * @param deleteScope elements covered by the request, which are ignored (null to check for all elements)
      * @param forLineage the request is to support lineage retrieval this means entities with the Memento classification can be returned
      * @param forDuplicateProcessing the request is for duplicate processing and so must not deduplicate
      * @param effectiveTime the time that the retrieved elements must be effective for (null for any time, new Date() for now)
@@ -7228,6 +8006,7 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
      */
     private void validateNoDeployedAssets(String       userId,
                                           EntityDetail startingEntity,
+                                          DeleteScope  deleteScope,
                                           boolean      forLineage,
                                           boolean      forDuplicateProcessing,
                                           Date         effectiveTime) throws InvalidParameterException,
@@ -7255,7 +8034,7 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
         {
             for (Relationship relationship : relationships)
             {
-                if (relationship != null)
+                if ((relationship != null) && (! this.isCoveredByRequest(deleteScope, relationship.getEntityTwoProxy())))
                 {
                     throw new InvalidParameterException(GenericHandlersErrorCode.DEPENDENT_ELEMENTS_FOUND.getMessageDefinition(startingEntity.getType().getTypeDefName(),
                                                                                                                                startingEntity.getGUID(),
@@ -7275,6 +8054,7 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
      *
      * @param userId calling user
      * @param startingEntity     starting entity
+     * @param deleteScope elements covered by the request, which are ignored (null to check for all elements)
      * @param forLineage the request is to support lineage retrieval this means entities with the Memento classification can be returned
      * @param forDuplicateProcessing the request is for duplicate processing and so must not deduplicate
      * @param effectiveTime the time that the retrieved elements must be effective for (null for any time, new Date() for now)
@@ -7284,6 +8064,7 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
      */
     private void validateNoCollectionMembers(String       userId,
                                              EntityDetail startingEntity,
+                                             DeleteScope  deleteScope,
                                              boolean      forLineage,
                                              boolean      forDuplicateProcessing,
                                              Date         effectiveTime) throws InvalidParameterException,
@@ -7311,7 +8092,7 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
         {
             for (Relationship relationship : relationships)
             {
-                if (relationship != null)
+                if ((relationship != null) && (! this.isCoveredByRequest(deleteScope, relationship.getEntityTwoProxy())))
                 {
                     throw new InvalidParameterException(GenericHandlersErrorCode.DEPENDENT_ELEMENTS_FOUND.getMessageDefinition(startingEntity.getType().getTypeDefName(),
                                                                                                                                startingEntity.getGUID(),
@@ -7331,6 +8112,7 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
      *
      * @param userId calling user
      * @param startingEntity     starting entity
+     * @param deleteScope elements covered by the request, which are ignored (null to check for all elements)
      * @param forLineage the request is to support lineage retrieval this means entities with the Memento classification can be returned
      * @param forDuplicateProcessing the request is for duplicate processing and so must not deduplicate
      * @param effectiveTime the time that the retrieved elements must be effective for (null for any time, new Date() for now)
@@ -7340,6 +8122,7 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
      */
     private void validateNoMemberDataFields(String       userId,
                                             EntityDetail startingEntity,
+                                            DeleteScope  deleteScope,
                                             boolean      forLineage,
                                             boolean      forDuplicateProcessing,
                                             Date         effectiveTime) throws InvalidParameterException,
@@ -7367,7 +8150,7 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
         {
             for (Relationship relationship : relationships)
             {
-                if (relationship != null)
+                if ((relationship != null) && (! this.isCoveredByRequest(deleteScope, relationship.getEntityTwoProxy())))
                 {
                     throw new InvalidParameterException(GenericHandlersErrorCode.DEPENDENT_ELEMENTS_FOUND.getMessageDefinition(startingEntity.getType().getTypeDefName(),
                                                                                                                                startingEntity.getGUID(),
@@ -7388,6 +8171,7 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
      *
      * @param userId calling user
      * @param startingEntity     starting entity
+     * @param deleteScope elements covered by the request, which are ignored (null to check for all elements)
      * @param forLineage the request is to support lineage retrieval this means entities with the Memento classification can be returned
      * @param forDuplicateProcessing the request is for duplicate processing and so must not deduplicate
      * @param effectiveTime the time that the retrieved elements must be effective for (null for any time, new Date() for now)
@@ -7397,6 +8181,7 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
      */
     private void validateNoDependentDataClasses(String       userId,
                                                 EntityDetail startingEntity,
+                                                DeleteScope  deleteScope,
                                                 boolean      forLineage,
                                                 boolean      forDuplicateProcessing,
                                                 Date         effectiveTime) throws InvalidParameterException,
@@ -7424,7 +8209,7 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
         {
             for (Relationship relationship : relationships)
             {
-                if (relationship != null)
+                if ((relationship != null) && (! this.isCoveredByRequest(deleteScope, relationship.getEntityTwoProxy())))
                 {
                     throw new InvalidParameterException(GenericHandlersErrorCode.DEPENDENT_ELEMENTS_FOUND.getMessageDefinition(startingEntity.getType().getTypeDefName(),
                                                                                                                                startingEntity.getGUID(),
@@ -7456,7 +8241,7 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
         {
             for (Relationship relationship : relationships)
             {
-                if (relationship != null)
+                if ((relationship != null) && (! this.isCoveredByRequest(deleteScope, relationship.getEntityTwoProxy())))
                 {
                     throw new InvalidParameterException(GenericHandlersErrorCode.DEPENDENT_ELEMENTS_FOUND.getMessageDefinition(startingEntity.getType().getTypeDefName(),
                                                                                                                                startingEntity.getGUID(),
@@ -7476,6 +8261,7 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
      *
      * @param userId calling user
      * @param startingEntity     starting entity
+     * @param deleteScope elements covered by the request, which are ignored (null to check for all elements)
      * @param forLineage the request is to support lineage retrieval this means entities with the Memento classification can be returned
      * @param forDuplicateProcessing the request is for duplicate processing and so must not deduplicate
      * @param effectiveTime the time that the retrieved elements must be effective for (null for any time, new Date() for now)
@@ -7485,6 +8271,7 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
      */
     private void validateNoNestedDataFields(String       userId,
                                             EntityDetail startingEntity,
+                                            DeleteScope  deleteScope,
                                             boolean      forLineage,
                                             boolean      forDuplicateProcessing,
                                             Date         effectiveTime) throws InvalidParameterException,
@@ -7512,7 +8299,7 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
         {
             for (Relationship relationship : relationships)
             {
-                if (relationship != null)
+                if ((relationship != null) && (! this.isCoveredByRequest(deleteScope, relationship.getEntityTwoProxy())))
                 {
                     throw new InvalidParameterException(GenericHandlersErrorCode.DEPENDENT_ELEMENTS_FOUND.getMessageDefinition(startingEntity.getType().getTypeDefName(),
                                                                                                                                startingEntity.getGUID(),
@@ -7532,6 +8319,7 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
      *
      * @param userId calling user
      * @param startingEntity     starting entity
+     * @param deleteScope elements covered by the request, which are ignored (null to check for all elements)
      * @param forLineage the request is to support lineage retrieval this means entities with the Memento classification can be returned
      * @param forDuplicateProcessing the request is for duplicate processing and so must not deduplicate
      * @param effectiveTime the time that the retrieved elements must be effective for (null for any time, new Date() for now)
@@ -7541,6 +8329,7 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
      */
     private void validateEmptyFolder(String       userId,
                                      EntityDetail startingEntity,
+                                     DeleteScope  deleteScope,
                                      boolean      forLineage,
                                      boolean      forDuplicateProcessing,
                                      Date         effectiveTime) throws InvalidParameterException,
@@ -7568,7 +8357,7 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
         {
             for (Relationship relationship : relationships)
             {
-                if (relationship != null)
+                if ((relationship != null) && (! this.isCoveredByRequest(deleteScope, relationship.getEntityTwoProxy())))
                 {
                     throw new InvalidParameterException(GenericHandlersErrorCode.DEPENDENT_ELEMENTS_FOUND.getMessageDefinition(startingEntity.getType().getTypeDefName(),
                                                                                                                                startingEntity.getGUID(),
@@ -7600,7 +8389,7 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
         {
             for (Relationship relationship : relationships)
             {
-                if (relationship != null)
+                if ((relationship != null) && (! this.isCoveredByRequest(deleteScope, relationship.getEntityTwoProxy())))
                 {
                     throw new InvalidParameterException(GenericHandlersErrorCode.DEPENDENT_ELEMENTS_FOUND.getMessageDefinition(startingEntity.getType().getTypeDefName(),
                                                                                                                                startingEntity.getGUID(),
@@ -7798,7 +8587,12 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
         }
         else
         {
-            if ((anchorIdentifiers.anchorGUID == null) || (! validatedAnchorGUIDs.contains(anchorIdentifiers.anchorGUID)))
+            /*
+             * An element with zones or ownership of its own is always checked, since they override its anchor's.
+             */
+            boolean ownGovernance = this.hasOwnGovernance(entityProxy);
+
+            if ((anchorIdentifiers.anchorGUID == null) || (ownGovernance) || (! validatedAnchorGUIDs.contains(anchorIdentifiers.anchorGUID)))
             {
                 this.validateEntityAndAnchorForRead(userId,
                                                     entityProxy.getGUID(),
@@ -7811,7 +8605,7 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
                                                     effectiveTime,
                                                     methodName);
 
-                if (anchorIdentifiers.anchorGUID != null)
+                if ((anchorIdentifiers.anchorGUID != null) && (! ownGovernance))
                 {
                     validatedAnchorGUIDs.add(anchorIdentifiers.anchorGUID);
                 }
@@ -7894,52 +8688,29 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
                                                                          effectiveTime,
                                                                          methodName);
 
-        if ((repositoryHelper.isTypeOf(serviceName, relationshipGUIDTypeName, OpenMetadataType.ATTACHED_COMMENT_RELATIONSHIP.typeName)) ||
-                (repositoryHelper.isTypeOf(serviceName, relationshipGUIDTypeName, OpenMetadataType.ATTACHED_LIKE_RELATIONSHIP.typeName)) ||
-                (repositoryHelper.isTypeOf(serviceName, relationshipGUIDTypeName, OpenMetadataType.ATTACHED_TAG_RELATIONSHIP.typeName)) ||
-                (repositoryHelper.isTypeOf(serviceName, relationshipGUIDTypeName, OpenMetadataType.ATTACHED_RATING_RELATIONSHIP.typeName)))
+        if (! isDelete)
+        {
+            this.validateLinkRequest(userId, bean1Entity, anchor1Entity, bean2Entity, anchor2Entity, relationshipGUIDTypeName, methodName);
+        }
+        else if (this.isFeedbackRelationship(relationshipGUIDTypeName))
         {
             if (anchor1Entity != null)
             {
-                if (isDelete)
-                {
-                    securityVerifier.validateUserForAnchorDeleteFeedback(userId,
-                                                                         anchor1Entity,
-                                                                         bean2Entity,
-                                                                         repositoryHelper,
-                                                                         serviceName,
-                                                                         methodName);
-                }
-                else
-                {
-                    securityVerifier.validateUserForAnchorAddFeedback(userId,
-                                                                      anchor1Entity,
+                securityVerifier.validateUserForAnchorDeleteFeedback(userId,
+                                                                     anchor1Entity,
+                                                                     bean2Entity,
+                                                                     repositoryHelper,
+                                                                     serviceName,
+                                                                     methodName);
+            }
+            else
+            {
+                securityVerifier.validateUserForElementDeleteFeedback(userId,
+                                                                      bean1Entity,
                                                                       bean2Entity,
                                                                       repositoryHelper,
                                                                       serviceName,
                                                                       methodName);
-                }
-            }
-            else
-            {
-                if (isDelete)
-                {
-                    securityVerifier.validateUserForElementDeleteFeedback(userId,
-                                                                          bean1Entity,
-                                                                          bean2Entity,
-                                                                          repositoryHelper,
-                                                                          serviceName,
-                                                                          methodName);
-                }
-                else
-                {
-                    securityVerifier.validateUserForElementAddFeedback(userId,
-                                                                       bean1Entity,
-                                                                       bean2Entity,
-                                                                       repositoryHelper,
-                                                                       serviceName,
-                                                                       methodName);
-                }
             }
         }
         else if (anchor1Entity != null)
@@ -7957,78 +8728,300 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
             }
             else
             {
-                if (isDelete)
-                {
-                    securityVerifier.validateUserForAnchorDetach(userId,
-                                                                 anchor1Entity,
-                                                                 bean2Entity,
-                                                                 relationshipGUIDTypeName,
-                                                                 repositoryHelper,
-                                                                 serviceName,
-                                                                 methodName);
-                }
-                else
-                {
-                    securityVerifier.validateUserForAnchorAttach(userId,
-                                                                 anchor1Entity,
-                                                                 bean2Entity,
-                                                                 relationshipGUIDTypeName,
-                                                                 repositoryHelper,
-                                                                 serviceName,
-                                                                 methodName);
-                }
+                securityVerifier.validateUserForAnchorDetach(userId,
+                                                             anchor1Entity,
+                                                             bean2Entity,
+                                                             relationshipGUIDTypeName,
+                                                             repositoryHelper,
+                                                             serviceName,
+                                                             methodName);
             }
         }
         else if (anchor2Entity == null)
         {
-            if (isDelete)
-            {
-                securityVerifier.validateUserForElementDetach(userId,
-                                                              bean1Entity,
-                                                              bean2Entity,
-                                                              relationshipGUIDTypeName,
-                                                              repositoryHelper,
-                                                              serviceName,
-                                                              methodName);
-            }
-            else
-            {
-                securityVerifier.validateUserForElementAttach(userId,
-                                                              bean1Entity,
-                                                              bean2Entity,
-                                                              relationshipGUIDTypeName,
-                                                              repositoryHelper,
-                                                              serviceName,
-                                                              methodName);
-            }
+            securityVerifier.validateUserForElementDetach(userId,
+                                                          bean1Entity,
+                                                          bean2Entity,
+                                                          relationshipGUIDTypeName,
+                                                          repositoryHelper,
+                                                          serviceName,
+                                                          methodName);
         }
         else // anchor1 is null but anchor2 is not
         {
-            if (isDelete)
-            {
-                securityVerifier.validateUserForAnchorDetach(userId,
-                                                             anchor2Entity,
-                                                             bean1Entity,
-                                                             relationshipGUIDTypeName,
-                                                             repositoryHelper,
-                                                             serviceName,
-                                                             methodName);
-            }
-            else
-            {
-                securityVerifier.validateUserForAnchorAttach(userId,
-                                                             anchor2Entity,
-                                                             bean1Entity,
-                                                             relationshipGUIDTypeName,
-                                                             repositoryHelper,
-                                                             serviceName,
-                                                             methodName);
-            }
+            securityVerifier.validateUserForAnchorDetach(userId,
+                                                         anchor2Entity,
+                                                         bean1Entity,
+                                                         relationshipGUIDTypeName,
+                                                         repositoryHelper,
+                                                         serviceName,
+                                                         methodName);
         }
 
         /*
          * User has permission to proceed
          */
+    }
+
+
+    /**
+     * Is this a relationship that attaches feedback to an element?
+     *
+     * @param relationshipTypeName name of the type of relationship
+     * @return boolean
+     */
+    private boolean isFeedbackRelationship(String relationshipTypeName)
+    {
+        return (repositoryHelper.isTypeOf(serviceName, relationshipTypeName, OpenMetadataType.ATTACHED_COMMENT_RELATIONSHIP.typeName)) ||
+                (repositoryHelper.isTypeOf(serviceName, relationshipTypeName, OpenMetadataType.ATTACHED_LIKE_RELATIONSHIP.typeName)) ||
+                (repositoryHelper.isTypeOf(serviceName, relationshipTypeName, OpenMetadataType.ATTACHED_TAG_RELATIONSHIP.typeName)) ||
+                (repositoryHelper.isTypeOf(serviceName, relationshipTypeName, OpenMetadataType.ATTACHED_RATING_RELATIONSHIP.typeName));
+    }
+
+
+    /**
+     * Check that the user is permitted to link two elements together, or to update the properties of the link between them.  Both
+     * elements have already been checked to be visible to the user.  The element at end 1 is the one being changed (end 2 if only
+     * that has an anchor), and the other element is linked to it.
+     *
+     * @param userId               userId of the user making the request
+     * @param bean1Entity          element at end 1
+     * @param anchor1Entity        anchor of the element at end 1 - this may be the element itself, or null if it is unanchored
+     * @param bean2Entity          element at end 2
+     * @param anchor2Entity        anchor of the element at end 2 - this may be the element itself, or null if it is unanchored
+     * @param relationshipTypeName name of the type of relationship
+     * @param methodName           calling method
+     * @throws InvalidParameterException one of the parameters is null or invalid.
+     * @throws PropertyServerException a problem retrieving the information needed to make the decision.
+     * @throws UserNotAuthorizedException the requesting user is not authorized to issue this request.
+     */
+    private void validateLinkRequest(String       userId,
+                                     EntityDetail bean1Entity,
+                                     EntityDetail anchor1Entity,
+                                     EntityDetail bean2Entity,
+                                     EntityDetail anchor2Entity,
+                                     String       relationshipTypeName,
+                                     String       methodName) throws InvalidParameterException,
+                                                                     PropertyServerException,
+                                                                     UserNotAuthorizedException
+    {
+        if (this.isFeedbackRelationship(relationshipTypeName))
+        {
+            if (anchor1Entity != null)
+            {
+                securityVerifier.validateUserForAnchorAddFeedback(userId, anchor1Entity, bean2Entity, repositoryHelper, serviceName, methodName);
+            }
+            else
+            {
+                securityVerifier.validateUserForElementAddFeedback(userId, bean1Entity, bean2Entity, repositoryHelper, serviceName, methodName);
+            }
+        }
+        else if (anchor1Entity != null)
+        {
+            if ((anchor2Entity != null) && (Objects.equals(anchor1Entity.getGUID(), anchor2Entity.getGUID())))
+            {
+                /*
+                 * Both ends of the relationship have the same anchor, so they are members of the anchor
+                 */
+                securityVerifier.validateUserForAnchorMemberUpdate(userId, anchor1Entity, repositoryHelper, serviceName, methodName);
+
+                /*
+                 * If the zones or ownership of the second element are different, it is protected in the same way as an element with another anchor.
+                 */
+                if (! this.hasSameOwnGovernance(anchor1Entity, anchor2Entity))
+                {
+                    securityVerifier.validateUserForElementAttachTo(userId, this.getGovernedElement(bean2Entity, methodName), anchor2Entity, relationshipTypeName, repositoryHelper, serviceName, methodName);
+                }
+            }
+            else
+            {
+                securityVerifier.validateUserForAnchorAttach(userId, anchor1Entity, this.getGovernedElement(bean2Entity, methodName), relationshipTypeName, repositoryHelper, serviceName, methodName);
+                securityVerifier.validateUserForElementAttachTo(userId, this.getGovernedElement(bean2Entity, methodName), anchor2Entity, relationshipTypeName, repositoryHelper, serviceName, methodName);
+            }
+        }
+        else if (anchor2Entity == null)
+        {
+            securityVerifier.validateUserForElementAttach(userId, bean1Entity, bean2Entity, relationshipTypeName, repositoryHelper, serviceName, methodName);
+            securityVerifier.validateUserForElementAttachTo(userId, bean2Entity, null, relationshipTypeName, repositoryHelper, serviceName, methodName);
+        }
+        else // anchor1 is null but anchor2 is not
+        {
+            securityVerifier.validateUserForAnchorAttach(userId, anchor2Entity, bean1Entity, relationshipTypeName, repositoryHelper, serviceName, methodName);
+            securityVerifier.validateUserForElementAttachTo(userId, bean1Entity, null, relationshipTypeName, repositoryHelper, serviceName, methodName);
+        }
+    }
+
+
+    /**
+     * Check that the user is permitted to create an element that is anchored to this anchor.  Feedback, such as a comment, is checked as
+     * feedback, since a user may be permitted to comment on an element that they cannot otherwise change.
+     *
+     * @param userId                       userId of the user making the request
+     * @param anchorEntity                 anchor of the new element, already checked to be visible to the user
+     * @param newElementTypeGUID           unique identifier of the new element's type
+     * @param newElementTypeName           unique name of the new element's type
+     * @param methodName                   calling method
+     * @throws InvalidParameterException one of the parameters is null or invalid.
+     * @throws PropertyServerException a problem with the security service.
+     * @throws UserNotAuthorizedException the requesting user is not authorized to issue this request.
+     */
+    private void validateAnchorMemberCreate(String       userId,
+                                            EntityDetail anchorEntity,
+                                            String       newElementTypeGUID,
+                                            String       newElementTypeName,
+                                            String       methodName) throws InvalidParameterException,
+                                                                            PropertyServerException,
+                                                                            UserNotAuthorizedException
+    {
+        EntityDetail governingAnchor = this.getGoverningAnchor(anchorEntity, anchorEntity, methodName);
+
+        if (this.isFeedbackType(newElementTypeName))
+        {
+            EntityDetail newEntity     = new EntityDetail();
+            InstanceType newEntityType = new InstanceType();
+
+            newEntityType.setTypeDefGUID(newElementTypeGUID);
+            newEntityType.setTypeDefName(newElementTypeName);
+            newEntity.setType(newEntityType);
+
+            securityVerifier.validateUserForAnchorAddFeedback(userId, governingAnchor, newEntity, repositoryHelper, serviceName, methodName);
+        }
+        else
+        {
+            securityVerifier.validateUserForAnchorMemberCreate(userId, governingAnchor, repositoryHelper, serviceName, methodName);
+        }
+    }
+
+
+    /**
+     * Check that the user is permitted to anchor an existing element to another element.
+     *
+     * @param userId                       userId of the user making the request
+     * @param anchorGUID                   unique identifier of the element that is to be the anchor
+     * @param anchorGUIDParameterName      name of the parameter supplying the anchor's unique identifier
+     * @param elementGUID                  unique identifier of the element to anchor
+     * @param elementGUIDParameterName     name of the parameter supplying the element's unique identifier
+     * @param relationshipTypeName         name of the type of relationship that links the two elements
+     * @param forLineage                   the request is to support lineage retrieval
+     * @param forDuplicateProcessing       the request is for duplicate processing and so must not deduplicate
+     * @param effectiveTime                the time that the retrieved elements must be effective for (null for any time, new Date() for now)
+     * @param methodName                   calling method
+     * @throws InvalidParameterException one of the elements is not known, or is not visible to the user
+     * @throws PropertyServerException a problem retrieving the elements, or with the security service
+     * @throws UserNotAuthorizedException the requesting user is not authorized to issue this request.
+     */
+    protected void validateAddToAnchorRequest(String  userId,
+                                              String  anchorGUID,
+                                              String  anchorGUIDParameterName,
+                                              String  elementGUID,
+                                              String  elementGUIDParameterName,
+                                              String  relationshipTypeName,
+                                              boolean forLineage,
+                                              boolean forDuplicateProcessing,
+                                              Date    effectiveTime,
+                                              String  methodName) throws InvalidParameterException,
+                                                                         PropertyServerException,
+                                                                         UserNotAuthorizedException
+    {
+        EntityDetail anchorEntity = repositoryHandler.getEntityByGUID(userId, anchorGUID, anchorGUIDParameterName, OpenMetadataType.OPEN_METADATA_ROOT.typeName, forLineage, forDuplicateProcessing, effectiveTime, methodName);
+        EntityDetail entity       = repositoryHandler.getEntityByGUID(userId, elementGUID, elementGUIDParameterName, OpenMetadataType.OPEN_METADATA_ROOT.typeName, forLineage, forDuplicateProcessing, effectiveTime, methodName);
+
+        invalidParameterHandler.validateObject(anchorEntity, anchorGUIDParameterName, methodName);
+        invalidParameterHandler.validateObject(entity, elementGUIDParameterName, methodName);
+
+        securityVerifier.validateUserForAnchorMemberAdd(userId,
+                                                        this.getGoverningAnchor(anchorEntity, anchorEntity, methodName),
+                                                        this.getGovernedElement(entity, methodName),
+                                                        relationshipTypeName,
+                                                        repositoryHelper,
+                                                        serviceName,
+                                                        methodName);
+    }
+
+
+    /**
+     * Check that the user is permitted to link a new element to its parent.  This is called before the new element is created, so that a
+     * refused request leaves nothing behind.  The user needs the same permission on the parent as they would to create the element and
+     * then link it to the parent.  There is nothing more to check if the new element is anchored to the parent, or shares its
+     * anchor, because adding members to the anchor is checked when the new element's anchor is set up.
+     *
+     * @param userId                       userId of the user making the request
+     * @param newElementTypeGUID           unique identifier of the new element's type
+     * @param newElementTypeName           unique name of the new element's type
+     * @param isOwnAnchor                  is the new element to be its own anchor?
+     * @param anchorGUID                   unique identifier of the new element's anchor, or null
+     * @param parentEntity                 parent, already checked to be visible to the user
+     * @param parentGUIDParameterName      name of the parameter supplying the parent's unique identifier
+     * @param parentRelationshipTypeName   name of the type of relationship that links the new element to its parent
+     * @param parentAtEnd1                 is the parent at end 1 of the relationship?
+     * @param forLineage                   the request is to support lineage retrieval
+     * @param forDuplicateProcessing       the request is for duplicate processing and so must not deduplicate
+     * @param effectiveTime                the time that the retrieved elements must be effective for (null for any time, new Date() for now)
+     * @param methodName                   calling method
+     * @throws InvalidParameterException one of the parameters is null or invalid.
+     * @throws PropertyServerException a problem retrieving the parent.
+     * @throws UserNotAuthorizedException the requesting user is not authorized to issue this request.
+     */
+    protected void validateParentLinkRequest(String       userId,
+                                             String       newElementTypeGUID,
+                                             String       newElementTypeName,
+                                             boolean      isOwnAnchor,
+                                             String       anchorGUID,
+                                             EntityDetail parentEntity,
+                                             String       parentGUIDParameterName,
+                                             String       parentRelationshipTypeName,
+                                             boolean      parentAtEnd1,
+                                             boolean      forLineage,
+                                             boolean      forDuplicateProcessing,
+                                             Date         effectiveTime,
+                                             String       methodName) throws InvalidParameterException,
+                                                                             PropertyServerException,
+                                                                             UserNotAuthorizedException
+    {
+        if (anchorGUID != null)
+        {
+            AnchorIdentifiers parentAnchors = this.getAnchorsFromAnchorsClassification(parentEntity, methodName);
+
+            if ((anchorGUID.equals(parentEntity.getGUID())) ||
+                    ((parentAnchors != null) && (anchorGUID.equals(parentAnchors.anchorGUID)) && (! this.hasOwnGovernance(parentEntity))))
+            {
+                return;
+            }
+        }
+
+        EntityDetail parentAnchorEntity = this.validateEntityAndAnchorForRead(userId,
+                                                                              OpenMetadataType.OPEN_METADATA_ROOT.typeName,
+                                                                              parentEntity,
+                                                                              parentGUIDParameterName,
+                                                                              true,
+                                                                              false,
+                                                                              false,
+                                                                              forLineage,
+                                                                              forDuplicateProcessing,
+                                                                              effectiveTime,
+                                                                              methodName);
+
+        /*
+         * The new element does not exist yet.  It is represented by an entity with just a type.  It has no zones because the right to
+         * create it is checked elsewhere, and so only the parent's zones affect the result.
+         */
+        EntityDetail newEntity     = new EntityDetail();
+        InstanceType newEntityType = new InstanceType();
+
+        newEntityType.setTypeDefGUID(newElementTypeGUID);
+        newEntityType.setTypeDefName(newElementTypeName);
+        newEntity.setType(newEntityType);
+
+        EntityDetail newAnchorEntity = ((isOwnAnchor) || (anchorGUID != null)) ? newEntity : null;
+
+        if (parentAtEnd1)
+        {
+            this.validateLinkRequest(userId, parentEntity, parentAnchorEntity, newEntity, newAnchorEntity, parentRelationshipTypeName, methodName);
+        }
+        else
+        {
+            this.validateLinkRequest(userId, newEntity, newAnchorEntity, parentEntity, parentAnchorEntity, parentRelationshipTypeName, methodName);
+        }
     }
 
 
@@ -8708,13 +9701,12 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
             {
                 if (relationship != null)
                 {
-                    validateRelationship(userId,
-                                         relationship,
-                                         new ArrayList<>(),
-                                         forLineage,
-                                         forDuplicateProcessing,
-                                         effectiveTime,
-                                         methodName);
+                    /*
+                     * The history of a relationship is protected by the elements at both ends.
+                     */
+                    this.validateHistoryRead(userId, relationship.getEntityOneProxy().getGUID(), "relationship.getEntityOneProxy().getGUID()", OpenMetadataType.OPEN_METADATA_ROOT.typeName, false, forLineage, forDuplicateProcessing, effectiveTime, methodName);
+                    this.validateHistoryRead(userId, relationship.getEntityTwoProxy().getGUID(), "relationship.getEntityTwoProxy().getGUID()", OpenMetadataType.OPEN_METADATA_ROOT.typeName, false, forLineage, forDuplicateProcessing, effectiveTime, methodName);
+
                     /*
                      * Only need to validate one
                      */
@@ -9848,7 +10840,8 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
             /*
              * Gather visible entities
              */
-            List<String>              validatedAnchors = new ArrayList<>();
+            Set<String>               reportedAnchors  = new HashSet<>();
+            Map<String, EntityDetail> retrievedAnchors = new HashMap<>();
             Map<String, EntityDetail> visibleEntities  = new HashMap<>();
 
             for (EntityDetail retrievedEntity : retrievedEntities.values())
@@ -9928,32 +10921,40 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
                             {
                                 String anchorGUID = anchorIdentifiers.anchorGUID;
 
-                                if (anchorGUID == null)
-                                {
-                                    anchorGUID = retrievedEntity.getGUID();
-                                }
-
                                 /*
-                                 * Only check the anchor if it has not already been validated.
+                                 * Every member is checked: whether another member of the same anchor passed or was refused
+                                 * says nothing about this one.  The anchor itself is only retrieved once.
                                  */
-                                if (!validatedAnchors.contains(anchorGUID))
+                                if ((anchorGUID != null) && (! anchorGUID.equals(retrievedEntity.getGUID())))
                                 {
-                                    validatedAnchors.add(anchorGUID);
+                                    EntityDetail anchorEntity = retrievedAnchors.get(anchorGUID);
 
-                                    /*
-                                     * If an anchor GUID has been found, then validate it by retrieving the identified entity.
-                                     * Note - anchorIdentifiers may or may not be null if the connectToEntity is actually an anchor.
-                                     */
-                                    validateAnchorGUID(userId,
-                                                       retrievedEntity,
-                                                       anchorIdentifiers,
-                                                       false,
-                                                       false,
-                                                       reportFinds,
-                                                       forLineage,
-                                                       forDuplicateProcessing,
-                                                       effectiveTime,
-                                                       methodName);
+                                    if (anchorEntity == null)
+                                    {
+                                        anchorEntity = this.getAnchorEntity(userId,
+                                                                            retrievedEntity,
+                                                                            anchorIdentifiers,
+                                                                            forLineage,
+                                                                            forDuplicateProcessing,
+                                                                            effectiveTime,
+                                                                            methodName);
+
+                                        /*
+                                         * A deleted anchor, or a stand-in for it, is only permitted for some members.
+                                         */
+                                        if ((anchorEntity.getStatus() != null) && (anchorEntity.getStatus() != InstanceStatus.DELETED))
+                                        {
+                                            retrievedAnchors.put(anchorGUID, anchorEntity);
+                                        }
+                                    }
+
+                                    validateAnchorEntity(userId,
+                                                         retrievedEntity,
+                                                         this.getGoverningAnchor(retrievedEntity, anchorEntity, methodName),
+                                                         false,
+                                                         false,
+                                                         (reportFinds) && (reportedAnchors.add(anchorGUID)),
+                                                         methodName);
                                 }
                             }
                             else
@@ -10843,16 +11844,7 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
         invalidParameterHandler.validateUserId(userId, methodName);
         invalidParameterHandler.validateGUID(guid, guidParameterName, methodName);
 
-        this.validateEntityAndAnchorForRead(userId,
-                                            guid,
-                                            guidParameterName,
-                                            entityTypeName,
-                                            true,
-                                            true,
-                                            forLineage,
-                                            forDuplicateProcessing,
-                                            effectiveTime,
-                                            methodName);
+        this.validateHistoryRead(userId, guid, guidParameterName, entityTypeName, true, forLineage, forDuplicateProcessing, effectiveTime, methodName);
 
         List<EntityDetail> entities = repositoryHandler.getEntityDetailHistory(userId,
                                                                                guid,
@@ -10928,16 +11920,7 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
         invalidParameterHandler.validateGUID(guid, guidParameterName, methodName);
         invalidParameterHandler.validateName(classificationName, classificationParameterName, methodName);
 
-        this.validateEntityAndAnchorForRead(userId,
-                                            guid,
-                                            guidParameterName,
-                                            entityTypeName,
-                                            true,
-                                            true,
-                                            forLineage,
-                                            forDuplicateProcessing,
-                                            effectiveTime,
-                                            methodName);
+        this.validateHistoryRead(userId, guid, guidParameterName, entityTypeName, true, forLineage, forDuplicateProcessing, effectiveTime, methodName);
 
         return converter.getAttachedClassifications(repositoryHandler.getClassificationHistory(userId,
                                                                                                guid,
@@ -12409,75 +13392,7 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
         /*
          * Check that the user is able to create relationships
          */
-        if ((repositoryHelper.isTypeOf(serviceName, attachmentTypeName, OpenMetadataType.ATTACHED_COMMENT_RELATIONSHIP.typeName)) ||
-                (repositoryHelper.isTypeOf(serviceName, attachmentTypeName, OpenMetadataType.ATTACHED_LIKE_RELATIONSHIP.typeName)) ||
-                (repositoryHelper.isTypeOf(serviceName, attachmentTypeName, OpenMetadataType.ATTACHED_TAG_RELATIONSHIP.typeName)) ||
-                (repositoryHelper.isTypeOf(serviceName, attachmentTypeName, OpenMetadataType.ATTACHED_RATING_RELATIONSHIP.typeName)))
-        {
-            if (anchor1Entity != null)
-            {
-                securityVerifier.validateUserForAnchorAddFeedback(userId,
-                                                                  anchor1Entity,
-                                                                  bean2Entity,
-                                                                  repositoryHelper,
-                                                                  serviceName,
-                                                                  methodName);
-            }
-            else
-            {
-                securityVerifier.validateUserForElementAddFeedback(userId,
-                                                                   bean1Entity,
-                                                                   bean2Entity,
-                                                                   repositoryHelper,
-                                                                   serviceName,
-                                                                   methodName);
-            }
-        }
-        else if (anchor1Entity != null)
-        {
-            if (anchor2Entity != null)
-            {
-                if (anchor1Entity.getGUID().equals(anchor2Entity.getGUID()))
-                {
-                    securityVerifier.validateUserForAnchorMemberUpdate(userId,
-                                                                       anchor1Entity,
-                                                                       repositoryHelper,
-                                                                       serviceName,
-                                                                       methodName);
-                }
-                else
-                {
-                    securityVerifier.validateUserForAnchorAttach(userId,
-                                                                 anchor1Entity,
-                                                                 bean2Entity,
-                                                                 attachmentTypeName,
-                                                                 repositoryHelper,
-                                                                 serviceName,
-                                                                 methodName);
-                }
-            }
-        }
-        else if (anchor2Entity == null)
-        {
-            securityVerifier.validateUserForElementAttach(userId,
-                                                          bean1Entity,
-                                                          bean2Entity,
-                                                          attachmentTypeName,
-                                                          repositoryHelper,
-                                                          serviceName,
-                                                          methodName);
-        }
-        else // anchor1 is null but anchor2 is not
-        {
-            securityVerifier.validateUserForAnchorAttach(userId,
-                                                         anchor2Entity,
-                                                         bean1Entity,
-                                                         attachmentTypeName,
-                                                         repositoryHelper,
-                                                         serviceName,
-                                                         methodName);
-        }
-
+        this.validateLinkRequest(userId, bean1Entity, anchor1Entity, bean2Entity, anchor2Entity, attachmentTypeName, methodName);
 
         /*
          * The calls above validate the existence of the two entities and that they are visible to the user.
@@ -13111,6 +14026,12 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
         {
             try
             {
+                DeleteScope deleteScope = new DeleteScope(userId, false);
+
+                this.validateElementDelete(userId, attachedElementEntity, attachedGUIDParameterName, attachedElementTypeName, deleteScope, forLineage, forDuplicateProcessing, effectiveTime, methodName);
+                this.validateDeleteRequest(userId, attachedGUID, attachedGUIDParameterName, attachedElementTypeName, false, false, forLineage, forDuplicateProcessing, effectiveTime, methodName);
+                deleteScope.setAuthorizedEntity(attachedElementEntity);
+
                 this.deleteAnchoredBeanInRepository(userId,
                                                     externalSourceGUID,
                                                     externalSourceName,
@@ -13122,7 +14043,7 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
                                                     null,
                                                     null,
                                                     attachedElementAnchorEntity.getGUID(),
-                                                    new LinkedHashSet<>(),
+                                                    deleteScope,
                                                     forLineage,
                                                     forDuplicateProcessing,
                                                     effectiveTime,
@@ -13153,6 +14074,12 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
 
             try
             {
+                DeleteScope deleteScope = new DeleteScope(userId, false);
+
+                this.validateElementDelete(userId, startingElementEntity, startingGUIDParameterName, startingElementTypeName, deleteScope, forLineage, forDuplicateProcessing, effectiveTime, methodName);
+                this.validateDeleteRequest(userId, startingGUID, startingGUIDParameterName, startingElementTypeName, false, false, forLineage, forDuplicateProcessing, effectiveTime, methodName);
+                deleteScope.setAuthorizedEntity(startingElementEntity);
+
                 this.deleteAnchoredBeanInRepository(userId,
                                                     externalSourceGUID,
                                                     externalSourceName,
@@ -13164,7 +14091,7 @@ public class OpenMetadataAPIGenericHandler<B> extends OpenMetadataAPIAnchorHandl
                                                     null,
                                                     null,
                                                     startingElementAnchorEntity.getGUID(),
-                                                    new LinkedHashSet<>(),
+                                                    deleteScope,
                                                     forLineage,
                                                     forDuplicateProcessing,
                                                     effectiveTime,

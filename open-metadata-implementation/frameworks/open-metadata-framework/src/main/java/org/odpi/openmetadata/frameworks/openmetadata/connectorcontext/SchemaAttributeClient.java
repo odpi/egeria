@@ -9,6 +9,7 @@ import org.odpi.openmetadata.frameworks.openmetadata.ffdc.InvalidParameterExcept
 import org.odpi.openmetadata.frameworks.openmetadata.ffdc.PropertyServerException;
 import org.odpi.openmetadata.frameworks.openmetadata.ffdc.UserNotAuthorizedException;
 import org.odpi.openmetadata.frameworks.openmetadata.handlers.SchemaAttributeHandler;
+import org.odpi.openmetadata.frameworks.openmetadata.metadataelements.ElementHeader;
 import org.odpi.openmetadata.frameworks.openmetadata.metadataelements.OpenMetadataRootElement;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.ClassificationProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.EntityProperties;
@@ -16,8 +17,10 @@ import org.odpi.openmetadata.frameworks.openmetadata.properties.RelationshipProp
 import org.odpi.openmetadata.frameworks.openmetadata.properties.schema.*;
 import org.odpi.openmetadata.frameworks.openmetadata.search.*;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 /**
  * SchemaAttributeClient describes how to maintain and query schema attributes.
@@ -584,6 +587,72 @@ public class SchemaAttributeClient extends ConnectorContextClientBase
                                                                                                UserNotAuthorizedException
     {
         schemaAttributeHandler.updateTypeEmbeddedAttribute(connectorUserId, schemaAttributeGUID, updateOptions, properties);
+    }
+
+
+    /**
+     * Ensure that the TypeEmbeddedAttribute classification of an existing schema attribute shows the supplied data type.
+     * Nothing is written if it is already correct.  Other properties of the classification are left alone.
+     *
+     * @param schemaAttribute  header of the schema attribute retrieved from open metadata
+     * @param properties       expected data type (or null if it is not known)
+     * @return true if the classification was added or updated
+     * @throws InvalidParameterException  one of the parameters is null or invalid.
+     * @throws PropertyServerException    a problem retrieving information from the property server(s).
+     * @throws UserNotAuthorizedException the requesting user is not authorized to issue this request.
+     */
+    public boolean maintainDataType(ElementHeader                   schemaAttribute,
+                                    TypeEmbeddedAttributeProperties properties) throws InvalidParameterException,
+                                                                                       PropertyServerException,
+                                                                                       UserNotAuthorizedException
+    {
+        if ((schemaAttribute == null) || (properties == null))
+        {
+            return false;
+        }
+
+        String schemaAttributeGUID = schemaAttribute.getGUID();
+
+        if (schemaAttribute.getSchemaType() == null)
+        {
+            this.addTypeEmbeddedAttribute(schemaAttributeGUID, properties, this.getMetadataSourceOptions());
+            return true;
+        }
+
+        String              currentDataType             = null;
+        Map<String, String> currentAdditionalProperties = null;
+
+        if (schemaAttribute.getSchemaType().getClassificationProperties() instanceof TypeEmbeddedAttributeProperties currentProperties)
+        {
+            currentDataType             = currentProperties.getDataType();
+            currentAdditionalProperties = currentProperties.getAdditionalProperties();
+        }
+
+        Map<String, String> additionalProperties = new HashMap<>();
+
+        if (currentAdditionalProperties != null)
+        {
+            additionalProperties.putAll(currentAdditionalProperties);
+        }
+
+        if (properties.getAdditionalProperties() != null)
+        {
+            additionalProperties.putAll(properties.getAdditionalProperties());
+        }
+
+        if ((Objects.equals(currentDataType, properties.getDataType())) &&
+            ((additionalProperties.isEmpty()) || (additionalProperties.equals(currentAdditionalProperties))))
+        {
+            return false;
+        }
+
+        TypeEmbeddedAttributeProperties updatedProperties = new TypeEmbeddedAttributeProperties(properties);
+
+        updatedProperties.setAdditionalProperties(additionalProperties);
+
+        this.updateTypeEmbeddedAttribute(schemaAttributeGUID, this.getUpdateOptions(true), updatedProperties);
+
+        return true;
     }
 
 

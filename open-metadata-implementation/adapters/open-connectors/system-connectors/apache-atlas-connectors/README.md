@@ -41,7 +41,7 @@ The [Apache Atlas Survey Connector](docs/apache-atlas-survey-action-service.md) 
 
 ## The Apache Atlas Integration Connector
 
-The [Apache Atlas integration connector](docs/apache-atlas-catalog-integration-connector.md) publishes glossary terms, assets and lineage to Apache Atlas.
+The [Apache Atlas integration connector](docs/apache-atlas-catalog-integration-connector.md) publishes glossary terms, assets and lineage to Apache Atlas.  It also catalogs the databases, tables and columns that it finds there.  See [column data types](docs/apache-atlas-catalog-integration-connector.md#column-data-types) for how the native type of each column is mapped.
 
 ### Deployment and configuration
 

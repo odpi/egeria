@@ -13,7 +13,9 @@ import org.odpi.openmetadata.frameworks.openmetadata.search.DeleteOptions;
 import org.odpi.openmetadata.frameworks.openmetadata.search.GetOptions;
 import org.odpi.openmetadata.frameworks.openmetadata.search.MetadataSourceOptions;
 import org.odpi.openmetadata.frameworks.openmetadata.search.NewElementProperties;
+import org.odpi.openmetadata.frameworks.openmetadata.search.PropertyHelper;
 import org.odpi.openmetadata.frameworks.openmetadata.search.SearchOptions;
+import org.odpi.openmetadata.frameworks.openmetadata.types.OpenMetadataProperty;
 import org.odpi.openmetadata.frameworks.openmetadata.types.OpenMetadataType;
 import org.odpi.openmetadata.frameworkservices.omf.client.EgeriaOpenMetadataStoreClient;
 import org.odpi.openmetadata.securityfvt.SecurityFvtTestSupport.CreatedElement;
@@ -474,6 +476,40 @@ public class ElementSecurityFVT
 
         assertVisibleTo(employeeClient, EMPLOYEE_USER_ID, element, "the employee is named as an owner");
         assertHiddenFrom(digitalClient, DIGITAL_USER_ID, element, "the digital account is not an owner and not a steward");
+    }
+
+
+    /**
+     * An element with no Ownership classification has no owners, so a zone that lists the instanceOwner group protects it
+     * from everyone who is not permitted in some other way.  An Ownership classification that does not list any
+     * userIds makes everyone an owner.
+     *
+     * @throws Exception unexpected failure in the test
+     */
+    @Test
+    void anElementWithNoOwnershipHasNoOwners() throws Exception
+    {
+        CreatedElement unowned = create(stewardClient, STEWARD_USER_ID, "unowned", List.of(OWNED_ZONE), null);
+
+        assertVisibleTo(stewardClient, STEWARD_USER_ID, unowned, "the steward is on the zone's list");
+        assertHiddenFrom(employeeClient, EMPLOYEE_USER_ID, unowned, "the element has no owners");
+
+        assertRefused(UNAUTHORIZED_ELEMENT_ACCESS,
+                      EMPLOYEE_USER_ID,
+                      () -> updateDescription(employeeClient, EMPLOYEE_USER_ID, unowned.guid(), "changed by a user who is not an owner"),
+                      "Updating an element that has no owners");
+        assertRefused(UNAUTHORIZED_INSTANCE_CREATE,
+                      EMPLOYEE_USER_ID,
+                      () -> create(employeeClient, EMPLOYEE_USER_ID, "unowned-refused", List.of(OWNED_ZONE), null),
+                      "Creating an element with no owners in a zone that is only open to owners and stewards");
+
+        NewElementProperties noUserIds = new NewElementProperties(new PropertyHelper().addStringProperty(null, OpenMetadataProperty.OWNER.name, "Everyone"));
+
+        CreatedElement openToAll = create(stewardClient, STEWARD_USER_ID, "owned-by-all", List.of(OWNED_ZONE),
+                                          Map.of(OpenMetadataType.OWNERSHIP_CLASSIFICATION.typeName, noUserIds));
+
+        assertVisibleTo(employeeClient, EMPLOYEE_USER_ID, openToAll, "the ownership does not list any userIds");
+        assertVisibleTo(digitalClient, DIGITAL_USER_ID, openToAll, "the ownership does not list any userIds");
     }
 
 

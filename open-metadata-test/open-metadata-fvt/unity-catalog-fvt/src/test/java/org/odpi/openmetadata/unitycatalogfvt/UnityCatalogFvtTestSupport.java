@@ -10,10 +10,12 @@ import org.odpi.openmetadata.adapters.connectors.controls.UnityCatalogDeployedIm
 import org.odpi.openmetadata.frameworks.openmetadata.connectorcontext.OpenMetadataStore;
 import org.odpi.openmetadata.frameworks.openmetadata.controls.PlaceholderProperty;
 import org.odpi.openmetadata.frameworks.openmetadata.enums.DeleteMethod;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.AttachedClassification;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.OpenMetadataElement;
 import org.odpi.openmetadata.frameworks.openmetadata.search.DeleteOptions;
 import org.odpi.openmetadata.frameworks.openmetadata.search.ElementProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.types.OpenMetadataProperty;
+import org.odpi.openmetadata.frameworks.openmetadata.types.OpenMetadataType;
 
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -515,8 +517,7 @@ final class UnityCatalogFvtTestSupport
 
 
     /**
-     * Create an external Delta table on the writable server, with an integer "id" column and a string
-     * "description" column.  The storage location is never written to - Unity Catalog records it without
+     * Create an external Delta table on the writable server, with columns of several types.  The storage location is never written to - Unity Catalog records it without
      * checking it.
      *
      * @param catalogName catalog to create it in
@@ -541,8 +542,34 @@ final class UnityCatalogFvtTestSupport
 
         addColumn(columns, "id", "int", "integer", "INT", 0, false);
         addColumn(columns, "description", "string", "string", "STRING", 1, true);
+        addColumn(columns, "quantity", "bigint", "long", "LONG", 2, true);
+        addColumn(columns, "price", "decimal(10,2)", "decimal(10,2)", "DECIMAL", 3, true);
+        addColumn(columns, "sold_at", "timestamp", "timestamp", "TIMESTAMP", 4, true);
 
         callWritableServer("POST", "/tables", objectMapper.writeValueAsString(body));
+    }
+
+
+    /**
+     * Return the data type recorded for a column.
+     *
+     * @param column column to look at
+     * @return data type, or null if there is none
+     */
+    static String getDataType(OpenMetadataElement column)
+    {
+        if (column.getClassifications() != null)
+        {
+            for (AttachedClassification classification : column.getClassifications())
+            {
+                if (OpenMetadataType.TYPE_EMBEDDED_ATTRIBUTE_CLASSIFICATION.typeName.equals(classification.getClassificationName()))
+                {
+                    return classification.getClassificationProperties().getPropertiesAsStrings().get(OpenMetadataProperty.DATA_TYPE.name);
+                }
+            }
+        }
+
+        return null;
     }
 
 

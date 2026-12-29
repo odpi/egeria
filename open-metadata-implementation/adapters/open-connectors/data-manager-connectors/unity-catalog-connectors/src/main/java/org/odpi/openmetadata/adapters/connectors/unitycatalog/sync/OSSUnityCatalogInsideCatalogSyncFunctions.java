@@ -18,6 +18,7 @@ import org.odpi.openmetadata.frameworks.openmetadata.ffdc.InvalidParameterExcept
 import org.odpi.openmetadata.frameworks.openmetadata.ffdc.PropertyServerException;
 import org.odpi.openmetadata.frameworks.openmetadata.ffdc.UserNotAuthorizedException;
 import org.odpi.openmetadata.frameworks.openmetadata.controls.PlaceholderProperty;
+import org.odpi.openmetadata.frameworks.openmetadata.metadataelements.OpenMetadataRootElement;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.ClassificationProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.RelationshipBeanProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.RelationshipProperties;
@@ -282,6 +283,24 @@ public class OSSUnityCatalogInsideCatalogSyncFunctions extends OSSUnityCatalogIn
             case CREATE_INSTANCE_IN_THIRD_PARTY   -> this.createElementInThirdParty(schemaName, memberElement);
             case UPDATE_INSTANCE_IN_THIRD_PARTY   -> this.updateElementInThirdParty(functionInfo, memberElement);
             case DELETE_INSTANCE_IN_THIRD_PARTY   -> this.deleteElementInThirdParty(functionInfo);
+            case NO_ACTION ->
+            {
+                if (functionInfo != null)
+                {
+                    SchemaAttributeClient parameterClient        = context.getSchemaAttributeClient(OpenMetadataType.API_PARAMETER.typeName);
+                    String                operationQualifiedName = super.getQualifiedName(functionInfo.getFull_name()) + "_invoke";
+
+                    if (functionInfo.getInput_params() != null)
+                    {
+                        super.maintainDataTypes(parameterClient, memberElement, operationQualifiedName + "_request", functionInfo.getInput_params().getParameters());
+                    }
+
+                    if (functionInfo.getReturn_params() != null)
+                    {
+                        super.maintainDataTypes(parameterClient, memberElement, operationQualifiedName + "_response", functionInfo.getReturn_params().getParameters());
+                    }
+                }
+            }
         }
     }
 
@@ -690,8 +709,8 @@ public class OSSUnityCatalogInsideCatalogSyncFunctions extends OSSUnityCatalogIn
         {
             if (parameterInfo != null)
             {
-                String parameterQualifiedName = listQualifiedName + "::" + parameterInfo.getName();
-                String parameterGUID          = super.findExistingSchemaAttribute(parameterClient, parameterQualifiedName);
+                String                  parameterQualifiedName = listQualifiedName + "::" + parameterInfo.getName();
+                OpenMetadataRootElement parameter              = super.findExistingSchemaAttribute(parameterClient, parameterQualifiedName);
 
                 APIParameterProperties parameterProperties = new APIParameterProperties();
 
@@ -700,17 +719,14 @@ public class OSSUnityCatalogInsideCatalogSyncFunctions extends OSSUnityCatalogIn
                 parameterProperties.setDescription(parameterInfo.getComment());
                 parameterProperties.setParameterType(parameterType.getDisplayName());
 
-                if (parameterGUID == null)
+                if (parameter == null)
                 {
                     Map<String, ClassificationProperties> initialClassifications = new HashMap<>();
 
-                    if (parameterInfo.getType_name() != null)
+                    TypeEmbeddedAttributeProperties typeEmbeddedAttributeProperties = getDataTypeProperties(parameterInfo);
+
+                    if (typeEmbeddedAttributeProperties != null)
                     {
-                        TypeEmbeddedAttributeProperties typeEmbeddedAttributeProperties = new TypeEmbeddedAttributeProperties();
-
-                        typeEmbeddedAttributeProperties.setSchemaTypeName(OpenMetadataType.PRIMITIVE_SCHEMA_TYPE.typeName);
-                        typeEmbeddedAttributeProperties.setDataType(parameterInfo.getType_name());
-
                         initialClassifications.put(OpenMetadataType.TYPE_EMBEDDED_ATTRIBUTE_CLASSIFICATION.typeName, typeEmbeddedAttributeProperties);
                     }
 
@@ -731,7 +747,8 @@ public class OSSUnityCatalogInsideCatalogSyncFunctions extends OSSUnityCatalogIn
                 }
                 else
                 {
-                    parameterClient.updateSchemaAttribute(parameterGUID, parameterClient.getUpdateOptions(true), parameterProperties);
+                    parameterClient.updateSchemaAttribute(parameter.getElementHeader().getGUID(), parameterClient.getUpdateOptions(true), parameterProperties);
+                    parameterClient.maintainDataType(parameter.getElementHeader(), getDataTypeProperties(parameterInfo));
                 }
             }
         }

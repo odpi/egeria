@@ -289,7 +289,7 @@ public class AnchorRestoreFVT
             graph = AnchorFvtTestSupport.buildAnchoredGraph(openMetadataStore, "RestoreArchive");
 
             openMetadataStore.deleteMetadataElementInStore(graph.guid(AnchoredGraph.DATABASE_SCHEMA),
-                                                           AnchorFvtTestSupport.getDeleteOptions(DeleteMethod.ARCHIVE, false));
+                                                           AnchorFvtTestSupport.getDeleteOptions(DeleteMethod.ARCHIVE, true));
             openMetadataStore.restoreMetadataElementInStore(graph.guid(AnchoredGraph.DATABASE_SCHEMA), new MetadataSourceOptions());
 
             assertEquals(graph.roles(), AnchorFvtTestSupport.getActiveRoles(openMetadataStore, graph), "Restore should make every element visible again");

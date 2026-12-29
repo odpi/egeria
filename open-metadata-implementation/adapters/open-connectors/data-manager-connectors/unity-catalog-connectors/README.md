@@ -59,6 +59,41 @@ The Unity Catalog Inside Catalog Synchronizer Connector is an [integration conne
 
 ![Connector Operation](docs/sync-catalog-connector.svg)
 
+### Column data types
+
+The data type is recorded in the *dataType* property of the column's [*TypeEmbeddedAttribute*](https://egeria-project.org/types/5/0505-Schema-Attributes) classification.  It is the canonical name from the Open Metadata Framework's `DataType` enumeration, so the same kind of column has the same data type wherever it came from.  The original type name is kept in the *nativeDataType* additional property of the classification.  The same mapping is used for the parameters of functions.
+
+| Unity Catalog type | Canonical data type |
+|---|---|
+| `STRING`, `INTERVAL`, `CHAR` longer than one character | `string` |
+| `INT` | `int` |
+| `LONG` | `long` |
+| `TIMESTAMP` (a point in time) | `date` |
+| `BOOLEAN` | `boolean` |
+| `CHAR` of one character | `char` |
+| `BYTE` | `byte` |
+| `FLOAT` | `float` |
+| `DOUBLE` | `double` |
+| `DECIMAL` | `bigdecimal` |
+| `ARRAY` of strings | `array<string>` |
+| `ARRAY` of BYTE, SHORT or INT | `array<int>` |
+| `MAP` from string to string | `map<string,string>` |
+| `MAP` from string to BOOLEAN | `map<string,boolean>` |
+| `MAP` from string to BYTE, SHORT or INT | `map<string,int>` |
+| `MAP` from string to LONG | `map<string,long>` |
+| `MAP` from string to FLOAT or DOUBLE | `map<string,double>` |
+| `MAP` from string to TIMESTAMP | `map<string,date>` |
+| `MAP` from string to any other type | `map<string,object>` |
+| `SHORT` | `short` |
+| `MAP` from string to an array of strings | `map<string, array<string>>` |
+| `DATE` | `localdate` |
+| `TIMESTAMP_NTZ` | `localdatetime` |
+| `BINARY`, `STRUCT`, `NULL`, `USER_DEFINED_TYPE`, `TABLE_TYPE`, other arrays, other maps | `Other` |
+
+The canonical type can hold every value of the native type.  `date` is a point in time, `localdate` is a calendar date, and `localdatetime` is a date and time with no time zone.  `Other` is used where there is no close match.
+
+The data types of columns that are already in the catalog are added, or corrected, the next time the connector refreshes.
+
 ### Registered models and their versions
 
 A registered model is catalogued as a [DeployedAnalyticsModel](https://egeria-project.org/types/2/0265-Analytics-Assets) asset attached to its schema.  Each version of the model is also a DeployedAnalyticsModel asset.  It is linked to the asset for its registered model with a ProcessHierarchy relationship and, like the other contents of a schema, it is anchored to the schema.

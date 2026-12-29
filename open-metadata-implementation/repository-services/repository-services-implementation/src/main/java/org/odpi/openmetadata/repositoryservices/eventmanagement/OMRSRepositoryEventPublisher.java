@@ -214,7 +214,7 @@ public class OMRSRepositoryEventPublisher extends OMRSRepositoryEventBuilder
                 for (OMRSTopicConnector omrsTopicConnector : instancesTopicConnectors)
                 {
                     log.debug("topicConnector: " + omrsTopicConnector);
-                    omrsTopicConnector.sendInstanceEvent(instanceEvent);
+                    omrsTopicConnector.sendInstanceEvent(validatedEvent);
                 }
             }
         }

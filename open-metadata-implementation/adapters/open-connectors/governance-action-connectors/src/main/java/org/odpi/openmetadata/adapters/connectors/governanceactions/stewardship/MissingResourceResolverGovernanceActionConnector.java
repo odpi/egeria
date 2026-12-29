@@ -22,12 +22,11 @@ import org.odpi.openmetadata.frameworks.openmetadata.types.OpenMetadataProperty;
 import org.odpi.openmetadata.frameworks.openmetadata.types.OpenMetadataType;
 
 import java.time.Instant;
-import java.util.ArrayDeque;
 import java.util.ArrayList;
-import java.util.Deque;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -332,40 +331,54 @@ public class MissingResourceResolverGovernanceActionConnector extends GeneralGov
                                                                      PropertyServerException,
                                                                      UserNotAuthorizedException
     {
-        /*
-         * Walk down from the element, then archive from the bottom up.
-         */
-        List<String>  elementGUIDs = new ArrayList<>();
-        Set<String>   visitedGUIDs = new HashSet<>();
-        Deque<String> parentGUIDs  = new ArrayDeque<>();
+        Set<String> elementGUIDs = new LinkedHashSet<>();
 
-        visitedGUIDs.add(elementGUID);
-        parentGUIDs.add(elementGUID);
+        this.addContents(store, elementGUID, new HashSet<>(), elementGUIDs);
 
-        while (! parentGUIDs.isEmpty())
+        for (String nextElementGUID : elementGUIDs)
         {
-            String parentGUID = parentGUIDs.remove();
-
-            elementGUIDs.add(parentGUID);
-
-            for (String relationshipTypeName : CONTENT_RELATIONSHIP_TYPE_NAMES)
-            {
-                for (OpenMetadataElement child : this.getRelatedElements(store, parentGUID, 1, relationshipTypeName))
-                {
-                    if (visitedGUIDs.add(child.getElementGUID()))
-                    {
-                        parentGUIDs.add(child.getElementGUID());
-                    }
-                }
-            }
-        }
-
-        for (int i = elementGUIDs.size() - 1; i >= 0; i--)
-        {
-            store.archiveMetadataElementInStore(elementGUIDs.get(i), store.getDeleteOptions(false));
+            /*
+             * The contents have already been archived.  The cascade is needed because a file can not otherwise be archived if it is
+             * part of a data set.
+             */
+            store.archiveMetadataElementInStore(nextElementGUID, store.getDeleteOptions(true));
         }
 
         return elementGUIDs.size();
+    }
+
+
+    /**
+     * Walk down from an element, and list the elements beneath it, followed by the element itself.  This means that an element is always
+     * after all of its contents, even if some of them are also linked to another element.
+     *
+     * @param store open metadata store
+     * @param elementGUID unique identifier of the element to start from
+     * @param visitedGUIDs elements already reached
+     * @param elementGUIDs list to add to
+     * @throws InvalidParameterException a problem with a parameter
+     * @throws PropertyServerException a problem in the metadata store
+     * @throws UserNotAuthorizedException the service is not allowed to read the elements
+     */
+    private void addContents(OpenMetadataStore store,
+                             String            elementGUID,
+                             Set<String>       visitedGUIDs,
+                             Set<String>       elementGUIDs) throws InvalidParameterException,
+                                                                    PropertyServerException,
+                                                                    UserNotAuthorizedException
+    {
+        if (visitedGUIDs.add(elementGUID))
+        {
+            for (String relationshipTypeName : CONTENT_RELATIONSHIP_TYPE_NAMES)
+            {
+                for (OpenMetadataElement child : this.getRelatedElements(store, elementGUID, 1, relationshipTypeName))
+                {
+                    this.addContents(store, child.getElementGUID(), visitedGUIDs, elementGUIDs);
+                }
+            }
+
+            elementGUIDs.add(elementGUID);
+        }
     }
 
 

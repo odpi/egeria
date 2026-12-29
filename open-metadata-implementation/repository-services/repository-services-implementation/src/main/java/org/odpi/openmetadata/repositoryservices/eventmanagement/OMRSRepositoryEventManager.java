@@ -329,8 +329,7 @@ public class OMRSRepositoryEventManager extends OMRSRepositoryEventBuilder
         }
         else
         {
-            validEvent = exchangeRule.processInstanceEvent(event.getTypeDefGUID(),
-                                                           event.getTypeDefName());
+            validEvent = exchangeRule.processInstanceEvent(event);
         }
 
         if (validEvent)

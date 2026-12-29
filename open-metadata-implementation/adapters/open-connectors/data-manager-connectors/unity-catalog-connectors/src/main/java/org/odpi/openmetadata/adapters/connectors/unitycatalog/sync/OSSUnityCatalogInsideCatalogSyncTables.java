@@ -25,6 +25,7 @@ import org.odpi.openmetadata.frameworks.openmetadata.ffdc.InvalidParameterExcept
 import org.odpi.openmetadata.frameworks.openmetadata.ffdc.PropertyServerException;
 import org.odpi.openmetadata.frameworks.openmetadata.ffdc.UserNotAuthorizedException;
 import org.odpi.openmetadata.frameworks.openmetadata.mapper.PropertyFacetValidValues;
+import org.odpi.openmetadata.frameworks.openmetadata.metadataelements.OpenMetadataRootElement;
 import org.odpi.openmetadata.frameworks.openmetadata.metadataelements.RelatedMetadataElementSummary;
 import org.odpi.openmetadata.frameworks.openmetadata.metadataelements.RelatedMetadataHierarchySummary;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.ClassificationProperties;
@@ -284,6 +285,16 @@ public class OSSUnityCatalogInsideCatalogSyncTables extends OSSUnityCatalogInsid
             case CREATE_INSTANCE_IN_THIRD_PARTY   -> this.createElementInThirdParty(schemaName, memberElement);
             case UPDATE_INSTANCE_IN_THIRD_PARTY   -> this.updateElementInThirdParty(tableInfo, memberElement);
             case DELETE_INSTANCE_IN_THIRD_PARTY   -> this.deleteElementInThirdParty(tableInfo);
+            case NO_ACTION ->
+            {
+                if (tableInfo != null)
+                {
+                    super.maintainDataTypes(context.getSchemaAttributeClient(OpenMetadataType.RELATIONAL_COLUMN.typeName),
+                                            memberElement,
+                                            super.getQualifiedName(tableInfo.getCatalog_name() + "." + tableInfo.getSchema_name() + "." + tableInfo.getName()),
+                                            tableInfo.getColumns());
+                }
+            }
         }
     }
 
@@ -690,13 +701,10 @@ public class OSSUnityCatalogInsideCatalogSyncTables extends OSSUnityCatalogInsid
 
         Map<String, ClassificationProperties> initialClassifications = new HashMap<>();
 
-        if (columnInfo.getType_name() != null)
+        TypeEmbeddedAttributeProperties typeEmbeddedAttributeProperties = getDataTypeProperties(columnInfo);
+
+        if (typeEmbeddedAttributeProperties != null)
         {
-            TypeEmbeddedAttributeProperties typeEmbeddedAttributeProperties = new TypeEmbeddedAttributeProperties();
-
-            typeEmbeddedAttributeProperties.setSchemaTypeName(OpenMetadataType.PRIMITIVE_SCHEMA_TYPE.typeName);
-            typeEmbeddedAttributeProperties.setDataType(columnInfo.getType_name());
-
             initialClassifications.put(OpenMetadataType.TYPE_EMBEDDED_ATTRIBUTE_CLASSIFICATION.typeName, typeEmbeddedAttributeProperties);
         }
 
@@ -759,10 +767,10 @@ public class OSSUnityCatalogInsideCatalogSyncTables extends OSSUnityCatalogInsid
         {
             if (columnInfo != null)
             {
-                String columnQualifiedName = tableQualifiedName + "::" + columnInfo.getName();
-                String columnGUID          = super.findExistingSchemaAttribute(columnClient, columnQualifiedName);
+                String                  columnQualifiedName = tableQualifiedName + "::" + columnInfo.getName();
+                OpenMetadataRootElement column              = super.findExistingSchemaAttribute(columnClient, columnQualifiedName);
 
-                if (columnGUID == null)
+                if (column == null)
                 {
                     this.createColumn(schemaGUID, tableGUID, schemaTypeGUID, columnClient, tableQualifiedName, columnInfo);
                 }
@@ -775,7 +783,8 @@ public class OSSUnityCatalogInsideCatalogSyncTables extends OSSUnityCatalogInsid
                     columnProperties.setDescription(columnInfo.getComment());
                     columnProperties.setIsNullable(columnInfo.isNullable());
 
-                    columnClient.updateSchemaAttribute(columnGUID, columnClient.getUpdateOptions(true), columnProperties);
+                    columnClient.updateSchemaAttribute(column.getElementHeader().getGUID(), columnClient.getUpdateOptions(true), columnProperties);
+                    columnClient.maintainDataType(column.getElementHeader(), getDataTypeProperties(columnInfo));
                 }
             }
         }

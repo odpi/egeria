@@ -2773,7 +2773,10 @@ public class OpenLineageCataloguerIntegrationConnector extends IntegrationConnec
         {
             AssetClient assetClient = myContext.getAssetClient();
 
-            DeleteOptions deleteOptions = assetClient.getDeleteOptions(false);
+            /*
+             * Anything nested in a dropped data set has gone with it.
+             */
+            DeleteOptions deleteOptions = assetClient.getDeleteOptions(true);
 
             deleteOptions.setArchiveDate(new Date());
             deleteOptions.setArchiveProcess(connectorName);

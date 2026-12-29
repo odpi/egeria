@@ -161,6 +161,44 @@ This is an example of an open metadata glossary that has been copied from Apache
 }
 ```
 
+## Column data types
+
+When the connector catalogs the columns of Apache Atlas databases, it takes the type from the *type* attribute of a `hive_column`, or the *data_type* attribute of an `rdbms_column`.
+
+The data type is recorded in the *dataType* property of the column's [*TypeEmbeddedAttribute*](https://egeria-project.org/types/5/0505-Schema-Attributes) classification.  It is the canonical name from the Open Metadata Framework's `DataType` enumeration, so the same kind of column has the same data type wherever it came from.  The original type name is kept in the *nativeDataType* additional property of the classification.
+
+| Apache Atlas column type | Canonical data type |
+|---|---|
+| `string`, `varchar`, `varchar2`, `nvarchar`, `char(n)` with n over 1, `text`, `clob`, `uuid`, `json`, `xml`, `time`, `interval` | `string` |
+| `int`, `integer` | `int` |
+| `bigint` | `long` |
+| `timestamp with time zone`, `timestamptz`, `datetimeoffset` | `date` |
+| `boolean` | `boolean` |
+| `char(1)`, `char` | `char` |
+| `float`, `real` | `float` |
+| `double`, `double precision`, `float(n)` with n over 24 | `double` |
+| `decimal`, `numeric`, `number` | `bigdecimal` |
+| `array<string>` | `array<string>` |
+| `array<int>` | `array<int>` |
+| `map<string,string>` | `map<string,string>` |
+| `map<string,boolean>` | `map<string,boolean>` |
+| `map<string,int>` | `map<string,int>` |
+| `map<string,bigint>` | `map<string,long>` |
+| `map<string,double>` | `map<string,double>` |
+| `map<string,timestamp with time zone>` | `map<string,date>` |
+| `map<string,decimal>` | `map<string,object>` |
+| `tinyint`, `smallint` | `short` |
+| `map<string,array<string>>` | `map<string, array<string>>` |
+| `date` | `localdate` |
+| `timestamp`, `datetime`, `datetime2` | `localdatetime` |
+| `array<bigint>`, `binary`, `blob`, `struct<...>`, `uniontype<...>` | `Other` |
+
+The names are not case-sensitive.  A column with no type, or a type that is not recognized, is `Other`.  Apache Atlas does not record which database an `rdbms_column` came from, so a type name that has different meanings in different databases is given its most common one.  For example, `float` is treated as single precision, and `date` as a calendar date.
+
+The canonical type can hold every value of the native type.  `date` is a point in time, `localdate` is a calendar date, and `localdatetime` is a date and time with no time zone.  `Other` is used where there is no close match.
+
+The data types of columns that are already in the catalog are added, or corrected, the next time the connector refreshes.
+
 ## Configuration
 
 The Apache Atlas integration connector runs in an [Integration Daemon](https://egeria-project.org/concepts/integration-daemon).  There are two parts to the configuration:

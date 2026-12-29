@@ -53,6 +53,17 @@ names as opaque, so the rule is implemented in both of the places where the conn
 
 A replacement security connector that wants personal zones must implement the rule in both places.
 
+### Instance owners
+
+The `instanceOwner` dynamic group is worked out for each element from its Ownership classification.
+An anchored element uses its own `Ownership` classification if it
+has one, and otherwise the ownership that it inherits from its anchor, whichever zones it is governed by.
+
+* If there is no Ownership classification, the group is empty.  Access depends on the other names in the zone's list.
+* If the classification lists `userIds`, those users are in the group.
+* If the classification has no `userIds`, every user is in the group.  Setting just the `owner` property does not protect
+  the element.
+
 ### Filtering searches by zone
 
 By default, the connector returns, from `getReadableZonesForUser`, the list of zones whose elements the calling
@@ -73,16 +84,17 @@ Zones without a security access control permit no-one, so they are never on the 
 each secrets store for its full set of security access controls.  If any store can not list them, no list is
 returned and searches are not filtered.
 
-The filter relies on the effective zones that the server keeps in each element's Anchors classification.
+The filter uses the element's own ZoneMembership classification if it has one.  Otherwise it relies on the zones of the
+element's anchor, which the server keeps in the element's Anchors classification.
 Anchors classifications written before the server maintained these zones, or loaded from an open metadata archive,
-can be out of date.  **Until they are refreshed, some users may see less metadata than before**: an element whose
-Anchors classification lists the wrong zones is left out of the searches of users who are entitled to see it.
+can be out of date.  **Until they are refreshed, some users may see less metadata than before**: an element with no
+zones of its own whose Anchors classification lists the wrong zones is left out of the searches of users who are entitled to see it.
 Reading the element by its unique identifier is not affected.
 
 To refresh existing Anchors classifications, run the `resynchronize-anchors-zones` request type of the Egeria
 Governance Engine (the *Anchors Zone Resynchronizer* governance action service in the core content pack) with no
 action targets.  It checks every Anchors classification in the repository and corrects those that differ from the
-zones that govern their element.  Run it after upgrading, and again after loading an open metadata archive.
+zones and ownership of the anchor.  Run it after upgrading, and again after loading an open metadata archive.
 It completes with:
 
 * `anchors-zones-corrected` if it corrected any classifications - run it again to confirm;

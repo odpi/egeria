@@ -573,7 +573,7 @@ public class OpenMetadataAPIGenericBuilder
      * @param anchorTypeName unique name of the anchor entity's type
      * @param anchorDomainName unique name of the anchor entity's domain
      * @param anchorScopeGUIDs unique identifiers of the anchor entity's scope
-     * @param zoneMembership zones that govern this entity
+     * @param zoneMembership zones of the anchor entity
      * @param ownership ownership of the anchor entity
      * @param methodName name of the calling method
      * @return InstanceProperties object
@@ -1210,7 +1210,7 @@ public class OpenMetadataAPIGenericBuilder
         }
 
         /*
-         * An element with zones of its own is governed by them rather than by its anchor's zones.
+         * An element that is its own anchor records its own zones and ownership in its Anchors classification.
          */
         return AnchorsZoneMembership.alignNewClassifications(entityClassifications, repositoryHelper, serviceName);
     }

@@ -14,7 +14,8 @@ import static com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.PUBLIC_
 
 /**
  * The ClassificationCondition class provides support for searching against a single classification, either based only
- * on its name or also combined with a set of property-based conditions.
+ * on its name or also combined with a set of property-based conditions.  It can also name an overriding classification.  If an entity has
+ * the overriding classification, the property-based conditions are tested against that classification instead.
  */
 @JsonAutoDetect(getterVisibility=PUBLIC_ONLY, setterVisibility=PUBLIC_ONLY, fieldVisibility=NONE)
 @JsonInclude(JsonInclude.Include.NON_NULL)
@@ -25,6 +26,7 @@ public class ClassificationCondition
     @Serial
     private String name;
     private SearchProperties matchProperties;
+    private String overridingClassification;
 
     /**
      * Typical constructor
@@ -48,6 +50,7 @@ public class ClassificationCondition
         {
             this.name = templateProperties.getName();
             this.matchProperties = new SearchProperties(templateProperties.getMatchProperties());
+            this.overridingClassification = templateProperties.getOverridingClassification();
         }
     }
 
@@ -92,6 +95,27 @@ public class ClassificationCondition
     }
 
     /**
+     * Retrieve the (optional) name of the classification that is tested instead of this one if the entity has it.
+     *
+     * @return name or null
+     */
+    public String getOverridingClassification()
+    {
+        return overridingClassification;
+    }
+
+    /**
+     * Set the (optional) name of the classification that is tested instead of this one if the entity has it.  This is its exact
+     * name: subtypes are not matched.
+     *
+     * @param overridingClassification name or null
+     */
+    public void setOverridingClassification(String overridingClassification)
+    {
+        this.overridingClassification = overridingClassification;
+    }
+
+    /**
      * Standard toString method.
      *
      * @return JSON style description of variables.
@@ -102,6 +126,7 @@ public class ClassificationCondition
         return "ClassificationCondition{" +
                 "name='" + name +
                 "', matchProperties=" + matchProperties +
+                ", overridingClassification='" + overridingClassification + '\'' +
                 '}';
     }
 
@@ -124,7 +149,8 @@ public class ClassificationCondition
         }
         ClassificationCondition that = (ClassificationCondition) objectToCompare;
         return Objects.equals(getName(), that.getName()) &&
-                Objects.equals(getMatchProperties(), that.getMatchProperties());
+                Objects.equals(getMatchProperties(), that.getMatchProperties()) &&
+                Objects.equals(getOverridingClassification(), that.getOverridingClassification());
     }
 
     /**
@@ -135,7 +161,7 @@ public class ClassificationCondition
     @Override
     public int hashCode()
     {
-        return Objects.hash(getName(), getMatchProperties());
+        return Objects.hash(getName(), getMatchProperties(), getOverridingClassification());
     }
 
 }

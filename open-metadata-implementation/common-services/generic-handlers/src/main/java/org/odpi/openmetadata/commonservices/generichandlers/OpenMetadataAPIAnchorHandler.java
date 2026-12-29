@@ -126,7 +126,7 @@ public class OpenMetadataAPIAnchorHandler<B> extends OpenMetadataAPIRootHandler<
      * The values in an element's Anchors classification that are copied from other classifications, and so need to be kept
      * up to date.
      *
-     * @param zones the zones that govern the element (see AnchorsZoneMembership)
+     * @param zones the zones of the element's anchor (see AnchorsZoneMembership)
      * @param ownership the ownership of the element's anchor (see AnchorsOwnership)
      */
     private record AnchorsGovernance(List<String>     zones,
@@ -139,7 +139,7 @@ public class OpenMetadataAPIAnchorHandler<B> extends OpenMetadataAPIRootHandler<
      * An element whose members are waiting to be checked, with the values that the members inherit from it.
      *
      * @param element the element
-     * @param governance its effective zones and ownership
+     * @param governance its own zones and ownership, or those of its anchor if it has none
      */
     private record PendingAnchor(EntityDetail      element,
                                  AnchorsGovernance governance)
@@ -220,28 +220,13 @@ public class OpenMetadataAPIAnchorHandler<B> extends OpenMetadataAPIRootHandler<
                     }
 
                     /*
-                     * If the ZoneMembership classification is set then add it to the anchor.  This allows for
-                     * efficient security evaluation.
+                     * If the entity is its own anchor then its own zones are used, in case its Anchors classification has not
+                     * been brought up to date yet.  The zones of any other entity override its anchor's zones but do not change them.
                      */
-                    try
+                    if ((anchorIdentifiers.anchorGUID != null) && (anchorIdentifiers.anchorGUID.equals(connectToEntity.getGUID())) &&
+                            (AnchorsZoneMembership.getClassification(connectToEntity, OpenMetadataType.ZONE_MEMBERSHIP_CLASSIFICATION.typeName) != null))
                     {
-                        Classification zoneMembershipClassification = repositoryHelper.getClassificationFromEntity(serviceName,
-                                                                                                                   connectToEntity,
-                                                                                                                   OpenMetadataType.ZONE_MEMBERSHIP_CLASSIFICATION.typeName,
-                                                                                                                   methodName);
-                        if (zoneMembershipClassification != null)
-                        {
-                            anchorIdentifiers.zoneMembership = repositoryHelper.getStringArrayProperty(serviceName,
-                                                                                                       OpenMetadataProperty.ZONE_MEMBERSHIP.name,
-                                                                                                       zoneMembershipClassification.getProperties(),
-                                                                                                       methodName);
-                        }
-                    }
-                    catch (ClassificationErrorException noAnchorsClassification)
-                    {
-                        /*
-                         * No ZoneMembership Classification - this is not an error.
-                         */
+                        anchorIdentifiers.zoneMembership = this.getZoneMembershipFromClassification(connectToEntity, methodName);
                     }
 
                     /*
@@ -323,7 +308,7 @@ public class OpenMetadataAPIAnchorHandler<B> extends OpenMetadataAPIRootHandler<
      * Return the zones that govern an entity, which are the zones that an element anchored to it inherits.  An
      * entity that is its own anchor is governed by its own ZoneMembership classification.  An entity that is
      * anchored to another element is governed by its own ZoneMembership classification if it has one, and
-     * otherwise by the zones in its Anchors classification, which it copies from its anchor.  The Anchors
+     * otherwise by the zones in its Anchors classification, which are copied from its anchor.  The Anchors
      * classification of an entity that is its own anchor is not used, since it is brought up to date after its
      * ZoneMembership classification changes.
      *
@@ -334,11 +319,14 @@ public class OpenMetadataAPIAnchorHandler<B> extends OpenMetadataAPIRootHandler<
     List<String> getEffectiveZoneMembership(EntitySummary entity,
                                             String        methodName)
     {
-        AnchorIdentifiers anchors = this.getAnchorsFromAnchorsClassification(entity, methodName);
-
-        if ((anchors != null) && (entity != null) && (anchors.anchorGUID != null) && (! anchors.anchorGUID.equals(entity.getGUID())))
+        if ((entity != null) && (! this.hasOwnZones(entity)))
         {
-            return anchors.zoneMembership;
+            AnchorIdentifiers anchors = this.getAnchorsFromAnchorsClassification(entity, methodName);
+
+            if ((anchors != null) && (anchors.anchorGUID != null) && (! anchors.anchorGUID.equals(entity.getGUID())))
+            {
+                return anchors.zoneMembership;
+            }
         }
 
         return this.getZoneMembershipFromClassification(entity, methodName);
@@ -374,6 +362,207 @@ public class OpenMetadataAPIAnchorHandler<B> extends OpenMetadataAPIRootHandler<
         }
 
         return ownership;
+    }
+
+
+    /**
+     * Return the anchor to use in the security checks on an element.  It has the zones and ownership that govern the element: the
+     * element's own if it has them, then those of its anchor, and then those that its anchor inherits.  The zones and the ownership are
+     * resolved separately.  The security connector only looks at the classifications of the entities it is given, so without this
+     * it would miss the zones and ownership inherited through several levels of anchor.
+     *
+     * @param element element being accessed
+     * @param anchorEntity its anchor (may be null, or the element itself)
+     * @param methodName calling method
+     * @return the anchor, or a copy of it if the zones or ownership of its own classifications are not those that govern the element
+     */
+    EntityDetail getGoverningAnchor(EntitySummary element,
+                                    EntityDetail  anchorEntity,
+                                    String        methodName)
+    {
+        if (anchorEntity == null)
+        {
+            return null;
+        }
+
+        Classification anchorZones     = AnchorsZoneMembership.getClassification(anchorEntity, OpenMetadataType.ZONE_MEMBERSHIP_CLASSIFICATION.typeName);
+        Classification anchorOwnership = AnchorsZoneMembership.getClassification(anchorEntity, OpenMetadataType.OWNERSHIP_CLASSIFICATION.typeName);
+        Classification zones           = anchorZones;
+        Classification ownership       = anchorOwnership;
+
+        if (this.hasOwnZones(element))
+        {
+            zones = AnchorsZoneMembership.getClassification(element, OpenMetadataType.ZONE_MEMBERSHIP_CLASSIFICATION.typeName);
+        }
+        else if (! this.hasOwnZones(anchorEntity))
+        {
+            zones = this.getZoneMembershipClassification(this.getEffectiveZoneMembership(anchorEntity, methodName), methodName);
+        }
+
+        if (this.getOwnOwnership(element) != null)
+        {
+            ownership = AnchorsZoneMembership.getClassification(element, OpenMetadataType.OWNERSHIP_CLASSIFICATION.typeName);
+        }
+        else if (anchorOwnership == null)
+        {
+            ownership = this.getOwnershipClassification(this.getEffectiveOwnership(anchorEntity, methodName));
+        }
+
+        if ((zones == anchorZones) && (ownership == anchorOwnership))
+        {
+            return anchorEntity;
+        }
+
+        return this.getEntityWithGovernance(anchorEntity, zones, ownership);
+    }
+
+
+    /**
+     * Return the element to use in the security checks that are made on an element's own zones.  If it has no ownership
+     * of its own, it is given the ownership that it inherits, so that the owner of its anchor is recognized.
+     *
+     * @param element element being accessed
+     * @param methodName calling method
+     * @return the element, or a copy of it with the inherited ownership
+     */
+    EntityDetail getGovernedElement(EntityDetail element,
+                                    String       methodName)
+    {
+        if ((element != null) && (this.hasOwnZones(element)) && (this.getOwnOwnership(element) == null))
+        {
+            Classification ownership = this.getOwnershipClassification(this.getEffectiveOwnership(element, methodName));
+
+            if (ownership != null)
+            {
+                return this.getEntityWithGovernance(element,
+                                                    AnchorsZoneMembership.getClassification(element, OpenMetadataType.ZONE_MEMBERSHIP_CLASSIFICATION.typeName),
+                                                    ownership);
+            }
+        }
+
+        return element;
+    }
+
+
+    /**
+     * Does the element have zones or ownership of its own, which means that a decision made on its anchor may not apply to it?
+     *
+     * @param element element to test
+     * @return boolean
+     */
+    boolean hasOwnGovernance(EntitySummary element)
+    {
+        return (this.hasOwnZones(element)) || (this.getOwnOwnership(element) != null);
+    }
+
+
+    /**
+     * Do these entities have the same zones and ownership in their own classifications?
+     *
+     * @param entity1 first entity
+     * @param entity2 second entity
+     * @return boolean
+     */
+    boolean hasSameOwnGovernance(EntitySummary entity1,
+                                 EntitySummary entity2)
+    {
+        return this.isSameGovernance(new AnchorsGovernance(this.getOwnZones(entity1), this.getOwnOwnership(entity1)),
+                                     new AnchorsGovernance(this.getOwnZones(entity2), this.getOwnOwnership(entity2)));
+    }
+
+
+    /**
+     * Return a copy of an entity with these ZoneMembership and Ownership classifications in place of any that it has.
+     *
+     * @param entity entity to copy
+     * @param zones ZoneMembership classification (null for none)
+     * @param ownership Ownership classification (null for none)
+     * @return copy
+     */
+    private EntityDetail getEntityWithGovernance(EntityDetail   entity,
+                                                 Classification zones,
+                                                 Classification ownership)
+    {
+        List<Classification> classifications = new ArrayList<>();
+
+        if (entity.getClassifications() != null)
+        {
+            for (Classification classification : entity.getClassifications())
+            {
+                if ((classification != null) &&
+                        (! OpenMetadataType.ZONE_MEMBERSHIP_CLASSIFICATION.typeName.equals(classification.getName())) &&
+                        (! OpenMetadataType.OWNERSHIP_CLASSIFICATION.typeName.equals(classification.getName())))
+                {
+                    classifications.add(classification);
+                }
+            }
+        }
+
+        if (zones != null)
+        {
+            classifications.add(zones);
+        }
+
+        if (ownership != null)
+        {
+            classifications.add(ownership);
+        }
+
+        EntityDetail copy = new EntityDetail(entity);
+
+        copy.setClassifications(classifications);
+
+        return copy;
+    }
+
+
+    /**
+     * Return a ZoneMembership classification for these zones.
+     *
+     * @param zones list of zones (may be null)
+     * @param methodName calling method
+     * @return classification, or null if there are no zones
+     */
+    Classification getZoneMembershipClassification(List<String> zones,
+                                                   String       methodName)
+    {
+        if ((zones == null) || (zones.isEmpty()))
+        {
+            return null;
+        }
+
+        Classification zoneMembership = new Classification();
+
+        zoneMembership.setName(OpenMetadataType.ZONE_MEMBERSHIP_CLASSIFICATION.typeName);
+        zoneMembership.setProperties(repositoryHelper.addStringArrayPropertyToInstance(serviceName,
+                                                                                       null,
+                                                                                       OpenMetadataProperty.ZONE_MEMBERSHIP.name,
+                                                                                       zones,
+                                                                                       methodName));
+
+        return zoneMembership;
+    }
+
+
+    /**
+     * Return an Ownership classification for this ownership.
+     *
+     * @param ownership ownership (may be null)
+     * @return classification, or null if there is no ownership
+     */
+    Classification getOwnershipClassification(AnchorsOwnership ownership)
+    {
+        if (ownership == null)
+        {
+            return null;
+        }
+
+        Classification classification = new Classification();
+
+        classification.setName(OpenMetadataType.OWNERSHIP_CLASSIFICATION.typeName);
+        classification.setProperties(AnchorsOwnership.setOwnership(null, ownership, repositoryHelper, serviceName));
+
+        return classification;
     }
 
 
@@ -437,8 +626,8 @@ public class OpenMetadataAPIAnchorHandler<B> extends OpenMetadataAPIRootHandler<
                 if (anchors != null)
                 {
                     /*
-                     * The parent's Anchors classification carries the parent's own zones if it has any, whereas the
-                     * new element (until it is given zones of its own) is governed by the anchor's zones.
+                     * The values are taken from the anchor itself because the parent's record of them may have been written before
+                     * the server kept it up to date.
                      */
                     AnchorsGovernance governance = this.getAnchorGovernance(anchors.anchorGUID,
                                                                             parentEntity,
@@ -513,7 +702,7 @@ public class OpenMetadataAPIAnchorHandler<B> extends OpenMetadataAPIRootHandler<
                                                                           methodName);
             if (anchorEntity != null)
             {
-                securityVerifier.validateUserForAnchorMemberCreate(userId, anchorEntity, repositoryHelper, serviceName, methodName);
+                securityVerifier.validateUserForAnchorMemberCreate(userId, this.getGoverningAnchor(anchorEntity, anchorEntity, methodName), repositoryHelper, serviceName, methodName);
 
                 OpenMetadataAPIAnchorHandler.AnchorIdentifiers anchors = this.getAnchorsFromAnchorsClassification(anchorEntity, methodName);
 
@@ -524,7 +713,7 @@ public class OpenMetadataAPIAnchorHandler<B> extends OpenMetadataAPIRootHandler<
                                        anchorEntity.getType().getTypeDefName(),
                                        this.getDomainName(anchorEntity),
                                        anchorScopeGUIDs,
-                                       this.getZoneMembershipFromClassification(anchorEntity, methodName),
+                                       this.getEffectiveZoneMembership(anchorEntity, methodName),
                                        this.getEffectiveOwnership(anchorEntity, methodName),
                                        methodName);
                 }
@@ -535,7 +724,7 @@ public class OpenMetadataAPIAnchorHandler<B> extends OpenMetadataAPIRootHandler<
                                        anchorEntity.getType().getTypeDefName(),
                                        this.getDomainName(anchorEntity),
                                        anchors.anchorScopeGUIDs,
-                                       anchors.zoneMembership,
+                                       this.getEffectiveZoneMembership(anchorEntity, methodName),
                                        this.getEffectiveOwnership(anchorEntity, methodName),
                                        methodName);
                 }
@@ -670,7 +859,7 @@ public class OpenMetadataAPIAnchorHandler<B> extends OpenMetadataAPIRootHandler<
         }
 
         /*
-         * The zones that govern the target, and the ownership of its anchor.  They are read from the anchor itself: most of
+         * The zones and ownership of the anchor.  They are read from the anchor itself: most of
          * the ways of deriving an anchor do not look them up, and those that do may have read them from an intermediate
          * element with values of its own.
          */
@@ -696,7 +885,7 @@ public class OpenMetadataAPIAnchorHandler<B> extends OpenMetadataAPIRootHandler<
                                     (! this.isSameGovernance(newGovernance, currentGovernance));
 
         /*
-         * If the anchor guid, the zones that govern the target, or the ownership of the anchor, have changed then update the classification
+         * If the anchor guid, or the zones or ownership of the anchor, have changed then update the classification
          */
         if (((currentAnchorGUID == null) && (newAnchorGUID != null)) ||
                 ((currentAnchorGUID != null) && (! currentAnchorGUID.equals(newAnchorGUID))) ||
@@ -2007,11 +2196,11 @@ public class OpenMetadataAPIAnchorHandler<B> extends OpenMetadataAPIRootHandler<
 
     /**
      * Bring the Anchors classifications up to date after the ZoneMembership or Ownership classification of an entity has
-     * been added, changed or removed.  The zoneMembership property holds the zones that govern each element (see
-     * AnchorsZoneMembership): the element's own zones if it has a ZoneMembership classification, otherwise its anchor's
-     * zones.  The ownership properties hold the ownership of its anchor (see AnchorsOwnership).  So the entity's own Anchors
-     * classification is updated, and so are the Anchors classifications of its members, through every level of nested
-     * anchoring (see cascadeAnchorsGovernance).
+     * been added, changed or removed.  The Anchors classification of each element holds the zones and ownership of its anchor (see
+     * AnchorsZoneMembership and AnchorsOwnership).  If the entity is its own anchor, its own Anchors classification is updated.
+     * The Anchors classifications of its members are then updated, through every level of nested anchoring
+     * (see cascadeAnchorsGovernance).  If the entity is anchored to another element, the change is only visible in its members, and so
+     * they are always checked.
      * <br><br>
      * The Anchors classification is maintained by the server, so the updates are made with the server's userId.
      * A failure is logged and counted rather than failing the caller's request, which has already completed.
@@ -2019,8 +2208,6 @@ public class OpenMetadataAPIAnchorHandler<B> extends OpenMetadataAPIRootHandler<
      * @param entityGUID entity whose ZoneMembership or Ownership classification changed
      * @param entityGUIDParameterName parameter supplying entityGUID
      * @param entityTypeName type of entity
-     * @param checkOwnership may the entity's ownership have changed?  If the entity is anchored to another element, its own
-     *                       ownership is not in its Anchors classification, so its members need to be checked to find out
      * @param forLineage the request is to support lineage retrieval
      * @param forDuplicateProcessing the request is for duplicate processing and so must not deduplicate
      * @param effectiveTime the time that the retrieved elements must be effective for
@@ -2031,7 +2218,6 @@ public class OpenMetadataAPIAnchorHandler<B> extends OpenMetadataAPIRootHandler<
     AnchorsZoneCorrections synchronizeAnchorsZoneMembership(String  entityGUID,
                                                             String  entityGUIDParameterName,
                                                             String  entityTypeName,
-                                                            boolean checkOwnership,
                                                             boolean forLineage,
                                                             boolean forDuplicateProcessing,
                                                             Date    effectiveTime,
@@ -2065,7 +2251,6 @@ public class OpenMetadataAPIAnchorHandler<B> extends OpenMetadataAPIRootHandler<
 
         Classification    anchors    = AnchorsZoneMembership.getClassification(entity, OpenMetadataType.ANCHORS_CLASSIFICATION.typeName);
         String            anchorGUID = this.getClassifiedAnchorGUID(anchors, methodName);
-        boolean           isAnchor   = (anchorGUID == null) || (anchorGUID.equals(entity.getGUID()));
         AnchorsGovernance governance;
 
         try
@@ -2079,24 +2264,16 @@ public class OpenMetadataAPIAnchorHandler<B> extends OpenMetadataAPIRootHandler<
             return corrections;
         }
 
-        boolean changed = this.setAnchorsGovernance(entity, anchors, governance, corrections, forLineage, forDuplicateProcessing, effectiveTime, methodName);
-
-        if ((isAnchor) || (changed) || (checkOwnership))
-        {
-            /*
-             * An anchor is always checked; an anchored entity only has members to correct if its own zones or ownership
-             * changed.
-             */
-            this.cascadeAnchorsGovernance(entity, governance, corrections, forLineage, forDuplicateProcessing, effectiveTime, methodName);
-        }
+        this.setAnchorsGovernance(entity, anchors, governance, corrections, forLineage, forDuplicateProcessing, effectiveTime, methodName);
+        this.cascadeAnchorsGovernance(entity, governance, corrections, forLineage, forDuplicateProcessing, effectiveTime, methodName);
 
         return corrections;
     }
 
 
     /**
-     * Pass a change to an entity's zones or ownership down to the entities anchored to it.  Each member takes the entity's
-     * ownership and, if it has no zones of its own, its zones.  A member that changes may itself be an anchor - for example,
+     * Pass a change to an entity's zones or ownership down to the entities anchored to it.  Each member records the entity's
+     * zones and ownership, even if it has its own.  A member that changes may itself be an anchor - for example,
      * a database anchored to its server is the anchor of its schemas, tables and columns - so its own members are
      * then checked in turn, and so on down the levels of anchoring.  A member that did not change is not looked into, and
      * nor is one with zones and ownership of its own, since its members' values depend only on them.
@@ -2105,7 +2282,7 @@ public class OpenMetadataAPIAnchorHandler<B> extends OpenMetadataAPIRootHandler<
      * carries on with the rest of the members.
      *
      * @param entity the entity whose zones or ownership changed
-     * @param governance the zones that govern the entity, and the ownership of its anchor
+     * @param governance the zones and ownership of the entity's anchor
      * @param corrections counts to add the outcomes to
      * @param forLineage the request is to support lineage retrieval
      * @param forDuplicateProcessing the request is for duplicate processing and so must not deduplicate
@@ -2144,21 +2321,17 @@ public class OpenMetadataAPIAnchorHandler<B> extends OpenMetadataAPIRootHandler<
                     {
                         if ((member != null) && (member.getType() != null) && (visited.add(member.getGUID())))
                         {
-                            boolean           hasOwnZones      = this.hasOwnZones(member);
-                            AnchorsGovernance memberGovernance = new AnchorsGovernance(hasOwnZones ? this.getOwnZones(member) : pendingAnchor.governance().zones(),
-                                                                                       pendingAnchor.governance().ownership());
-
                             if ((this.setAnchorsGovernance(member,
                                                            AnchorsZoneMembership.getClassification(member, OpenMetadataType.ANCHORS_CLASSIFICATION.typeName),
-                                                           memberGovernance,
+                                                           pendingAnchor.governance(),
                                                            corrections,
                                                            forLineage,
                                                            forDuplicateProcessing,
                                                            effectiveTime,
                                                            methodName)) &&
-                                    ((! hasOwnZones) || (this.getOwnOwnership(member) == null)))
+                                    ((! this.hasOwnZones(member)) || (this.getOwnOwnership(member) == null)))
                             {
-                                pendingAnchors.add(this.getPendingAnchor(member, memberGovernance));
+                                pendingAnchors.add(this.getPendingAnchor(member, pendingAnchor.governance()));
                             }
                         }
                     }
@@ -2187,11 +2360,11 @@ public class OpenMetadataAPIAnchorHandler<B> extends OpenMetadataAPIRootHandler<
 
 
     /**
-     * Set up an element whose members are to be checked.  The members inherit the zones that govern the element, and its
-     * own ownership if it has any, otherwise the ownership of its anchor.
+     * Set up an element whose members are to be checked.  The members inherit the element's own zones and ownership.  If it does not
+     * have one of these, they inherit the value from its anchor.
      *
      * @param element element that the members are anchored to
-     * @param governance the zones that govern the element, and the ownership of its anchor
+     * @param governance the zones and ownership of the element's anchor
      * @return element and the values its members inherit
      */
     private PendingAnchor getPendingAnchor(EntityDetail      element,
@@ -2199,14 +2372,14 @@ public class OpenMetadataAPIAnchorHandler<B> extends OpenMetadataAPIRootHandler<
     {
         AnchorsOwnership ownOwnership = this.getOwnOwnership(element);
 
-        return new PendingAnchor(element, new AnchorsGovernance(governance.zones(), ownOwnership == null ? governance.ownership() : ownOwnership));
+        return new PendingAnchor(element, new AnchorsGovernance(this.hasOwnZones(element) ? this.getOwnZones(element) : governance.zones(),
+                                                                ownOwnership == null ? governance.ownership() : ownOwnership));
     }
 
 
     /**
-     * Check the zones and ownership in every Anchors classification in the repository against the zones that
-     * govern its element (see AnchorsZoneMembership) and the ownership of its anchor (see AnchorsOwnership), and correct
-     * the ones that differ.  This repairs the values
+     * Check the zones and ownership in every Anchors classification in the repository against those of its anchor (see
+     * AnchorsZoneMembership and AnchorsOwnership), and correct the ones that differ.  This repairs the values
      * written before the server maintained them, and those of elements that reach the repository without passing
      * through the handlers, such as those loaded from an open metadata archive.  Each correction is sent to the
      * repository named in the classification header, so reference copies are corrected through the cohort member
@@ -2333,11 +2506,12 @@ public class OpenMetadataAPIAnchorHandler<B> extends OpenMetadataAPIRootHandler<
 
 
     /**
-     * Return the values that belong in an element's Anchors classification: the zones that govern it (its own zones if it
-     * has a ZoneMembership classification or is its own anchor, otherwise its anchor's), and the ownership of its anchor.
+     * Return the values that belong in an element's Anchors classification: the zones and ownership of its anchor, which are its own if
+     * it is its own anchor.
      * <br><br>
-     * A memento or promise can be retained after its anchor has been deleted, or purged.  The values it has already are the
-     * last ones known for that anchor, so they are kept.
+     * An element can be retained after its anchor has been deleted, archived or purged.  It may be a memento or promise, or the user that
+     * deleted the anchor may not have been permitted to delete it.  The values it has already are the last ones known for that anchor, so
+     * they are kept.  If the anchor can not be found, and the element does not have any zones, the values are unknown.
      *
      * @param element the element
      * @param anchorGUID unique identifier of its anchor (null or its own GUID if it is its own anchor)
@@ -2366,7 +2540,6 @@ public class OpenMetadataAPIAnchorHandler<B> extends OpenMetadataAPIRootHandler<
             return new AnchorsGovernance(this.getOwnZones(element), this.getOwnOwnership(element));
         }
 
-        boolean           hasOwnZones      = this.hasOwnZones(element);
         AnchorsGovernance anchorGovernance = (anchorCache == null) ? null : anchorCache.get(anchorGUID);
 
         if (anchorGovernance == null)
@@ -2382,18 +2555,21 @@ public class OpenMetadataAPIAnchorHandler<B> extends OpenMetadataAPIRootHandler<
             }
             catch (InvalidParameterException anchorNotFound)
             {
-                if ((! hasOwnZones) &&
+                AnchorsGovernance recordedGovernance = this.getRecordedGovernance(AnchorsZoneMembership.getClassification(element, OpenMetadataType.ANCHORS_CLASSIFICATION.typeName));
+
+                if ((! this.hasOwnZones(element)) &&
+                        ((recordedGovernance.zones() == null) || (recordedGovernance.zones().isEmpty())) &&
                         (AnchorsZoneMembership.getClassification(element, OpenMetadataType.MEMENTO_CLASSIFICATION.typeName) == null) &&
                         (AnchorsZoneMembership.getClassification(element, OpenMetadataType.PROMISE_CLASSIFICATION.typeName) == null))
                 {
                     throw anchorNotFound;
                 }
 
-                anchorGovernance = this.getRecordedGovernance(AnchorsZoneMembership.getClassification(element, OpenMetadataType.ANCHORS_CLASSIFICATION.typeName));
+                anchorGovernance = recordedGovernance;
             }
         }
 
-        return new AnchorsGovernance(hasOwnZones ? this.getOwnZones(element) : anchorGovernance.zones(), anchorGovernance.ownership());
+        return anchorGovernance;
     }
 
 
@@ -2496,7 +2672,7 @@ public class OpenMetadataAPIAnchorHandler<B> extends OpenMetadataAPIRootHandler<
      * @param element element to test
      * @return boolean
      */
-    private boolean hasOwnZones(EntitySummary element)
+    boolean hasOwnZones(EntitySummary element)
     {
         Classification ownZoneMembership = AnchorsZoneMembership.getClassification(element, OpenMetadataType.ZONE_MEMBERSHIP_CLASSIFICATION.typeName);
 
@@ -2565,7 +2741,7 @@ public class OpenMetadataAPIAnchorHandler<B> extends OpenMetadataAPIRootHandler<
      *
      * @param entity entity to update
      * @param anchors its Anchors classification
-     * @param governance zones that govern the entity, and the ownership of its anchor
+     * @param governance zones and ownership of its anchor
      * @param corrections counts to add the outcome to
      * @param forLineage the request is to support lineage retrieval
      * @param forDuplicateProcessing the request is for duplicate processing and so must not deduplicate
@@ -2676,8 +2852,7 @@ public class OpenMetadataAPIAnchorHandler<B> extends OpenMetadataAPIRootHandler<
      * Locate all of the elements that are anchored to this entity and update their Anchors classification
      * to match this entity and their anchor.  This is used when something like the anchorScopeGUID
      * changes.  The assumption is that changes to the anchor element have already occurred.  A member's
-     * zoneMembership is kept: it holds the zones that govern the member, which are its own if it has any.  The ownership is
-     * kept too, since it is brought up to date when the ownership of the anchor changes.
+     * record of the anchor's zones and ownership is kept, since it is brought up to date when they change.
      *
      * @param userId calling user
      * @param externalSourceGUID      unique identifier of the software capability that owns this element
@@ -3244,8 +3419,7 @@ public class OpenMetadataAPIAnchorHandler<B> extends OpenMetadataAPIRootHandler<
         AnchorIdentifiers anchorIdentifiers = getAnchorsFromAnchorsClassification(anchoredElement, methodName);
 
         /*
-         * The element is governed by its own zones if it has any, and by its new anchor's zones otherwise.  The ownership is
-         * always from its new anchor.
+         * The zones and ownership are always those of its new anchor.
          */
         AnchorsGovernance governance = this.getGovernance(anchoredElement, anchorGUID, null, forLineage, forDuplicateProcessing, effectiveTime, methodName);
 

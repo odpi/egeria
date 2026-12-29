@@ -261,7 +261,7 @@ public class OMRSEventListener implements OMRSTopicListener
 
             if (verifiedEvent != null)
             {
-                instanceEventProcessor.sendInstanceEvent(cohortName, instanceEvent);
+                instanceEventProcessor.sendInstanceEvent(cohortName, verifiedEvent);
             }
         }
     }

@@ -2429,6 +2429,23 @@ public class MetadataElementHandler<B> extends ReferenceableHandler<B>
                                                                  repositoryHelper);
                     }
                 }
+
+                /*
+                 * Check that the user is permitted to link the new element to the parent.
+                 */
+                this.validateParentLinkRequest(userId,
+                                               metadataElementTypeGUID,
+                                               metadataElementTypeName,
+                                               isOwnAnchor,
+                                               anchorGUID,
+                                               parentEntity,
+                                               parentGUIDParameterName,
+                                               parentRelationshipTypeName,
+                                               parentAtEnd1,
+                                               forLineage,
+                                               forDuplicateProcessing,
+                                               effectiveTime,
+                                               methodName);
             }
         }
 
@@ -2489,6 +2506,7 @@ public class MetadataElementHandler<B> extends ReferenceableHandler<B>
                                                                  isOwnAnchor,
                                                                  anchorGUID,
                                                                  anchorScopeGUIDs,
+                                                                 true,
                                                                  effectiveTime,
                                                                  methodName);
 
@@ -2704,6 +2722,51 @@ public class MetadataElementHandler<B> extends ReferenceableHandler<B>
                                                                                   serviceName,
                                                                                   methodName,
                                                                                   repositoryHelper);
+
+        if (parentGUID != null)
+        {
+            final String parentGUIDParameterName = "parentGUID";
+
+            EntityDetail parentEntity = this.getEntityFromRepository(userId,
+                                                                     parentGUID,
+                                                                     parentGUIDParameterName,
+                                                                     OpenMetadataType.OPEN_METADATA_ROOT.typeName,
+                                                                     null,
+                                                                     null,
+                                                                     forLineage,
+                                                                     forDuplicateProcessing,
+                                                                     null,
+                                                                     effectiveTime,
+                                                                     false,
+                                                                     methodName);
+
+            if (parentEntity == null)
+            {
+                invalidParameterHandler.throwUnknownElement(userId,
+                                                            parentGUID,
+                                                            OpenMetadataType.OPEN_METADATA_ROOT.typeName,
+                                                            serviceName,
+                                                            serverName,
+                                                            methodName);
+            }
+
+            /*
+             * Check that the user is permitted to link the new element to the parent.
+             */
+            this.validateParentLinkRequest(userId,
+                                           metadataElementTypeGUID,
+                                           metadataElementTypeName,
+                                           isOwnAnchor,
+                                           anchorGUID,
+                                           parentEntity,
+                                           parentGUIDParameterName,
+                                           parentRelationshipTypeName,
+                                           parentAtEnd1,
+                                           forLineage,
+                                           forDuplicateProcessing,
+                                           effectiveTime,
+                                           methodName);
+        }
 
         MetadataElementBuilder builder = new MetadataElementBuilder(metadataElementTypeGUID,
                                                                     metadataElementTypeName,
@@ -3493,6 +3556,7 @@ public class MetadataElementHandler<B> extends ReferenceableHandler<B>
      * @param externalSourceName      unique name of the software capability that owns this element
      * @param metadataElementGUID unique identifier of the metadata element to update
      * @param cascadedDelete     boolean indicating whether the delete request can cascade to dependent elements
+     * @param strictDelete should the request fail if the user is not permitted to delete all of the elements that it covers?
      * @param forLineage the request is to support lineage retrieval this means entities with the Memento classification can be returned
      * @param forDuplicateProcessing the request is for duplicate processing and so must not deduplicate
      * @param effectiveTime the time that the retrieved elements must be effective for (null for any time, new Date() for now)
@@ -3507,6 +3571,7 @@ public class MetadataElementHandler<B> extends ReferenceableHandler<B>
                                               String       externalSourceName,
                                               String       metadataElementGUID,
                                               boolean      cascadedDelete,
+                                              boolean      strictDelete,
                                               boolean      forLineage,
                                               boolean      forDuplicateProcessing,
                                               Date         effectiveTime,
@@ -3527,6 +3592,7 @@ public class MetadataElementHandler<B> extends ReferenceableHandler<B>
                                      OpenMetadataType.OPEN_METADATA_ROOT.typeGUID,
                                      OpenMetadataType.OPEN_METADATA_ROOT.typeName,
                                      cascadedDelete,
+                                     strictDelete,
                                      null,
                                      null,
                                      forLineage,
@@ -3545,6 +3611,7 @@ public class MetadataElementHandler<B> extends ReferenceableHandler<B>
      * @param externalSourceName      unique name of the software capability that owns this element
      * @param metadataElementGUID unique identifier of the metadata element to purge
      * @param cascadedDelete purge the elements anchored to this one as well
+     * @param strictDelete should the request fail if the user is not permitted to delete all of the elements that it covers?
      * @param forLineage the request is to support lineage retrieval this means entities with the Memento classification can be returned
      * @param forDuplicateProcessing the request is for duplicate processing and so must not deduplicate
      * @param effectiveTime the time that the retrieved elements must be effective for (null for any time, new Date() for now)
@@ -3559,6 +3626,7 @@ public class MetadataElementHandler<B> extends ReferenceableHandler<B>
                                              String       externalSourceName,
                                              String       metadataElementGUID,
                                              boolean      cascadedDelete,
+                                             boolean      strictDelete,
                                              boolean      forLineage,
                                              boolean      forDuplicateProcessing,
                                              Date         effectiveTime,
@@ -3579,6 +3647,7 @@ public class MetadataElementHandler<B> extends ReferenceableHandler<B>
                                     OpenMetadataType.OPEN_METADATA_ROOT.typeGUID,
                                     OpenMetadataType.OPEN_METADATA_ROOT.typeName,
                                     cascadedDelete,
+                                    strictDelete,
                                     forLineage,
                                     forDuplicateProcessing,
                                     effectiveTime,
@@ -3689,6 +3758,8 @@ public class MetadataElementHandler<B> extends ReferenceableHandler<B>
                                                                        archiveProperties.getArchiveProcess(),
                                                                        archiveProperties.getArchiveProperties(),
                                                                        methodName),
+                                          archiveProperties.getCascadedDelete(),
+                                          archiveProperties.getStrictDelete(),
                                           forLineage,
                                           forDuplicateProcessing,
                                           effectiveTime,
@@ -3707,6 +3778,8 @@ public class MetadataElementHandler<B> extends ReferenceableHandler<B>
                                                                        null,
                                                                        null,
                                                                        methodName),
+                                          false,
+                                          false,
                                           forLineage,
                                           forDuplicateProcessing,
                                           effectiveTime,
@@ -4056,6 +4129,23 @@ public class MetadataElementHandler<B> extends ReferenceableHandler<B>
                                                                                serviceName,
                                                                                methodName,
                                                                                repositoryHelper);
+
+        if (makeAnchor)
+        {
+            /*
+             * This is checked before the relationship is created so that a refused request leaves nothing behind.
+             */
+            super.validateAddToAnchorRequest(userId,
+                                             metadataElement1GUID,
+                                             end1ParameterName,
+                                             metadataElement2GUID,
+                                             end2ParameterName,
+                                             relationshipTypeName,
+                                             forLineage,
+                                             forDuplicateProcessing,
+                                             effectiveTime,
+                                             methodName);
+        }
 
         String relationshipGUID;
         if (properties != null)

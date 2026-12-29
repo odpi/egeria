@@ -5,12 +5,15 @@ package org.odpi.openmetadata.anchorfvt;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.odpi.openmetadata.anchorfvt.AnchorFvtTestSupport.AnchoredGraph;
 import org.odpi.openmetadata.frameworks.openmetadata.connectorcontext.OpenMetadataStore;
 import org.odpi.openmetadata.frameworks.openmetadata.enums.DeleteMethod;
+import org.odpi.openmetadata.frameworks.openmetadata.ffdc.InvalidParameterException;
 import org.odpi.openmetadata.frameworks.openmetadata.search.DeleteOptions;
 import org.odpi.openmetadata.frameworks.openmetadata.search.ElementStatus;
+import org.odpi.openmetadata.frameworks.openmetadata.search.MakeAnchorOptions;
 import org.odpi.openmetadata.frameworks.openmetadata.search.MetadataSourceOptions;
 import org.odpi.openmetadata.frameworks.openmetadata.types.OpenMetadataType;
 
@@ -69,8 +72,9 @@ public class AnchorDeleteFVT
      *
      * @throws Exception problem talking to the server
      */
-    @Test
-    void nonCascadedDeleteOfNonEmptyDatabaseSchemaIsRefusedAndChangesNothing() throws Exception
+    @ParameterizedTest
+    @EnumSource(value = DeleteMethod.class, names = {"SOFT_DELETE", "ARCHIVE"})
+    void nonCascadedDeleteOfNonEmptyDatabaseSchemaIsRefusedAndChangesNothing(DeleteMethod deleteMethod) throws Exception
     {
         OpenMetadataStore openMetadataStore = ConnectorContextFactory.newContext().getOpenMetadataStore();
         AnchoredGraph     graph             = null;
@@ -83,7 +87,7 @@ public class AnchorDeleteFVT
 
             assertThrows(Exception.class,
                          () -> openMetadataStore.deleteMetadataElementInStore(builtGraph.guid(AnchoredGraph.DATABASE_SCHEMA),
-                                                                              AnchorFvtTestSupport.getDeleteOptions(DeleteMethod.SOFT_DELETE, false)),
+                                                                              AnchorFvtTestSupport.getDeleteOptions(deleteMethod, false)),
                          "Deleting a database schema with tables and no cascade should be refused");
 
             assertEquals(graph.roles(),
@@ -114,7 +118,7 @@ public class AnchorDeleteFVT
             graph = AnchorFvtTestSupport.buildAnchoredGraph(openMetadataStore, "ArchiveAnchor");
 
             openMetadataStore.deleteMetadataElementInStore(graph.guid(AnchoredGraph.DATABASE_SCHEMA),
-                                                           AnchorFvtTestSupport.getDeleteOptions(DeleteMethod.ARCHIVE, false));
+                                                           AnchorFvtTestSupport.getDeleteOptions(DeleteMethod.ARCHIVE, true));
 
             Set<String> archived = AnchorFvtTestSupport.getRolesExcept(graph, Set.of(AnchoredGraph.GLOSSARY_TERM));
 
@@ -287,6 +291,186 @@ public class AnchorDeleteFVT
                 AnchorFvtTestSupport.purgeElement(openMetadataStore, guid);
             }
         }
+    }
+
+
+    /**
+     * A cascaded archive takes the members of a collection, and the elements anchored to them, in the same way as a cascaded delete.
+     * Without cascade, the archive is refused and nothing changes.  Restoring the collection restores everything that was archived with it.
+     *
+     * @throws Exception problem talking to the server
+     */
+    @Test
+    void collectionMembersAreArchivedWithCascade() throws Exception
+    {
+        OpenMetadataStore openMetadataStore = ConnectorContextFactory.newContext().getOpenMetadataStore();
+        AnchoredGraph     graph             = this.buildNestedCollections(openMetadataStore, "ArchiveNested");
+
+        try
+        {
+            assertThrows(InvalidParameterException.class,
+                         () -> openMetadataStore.deleteMetadataElementInStore(graph.guid("collection"), AnchorFvtTestSupport.getDeleteOptions(DeleteMethod.ARCHIVE, false)),
+                         "Archiving a collection with members and no cascade should be refused");
+
+            assertEquals(graph.guids().keySet(), AnchorFvtTestSupport.getActiveRoles(openMetadataStore, graph), "A refused archive should change nothing");
+
+            openMetadataStore.deleteMetadataElementInStore(graph.guid("collection"), AnchorFvtTestSupport.getDeleteOptions(DeleteMethod.ARCHIVE, true));
+
+            assertEquals(Set.of(), AnchorFvtTestSupport.getActiveRoles(openMetadataStore, graph), "A cascaded archive should take everything");
+            assertEquals(graph.guids().keySet(), AnchorFvtTestSupport.getRolesForLineage(openMetadataStore, graph), "Archived elements are available for lineage");
+
+            openMetadataStore.restoreMetadataElementInStore(graph.guid("collection"), new MetadataSourceOptions());
+
+            assertEquals(graph.guids().keySet(), AnchorFvtTestSupport.getActiveRoles(openMetadataStore, graph), "Everything should be restored");
+        }
+        finally
+        {
+            for (String guid : graph.guids().values())
+            {
+                AnchorFvtTestSupport.purgeElement(openMetadataStore, guid);
+            }
+        }
+    }
+
+
+    /**
+     * A cascaded purge takes the members of a collection, and the elements anchored to them, whether they are active or have already been
+     * deleted along with the collection.
+     *
+     * @param deleteFirst should the elements be soft-deleted before the purge?
+     * @throws Exception problem talking to the server
+     */
+    @ParameterizedTest
+    @ValueSource(booleans = {true, false})
+    void collectionMembersArePurgedWithCascade(boolean deleteFirst) throws Exception
+    {
+        OpenMetadataStore openMetadataStore = ConnectorContextFactory.newContext().getOpenMetadataStore();
+        AnchoredGraph     graph             = this.buildNestedCollections(openMetadataStore, "PurgeNested");
+
+        try
+        {
+            if (deleteFirst)
+            {
+                openMetadataStore.deleteMetadataElementInStore(graph.guid("collection"), AnchorFvtTestSupport.getDeleteOptions(DeleteMethod.SOFT_DELETE, true));
+            }
+
+            openMetadataStore.deleteMetadataElementInStore(graph.guid("collection"), AnchorFvtTestSupport.getDeleteOptions(DeleteMethod.PURGE, true));
+
+            for (String role : graph.guids().keySet())
+            {
+                assertThrows(Exception.class, () -> openMetadataStore.restoreMetadataElementInStore(graph.guid(role), new MetadataSourceOptions()), "Nothing should be left of " + role);
+            }
+        }
+        finally
+        {
+            for (String guid : graph.guids().values())
+            {
+                AnchorFvtTestSupport.purgeElement(openMetadataStore, guid);
+            }
+        }
+    }
+
+
+    /**
+     * Without cascade, a request is refused if one of the anchored elements that it covers has a nested element that it does not cover, and
+     * nothing changes.  A nested element that the request does cover does not prevent it.
+     *
+     * @param deleteMethod soft delete or archive
+     * @throws Exception problem talking to the server
+     */
+    @ParameterizedTest
+    @EnumSource(value = DeleteMethod.class, names = {"SOFT_DELETE", "ARCHIVE"})
+    void nestedElementsOfMembersAreChecked(DeleteMethod deleteMethod) throws Exception
+    {
+        OpenMetadataStore openMetadataStore = ConnectorContextFactory.newContext().getOpenMetadataStore();
+        AnchoredGraph     graph             = new AnchoredGraph(AnchorFvtTestSupport.QUALIFIED_NAME_PREFIX + "NestedInMember:" + UUID.randomUUID() + ":",
+                                                                new LinkedHashMap<>(),
+                                                                new LinkedHashMap<>());
+
+        try
+        {
+            String membership = OpenMetadataType.COLLECTION_MEMBERSHIP_RELATIONSHIP.typeName;
+
+            AnchorFvtTestSupport.create(openMetadataStore, graph, "anchor", OpenMetadataType.COLLECTION.typeName, null, null, null, true);
+            AnchorFvtTestSupport.create(openMetadataStore, graph, "first", OpenMetadataType.COLLECTION.typeName, "anchor", null, null, false);
+            AnchorFvtTestSupport.create(openMetadataStore, graph, "second", OpenMetadataType.COLLECTION.typeName, "anchor", null, null, false);
+            AnchorFvtTestSupport.create(openMetadataStore, graph, "outside", OpenMetadataType.COLLECTION.typeName, null, null, null, true);
+
+            openMetadataStore.createRelatedElementsInStore(membership, graph.guid("first"), graph.guid("second"), new MakeAnchorOptions(), null);
+
+            String outsideLink = openMetadataStore.createRelatedElementsInStore(membership, graph.guid("second"), graph.guid("outside"), new MakeAnchorOptions(), null);
+
+            assertThrows(InvalidParameterException.class,
+                         () -> openMetadataStore.deleteMetadataElementInStore(graph.guid("anchor"), AnchorFvtTestSupport.getDeleteOptions(deleteMethod, false)),
+                         "A member has a nested element that is not covered by the request");
+
+            assertEquals(graph.guids().keySet(), AnchorFvtTestSupport.getActiveRoles(openMetadataStore, graph), "A refused request should change nothing");
+
+            openMetadataStore.deleteRelationshipInStore(outsideLink, AnchorFvtTestSupport.getDeleteOptions(DeleteMethod.SOFT_DELETE, false));
+            openMetadataStore.deleteMetadataElementInStore(graph.guid("anchor"), AnchorFvtTestSupport.getDeleteOptions(deleteMethod, false));
+
+            assertEquals(Set.of("outside"), AnchorFvtTestSupport.getActiveRoles(openMetadataStore, graph), "The members that are nested in each other should go with their anchor");
+        }
+        finally
+        {
+            for (String guid : graph.guids().values())
+            {
+                AnchorFvtTestSupport.purgeElement(openMetadataStore, guid);
+            }
+        }
+    }
+
+
+    /**
+     * An element does not need to be linked to its anchor to be archived with it.
+     *
+     * @throws Exception problem talking to the server
+     */
+    @Test
+    void unlinkedMembersAreArchivedWithTheirAnchor() throws Exception
+    {
+        OpenMetadataStore openMetadataStore = ConnectorContextFactory.newContext().getOpenMetadataStore();
+        AnchoredGraph     graph             = new AnchoredGraph(AnchorFvtTestSupport.QUALIFIED_NAME_PREFIX + "Unlinked:" + UUID.randomUUID() + ":",
+                                                                new LinkedHashMap<>(),
+                                                                new LinkedHashMap<>());
+
+        try
+        {
+            AnchorFvtTestSupport.create(openMetadataStore, graph, "anchor", OpenMetadataType.COLLECTION.typeName, null, null, null, true);
+            AnchorFvtTestSupport.create(openMetadataStore, graph, "unlinked", OpenMetadataType.COLLECTION.typeName, "anchor", null, null, false);
+            AnchorFvtTestSupport.create(openMetadataStore, graph, "indirect", OpenMetadataType.COLLECTION.typeName, "unlinked", null, null, false);
+
+            openMetadataStore.deleteMetadataElementInStore(graph.guid("anchor"), AnchorFvtTestSupport.getDeleteOptions(DeleteMethod.ARCHIVE, false));
+
+            assertEquals(Set.of(), AnchorFvtTestSupport.getActiveRoles(openMetadataStore, graph), "The members should be archived with their anchor");
+        }
+        finally
+        {
+            for (String guid : graph.guids().values())
+            {
+                AnchorFvtTestSupport.purgeElement(openMetadataStore, guid);
+            }
+        }
+    }
+
+
+    /**
+     * Build a collection with a member that has a member of its own, and an element anchored to that.
+     */
+    private AnchoredGraph buildNestedCollections(OpenMetadataStore openMetadataStore,
+                                                 String            tag) throws Exception
+    {
+        AnchoredGraph graph      = new AnchoredGraph(AnchorFvtTestSupport.QUALIFIED_NAME_PREFIX + tag + ":" + UUID.randomUUID() + ":",
+                                                     new LinkedHashMap<>(),
+                                                     new LinkedHashMap<>());
+        String        membership = OpenMetadataType.COLLECTION_MEMBERSHIP_RELATIONSHIP.typeName;
+
+        AnchorFvtTestSupport.create(openMetadataStore, graph, "collection", OpenMetadataType.COLLECTION.typeName, null, null, null, true);
+        AnchorFvtTestSupport.create(openMetadataStore, graph, "member", OpenMetadataType.COLLECTION.typeName, null, "collection", membership, true);
+        AnchorFvtTestSupport.create(openMetadataStore, graph, "nested", OpenMetadataType.COLLECTION.typeName, null, "member", membership, true);
+        AnchorFvtTestSupport.create(openMetadataStore, graph, "anchored", OpenMetadataType.COMMENT.typeName, "nested", "nested", OpenMetadataType.ATTACHED_COMMENT_RELATIONSHIP.typeName, true);
+
+        return graph;
     }
 
 

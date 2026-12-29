@@ -33,6 +33,7 @@ import org.odpi.openmetadata.frameworks.openmetadata.fileclassifier.FileClassifi
 import org.odpi.openmetadata.frameworks.openmetadata.fileclassifier.FileClassifier;
 import org.odpi.openmetadata.frameworks.openmetadata.metadataelements.ElementHeader;
 import org.odpi.openmetadata.frameworks.openmetadata.metadataelements.OpenMetadataRootElement;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.ClassificationProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.ReferenceableProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.connections.ConnectionProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.connections.EndpointProperties;
@@ -40,7 +41,9 @@ import org.odpi.openmetadata.frameworks.openmetadata.properties.assets.DataSetCo
 import org.odpi.openmetadata.frameworks.openmetadata.properties.assets.TabularDataSetProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.assets.databases.RelationalDatabaseProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.schema.DerivedSchemaTypeQueryTargetProperties;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.schema.NativeDataTypeMapper;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.schema.SchemaTypeProperties;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.schema.TypeEmbeddedAttributeProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.schema.databases.RelationalColumnProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.schema.tabular.TabularFileColumnProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.schema.tabular.TabularSchemaTypeProperties;
@@ -848,6 +851,8 @@ public class DuckDBDatabaseCatalogTargetProcessor extends CatalogTargetProcessor
                 if (existingColumn != null)
                 {
                     columnGUID = existingColumn.getElementHeader().getGUID();
+
+                    columnClient.maintainDataType(existingColumn.getElementHeader(), this.getDataTypeProperties(column));
                 }
                 else
                 {
@@ -871,7 +876,7 @@ public class DuckDBDatabaseCatalogTargetProcessor extends CatalogTargetProcessor
                     newElementOptions.setParentAtEnd1(true);
                     newElementOptions.setParentRelationshipTypeName(OpenMetadataType.ATTRIBUTE_FOR_SCHEMA_RELATIONSHIP.typeName);
 
-                    columnGUID = columnClient.createSchemaAttribute(newElementOptions, null, columnProperties, null);
+                    columnGUID = columnClient.createSchemaAttribute(newElementOptions, this.getDataTypeClassification(column), columnProperties, null);
                 }
 
                 columnGUIDs.put(column.columnName(), columnGUID);
@@ -1146,7 +1151,11 @@ public class DuckDBDatabaseCatalogTargetProcessor extends CatalogTargetProcessor
                     newElementOptions.setParentAtEnd1(true);
                     newElementOptions.setParentRelationshipTypeName(OpenMetadataType.ATTRIBUTE_FOR_SCHEMA_RELATIONSHIP.typeName);
 
-                    columnClient.createSchemaAttribute(newElementOptions, null, columnProperties, null);
+                    columnClient.createSchemaAttribute(newElementOptions, this.getDataTypeClassification(column), columnProperties, null);
+                }
+                else
+                {
+                    columnClient.maintainDataType(existingColumn.getElementHeader(), this.getDataTypeProperties(column));
                 }
             }
             catch (Exception error)
@@ -1158,6 +1167,42 @@ public class DuckDBDatabaseCatalogTargetProcessor extends CatalogTargetProcessor
                                                                                        error.getMessage()));
             }
         }
+    }
+
+
+    /**
+     * Return the properties that describe the data type of a column.
+     *
+     * @param column description of the column from DuckDB
+     * @return classification properties, or null if DuckDB did not supply the type
+     */
+    private TypeEmbeddedAttributeProperties getDataTypeProperties(DuckDBFederationExtractor.DuckDBColumnInfo column)
+    {
+        return NativeDataTypeMapper.getTypeEmbeddedAttributeProperties(NativeDataTypeMapper.getDataTypeFromName(column.dataType()),
+                                                                       column.dataType());
+    }
+
+
+    /**
+     * Return the classification that sets up the data type of a new column.
+     *
+     * @param column description of the column from DuckDB
+     * @return initial classifications, or null if DuckDB did not supply the type
+     */
+    private Map<String, ClassificationProperties> getDataTypeClassification(DuckDBFederationExtractor.DuckDBColumnInfo column)
+    {
+        TypeEmbeddedAttributeProperties dataTypeProperties = this.getDataTypeProperties(column);
+
+        if (dataTypeProperties == null)
+        {
+            return null;
+        }
+
+        Map<String, ClassificationProperties> initialClassifications = new HashMap<>();
+
+        initialClassifications.put(OpenMetadataType.TYPE_EMBEDDED_ATTRIBUTE_CLASSIFICATION.typeName, dataTypeProperties);
+
+        return initialClassifications;
     }
 
 
