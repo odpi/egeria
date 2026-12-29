@@ -53,7 +53,32 @@ The beans in the specification's `components/schemas` section are catalogued onc
 * A parameter or field that may hold any one of several beans (`oneOf` or `anyOf`, used for polymorphic values such as a `Connection` or a `VirtualConnection`) is linked with LinkedExternalSchemaType to a [SchemaTypeChoice](https://egeria-project.org/types/5/0501-Schema-Elements) whose SchemaTypeOption relationships point to each alternative bean's StructSchemaType.  One choice is catalogued per distinct set of alternatives, called `DeployedAPI:{{serverURL}}::Choice::{{name}}::{{hash}}`, where the name is the nearest superclass that every alternative inherits from (or `OneOf` if they share none) and the hash identifies the full set.
 * Enums, primitive types and objects with no fields are described inline by the TypeEmbeddedAttribute, and inline objects (those without a `$ref`) are catalogued as nested attributes.
 
-Elements are matched by qualified name, so a refresh only adds what is missing; it does not update or remove elements for operations or beans that have changed (missing fields, superclass links and choice options are added).  An API catalogued by an earlier version of this connector, which copied every bean's fields under each use, keeps that structure until its DeployedAPI asset is deleted and the API is catalogued again.
+Elements are matched by qualified name, so a refresh only adds what is missing and corrects data types; it does not otherwise update or remove elements for operations or beans that have changed (missing fields, superclass links and choice options are added).  An API catalogued by an earlier version of this connector, which copied every bean's fields under each use, keeps that structure until its DeployedAPI asset is deleted and the API is catalogued again.
+
+### Parameter data types
+
+The data type is recorded in the *dataType* property of the parameter's [*TypeEmbeddedAttribute*](https://egeria-project.org/types/5/0505-Schema-Attributes) classification.  It is the canonical name from the Open Metadata Framework's `DataType` enumeration, so the same kind of value has the same data type wherever it came from.  The original type name is kept in the *nativeDataType* additional property of the classification.
+
+| OpenAPI type | Format | Canonical data type |
+|---|---|---|
+| `string` | none, or any format not listed below | `string` |
+| `string` | `date` | `localdate` |
+| `string` | `date-time` | `date` |
+| `string` | `byte`, `binary` | `Other` |
+| `integer` | `int32` | `int` |
+| `integer` | `int64` | `long` |
+| `integer` | none, or any other format | `biginteger` |
+| `number` | `float` | `float` |
+| `number` | `double` | `double` |
+| `number` | none, or any other format | `bigdecimal` |
+| `boolean` | any | `boolean` |
+| any other type | any | `Other` |
+
+The canonical type can hold every value of the native type.  `date` is a point in time, `localdate` is a calendar date, and `localdatetime` is a date and time with no time zone.  `Other` is used where there is no close match.
+
+An array of simple values has the data type of its elements, and *maxCardinality* is -1 on the relationship to its parent.  The format is recorded in *encodingStandard*.  No data type is recorded for an object or a bean, or when the specification does not give a type.
+
+The data types of parameters that are already in the catalog are corrected the next time the connector refreshes.
 
 ![Figure 1](docs/open-api-monitor-integration-connector.png)
 > **Figure 1:** Operation of the Open API monitor integration connector

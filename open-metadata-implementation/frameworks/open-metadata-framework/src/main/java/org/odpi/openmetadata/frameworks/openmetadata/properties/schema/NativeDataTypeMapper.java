@@ -156,14 +156,14 @@ public class NativeDataTypeMapper
         {
             case "boolean", "bool" -> DataType.BOOLEAN;
             case "byte" -> DataType.BYTE;
-            case "tinyint", "tinyint unsigned", "utinyint", "smallint", "short", "int2", "smallserial" -> DataType.SHORT;
-            case "int", "integer", "int4", "serial", "mediumint", "mediumint unsigned", "smallint unsigned", "usmallint" -> DataType.INT;
-            case "bigint", "long", "int8", "bigserial", "int unsigned", "integer unsigned", "uinteger" -> DataType.LONG;
+            case "tinyint", "tinyint unsigned", "utinyint", "smallint", "short", "int2", "int16", "smallserial" -> DataType.SHORT;
+            case "int", "integer", "int4", "int32", "serial", "mediumint", "mediumint unsigned", "smallint unsigned", "usmallint" -> DataType.INT;
+            case "bigint", "long", "int8", "int64", "bigserial", "int unsigned", "integer unsigned", "uinteger" -> DataType.LONG;
             case "bigint unsigned", "ubigint", "hugeint", "uhugeint", "biginteger" -> DataType.BIGINTEGER;
             case "float" -> (size > SINGLE_PRECISION_DIGITS) ? DataType.DOUBLE : DataType.FLOAT;
-            case "real", "float4", "binary_float" -> DataType.FLOAT;
-            case "double", "double precision", "float8", "binary_double" -> DataType.DOUBLE;
-            case "decimal", "numeric", "dec", "number", "money", "smallmoney", "decfloat", "bigdecimal" -> DataType.BIGDECIMAL;
+            case "real", "float4", "float32", "binary_float" -> DataType.FLOAT;
+            case "double", "double precision", "float8", "float64", "binary_double" -> DataType.DOUBLE;
+            case "decimal", "numeric", "dec", "number", "money", "smallmoney", "decfloat", "bigdecimal", "bignumeric" -> DataType.BIGDECIMAL;
             case "char", "character", "nchar", "bpchar" -> (size > 1) ? DataType.STRING : DataType.CHAR;
             case "string", "varchar", "varchar2", "nvarchar", "nvarchar2", "character varying", "long varchar", "text", "ntext",
                  "tinytext", "mediumtext", "longtext", "citext", "name", "clob", "nclob", "dbclob", "graphic", "vargraphic",
@@ -175,6 +175,54 @@ public class NativeDataTypeMapper
                  "datetime", "datetime2", "smalldatetime", "localdatetime" -> DataType.LOCAL_DATE_TIME;
             case "timestamptz", "timestamp with time zone", "timestamp with local time zone", "timestamp_ltz", "timestamp_tz",
                  "datetimeoffset" -> DataType.DATE;
+            default -> DataType.OBJECT;
+        };
+    }
+
+
+    /**
+     * Return the canonical data type for a value described by an OpenAPI specification.
+     *
+     * @param type type of the value: string, integer, number, boolean, array or object
+     * @param format optional format that refines the type, such as int64 or date-time (may be null)
+     * @return data type, or null if there is no type; OBJECT if the type is not recognized
+     */
+    public static DataType getDataTypeFromOpenAPI(String type,
+                                                  String format)
+    {
+        if ((type == null) || (type.isBlank()))
+        {
+            return null;
+        }
+
+        String formatName = (format == null) ? "" : format.trim().toLowerCase(Locale.ROOT);
+
+        return switch (type.trim().toLowerCase(Locale.ROOT))
+        {
+            case "boolean" -> DataType.BOOLEAN;
+
+            /*
+             * Without a format, the specification sets no limit on the size of a number.
+             */
+            case "integer" -> switch (formatName)
+            {
+                case "int32" -> DataType.INT;
+                case "int64" -> DataType.LONG;
+                default -> DataType.BIGINTEGER;
+            };
+            case "number" -> switch (formatName)
+            {
+                case "float" -> DataType.FLOAT;
+                case "double" -> DataType.DOUBLE;
+                default -> DataType.BIGDECIMAL;
+            };
+            case "string" -> switch (formatName)
+            {
+                case "date" -> DataType.LOCAL_DATE;
+                case "date-time" -> DataType.DATE;
+                case "byte", "binary" -> DataType.OBJECT;
+                default -> DataType.STRING;
+            };
             default -> DataType.OBJECT;
         };
     }

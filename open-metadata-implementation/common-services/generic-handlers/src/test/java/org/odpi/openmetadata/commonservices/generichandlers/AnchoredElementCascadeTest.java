@@ -33,6 +33,7 @@ import java.util.Map;
 import java.util.Set;
 
 import static org.testng.Assert.assertEquals;
+import static org.testng.Assert.assertThrows;
 import static org.testng.Assert.assertTrue;
 
 /**
@@ -351,6 +352,203 @@ public class AnchoredElementCascadeTest
 
 
     /**
+     * Return the relationships whose dependent elements prevent a delete or archive without cascade.
+     *
+     * @return type of the parent, type of the relationship and whether the parent is at end 1
+     */
+    @DataProvider(name = "dependentRelationships")
+    public Object[][] getDependentRelationships()
+    {
+        return new Object[][]{
+                {OpenMetadataType.DATABASE, OpenMetadataType.DATA_SET_CONTENT_RELATIONSHIP, false},
+                {OpenMetadataType.FILE_FOLDER, OpenMetadataType.NESTED_FILE_RELATIONSHIP, true},
+                {OpenMetadataType.FILE_FOLDER, OpenMetadataType.FOLDER_HIERARCHY_RELATIONSHIP, true},
+                {OpenMetadataType.IT_INFRASTRUCTURE, OpenMetadataType.DEPLOYED_ON_RELATIONSHIP, false},
+                {OpenMetadataType.COMMENT, OpenMetadataType.ATTACHED_COMMENT_RELATIONSHIP, true},
+                {OpenMetadataType.COLLECTION, OpenMetadataType.COLLECTION_MEMBERSHIP_RELATIONSHIP, true},
+                {OpenMetadataType.DATA_STRUCTURE, OpenMetadataType.MEMBER_DATA_FIELD_RELATIONSHIP, true},
+                {OpenMetadataType.DATA_FIELD, OpenMetadataType.NESTED_DATA_FIELD_RELATIONSHIP, true},
+                {OpenMetadataType.DATA_CLASS, OpenMetadataType.DATA_CLASS_COMPOSITION_RELATIONSHIP, true},
+                {OpenMetadataType.DATA_CLASS, OpenMetadataType.DATA_VALUE_HIERARCHY_RELATIONSHIP, true}};
+    }
+
+
+    /**
+     * Without cascade, a nested element that is only visible to lineage requests does not prevent a delete or an archive, and is left as it
+     * is, unless the request is for lineage.  A live nested element always prevents it, even when it is found after an archived one.
+     *
+     * @param parentType type of the element to delete
+     * @param relationshipType type of relationship to the nested elements
+     * @param parentAtEnd1 is the parent at end 1 of the relationship?
+     * @throws Exception unexpected
+     */
+    @Test(dataProvider = "dependentRelationships")
+    public void testArchivedDependentsDoNotPreventSimpleDelete(OpenMetadataType parentType,
+                                                               OpenMetadataType relationshipType,
+                                                               boolean          parentAtEnd1) throws Exception
+    {
+        for (Object[] classificationName : this.getLineageOnlyClassifications())
+        {
+            for (boolean archive : new boolean[]{false, true})
+            {
+                for (boolean forLineage : new boolean[]{false, true})
+                {
+                    for (boolean withLive : new boolean[]{false, true})
+                    {
+                        FakeRepository repository = new FakeRepository();
+
+                        repository.addEntity("PARENT", parentType.typeName, "PARENT");
+
+                        for (String nestedGUID : withLive ? List.of("HIDDEN", "LIVE") : List.of("HIDDEN"))
+                        {
+                            repository.addEntity(nestedGUID, ELEMENT_TYPE, nestedGUID);
+                            repository.addRelationship(parentAtEnd1 ? "PARENT" : nestedGUID, parentAtEnd1 ? nestedGUID : "PARENT", relationshipType.typeName);
+                        }
+
+                        repository.classify("HIDDEN", (String)classificationName[0]);
+
+                        this.checkSimpleRequest(repository, "PARENT", parentType, archive, forLineage, (! forLineage) && (! withLive));
+                    }
+                }
+            }
+        }
+    }
+
+
+    /**
+     * The tables of a database schema are linked to its schema type.
+     *
+     * @throws Exception unexpected
+     */
+    @Test
+    public void testArchivedTablesDoNotPreventSimpleDeleteOfDatabaseSchema() throws Exception
+    {
+        for (boolean archive : new boolean[]{false, true})
+        {
+            for (boolean allArchived : new boolean[]{false, true})
+            {
+                FakeRepository repository = new FakeRepository();
+
+                repository.addEntity("SCHEMA", OpenMetadataType.DEPLOYED_DATABASE_SCHEMA.typeName, "SCHEMA");
+                repository.addEntity("TYPE", ELEMENT_TYPE, "SCHEMA");
+                repository.addEntity("T1", ELEMENT_TYPE, "SCHEMA");
+                repository.addEntity("T2", ELEMENT_TYPE, "SCHEMA");
+                repository.addRelationship("SCHEMA", "TYPE", OpenMetadataType.SCHEMA_RELATIONSHIP.typeName);
+                repository.addRelationship("TYPE", "T1", OpenMetadataType.ATTRIBUTE_FOR_SCHEMA_RELATIONSHIP.typeName);
+                repository.addRelationship("TYPE", "T2", OpenMetadataType.ATTRIBUTE_FOR_SCHEMA_RELATIONSHIP.typeName);
+                repository.classify("T1", OpenMetadataType.MEMENTO_CLASSIFICATION.typeName);
+
+                if (allArchived)
+                {
+                    repository.classify("T2", OpenMetadataType.MEMENTO_CLASSIFICATION.typeName);
+                }
+
+                this.checkSimpleRequest(repository, "SCHEMA", OpenMetadataType.DEPLOYED_DATABASE_SCHEMA, archive, false, allArchived);
+
+                if ((allArchived) && (! archive))
+                {
+                    assertEquals(repository.deletedEntities, Set.of("SCHEMA", "TYPE"), "The archived tables should be kept");
+                }
+            }
+        }
+    }
+
+
+    /**
+     * Infrastructure that goes with its anchor is checked for the assets deployed on it.  The check used to look at the infrastructure
+     * itself, which is always covered by the request, and so never found them.
+     *
+     * @throws Exception unexpected
+     */
+    @Test
+    public void testAssetsDeployedOnAnchoredInfrastructureAreChecked() throws Exception
+    {
+        for (boolean archive : new boolean[]{false, true})
+        {
+            for (boolean archivedAsset : new boolean[]{false, true})
+            {
+                FakeRepository repository = new FakeRepository();
+
+                repository.addEntity("A", ELEMENT_TYPE, "A");
+                repository.addEntity("HOST", OpenMetadataType.IT_INFRASTRUCTURE.typeName, "A");
+                repository.addEntity("ASSET", ELEMENT_TYPE, "ASSET");
+                repository.addRelationship("A", "HOST", LINK_TYPE);
+                repository.addRelationship("ASSET", "HOST", OpenMetadataType.DEPLOYED_ON_RELATIONSHIP.typeName);
+
+                if (archivedAsset)
+                {
+                    repository.classify("ASSET", OpenMetadataType.MEMENTO_CLASSIFICATION.typeName);
+                }
+
+                this.checkSimpleRequest(repository, "A", null, archive, false, archivedAsset);
+            }
+        }
+    }
+
+
+    /**
+     * Issue a delete or archive without cascade and check whether it is refused.  A refused request changes nothing.
+     *
+     * @param repository repository to use
+     * @param guid element to delete or archive
+     * @param type type of the element (null for the test type)
+     * @param archive archive rather than delete
+     * @param forLineage is this a lineage request?
+     * @param permitted should the request succeed?
+     * @throws Exception unexpected
+     */
+    private void checkSimpleRequest(FakeRepository   repository,
+                                    String           guid,
+                                    OpenMetadataType type,
+                                    boolean          archive,
+                                    boolean          forLineage,
+                                    boolean          permitted) throws Exception
+    {
+        String typeName = (type == null) ? ELEMENT_TYPE : type.typeName;
+
+        if (permitted)
+        {
+            this.issueSimpleRequest(repository, guid, typeName, archive, forLineage);
+
+            Set<String> changedEntities = archive ? repository.archivedEntities : repository.deletedEntities;
+
+            assertTrue(changedEntities.contains(guid), typeName + " should have gone");
+
+            for (EntityDetail entity : repository.entities.values())
+            {
+                if (entity.getClassifications().stream().anyMatch(classification -> OpenMetadataType.MEMENTO_CLASSIFICATION.typeName.equals(classification.getName())))
+                {
+                    assertTrue(! changedEntities.contains(entity.getGUID()), "Archived element " + entity.getGUID() + " should be left as it is");
+                }
+            }
+        }
+        else
+        {
+            assertThrows(InvalidParameterException.class, () -> this.issueSimpleRequest(repository, guid, typeName, archive, forLineage));
+            assertEquals(repository.deletedEntities, Set.of());
+            assertEquals(repository.archivedEntities, Set.of());
+        }
+    }
+
+
+    private void issueSimpleRequest(FakeRepository repository,
+                                    String         guid,
+                                    String         typeName,
+                                    boolean        archive,
+                                    boolean        forLineage) throws Exception
+    {
+        if (archive)
+        {
+            repository.handler.archiveBeanInRepository(USER, null, null, guid, "guid", typeName, null, false, false, forLineage, false, null, "test");
+        }
+        else
+        {
+            repository.handler.deleteBeanInRepository(USER, null, null, guid, "guid", null, typeName, false, false, null, null, forLineage, false, null, "test");
+        }
+    }
+
+
+    /**
      * A memento or promise that is only linked to the deleted element is not part of the delete, so it is kept whatever
      * the setting of forLineage, and it does not prevent the delete.
      *
@@ -473,6 +671,14 @@ public class AnchoredElementCascadeTest
      */
     private static class FakeRepository
     {
+        /*
+         * The types used in the tests that are types of asset.
+         */
+        private static final Set<String> assetTypeNames = Set.of(OpenMetadataType.DATABASE.typeName,
+                                                                 OpenMetadataType.DEPLOYED_DATABASE_SCHEMA.typeName,
+                                                                 OpenMetadataType.FILE_FOLDER.typeName,
+                                                                 OpenMetadataType.IT_INFRASTRUCTURE.typeName);
+
         final Map<String, EntityDetail> entities         = new LinkedHashMap<>();
         final List<Relationship>        relationships    = new ArrayList<>();
         final Set<String>               deletedEntities  = new HashSet<>();
@@ -607,6 +813,15 @@ public class AnchoredElementCascadeTest
                     }
                     break;
 
+                case "getUniqueRelationshipByType":
+                    if (args[5] instanceof Integer otherEnd)
+                    {
+                        List<Relationship> matches = this.getRelationships((String)args[1], (String)args[4], otherEnd, 0);
+
+                        return (matches == null) ? null : matches.get(0);
+                    }
+                    break;
+
                 case "getOtherEnd":
                     Relationship relationship = (Relationship)args[2];
                     int          end          = (int)args[3];
@@ -719,7 +934,8 @@ public class AnchoredElementCascadeTest
                     return null;
 
                 case "isTypeOf":
-                    return (args.length == 3) && (args[1] != null) && args[1].equals(args[2]);
+                    return (args.length == 3) && (args[1] != null) &&
+                            ((args[1].equals(args[2])) || ((OpenMetadataType.ASSET.typeName.equals(args[2])) && (assetTypeNames.contains((String)args[1]))));
             }
 
             if (List.class.isAssignableFrom(invocation.getMethod().getReturnType()))
