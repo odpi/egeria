@@ -259,7 +259,8 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">storeEvent</span><wbr><span class="parameters">(<a href="../../../../../frameworks/integration/openlineage/OpenLineageRunEvent.html" title="class in org.odpi.openmetadata.frameworks.integration.openlineage">OpenLineageRunEvent</a>&nbsp;event,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;jsonEvent)</span></div>
 <div class="block">Store an open lineage event and its contribution to the digest.  An event that is already stored (because
- it has been delivered twice) is skipped, so the digest counts it once.</div>
+ it has been delivered twice) is skipped, so the digest counts it once.  An event that has no job name, run
+ identifier or readable event time can not be stored and is reported in the audit log.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>event</code> - event formatted using the Egeria beans</dd>

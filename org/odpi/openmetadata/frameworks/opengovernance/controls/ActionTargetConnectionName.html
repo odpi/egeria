@@ -94,7 +94,8 @@ loadScripts(document, 'script');</script>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
 <div class="block">ActionTargetConnectionName works out the name of the connection that a governance service should ask for when it
  opens the connector to an asset.  The connectionName request parameter is used if it is set.  Otherwise, it is the
- connectionName from the asset's action target.</div>
+ connectionName from the asset's action target.  The strictConnectionName request parameter says whether to use another
+ connection if the named one is not available.</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -115,6 +116,12 @@ loadScripts(document, 'script');</script>
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="../properties/ActionTargetElement.html" title="class in org.odpi.openmetadata.frameworks.opengovernance.properties">ActionTargetElement</a>&gt;&nbsp;actionTargetElements)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Return the name of the connection to ask for.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static boolean</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#isStrictConnectionName(java.util.Map)" class="member-name-link">isStrictConnectionName</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>,<wbr><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;requestParameters)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">Return whether the caller asked for a failure, rather than a different connection, if the named connection is not
+ available.</div>
 </div>
 </div>
 </div>
@@ -147,6 +154,20 @@ loadScripts(document, 'script');</script>
 <dd><code>actionTargetElements</code> - action targets passed to the governance service (may be null)</dd>
 <dt>Returns:</dt>
 <dd>connection name, or null if no name has been requested</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="isStrictConnectionName(java.util.Map)">
+<h3>isStrictConnectionName</h3>
+<div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">isStrictConnectionName</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>,<wbr><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;requestParameters)</span></div>
+<div class="block">Return whether the caller asked for a failure, rather than a different connection, if the named connection is not
+ available.</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>requestParameters</code> - request parameters passed to the governance service (may be null)</dd>
+<dt>Returns:</dt>
+<dd>true if the strictConnectionName request parameter is set to true</dd>
 </dl>
 </section>
 </li>

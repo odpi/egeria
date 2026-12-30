@@ -288,8 +288,8 @@ loadScripts(document, 'script');</script>
 <h3>getSupportedRequestParameters</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="../openmetadata/specificationproperties/RequestParameterType.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.specificationproperties">RequestParameterType</a>&gt;</span>&nbsp;<span class="element-name">getSupportedRequestParameters</span>()</div>
 <div class="block">Return the list of request parameters to use when triggering this survey action service, along with their
- descriptions.  Every survey opens its asset through the survey framework, which uses the connectionName request
- parameter, so it is included whether or not the subclass lists it.</div>
+ descriptions.  Every survey opens its asset through the survey framework, which uses the connectionName and
+ strictConnectionName request parameters, so they are included whether or not the subclass lists them.</div>
 <dl class="notes">
 <dt>Overrides:</dt>
 <dd><code><a href="../opengovernance/GovernanceServiceProviderBase.html#getSupportedRequestParameters()">getSupportedRequestParameters</a></code>&nbsp;in class&nbsp;<code><a href="../opengovernance/GovernanceServiceProviderBase.html" title="class in org.odpi.openmetadata.frameworks.opengovernance">GovernanceServiceProviderBase</a></code></dd>

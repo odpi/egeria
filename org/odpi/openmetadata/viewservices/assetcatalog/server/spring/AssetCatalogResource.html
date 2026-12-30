@@ -169,9 +169,10 @@ loadScripts(document, 'script');</script>
 <div class="block">Catalog a Data Catalog Vocabulary (DCAT) document directly in open metadata.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="../../../../commonservices/ffdc/rest/VoidResponse.html" title="class in org.odpi.openmetadata.commonservices.ffdc.rest">VoidResponse</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#publishDcatDocument(java.lang.String,java.lang.String,java.lang.String,java.lang.String)" class="member-name-link">publishDcatDocument</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;serverName,
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#publishDcatDocument(java.lang.String,java.lang.String,java.lang.String,boolean,java.lang.String)" class="member-name-link">publishDcatDocument</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;serverName,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;serverGUID,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;connectionName,
+ boolean&nbsp;strictConnectionName,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;document)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Pass a Data Catalog Vocabulary (DCAT) document to an integration daemon.</div>
@@ -325,7 +326,7 @@ loadScripts(document, 'script');</script>
 </section>
 </li>
 <li>
-<section class="detail" id="publishDcatDocument(java.lang.String,java.lang.String,java.lang.String,java.lang.String)">
+<section class="detail" id="publishDcatDocument(java.lang.String,java.lang.String,java.lang.String,boolean,java.lang.String)">
 <h3>publishDcatDocument</h3>
 <div class="member-signature"><span class="annotations">@PostMapping(path="/integration-daemons/{serverGUID}/dcat/publish-document")
 </span><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="../../../../commonservices/ffdc/rest/VoidResponse.html" title="class in org.odpi.openmetadata.commonservices.ffdc.rest">VoidResponse</a></span>&nbsp;<span class="element-name">publishDcatDocument</span><wbr><span class="parameters">(@PathVariable
@@ -334,6 +335,8 @@ loadScripts(document, 'script');</script>
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;serverGUID,
  @RequestParam(required=false)
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;connectionName,
+ @RequestParam(required=false,defaultValue="false")
+ boolean&nbsp;strictConnectionName,
  @RequestBody
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;document)</span></div>
 <div class="block">Pass a Data Catalog Vocabulary (DCAT) document to an integration daemon.  The integration daemon passes it on to
@@ -343,6 +346,7 @@ loadScripts(document, 'script');</script>
 <dd><code>serverName</code> - name of the server to route the request to</dd>
 <dd><code>serverGUID</code> - unique identifier of the integration daemon's software server asset</dd>
 <dd><code>connectionName</code> - name of the connection to use if the asset has more than one (optional - see ResourceConnection)</dd>
+<dd><code>strictConnectionName</code> - should the request fail if the named connection is not available?</dd>
 <dd><code>document</code> - DCAT document in JSON-LD format</dd>
 <dt>Returns:</dt>
 <dd>void or

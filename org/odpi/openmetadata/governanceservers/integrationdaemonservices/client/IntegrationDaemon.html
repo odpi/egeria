@@ -577,7 +577,11 @@ loadScripts(document, 'script');</script>
 <a href="../../../frameworks/openmetadata/ffdc/UserNotAuthorizedException.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.ffdc">UserNotAuthorizedException</a>,
 <a href="../../../frameworks/openmetadata/ffdc/PropertyServerException.html" title="class in org.odpi.openmetadata.frameworks.openmetadata.ffdc">PropertyServerException</a></span></div>
 <div class="block">Pass an open lineage event to the integration service.  It will pass it on to the integration connectors that have registered a
- listener for open lineage events.</div>
+ listener for open lineage events.
+ <br>
+ The event is converted to JSON by the OpenLineage library, rather than by the REST client, so that the
+ connectors receive it in the form defined by the OpenLineage standard.  The REST client writes dates and times
+ as numbers, whereas the standard needs them to be ISO-8601 strings.  It also includes the facets that are null.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>event</code> - open lineage event to publish.</dd>
