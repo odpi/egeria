@@ -328,11 +328,13 @@ public class SurveyActionEngineHandler extends GovernanceEngineHandler
                                                            ActionTargetConnectionName.getConnectionName(assetGUID,
                                                                                                         analysisParameters,
                                                                                                         actionTargetElements),
+                                                           ActionTargetConnectionName.isStrictConnectionName(analysisParameters),
                                                            connectedAssetClient,
                                                            new AssetHandler(serverName,
                                                                             auditLog,
                                                                             engineServiceName,
                                                                             defaultZoneClient),
+                                                           annotationStore,
                                                            auditLog);
 
 

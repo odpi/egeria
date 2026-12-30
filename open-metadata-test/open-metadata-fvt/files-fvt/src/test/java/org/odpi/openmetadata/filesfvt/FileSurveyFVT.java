@@ -209,6 +209,63 @@ public class FileSurveyFVT
 
 
     /**
+     * A CSV file may have several columns with the same name.  It can be surveyed, and surveyed again, with each column
+     * keeping its own schema attribute.  The first survey used to fail because the profiles of the columns had the
+     * same qualified name.
+     *
+     * @throws Exception the test failed
+     */
+    @Test
+    void aCSVFileWithRepeatedColumnNamesCanBeSurveyedTwice() throws Exception
+    {
+        File folder = FilesFvtTestSupport.folderUnderTest("repeatedcolumns");
+        File file   = new File(folder, "repeated.csv");
+
+        Files.createDirectories(folder.toPath());
+        Files.writeString(file.toPath(), "id,amount,amount\n1,10,20\n2,11,21\n");
+
+        OpenMetadataStore openMetadataStore = ConnectorContextFactory.newContext(DeleteMethod.PURGE).getOpenMetadataStore();
+
+        String fileAssetGUID = null;
+
+        try
+        {
+            TemplateOptions templateOptions = new TemplateOptions();
+
+            templateOptions.setIsOwnAnchor(true);
+
+            fileAssetGUID = openMetadataStore.createMetadataElementFromTemplate(null,
+                                                                                templateOptions,
+                                                                                DataAssetTemplateDefinition.CSV_FILE_TEMPLATE.getTemplateGUID(),
+                                                                                null,
+                                                                                null,
+                                                                                FilesFvtTestSupport.fileTemplatePlaceholders(file),
+                                                                                null);
+
+            assertNotNull(fileAssetGUID, "Creating a file asset for the CSV file returned no GUID.");
+
+            String requestTypeName = FilesFvtTestSupport.governanceActionTypeQualifiedName(RequestTypeDefinition.SURVEY_CSV_FILE);
+
+            for (int survey = 1; survey <= 2; survey++)
+            {
+                assertFalse(surveyFile(openMetadataStore, fileAssetGUID, requestTypeName, new HashMap<>()).isEmpty(),
+                            "Survey " + survey + " reported no annotations.");
+                assertEquals(List.of("id", "amount", "amount"),
+                             getColumnNames(openMetadataStore, fileAssetGUID),
+                             "The schema does not list the columns that are in the file after survey " + survey + ".");
+            }
+        }
+        finally
+        {
+            if (fileAssetGUID != null)
+            {
+                FilesFvtTestSupport.purgeElement(openMetadataStore, fileAssetGUID);
+            }
+        }
+    }
+
+
+    /**
      * A file that is a manifest describes other data.  The file survey reads it and reports what it says: the
      * format metadata and, because a data package declares the fields of its tables, the declared schema.
      *

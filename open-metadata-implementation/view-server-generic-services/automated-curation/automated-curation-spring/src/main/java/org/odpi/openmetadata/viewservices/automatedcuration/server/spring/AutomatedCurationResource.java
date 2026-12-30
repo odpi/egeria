@@ -278,6 +278,7 @@ public class AutomatedCurationResource
      * @param serverName       name of called server
      * @param secretsStoreGUID unique identifier of secret store asset
      * @param connectionName name of the connection to use if the asset has more than one (optional - see ResourceConnection)
+     * @param strictConnectionName should the request fail if the named connection is not available?
      * @param urlMarker        view service URL marker
      * @param requestBody      details of the secrets collection
      * @return a list of projects
@@ -297,9 +298,10 @@ public class AutomatedCurationResource
                                              @PathVariable String urlMarker,
                                              @PathVariable String secretsStoreGUID,
                                              @RequestParam(required = false) String connectionName,
+                                             @RequestParam(required = false, defaultValue = "false") boolean strictConnectionName,
                                              @RequestBody(required = false) SecretsCollectionRequestBody requestBody)
     {
-        return restAPI.saveClientSideSecret(serverName, urlMarker, secretsStoreGUID, connectionName, requestBody);
+        return restAPI.saveClientSideSecret(serverName, urlMarker, secretsStoreGUID, connectionName, strictConnectionName, requestBody);
     }
 
 
@@ -309,6 +311,7 @@ public class AutomatedCurationResource
      * @param serverName       name of called server
      * @param secretsStoreGUID unique identifier of secret store asset
      * @param connectionName name of the connection to use if the asset has more than one (optional - see ResourceConnection)
+     * @param strictConnectionName should the request fail if the named connection is not available?
      * @param urlMarker        view service URL marker
      * @param requestBody      details of the secrets collection
      * @return a list of projects
@@ -328,9 +331,10 @@ public class AutomatedCurationResource
                                                @PathVariable String urlMarker,
                                                @PathVariable String secretsStoreGUID,
                                                @RequestParam(required = false) String connectionName,
+                                               @RequestParam(required = false, defaultValue = "false") boolean strictConnectionName,
                                                @RequestBody(required = false) NameRequestBody requestBody)
     {
-        return restAPI.deleteClientSideSecret(serverName, urlMarker, secretsStoreGUID, connectionName, requestBody);
+        return restAPI.deleteClientSideSecret(serverName, urlMarker, secretsStoreGUID, connectionName, strictConnectionName, requestBody);
     }
 
 

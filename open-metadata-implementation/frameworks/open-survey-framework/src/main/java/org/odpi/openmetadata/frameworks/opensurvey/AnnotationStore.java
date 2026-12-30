@@ -2,6 +2,7 @@
 /* Copyright Contributors to the ODPi Egeria project. */
 package org.odpi.openmetadata.frameworks.opensurvey;
 
+import org.odpi.openmetadata.frameworks.connectors.properties.beans.Connection;
 import org.odpi.openmetadata.frameworks.openmetadata.client.OpenMetadataClient;
 import org.odpi.openmetadata.frameworks.openmetadata.ffdc.InvalidParameterException;
 import org.odpi.openmetadata.frameworks.openmetadata.ffdc.PropertyServerException;
@@ -18,6 +19,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -27,6 +29,18 @@ import java.util.Map;
  */
 public class AnnotationStore
 {
+    /**
+     * Name of the additional property in the survey report that holds the unique identifier of the connection used to
+     * reach the asset.
+     */
+    public static final String CONNECTION_GUID_PROPERTY = "connectionGUID";
+
+    /**
+     * Name of the additional property in the survey report that holds the qualified name of the connection used to reach
+     * the asset.
+     */
+    public static final String CONNECTION_QUALIFIED_NAME_PROPERTY = "connectionQualifiedName";
+
     private final OpenMetadataClient openMetadataStore;
     private final String             userId;
     private final String             assetGUID;
@@ -51,6 +65,12 @@ public class AnnotationStore
      * described element's unique identifier to its annotations.
      */
     private final Map<String, List<OpenMetadataRootElement>> reuseCandidates = new HashMap<>();
+
+    /*
+     * The connections used to reach the surveyed asset, in the order they were used.  Map from unique identifier to
+     * qualified name.  There is typically one, but a pipeline of surveys may use more.
+     */
+    private final Map<String, String> assetConnections = new LinkedHashMap<>();
 
     private static final PropertyHelper propertyHelper = new PropertyHelper();
 
@@ -468,7 +488,7 @@ public class AnnotationStore
 
         ElementProperties properties = propertyHelper.addStringProperty(null,
                                                                         OpenMetadataProperty.PURPOSE.name,
-                                                                        surveyDescription);
+                                                                        surveyPurpose);
         UpdateOptions updateOptions = new UpdateOptions();
 
         updateOptions.setExternalSourceGUID(externalSourceGUID);
@@ -511,6 +531,47 @@ public class AnnotationStore
                                                        surveyReportGUID,
                                                        updateOptions,
                                                        properties);
+    }
+
+
+    /**
+     * Record the connection that the survey used to reach the asset in the additional properties of the survey report.
+     * If the survey uses more than one connection, the values are comma-separated lists in the order that the
+     * connections were first used.  Only the identifiers of the connection are recorded: its credentials are not.
+     *
+     * @param connection connection used to create the connector to the asset
+     * @throws InvalidParameterException  one of the parameters is invalid
+     * @throws UserNotAuthorizedException the user id not authorized to issue this request
+     * @throws PropertyServerException    there was a problem updating the survey report
+     */
+    public void recordAssetConnection(Connection connection) throws InvalidParameterException,
+                                                                    PropertyServerException,
+                                                                    UserNotAuthorizedException
+    {
+        if ((connection == null) || (connection.getGUID() == null) || (assetConnections.containsKey(connection.getGUID())))
+        {
+            return;
+        }
+
+        assetConnections.put(connection.getGUID(), (connection.getQualifiedName() == null) ? "" : connection.getQualifiedName());
+
+        Map<String, String> additionalProperties = new HashMap<>();
+
+        additionalProperties.put(CONNECTION_GUID_PROPERTY, String.join(",", assetConnections.keySet()));
+        additionalProperties.put(CONNECTION_QUALIFIED_NAME_PROPERTY, String.join(",", assetConnections.values()));
+
+        UpdateOptions updateOptions = new UpdateOptions();
+
+        updateOptions.setExternalSourceGUID(externalSourceGUID);
+        updateOptions.setExternalSourceName(externalSourceName);
+        updateOptions.setMergeUpdate(true);
+
+        openMetadataStore.updateMetadataElementInStore(userId,
+                                                       surveyReportGUID,
+                                                       updateOptions,
+                                                       propertyHelper.addStringMapProperty(null,
+                                                                                           OpenMetadataProperty.ADDITIONAL_PROPERTIES.name,
+                                                                                           additionalProperties));
     }
 
 

@@ -210,6 +210,16 @@ public enum OpenLineageIntegrationConnectorAuditCode implements AuditLogMessageS
                         "The element that describes the dataset is kept, and is marked as superseded from the time that the run completed.",
                         "No action is required.  This message records that results reported earlier have been replaced."),
 
+    /**
+     * OPEN-LINEAGE-INTEGRATION-CONNECTOR-0038 - The {0} integration connector is unable to store the {1} open lineage event for run {2} of job {3} with event time {4} in database schema {5} because it does not have a job name, a run identifier and an ISO-8601 event time
+     */
+    DATABASE_LOG_STORE_EVENT_INCOMPLETE("OPEN-LINEAGE-INTEGRATION-CONNECTOR-0038",
+                                        AuditLogRecordSeverityLevel.ERROR,
+                                        "The {0} integration connector is unable to store the {1} open lineage event for run {2} of job {3} with event time {4} in database schema {5} because it does not have a job name, a run identifier and an ISO-8601 event time",
+                                        "The event is not stored, because the log store is organized by job, run and event time.  Other connectors that are listening for open lineage events still receive it.",
+                                        "Use the values in the message to work out which one is missing or not valid, and correct the producer of the event.",
+                                        "https://egeria-project.org/egeria-solutions/leveraging-open-lineage/overview/"),
+
     ;
 
 

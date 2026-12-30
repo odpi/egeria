@@ -381,6 +381,7 @@ public class ProductManagerResource
      * @param serverName name of called server
      * @param serverGUID unique identifier of the integration daemon's software server asset
      * @param connectionName name of the connection to use if the asset has more than one (optional - see ResourceConnection)
+     * @param strictConnectionName should the request fail if the named connection is not available?
      * @param document data contract to publish
      * @return void or
      *  InvalidParameterException  one of the parameters is null or invalid.
@@ -399,9 +400,10 @@ public class ProductManagerResource
     public VoidResponse publishDataContract(@PathVariable String serverName,
                                             @PathVariable String serverGUID,
                                             @RequestParam(required = false) String connectionName,
+                                            @RequestParam(required = false, defaultValue = "false") boolean strictConnectionName,
                                             @RequestBody  String document)
     {
-        return restAPI.publishDataContract(serverName, serverGUID, connectionName, document);
+        return restAPI.publishDataContract(serverName, serverGUID, connectionName, strictConnectionName, document);
     }
 
 
@@ -412,6 +414,7 @@ public class ProductManagerResource
      * @param serverName name of called server
      * @param serverGUID unique identifier of the integration daemon's software server asset
      * @param connectionName name of the connection to use if the asset has more than one (optional - see ResourceConnection)
+     * @param strictConnectionName should the request fail if the named connection is not available?
      * @param dataContract data contract to publish
      * @return void or
      *  InvalidParameterException  one of the parameters is null or invalid.
@@ -430,9 +433,10 @@ public class ProductManagerResource
     public VoidResponse publishDataContract(@PathVariable String       serverName,
                                             @PathVariable String       serverGUID,
                                             @RequestParam(required = false) String connectionName,
+                                            @RequestParam(required = false, defaultValue = "false") boolean strictConnectionName,
                                             @RequestBody  DataContract dataContract)
     {
-        return restAPI.publishDataContract(serverName, serverGUID, connectionName, dataContract);
+        return restAPI.publishDataContract(serverName, serverGUID, connectionName, strictConnectionName, dataContract);
     }
 
 
@@ -443,6 +447,7 @@ public class ProductManagerResource
      * @param serverName name of called server
      * @param serverGUID unique identifier of the integration daemon's software server asset
      * @param connectionName name of the connection to use if the asset has more than one (optional - see ResourceConnection)
+     * @param strictConnectionName should the request fail if the named connection is not available?
      * @param document data product to publish
      * @return void or
      *  InvalidParameterException  one of the parameters is null or invalid.
@@ -461,9 +466,10 @@ public class ProductManagerResource
     public VoidResponse publishDataProduct(@PathVariable String serverName,
                                            @PathVariable String serverGUID,
                                            @RequestParam(required = false) String connectionName,
+                                           @RequestParam(required = false, defaultValue = "false") boolean strictConnectionName,
                                            @RequestBody  String document)
     {
-        return restAPI.publishDataProduct(serverName, serverGUID, connectionName, document);
+        return restAPI.publishDataProduct(serverName, serverGUID, connectionName, strictConnectionName, document);
     }
 
 
@@ -474,6 +480,7 @@ public class ProductManagerResource
      * @param serverName name of called server
      * @param serverGUID unique identifier of the integration daemon's software server asset
      * @param connectionName name of the connection to use if the asset has more than one (optional - see ResourceConnection)
+     * @param strictConnectionName should the request fail if the named connection is not available?
      * @param dataProduct data product to publish
      * @return void or
      *  InvalidParameterException  one of the parameters is null or invalid.
@@ -492,9 +499,10 @@ public class ProductManagerResource
     public VoidResponse publishDataProduct(@PathVariable String      serverName,
                                            @PathVariable String      serverGUID,
                                            @RequestParam(required = false) String connectionName,
+                                           @RequestParam(required = false, defaultValue = "false") boolean strictConnectionName,
                                            @RequestBody  DataProduct dataProduct)
     {
-        return restAPI.publishDataProduct(serverName, serverGUID, connectionName, dataProduct);
+        return restAPI.publishDataProduct(serverName, serverGUID, connectionName, strictConnectionName, dataProduct);
     }
 
 

@@ -6,6 +6,7 @@ import org.odpi.openmetadata.adapters.connectors.datastore.csvfile.CSVFileStoreC
 import org.odpi.openmetadata.frameworks.openmetadata.enums.DeleteMethod;
 import org.odpi.openmetadata.frameworks.openmetadata.metadataelements.OpenMetadataRootElement;
 import org.odpi.openmetadata.frameworks.openmetadata.metadataelements.RelatedMetadataElementSummary;
+import org.odpi.openmetadata.frameworks.openmetadata.properties.PartOfRelationshipProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.assets.AssetProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.schema.SchemaAttributeProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.surveyreports.AnnotationProperties;
@@ -13,6 +14,7 @@ import org.odpi.openmetadata.frameworks.openmetadata.properties.surveyreports.Re
 import org.odpi.openmetadata.frameworks.openmetadata.search.*;
 import org.odpi.openmetadata.frameworks.opensurvey.controls.SurveyFileAnnotationType;
 import org.odpi.openmetadata.adapters.connectors.surveyaction.extractors.FileStatsExtractor;
+import org.odpi.openmetadata.adapters.connectors.surveyaction.ffdc.SurveyServiceAuditCode;
 import org.odpi.openmetadata.frameworks.connectors.Connector;
 import org.odpi.openmetadata.frameworks.connectors.ffdc.ConnectorCheckedException;
 import org.odpi.openmetadata.frameworks.openmetadata.ffdc.InvalidParameterException;
@@ -298,10 +300,14 @@ public class CSVSurveyService extends SurveyActionServiceConnector
                         ResourceProfileAnnotationProperties dataProfile = dataField.getDataProfileAnnotation();
 
                         /*
-                         * One of these per column, so the column name is what tells them apart - see
-                         * setUpAnnotation(annotation, type, subjectName).
+                         * One of these per column.  Several columns may have the same name, so the column's
+                         * position is needed as well to give each annotation a different qualified name - see
+                         * setUpAnnotation(annotation, type, subjectName).  The subject is still the column name,
+                         * because each annotation is attached to its own column, and a later survey uses the
+                         * subject to find the annotation to update.
                          */
-                        super.setUpAnnotation(dataProfile, "InspectDataValues", columnName);
+                        super.setUpAnnotation(dataProfile, "InspectDataValues", columnName + "::" + position);
+                        dataProfile.setAnnotationSubject(columnName);
                         dataProfile.setSummary("Iterate through values to determine values present and how often they appear.");
 
                         dataFields.put(position, dataField);
@@ -309,17 +315,39 @@ public class CSVSurveyService extends SurveyActionServiceConnector
                     }
                 }
 
+                long longRecordCount       = 0;
+                long firstLongRecordNumber = 0;
+
                 for (long recordNumber=0; recordNumber < recordCount ; recordNumber++)
                 {
                     List<String>  recordValues = assetConnector.readRecord(recordNumber);
 
                     if ((recordValues != null) && (! recordValues.isEmpty()))
                     {
+                        /*
+                         * The record may have more values than there are column names.  There is nothing to attach
+                         * a profile of the extra values to, so they are counted and ignored.
+                         */
+                        if (recordValues.size() > dataFields.size())
+                        {
+                            if (longRecordCount == 0)
+                            {
+                                firstLongRecordNumber = recordNumber + 1;
+                            }
+
+                            longRecordCount++;
+                        }
+
                         int columnPosition = 0;
                         int recordLength = 0;
 
                         for (String fieldValue : recordValues)
                         {
+                            if (columnPosition >= dataFields.size())
+                            {
+                                break;
+                            }
+
                             DataField                           dataField   = dataFields.get(columnPosition);
                             ResourceProfileAnnotationProperties dataProfile = dataField.getDataProfileAnnotation();
 
@@ -333,6 +361,15 @@ public class CSVSurveyService extends SurveyActionServiceConnector
                             columnPosition++;
                         }
                     }
+                }
+
+                if (longRecordCount > 0)
+                {
+                    logRecord(methodName, SurveyServiceAuditCode.CSV_RECORDS_TOO_LONG.getMessageDefinition(surveyActionServiceName,
+                                                                                                           Long.toString(longRecordCount),
+                                                                                                           file.getAbsolutePath(),
+                                                                                                           Integer.toString(dataFields.size()),
+                                                                                                           Long.toString(firstLongRecordNumber)));
                 }
 
                 /*
@@ -365,37 +402,20 @@ public class CSVSurveyService extends SurveyActionServiceConnector
                      * so we can only cater for small changes to the schema, such as adding/deleting columns.
                      * A comprehensive reorganization of the columns will result in a new schema.
                      */
-                    int columnNumber = 0;
+                    this.matchSchemaAttributes(schemaAttributes, dataFields);
+
                     for (RelatedMetadataElementSummary schemaAttribute : schemaAttributes)
                     {
-                        boolean found = false;
+                        String schemaAttributeGUID = schemaAttribute.getRelatedElement().getElementHeader().getGUID();
 
-                        for (int i=columnNumber; i<columnNames.size(); i++)
-                        {
-                            DataField dataField = dataFields.get(i);
-
-                            if (schemaAttribute.getRelatedElement().getProperties() instanceof SchemaAttributeProperties schemaAttributeProperties)
-                            {
-                                String schemaAttributeDisplayName = schemaAttributeProperties.getDisplayName();
-                                if (dataField.getDataFieldName().equals(schemaAttributeDisplayName))
-                                {
-                                    dataField.setMatchingSchemaAttributeGUID(schemaAttribute.getRelatedElement().getElementHeader().getGUID());
-                                    dataField.setMatchingRelationshipGUID(schemaAttribute.getRelationshipHeader().getGUID());
-                                    found = true;
-                                    break;
-                                }
-                            }
-                        }
-
-                        if (! found)
+                        if (! this.isMatched(schemaAttributeGUID, dataFields))
                         {
                             DeleteOptions deleteOptions = new DeleteOptions();
 
                             deleteOptions.setDeleteMethod(DeleteMethod.ARCHIVE);
                             deleteOptions.setArchiveDate(new Date());
                             deleteOptions.setArchiveProcess(surveyActionServiceName);
-                            openMetadataStore.deleteMetadataElementInStore(schemaAttribute.getRelatedElement().getElementHeader().getGUID(),
-                                                                           deleteOptions);
+                            openMetadataStore.deleteMetadataElementInStore(schemaAttributeGUID, deleteOptions);
                         }
                     }
 
@@ -437,6 +457,85 @@ public class CSVSurveyService extends SurveyActionServiceConnector
         {
             super.handleUnexpectedException(methodName, error);
         }
+    }
+
+
+    /**
+     * Match the schema attributes from an earlier survey to the columns found in the file.  Each column is matched to
+     * at most one schema attribute, so that columns with the same name keep a schema attribute each.  The schema
+     * attributes that are still in the same position are matched first, and then those that have moved.
+     *
+     * @param schemaAttributes schema attributes currently attached to the schema type
+     * @param dataFields columns found in the file, by position - updated with the matching schema attributes
+     */
+    private void matchSchemaAttributes(List<RelatedMetadataElementSummary> schemaAttributes,
+                                       Map<Integer, DataField>             dataFields)
+    {
+        for (RelatedMetadataElementSummary schemaAttribute : schemaAttributes)
+        {
+            if ((schemaAttribute.getRelationshipProperties() instanceof PartOfRelationshipProperties partOfRelationshipProperties) &&
+                (partOfRelationshipProperties.getPosition() != null))
+            {
+                this.matchSchemaAttribute(schemaAttribute, dataFields.get(partOfRelationshipProperties.getPosition()));
+            }
+        }
+
+        for (RelatedMetadataElementSummary schemaAttribute : schemaAttributes)
+        {
+            boolean matched = this.isMatched(schemaAttribute.getRelatedElement().getElementHeader().getGUID(), dataFields);
+
+            for (int i = 0; (i < dataFields.size()) && (! matched); i++)
+            {
+                matched = this.matchSchemaAttribute(schemaAttribute, dataFields.get(i));
+            }
+        }
+    }
+
+
+    /**
+     * Match a schema attribute to a column if they have the same name and the column is not already matched.
+     *
+     * @param schemaAttribute schema attribute from an earlier survey
+     * @param dataField column found in the file (may be null)
+     * @return true if they have been matched
+     */
+    private boolean matchSchemaAttribute(RelatedMetadataElementSummary schemaAttribute,
+                                         DataField                     dataField)
+    {
+        if ((dataField != null) &&
+            (dataField.getMatchingSchemaAttributeGUID() == null) &&
+            (schemaAttribute.getRelatedElement().getProperties() instanceof SchemaAttributeProperties schemaAttributeProperties) &&
+            (dataField.getDataFieldName().equals(schemaAttributeProperties.getDisplayName())))
+        {
+            dataField.setMatchingSchemaAttributeGUID(schemaAttribute.getRelatedElement().getElementHeader().getGUID());
+            dataField.setMatchingRelationshipGUID(schemaAttribute.getRelationshipHeader().getGUID());
+
+            return true;
+        }
+
+        return false;
+    }
+
+
+    /**
+     * Has the schema attribute been matched to one of the columns?
+     *
+     * @param schemaAttributeGUID unique identifier of the schema attribute
+     * @param dataFields columns found in the file
+     * @return boolean
+     */
+    private boolean isMatched(String                  schemaAttributeGUID,
+                              Map<Integer, DataField> dataFields)
+    {
+        for (DataField dataField : dataFields.values())
+        {
+            if (schemaAttributeGUID.equals(dataField.getMatchingSchemaAttributeGUID()))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
 

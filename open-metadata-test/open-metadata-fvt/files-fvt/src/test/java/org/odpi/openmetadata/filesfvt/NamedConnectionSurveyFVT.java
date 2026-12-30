@@ -8,6 +8,7 @@ import org.odpi.openmetadata.contentpacks.core.DataAssetTemplateDefinition;
 import org.odpi.openmetadata.contentpacks.core.RequestTypeDefinition;
 import org.odpi.openmetadata.frameworks.opengovernance.controls.ActionTarget;
 import org.odpi.openmetadata.frameworks.opengovernance.controls.RequestParameter;
+import org.odpi.openmetadata.frameworks.opengovernance.properties.EngineActionElement;
 import org.odpi.openmetadata.frameworks.openmetadata.connectorcontext.OpenMetadataStore;
 import org.odpi.openmetadata.frameworks.openmetadata.enums.ActivityStatus;
 import org.odpi.openmetadata.frameworks.openmetadata.enums.DeleteMethod;
@@ -21,6 +22,7 @@ import org.odpi.openmetadata.frameworks.openmetadata.search.TemplateOptions;
 import org.odpi.openmetadata.frameworks.openmetadata.search.UpdateOptions;
 import org.odpi.openmetadata.frameworks.openmetadata.types.OpenMetadataProperty;
 import org.odpi.openmetadata.frameworks.openmetadata.types.OpenMetadataType;
+import org.odpi.openmetadata.frameworks.opensurvey.AnnotationStore;
 
 import java.io.File;
 import java.util.HashMap;
@@ -29,6 +31,7 @@ import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * NamedConnectionSurveyFVT surveys a file whose asset has two connections: one that works and one whose connector
@@ -46,6 +49,9 @@ public class NamedConnectionSurveyFVT
     private static final int ATTEMPTS = 4;
 
     private final PropertyHelper propertyHelper = new PropertyHelper();
+
+    private String lastEngineActionGUID  = null;
+    private String lastCompletionMessage = null;
 
 
     /**
@@ -116,6 +122,20 @@ public class NamedConnectionSurveyFVT
 
             assertEquals(ActivityStatus.FAILED, survey(fileAssetGUID, BROKEN, null), "The action target's connection was not used");
             assertEquals(ActivityStatus.FAILED, survey(fileAssetGUID, WORKING, BROKEN), "The request parameter did not override the action target");
+
+            /*
+             * A name that does not match only stops the survey if it is strict.  Naming the broken connection on the
+             * action target would fail anyway, so the strict failures are checked by their message.
+             */
+            assertEquals(ActivityStatus.COMPLETED, survey(fileAssetGUID, WORKING, null, true), "A strict survey did not use the matching connection");
+
+            assertConnectionIsReported(openMetadataStore, lastEngineActionGUID, workingConnection);
+
+            for (String[] names : new String[][]{{"unknown", null}, {WORKING, "unknown"}})
+            {
+                assertEquals(ActivityStatus.FAILED, survey(fileAssetGUID, names[0], names[1], true), "A strict survey used a connection with a different name");
+                assertTrue(lastCompletionMessage.contains("OMAG-GENERIC-HANDLERS-404-005"), "Unexpected failure: " + lastCompletionMessage);
+            }
         }
         finally
         {
@@ -143,6 +163,25 @@ public class NamedConnectionSurveyFVT
                                   String actionTargetConnectionName,
                                   String requestedConnectionName) throws Exception
     {
+        return this.survey(fileAssetGUID, actionTargetConnectionName, requestedConnectionName, false);
+    }
+
+
+    /**
+     * Survey the file.
+     *
+     * @param fileAssetGUID file to survey
+     * @param actionTargetConnectionName connection name for the action target
+     * @param requestedConnectionName value of the connectionName request parameter, or null to leave it out
+     * @param strict should the survey be told to fail if the name does not match?
+     * @return how the survey ended
+     * @throws Exception the survey did not finish
+     */
+    private ActivityStatus survey(String fileAssetGUID,
+                                  String actionTargetConnectionName,
+                                  String requestedConnectionName,
+                                  boolean strict) throws Exception
+    {
         String              requestTypeName   = FilesFvtTestSupport.governanceActionTypeQualifiedName(RequestTypeDefinition.SURVEY_DATA_FILE);
         NewActionTarget     actionTarget      = FilesFvtTestSupport.newActionTarget(ActionTarget.ANY_ASSET.getName(), fileAssetGUID);
         Map<String, String> requestParameters = new HashMap<>();
@@ -154,9 +193,49 @@ public class NamedConnectionSurveyFVT
             requestParameters.put(RequestParameter.CONNECTION_NAME.getName(), requestedConnectionName);
         }
 
-        String engineActionGUID = new AutomatedCurationClient().initiateGovernanceActionType(requestTypeName, requestParameters, List.of(actionTarget));
+        if (strict)
+        {
+            requestParameters.put(RequestParameter.STRICT_CONNECTION_NAME.getName(), "true");
+        }
 
-        return new EngineActionWaiter().waitForTerminalStatus(engineActionGUID, requestTypeName).getActionStatus();
+        lastEngineActionGUID = new AutomatedCurationClient().initiateGovernanceActionType(requestTypeName, requestParameters, List.of(actionTarget));
+
+        EngineActionElement engineAction = new EngineActionWaiter().waitForTerminalStatus(lastEngineActionGUID, requestTypeName);
+
+        lastCompletionMessage = String.valueOf(engineAction.getCompletionMessage());
+
+        return engineAction.getActionStatus();
+    }
+
+
+    /**
+     * The survey report identifies the connection that the survey used.
+     *
+     * @param openMetadataStore open metadata store
+     * @param engineActionGUID engine action that ran the survey
+     * @param connection the connection that it should have used
+     * @throws Exception problem reading the report
+     */
+    private void assertConnectionIsReported(OpenMetadataStore      openMetadataStore,
+                                            String                 engineActionGUID,
+                                            RelatedMetadataElement connection) throws Exception
+    {
+        String surveyReportGUID = FilesFvtTestSupport.getRelatedGUID(openMetadataStore, engineActionGUID, OpenMetadataType.REPORT_ORIGINATOR_RELATIONSHIP.typeName);
+
+        assertNotNull(surveyReportGUID, "The survey has no report");
+
+        Map<String, String> additionalProperties = propertyHelper.getStringMapFromProperty("FVT",
+                                                                                           OpenMetadataProperty.ADDITIONAL_PROPERTIES.name,
+                                                                                           openMetadataStore.getMetadataElementByGUID(surveyReportGUID).getElementProperties(),
+                                                                                           "assertConnectionIsReported");
+
+        assertNotNull(additionalProperties, "The survey report does not identify the connection");
+        assertEquals(connection.getElement().getElementGUID(), additionalProperties.get(AnnotationStore.CONNECTION_GUID_PROPERTY));
+        assertEquals(propertyHelper.getStringProperty("FVT",
+                                                      OpenMetadataProperty.QUALIFIED_NAME.name,
+                                                      connection.getElement().getElementProperties(),
+                                                      "assertConnectionIsReported"),
+                     additionalProperties.get(AnnotationStore.CONNECTION_QUALIFIED_NAME_PROPERTY));
     }
 
 

@@ -137,6 +137,7 @@ public class RuntimeManagerResource
      * @param serverName  name of called server
      * @param platformGUID unique identifier of the platform
      * @param connectionName name of the connection to use if the asset has more than one (optional - see ResourceConnection)
+     * @param strictConnectionName should the request fail if the named connection is not available?
      * @return a list of platforms
      * InvalidParameterException  one of the parameters is null or invalid.
      * PropertyServerException    a problem retrieving information from the property server(s).
@@ -152,9 +153,10 @@ public class RuntimeManagerResource
 
     public PlatformReportResponse getPlatformReport(@PathVariable String serverName,
                                                     @PathVariable String platformGUID,
-                                                    @RequestParam(required = false) String connectionName)
+                                                    @RequestParam(required = false) String connectionName,
+                                                    @RequestParam(required = false, defaultValue = "false") boolean strictConnectionName)
     {
-        return restAPI.getPlatformReport(serverName, platformGUID, connectionName);
+        return restAPI.getPlatformReport(serverName, platformGUID, connectionName, strictConnectionName);
     }
 
 
@@ -166,6 +168,7 @@ public class RuntimeManagerResource
      * @param serverName  name of called server
      * @param platformGUID unique identifier of the platform
      * @param connectionName name of the connection to use if the asset has more than one (optional - see ResourceConnection)
+     * @param strictConnectionName should the request fail if the named connection is not available?
      * @param connectorProviderClassName name of the connector provider class
      * @return ConnectorType bean or exceptions that occur when trying to create the connector:
      * InvalidParameterException  one of the parameters is null or invalid.
@@ -185,9 +188,10 @@ public class RuntimeManagerResource
     public OCFConnectorTypeResponse getConnectorType(@PathVariable String serverName,
                                                      @PathVariable String platformGUID,
                                                      @RequestParam(required = false) String connectionName,
+                                                     @RequestParam(required = false, defaultValue = "false") boolean strictConnectionName,
                                                      @PathVariable String connectorProviderClassName)
     {
-        return restAPI.getConnectorType(serverName, platformGUID, connectionName, connectorProviderClassName);
+        return restAPI.getConnectorType(serverName, platformGUID, connectionName, strictConnectionName, connectorProviderClassName);
     }
 
 
@@ -279,6 +283,7 @@ public class RuntimeManagerResource
      * @param serverName  name of called server
      * @param serverGUID unique identifier of the server to call
      * @param connectionName name of the connection to use if the asset has more than one (optional - see ResourceConnection)
+     * @param strictConnectionName should the request fail if the named connection is not available?
      * @return a list of platforms
      * InvalidParameterException  one of the parameters is null or invalid.
      * PropertyServerException    a problem retrieving information from the property server(s).
@@ -294,9 +299,10 @@ public class RuntimeManagerResource
 
     public ServerReportResponse getServerReport(@PathVariable String serverName,
                                                 @PathVariable String serverGUID,
-                                                @RequestParam(required = false) String connectionName)
+                                                @RequestParam(required = false) String connectionName,
+                                                @RequestParam(required = false, defaultValue = "false") boolean strictConnectionName)
     {
-        return restAPI.getServerReport(serverName, serverGUID, connectionName);
+        return restAPI.getServerReport(serverName, serverGUID, connectionName, strictConnectionName);
     }
 
 
@@ -311,6 +317,7 @@ public class RuntimeManagerResource
      * @param serverName  local server name
      * @param serverGUID unique identifier of the server to call
      * @param connectionName name of the connection to use if the asset has more than one (optional - see ResourceConnection)
+     * @param strictConnectionName should the request fail if the named connection is not available?
      * @return void response or
      * OMAGNotAuthorizedException the supplied userId is not authorized to issue this command or
      * OMAGInvalidParameterException the server name is invalid or
@@ -326,9 +333,10 @@ public class RuntimeManagerResource
 
     public SuccessMessageResponse activateWithStoredConfig(@PathVariable String serverName,
                                                            @PathVariable String serverGUID,
-                                                           @RequestParam(required = false) String connectionName)
+                                                           @RequestParam(required = false) String connectionName,
+                                                           @RequestParam(required = false, defaultValue = "false") boolean strictConnectionName)
     {
-        return restAPI.activateWithStoredConfig(serverName, serverGUID, connectionName);
+        return restAPI.activateWithStoredConfig(serverName, serverGUID, connectionName, strictConnectionName);
     }
 
 
@@ -338,6 +346,7 @@ public class RuntimeManagerResource
      * @param serverName  local server name
      * @param serverGUID unique identifier of the server to call
      * @param connectionName name of the connection to use if the asset has more than one (optional - see ResourceConnection)
+     * @param strictConnectionName should the request fail if the named connection is not available?
      * @return void response or
      * OMAGNotAuthorizedException the supplied userId is not authorized to issue this command or
      * OMAGInvalidParameterException the serverName is invalid.
@@ -350,9 +359,10 @@ public class RuntimeManagerResource
 
     public VoidResponse shutdownServer(@PathVariable String serverName,
                                        @PathVariable String serverGUID,
-                                       @RequestParam(required = false) String connectionName)
+                                       @RequestParam(required = false) String connectionName,
+                                       @RequestParam(required = false, defaultValue = "false") boolean strictConnectionName)
     {
-        return restAPI.shutdownServer(serverName, serverGUID, connectionName);
+        return restAPI.shutdownServer(serverName, serverGUID, connectionName, strictConnectionName);
     }
 
 
@@ -363,6 +373,7 @@ public class RuntimeManagerResource
      * @param serverName  local server name
      * @param serverGUID unique identifier of the server to call
      * @param connectionName name of the connection to use if the asset has more than one (optional - see ResourceConnection)
+     * @param strictConnectionName should the request fail if the named connection is not available?
      * @return void response or
      * OMAGNotAuthorizedException the supplied userId is not authorized to issue this command or
      * OMAGInvalidParameterException the serverName is invalid.
@@ -376,9 +387,10 @@ public class RuntimeManagerResource
 
     public VoidResponse shutdownAndUnregisterServer(@PathVariable String serverName,
                                                     @PathVariable String serverGUID,
-                                                    @RequestParam(required = false) String connectionName)
+                                                    @RequestParam(required = false) String connectionName,
+                                                    @RequestParam(required = false, defaultValue = "false") boolean strictConnectionName)
     {
-        return restAPI.shutdownAndUnregisterServer(serverName, serverGUID, connectionName);
+        return restAPI.shutdownAndUnregisterServer(serverName, serverGUID, connectionName, strictConnectionName);
     }
 
 
@@ -670,6 +682,7 @@ public class RuntimeManagerResource
      * @param serverName  local server name.
      * @param serverGUID unique identifier of the server to call
      * @param connectionName name of the connection to use if the asset has more than one (optional - see ResourceConnection)
+     * @param strictConnectionName should the request fail if the named connection is not available?
      * @param fileName name of the open metadata archive file.
      * @return void response or
      * OMAGNotAuthorizedException the supplied userId is not authorized to issue this command or
@@ -689,9 +702,10 @@ public class RuntimeManagerResource
     public VoidResponse addOpenMetadataArchiveFile(@PathVariable String serverName,
                                                    @PathVariable String serverGUID,
                                                    @RequestParam(required = false) String connectionName,
+                                                   @RequestParam(required = false, defaultValue = "false") boolean strictConnectionName,
                                                    @RequestBody  String fileName)
     {
-        return restAPI.addOpenMetadataArchiveFile(serverName, serverGUID, connectionName, fileName);
+        return restAPI.addOpenMetadataArchiveFile(serverName, serverGUID, connectionName, strictConnectionName, fileName);
     }
 
 
@@ -701,6 +715,7 @@ public class RuntimeManagerResource
      * @param serverName  local server name.
      * @param serverGUID unique identifier of the server to call
      * @param connectionName name of the connection to use if the asset has more than one (optional - see ResourceConnection)
+     * @param strictConnectionName should the request fail if the named connection is not available?
      * @param openMetadataArchive openMetadataArchive for the open metadata archive.
      * @return void response or
      * OMAGNotAuthorizedException the supplied userId is not authorized to issue this command or
@@ -719,9 +734,10 @@ public class RuntimeManagerResource
     public VoidResponse addOpenMetadataArchive(@PathVariable String              serverName,
                                                @PathVariable String              serverGUID,
                                                @RequestParam(required = false) String connectionName,
+                                               @RequestParam(required = false, defaultValue = "false") boolean strictConnectionName,
                                                @RequestBody  OpenMetadataArchive openMetadataArchive)
     {
-        return restAPI.addOpenMetadataArchiveContent(serverName, serverGUID, connectionName, openMetadataArchive);
+        return restAPI.addOpenMetadataArchiveContent(serverName, serverGUID, connectionName, strictConnectionName, openMetadataArchive);
     }
 
 
@@ -740,6 +756,7 @@ public class RuntimeManagerResource
      * @param serverName name of the governance server
      * @param serverGUID unique identifier of the server to call
      * @param connectionName name of the connection to use if the asset has more than one (optional - see ResourceConnection)
+     * @param strictConnectionName should the request fail if the named connection is not available?
      * @param governanceEngineName unique name of the governance engine
      *
      * @return void or
@@ -761,9 +778,10 @@ public class RuntimeManagerResource
     public  VoidResponse refreshConfig(@PathVariable String                       serverName,
                                        @PathVariable String                       serverGUID,
                                        @RequestParam(required = false) String connectionName,
+                                       @RequestParam(required = false, defaultValue = "false") boolean strictConnectionName,
                                        @PathVariable String                       governanceEngineName)
     {
-        return restAPI.refreshConfig(serverName, serverGUID, connectionName, governanceEngineName);
+        return restAPI.refreshConfig(serverName, serverGUID, connectionName, strictConnectionName, governanceEngineName);
     }
 
 
@@ -777,6 +795,7 @@ public class RuntimeManagerResource
      * @param serverName name of the governance server
      * @param serverGUID unique identifier of the server to call
      * @param connectionName name of the connection to use if the asset has more than one (optional - see ResourceConnection)
+     * @param strictConnectionName should the request fail if the named connection is not available?
      *
      * @return void or
      *  InvalidParameterException one of the parameters is null or invalid or
@@ -796,9 +815,10 @@ public class RuntimeManagerResource
 
     public  VoidResponse refreshConfig(@PathVariable String serverName,
                                        @PathVariable String serverGUID,
-                                       @RequestParam(required = false) String connectionName)
+                                       @RequestParam(required = false) String connectionName,
+                                       @RequestParam(required = false, defaultValue = "false") boolean strictConnectionName)
     {
-        return restAPI.refreshConfig(serverName, serverGUID, connectionName);
+        return restAPI.refreshConfig(serverName, serverGUID, connectionName, strictConnectionName);
     }
 
 
@@ -814,6 +834,7 @@ public class RuntimeManagerResource
      * @param serverName integration daemon server name
      * @param serverGUID unique identifier of the server to call
      * @param connectionName name of the connection to use if the asset has more than one (optional - see ResourceConnection)
+     * @param strictConnectionName should the request fail if the named connection is not available?
      * @param connectorName name of a specific connector
      *
      * @return properties map or
@@ -832,9 +853,10 @@ public class RuntimeManagerResource
     public PropertiesResponse getConfigurationProperties(@PathVariable String serverName,
                                                          @PathVariable String serverGUID,
                                                          @RequestParam(required = false) String connectionName,
+                                                         @RequestParam(required = false, defaultValue = "false") boolean strictConnectionName,
                                                          @PathVariable String connectorName)
     {
-        return restAPI.getConfigurationProperties(serverName, serverGUID, connectionName, connectorName);
+        return restAPI.getConfigurationProperties(serverName, serverGUID, connectionName, strictConnectionName, connectorName);
     }
 
 
@@ -845,6 +867,7 @@ public class RuntimeManagerResource
      * @param serverName integration daemon server name
      * @param serverGUID unique identifier of the server to call
      * @param connectionName name of the connection to use if the asset has more than one (optional - see ResourceConnection)
+     * @param strictConnectionName should the request fail if the named connection is not available?
      * @param requestBody name of a specific connector or null for all connectors and the properties to change
      *
      * @return void or
@@ -863,9 +886,10 @@ public class RuntimeManagerResource
     public  VoidResponse updateConfigurationProperties(@PathVariable String                               serverName,
                                                        @PathVariable String                               serverGUID,
                                                        @RequestParam(required = false) String connectionName,
+                                                       @RequestParam(required = false, defaultValue = "false") boolean strictConnectionName,
                                                        @RequestBody  ConnectorConfigPropertiesRequestBody requestBody)
     {
-        return restAPI.updateConfigurationProperties(serverName, serverGUID, connectionName, requestBody);
+        return restAPI.updateConfigurationProperties(serverName, serverGUID, connectionName, strictConnectionName, requestBody);
     }
 
 
@@ -876,6 +900,7 @@ public class RuntimeManagerResource
      * @param serverName integration daemon server name
      * @param serverGUID unique identifier of the server to call
      * @param connectionName name of the connection to use if the asset has more than one (optional - see ResourceConnection)
+     * @param strictConnectionName should the request fail if the named connection is not available?
      * @param connectorName name of a specific connector
      * @param requestBody new endpoint address
      *
@@ -895,10 +920,11 @@ public class RuntimeManagerResource
     public  VoidResponse updateEndpointNetworkAddress(@PathVariable String            serverName,
                                                       @PathVariable String            serverGUID,
                                                       @RequestParam(required = false) String connectionName,
+                                                      @RequestParam(required = false, defaultValue = "false") boolean strictConnectionName,
                                                       @PathVariable String            connectorName,
                                                       @RequestBody  StringRequestBody requestBody)
     {
-        return restAPI.updateEndpointNetworkAddress(serverName, serverGUID, connectionName, connectorName, requestBody);
+        return restAPI.updateEndpointNetworkAddress(serverName, serverGUID, connectionName, strictConnectionName, connectorName, requestBody);
     }
 
 
@@ -909,6 +935,7 @@ public class RuntimeManagerResource
      * @param serverName integration daemon server name
      * @param serverGUID unique identifier of the server to call
      * @param connectionName name of the connection to use if the asset has more than one (optional - see ResourceConnection)
+     * @param strictConnectionName should the request fail if the named connection is not available?
      * @param connectorName name of a specific connector
      * @param requestBody new connection object
      *
@@ -928,10 +955,11 @@ public class RuntimeManagerResource
     public  VoidResponse updateConnectorConnection(@PathVariable String     serverName,
                                                    @PathVariable String     serverGUID,
                                                    @RequestParam(required = false) String connectionName,
+                                                   @RequestParam(required = false, defaultValue = "false") boolean strictConnectionName,
                                                    @PathVariable String     connectorName,
                                                    @RequestBody  Connection requestBody)
     {
-        return restAPI.updateConnectorConnection(serverName, serverGUID, connectionName, connectorName,requestBody);
+        return restAPI.updateConnectorConnection(serverName, serverGUID, connectionName, strictConnectionName, connectorName,requestBody);
     }
 
 
@@ -941,6 +969,7 @@ public class RuntimeManagerResource
      * @param serverName integration daemon server name
      * @param serverGUID unique identifier of the server to call
      * @param connectionName name of the connection to use if the asset has more than one (optional - see ResourceConnection)
+     * @param strictConnectionName should the request fail if the named connection is not available?
      * @param requestBody optional name of the connector to target - if no connector name is specified, all
      *                      connectors managed by this integration service are refreshed.
      *
@@ -960,9 +989,10 @@ public class RuntimeManagerResource
     public VoidResponse refreshConnectors(@PathVariable                  String          serverName,
                                           @PathVariable                  String          serverGUID,
                                           @RequestParam(required = false) String connectionName,
+                                          @RequestParam(required = false, defaultValue = "false") boolean strictConnectionName,
                                           @RequestBody(required = false) NameRequestBody requestBody)
     {
-        return restAPI.refreshConnectors(serverName, serverGUID, connectionName, requestBody);
+        return restAPI.refreshConnectors(serverName, serverGUID, connectionName, strictConnectionName, requestBody);
     }
 
 
@@ -972,6 +1002,7 @@ public class RuntimeManagerResource
      * @param serverName integration daemon server name
      * @param serverGUID unique identifier of the server to call
      * @param connectionName name of the connection to use if the asset has more than one (optional - see ResourceConnection)
+     * @param strictConnectionName should the request fail if the named connection is not available?
      * @param requestBody optional name of the connector to target - if no connector name is specified, all
      *                      connectors managed by this integration service are refreshed.
      *
@@ -991,9 +1022,10 @@ public class RuntimeManagerResource
     public VoidResponse restartConnectors(@PathVariable                  String          serverName,
                                           @PathVariable                  String          serverGUID,
                                           @RequestParam(required = false) String connectionName,
+                                          @RequestParam(required = false, defaultValue = "false") boolean strictConnectionName,
                                           @RequestBody(required = false) NameRequestBody requestBody)
     {
-        return restAPI.restartConnectors(serverName, serverGUID, connectionName, requestBody);
+        return restAPI.restartConnectors(serverName, serverGUID, connectionName, strictConnectionName, requestBody);
     }
 
 
@@ -1007,6 +1039,7 @@ public class RuntimeManagerResource
      * @param serverName name of the governance server
      * @param serverGUID unique identifier of the server to call
      * @param connectionName name of the connection to use if the asset has more than one (optional - see ResourceConnection)
+     * @param strictConnectionName should the request fail if the named connection is not available?
      * @param integrationGroupName unique name of the integration group
      *
      * @return void or
@@ -1029,9 +1062,10 @@ public class RuntimeManagerResource
     public  VoidResponse refreshIntegrationGroupConfig(@PathVariable String serverName,
                                                        @PathVariable String serverGUID,
                                                        @RequestParam(required = false) String connectionName,
+                                                       @RequestParam(required = false, defaultValue = "false") boolean strictConnectionName,
                                                        @PathVariable String integrationGroupName)
     {
-        return restAPI.refreshIntegrationGroupConfig(serverName, serverGUID, connectionName, integrationGroupName);
+        return restAPI.refreshIntegrationGroupConfig(serverName, serverGUID, connectionName, strictConnectionName, integrationGroupName);
     }
 
 
@@ -1042,6 +1076,7 @@ public class RuntimeManagerResource
      * @param serverName integration daemon server name
      * @param serverGUID unique identifier of the server to call
      * @param connectionName name of the connection to use if the asset has more than one (optional - see ResourceConnection)
+     * @param strictConnectionName should the request fail if the named connection is not available?
      * @param event open lineage event to publish.
      */
     @PostMapping(path = "/integration-daemons/{serverGUID}/open-lineage-events/publish-event-string")
@@ -1056,9 +1091,10 @@ public class RuntimeManagerResource
     public VoidResponse publishOpenLineageEvent(@PathVariable String serverName,
                                                 @PathVariable String serverGUID,
                                                 @RequestParam(required = false) String connectionName,
+                                                @RequestParam(required = false, defaultValue = "false") boolean strictConnectionName,
                                                 @RequestBody  String event)
     {
-        return restAPI.publishOpenLineageEvent(serverName, serverGUID, connectionName, event);
+        return restAPI.publishOpenLineageEvent(serverName, serverGUID, connectionName, strictConnectionName, event);
     }
 
 
@@ -1069,6 +1105,7 @@ public class RuntimeManagerResource
      * @param serverName integration daemon server name
      * @param serverGUID unique identifier of the server to call
      * @param connectionName name of the connection to use if the asset has more than one (optional - see ResourceConnection)
+     * @param strictConnectionName should the request fail if the named connection is not available?
      * @param event open lineage event to publish.
      */
     @PostMapping(path = "/integration-daemons/{serverGUID}/open-lineage-events/publish-event")
@@ -1083,9 +1120,10 @@ public class RuntimeManagerResource
     public VoidResponse publishOpenLineageEvent(@PathVariable String               serverName,
                                                 @PathVariable String               serverGUID,
                                                 @RequestParam(required = false) String connectionName,
+                                                @RequestParam(required = false, defaultValue = "false") boolean strictConnectionName,
                                                 @RequestBody  OpenLineage.RunEvent event)
     {
-        return restAPI.publishOpenLineageEvent(serverName, serverGUID, connectionName, event);
+        return restAPI.publishOpenLineageEvent(serverName, serverGUID, connectionName, strictConnectionName, event);
     }
 
 
@@ -1104,6 +1142,7 @@ public class RuntimeManagerResource
      * @param serverName server to query
      * @param serverGUID unique identifier of the server to call
      * @param connectionName name of the connection to use if the asset has more than one (optional - see ResourceConnection)
+     * @param strictConnectionName should the request fail if the named connection is not available?
      * @param cohortName name of cohort
      * @return boolean to indicate that the request has been issued.  If false it is likely that the cohort name is not known
      */
@@ -1121,9 +1160,10 @@ public class RuntimeManagerResource
     public BooleanResponse connectToCohortGet(@PathVariable String serverName,
                                               @PathVariable String serverGUID,
                                               @RequestParam(required = false) String connectionName,
+                                              @RequestParam(required = false, defaultValue = "false") boolean strictConnectionName,
                                               @PathVariable String cohortName)
     {
-        return restAPI.connectToCohort(serverName, serverGUID, connectionName, cohortName, null);
+        return restAPI.connectToCohort(serverName, serverGUID, connectionName, strictConnectionName, cohortName, null);
     }
 
 
@@ -1137,6 +1177,7 @@ public class RuntimeManagerResource
      * @param serverName server to query
      * @param serverGUID unique identifier of the server to call
      * @param connectionName name of the connection to use if the asset has more than one (optional - see ResourceConnection)
+     * @param strictConnectionName should the request fail if the named connection is not available?
      * @param cohortName name of cohort
      * @param requestBody null request body
      */
@@ -1154,11 +1195,12 @@ public class RuntimeManagerResource
     public BooleanResponse connectToCohortPost(@PathVariable String          serverName,
                                                @PathVariable String          serverGUID,
                                                @RequestParam(required = false) String connectionName,
+                                               @RequestParam(required = false, defaultValue = "false") boolean strictConnectionName,
                                                @PathVariable String          cohortName,
                                                @RequestBody (required = false)
                                                NullRequestBody requestBody)
     {
-        return restAPI.connectToCohort(serverName, serverGUID, connectionName, cohortName, requestBody);
+        return restAPI.connectToCohort(serverName, serverGUID, connectionName, strictConnectionName, cohortName, requestBody);
     }
 
 
@@ -1168,6 +1210,7 @@ public class RuntimeManagerResource
      * @param serverName server to query
      * @param serverGUID unique identifier of the server to call
      * @param connectionName name of the connection to use if the asset has more than one (optional - see ResourceConnection)
+     * @param strictConnectionName should the request fail if the named connection is not available?
      * @param cohortName name of cohort
      * @return boolean to indicate that the request has been issued.  If false it is likely that the cohort name is not known
      */
@@ -1182,9 +1225,10 @@ public class RuntimeManagerResource
     public BooleanResponse disconnectFromCohortGet(@PathVariable String serverName,
                                                    @PathVariable String serverGUID,
                                                    @RequestParam(required = false) String connectionName,
+                                                   @RequestParam(required = false, defaultValue = "false") boolean strictConnectionName,
                                                    @PathVariable String cohortName)
     {
-        return restAPI.disconnectFromCohort(serverName, serverGUID, connectionName, cohortName, null);
+        return restAPI.disconnectFromCohort(serverName, serverGUID, connectionName, strictConnectionName, cohortName, null);
     }
 
 
@@ -1194,6 +1238,7 @@ public class RuntimeManagerResource
      * @param serverName server to query
      * @param serverGUID unique identifier of the server to call
      * @param connectionName name of the connection to use if the asset has more than one (optional - see ResourceConnection)
+     * @param strictConnectionName should the request fail if the named connection is not available?
      * @param cohortName name of cohort
      * @param requestBody null request body
      * @return boolean to indicate that the request has been issued.  If false it is likely that the cohort name is not known
@@ -1209,11 +1254,12 @@ public class RuntimeManagerResource
     public BooleanResponse disconnectFromCohortPost(@PathVariable String          serverName,
                                                     @PathVariable String          serverGUID,
                                                     @RequestParam(required = false) String connectionName,
+                                                    @RequestParam(required = false, defaultValue = "false") boolean strictConnectionName,
                                                     @PathVariable String          cohortName,
                                                     @RequestBody (required = false)
                                                     NullRequestBody requestBody)
     {
-        return restAPI.disconnectFromCohort(serverName, serverGUID, connectionName, cohortName, requestBody);
+        return restAPI.disconnectFromCohort(serverName, serverGUID, connectionName, strictConnectionName, cohortName, requestBody);
     }
 
 
@@ -1223,6 +1269,7 @@ public class RuntimeManagerResource
      * @param serverName server to query
      * @param serverGUID unique identifier of the server to call
      * @param connectionName name of the connection to use if the asset has more than one (optional - see ResourceConnection)
+     * @param strictConnectionName should the request fail if the named connection is not available?
      * @param cohortName name of cohort
      * @return boolean to indicate that the request has been issued.  If false it is likely that the cohort name is not known
      */
@@ -1237,9 +1284,10 @@ public class RuntimeManagerResource
     public BooleanResponse unregisterFromCohortGet(@PathVariable String serverName,
                                                    @PathVariable String serverGUID,
                                                    @RequestParam(required = false) String connectionName,
+                                                   @RequestParam(required = false, defaultValue = "false") boolean strictConnectionName,
                                                    @PathVariable String cohortName)
     {
-        return restAPI.unregisterFromCohort(serverName, serverGUID, connectionName, cohortName, null);
+        return restAPI.unregisterFromCohort(serverName, serverGUID, connectionName, strictConnectionName, cohortName, null);
     }
 
 
@@ -1249,6 +1297,7 @@ public class RuntimeManagerResource
      * @param serverName server to query
      * @param serverGUID unique identifier of the server to call
      * @param connectionName name of the connection to use if the asset has more than one (optional - see ResourceConnection)
+     * @param strictConnectionName should the request fail if the named connection is not available?
      * @param cohortName name of cohort
      * @param requestBody null request body
      * @return boolean to indicate that the request has been issued.  If false it is likely that the cohort name is not known
@@ -1264,10 +1313,11 @@ public class RuntimeManagerResource
     public BooleanResponse unregisterFromCohortPost(@PathVariable String          serverName,
                                                     @PathVariable String          serverGUID,
                                                     @RequestParam(required = false) String connectionName,
+                                                    @RequestParam(required = false, defaultValue = "false") boolean strictConnectionName,
                                                     @PathVariable String          cohortName,
                                                     @RequestBody (required = false)
                                                     NullRequestBody requestBody)
     {
-        return restAPI.unregisterFromCohort(serverName, serverGUID, connectionName, cohortName, requestBody);
+        return restAPI.unregisterFromCohort(serverName, serverGUID, connectionName, strictConnectionName, cohortName, requestBody);
     }
 }

@@ -33,6 +33,7 @@ dependencies {
     testCompileOnly 'com.fasterxml.jackson.core:jackson-annotations'
     testImplementation 'com.fasterxml.jackson.core:jackson-databind'
     testImplementation project(':open-metadata-implementation:adapters:open-connectors:data-store-connectors:file-connectors:basic-file-connector')
+    testImplementation project(':open-metadata-implementation:adapters:open-connectors:data-store-connectors:file-connectors:csv-file-connector')
     testRuntimeOnly 'commons-io:commons-io'
     testRuntimeOnly 'org.duckdb:duckdb_jdbc'
     testImplementation project(':open-metadata-implementation:adapters:open-connectors:data-store-connectors:file-connectors:parquet-file-connector')

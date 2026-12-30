@@ -195,6 +195,7 @@ public class AssetCatalogResource
      * @param serverName name of the server to route the request to
      * @param serverGUID unique identifier of the integration daemon's software server asset
      * @param connectionName name of the connection to use if the asset has more than one (optional - see ResourceConnection)
+     * @param strictConnectionName should the request fail if the named connection is not available?
      * @param document DCAT document in JSON-LD format
      * @return void or
      *  InvalidParameterException  one of the parameters is null or invalid.
@@ -213,9 +214,10 @@ public class AssetCatalogResource
     public VoidResponse publishDcatDocument(@PathVariable String serverName,
                                             @PathVariable String serverGUID,
                                             @RequestParam(required = false) String connectionName,
+                                            @RequestParam(required = false, defaultValue = "false") boolean strictConnectionName,
                                             @RequestBody  String document)
     {
-        return restAPI.publishDcatDocument(serverName, serverGUID, connectionName, document);
+        return restAPI.publishDcatDocument(serverName, serverGUID, connectionName, strictConnectionName, document);
     }
 
 

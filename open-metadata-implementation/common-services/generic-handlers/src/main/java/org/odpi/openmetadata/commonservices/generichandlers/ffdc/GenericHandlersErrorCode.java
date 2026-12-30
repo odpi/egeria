@@ -238,6 +238,16 @@ public enum GenericHandlersErrorCode implements ExceptionMessageSet
                             "https://egeria-project.org/services/generic-handlers/"),
 
     /**
+     * OMAG-GENERIC-HANDLERS-404-005 - The connection named {0} is not available for asset {1} to user {2}
+     */
+    NAMED_CONNECTION_NOT_AVAILABLE(404, "OMAG-GENERIC-HANDLERS-404-005",
+                                   "The connection named {0} is not available for asset {1} to user {2}",
+                                   "No connection is returned, because the caller set strictConnectionName to ask for the request to fail rather than use a different connection.",
+                                   "Check that the name matches the connectionName in one of the ResourceConnection relationships of the asset, and that the user is permitted to use " +
+                                           "that connection.  Alternatively, leave out strictConnectionName to use any connection that the user is permitted to use.",
+                                   "https://egeria-project.org/guides/developer/using-connectors/#connecting-to-assets-with-different-levels-of-security"),
+
+    /**
      * OMAG-GENERIC-HANDLERS-500-001 - An unsupported bean class named {0} was passed to the repository services by the {1} request for
      * open metadata access service {2} on server {3}; error message was: {4}
      */

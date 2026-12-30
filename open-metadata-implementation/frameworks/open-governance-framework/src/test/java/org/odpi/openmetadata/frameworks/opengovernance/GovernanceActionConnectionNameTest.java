@@ -8,10 +8,12 @@ import org.odpi.openmetadata.frameworks.opengovernance.controls.RequestParameter
 import org.odpi.openmetadata.frameworks.opengovernance.properties.ActionTargetElement;
 import org.testng.annotations.Test;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
@@ -88,6 +90,31 @@ public class GovernanceActionConnectionNameTest
 
 
     /**
+     * The strictConnectionName request parameter is off unless it is true, and applies to a name from either source.
+     *
+     * @throws Exception unexpected
+     */
+    @Test public void testStrictConnectionName() throws Exception
+    {
+        List<ActionTargetElement> actionTargets = List.of(actionTarget(SOURCE, "reader"));
+        String                    strict        = RequestParameter.STRICT_CONNECTION_NAME.getName();
+
+        for (String value : List.of("true", "TRUE", " true "))
+        {
+            assertEquals(getRequest(SOURCE, Map.of(strict, value), actionTargets), List.of("reader", true));
+            assertEquals(getRequest(SOURCE, Map.of(strict, value, RequestParameter.CONNECTION_NAME.getName(), "admin"), actionTargets), List.of("admin", true));
+        }
+
+        for (String value : List.of("false", "", "yes"))
+        {
+            assertEquals(getRequest(SOURCE, Map.of(strict, value), actionTargets), List.of("reader", false));
+        }
+
+        assertEquals(getRequest(SOURCE, null, actionTargets), List.of("reader", false));
+    }
+
+
+    /**
      * The connection name is part of the action target's identity and survives being copied.
      */
     @Test public void testActionTargetBean()
@@ -127,13 +154,31 @@ public class GovernanceActionConnectionNameTest
                                            Map<String, String>       requestParameters,
                                            List<ActionTargetElement> actionTargets) throws Exception
     {
+        return (String) getRequest(assetGUID, requestParameters, actionTargets).get(0);
+    }
+
+
+    /**
+     * Open the connector to an asset through the governance context.
+     *
+     * @param assetGUID asset to open
+     * @param requestParameters request parameters for the governance action service
+     * @param actionTargets action targets for the governance action service
+     * @return the connection name that the governance context asked for, and whether it was strict
+     * @throws Exception unexpected
+     */
+    private static List<Object> getRequest(String                    assetGUID,
+                                           Map<String, String>       requestParameters,
+                                           List<ActionTargetElement> actionTargets) throws Exception
+    {
         ConnectedAssetClient connectedAssetClient = mock(ConnectedAssetClient.class);
         Connector            connector            = mock(Connector.class);
-        String[]             requestedName        = new String[1];
+        List<Object>         request              = new ArrayList<>();
 
-        when(connectedAssetClient.getConnectorForAsset(anyString(), eq(assetGUID), any(), any())).thenAnswer(invocation ->
+        when(connectedAssetClient.getConnectorForAsset(anyString(), eq(assetGUID), any(), anyBoolean(), any())).thenAnswer(invocation ->
         {
-            requestedName[0] = invocation.getArgument(2);
+            request.add(invocation.getArgument(2));
+            request.add(invocation.getArgument(3));
             return connector;
         });
 
@@ -166,6 +211,6 @@ public class GovernanceActionConnectionNameTest
 
         assertSame(context.getConnectorForAsset(assetGUID), connector);
 
-        return requestedName[0];
+        return request;
     }
 }

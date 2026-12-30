@@ -36,6 +36,7 @@ Content-Type: application/json
 # @param serverName  name of called server
 # @param platformGUID unique identifier of the platform
 # @param connectionName name of the connection to use if the asset has more than one (optional query parameter)
+# @param strictConnectionName should the request fail if the named connection is not available? (optional query parameter, default is false)
 # @param requestBody requestBody used to create and configure the connector that performs platform security
 # @return void response
 #
@@ -80,6 +81,7 @@ Content-Type: application/json
 # @param serverName  name of called server
 # @param platformGUID unique identifier of the platform
 # @param connectionName name of the connection to use if the asset has more than one (optional query parameter)
+# @param strictConnectionName should the request fail if the named connection is not available? (optional query parameter, default is false)
 # @param accountUserId    user id of the account
 # @return user account response
 #
@@ -94,6 +96,7 @@ Authorization: Bearer {{token}}
 # @param serverName  name of called server
 # @param platformGUID unique identifier of the platform
 # @param connectionName name of the connection to use if the asset has more than one (optional query parameter)
+# @param strictConnectionName should the request fail if the named connection is not available? (optional query parameter, default is false)
 # @param accountUserId    user id of the account
 # @return void response
 #
@@ -110,6 +113,7 @@ Authorization: Bearer {{token}}
 # @param serverName  name of called server
 # @param platformGUID unique identifier of the platform
 # @param connectionName name of the connection to use if the asset has more than one (optional query parameter)
+# @param strictConnectionName should the request fail if the named connection is not available? (optional query parameter, default is false)
 # @param accountUserId    user id of the account
 # @param securityListName name of the security list
 # @return void response
@@ -127,6 +131,7 @@ Authorization: Bearer {{token}}
 # @param serverName  name of called server
 # @param platformGUID unique identifier of the platform
 # @param connectionName name of the connection to use if the asset has more than one (optional query parameter)
+# @param strictConnectionName should the request fail if the named connection is not available? (optional query parameter, default is false)
 # @param accountUserId    user id of the account
 # @param securityListName name of the security list
 # @return void response
@@ -142,6 +147,7 @@ Authorization: Bearer {{token}}
 # @param serverName  name of called server
 # @param platformGUID unique identifier of the platform
 # @param connectionName name of the connection to use if the asset has more than one (optional query parameter)
+# @param strictConnectionName should the request fail if the named connection is not available? (optional query parameter, default is false)
 # @param status status of the user - or null for any status
 # @param type   type of user - or null for any type
 # @return list of matching userIds in the user directory
@@ -165,6 +171,7 @@ Authorization: Bearer {{token}}
 # @param serverName  name of called server
 # @param platformGUID unique identifier of the platform
 # @param connectionName name of the connection to use if the asset has more than one (optional query parameter)
+# @param strictConnectionName should the request fail if the named connection is not available? (optional query parameter, default is false)
 # @param requestBody requestBody used to create and configure the connector that performs platform security
 # @return void response
 #
@@ -204,6 +211,7 @@ Content-Type: application/json
 # @param serverName  name of called server
 # @param platformGUID unique identifier of the platform
 # @param connectionName name of the connection to use if the asset has more than one (optional query parameter)
+# @param strictConnectionName should the request fail if the named connection is not available? (optional query parameter, default is false)
 # @param controlName    name of the control
 # @return user account response
 #
@@ -218,6 +226,7 @@ Authorization: Bearer {{token}}
 # @param serverName  name of called server
 # @param platformGUID unique identifier of the platform
 # @param connectionName name of the connection to use if the asset has more than one (optional query parameter)
+# @param strictConnectionName should the request fail if the named connection is not available? (optional query parameter, default is false)
 # @param controlName    name of the control
 # @return void response
 #

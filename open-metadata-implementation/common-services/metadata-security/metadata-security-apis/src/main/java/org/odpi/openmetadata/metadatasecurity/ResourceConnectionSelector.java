@@ -64,10 +64,46 @@ public class ResourceConnectionSelector
 
         List<EntityDetail> candidates = new ArrayList<>();
 
+        Set<String> matchingGUIDs = getNamedConnectionGUIDs(connectionName, connectionRelationships, repositoryHelper, serviceName, methodName);
+
+        for (EntityDetail connectionEntity : connectionEntities)
+        {
+            if ((connectionEntity != null) && (matchingGUIDs.contains(connectionEntity.getGUID())))
+            {
+                candidates.add(connectionEntity);
+            }
+        }
+
+        if (candidates.isEmpty())
+        {
+            candidates = connectionEntities;
+        }
+
+        return candidates.get(random.nextInt(candidates.size()));
+    }
+
+
+    /**
+     * Return the unique identifiers of the connections that are linked to the asset with the requested name in the
+     * connectionName property of the ResourceConnection relationship.
+     *
+     * @param connectionName optional name of the requested connection
+     * @param connectionRelationships ResourceConnection relationships that link the asset to its connections (may be null)
+     * @param repositoryHelper for working with OMRS objects
+     * @param serviceName calling service
+     * @param methodName calling method
+     * @return set of unique identifiers, which is empty if no name is supplied or no connection has the name
+     */
+    public static Set<String> getNamedConnectionGUIDs(String               connectionName,
+                                                      List<Relationship>   connectionRelationships,
+                                                      OMRSRepositoryHelper repositoryHelper,
+                                                      String               serviceName,
+                                                      String               methodName)
+    {
+        Set<String> matchingGUIDs = new HashSet<>();
+
         if ((connectionName != null) && (! connectionName.isBlank()) && (connectionRelationships != null))
         {
-            Set<String> matchingGUIDs = new HashSet<>();
-
             for (Relationship relationship : connectionRelationships)
             {
                 if ((relationship != null) &&
@@ -80,21 +116,8 @@ public class ResourceConnectionSelector
                     matchingGUIDs.add(relationship.getEntityTwoProxy().getGUID());
                 }
             }
-
-            for (EntityDetail connectionEntity : connectionEntities)
-            {
-                if ((connectionEntity != null) && (matchingGUIDs.contains(connectionEntity.getGUID())))
-                {
-                    candidates.add(connectionEntity);
-                }
-            }
         }
 
-        if (candidates.isEmpty())
-        {
-            candidates = connectionEntities;
-        }
-
-        return candidates.get(random.nextInt(candidates.size()));
+        return matchingGUIDs;
     }
 }

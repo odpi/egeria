@@ -151,6 +151,7 @@ public class OCFRESTServices
      * @param userId      userId of the user making the request.
      * @param assetGUID   the unique id for the asset within the metadata repository.
      * @param connectionName optional name of the requested connection, used if the asset has more than one
+     * @param strictConnectionName should the request fail if the named connection is not available to the user?  It has no effect if there is no name
      *
      * @return connection object or
      * InvalidParameterException one of the parameters is null or invalid or
@@ -161,7 +162,8 @@ public class OCFRESTServices
     public OCFConnectionResponse getConnectionForAsset(String   serverName,
                                                        String   userId,
                                                        String   assetGUID,
-                                                       String   connectionName)
+                                                       String   connectionName,
+                                                       boolean  strictConnectionName)
     {
         final String assetGUIDParameterName = "assetGUID";
         final String methodName = "getConnectionForAsset";
@@ -180,6 +182,7 @@ public class OCFRESTServices
                                                                  assetGUID,
                                                                  assetGUIDParameterName,
                                                                  connectionName,
+                                                                 strictConnectionName,
                                                                  false,
                                                                  false,
                                                                  new Date(),

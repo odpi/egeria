@@ -12,7 +12,9 @@ import org.odpi.openmetadata.frameworks.openmetadata.specificationproperties.Req
 import org.odpi.openmetadata.frameworks.opensurvey.controls.*;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 
 /**
@@ -119,8 +121,8 @@ public abstract class SurveyActionServiceProvider extends GovernanceServiceProvi
 
     /**
      * Return the list of request parameters to use when triggering this survey action service, along with their
-     * descriptions.  Every survey opens its asset through the survey framework, which uses the connectionName request
-     * parameter, so it is included whether or not the subclass lists it.
+     * descriptions.  Every survey opens its asset through the survey framework, which uses the connectionName and
+     * strictConnectionName request parameters, so they are included whether or not the subclass lists them.
      *
      * @return list of request parameters
      */
@@ -128,21 +130,28 @@ public abstract class SurveyActionServiceProvider extends GovernanceServiceProvi
     public List<RequestParameterType> getSupportedRequestParameters()
     {
         List<RequestParameterType> requestParameters = new ArrayList<>();
+        Set<String>                names             = new HashSet<>();
 
         if (super.supportedRequestParameters != null)
         {
             for (RequestParameterType requestParameter : super.supportedRequestParameters)
             {
-                if ((requestParameter != null) && (RequestParameter.CONNECTION_NAME.getName().equals(requestParameter.getName())))
+                if (requestParameter != null)
                 {
-                    return super.supportedRequestParameters;
+                    names.add(requestParameter.getName());
                 }
             }
 
             requestParameters.addAll(super.supportedRequestParameters);
         }
 
-        requestParameters.add(RequestParameter.CONNECTION_NAME.getRequestParameterType());
+        for (RequestParameter frameworkRequestParameter : List.of(RequestParameter.CONNECTION_NAME, RequestParameter.STRICT_CONNECTION_NAME))
+        {
+            if (! names.contains(frameworkRequestParameter.getName()))
+            {
+                requestParameters.add(frameworkRequestParameter.getRequestParameterType());
+            }
+        }
 
         return requestParameters;
     }
