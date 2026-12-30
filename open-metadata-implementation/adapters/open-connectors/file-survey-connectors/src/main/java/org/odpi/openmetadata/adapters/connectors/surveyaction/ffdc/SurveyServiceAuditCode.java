@@ -307,7 +307,17 @@ public enum SurveyServiceAuditCode implements AuditLogMessageSet
                                       "The {0} survey action service is unable to record the content fingerprints for {1}; the {2} exception had message: {3}",
                                       "The survey continues.  Some or all of the content fingerprints are not recorded.",
                                       "Use the exception to correct the problem, then run the survey again with the contentFingerprints request parameter set to RECORD.",
-                                      "https://egeria-project.org/concepts/survey-action-service/")
+                                      "https://egeria-project.org/concepts/survey-action-service/"),
+
+    /**
+     * SURVEY-ACTION-SERVICE-0031 - The {0} survey action service found {1} record(s) in file {2} with more values than the file's {3} column(s); the first is record {4}
+     */
+    CSV_RECORDS_TOO_LONG("SURVEY-ACTION-SERVICE-0031",
+                         AuditLogRecordSeverityLevel.ACTION,
+                         "The {0} survey action service found {1} record(s) in file {2} with more values than the file's {3} column(s); the first is record {4}",
+                         "The survey continues.  The extra values are ignored because there is no column name for them.  The other values in these records are included in the profile of their column.",
+                         "Check the records in the file, where record 1 is the first one after any column names.  There may be a delimiter at the end of the record, a value that includes the delimiter without being quoted, or a column name that is missing.",
+                         "https://egeria-project.org/concepts/survey-action-service/")
     ;
 
     private final String                     logMessageId;

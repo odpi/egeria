@@ -248,6 +248,7 @@ public class RuntimeManagerRESTServices extends TokenController
      * @param serverName  name of called server
      * @param platformGUID unique identifier of the platform
      * @param connectionName name of the connection to use if the asset has more than one (optional - see ResourceConnection)
+     * @param strictConnectionName should the request fail if the named connection is not available?
      * @return  list of platforms
      * InvalidParameterException  one of the parameters is null or invalid.
      * PropertyServerException    a problem retrieving information from the property server(s).
@@ -255,7 +256,8 @@ public class RuntimeManagerRESTServices extends TokenController
      */
     public PlatformReportResponse getPlatformReport(String serverName,
                                                     String platformGUID,
-                                                    String connectionName)
+                                                    String connectionName,
+                                                    boolean strictConnectionName)
     {
         final String methodName = "getPlatformReport";
 
@@ -277,7 +279,7 @@ public class RuntimeManagerRESTServices extends TokenController
 
             OpenMetadataRootElement asset = platformHandler.getAssetByGUID(userId, platformGUID, null);
 
-            Connector     connector = connectedAssetClient.getConnectorForAsset(userId, platformGUID, connectionName, auditLog);
+            Connector     connector = connectedAssetClient.getConnectorForAsset(userId, platformGUID, connectionName, strictConnectionName, auditLog);
 
             if (connector instanceof OMAGServerPlatformConnector omagServerPlatformConnector)
             {
@@ -324,6 +326,7 @@ public class RuntimeManagerRESTServices extends TokenController
      * @param serverName  name of called server
      * @param platformGUID unique identifier of the platform
      * @param connectionName name of the connection to use if the asset has more than one (optional - see ResourceConnection)
+     * @param strictConnectionName should the request fail if the named connection is not available?
      * @param connectorProviderClassName name of the connector provider class
      * @return ConnectorType bean or exceptions that occur when trying to create the connector:
      * InvalidParameterException  one of the parameters is null or invalid.
@@ -333,6 +336,7 @@ public class RuntimeManagerRESTServices extends TokenController
     public OCFConnectorTypeResponse getConnectorType(String serverName,
                                                      String platformGUID,
                                                      String connectionName,
+                                                     boolean strictConnectionName,
                                                      String connectorProviderClassName)
     {
         final String methodName = "getConnectorType";
@@ -355,7 +359,7 @@ public class RuntimeManagerRESTServices extends TokenController
 
             OpenMetadataRootElement asset = platformHandler.getAssetByGUID(userId, platformGUID, null);
 
-            Connector     connector = connectedAssetClient.getConnectorForAsset(userId, platformGUID, connectionName, auditLog);
+            Connector     connector = connectedAssetClient.getConnectorForAsset(userId, platformGUID, connectionName, strictConnectionName, auditLog);
 
             if (connector instanceof OMAGServerPlatformConnector omagServerPlatformConnector)
             {
@@ -574,6 +578,7 @@ public class RuntimeManagerRESTServices extends TokenController
      * @param serverName  name of called server
      * @param serverGUID unique identifier of the server
      * @param connectionName name of the connection to use if the asset has more than one (optional - see ResourceConnection)
+     * @param strictConnectionName should the request fail if the named connection is not available?
      * @return a list of platforms
      * InvalidParameterException  one of the parameters is null or invalid.
      * PropertyServerException    a problem retrieving information from the property server(s).
@@ -581,7 +586,8 @@ public class RuntimeManagerRESTServices extends TokenController
      */
     public ServerReportResponse getServerReport(String serverName,
                                                 String serverGUID,
-                                                String connectionName)
+                                                String connectionName,
+                                                boolean strictConnectionName)
     {
         final String methodName = "getServerReport";
 
@@ -600,7 +606,7 @@ public class RuntimeManagerRESTServices extends TokenController
 
             ConnectedAssetClient handler = instanceHandler.getConnectedAssetClient(userId, serverName, methodName);
 
-            Connector connector = handler.getConnectorForAsset(userId, serverGUID, connectionName, auditLog);
+            Connector connector = handler.getConnectorForAsset(userId, serverGUID, connectionName, strictConnectionName, auditLog);
 
             if (connector instanceof OMAGServerConnectorBase omagServerConnector)
             {
@@ -638,6 +644,7 @@ public class RuntimeManagerRESTServices extends TokenController
      * @param serverName  local server name
      * @param serverGUID unique identifier of the server to call
      * @param connectionName name of the connection to use if the asset has more than one (optional - see ResourceConnection)
+     * @param strictConnectionName should the request fail if the named connection is not available?
      * @return success message response or
      * OMAGNotAuthorizedException the supplied userId is not authorized to issue this command or
      * OMAGInvalidParameterException the server name is invalid or
@@ -645,7 +652,8 @@ public class RuntimeManagerRESTServices extends TokenController
      */
     public SuccessMessageResponse activateWithStoredConfig(String serverName,
                                                            String serverGUID,
-                                                           String connectionName)
+                                                           String connectionName,
+                                                           boolean strictConnectionName)
     {
         final String methodName = "activateWithStoredConfig";
 
@@ -664,7 +672,7 @@ public class RuntimeManagerRESTServices extends TokenController
 
             ConnectedAssetClient handler = instanceHandler.getConnectedAssetClient(userId, serverName, methodName);
 
-            Connector connector = handler.getConnectorForAsset(userId, serverGUID, connectionName, auditLog);
+            Connector connector = handler.getConnectorForAsset(userId, serverGUID, connectionName, strictConnectionName, auditLog);
 
             if (connector instanceof OMAGServerConnectorBase omagServerConnector)
             {
@@ -697,13 +705,15 @@ public class RuntimeManagerRESTServices extends TokenController
      * @param serverName  local server name
      * @param serverGUID unique identifier of the server to call
      * @param connectionName name of the connection to use if the asset has more than one (optional - see ResourceConnection)
+     * @param strictConnectionName should the request fail if the named connection is not available?
      * @return void response or
      * OMAGNotAuthorizedException the supplied userId is not authorized to issue this command or
      * OMAGInvalidParameterException the serverName is invalid.
      */
     public VoidResponse shutdownServer(String serverName,
                                        String serverGUID,
-                                       String connectionName)
+                                       String connectionName,
+                                       boolean strictConnectionName)
     {
         final String methodName = "shutdownServer";
 
@@ -722,7 +732,7 @@ public class RuntimeManagerRESTServices extends TokenController
 
             ConnectedAssetClient handler = instanceHandler.getConnectedAssetClient(userId, serverName, methodName);
 
-            Connector connector = handler.getConnectorForAsset(userId, serverGUID, connectionName, auditLog);
+            Connector connector = handler.getConnectorForAsset(userId, serverGUID, connectionName, strictConnectionName, auditLog);
 
             if (connector instanceof OMAGServerConnectorBase omagServerConnector)
             {
@@ -755,13 +765,15 @@ public class RuntimeManagerRESTServices extends TokenController
      * @param serverName  local server name
      * @param serverGUID unique identifier of the server to call
      * @param connectionName name of the connection to use if the asset has more than one (optional - see ResourceConnection)
+     * @param strictConnectionName should the request fail if the named connection is not available?
      * @return void response or
      * OMAGNotAuthorizedException the supplied userId is not authorized to issue this command or
      * OMAGInvalidParameterException the serverName is invalid.
      */
     public VoidResponse shutdownAndUnregisterServer(String serverName,
                                                     String serverGUID,
-                                                    String connectionName)
+                                                    String connectionName,
+                                                    boolean strictConnectionName)
     {
         final String methodName = "shutdownAndUnregisterServer";
 
@@ -780,7 +792,7 @@ public class RuntimeManagerRESTServices extends TokenController
 
             ConnectedAssetClient handler = instanceHandler.getConnectedAssetClient(userId, serverName, methodName);
 
-            Connector connector = handler.getConnectorForAsset(userId, serverGUID, connectionName, auditLog);
+            Connector connector = handler.getConnectorForAsset(userId, serverGUID, connectionName, strictConnectionName, auditLog);
 
             if (connector instanceof OMAGServerConnectorBase omagServerConnector)
             {
@@ -1316,6 +1328,7 @@ public class RuntimeManagerRESTServices extends TokenController
      * @param serverName  local server name.
      * @param serverGUID unique identifier of the server to call
      * @param connectionName name of the connection to use if the asset has more than one (optional - see ResourceConnection)
+     * @param strictConnectionName should the request fail if the named connection is not available?
      * @param fileName name of the open metadata archive file.
      * @return void response or
      * OMAGNotAuthorizedException the supplied userId is not authorized to issue this command or
@@ -1324,6 +1337,7 @@ public class RuntimeManagerRESTServices extends TokenController
     public VoidResponse addOpenMetadataArchiveFile(String serverName,
                                                    String serverGUID,
                                                    String connectionName,
+                                                   boolean strictConnectionName,
                                                    String fileName)
     {
         final String methodName = "addOpenMetadataArchiveFile";
@@ -1343,7 +1357,7 @@ public class RuntimeManagerRESTServices extends TokenController
 
             ConnectedAssetClient handler = instanceHandler.getConnectedAssetClient(userId, serverName, methodName);
 
-            Connector connector = handler.getConnectorForAsset(userId, serverGUID, connectionName, auditLog);
+            Connector connector = handler.getConnectorForAsset(userId, serverGUID, connectionName, strictConnectionName, auditLog);
 
             if (connector instanceof MetadataAccessServerConnector omagServerConnector)
             {
@@ -1377,6 +1391,7 @@ public class RuntimeManagerRESTServices extends TokenController
      * @param serverName  local server name.
      * @param serverGUID unique identifier of the server to call
      * @param connectionName name of the connection to use if the asset has more than one (optional - see ResourceConnection)
+     * @param strictConnectionName should the request fail if the named connection is not available?
      * @param openMetadataArchive contents of the open metadata archive file.
      * @return void response or
      * OMAGNotAuthorizedException the supplied userId is not authorized to issue this command or
@@ -1385,6 +1400,7 @@ public class RuntimeManagerRESTServices extends TokenController
     public VoidResponse addOpenMetadataArchiveContent(String              serverName,
                                                       String              serverGUID,
                                                       String              connectionName,
+                                                      boolean             strictConnectionName,
                                                       OpenMetadataArchive openMetadataArchive)
     {
         final String methodName = "addOpenMetadataArchive";
@@ -1404,7 +1420,7 @@ public class RuntimeManagerRESTServices extends TokenController
 
             ConnectedAssetClient handler = instanceHandler.getConnectedAssetClient(userId, serverName, methodName);
 
-            Connector connector = handler.getConnectorForAsset(userId, serverGUID, connectionName, auditLog);
+            Connector connector = handler.getConnectorForAsset(userId, serverGUID, connectionName, strictConnectionName, auditLog);
 
             if (connector instanceof MetadataAccessServerConnector omagServerConnector)
             {
@@ -1446,6 +1462,7 @@ public class RuntimeManagerRESTServices extends TokenController
      * @param serverName name of the governance server
      * @param serverGUID unique identifier of the server to call
      * @param connectionName name of the connection to use if the asset has more than one (optional - see ResourceConnection)
+     * @param strictConnectionName should the request fail if the named connection is not available?
      * @param governanceEngineName unique name of the governance engine
      *
      * @return void or
@@ -1456,6 +1473,7 @@ public class RuntimeManagerRESTServices extends TokenController
     public  VoidResponse refreshConfig(String serverName,
                                        String serverGUID,
                                        String connectionName,
+                                       boolean strictConnectionName,
                                        String governanceEngineName)
     {
         final String methodName = "refreshConfig";
@@ -1475,7 +1493,7 @@ public class RuntimeManagerRESTServices extends TokenController
 
             ConnectedAssetClient handler = instanceHandler.getConnectedAssetClient(userId, serverName, methodName);
 
-            Connector connector = handler.getConnectorForAsset(userId, serverGUID, connectionName, auditLog);
+            Connector connector = handler.getConnectorForAsset(userId, serverGUID, connectionName, strictConnectionName, auditLog);
 
             if (connector instanceof EngineHostConnector omagServerConnector)
             {
@@ -1511,6 +1529,7 @@ public class RuntimeManagerRESTServices extends TokenController
      * @param serverName name of the governance server
      * @param serverGUID unique identifier of the server to call
      * @param connectionName name of the connection to use if the asset has more than one (optional - see ResourceConnection)
+     * @param strictConnectionName should the request fail if the named connection is not available?
      *
      * @return void or
      *  InvalidParameterException one of the parameters is null or invalid or
@@ -1519,7 +1538,8 @@ public class RuntimeManagerRESTServices extends TokenController
      */
     public  VoidResponse refreshConfig(String serverName,
                                        String serverGUID,
-                                       String connectionName)
+                                       String connectionName,
+                                       boolean strictConnectionName)
     {
         final String methodName = "refreshConfig";
 
@@ -1538,7 +1558,7 @@ public class RuntimeManagerRESTServices extends TokenController
 
             ConnectedAssetClient handler = instanceHandler.getConnectedAssetClient(userId, serverName, methodName);
 
-            Connector connector = handler.getConnectorForAsset(userId, serverGUID, connectionName, auditLog);
+            Connector connector = handler.getConnectorForAsset(userId, serverGUID, connectionName, strictConnectionName, auditLog);
 
             if (connector instanceof EngineHostConnector omagServerConnector)
             {
@@ -1577,6 +1597,7 @@ public class RuntimeManagerRESTServices extends TokenController
      * @param serverName integration daemon server name
      * @param serverGUID unique identifier of the server to call
      * @param connectionName name of the connection to use if the asset has more than one (optional - see ResourceConnection)
+     * @param strictConnectionName should the request fail if the named connection is not available?
      * @param connectorName name of a specific connector
      *
      * @return properties map or
@@ -1587,6 +1608,7 @@ public class RuntimeManagerRESTServices extends TokenController
     public PropertiesResponse getConfigurationProperties(String serverName,
                                                          String serverGUID,
                                                          String connectionName,
+                                                         boolean strictConnectionName,
                                                          String connectorName)
     {
         final String methodName = "getConfigurationProperties";
@@ -1606,7 +1628,7 @@ public class RuntimeManagerRESTServices extends TokenController
 
             ConnectedAssetClient handler = instanceHandler.getConnectedAssetClient(userId, serverName, methodName);
 
-            Connector connector = handler.getConnectorForAsset(userId, serverGUID, connectionName, auditLog);
+            Connector connector = handler.getConnectorForAsset(userId, serverGUID, connectionName, strictConnectionName, auditLog);
 
             if (connector instanceof IntegrationDaemonConnector omagServerConnector)
             {
@@ -1640,6 +1662,7 @@ public class RuntimeManagerRESTServices extends TokenController
      * @param serverName integration daemon server name
      * @param serverGUID unique identifier of the server to call
      * @param connectionName name of the connection to use if the asset has more than one (optional - see ResourceConnection)
+     * @param strictConnectionName should the request fail if the named connection is not available?
      * @param requestBody name of a specific connector or null for all connectors and the properties to change
      *
      * @return void or
@@ -1650,6 +1673,7 @@ public class RuntimeManagerRESTServices extends TokenController
     public  VoidResponse updateConfigurationProperties(String                               serverName,
                                                        String                               serverGUID,
                                                        String                               connectionName,
+                                                       boolean                              strictConnectionName,
                                                        ConnectorConfigPropertiesRequestBody requestBody)
     {
         final String methodName = "updateConfigurationProperties";
@@ -1676,7 +1700,7 @@ public class RuntimeManagerRESTServices extends TokenController
 
             ConnectedAssetClient handler = instanceHandler.getConnectedAssetClient(userId, serverName, methodName);
 
-            Connector connector = handler.getConnectorForAsset(userId, serverGUID, connectionName, auditLog);
+            Connector connector = handler.getConnectorForAsset(userId, serverGUID, connectionName, strictConnectionName, auditLog);
 
             if (connector instanceof IntegrationDaemonConnector omagServerConnector)
             {
@@ -1712,6 +1736,7 @@ public class RuntimeManagerRESTServices extends TokenController
      * @param serverName integration daemon server name
      * @param serverGUID unique identifier of the server to call
      * @param connectionName name of the connection to use if the asset has more than one (optional - see ResourceConnection)
+     * @param strictConnectionName should the request fail if the named connection is not available?
      * @param connectorName name of a specific connector
      * @param requestBody new endpoint address
      *
@@ -1723,6 +1748,7 @@ public class RuntimeManagerRESTServices extends TokenController
     public  VoidResponse updateEndpointNetworkAddress(String            serverName,
                                                       String            serverGUID,
                                                       String            connectionName,
+                                                      boolean           strictConnectionName,
                                                       String            connectorName,
                                                       StringRequestBody requestBody)
     {
@@ -1743,7 +1769,7 @@ public class RuntimeManagerRESTServices extends TokenController
 
             ConnectedAssetClient handler = instanceHandler.getConnectedAssetClient(userId, serverName, methodName);
 
-            Connector connector = handler.getConnectorForAsset(userId, serverGUID, connectionName, auditLog);
+            Connector connector = handler.getConnectorForAsset(userId, serverGUID, connectionName, strictConnectionName, auditLog);
 
             if (connector instanceof IntegrationDaemonConnector omagServerConnector)
             {
@@ -1785,6 +1811,7 @@ public class RuntimeManagerRESTServices extends TokenController
      * @param serverName integration daemon server name
      * @param serverGUID unique identifier of the server to call
      * @param connectionName name of the connection to use if the asset has more than one (optional - see ResourceConnection)
+     * @param strictConnectionName should the request fail if the named connection is not available?
      * @param connectorName name of a specific connector
      * @param requestBody new connection object
      *
@@ -1796,6 +1823,7 @@ public class RuntimeManagerRESTServices extends TokenController
     public  VoidResponse updateConnectorConnection(String     serverName,
                                                    String     serverGUID,
                                                    String     connectionName,
+                                                   boolean    strictConnectionName,
                                                    String     connectorName,
                                                    Connection requestBody)
     {
@@ -1816,7 +1844,7 @@ public class RuntimeManagerRESTServices extends TokenController
 
             ConnectedAssetClient handler = instanceHandler.getConnectedAssetClient(userId, serverName, methodName);
 
-            Connector connector = handler.getConnectorForAsset(userId, serverGUID, connectionName, auditLog);
+            Connector connector = handler.getConnectorForAsset(userId, serverGUID, connectionName, strictConnectionName, auditLog);
 
             if (connector instanceof IntegrationDaemonConnector omagServerConnector)
             {
@@ -1849,6 +1877,7 @@ public class RuntimeManagerRESTServices extends TokenController
      * @param serverName integration daemon server name
      * @param serverGUID unique identifier of the server to call
      * @param connectionName name of the connection to use if the asset has more than one (optional - see ResourceConnection)
+     * @param strictConnectionName should the request fail if the named connection is not available?
      * @param requestBody optional name of the connector to target - if no connector name is specified, all
      *                      connectors managed by this integration service are refreshed.
      *
@@ -1860,6 +1889,7 @@ public class RuntimeManagerRESTServices extends TokenController
     public VoidResponse refreshConnectors(String          serverName,
                                           String          serverGUID,
                                           String          connectionName,
+                                          boolean         strictConnectionName,
                                           NameRequestBody requestBody)
     {
         final String methodName = "refreshConnectors";
@@ -1879,7 +1909,7 @@ public class RuntimeManagerRESTServices extends TokenController
 
             ConnectedAssetClient handler = instanceHandler.getConnectedAssetClient(userId, serverName, methodName);
 
-            Connector connector = handler.getConnectorForAsset(userId, serverGUID, connectionName, auditLog);
+            Connector connector = handler.getConnectorForAsset(userId, serverGUID, connectionName, strictConnectionName, auditLog);
 
             if (connector instanceof IntegrationDaemonConnector omagServerConnector)
             {
@@ -1921,6 +1951,7 @@ public class RuntimeManagerRESTServices extends TokenController
      * @param serverName integration daemon server name
      * @param serverGUID unique identifier of the server to call
      * @param connectionName name of the connection to use if the asset has more than one (optional - see ResourceConnection)
+     * @param strictConnectionName should the request fail if the named connection is not available?
      * @param requestBody optional name of the connector to target - if no connector name is specified, all
      *                      connectors managed by this integration service are refreshed.
      *
@@ -1932,6 +1963,7 @@ public class RuntimeManagerRESTServices extends TokenController
     public VoidResponse restartConnectors(String          serverName,
                                           String          serverGUID,
                                           String          connectionName,
+                                          boolean         strictConnectionName,
                                           NameRequestBody requestBody)
     {
         final String methodName = "restartConnectors";
@@ -1951,7 +1983,7 @@ public class RuntimeManagerRESTServices extends TokenController
 
             ConnectedAssetClient handler = instanceHandler.getConnectedAssetClient(userId, serverName, methodName);
 
-            Connector connector = handler.getConnectorForAsset(userId, serverGUID, connectionName, auditLog);
+            Connector connector = handler.getConnectorForAsset(userId, serverGUID, connectionName, strictConnectionName, auditLog);
 
             if (connector instanceof IntegrationDaemonConnector omagServerConnector)
             {
@@ -1997,6 +2029,7 @@ public class RuntimeManagerRESTServices extends TokenController
      * @param serverName name of the governance server
      * @param serverGUID unique identifier of the server to call
      * @param connectionName name of the connection to use if the asset has more than one (optional - see ResourceConnection)
+     * @param strictConnectionName should the request fail if the named connection is not available?
      * @param integrationGroupName unique name of the integration group
      *
      * @return void or
@@ -2007,6 +2040,7 @@ public class RuntimeManagerRESTServices extends TokenController
     public  VoidResponse refreshIntegrationGroupConfig(String serverName,
                                                        String serverGUID,
                                                        String connectionName,
+                                                       boolean strictConnectionName,
                                                        String integrationGroupName)
     {
         final String methodName = "refreshIntegrationGroupConfig";
@@ -2026,7 +2060,7 @@ public class RuntimeManagerRESTServices extends TokenController
 
             ConnectedAssetClient handler = instanceHandler.getConnectedAssetClient(userId, serverName, methodName);
 
-            Connector connector = handler.getConnectorForAsset(userId, serverGUID, connectionName, auditLog);
+            Connector connector = handler.getConnectorForAsset(userId, serverGUID, connectionName, strictConnectionName, auditLog);
 
             if (connector instanceof IntegrationDaemonConnector omagServerConnector)
             {
@@ -2062,11 +2096,13 @@ public class RuntimeManagerRESTServices extends TokenController
      * @param serverName integration daemon server name
      * @param serverGUID unique identifier of the server to call
      * @param connectionName name of the connection to use if the asset has more than one (optional - see ResourceConnection)
+     * @param strictConnectionName should the request fail if the named connection is not available?
      * @param event open lineage event to publish.
      */
     public VoidResponse publishOpenLineageEvent(String serverName,
                                                 String serverGUID,
                                                 String connectionName,
+                                                boolean strictConnectionName,
                                                 String event)
     {
         final String methodName = "publishOpenLineageEvent";
@@ -2086,7 +2122,7 @@ public class RuntimeManagerRESTServices extends TokenController
 
             ConnectedAssetClient handler = instanceHandler.getConnectedAssetClient(userId, serverName, methodName);
 
-            Connector connector = handler.getConnectorForAsset(userId, serverGUID, connectionName, auditLog);
+            Connector connector = handler.getConnectorForAsset(userId, serverGUID, connectionName, strictConnectionName, auditLog);
 
             if (connector instanceof IntegrationDaemonConnector omagServerConnector)
             {
@@ -2123,11 +2159,13 @@ public class RuntimeManagerRESTServices extends TokenController
      * @param serverName integration daemon server name
      * @param serverGUID unique identifier of the server to call
      * @param connectionName name of the connection to use if the asset has more than one (optional - see ResourceConnection)
+     * @param strictConnectionName should the request fail if the named connection is not available?
      * @param event open lineage event to publish.
      */
     public VoidResponse publishOpenLineageEvent(String               serverName,
                                                 String               serverGUID,
                                                 String               connectionName,
+                                                boolean              strictConnectionName,
                                                 OpenLineage.RunEvent event)
     {
         final String methodName = "publishOpenLineageEvent";
@@ -2147,7 +2185,7 @@ public class RuntimeManagerRESTServices extends TokenController
 
             ConnectedAssetClient handler = instanceHandler.getConnectedAssetClient(userId, serverName, methodName);
 
-            Connector connector = handler.getConnectorForAsset(userId, serverGUID, connectionName, auditLog);
+            Connector connector = handler.getConnectorForAsset(userId, serverGUID, connectionName, strictConnectionName, auditLog);
 
             if (connector instanceof IntegrationDaemonConnector omagServerConnector)
             {
@@ -2191,6 +2229,7 @@ public class RuntimeManagerRESTServices extends TokenController
      * @param serverName server to query
      * @param serverGUID unique identifier of the server to call
      * @param connectionName name of the connection to use if the asset has more than one (optional - see ResourceConnection)
+     * @param strictConnectionName should the request fail if the named connection is not available?
      * @param cohortName name of cohort
      * @param requestBody null request body
      */
@@ -2198,6 +2237,7 @@ public class RuntimeManagerRESTServices extends TokenController
     public BooleanResponse connectToCohort(String          serverName,
                                            String          serverGUID,
                                            String          connectionName,
+                                           boolean         strictConnectionName,
                                            String          cohortName,
                                            NullRequestBody requestBody)
     {
@@ -2218,7 +2258,7 @@ public class RuntimeManagerRESTServices extends TokenController
 
             ConnectedAssetClient handler = instanceHandler.getConnectedAssetClient(userId, serverName, methodName);
 
-            Connector connector = handler.getConnectorForAsset(userId, serverGUID, connectionName, auditLog);
+            Connector connector = handler.getConnectorForAsset(userId, serverGUID, connectionName, strictConnectionName, auditLog);
 
             if (connector instanceof OMAGServerConnectorBase omagServerConnector)
             {
@@ -2254,6 +2294,7 @@ public class RuntimeManagerRESTServices extends TokenController
      * @param serverName server to query
      * @param serverGUID unique identifier of the server to call
      * @param connectionName name of the connection to use if the asset has more than one (optional - see ResourceConnection)
+     * @param strictConnectionName should the request fail if the named connection is not available?
      * @param cohortName name of cohort
      * @param requestBody null request body
      * @return boolean to indicate that the request has been issued.  If false it is likely that the cohort name is not known
@@ -2262,6 +2303,7 @@ public class RuntimeManagerRESTServices extends TokenController
     public BooleanResponse disconnectFromCohort(String          serverName,
                                                 String          serverGUID,
                                                 String          connectionName,
+                                                boolean         strictConnectionName,
                                                 String          cohortName,
                                                 NullRequestBody requestBody)
     {
@@ -2282,7 +2324,7 @@ public class RuntimeManagerRESTServices extends TokenController
 
             ConnectedAssetClient handler = instanceHandler.getConnectedAssetClient(userId, serverName, methodName);
 
-            Connector connector = handler.getConnectorForAsset(userId, serverGUID, connectionName, auditLog);
+            Connector connector = handler.getConnectorForAsset(userId, serverGUID, connectionName, strictConnectionName, auditLog);
 
             if (connector instanceof OMAGServerConnectorBase omagServerConnector)
             {
@@ -2317,6 +2359,7 @@ public class RuntimeManagerRESTServices extends TokenController
      * @param serverName server to query
      * @param serverGUID unique identifier of the server to call
      * @param connectionName name of the connection to use if the asset has more than one (optional - see ResourceConnection)
+     * @param strictConnectionName should the request fail if the named connection is not available?
      * @param cohortName name of cohort
      * @param requestBody null request body
      * @return boolean to indicate that the request has been issued.  If false it is likely that the cohort name is not known
@@ -2325,6 +2368,7 @@ public class RuntimeManagerRESTServices extends TokenController
     public BooleanResponse unregisterFromCohort(String          serverName,
                                                 String          serverGUID,
                                                 String          connectionName,
+                                                boolean         strictConnectionName,
                                                 String          cohortName,
                                                 NullRequestBody requestBody)
     {
@@ -2345,7 +2389,7 @@ public class RuntimeManagerRESTServices extends TokenController
 
             ConnectedAssetClient handler = instanceHandler.getConnectedAssetClient(userId, serverName, methodName);
 
-            Connector connector = handler.getConnectorForAsset(userId, serverGUID, connectionName, auditLog);
+            Connector connector = handler.getConnectorForAsset(userId, serverGUID, connectionName, strictConnectionName, auditLog);
 
             if (connector instanceof OMAGServerConnectorBase omagServerConnector)
             {

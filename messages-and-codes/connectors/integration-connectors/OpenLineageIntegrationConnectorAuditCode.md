@@ -9,7 +9,7 @@ The OpenLineageIntegrationConnectorAuditCode is used to define the message conte
 |  |  |
 |---|---|
 | **Type of message** | Audit log messages |
-| **Number of messages** | 19 |
+| **Number of messages** | 20 |
 | **Message identifiers begin** | `OPEN-LINEAGE-INTEGRATION-CONNECTOR-` |
 | **Java class** | `org.odpi.openmetadata.adapters.connectors.integration.openlineage.ffdc.OpenLineageIntegrationConnectorAuditCode` |
 | **Module** | [open-metadata-implementation/adapters/open-connectors/integration-connectors/openlineage-integration-connectors](../../../open-metadata-implementation/adapters/open-connectors/integration-connectors/openlineage-integration-connectors) |
@@ -39,6 +39,7 @@ The OpenLineageIntegrationConnectorAuditCode is used to define the message conte
 | [OPEN-LINEAGE-INTEGRATION-CONNECTOR-0035](#open-lineage-integration-connector-0035) | ERROR | The {0} integration connector is ignoring the value {1} of its fileMatching configuration property because it is not one of {2}; it is using {3} |
 | [OPEN-LINEAGE-INTEGRATION-CONNECTOR-0036](#open-lineage-integration-connector-0036) | ERROR | The {0} integration connector is ignoring the value {1} of its parameterMaterialization configuration property because it is not one of {2}; it is using {3} |
 | [OPEN-LINEAGE-INTEGRATION-CONNECTOR-0037](#open-lineage-integration-connector-0037) | INFO | The {0} integration connector has classified element {1} as Superseded by {2} because run {3} lists dataset {4} in its run retry facet |
+| [OPEN-LINEAGE-INTEGRATION-CONNECTOR-0038](#open-lineage-integration-connector-0038) | ERROR | The {0} integration connector is unable to store the {1} open lineage event for run {2} of job {3} with event time {4} in database schema {5} because it does not have a job name, a run identifier and an ISO-8601 event time |
 
 ----
 
@@ -455,6 +456,28 @@ The element that describes the dataset is kept, and is marked as superseded from
 **User action**
 
 No action is required.  This message records that results reported earlier have been replaced.
+
+
+----
+
+### OPEN-LINEAGE-INTEGRATION-CONNECTOR-0038
+
+> The {0} integration connector is unable to store the {1} open lineage event for run {2} of job {3} with event time {4} in database schema {5} because it does not have a job name, a run identifier and an ISO-8601 event time
+
+|  |  |
+|---|---|
+| **Java constant** | `OpenLineageIntegrationConnectorAuditCode.DATABASE_LOG_STORE_EVENT_INCOMPLETE` |
+| **Severity** | ERROR - An error occurred. This may restrict some of the server's operations. |
+| **Message inserts** | `{0}`, `{1}`, `{2}`, `{3}`, `{4}`, `{5}` |
+| **Further reading** | <https://egeria-project.org/egeria-solutions/leveraging-open-lineage/overview/> |
+
+**System action**
+
+The event is not stored, because the log store is organized by job, run and event time.  Other connectors that are listening for open lineage events still receive it.
+
+**User action**
+
+Use the values in the message to work out which one is missing or not valid, and correct the producer of the event.
 
 
 ----

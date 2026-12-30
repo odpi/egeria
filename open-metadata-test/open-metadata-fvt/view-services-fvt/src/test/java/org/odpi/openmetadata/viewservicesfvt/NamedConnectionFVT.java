@@ -13,6 +13,7 @@ import org.odpi.openmetadata.commonservices.ffdc.rest.ResultsRequestBody;
 import org.odpi.openmetadata.commonservices.ffdc.rest.VoidResponse;
 import org.odpi.openmetadata.frameworks.connectors.Connector;
 import org.odpi.openmetadata.frameworks.connectors.client.ConnectedAssetClient;
+import org.odpi.openmetadata.frameworks.openmetadata.ffdc.InvalidParameterException;
 import org.odpi.openmetadata.frameworks.openmetadata.metadataelements.OpenMetadataRootElement;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.assets.filesandfolders.DataFileProperties;
 import org.odpi.openmetadata.frameworks.openmetadata.properties.connections.ConnectionProperties;
@@ -26,6 +27,8 @@ import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.odpi.openmetadata.viewservicesfvt.AssetMakerFvtSupport.named;
 import static org.odpi.openmetadata.viewservicesfvt.AssetMakerFvtSupport.newElement;
@@ -172,6 +175,79 @@ public class NamedConnectionFVT
         }
 
         assertNotNull(client.getConnectorForAsset(OMAGPlatformExtension.USER_ID, assetGUID), "the request without a name parameter returned nothing");
+    }
+
+
+    /**
+     * A strict request returns the named connection, and is refused if there isn't one.  Asking to be strict without
+     * giving a name has no effect.
+     *
+     * @throws Exception problem creating the connector
+     */
+    @Test
+    void strictRequestNeedsAMatch() throws Exception
+    {
+        ConnectedAssetClient client = getConnectedAssetClient();
+
+        for (String connectionName : CONNECTION_NAMES)
+        {
+            assertEquals(getQualifiedName(connectionName),
+                         client.getConnectorForAsset(OMAGPlatformExtension.USER_ID, assetGUID, connectionName, true, null).getConnection().getQualifiedName());
+        }
+
+        for (String connectionName : new String[]{null, ""})
+        {
+            assertNotNull(client.getConnectorForAsset(OMAGPlatformExtension.USER_ID, assetGUID, connectionName, true, null));
+        }
+
+        assertRefused(client, assetGUID);
+    }
+
+
+    /**
+     * A strict request is refused if the only connection has a different name, or there are no connections.  Without
+     * strict, the first returns the only connection and the second returns nothing.
+     *
+     * @throws Exception problem creating the connector
+     */
+    @Test
+    void strictRequestNeedsAMatchWithoutAChoice() throws Exception
+    {
+        ConnectedAssetClient client          = getConnectedAssetClient();
+        String               singleAssetGUID = AssetMakerFvtSupport.createAsset(named(new DataFileProperties(), "DataFile", "strict-connection-file"));
+
+        try
+        {
+            assertNull(client.getConnectorForAsset(OMAGPlatformExtension.USER_ID, singleAssetGUID, "unknown", null));
+            assertRefused(client, singleAssetGUID);
+
+            String                       connectionName = CONNECTION_NAMES[0];
+            ResourceConnectionProperties properties     = new ResourceConnectionProperties();
+            NewRelationshipRequestBody   requestBody    = new NewRelationshipRequestBody();
+
+            properties.setConnectionName(connectionName);
+            requestBody.setProperties(properties);
+
+            connectionMaker.call("/elements/" + singleAssetGUID + "/connections/" + connectionGUIDs.get(connectionName) + "/attach", requestBody);
+
+            assertNotNull(client.getConnectorForAsset(OMAGPlatformExtension.USER_ID, singleAssetGUID, "unknown", null));
+            assertNotNull(client.getConnectorForAsset(OMAGPlatformExtension.USER_ID, singleAssetGUID, connectionName, true, null));
+            assertRefused(client, singleAssetGUID);
+        }
+        finally
+        {
+            AssetMakerFvtSupport.delete(singleAssetGUID);
+        }
+    }
+
+
+    private static void assertRefused(ConnectedAssetClient client,
+                                      String               requestedAssetGUID)
+    {
+        InvalidParameterException error = assertThrows(InvalidParameterException.class,
+                                                       () -> client.getConnectorForAsset(OMAGPlatformExtension.USER_ID, requestedAssetGUID, "unknown", true, null));
+
+        assertTrue(error.getMessage().contains("OMAG-GENERIC-HANDLERS-404-005"), error.getMessage());
     }
 
 

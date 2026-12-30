@@ -111,6 +111,7 @@ public class ConnectedAssetResource
      * @param userId      userId of the user making the request.
      * @param assetGUID   the unique id for the asset within the metadata repository.
      * @param connectionName optional name of the requested connection, used if the asset has more than one
+     * @param strictConnectionName should the request fail if the named connection is not available to the user?  It has no effect if there is no name
      *
      * @return connection object or
      * InvalidParameterException one of the parameters is null or invalid or
@@ -122,7 +123,7 @@ public class ConnectedAssetResource
     @SecurityRequirement(name = "BearerAuthorization")
 
     @Operation(summary="getConnectionForAsset",
-            description="Returns the connection corresponding to the supplied asset GUID.  If the asset has more than one connection, the optional connectionName is used to choose between them.",
+            description="Returns the connection corresponding to the supplied asset GUID.  If the asset has more than one connection, the optional connectionName is used to choose between them.  Set strictConnectionName to true if the request should fail when the named connection is not available.",
             externalDocs=@ExternalDocumentation(description="Further Information",
                     url="https://egeria-project.org/concepts/connection"))
 
@@ -130,8 +131,10 @@ public class ConnectedAssetResource
                                                        @PathVariable String   userId,
                                                        @PathVariable String   assetGUID,
                                                        @RequestParam(required = false)
-                                                                     String   connectionName)
+                                                                     String   connectionName,
+                                                       @RequestParam(required = false, defaultValue = "false")
+                                                                     boolean  strictConnectionName)
     {
-        return restAPI.getConnectionForAsset(serverName, userId, assetGUID, connectionName);
+        return restAPI.getConnectionForAsset(serverName, userId, assetGUID, connectionName, strictConnectionName);
     }
 }

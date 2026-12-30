@@ -4,12 +4,14 @@ package org.odpi.openmetadata.commonservices.generichandlers;
 
 import org.odpi.openmetadata.frameworks.openmetadata.types.OpenMetadataType;
 import org.odpi.openmetadata.commonservices.ffdc.InvalidParameterHandler;
+import org.odpi.openmetadata.commonservices.generichandlers.ffdc.GenericHandlersErrorCode;
 import org.odpi.openmetadata.commonservices.repositoryhandler.RepositoryHandler;
 import org.odpi.openmetadata.commonservices.repositoryhandler.RepositoryRelationshipsIterator;
 import org.odpi.openmetadata.frameworks.auditlog.AuditLog;
 import org.odpi.openmetadata.frameworks.openmetadata.ffdc.InvalidParameterException;
 import org.odpi.openmetadata.frameworks.openmetadata.ffdc.PropertyServerException;
 import org.odpi.openmetadata.frameworks.openmetadata.ffdc.UserNotAuthorizedException;
+import org.odpi.openmetadata.metadatasecurity.ResourceConnectionSelector;
 import org.odpi.openmetadata.metadatasecurity.server.OpenMetadataServerSecurityVerifier;
 import org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.SequencingOrder;
 import org.odpi.openmetadata.repositoryservices.connectors.stores.metadatacollectionstore.properties.instances.EntityDetail;
@@ -84,13 +86,15 @@ public class ConnectionHandler<B> extends ReferenceableHandler<B>
      * @param assetGUID unique identifier of the asset object
      * @param assetGUIDParameterName parameter name supplying assetGUID
      * @param connectionName optional name of the requested connection, used if the asset has more than one
+     * @param strictConnectionName should the request fail if the named connection is not available to the user?  It has no effect if there is no name
      * @param forLineage return elements marked with the Memento classification?
      * @param forDuplicateProcessing do not merge elements marked as duplicates?
      * @param effectiveTime the time that the retrieved elements must be effective for
      * @param methodName calling method
      * @return Connection bean
      *
-     * @throws InvalidParameterException the parameters are invalid
+     * @throws InvalidParameterException the parameters are invalid, or strictConnectionName is set and the named
+     *                                   connection is not available to the user
      * @throws UserNotAuthorizedException the user is not authorized to issue this request
      * @throws PropertyServerException problem accessing the property server
      */
@@ -98,6 +102,7 @@ public class ConnectionHandler<B> extends ReferenceableHandler<B>
                                    String       assetGUID,
                                    String       assetGUIDParameterName,
                                    String       connectionName,
+                                   boolean      strictConnectionName,
                                    boolean      forLineage,
                                    boolean      forDuplicateProcessing,
                                    Date         effectiveTime,
@@ -144,20 +149,26 @@ public class ConnectionHandler<B> extends ReferenceableHandler<B>
                                                                          methodName);
 
 
+        boolean      nameRequired = (strictConnectionName) && (connectionName != null) && (! connectionName.isBlank());
         EntityDetail selectedEntity;
 
-        if (connectionEntities == null)
+        if ((connectionEntities == null) || ((nameRequired) && (connectionEntities.isEmpty())))
         {
+            if (nameRequired)
+            {
+                throwNamedConnectionNotAvailable(connectionName, assetGUID, userId, methodName);
+            }
+
             return null;
         }
         else
         {
             List<Relationship> connectionRelationships = null;
 
-            if (connectionEntities.size() > 1)
+            if ((connectionEntities.size() > 1) || (nameRequired))
             {
                 /*
-                 * There is a choice to be made.  The names of the connections are in their relationships to the asset.
+                 * There is a choice to be made, or a name to check.  The names of the connections are in their relationships to the asset.
                  */
                 connectionRelationships = repositoryHandler.getRelationshipsByType(userId,
                                                                                    assetEntity,
@@ -185,9 +196,51 @@ public class ConnectionHandler<B> extends ReferenceableHandler<B>
                                                                repositoryHelper,
                                                                serviceName,
                                                                methodName);
+
+            /*
+             * The security connector makes the choice, and is not obliged to follow the name.  Testing its choice
+             * means the caller is told about any connection other than the one that they asked for.
+             */
+            if ((nameRequired) &&
+                    ((selectedEntity == null) ||
+                     (! ResourceConnectionSelector.getNamedConnectionGUIDs(connectionName,
+                                                                           connectionRelationships,
+                                                                           repositoryHelper,
+                                                                           serviceName,
+                                                                           methodName).contains(selectedEntity.getGUID()))))
+            {
+                throwNamedConnectionNotAvailable(connectionName, assetGUID, userId, methodName);
+            }
         }
 
         return getFullConnection(userId, selectedEntity, forLineage, forDuplicateProcessing, effectiveTime, methodName);
+    }
+
+
+    /**
+     * Report that the connection that the caller insisted on was not selected.  The message is the same whether there
+     * is no connection with the name, or there is one that the user is not permitted to use, so that it does not
+     * reveal the existence of a connection that is hidden from the user.
+     *
+     * @param connectionName name of the requested connection
+     * @param assetGUID unique identifier of the asset
+     * @param userId calling user
+     * @param methodName calling method
+     * @throws InvalidParameterException always - this method does not return
+     */
+    private void throwNamedConnectionNotAvailable(String connectionName,
+                                                  String assetGUID,
+                                                  String userId,
+                                                  String methodName) throws InvalidParameterException
+    {
+        final String connectionNameParameterName = "connectionName";
+
+        throw new InvalidParameterException(GenericHandlersErrorCode.NAMED_CONNECTION_NOT_AVAILABLE.getMessageDefinition(connectionName,
+                                                                                                                         assetGUID,
+                                                                                                                         userId),
+                                            this.getClass().getName(),
+                                            methodName,
+                                            connectionNameParameterName);
     }
 
 

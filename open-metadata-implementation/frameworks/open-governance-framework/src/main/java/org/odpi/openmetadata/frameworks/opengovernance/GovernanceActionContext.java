@@ -237,6 +237,7 @@ public class GovernanceActionContext extends ConnectorContextBase implements Gov
      * Return the connector to the requested asset.  If the asset has more than one connection, the name of the
      * connection to use is taken from the connectionName request parameter or, if that is not set, from the
      * connectionName of the asset's action target.
+     * If the strictConnectionName request parameter is true, the call fails if the named connection is not available.
      *
      * @param assetGUID unique identifier of the asset
      * @return Open Connector Framework (OCF) connector
@@ -257,7 +258,8 @@ public class GovernanceActionContext extends ConnectorContextBase implements Gov
         return this.getConnectorForAsset(assetGUID,
                                          ActionTargetConnectionName.getConnectionName(assetGUID,
                                                                                       requestParameters,
-                                                                                      actionTargetElements));
+                                                                                      actionTargetElements),
+                                         ActionTargetConnectionName.isStrictConnectionName(requestParameters));
     }
 
 
@@ -282,7 +284,35 @@ public class GovernanceActionContext extends ConnectorContextBase implements Gov
                                                                         UserNotAuthorizedException,
                                                                         PropertyServerException
     {
-        return connectedAssetClient.getConnectorForAsset(userId, assetGUID, connectionName, null);
+        return this.getConnectorForAsset(assetGUID, connectionName, false);
+    }
+
+
+    /**
+     * Return the connector to the requested asset.
+     *
+     * @param assetGUID unique identifier of the asset
+     * @param connectionName optional name of the requested connection, used if the asset has more than one
+     * @param strictConnectionName should the request fail if the named connection is not available to the user?  It has no effect if there is no name
+     * @return Open Connector Framework (OCF) connector
+     * @throws InvalidParameterException the asset guid is not recognized, the userId is null, or strictConnectionName is
+     *                                   set and the named connection is not available
+     * @throws ConnectionCheckedException there are errors in the configuration of the connection which is preventing
+     *                                      the creation of a connector.
+     * @throws ConnectorCheckedException there are errors in the initialization of the connector.
+     * @throws UserNotAuthorizedException the user is not authorized to access the asset and/or connection needed to
+     *                                    create the connector.
+     * @throws PropertyServerException there was a problem in the store whether the asset/connection properties are kept.
+     */
+    public Connector getConnectorForAsset(String   assetGUID,
+                                          String   connectionName,
+                                          boolean  strictConnectionName) throws InvalidParameterException,
+                                                                                ConnectionCheckedException,
+                                                                                ConnectorCheckedException,
+                                                                                UserNotAuthorizedException,
+                                                                                PropertyServerException
+    {
+        return connectedAssetClient.getConnectorForAsset(userId, assetGUID, connectionName, strictConnectionName, null);
     }
 
 

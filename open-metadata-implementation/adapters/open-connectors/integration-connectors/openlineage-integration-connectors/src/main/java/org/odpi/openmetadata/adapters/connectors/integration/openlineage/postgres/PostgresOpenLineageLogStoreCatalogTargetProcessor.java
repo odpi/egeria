@@ -277,7 +277,8 @@ public class PostgresOpenLineageLogStoreCatalogTargetProcessor extends CatalogTa
 
     /**
      * Store an open lineage event and its contribution to the digest.  An event that is already stored (because
-     * it has been delivered twice) is skipped, so the digest counts it once.
+     * it has been delivered twice) is skipped, so the digest counts it once.  An event that has no job name, run
+     * identifier or readable event time can not be stored and is reported in the audit log.
      *
      * @param event event formatted using the Egeria beans
      * @param jsonEvent event as JSON - the raw event if it was supplied
@@ -296,6 +297,13 @@ public class PostgresOpenLineageLogStoreCatalogTargetProcessor extends CatalogTa
 
         if (digest == null)
         {
+            logRecord(methodName,
+                      OpenLineageIntegrationConnectorAuditCode.DATABASE_LOG_STORE_EVENT_INCOMPLETE.getMessageDefinition(connectorName,
+                                                                                                                         event.getEventType(),
+                                                                                                                         ((event.getRun() == null) || (event.getRun().getRunId() == null)) ? null : event.getRun().getRunId().toString(),
+                                                                                                                         (event.getJob() == null) ? null : event.getJob().getNamespace() + "/" + event.getJob().getName(),
+                                                                                                                         event.getEventTime(),
+                                                                                                                         schema.getSchemaName()));
             return;
         }
 

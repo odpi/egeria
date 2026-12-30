@@ -49,7 +49,8 @@ import static org.odpi.openmetadata.viewservicesfvt.AssetMakerFvtSupport.newElem
  * <br>
  * The requests are found from the platform's request mappings.  Each is sent to an asset with two connections:
  * one with a connector the request can use, and one with the wrong type of connector.  A request that opens the
- * wrong one is refused with a message naming the connector's class, which shows which connection was chosen.  The
+ * wrong one is refused with a message naming the connector's class, which shows which connection was chosen.  Each
+ * request must also have a strictConnectionName parameter, which refuses a name that neither connection has.  The
  * usable connections name servers and files that do not exist, so no request changes anything.
  */
 @ExtendWith(OMAGPlatformExtension.class)
@@ -191,6 +192,17 @@ public class ViewServiceConnectionNameFVT
 
             assertFalse(usable.path("exceptionErrorMessage").asText().contains(wrongConnector), "the usable connection was not used: " + usable);
         }
+
+        /*
+         * A strict request is refused if the name does not match, and works as before if it does.
+         */
+        JsonNode unknown = send(method, url + "unknown&strictConnectionName=true", body);
+
+        assertEquals("OMAG-GENERIC-HANDLERS-404-005", unknown.path("exceptionErrorMessageId").asText(), "the unknown name was not refused: " + unknown);
+
+        JsonNode wrongType = send(method, url + WRONG_TYPE + "&strictConnectionName=true", body);
+
+        assertTrue(wrongType.path("exceptionErrorMessage").asText().contains(wrongConnector), "unexpected refusal: " + wrongType);
     }
 
 

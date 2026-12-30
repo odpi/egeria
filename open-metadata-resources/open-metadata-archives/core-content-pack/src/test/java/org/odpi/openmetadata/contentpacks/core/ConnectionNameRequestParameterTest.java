@@ -50,9 +50,15 @@ public class ConnectionNameRequestParameterTest
                 surveyCount++;
             }
 
-            if (((isSurvey) || (CONNECTOR_USERS.contains(definition))) && (! isAdvertised(definition)))
+            if ((isSurvey) || (CONNECTOR_USERS.contains(definition)))
             {
-                missing.add(definition.name());
+                for (RequestParameter requestParameter : List.of(RequestParameter.CONNECTION_NAME, RequestParameter.STRICT_CONNECTION_NAME))
+                {
+                    if (! isAdvertised(definition, requestParameter))
+                    {
+                        missing.add(definition.name() + ":" + requestParameter.getName());
+                    }
+                }
             }
         }
 
@@ -61,7 +67,8 @@ public class ConnectionNameRequestParameterTest
     }
 
 
-    private static boolean isAdvertised(GovernanceServiceDefinition definition)
+    private static boolean isAdvertised(GovernanceServiceDefinition definition,
+                                        RequestParameter            expectedRequestParameter)
     {
         List<RequestParameterType> requestParameters = definition.getGovernanceActionDescription().supportedRequestParameters;
 
@@ -69,7 +76,7 @@ public class ConnectionNameRequestParameterTest
         {
             for (RequestParameterType requestParameter : requestParameters)
             {
-                if (RequestParameter.CONNECTION_NAME.getName().equals(requestParameter.getName()))
+                if (expectedRequestParameter.getName().equals(requestParameter.getName()))
                 {
                     return true;
                 }

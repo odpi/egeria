@@ -212,6 +212,7 @@ public class ConnectedAssetClientBase extends ConnectedAssetClient
      * @param userId       userId of the user making the request.
      * @param assetGUID   the unique id for the asset within the metadata repository.
      * @param connectionName optional name of the requested connection, used if the asset has more than one
+     * @param strictConnectionName should the request fail if the named connection is not available to the user?  It has no effect if there is no name
      *
      * @return connection
      *
@@ -222,9 +223,10 @@ public class ConnectedAssetClientBase extends ConnectedAssetClient
     public Connection getConnectionForAsset(OCFRESTClient  restClient,
                                             String         userId,
                                             String         assetGUID,
-                                            String         connectionName) throws InvalidParameterException,
-                                                                                  PropertyServerException,
-                                                                                  UserNotAuthorizedException
+                                            String         connectionName,
+                                            boolean        strictConnectionName) throws InvalidParameterException,
+                                                                                        PropertyServerException,
+                                                                                        UserNotAuthorizedException
     {
         final String   methodName = "getConnectionForAsset";
         final String   urlTemplate = "/servers/{0}/open-metadata/access-services/connected-asset/users/{1}/assets/{2}/connection";
@@ -232,11 +234,12 @@ public class ConnectedAssetClientBase extends ConnectedAssetClient
         if ((connectionName != null) && (! connectionName.isBlank()))
         {
             OCFConnectionResponse restResult = restClient.callOCFConnectionGetRESTCall(methodName,
-                                                                                       serverPlatformURLRoot + urlTemplate + "?connectionName={3}",
+                                                                                       serverPlatformURLRoot + urlTemplate + "?connectionName={3}&strictConnectionName={4}",
                                                                                        serverName,
                                                                                        userId,
                                                                                        assetGUID,
-                                                                                       connectionName);
+                                                                                       connectionName,
+                                                                                       Boolean.toString(strictConnectionName));
 
             return restResult.getConnection();
         }
@@ -382,13 +385,47 @@ public class ConnectedAssetClientBase extends ConnectedAssetClient
                                                                     PropertyServerException,
                                                                     UserNotAuthorizedException
     {
+        return this.getConnectorForAsset(userId, assetGUID, connectionName, false, auditLog);
+    }
+
+
+    /**
+     * Returns the connector corresponding to the supplied asset GUID.
+     *
+     * @param userId       userId of the user making the request.
+     * @param assetGUID   the unique id for the asset within the metadata repository.
+     * @param connectionName optional name of the requested connection, used if the asset has more than one
+     * @param strictConnectionName should the request fail if the named connection is not available to the user?  It has no effect if there is no name
+     * @param auditLog    optional logging destination
+     *
+     * @return    connector instance - or null if there is no connection
+     *
+     * @throws InvalidParameterException one of the parameters is null or invalid, or strictConnectionName is set and
+     *                                   the named connection is not available to the user.
+     * @throws ConnectionCheckedException there are errors in the configuration of the connection which is preventing
+     *                                      the creation of a connector.
+     * @throws ConnectorCheckedException there are errors in the initialization of the connector.
+     * @throws PropertyServerException a problem retrieving information from the property server(s).
+     * @throws UserNotAuthorizedException the requesting user is not authorized to issue this request.
+     */
+    @Override
+    public Connector getConnectorForAsset(String   userId,
+                                          String   assetGUID,
+                                          String   connectionName,
+                                          boolean  strictConnectionName,
+                                          AuditLog auditLog) throws InvalidParameterException,
+                                                                    ConnectionCheckedException,
+                                                                    ConnectorCheckedException,
+                                                                    PropertyServerException,
+                                                                    UserNotAuthorizedException
+    {
         final  String  methodName = "getConnectorForAsset";
         final  String  guidParameter = "assetGUID";
 
         invalidParameterHandler.validateUserId(userId, methodName);
         invalidParameterHandler.validateGUID(assetGUID, guidParameter, methodName);
 
-        Connection connection = this.getConnectionForAsset(ocfRESTClient, userId, assetGUID, connectionName);
+        Connection connection = this.getConnectionForAsset(ocfRESTClient, userId, assetGUID, connectionName, strictConnectionName);
 
         if (connection != null)
         {

@@ -41,6 +41,26 @@ public class PostgresOpenLineageEventDigestTest
 
 
     /**
+     * An event is only stored if it has a readable time.  The time is an ISO-8601 string in the OpenLineage standard.
+     *
+     * @throws Exception problem parsing the event
+     */
+    @Test
+    public void testEventTimeIsNeeded() throws Exception
+    {
+        OpenLineageRunEvent event = event("START", "airflow://prod", "", "", null);
+
+        assertNotNull(PostgresOpenLineageEventDigest.digest(event));
+
+        event.setEventTime("1798624800.123000000");
+        assertNull(PostgresOpenLineageEventDigest.digest(event));
+
+        event.setEventTime(null);
+        assertNull(PostgresOpenLineageEventDigest.digest(event));
+    }
+
+
+    /**
      * A completing event with input statistics, assertions, an output with statistics, lifecycle and version, a
      * test and the egeria governance action facet.
      *

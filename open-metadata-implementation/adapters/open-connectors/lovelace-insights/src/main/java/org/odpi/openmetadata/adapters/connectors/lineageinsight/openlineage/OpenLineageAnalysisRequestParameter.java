@@ -67,6 +67,14 @@ public enum OpenLineageAnalysisRequestParameter
                      RequestParameter.CONNECTION_NAME.description,
                      RequestParameter.CONNECTION_NAME.dataType,
                      RequestParameter.CONNECTION_NAME.example),
+
+    /**
+     * Should the service fail if the named connection is not available?
+     */
+    STRICT_CONNECTION_NAME (RequestParameter.STRICT_CONNECTION_NAME.name,
+                            RequestParameter.STRICT_CONNECTION_NAME.description,
+                            RequestParameter.STRICT_CONNECTION_NAME.dataType,
+                            RequestParameter.STRICT_CONNECTION_NAME.example),
     ;
 
     public final String name;

@@ -501,6 +501,7 @@ public class AutomatedCurationRESTServices extends TokenController
      * @param serverName       name of called server
      * @param secretsStoreGUID unique identifier of secret store asset
      * @param connectionName name of the connection to use if the asset has more than one (optional - see ResourceConnection)
+     * @param strictConnectionName should the request fail if the named connection is not available?
      * @param urlMarker        view service URL marker
      * @param requestBody      details of the secrets collection
      * @return a list of projects
@@ -512,6 +513,7 @@ public class AutomatedCurationRESTServices extends TokenController
                                              String                       urlMarker,
                                              String                       secretsStoreGUID,
                                              String                       connectionName,
+                                             boolean                      strictConnectionName,
                                              SecretsCollectionRequestBody requestBody)
     {
         final String methodName    = "saveClientSideSecret";
@@ -532,7 +534,7 @@ public class AutomatedCurationRESTServices extends TokenController
 
             ConnectedAssetClient connectedAssetClient = instanceHandler.getConnectedAssetClient(userId, serverName, urlMarker, methodName);
 
-            Connector connector = connectedAssetClient.getConnectorForAsset(userId, secretsStoreGUID, connectionName, auditLog);
+            Connector connector = connectedAssetClient.getConnectorForAsset(userId, secretsStoreGUID, connectionName, strictConnectionName, auditLog);
 
             if (requestBody != null)
             {
@@ -576,6 +578,7 @@ public class AutomatedCurationRESTServices extends TokenController
      * @param serverName       name of called server
      * @param secretsStoreGUID unique identifier of secret store asset
      * @param connectionName name of the connection to use if the asset has more than one (optional - see ResourceConnection)
+     * @param strictConnectionName should the request fail if the named connection is not available?
      * @param urlMarker        view service URL marker
      * @param requestBody      name of the secrets collection
      *
@@ -588,6 +591,7 @@ public class AutomatedCurationRESTServices extends TokenController
                                                String          urlMarker,
                                                String          secretsStoreGUID,
                                                String          connectionName,
+                                               boolean         strictConnectionName,
                                                NameRequestBody requestBody)
     {
         final String methodName    = "deleteClientSideSecret";
@@ -608,7 +612,7 @@ public class AutomatedCurationRESTServices extends TokenController
 
             ConnectedAssetClient connectedAssetClient = instanceHandler.getConnectedAssetClient(userId, serverName, urlMarker, methodName);
 
-            Connector connector = connectedAssetClient.getConnectorForAsset(userId, secretsStoreGUID, connectionName, auditLog);
+            Connector connector = connectedAssetClient.getConnectorForAsset(userId, secretsStoreGUID, connectionName, strictConnectionName, auditLog);
 
             if (requestBody != null)
             {

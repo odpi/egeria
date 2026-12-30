@@ -9,7 +9,7 @@ The SurveyServiceAuditCode is used to define the message content for the OMRS Au
 |  |  |
 |---|---|
 | **Type of message** | Audit log messages |
-| **Number of messages** | 29 |
+| **Number of messages** | 30 |
 | **Message identifiers begin** | `SURVEY-ACTION-SERVICE-` |
 | **Java class** | `org.odpi.openmetadata.adapters.connectors.surveyaction.ffdc.SurveyServiceAuditCode` |
 | **Module** | [open-metadata-implementation/adapters/open-connectors/file-survey-connectors](../../../open-metadata-implementation/adapters/open-connectors/file-survey-connectors) |
@@ -49,6 +49,7 @@ The SurveyServiceAuditCode is used to define the message content for the OMRS Au
 | [SURVEY-ACTION-SERVICE-0028](#survey-action-service-0028) | EXCEPTION | The {0} survey action service is unable to update the Sealed classification on {1} ({2}); the {3} exception had message: {4} |
 | [SURVEY-ACTION-SERVICE-0029](#survey-action-service-0029) | INFO | The {0} survey action service has read {2} files beneath {1} and worked out content fingerprints for them and for {3} directories; {4} of the {6} elements catalogued for the directory and its content were updated and {5} files could not be read |
 | [SURVEY-ACTION-SERVICE-0030](#survey-action-service-0030) | EXCEPTION | The {0} survey action service is unable to record the content fingerprints for {1}; the {2} exception had message: {3} |
+| [SURVEY-ACTION-SERVICE-0031](#survey-action-service-0031) | ACTION | The {0} survey action service found {1} record(s) in file {2} with more values than the file's {3} column(s); the first is record {4} |
 
 ----
 
@@ -683,6 +684,28 @@ The survey continues.  Some or all of the content fingerprints are not recorded.
 **User action**
 
 Use the exception to correct the problem, then run the survey again with the contentFingerprints request parameter set to RECORD.
+
+
+----
+
+### SURVEY-ACTION-SERVICE-0031
+
+> The {0} survey action service found {1} record(s) in file {2} with more values than the file's {3} column(s); the first is record {4}
+
+|  |  |
+|---|---|
+| **Java constant** | `SurveyServiceAuditCode.CSV_RECORDS_TOO_LONG` |
+| **Severity** | ACTION - Action is required by the administrator. At a minimum, the situation needs to be investigated and if necessary, corrective action taken. |
+| **Message inserts** | `{0}`, `{1}`, `{2}`, `{3}`, `{4}` |
+| **Further reading** | <https://egeria-project.org/concepts/survey-action-service/> |
+
+**System action**
+
+The survey continues.  The extra values are ignored because there is no column name for them.  The other values in these records are included in the profile of their column.
+
+**User action**
+
+Check the records in the file, where record 1 is the first one after any column names.  There may be a delimiter at the end of the record, a value that includes the delimiter without being quoted, or a column name that is missing.
 
 
 ----

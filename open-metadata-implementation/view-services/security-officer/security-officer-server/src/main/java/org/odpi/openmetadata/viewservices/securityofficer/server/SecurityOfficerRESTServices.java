@@ -61,6 +61,7 @@ public class SecurityOfficerRESTServices extends TokenController
      * @param serverName  name of called server
      * @param platformGUID unique identifier of the platform
      * @param connectionName name of the connection to use if the asset has more than one (optional - see ResourceConnection)
+     * @param strictConnectionName should the request fail if the named connection is not available?
      * @param requestBody containing the security access control properties.
      * @return void or exceptions that occur when trying to create the connector:
      * InvalidParameterException  one of the parameters is null or invalid.
@@ -70,6 +71,7 @@ public class SecurityOfficerRESTServices extends TokenController
     public VoidResponse setUserAccount(String                 serverName,
                                        String                 platformGUID,
                                        String                 connectionName,
+                                       boolean                strictConnectionName,
                                        UserAccountRequestBody requestBody)
     {
         final String methodName = "setUserAccount";
@@ -94,7 +96,7 @@ public class SecurityOfficerRESTServices extends TokenController
 
                 OpenMetadataRootElement asset = platformHandler.getAssetByGUID(userId, platformGUID, null);
 
-                Connector connector = connectedAssetClient.getConnectorForAsset(userId, platformGUID, connectionName, auditLog);
+                Connector connector = connectedAssetClient.getConnectorForAsset(userId, platformGUID, connectionName, strictConnectionName, auditLog);
 
                 if (connector instanceof OMAGServerPlatformConnector omagServerPlatformConnector)
                 {
@@ -144,6 +146,7 @@ public class SecurityOfficerRESTServices extends TokenController
      * @param serverName  name of called server
      * @param platformGUID unique identifier of the platform
      * @param connectionName name of the connection to use if the asset has more than one (optional - see ResourceConnection)
+     * @param strictConnectionName should the request fail if the named connection is not available?
      * @param accountUserId name of the connector provider class
      * @return security access control bean or exceptions that occur when trying to create the connector:
      * InvalidParameterException  one of the parameters is null or invalid.
@@ -153,6 +156,7 @@ public class SecurityOfficerRESTServices extends TokenController
     public UserAccountResponse getUserAccount(String serverName,
                                               String platformGUID,
                                               String connectionName,
+                                              boolean strictConnectionName,
                                               String accountUserId)
     {
         final String methodName = "getUserAccount";
@@ -175,7 +179,7 @@ public class SecurityOfficerRESTServices extends TokenController
 
             OpenMetadataRootElement asset = platformHandler.getAssetByGUID(userId, platformGUID, null);
 
-            Connector     connector = connectedAssetClient.getConnectorForAsset(userId, platformGUID, connectionName, auditLog);
+            Connector     connector = connectedAssetClient.getConnectorForAsset(userId, platformGUID, connectionName, strictConnectionName, auditLog);
 
             if (connector instanceof OMAGServerPlatformConnector omagServerPlatformConnector)
             {
@@ -220,6 +224,7 @@ public class SecurityOfficerRESTServices extends TokenController
      * @param serverName  name of called server
      * @param platformGUID unique identifier of the platform
      * @param connectionName name of the connection to use if the asset has more than one (optional - see ResourceConnection)
+     * @param strictConnectionName should the request fail if the named connection is not available?
      * @param accountUserId name of the connector provider class
      * @return void or exceptions that occur when trying to create the connector:
      * InvalidParameterException  one of the parameters is null or invalid.
@@ -229,6 +234,7 @@ public class SecurityOfficerRESTServices extends TokenController
     public VoidResponse deleteUserAccount(String serverName,
                                           String platformGUID,
                                           String connectionName,
+                                          boolean strictConnectionName,
                                           String accountUserId)
     {
         final String methodName = "deleteUserAccount";
@@ -251,7 +257,7 @@ public class SecurityOfficerRESTServices extends TokenController
 
             OpenMetadataRootElement asset = platformHandler.getAssetByGUID(userId, platformGUID, null);
 
-            Connector     connector = connectedAssetClient.getConnectorForAsset(userId, platformGUID, connectionName, auditLog);
+            Connector     connector = connectedAssetClient.getConnectorForAsset(userId, platformGUID, connectionName, strictConnectionName, auditLog);
 
             if (connector instanceof OMAGServerPlatformConnector omagServerPlatformConnector)
             {
@@ -297,6 +303,7 @@ public class SecurityOfficerRESTServices extends TokenController
      * @param serverName  name of called server
      * @param platformGUID unique identifier of the platform
      * @param connectionName name of the connection to use if the asset has more than one (optional - see ResourceConnection)
+     * @param strictConnectionName should the request fail if the named connection is not available?
      * @param accountUserId user id of the account
      * @param securityListName name of the security list
      * @return void or exceptions that occur when trying to create the connector:
@@ -307,6 +314,7 @@ public class SecurityOfficerRESTServices extends TokenController
     public VoidResponse addUserToSecurityList(String serverName,
                                               String platformGUID,
                                               String connectionName,
+                                              boolean strictConnectionName,
                                               String accountUserId,
                                               String securityListName)
     {
@@ -330,7 +338,7 @@ public class SecurityOfficerRESTServices extends TokenController
 
             OpenMetadataRootElement asset = platformHandler.getAssetByGUID(userId, platformGUID, null);
 
-            Connector     connector = connectedAssetClient.getConnectorForAsset(userId, platformGUID, connectionName, auditLog);
+            Connector     connector = connectedAssetClient.getConnectorForAsset(userId, platformGUID, connectionName, strictConnectionName, auditLog);
 
             if (connector instanceof OMAGServerPlatformConnector omagServerPlatformConnector)
             {
@@ -376,6 +384,7 @@ public class SecurityOfficerRESTServices extends TokenController
      * @param serverName  name of called server
      * @param platformGUID unique identifier of the platform
      * @param connectionName name of the connection to use if the asset has more than one (optional - see ResourceConnection)
+     * @param strictConnectionName should the request fail if the named connection is not available?
      * @param accountUserId user id of the account
      * @param securityListName name of the security list
      * @return void or exceptions that occur when trying to create the connector:
@@ -386,6 +395,7 @@ public class SecurityOfficerRESTServices extends TokenController
     public VoidResponse removeUserFromSecurityList(String serverName,
                                                    String platformGUID,
                                                    String connectionName,
+                                                   boolean strictConnectionName,
                                                    String accountUserId,
                                                    String securityListName)
     {
@@ -409,7 +419,7 @@ public class SecurityOfficerRESTServices extends TokenController
 
             OpenMetadataRootElement asset = platformHandler.getAssetByGUID(userId, platformGUID, null);
 
-            Connector     connector = connectedAssetClient.getConnectorForAsset(userId, platformGUID, connectionName, auditLog);
+            Connector     connector = connectedAssetClient.getConnectorForAsset(userId, platformGUID, connectionName, strictConnectionName, auditLog);
 
             if (connector instanceof OMAGServerPlatformConnector omagServerPlatformConnector)
             {
@@ -454,6 +464,7 @@ public class SecurityOfficerRESTServices extends TokenController
      * @param serverName  name of called server
      * @param platformGUID unique identifier of the platform
      * @param connectionName name of the connection to use if the asset has more than one (optional - see ResourceConnection)
+     * @param strictConnectionName should the request fail if the named connection is not available?
      * @param userAccountStatus status of the user - or null for any status
      * @param userAccountType   type of user - or null for any type
      * @return list of matching userIds in the user directory or exceptions that occur when trying to create the connector:
@@ -464,6 +475,7 @@ public class SecurityOfficerRESTServices extends TokenController
     public NameListResponse getUserList(String            serverName,
                                         String            platformGUID,
                                         String            connectionName,
+                                        boolean           strictConnectionName,
                                         UserAccountStatus userAccountStatus,
                                         UserAccountType   userAccountType)
     {
@@ -487,7 +499,7 @@ public class SecurityOfficerRESTServices extends TokenController
 
             OpenMetadataRootElement asset = platformHandler.getAssetByGUID(userId, platformGUID, null);
 
-            Connector     connector = connectedAssetClient.getConnectorForAsset(userId, platformGUID, connectionName, auditLog);
+            Connector     connector = connectedAssetClient.getConnectorForAsset(userId, platformGUID, connectionName, strictConnectionName, auditLog);
 
             if (connector instanceof OMAGServerPlatformConnector omagServerPlatformConnector)
             {
@@ -547,6 +559,7 @@ public class SecurityOfficerRESTServices extends TokenController
      * @param serverName  name of called server
      * @param platformGUID unique identifier of the platform
      * @param connectionName name of the connection to use if the asset has more than one (optional - see ResourceConnection)
+     * @param strictConnectionName should the request fail if the named connection is not available?
      * @param requestBody containing the security access control properties.
      * @return void or exceptions that occur when trying to create the connector:
      * InvalidParameterException  one of the parameters is null or invalid.
@@ -556,6 +569,7 @@ public class SecurityOfficerRESTServices extends TokenController
     public VoidResponse setSecurityAccessControl(String                           serverName,
                                                  String                           platformGUID,
                                                  String                           connectionName,
+                                                 boolean                          strictConnectionName,
                                                  SecurityAccessControlRequestBody requestBody)
     {
         final String methodName = "setSecurityAccessControl";
@@ -580,7 +594,7 @@ public class SecurityOfficerRESTServices extends TokenController
 
                 OpenMetadataRootElement asset = platformHandler.getAssetByGUID(userId, platformGUID, null);
 
-                Connector connector = connectedAssetClient.getConnectorForAsset(userId, platformGUID, connectionName, auditLog);
+                Connector connector = connectedAssetClient.getConnectorForAsset(userId, platformGUID, connectionName, strictConnectionName, auditLog);
 
                 if (connector instanceof OMAGServerPlatformConnector omagServerPlatformConnector)
                 {
@@ -630,6 +644,7 @@ public class SecurityOfficerRESTServices extends TokenController
      * @param serverName  name of called server
      * @param platformGUID unique identifier of the platform
      * @param connectionName name of the connection to use if the asset has more than one (optional - see ResourceConnection)
+     * @param strictConnectionName should the request fail if the named connection is not available?
      * @param controlName name of the connector provider class
      * @return security access control bean or exceptions that occur when trying to create the connector:
      * InvalidParameterException  one of the parameters is null or invalid.
@@ -639,6 +654,7 @@ public class SecurityOfficerRESTServices extends TokenController
     public SecurityAccessControlResponse getSecurityAccessControl(String serverName,
                                                                   String platformGUID,
                                                                   String connectionName,
+                                                                  boolean strictConnectionName,
                                                                   String controlName)
     {
         final String methodName = "getSecurityAccessControl";
@@ -661,7 +677,7 @@ public class SecurityOfficerRESTServices extends TokenController
 
             OpenMetadataRootElement asset = platformHandler.getAssetByGUID(userId, platformGUID, null);
 
-            Connector     connector = connectedAssetClient.getConnectorForAsset(userId, platformGUID, connectionName, auditLog);
+            Connector     connector = connectedAssetClient.getConnectorForAsset(userId, platformGUID, connectionName, strictConnectionName, auditLog);
 
             if (connector instanceof OMAGServerPlatformConnector omagServerPlatformConnector)
             {
@@ -706,6 +722,7 @@ public class SecurityOfficerRESTServices extends TokenController
      * @param serverName  name of called server
      * @param platformGUID unique identifier of the platform
      * @param connectionName name of the connection to use if the asset has more than one (optional - see ResourceConnection)
+     * @param strictConnectionName should the request fail if the named connection is not available?
      * @param controlName name of the control
      * @return void or exceptions that occur when trying to create the connector:
      * InvalidParameterException  one of the parameters is null or invalid.
@@ -715,6 +732,7 @@ public class SecurityOfficerRESTServices extends TokenController
     public VoidResponse deleteSecurityAccessControl(String serverName,
                                                     String platformGUID,
                                                     String connectionName,
+                                                    boolean strictConnectionName,
                                                     String controlName)
     {
         final String methodName = "deleteSecurityAccessControl";
@@ -737,7 +755,7 @@ public class SecurityOfficerRESTServices extends TokenController
 
             OpenMetadataRootElement asset = platformHandler.getAssetByGUID(userId, platformGUID, null);
 
-            Connector     connector = connectedAssetClient.getConnectorForAsset(userId, platformGUID, connectionName, auditLog);
+            Connector     connector = connectedAssetClient.getConnectorForAsset(userId, platformGUID, connectionName, strictConnectionName, auditLog);
 
             if (connector instanceof OMAGServerPlatformConnector omagServerPlatformConnector)
             {

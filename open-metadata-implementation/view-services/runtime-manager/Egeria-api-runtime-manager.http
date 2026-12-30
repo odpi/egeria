@@ -90,6 +90,7 @@ Content-Type: application/json
 # @name getPlatformReport
 # Returns details about the running platform.
 # @param connectionName name of the connection to use if the asset has more than one (optional query parameter)
+# @param strictConnectionName should the request fail if the named connection is not available? (optional query parameter, default is false)
 
 GET {{baseURL}}/servers/{{viewServer}}/api/open-metadata/runtime-manager/platforms/{{platformGUID}}/report
 Authorization: Bearer {{token}}
@@ -103,6 +104,7 @@ Content-Type: application/json
 ###
 # @name Get Connector Type (for any connector)
 # @param connectionName name of the connection to use if the asset has more than one (optional query parameter)
+# @param strictConnectionName should the request fail if the named connection is not available? (optional query parameter, default is false)
 GET {{baseURL}}/servers/{{viewServer}}/api/open-metadata/runtime-manager/platforms/{{platformGUID}}/connector-types/{{javaClassName}}
 Authorization: Bearer {{token}}
 
@@ -249,6 +251,7 @@ Content-Type: application/json
 # Returns details about the running OMAG server.
 # https://egeria-project.org/concepts/omag-server/
 # @param connectionName name of the connection to use if the asset has more than one (optional query parameter)
+# @param strictConnectionName should the request fail if the named connection is not available? (optional query parameter, default is false)
 GET {{baseURL}}/servers/{{viewServer}}/api/open-metadata/runtime-manager/omag-servers/{{serverGUID}}/instance/report
 Authorization: Bearer {{token}}
 Content-Type: application/json
@@ -263,6 +266,7 @@ Content-Type: application/json
 # @name activateWithStoredConfig
 # Activate the Open Metadata and Governance (OMAG) server using the configuration document stored for this server.
 # @param connectionName name of the connection to use if the asset has more than one (optional query parameter)
+# @param strictConnectionName should the request fail if the named connection is not available? (optional query parameter, default is false)
 
 POST {{baseURL}}/servers/{{viewServer}}/api/open-metadata/runtime-manager/omag-servers/{{serverGUID}}/instance
 Authorization: Bearer {{token}}
@@ -272,6 +276,7 @@ Content-Type: application/json
 # @name shutdownServer
 # Temporarily shutdown the named OMAG server.  This server can be restarted as a later time.
 # @param connectionName name of the connection to use if the asset has more than one (optional query parameter)
+# @param strictConnectionName should the request fail if the named connection is not available? (optional query parameter, default is false)
 
 DELETE {{baseURL}}/servers/{{viewServer}}/api/open-metadata/runtime-manager/omag-servers/{{serverGUID}}/instance
 Authorization: Bearer {{token}}
@@ -281,6 +286,7 @@ Content-Type: application/json
 # @name shutdownAndUnregisterServer
 # Permanently deactivate any active servers and unregister from any cohorts.
 # @param connectionName name of the connection to use if the asset has more than one (optional query parameter)
+# @param strictConnectionName should the request fail if the named connection is not available? (optional query parameter, default is false)
 
 DELETE {{baseURL}}/servers/{{viewServer}}/api/open-metadata/runtime-manager/omag-servers/{{serverGUID}}
 Authorization: Bearer {{token}}
@@ -297,6 +303,7 @@ Content-Type: application/json
 # @name getConfigurationProperties
 # Retrieve the configuration properties of the named integration connector running in the integration daemon.
 # @param connectionName name of the connection to use if the asset has more than one (optional query parameter)
+# @param strictConnectionName should the request fail if the named connection is not available? (optional query parameter, default is false)
 GET {{baseURL}}/servers/{{viewServer}}/api/open-metadata/runtime-manager/integration-daemons/{{serverGUID}}/integration-connectors/{{connectorName}}/configuration-properties
 Authorization: Bearer {{token}}
 
@@ -305,6 +312,7 @@ Authorization: Bearer {{token}}
 # Update the configuration properties of the integration connectors, or specific integration connector if a connector name is supplied.  This update is in memory and will not persist over a server restart.
 # mergeUpdate indicates whether properties should be over-written or completely replace existing properties.
 # @param connectionName name of the connection to use if the asset has more than one (optional query parameter)
+# @param strictConnectionName should the request fail if the named connection is not available? (optional query parameter, default is false)
 POST {{baseURL}}/servers/{{viewServer}}/api/open-metadata/runtime-manager/integration-daemons/{{serverGUID}}/integration-connectors/configuration-properties
 Authorization: Bearer {{token}}
 Content-Type: application/json
@@ -323,6 +331,7 @@ Content-Type: application/json
 # @name updateEndpointNetworkAddress
 # Update the endpoint network address for a specific integration connector.  This update is in memory and will not persist over a server restart.
 # @param connectionName name of the connection to use if the asset has more than one (optional query parameter)
+# @param strictConnectionName should the request fail if the named connection is not available? (optional query parameter, default is false)
 POST {{baseURL}}/servers/{{viewServer}}/api/open-metadata/runtime-manager/integration-daemons/{{serverGUID}}/integration-connectors/{{connectorName}}/endpoint-network-address
 Authorization: Bearer {{token}}
 Content-Type: application/json
@@ -337,6 +346,7 @@ Content-Type: application/json
 # @name updateConnectorConnection
 # Update the connection for a specific integration connector.  This update is in memory and will not persist over a server restart.
 # @param connectionName name of the connection to use if the asset has more than one (optional query parameter)
+# @param strictConnectionName should the request fail if the named connection is not available? (optional query parameter, default is false)
 POST {{baseURL}}/servers/{{viewServer}}/api/open-metadata/runtime-manager/integration-daemons/{{serverGUID}}/integration-connectors/{{connectorName}}/connection
 Authorization: Bearer {{token}}
 Content-Type: application/json
@@ -350,6 +360,7 @@ Content-Type: application/json
 # @name refreshConnectors
 # Issue a refresh() request on all connectors running in the integration daemon, or a specific connector if the connector name is specified.
 # @param connectionName name of the connection to use if the asset has more than one (optional query parameter)
+# @param strictConnectionName should the request fail if the named connection is not available? (optional query parameter, default is false)
 POST {{baseURL}}/servers/{{viewServer}}/api/open-metadata/runtime-manager/integration-daemons/{{serverGUID}}/integration-connectors/refresh
 Authorization: Bearer {{token}}
 Content-Type: application/json
@@ -365,6 +376,7 @@ Content-Type: application/json
 # Restart all connectors running in the integration daemon, or restart a specific connector if the connector name is specified.
 # Request body is optional.
 # @param connectionName name of the connection to use if the asset has more than one (optional query parameter)
+# @param strictConnectionName should the request fail if the named connection is not available? (optional query parameter, default is false)
 POST {{baseURL}}/servers/{{viewServer}}/api/open-metadata/runtime-manager/integration-daemons/{{serverGUID}}/integration-connectors/restart
 Authorization: Bearer {{token}}
 Content-Type: application/json
@@ -383,6 +395,7 @@ Content-Type: application/json
 # integration daemon is initializing.  This request just ensures that the latest configuration " +
 # is in use. See https://egeria-project.org/concepts/integration-group/
 # @param connectionName name of the connection to use if the asset has more than one (optional query parameter)
+# @param strictConnectionName should the request fail if the named connection is not available? (optional query parameter, default is false)
 GET {{baseURL}}/servers/{{viewServer}}/api/open-metadata/runtime-manager/integration-daemons/{{serverGUID}}/integration-groups/{{integrationGroupName}}/refresh-config
 Authorization: Bearer {{token}}
 
@@ -393,6 +406,7 @@ Authorization: Bearer {{token}}
 # Pass an open lineage event to the integration daemon.  The event (in OpenLineage RunEvent format) is the request body.
 # It will pass it on to the integration connectors that have registered a listener for open lineage events.
 # @param connectionName name of the connection to use if the asset has more than one (optional query parameter)
+# @param strictConnectionName should the request fail if the named connection is not available? (optional query parameter, default is false)
 POST {{baseURL}}/servers/{{viewServer}}/api/open-metadata/runtime-manager/integration-daemons/{{serverGUID}}/open-lineage-events/publish-event
 Authorization: Bearer {{token}}
 Content-Type: application/json
@@ -415,13 +429,27 @@ Content-Type: application/json
 ###
 # @name publishOpenLineageEventString
 # Pass an open lineage event, expressed as a raw JSON string, to the integration daemon.  It will pass it on to the
-# integration connectors that have registered a listener for open lineage events.
+# integration connectors that have registered a listener for open lineage events.  The request body is the event itself:
+# it is passed on exactly as it is received, so it must not be quoted or wrapped in another object.
 # @param connectionName name of the connection to use if the asset has more than one (optional query parameter)
+# @param strictConnectionName should the request fail if the named connection is not available? (optional query parameter, default is false)
 POST {{baseURL}}/servers/{{viewServer}}/api/open-metadata/runtime-manager/integration-daemons/{{serverGUID}}/open-lineage-events/publish-event-string
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
-"{ \"eventType\": \"START\", \"eventTime\": \"{{$isoTimestamp}}\", \"producer\": \"add producer URI here\", \"run\": { \"runId\": \"add run id here\" }, \"job\": { \"namespace\": \"add job namespace here\", \"name\": \"add job name here\" } }"
+{
+  "eventType" : "START",
+  "eventTime" : "{{$isoTimestamp}}",
+  "producer" : "add producer URI here",
+  "schemaURL" : "https://openlineage.io/spec/1-0-5/OpenLineage.json#/$defs/RunEvent",
+  "run" : {
+    "runId" : "add run id here"
+  },
+  "job" : {
+    "namespace" : "add job namespace here",
+    "name" : "add job name here"
+  }
+}
 
 
 ###
@@ -437,6 +465,7 @@ Content-Type: application/json
 # governance server is initializing.  This request just ensures that the latest configuration
 # is in use. See https://egeria-project.org/concepts/governance-engine-definition/
 # @param connectionName name of the connection to use if the asset has more than one (optional query parameter)
+# @param strictConnectionName should the request fail if the named connection is not available? (optional query parameter, default is false)
 GET {{baseURL}}/servers/{{viewServer}}/api/open-metadata/runtime-manager/engine-hosts/{{serverGUID}}/governance-engines/{{governanceEngineName}}/refresh-config
 Authorization: Bearer {{token}}
 
@@ -448,6 +477,7 @@ Authorization: Bearer {{token}}
 # governance server is initializing.  This request just ensures that the latest configuration
 # is in use. See https://egeria-project.org/concepts/governance-engine-definition/
 # @param connectionName name of the connection to use if the asset has more than one (optional query parameter)
+# @param strictConnectionName should the request fail if the named connection is not available? (optional query parameter, default is false)
 GET {{baseURL}}/servers/{{viewServer}}/api/open-metadata/runtime-manager/engine-hosts/{{serverGUID}}/governance-engines/refresh-config
 Authorization: Bearer {{token}}
 
@@ -471,6 +501,7 @@ Authorization: Bearer {{token}}
 # that is stored in the namrd file.  It can be used with OMAG servers that are of type Open Metadata Store.
 # https://egeria-project.org/concepts/open-metadata-archives/
 # @param connectionName name of the connection to use if the asset has more than one (optional query parameter)
+# @param strictConnectionName should the request fail if the named connection is not available? (optional query parameter, default is false)
 POST {{baseURL}}/servers/{{viewServer}}/api/open-metadata/runtime-manager/omag-servers/{{serverGUID}}/instance/load/open-metadata-archives/file
 Authorization: Bearer {{token}}
 Content-Type: text/plain
@@ -480,6 +511,7 @@ content-packs/CocoComboArchive.omarchive
 ###
 # @name addOpenMetadataArchiveContent
 # @param connectionName name of the connection to use if the asset has more than one (optional query parameter)
+# @param strictConnectionName should the request fail if the named connection is not available? (optional query parameter, default is false)
 POST {{baseURL}}/servers/{{viewServer}}/api/open-metadata/runtime-manager/omag-servers/{{serverGUID}}/instance/load/open-metadata-archives/archive-content
 Authorization: Bearer {{token}}
 Content-Type: application/json
@@ -842,6 +874,7 @@ Content-Type: application/json
 # If the server has already registered in the past, it sends a reregistration request.
 # See https://egeria-project.org/concepts/cohort-member/
 # @param connectionName name of the connection to use if the asset has more than one (optional query parameter)
+# @param strictConnectionName should the request fail if the named connection is not available? (optional query parameter, default is false)
 POST {{baseURL}}/servers/{{viewServer}}/api/open-metadata/runtime-manager/cohort-members/{{serverGUID}}/cohorts/{{cohortName}}/connect
 Authorization: Bearer {{token}}
 
@@ -854,6 +887,7 @@ Authorization: Bearer {{token}}
 # If the server has already registered in the past, it sends a reregistration request.
 # See https://egeria-project.org/concepts/cohort-member/
 # @param connectionName name of the connection to use if the asset has more than one (optional query parameter)
+# @param strictConnectionName should the request fail if the named connection is not available? (optional query parameter, default is false)
 GET {{baseURL}}/servers/{{viewServer}}/api/open-metadata/runtime-manager/cohort-members/{{serverGUID}}/cohorts/{{cohortName}}/connect
 Authorization: Bearer {{token}}
 
@@ -863,6 +897,7 @@ Authorization: Bearer {{token}}
 # Disconnect communications from a specific cohort.
 # See https://egeria-project.org/concepts/cohort-member/
 # @param connectionName name of the connection to use if the asset has more than one (optional query parameter)
+# @param strictConnectionName should the request fail if the named connection is not available? (optional query parameter, default is false)
 POST {{baseURL}}/servers/{{viewServer}}/api/open-metadata/runtime-manager/cohort-members/{{serverGUID}}/cohorts/{{cohortName}}/disconnect
 Authorization: Bearer {{token}}
 
@@ -872,6 +907,7 @@ Authorization: Bearer {{token}}
 # Disconnect communications from a specific cohort.
 # See https://egeria-project.org/concepts/cohort-member/
 # @param connectionName name of the connection to use if the asset has more than one (optional query parameter)
+# @param strictConnectionName should the request fail if the named connection is not available? (optional query parameter, default is false)
 GET {{baseURL}}/servers/{{viewServer}}/api/open-metadata/runtime-manager/cohort-members/{{serverGUID}}/cohorts/{{cohortName}}/disconnect
 Authorization: Bearer {{token}}
 
@@ -881,6 +917,7 @@ Authorization: Bearer {{token}}
 # Unregister from a specific cohort and disconnect from cohort communications.
 # See https://egeria-project.org/concepts/cohort-member/
 # @param connectionName name of the connection to use if the asset has more than one (optional query parameter)
+# @param strictConnectionName should the request fail if the named connection is not available? (optional query parameter, default is false)
 POST {{baseURL}}/servers/{{viewServer}}/api/open-metadata/runtime-manager/cohort-members/{{serverGUID}}/cohorts/{{cohortName}}/unregister
 Authorization: Bearer {{token}}
 
@@ -890,6 +927,7 @@ Authorization: Bearer {{token}}
 # Unregister from a specific cohort and disconnect from cohort communications.
 # See https://egeria-project.org/concepts/cohort-member/
 # @param connectionName name of the connection to use if the asset has more than one (optional query parameter)
+# @param strictConnectionName should the request fail if the named connection is not available? (optional query parameter, default is false)
 GET {{baseURL}}/servers/{{viewServer}}/api/open-metadata/runtime-manager/cohort-members/{{serverGUID}}/cohorts/{{cohortName}}/unregister
 Authorization: Bearer {{token}}
 

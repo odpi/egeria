@@ -2,6 +2,9 @@
 /* Copyright Contributors to the ODPi Egeria project. */
 package org.odpi.openmetadata.openlineagefvt;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import io.openlineage.client.OpenLineageClientUtils;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -11,8 +14,11 @@ import java.io.File;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.time.Instant;
+import java.time.OffsetDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.UUID;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -58,6 +64,32 @@ public class OpenLineageFilePublisherFVT
         assertTrue(stored.contains(runId.toString()), "The stored event should be the raw event that was published");
         assertTrue(stored.contains(OpenLineageEventFactory.JOB_DESCRIPTION), "The stored event should keep the facets that were published");
         assertTrue(stored.length() >= json.length() - 2, "The stored event should not be truncated");
+    }
+
+
+    /**
+     * Publish an event as a bean from the OpenLineage library, as Runtime Manager's publish-event request does, and
+     * check that the connectors receive its times as ISO-8601 strings.  They used to receive numbers, and so the
+     * PostgreSQL log store could not store the event.
+     *
+     * @throws Exception test failure
+     */
+    @Test
+    @DisplayName("An event published as an OpenLineage library bean keeps its times")
+    void eventBeanKeepsItsTimes() throws Exception
+    {
+        UUID    runId     = UUID.randomUUID();
+        Instant eventTime = Instant.now().truncatedTo(ChronoUnit.MILLIS);
+        String  json      = OpenLineageEventFactory.toJSON(OpenLineageEventFactory.runEvent("START", eventTime, runId, JOB_NAME));
+
+        OMAGPlatformExtension.getIntegrationDaemonClient().publishOpenLineageEvent(OpenLineageClientUtils.runEventFromJson(json));
+
+        OpenLineageFvtTestSupport.waitFor("the event for run " + runId + " to be written under " + LOG_STORE.getAbsolutePath(), () -> findEventFile(LOG_STORE, runId.toString()) != null);
+
+        JsonNode stored = new ObjectMapper().readTree(findEventFile(LOG_STORE, runId.toString()));
+
+        assertTrue(stored.get("eventTime").isTextual(), "The event time should be a string: " + stored);
+        assertEquals(eventTime, OffsetDateTime.parse(stored.get("eventTime").asText()).toInstant());
     }
 
 

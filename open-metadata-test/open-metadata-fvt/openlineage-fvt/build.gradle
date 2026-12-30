@@ -58,10 +58,9 @@ dependencies {
     testImplementation project(':open-metadata-implementation:governance-server-services:integration-daemon-services:integration-daemon-services-api')
     testImplementation project(':open-metadata-implementation:governance-server-services:integration-daemon-services:integration-daemon-services-client')
     /*
-     * The daemon client's publishOpenLineageEvent has an overload taking the OpenLineage Java client's event type,
-     * so that type must be resolvable when the String overload is called.
+     * The daemon client's publishOpenLineageEvent has an overload taking the OpenLineage Java client's event type.
      */
-    testCompileOnly 'io.openlineage:openlineage-java'
+    testImplementation 'io.openlineage:openlineage-java'
     testImplementation project(':open-metadata-implementation:access-services:omf-metadata-management:omf-metadata-client')
     testImplementation project(':open-metadata-implementation:governance-server-services:engine-host-services:engine-host-services-api')
     testImplementation project(':open-metadata-implementation:governance-server-services:engine-host-services:engine-host-services-client')

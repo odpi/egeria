@@ -326,6 +326,7 @@ public class AssetCatalogRESTServices extends TokenController
      * @param serverName name of called server
      * @param serverGUID unique identifier of the integration daemon's software server asset
      * @param connectionName name of the connection to use if the asset has more than one (optional - see ResourceConnection)
+     * @param strictConnectionName should the request fail if the named connection is not available?
      * @param document DCAT document in JSON-LD format
      * @return void or
      *  InvalidParameterException  one of the parameters is null or invalid.
@@ -335,6 +336,7 @@ public class AssetCatalogRESTServices extends TokenController
     public VoidResponse publishDcatDocument(String serverName,
                                             String serverGUID,
                                             String connectionName,
+                                            boolean strictConnectionName,
                                             String document)
     {
         final String methodName = "publishDcatDocument";
@@ -354,7 +356,7 @@ public class AssetCatalogRESTServices extends TokenController
 
             ConnectedAssetClient handler = instanceHandler.getConnectedAssetClient(userId, serverName, methodName);
 
-            Connector connector = handler.getConnectorForAsset(userId, serverGUID, connectionName, auditLog);
+            Connector connector = handler.getConnectorForAsset(userId, serverGUID, connectionName, strictConnectionName, auditLog);
 
             if (connector instanceof IntegrationDaemonConnector integrationDaemonConnector)
             {

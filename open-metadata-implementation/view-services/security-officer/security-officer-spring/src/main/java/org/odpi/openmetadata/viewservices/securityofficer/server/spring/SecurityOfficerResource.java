@@ -50,6 +50,7 @@ public class SecurityOfficerResource
      * @param serverName  name of called server
      * @param platformGUID unique identifier of the platform
      * @param connectionName name of the connection to use if the asset has more than one (optional - see ResourceConnection)
+     * @param strictConnectionName should the request fail if the named connection is not available?
      * @param requestBody requestBody used to create and configure the connector that performs platform security
      * @return void response
      */
@@ -64,9 +65,10 @@ public class SecurityOfficerResource
     public VoidResponse setUserAccount(@PathVariable String serverName,
                                        @PathVariable String platformGUID,
                                        @RequestParam(required = false) String connectionName,
+                                       @RequestParam(required = false, defaultValue = "false") boolean strictConnectionName,
                                        @RequestBody(required = false) UserAccountRequestBody requestBody)
     {
-        return restAPI.setUserAccount(serverName, platformGUID, connectionName, requestBody);
+        return restAPI.setUserAccount(serverName, platformGUID, connectionName, strictConnectionName, requestBody);
     }
 
 
@@ -77,6 +79,7 @@ public class SecurityOfficerResource
      * @param serverName  name of called server
      * @param platformGUID unique identifier of the platform
      * @param connectionName name of the connection to use if the asset has more than one (optional - see ResourceConnection)
+     * @param strictConnectionName should the request fail if the named connection is not available?
      * @param accountUserId    user id of the account
      * @return user account response
      */
@@ -92,9 +95,10 @@ public class SecurityOfficerResource
     public UserAccountResponse getUserAccount(@PathVariable String serverName,
                                               @PathVariable String platformGUID,
                                               @RequestParam(required = false) String connectionName,
+                                              @RequestParam(required = false, defaultValue = "false") boolean strictConnectionName,
                                               @PathVariable String accountUserId)
     {
-        return restAPI.getUserAccount(serverName, platformGUID, connectionName, accountUserId);
+        return restAPI.getUserAccount(serverName, platformGUID, connectionName, strictConnectionName, accountUserId);
     }
 
 
@@ -104,6 +108,7 @@ public class SecurityOfficerResource
      * @param serverName  name of called server
      * @param platformGUID unique identifier of the platform
      * @param connectionName name of the connection to use if the asset has more than one (optional - see ResourceConnection)
+     * @param strictConnectionName should the request fail if the named connection is not available?
      * @param accountUserId    user id of the account
      * @return void response
      */
@@ -118,9 +123,10 @@ public class SecurityOfficerResource
     public  VoidResponse deleteUserAccount(@PathVariable String serverName,
                                            @PathVariable String platformGUID,
                                            @RequestParam(required = false) String connectionName,
+                                           @RequestParam(required = false, defaultValue = "false") boolean strictConnectionName,
                                            @PathVariable String accountUserId)
     {
-        return restAPI.deleteUserAccount(serverName, platformGUID, connectionName, accountUserId);
+        return restAPI.deleteUserAccount(serverName, platformGUID, connectionName, strictConnectionName, accountUserId);
     }
 
 
@@ -132,6 +138,7 @@ public class SecurityOfficerResource
      * @param serverName  name of called server
      * @param platformGUID unique identifier of the platform
      * @param connectionName name of the connection to use if the asset has more than one (optional - see ResourceConnection)
+     * @param strictConnectionName should the request fail if the named connection is not available?
      * @param accountUserId    user id of the account
      * @param securityListName name of the security list
      * @return void response
@@ -147,10 +154,11 @@ public class SecurityOfficerResource
     public VoidResponse addUserToSecurityList(@PathVariable String serverName,
                                               @PathVariable String platformGUID,
                                               @RequestParam(required = false) String connectionName,
+                                              @RequestParam(required = false, defaultValue = "false") boolean strictConnectionName,
                                               @PathVariable String accountUserId,
                                               @PathVariable String securityListName)
     {
-        return restAPI.addUserToSecurityList(serverName, platformGUID, connectionName, accountUserId, securityListName);
+        return restAPI.addUserToSecurityList(serverName, platformGUID, connectionName, strictConnectionName, accountUserId, securityListName);
     }
 
 
@@ -162,6 +170,7 @@ public class SecurityOfficerResource
      * @param serverName  name of called server
      * @param platformGUID unique identifier of the platform
      * @param connectionName name of the connection to use if the asset has more than one (optional - see ResourceConnection)
+     * @param strictConnectionName should the request fail if the named connection is not available?
      * @param accountUserId    user id of the account
      * @param securityListName name of the security list
      * @return void response
@@ -177,10 +186,11 @@ public class SecurityOfficerResource
     public VoidResponse removeUserFromSecurityList(@PathVariable String serverName,
                                                    @PathVariable String platformGUID,
                                                    @RequestParam(required = false) String connectionName,
+                                                   @RequestParam(required = false, defaultValue = "false") boolean strictConnectionName,
                                                    @PathVariable String accountUserId,
                                                    @PathVariable String securityListName)
     {
-        return restAPI.removeUserFromSecurityList(serverName, platformGUID, connectionName, accountUserId, securityListName);
+        return restAPI.removeUserFromSecurityList(serverName, platformGUID, connectionName, strictConnectionName, accountUserId, securityListName);
     }
 
 
@@ -192,6 +202,7 @@ public class SecurityOfficerResource
      * @param serverName  name of called server
      * @param platformGUID unique identifier of the platform
      * @param connectionName name of the connection to use if the asset has more than one (optional - see ResourceConnection)
+     * @param strictConnectionName should the request fail if the named connection is not available?
      * @param requestBody requestBody used to create and configure the connector that performs platform security
      * @return void response
      */
@@ -206,9 +217,10 @@ public class SecurityOfficerResource
     public VoidResponse setSecurityAccessControl(@PathVariable String serverName,
                                                  @PathVariable String platformGUID,
                                                  @RequestParam(required = false) String connectionName,
+                                                 @RequestParam(required = false, defaultValue = "false") boolean strictConnectionName,
                                                  @RequestBody(required = false) SecurityAccessControlRequestBody requestBody)
     {
-        return restAPI.setSecurityAccessControl(serverName, platformGUID, connectionName, requestBody);
+        return restAPI.setSecurityAccessControl(serverName, platformGUID, connectionName, strictConnectionName, requestBody);
     }
 
 
@@ -219,6 +231,7 @@ public class SecurityOfficerResource
      * @param serverName  name of called server
      * @param platformGUID unique identifier of the platform
      * @param connectionName name of the connection to use if the asset has more than one (optional - see ResourceConnection)
+     * @param strictConnectionName should the request fail if the named connection is not available?
      * @param controlName    name of the control
      * @return user account response
      */
@@ -234,9 +247,10 @@ public class SecurityOfficerResource
     public SecurityAccessControlResponse getSecurityAccessControl(@PathVariable String serverName,
                                                                   @PathVariable String platformGUID,
                                                                   @RequestParam(required = false) String connectionName,
+                                                                  @RequestParam(required = false, defaultValue = "false") boolean strictConnectionName,
                                                                   @PathVariable String controlName)
     {
-        return restAPI.getSecurityAccessControl(serverName, platformGUID, connectionName, controlName);
+        return restAPI.getSecurityAccessControl(serverName, platformGUID, connectionName, strictConnectionName, controlName);
     }
 
 
@@ -246,6 +260,7 @@ public class SecurityOfficerResource
      * @param serverName  name of called server
      * @param platformGUID unique identifier of the platform
      * @param connectionName name of the connection to use if the asset has more than one (optional - see ResourceConnection)
+     * @param strictConnectionName should the request fail if the named connection is not available?
      * @param controlName    name of the control
      * @return void response
      */
@@ -260,9 +275,10 @@ public class SecurityOfficerResource
     public  VoidResponse deleteSecurityAccessControl(@PathVariable String serverName,
                                                      @PathVariable String platformGUID,
                                                      @RequestParam(required = false) String connectionName,
+                                                     @RequestParam(required = false, defaultValue = "false") boolean strictConnectionName,
                                                      @PathVariable String controlName)
     {
-        return restAPI.deleteSecurityAccessControl(serverName, platformGUID, connectionName, controlName);
+        return restAPI.deleteSecurityAccessControl(serverName, platformGUID, connectionName, strictConnectionName, controlName);
     }
 
 
@@ -272,6 +288,7 @@ public class SecurityOfficerResource
      * @param serverName  name of called server
      * @param platformGUID unique identifier of the platform
      * @param connectionName name of the connection to use if the asset has more than one (optional - see ResourceConnection)
+     * @param strictConnectionName should the request fail if the named connection is not available?
      * @param status status of the user - or null for any status
      * @param type   type of user - or null for any type
      * @return list of matching userIds in the user directory
@@ -287,10 +304,11 @@ public class SecurityOfficerResource
     public NameListResponse getUserList(@PathVariable String serverName,
                                         @PathVariable String platformGUID,
                                         @RequestParam(required = false) String connectionName,
+                                        @RequestParam(required = false, defaultValue = "false") boolean strictConnectionName,
                                         @RequestParam(required = false) UserAccountStatus status,
                                         @RequestParam(required = false) UserAccountType type)
     {
-        return restAPI.getUserList(serverName, platformGUID, connectionName, status, type);
+        return restAPI.getUserList(serverName, platformGUID, connectionName, strictConnectionName, status, type);
     }
 
 

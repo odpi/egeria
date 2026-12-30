@@ -715,6 +715,7 @@ public class ProductManagerRESTServices extends TokenController
      * @param serverName name of called server
      * @param serverGUID unique identifier of the integration daemon's software server asset
      * @param connectionName name of the connection to use if the asset has more than one (optional - see ResourceConnection)
+     * @param strictConnectionName should the request fail if the named connection is not available?
      * @param methodName calling method
      * @param action publishing action
      * @return void or exception
@@ -722,6 +723,7 @@ public class ProductManagerRESTServices extends TokenController
     private VoidResponse publishToIntegrationDaemon(String                  serverName,
                                                     String                  serverGUID,
                                                     String                  connectionName,
+                                                    boolean                 strictConnectionName,
                                                     String                  methodName,
                                                     IntegrationDaemonAction action)
     {
@@ -740,7 +742,7 @@ public class ProductManagerRESTServices extends TokenController
 
             ConnectedAssetClient handler = instanceHandler.getConnectedAssetClient(userId, serverName, methodName);
 
-            Connector connector = handler.getConnectorForAsset(userId, serverGUID, connectionName, auditLog);
+            Connector connector = handler.getConnectorForAsset(userId, serverGUID, connectionName, strictConnectionName, auditLog);
 
             if (connector instanceof IntegrationDaemonConnector integrationDaemonConnector)
             {
@@ -775,6 +777,7 @@ public class ProductManagerRESTServices extends TokenController
      * @param serverName name of called server
      * @param serverGUID unique identifier of the integration daemon's software server asset
      * @param connectionName name of the connection to use if the asset has more than one (optional - see ResourceConnection)
+     * @param strictConnectionName should the request fail if the named connection is not available?
      * @param document data contract to publish
      * @return void or
      *  InvalidParameterException  one of the parameters is null or invalid.
@@ -784,11 +787,12 @@ public class ProductManagerRESTServices extends TokenController
     public VoidResponse publishDataContract(String serverName,
                                             String serverGUID,
                                             String connectionName,
+                                            boolean strictConnectionName,
                                             String document)
     {
         final String methodName = "publishDataContract";
 
-        return publishToIntegrationDaemon(serverName, serverGUID, connectionName, methodName, connector -> connector.publishDataContract(document));
+        return publishToIntegrationDaemon(serverName, serverGUID, connectionName, strictConnectionName, methodName, connector -> connector.publishDataContract(document));
     }
 
 
@@ -798,6 +802,7 @@ public class ProductManagerRESTServices extends TokenController
      * @param serverName name of called server
      * @param serverGUID unique identifier of the integration daemon's software server asset
      * @param connectionName name of the connection to use if the asset has more than one (optional - see ResourceConnection)
+     * @param strictConnectionName should the request fail if the named connection is not available?
      * @param dataContract data contract to publish
      * @return void or
      *  InvalidParameterException  one of the parameters is null or invalid.
@@ -807,11 +812,12 @@ public class ProductManagerRESTServices extends TokenController
     public VoidResponse publishDataContract(String       serverName,
                                             String       serverGUID,
                                             String       connectionName,
+                                            boolean      strictConnectionName,
                                             DataContract dataContract)
     {
         final String methodName = "publishDataContract(bean)";
 
-        return publishToIntegrationDaemon(serverName, serverGUID, connectionName, methodName, connector -> connector.publishDataContract(dataContract));
+        return publishToIntegrationDaemon(serverName, serverGUID, connectionName, strictConnectionName, methodName, connector -> connector.publishDataContract(dataContract));
     }
 
 
@@ -821,6 +827,7 @@ public class ProductManagerRESTServices extends TokenController
      * @param serverName name of called server
      * @param serverGUID unique identifier of the integration daemon's software server asset
      * @param connectionName name of the connection to use if the asset has more than one (optional - see ResourceConnection)
+     * @param strictConnectionName should the request fail if the named connection is not available?
      * @param document data product to publish
      * @return void or
      *  InvalidParameterException  one of the parameters is null or invalid.
@@ -830,11 +837,12 @@ public class ProductManagerRESTServices extends TokenController
     public VoidResponse publishDataProduct(String serverName,
                                            String serverGUID,
                                            String connectionName,
+                                           boolean strictConnectionName,
                                            String document)
     {
         final String methodName = "publishDataProduct";
 
-        return publishToIntegrationDaemon(serverName, serverGUID, connectionName, methodName, connector -> connector.publishDataProduct(document));
+        return publishToIntegrationDaemon(serverName, serverGUID, connectionName, strictConnectionName, methodName, connector -> connector.publishDataProduct(document));
     }
 
 
@@ -844,6 +852,7 @@ public class ProductManagerRESTServices extends TokenController
      * @param serverName name of called server
      * @param serverGUID unique identifier of the integration daemon's software server asset
      * @param connectionName name of the connection to use if the asset has more than one (optional - see ResourceConnection)
+     * @param strictConnectionName should the request fail if the named connection is not available?
      * @param dataProduct data product to publish
      * @return void or
      *  InvalidParameterException  one of the parameters is null or invalid.
@@ -853,11 +862,12 @@ public class ProductManagerRESTServices extends TokenController
     public VoidResponse publishDataProduct(String      serverName,
                                            String      serverGUID,
                                            String      connectionName,
+                                           boolean     strictConnectionName,
                                            DataProduct dataProduct)
     {
         final String methodName = "publishDataProduct(bean)";
 
-        return publishToIntegrationDaemon(serverName, serverGUID, connectionName, methodName, connector -> connector.publishDataProduct(dataProduct));
+        return publishToIntegrationDaemon(serverName, serverGUID, connectionName, strictConnectionName, methodName, connector -> connector.publishDataProduct(dataProduct));
     }
 
 

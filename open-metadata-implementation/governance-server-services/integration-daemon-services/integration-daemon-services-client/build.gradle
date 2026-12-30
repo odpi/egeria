@@ -14,10 +14,20 @@ dependencies {
     implementation 'org.springframework:spring-core'
     compileOnly 'com.fasterxml.jackson.core:jackson-annotations'
     implementation 'io.openlineage:openlineage-java'
+    testImplementation 'org.testng:testng'
+    testImplementation 'com.fasterxml.jackson.core:jackson-databind'
+    testRuntimeOnly project(':open-metadata-implementation:adapters:open-connectors:rest-client-connectors:jdk-rest-client-connector')
+    testRuntimeOnly project(':open-metadata-implementation:adapters:authentication-plugins:http-helper')
+    testRuntimeOnly project(':open-metadata-implementation:user-security:token-manager')
 }
 
 description = 'Integration Daemon Services Client-side'
 
 java {
     withJavadocJar()
+}
+
+test {
+    useTestNG()
+    scanForTestClasses = false
 }

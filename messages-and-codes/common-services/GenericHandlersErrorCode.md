@@ -9,12 +9,11 @@ The GenericHandlersErrorCode is used to define first failure data capture (FFDC)
 |  |  |
 |---|---|
 | **Type of message** | Exception messages |
-| **Number of messages** | 31 |
+| **Number of messages** | 32 |
 | **Message identifiers begin** | `OMAG-GENERIC-HANDLERS-` |
 | **Java class** | `org.odpi.openmetadata.commonservices.generichandlers.ffdc.GenericHandlersErrorCode` |
 | **Module** | [open-metadata-implementation/common-services/generic-handlers](../../open-metadata-implementation/common-services/generic-handlers) |
 | **Source** | [GenericHandlersErrorCode.java](../../open-metadata-implementation/common-services/generic-handlers/src/main/java/org/odpi/openmetadata/commonservices/generichandlers/ffdc/GenericHandlersErrorCode.java) |
-| **Further reading** | <https://egeria-project.org/services/generic-handlers/> |
 
 
 ## Messages
@@ -41,6 +40,7 @@ The GenericHandlersErrorCode is used to define first failure data capture (FFDC)
 | [OMAG-GENERIC-HANDLERS-403-005](#omag-generic-handlers-403-005) | 403 | A delete of {0} element {1} is not permitted because it still has a dependent {2} element {3} |
 | [OMAG-GENERIC-HANDLERS-404-002](#omag-generic-handlers-404-002) | 404 | Multiple {0} entities where found with a name of {1}: the identifiers of the returned entities are {2}; the calling method is {3}, the name parameter is {4} and the server is {5} |
 | [OMAG-GENERIC-HANDLERS-404-004](#omag-generic-handlers-404-004) | 404 | Multiple {0} relationships where found between {1} entity {2} and {3} entity {4}: the identifiers of the returned relationships are {5}; the calling method is {6} and the server is {7} |
+| [OMAG-GENERIC-HANDLERS-404-005](#omag-generic-handlers-404-005) | 404 | The connection named {0} is not available for asset {1} to user {2} |
 | [OMAG-GENERIC-HANDLERS-500-001](#omag-generic-handlers-500-001) | 500 | An unsupported bean class named {0} was passed to the repository services by the {1} request for open metadata access service {2} on server {3}; error message was: {4} |
 | [OMAG-GENERIC-HANDLERS-500-002](#omag-generic-handlers-500-002) | 500 | The {0} service has not implemented the {1} method in a subclass of the {2} converter class for bean class {3} and so is unable to create the bean for method {4} |
 | [OMAG-GENERIC-HANDLERS-500-003](#omag-generic-handlers-500-003) | 500 | An unexpected bean class named {0} was passed to the repository services by the {1} request for open metadata access service {2} on server {3}; the expected class name is: {4} |
@@ -64,6 +64,7 @@ The GenericHandlersErrorCode is used to define first failure data capture (FFDC)
 | **Java constant** | `GenericHandlersErrorCode.UNKNOWN_ENGINE_NAME` |
 | **HTTP error code** | 400 - Bad Request - the caller has supplied invalid parameters |
 | **Message inserts** | `{0}`, `{1}`, `{2}` |
+| **Further reading** | <https://egeria-project.org/services/generic-handlers/> |
 
 **System action**
 
@@ -85,6 +86,7 @@ Investigate whether the requested name is incorrect or the definition is missing
 | **Java constant** | `GenericHandlersErrorCode.UNKNOWN_EXECUTOR` |
 | **HTTP error code** | 400 - Bad Request - the caller has supplied invalid parameters |
 | **Message inserts** | `{0}`, `{1}` |
+| **Further reading** | <https://egeria-project.org/services/generic-handlers/> |
 
 **System action**
 
@@ -106,6 +108,7 @@ Update the definition of the first governance action process step so that it is 
 | **Java constant** | `GenericHandlersErrorCode.NO_PROCESS_IMPLEMENTATION` |
 | **HTTP error code** | 400 - Bad Request - the caller has supplied invalid parameters |
 | **Message inserts** | `{0}` |
+| **Further reading** | <https://egeria-project.org/services/generic-handlers/> |
 
 **System action**
 
@@ -127,6 +130,7 @@ Link a governance action process step to the governance action process.  If the 
 | **Java constant** | `GenericHandlersErrorCode.UNKNOWN_REQUEST_TYPE` |
 | **HTTP error code** | 400 - Bad Request - the caller has supplied invalid parameters |
 | **Message inserts** | `{0}`, `{1}`, `{2}`, `{3}`, `{4}` |
+| **Further reading** | <https://egeria-project.org/services/generic-handlers/> |
 
 **System action**
 
@@ -148,6 +152,7 @@ Investigate whether the request type is incorrect or the definition is missing. 
 | **Java constant** | `GenericHandlersErrorCode.NO_REQUEST_TYPE_FOR_ENGINE` |
 | **HTTP error code** | 400 - Bad Request - the caller has supplied invalid parameters |
 | **Message inserts** | `{0}`, `{1}`, `{2}`, `{3}`, `{4}` |
+| **Further reading** | <https://egeria-project.org/services/generic-handlers/> |
 
 **System action**
 
@@ -169,6 +174,7 @@ Investigate why there are no supported governance services for the governance en
 | **Java constant** | `GenericHandlersErrorCode.UNKNOWN_PROCESS` |
 | **HTTP error code** | 400 - Bad Request - the caller has supplied invalid parameters |
 | **Message inserts** | `{0}` |
+| **Further reading** | <https://egeria-project.org/services/generic-handlers/> |
 
 **System action**
 
@@ -190,6 +196,7 @@ Verify that the process name (qualifiedName of a GovernanceActionProcess entity)
 | **Java constant** | `GenericHandlersErrorCode.UNKNOWN_GOVERNANCE_ACTION_TYPE` |
 | **HTTP error code** | 400 - Bad Request - the caller has supplied invalid parameters |
 | **Message inserts** | `{0}` |
+| **Further reading** | <https://egeria-project.org/services/generic-handlers/> |
 
 **System action**
 
@@ -211,6 +218,7 @@ Verify that the name (qualifiedName of a GovernanceActionType entity) is correct
 | **Java constant** | `GenericHandlersErrorCode.NO_SUBSTITUTE_TEMPLATE` |
 | **HTTP error code** | 400 - Bad Request - the caller has supplied invalid parameters |
 | **Message inserts** | `{0}`, `{1}` |
+| **Further reading** | <https://egeria-project.org/services/generic-handlers/> |
 
 **System action**
 
@@ -232,6 +240,7 @@ Either attach a SourcedFrom relationship from the substitute to the template it 
 | **Java constant** | `GenericHandlersErrorCode.TEMPLATE_TYPE_MISMATCH` |
 | **HTTP error code** | 400 - Bad Request - the caller has supplied invalid parameters |
 | **Message inserts** | `{0}`, `{1}`, `{2}`, `{3}` |
+| **Further reading** | <https://egeria-project.org/services/generic-handlers/> |
 
 **System action**
 
@@ -253,6 +262,7 @@ Choose a template whose type is the requested type, one of its subtypes or one o
 | **Java constant** | `GenericHandlersErrorCode.NOTHING_TO_RESTORE` |
 | **HTTP error code** | 400 - Bad Request - the caller has supplied invalid parameters |
 | **Message inserts** | `{0}`, `{1}`, `{2}` |
+| **Further reading** | <https://egeria-project.org/services/generic-handlers/> |
 
 **System action**
 
@@ -274,6 +284,7 @@ Check that the unique identifier is for the element that was deleted or archived
 | **Java constant** | `GenericHandlersErrorCode.NOTHING_TO_UNDO` |
 | **HTTP error code** | 400 - Bad Request - the caller has supplied invalid parameters |
 | **Message inserts** | `{0}`, `{1}`, `{2}` |
+| **Further reading** | <https://egeria-project.org/services/generic-handlers/> |
 
 **System action**
 
@@ -295,6 +306,7 @@ Check that the unique identifier is for the element that was updated.  To remove
 | **Java constant** | `GenericHandlersErrorCode.PLACEHOLDER_NOT_A_NUMBER` |
 | **HTTP error code** | 400 - Bad Request - the caller has supplied invalid parameters |
 | **Message inserts** | `{0}`, `{1}`, `{2}` |
+| **Further reading** | <https://egeria-project.org/services/generic-handlers/> |
 
 **System action**
 
@@ -316,6 +328,7 @@ Correct the placeholder property values supplied on the request so that the {0} 
 | **Java constant** | `GenericHandlersErrorCode.ONLY_CREATOR_CAN_DELETE` |
 | **HTTP error code** | 403 - Forbidden - the caller is not authorized to perform this request |
 | **Message inserts** | `{0}`, `{1}`, `{2}`, `{3}`, `{4}`, `{5}` |
+| **Further reading** | <https://egeria-project.org/services/generic-handlers/> |
 
 **System action**
 
@@ -337,6 +350,7 @@ Retry the request with a relationship created with this user, or request that th
 | **Java constant** | `GenericHandlersErrorCode.INVALID_PROCESSING_USER` |
 | **HTTP error code** | 403 - Forbidden - the caller is not authorized to perform this request |
 | **Message inserts** | `{0}`, `{1}`, `{2}`, `{3}` |
+| **Further reading** | <https://egeria-project.org/services/generic-handlers/> |
 
 **System action**
 
@@ -358,6 +372,7 @@ Investigate why the Engine Host OMAG Server is attempting to process this engine
 | **Java constant** | `GenericHandlersErrorCode.ENGINE_ACTION_NOT_CLAIMED` |
 | **HTTP error code** | 403 - Forbidden - the caller is not authorized to perform this request |
 | **Message inserts** | `{0}`, `{1}`, `{2}` |
+| **Further reading** | <https://egeria-project.org/services/generic-handlers/> |
 
 **System action**
 
@@ -379,6 +394,7 @@ Claim the engine action before updating it.  An engine action is claimed by the 
 | **Java constant** | `GenericHandlersErrorCode.INVALID_ENGINE_ACTION_STATUS` |
 | **HTTP error code** | 403 - Forbidden - the caller is not authorized to perform this request |
 | **Message inserts** | `{0}`, `{1}`, `{2}`, `{3}` |
+| **Further reading** | <https://egeria-project.org/services/generic-handlers/> |
 
 **System action**
 
@@ -400,6 +416,7 @@ This is a normal event if there are more than one Engine Host OMAG Server runnin
 | **Java constant** | `GenericHandlersErrorCode.DATA_STORE_IN_USE` |
 | **HTTP error code** | 403 - Forbidden - the caller is not authorized to perform this request |
 | **Message inserts** | `{0}`, `{1}`, `{2}`, `{3}` |
+| **Further reading** | <https://egeria-project.org/services/generic-handlers/> |
 
 **System action**
 
@@ -421,6 +438,7 @@ This call requires a cascaded delete to allow an element that is in use, or with
 | **Java constant** | `GenericHandlersErrorCode.DEPENDENT_ELEMENTS_FOUND` |
 | **HTTP error code** | 403 - Forbidden - the caller is not authorized to perform this request |
 | **Message inserts** | `{0}`, `{1}`, `{2}`, `{3}` |
+| **Further reading** | <https://egeria-project.org/services/generic-handlers/> |
 
 **System action**
 
@@ -442,6 +460,7 @@ This call requires a cascaded delete to allow an element that with these depende
 | **Java constant** | `GenericHandlersErrorCode.MULTIPLE_ENTITIES_FOUND` |
 | **HTTP error code** | 404 - Not Found - the requested element does not exist |
 | **Message inserts** | `{0}`, `{1}`, `{2}`, `{3}`, `{4}`, `{5}` |
+| **Further reading** | <https://egeria-project.org/services/generic-handlers/> |
 
 **System action**
 
@@ -463,6 +482,7 @@ Investigate why multiple entities exist.  Then retry the request once the issue 
 | **Java constant** | `GenericHandlersErrorCode.MULTIPLE_RELATIONSHIPS_FOUND` |
 | **HTTP error code** | 404 - Not Found - the requested element does not exist |
 | **Message inserts** | `{0}`, `{1}`, `{2}`, `{3}`, `{4}`, `{5}`, `{6}`, `{7}` |
+| **Further reading** | <https://egeria-project.org/services/generic-handlers/> |
 
 **System action**
 
@@ -471,6 +491,28 @@ The system cannot process a request because multiple relationships have been dis
 **User action**
 
 Investigate why multiple relationship exist.  Then retry the request once the issue is resolved.
+
+
+----
+
+### OMAG-GENERIC-HANDLERS-404-005
+
+> The connection named {0} is not available for asset {1} to user {2}
+
+|  |  |
+|---|---|
+| **Java constant** | `GenericHandlersErrorCode.NAMED_CONNECTION_NOT_AVAILABLE` |
+| **HTTP error code** | 404 - Not Found - the requested element does not exist |
+| **Message inserts** | `{0}`, `{1}`, `{2}` |
+| **Further reading** | <https://egeria-project.org/guides/developer/using-connectors/#connecting-to-assets-with-different-levels-of-security> |
+
+**System action**
+
+No connection is returned, because the caller set strictConnectionName to ask for the request to fail rather than use a different connection.
+
+**User action**
+
+Check that the name matches the connectionName in one of the ResourceConnection relationships of the asset, and that the user is permitted to use that connection.  Alternatively, leave out strictConnectionName to use any connection that the user is permitted to use.
 
 
 ----
@@ -484,6 +526,7 @@ Investigate why multiple relationship exist.  Then retry the request once the is
 | **Java constant** | `GenericHandlersErrorCode.INVALID_BEAN_CLASS` |
 | **HTTP error code** | 500 - Internal Server Error - an unexpected error occurred inside Egeria |
 | **Message inserts** | `{0}`, `{1}`, `{2}`, `{3}`, `{4}` |
+| **Further reading** | <https://egeria-project.org/services/generic-handlers/> |
 
 **System action**
 
@@ -505,6 +548,7 @@ Correct the code that initializes the converter during server start up.
 | **Java constant** | `GenericHandlersErrorCode.MISSING_CONVERTER_METHOD` |
 | **HTTP error code** | 500 - Internal Server Error - an unexpected error occurred inside Egeria |
 | **Message inserts** | `{0}`, `{1}`, `{2}`, `{3}`, `{4}` |
+| **Further reading** | <https://egeria-project.org/services/generic-handlers/> |
 
 **System action**
 
@@ -526,6 +570,7 @@ Correct the converter implementation as part of this module.
 | **Java constant** | `GenericHandlersErrorCode.UNEXPECTED_BEAN_CLASS` |
 | **HTTP error code** | 500 - Internal Server Error - an unexpected error occurred inside Egeria |
 | **Message inserts** | `{0}`, `{1}`, `{2}`, `{3}`, `{4}` |
+| **Further reading** | <https://egeria-project.org/services/generic-handlers/> |
 
 **System action**
 
@@ -547,6 +592,7 @@ Correct the code that sets up the converter as part of this service.
 | **Java constant** | `GenericHandlersErrorCode.MISSING_METADATA_INSTANCE` |
 | **HTTP error code** | 500 - Internal Server Error - an unexpected error occurred inside Egeria |
 | **Message inserts** | `{0}`, `{1}`, `{2}`, `{3}` |
+| **Further reading** | <https://egeria-project.org/services/generic-handlers/> |
 
 **System action**
 
@@ -568,6 +614,7 @@ Correct the handler code that calls the converter as part of this request since 
 | **Java constant** | `GenericHandlersErrorCode.BAD_INSTANCE_TYPE` |
 | **HTTP error code** | 500 - Internal Server Error - an unexpected error occurred inside Egeria |
 | **Message inserts** | `{0}`, `{1}`, `{2}`, `{3}`, `{4}` |
+| **Further reading** | <https://egeria-project.org/services/generic-handlers/> |
 
 **System action**
 
@@ -589,6 +636,7 @@ The error is likely to be either in the handler code that called the converter, 
 | **Java constant** | `GenericHandlersErrorCode.MISSING_ENGINE_ACTION` |
 | **HTTP error code** | 500 - Internal Server Error - an unexpected error occurred inside Egeria |
 | **Message inserts** | `{0}`, `{1}`, `{2}`, `{3}` |
+| **Further reading** | <https://egeria-project.org/services/generic-handlers/> |
 
 **System action**
 
@@ -610,6 +658,7 @@ The error is likely to be in one of the repository connectors, but it may be eit
 | **Java constant** | `GenericHandlersErrorCode.MISSING_ENGINE_ACTION_PROPERTIES` |
 | **HTTP error code** | 500 - Internal Server Error - an unexpected error occurred inside Egeria |
 | **Message inserts** | `{0}`, `{1}`, `{2}`, `{3}` |
+| **Further reading** | <https://egeria-project.org/services/generic-handlers/> |
 
 **System action**
 
@@ -631,6 +680,7 @@ The error is likely to be in one of the repository connectors or the governance 
 | **Java constant** | `GenericHandlersErrorCode.UNKNOWN_ANCHOR_GUID` |
 | **HTTP error code** | 500 - Internal Server Error - an unexpected error occurred inside Egeria |
 | **Message inserts** | `{0}`, `{1}`, `{2}` |
+| **Further reading** | <https://egeria-project.org/services/generic-handlers/> |
 
 **System action**
 
@@ -652,6 +702,7 @@ Gather diagnostics and add them to issue #4680.
 | **Java constant** | `GenericHandlersErrorCode.BAD_ENTITY` |
 | **HTTP error code** | 500 - Internal Server Error - an unexpected error occurred inside Egeria |
 | **Message inserts** | `{0}`, `{1}`, `{2}` |
+| **Further reading** | <https://egeria-project.org/services/generic-handlers/> |
 
 **System action**
 
@@ -673,6 +724,7 @@ Use knowledge of the request and the contents of the repositories to track down 
 | **Java constant** | `GenericHandlersErrorCode.BAD_RELATIONSHIP` |
 | **HTTP error code** | 500 - Internal Server Error - an unexpected error occurred inside Egeria |
 | **Message inserts** | `{0}`, `{1}`, `{2}` |
+| **Further reading** | <https://egeria-project.org/services/generic-handlers/> |
 
 **System action**
 
@@ -694,6 +746,7 @@ Use knowledge of the request and the contents of the repositories to track down 
 | **Java constant** | `GenericHandlersErrorCode.ANCHORS_ZONES_NOT_CORRECTED` |
 | **HTTP error code** | 500 - Internal Server Error - an unexpected error occurred inside Egeria |
 | **Message inserts** | `{0}`, `{1}`, `{2}` |
+| **Further reading** | <https://egeria-project.org/services/generic-handlers/> |
 
 **System action**
 

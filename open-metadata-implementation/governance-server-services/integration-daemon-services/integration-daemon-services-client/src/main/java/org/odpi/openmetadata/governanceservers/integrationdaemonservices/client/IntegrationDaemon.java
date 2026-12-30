@@ -24,6 +24,7 @@ import org.odpi.openmetadata.governanceservers.integrationdaemonservices.rest.*;
 import java.util.List;
 import java.util.Map;
 import io.openlineage.client.OpenLineage;
+import io.openlineage.client.OpenLineageClientUtils;
 
 /**
  * IntegrationDaemon is the client library for the Integration Daemon's REST API.  The integration daemon is an OMAG Server.
@@ -447,6 +448,10 @@ public class IntegrationDaemon
     /**
      * Pass an open lineage event to the integration service.  It will pass it on to the integration connectors that have registered a
      * listener for open lineage events.
+     * <br>
+     * The event is converted to JSON by the OpenLineage library, rather than by the REST client, so that the
+     * connectors receive it in the form defined by the OpenLineage standard.  The REST client writes dates and times
+     * as numbers, whereas the standard needs them to be ISO-8601 strings.  It also includes the facets that are null.
      *
      * @param event open lineage event to publish.
      *
@@ -460,15 +465,10 @@ public class IntegrationDaemon
     {
         final String methodName = "publishOpenLineageEvent";
         final String eventParameter = "event";
-        final String urlTemplate = "/servers/{0}/open-metadata/integration-daemon/publish-open-lineage-event?delegatingUserId={1}";
 
         invalidParameterHandler.validateObject(event, eventParameter, methodName);
 
-        restClient.callVoidPostRESTCall(methodName,
-                                        serverPlatformRootURL + urlTemplate,
-                                        event,
-                                        serverName,
-                                        delegatingUserId);
+        this.publishOpenLineageEvent(OpenLineageClientUtils.toJson(event));
     }
 
 
