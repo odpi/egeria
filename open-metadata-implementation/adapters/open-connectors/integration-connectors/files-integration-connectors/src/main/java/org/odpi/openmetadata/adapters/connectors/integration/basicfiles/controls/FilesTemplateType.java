@@ -343,7 +343,7 @@ public enum FilesTemplateType implements TemplateDefinition
     @Override
     public String getTemplateVersionIdentifier()
     {
-        return "6.4-SNAPSHOT";
+        return "7.0-SNAPSHOT";
     }
 
 

@@ -135,7 +135,7 @@ public class BitolArchiveWriter extends ContentPackBaseArchiveWriter
 
         classifications.add(archiveHelper.getTemplateClassification("Data contract failure to do template",
                                                                     "Create a to do that asks a steward to deal with data that does not meet its data contract.",
-                                                                    "V6.4-SNAPSHOT",
+                                                                    "V7.0-SNAPSHOT",
                                                                     null,
                                                                     methodName));
 

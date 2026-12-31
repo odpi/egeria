@@ -22,7 +22,7 @@ import java.util.Map;
 public class ConnectorContextClientBase
 {
     protected final PropertyHelper propertyHelper = new PropertyHelper();
-    protected final String         egeriaRelease  = "6.4-SNAPSHOT";
+    protected final String         egeriaRelease  = "7.0-SNAPSHOT";
 
     protected final ConnectorContextBase parentContext;
     protected final String               localServerName;

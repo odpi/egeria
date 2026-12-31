@@ -41,7 +41,7 @@ public interface ReferenceableDefinition
     /**
      * Version of Egeria that this element belongs.
      */
-    String EGERIA_VERSION_IDENTIFIER="6.4-SNAPSHOT";
+    String EGERIA_VERSION_IDENTIFIER="7.0-SNAPSHOT";
 
 
     /**

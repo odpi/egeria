@@ -14,6 +14,7 @@ classes `OMRSArchiveBuilder` and `OMRSArchiveHelper` found in the `repository-se
 
 The types for each release are managed in separate classes. For example:
 * `OpenMetadataTypesArchive` - new candidate types for current release
+* `OpenMetadataTypesArchive6_4` - approved types added for 6.4 release
 * `OpenMetadataTypesArchive6_3` - approved types added for 6.3 release
 * `OpenMetadataTypesArchive6_2` - approved types added for 6.2 release
 * `OpenMetadataTypesArchive6_1` - approved types added for 6.1 release
