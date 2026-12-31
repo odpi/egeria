@@ -1,0 +1,102 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright Contributors to the ODPi Egeria project.
+---
+name: "Release v7"
+
+# Trigger when a Release is created in GitHub
+# - does not run on modification (maybe just text)
+
+on:
+  # No checks for branch or repo - assuming release creation is manual, controlled
+  release:
+    types:
+      - created
+    branches: [main, egeria-release-7*]
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    name: "Release"
+    if: startsWith(github.repository,'odpi/')
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # tag=v7.0.1
+        name: Checkout source
+      # Prep for docker builds
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # tag=v4.4.1
+      - name: Login to container registry (Quay.io)
+        uses: docker/login-action@81c6f93d4bc991e510b342a00b419b3bb4efc5c6 # tag=v4.7.0
+        with:
+          registry: quay.io
+          username: ${{ secrets.QUAY_IO_USERNAME }}
+          password: ${{ secrets.QUAY_IO_ACCESS_TOKEN }}
+      - name: Login to container registry (docker.io)
+        uses: docker/login-action@81c6f93d4bc991e510b342a00b419b3bb4efc5c6 # tag=v4.7.0
+        with:
+          username: ${{ secrets.DOCKER_HUB_USERNAME }}
+          password: ${{ secrets.DOCKER_HUB_ACCESS_TOKEN }}
+      - name: Set up JDK
+        uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # tag=v6.1.0
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+      # setup-gradle validates the Gradle wrapper checksums itself - validate-wrappers
+      # defaults to true - which is why there is no separate wrapper-validation step.
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # tag=v6.4.1
+        with:
+          cache-read-only: false
+      # Just build but don't publish (yet)
+      - name: build (no publish to maven central)
+        run: ./gradlew build
+      # egeria-configure needs to install utilities
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # tag=v4.4.0
+      - name: Set Release version env variable
+        run: |
+          echo "VERSION=$(./gradlew properties --no-daemon --console=plain -q | grep '^version:' | awk '{printf $2}')" >> $GITHUB_ENV
+      # Publish container images(egeria-platform) to quay.io and docker.io
+      - name: Copy the distribution content to be used in docker copy command
+        run: |
+          cp -f container.application.properties ./open-metadata-distribution/omag-server-platform/build/unpacked/egeria-platform-${{ env.VERSION }}-distribution.tar.gz/assembly/platform/application.properties
+          mkdir -p ./open-metadata-distribution/omag-server-platform/build/unpacked/egeria-platform-${{ env.VERSION }}-distribution.tar.gz/assembly/platform/data/servers
+      - name: Build and push(egeria-platform) to quay.io and docker.io
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # tag=v7.4.0
+        with:
+          push: true
+          tags: odpi/egeria-platform:${{ env.VERSION }}, odpi/egeria-platform:stable, quay.io/odpi/egeria-platform:${{ env.VERSION }}, quay.io/odpi/egeria-platform:stable
+          context: ./open-metadata-distribution/omag-server-platform/build/unpacked/egeria-platform-${{ env.VERSION }}-distribution.tar.gz
+          platforms: linux/amd64,linux/arm64
+      - name: build and publish to maven central
+        run: ./gradlew build publish -Dorg.gradle.parallel=false -Dorg.gradle.caching=false
+        # Import secrets needed for code signing and distribution
+        env:
+          OSSRH_GPG_KEYID: ${{ secrets.OSSRH_GPG_KEYID }}
+          OSSRH_GPG_PASSPHRASE: ${{ secrets.OSSRH_GPG_PASSPHRASE }}
+          OSSRH_GPG_PRIVATE_KEY: ${{ secrets.OSSRH_GPG_PRIVATE_KEY }}
+          ORG_GRADLE_PROJECT_mavenRepoPass: ${{ secrets.OSSRH_TOKEN }}
+          ORG_GRADLE_PROJECT_mavenRepoUser: ${{ secrets.OSSRH_USERNAME }}
+      # Uploading to the OSSRH staging API only leaves an open staging repository behind - it must be
+      # transferred to the Central Portal before it can be published. This request MUST come from the
+      # same IP address as the upload, so it has to stay in this job.
+      # publishing_type=user_managed means the deployment waits for a manual 'Publish' in the Portal;
+      # change to 'automatic' to release without review.
+      # Skipped for SNAPSHOT versions (eg a manual workflow_dispatch run from main) - those go
+      # straight to the snapshot repo and never create a staging repository to transfer.
+      - name: Transfer staging repository to the Central Portal
+        if: ${{ !endsWith(env.VERSION, 'SNAPSHOT') }}
+        run: |
+          curl -sS --fail-with-body -X POST \
+            -u "${{ secrets.OSSRH_USERNAME }}:${{ secrets.OSSRH_TOKEN }}" \
+            "https://ossrh-staging-api.central.sonatype.com/manual/upload/defaultRepository/org.odpi.egeria?publishing_type=user_managed"
+      # Mostly for verification - not published to the release itself for now
+      - name: Upload assemblies
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # tag=v7.0.2
+        with:
+          name: Assemblies
+          path: open-metadata-distribution/omag-server-platform/build/distributions/*.gz
