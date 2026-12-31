@@ -672,6 +672,10 @@ public class MetadataExpertFVT
 
         assertNotNull(reIdentified, "the element can not be found by its new GUID");
         assertEquals(ViewServicesFvtTestSupport.qualifiedName("Location", "expert-copy"), stringProperty(reIdentified, QUALIFIED_NAME));
+        assertTrue(relatedGUIDs("/related-elements/" + newGUID + "/type/" + OpenMetadataType.SOURCED_FROM_RELATIONSHIP.typeName).contains(campusGUID),
+                   "the element's relationships did not move to its new GUID");
+        assertTrue(relatedGUIDs("/related-elements/" + campusGUID + "/type/" + OpenMetadataType.SOURCED_FROM_RELATIONSHIP.typeName).contains(newGUID),
+                   "the elements at the other end of the relationships are not linked to the new GUID");
 
         copyGUID = newGUID;
 

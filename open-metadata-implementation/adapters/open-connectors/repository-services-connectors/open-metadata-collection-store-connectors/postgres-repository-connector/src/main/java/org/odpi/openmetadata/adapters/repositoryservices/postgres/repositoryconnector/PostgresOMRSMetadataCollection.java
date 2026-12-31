@@ -3561,36 +3561,53 @@ public class PostgresOMRSMetadataCollection extends OMRSDynamicTypeMetadataColle
             EntityProxy newEntityProxy     = repositoryHelper.getNewEntityProxy(repositoryName, updatedEntity);
 
             /*
-             * Locate/re-point relationships for entity
+             * The relationships are retrieved while the entity is still active under its old GUID.
+             */
+            List<Relationship> relationships = repositoryStore.getRelationshipsForEntity(entityGUID,
+                                                                                         null,
+                                                                                         0,
+                                                                                         null,
+                                                                                         null,
+                                                                                         null,
+                                                                                         null,
+                                                                                         10000);
+
+            /*
+             * The entity must be saved before its relationships.  Saving a relationship also saves a proxy for any end that
+             * is not in the store.  The proxy would be at the same version as the entity, and so the entity would be ignored.
+             */
+            repositoryStore.addEntityToStore(deletedEntity);
+            repositoryStore.addEntityToStore(updatedEntity);
+
+            /*
+             * Re-point relationships for entity
              */
             try
             {
-                List<Relationship> relationships = this.getRelationshipsForEntity(userId,
-                                                                                  entityGUID,
-                                                                                  null,
-                                                                                  0,
-                                                                                  null,
-                                                                                  null,
-                                                                                  null,
-                                                                                  null,
-                                                                                  10000);
-
-
                 if (relationships != null)
                 {
                     for (Relationship relationship : relationships)
                     {
                         if (relationship != null)
                         {
+                            /*
+                             * The change of end is a new version of the relationship.  The store ignores a relationship
+                             * that is at the same version as the one already stored, which would leave it linked to the
+                             * old GUID.
+                             */
+                            Relationship updatedRelationship = new Relationship(relationship);
+
                             if (relationship.getEntityOneProxy().getGUID().equals(entityGUID))
                             {
-                                relationship.setEntityOneProxy(newEntityProxy);
+                                updatedRelationship.setEntityOneProxy(newEntityProxy);
                             }
                             else if (relationship.getEntityTwoProxy().getGUID().equals(entityGUID))
                             {
-                                relationship.setEntityTwoProxy(newEntityProxy);
+                                updatedRelationship.setEntityTwoProxy(newEntityProxy);
                             }
-                            repositoryStore.addRelationshipToStore(relationship);
+
+                            updatedRelationship = repositoryHelper.incrementVersion(userId, relationship, updatedRelationship);
+                            repositoryStore.addRelationshipToStore(updatedRelationship);
                         }
                     }
                 }
@@ -3599,9 +3616,6 @@ public class PostgresOMRSMetadataCollection extends OMRSDynamicTypeMetadataColle
             {
                 // nothing to do - keep going
             }
-
-            repositoryStore.addEntityToStore(deletedEntity);
-            repositoryStore.addEntityToStore(updatedEntity);
 
             /*
              * The repository store maintains an entity proxy for use with relationships.
