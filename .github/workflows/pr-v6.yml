@@ -5,6 +5,8 @@ name: "Verify PR v6"
 
 on:
   pull_request:
+    # The branch protection for main requires the "Verify PR v6" check.  Remove main from this list once it
+    # requires "Verify PR v7" instead - until then, a pull request to main can not be merged without this check.
     branches: [main, egeria-release-6*]
 
 permissions:

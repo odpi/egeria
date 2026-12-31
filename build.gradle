@@ -349,7 +349,7 @@ subprojects {
 
 /*
  * The aggregate javadoc site - one set of pages covering every module, published to GitHub Pages by the
- * merge workflow (see .github/workflows/merge-v6.yml).
+ * merge workflow (see .github/workflows/merge-v7.yml).
  *
  * This used to be produced by io.freefair.aggregate-javadoc, which was pinned at 6.6.3 because its later
  * versions either refuse to apply to a project that also applies the java plugin (8.x) or drop the
