@@ -160,7 +160,7 @@ public enum EventStreamTemplateType implements TemplateDefinition
     @Override
     public String getTemplateVersionIdentifier()
     {
-        return "6.5-SNAPSHOT";
+        return "7.0-SNAPSHOT";
     }
 
 

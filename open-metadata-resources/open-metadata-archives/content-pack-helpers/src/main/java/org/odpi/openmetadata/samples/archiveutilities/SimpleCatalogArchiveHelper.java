@@ -429,7 +429,7 @@ public class SimpleCatalogArchiveHelper
                 this.addTemplateClassification(blueprintGUID,
                                                "Standard Solution Blueprint Template",
                                                null,
-                                               "6.5-SNAPSHOT",
+                                               "7.0-SNAPSHOT",
                                                null,
                                                methodName);
 
