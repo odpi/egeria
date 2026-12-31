@@ -9,6 +9,7 @@ import org.odpi.openmetadata.adapters.connectors.controls.EventStreamTemplateTyp
 import org.odpi.openmetadata.adapters.connectors.controls.FileStoreTemplateType;
 import org.odpi.openmetadata.adapters.connectors.controls.KafkaTemplateType;
 import org.odpi.openmetadata.adapters.connectors.controls.NoSQLTemplateType;
+import org.odpi.openmetadata.frameworks.integration.openlineage.OpenLineageNamespace;
 import org.odpi.openmetadata.frameworks.openmetadata.controls.TemplateDefinition;
 import org.odpi.openmetadata.frameworks.openmetadata.specificationproperties.TemplateType;
 
@@ -16,6 +17,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * OpenLineageCataloguerTemplateType defines the names that the Open Lineage Cataloguer integration connector uses to
@@ -25,8 +27,9 @@ import java.util.Map;
  *     <li><b>job:{integration}:{jobType}</b>, <b>job:{integration}</b> and <b>job:*:{jobType}</b> - from the
  *     integration and jobType values of the job's jobType facet.</li>
  *     <li><b>dataset:{scheme}:{variant}</b> and <b>dataset:{scheme}</b> - from the scheme of the dataset's
- *     namespace (the part before <i>://</i>).  The variant is <i>folder</i> when the dataset's name ends in
- *     a slash, and <i>subscription</i> for a Google Pub/Sub subscription.</li>
+ *     namespace (the part before <i>://</i>).  The variant is <i>folder</i> for a dataset
+ *     that is a folder (see getDataSetTemplateNames), and <i>subscription</i> for a Google Pub/Sub
+ *     subscription.</li>
  *     <li><b>job:*</b> and <b>dataset:*</b> - any job or dataset that has no more specific name.  These have
  *     no default template.</li>
  * </ul>
@@ -137,7 +140,7 @@ public enum OpenLineageCataloguerTemplateType
     public static final String ANY = "*";
 
     /**
-     * Variant of a dataset whose name ends in a slash.
+     * Variant of a dataset that is a folder.
      */
     public static final String FOLDER_VARIANT = "folder";
 
@@ -147,6 +150,11 @@ public enum OpenLineageCataloguerTemplateType
     public static final String SUBSCRIPTION_VARIANT = "subscription";
 
     private static final String SEPARATOR = ":";
+
+    /**
+     * Values of the storage facet's storageLayer for table formats, which store each table as a folder.
+     */
+    private static final Set<String> TABLE_FORMATS = Set.of("delta", "iceberg", "hudi");
 
 
     private final String             templateName;
@@ -272,22 +280,28 @@ public enum OpenLineageCataloguerTemplateType
      * Return the template names for a dataset, from the most specific to the least specific.  The scheme as it
      * appears in the namespace comes before the canonical scheme, so that (for example) sqlserver can have a
      * different template from mssql.
+     * <br>
+     * A dataset is a folder if its name ends in a slash.  Some producers remove the slash (OpenLineage's Java library
+     * does), so a dataset in a file store is also a folder if its storage layer is a table format, or if the last part
+     * of its name has no file extension.  This means that a file with no extension is treated as a folder.
      *
      * @param rawScheme scheme as it appears in the dataset's namespace (may be null)
      * @param canonicalScheme canonical form of the scheme (may be null)
      * @param dataSetName name of the dataset (may be null)
+     * @param storageLayer storage layer from the dataset's storage facet (may be null)
      * @return list of template names
      */
     public static List<String> getDataSetTemplateNames(String rawScheme,
                                                        String canonicalScheme,
-                                                       String dataSetName)
+                                                       String dataSetName,
+                                                       String storageLayer)
     {
         List<String> templateNames = new ArrayList<>();
         String       variant       = null;
 
         if (dataSetName != null)
         {
-            if (dataSetName.endsWith("/"))
+            if (isFolder(canonicalScheme, dataSetName, storageLayer))
             {
                 variant = FOLDER_VARIANT;
             }
@@ -303,6 +317,49 @@ public enum OpenLineageCataloguerTemplateType
         templateNames.add(dataSetName(null, null));
 
         return templateNames;
+    }
+
+
+    /**
+     * Is the dataset a folder?
+     *
+     * @param canonicalScheme canonical form of the scheme (may be null)
+     * @param dataSetName name of the dataset
+     * @param storageLayer storage layer from the dataset's storage facet (may be null)
+     * @return boolean
+     */
+    private static boolean isFolder(String canonicalScheme,
+                                    String dataSetName,
+                                    String storageLayer)
+    {
+        if (dataSetName.endsWith("/"))
+        {
+            return true;
+        }
+
+        if (! OpenLineageNamespace.isFileStoreScheme(canonicalScheme))
+        {
+            return false;
+        }
+
+        return ((storageLayer != null) && (TABLE_FORMATS.contains(storageLayer.trim().toLowerCase()))) ||
+               (! hasFileExtension(dataSetName));
+    }
+
+
+    /**
+     * Does the last part of a path name have a file extension?  A dot at the start or end of the last part does not
+     * count: .snapshot is a hidden file or folder with no extension.
+     *
+     * @param pathName path name
+     * @return boolean
+     */
+    private static boolean hasFileExtension(String pathName)
+    {
+        String lastPart  = pathName.substring(pathName.lastIndexOf('/') + 1);
+        int    extension = lastPart.lastIndexOf('.');
+
+        return (extension > 0) && (extension < lastPart.length() - 1);
     }
 
 

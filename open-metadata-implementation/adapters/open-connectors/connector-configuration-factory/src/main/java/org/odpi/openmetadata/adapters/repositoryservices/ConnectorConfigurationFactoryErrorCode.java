@@ -42,7 +42,7 @@ public enum ConnectorConfigurationFactoryErrorCode implements ExceptionMessageSe
      * CONNECTOR-CONFIGURATION-FACTORY-400-002 Connector Provider class name {0} does not inherit from 'org.odpi.openmetadata.frameworks.connectors.ConnectorProvider'
      */
     INVALID_CONNECTOR_PROVIDER(400, "CONNECTOR-CONFIGURATION-FACTORY-400-002",
-                               "Connector Provider class name {0} does not inherit from 'org.odpi.openmetadata.frameworks.connectors.ConnectorProvider'",
+                               "Connector Provider class name {0} does not inherit from ''org.odpi.openmetadata.frameworks.connectors.ConnectorProvider''",
                                "The system cannot create the requested connector type because the supplied Connector Provider class is not implemented correctly.",
                                "Update the configuration to include a valid connector provider in the connectorProviderClassName property of " +
                                        "the connection's connectorType. Then retry the request.",

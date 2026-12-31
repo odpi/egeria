@@ -358,7 +358,7 @@ public enum GovernanceActionConnectorsAuditCode implements AuditLogMessageSet
      */
     NO_TEMPLATE_GUID("GOVERNANCE-ACTION-CONNECTORS-0030",
                      AuditLogRecordSeverityLevel.ERROR,
-                     "The {0} governance action service has not been passed the unique identifier of the server's template as a request parameter",
+                     "The {0} governance action service has not been passed the unique identifier of the server''s template as a request parameter",
                      "The governance action service will terminate with a completion status of INVALID.",
                      "Rerun the request, but this time add a templateGUID request parameter.",
                      "https://egeria-project.org/concepts/governance-action-service/"),

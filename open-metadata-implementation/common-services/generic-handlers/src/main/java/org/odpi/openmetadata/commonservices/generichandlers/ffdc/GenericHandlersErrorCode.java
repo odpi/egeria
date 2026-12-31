@@ -153,7 +153,7 @@ public enum GenericHandlersErrorCode implements ExceptionMessageSet
                              "The {0} property from the template is a {1}, but its placeholders resolve to {2}, which is not a {1}",
                              "The system cannot create the element from the template because the value substituted into a numeric " +
                                      "property can not be stored in it.",
-                             "Correct the placeholder property values supplied on the request so that the {0} property resolves to " +
+                             "Correct the placeholder property values supplied on the request so that the property named in the message resolves to " +
                                      "a whole number (a date is milliseconds since the epoch), or correct the template.",
                              "https://egeria-project.org/services/generic-handlers/"),
 

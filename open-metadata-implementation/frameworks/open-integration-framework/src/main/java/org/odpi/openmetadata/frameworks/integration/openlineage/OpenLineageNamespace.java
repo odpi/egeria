@@ -37,6 +37,11 @@ public record OpenLineageNamespace(String scheme,
     private static final Set<String> SCHEME_ONLY_NAMESPACES = Set.of("file", "bigquery", "pubsub", "inmemory", EGERIA_NAMESPACE);
 
     /**
+     * Schemes (in their canonical spelling) of the technologies whose datasets are files and folders.
+     */
+    private static final Set<String> FILE_STORE_SCHEMES = Set.of("file", "s3", "gs", "wasb", "wasbs", "abfs", "abfss", "hdfs", "dbfs");
+
+    /**
      * Alternative spellings of schemes, mapped to the spelling used in the OpenLineage naming conventions.
      */
     private static final Map<String, String> SCHEME_ALIASES = Map.of("postgresql", "postgres",
@@ -80,6 +85,18 @@ public record OpenLineageNamespace(String scheme,
         String lowerCaseScheme = scheme.toLowerCase();
 
         return SCHEME_ALIASES.getOrDefault(lowerCaseScheme, lowerCaseScheme);
+    }
+
+
+    /**
+     * Is this the scheme of a technology whose datasets are files and folders?
+     *
+     * @param scheme scheme from a namespace, in any spelling (may be null)
+     * @return boolean
+     */
+    public static boolean isFileStoreScheme(String scheme)
+    {
+        return (scheme != null) && (FILE_STORE_SCHEMES.contains(getCanonicalScheme(scheme)));
     }
 
 

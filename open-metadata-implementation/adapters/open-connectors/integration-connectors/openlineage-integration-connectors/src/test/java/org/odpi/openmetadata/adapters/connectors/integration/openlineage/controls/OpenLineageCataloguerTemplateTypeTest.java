@@ -7,6 +7,7 @@ import org.odpi.openmetadata.adapters.connectors.controls.DatabaseTableTemplateT
 import org.odpi.openmetadata.adapters.connectors.controls.EventStreamTemplateType;
 import org.odpi.openmetadata.adapters.connectors.controls.FileStoreTemplateType;
 import org.odpi.openmetadata.frameworks.openmetadata.controls.TemplateDefinition;
+import org.odpi.openmetadata.frameworks.integration.openlineage.OpenLineageNamespace;
 import org.testng.annotations.Test;
 
 import java.util.HashSet;
@@ -91,15 +92,15 @@ public class OpenLineageCataloguerTemplateTypeTest
      */
     @Test public void testDataSetTemplateNames()
     {
-        assertEquals(OpenLineageCataloguerTemplateType.getDataSetTemplateNames("postgres", "postgres", "db.schema.table"),
+        assertEquals(OpenLineageCataloguerTemplateType.getDataSetTemplateNames("postgres", "postgres", "db.schema.table", null),
                      List.of("dataset:postgres", "dataset:*"));
-        assertEquals(OpenLineageCataloguerTemplateType.getDataSetTemplateNames("sqlserver", "mssql", "db.schema.table"),
+        assertEquals(OpenLineageCataloguerTemplateType.getDataSetTemplateNames("sqlserver", "mssql", "db.schema.table", null),
                      List.of("dataset:sqlserver", "dataset:mssql", "dataset:*"));
-        assertEquals(OpenLineageCataloguerTemplateType.getDataSetTemplateNames("s3a", "s3", "landing/"),
+        assertEquals(OpenLineageCataloguerTemplateType.getDataSetTemplateNames("s3a", "s3", "landing/", null),
                      List.of("dataset:s3a:folder", "dataset:s3a", "dataset:s3:folder", "dataset:s3", "dataset:*"));
-        assertEquals(OpenLineageCataloguerTemplateType.getDataSetTemplateNames("pubsub", "pubsub", "subscription:project:sub"),
+        assertEquals(OpenLineageCataloguerTemplateType.getDataSetTemplateNames("pubsub", "pubsub", "subscription:project:sub", null),
                      List.of("dataset:pubsub:subscription", "dataset:pubsub", "dataset:*"));
-        assertEquals(OpenLineageCataloguerTemplateType.getDataSetTemplateNames(null, null, "name"), List.of("dataset:*"));
+        assertEquals(OpenLineageCataloguerTemplateType.getDataSetTemplateNames(null, null, "name", null), List.of("dataset:*"));
     }
 
 
@@ -108,22 +109,82 @@ public class OpenLineageCataloguerTemplateTypeTest
      */
     @Test public void testDataSetDefaults()
     {
-        assertSame(firstDefault(OpenLineageCataloguerTemplateType.getDataSetTemplateNames("postgres", "postgres", "db.schema.table")), DatabaseTableTemplateType.POSTGRESQL_TABLE_TEMPLATE);
-        assertSame(firstDefault(OpenLineageCataloguerTemplateType.getDataSetTemplateNames("postgresql", "postgres", "db.schema.table")), DatabaseTableTemplateType.POSTGRESQL_TABLE_TEMPLATE);
-        assertSame(firstDefault(OpenLineageCataloguerTemplateType.getDataSetTemplateNames("sqlserver", "mssql", "db.schema.table")), DatabaseTableTemplateType.AZURE_SYNAPSE_TABLE_TEMPLATE);
-        assertSame(firstDefault(OpenLineageCataloguerTemplateType.getDataSetTemplateNames("mssql", "mssql", "db.schema.table")), DatabaseTableTemplateType.MSSQL_TABLE_TEMPLATE);
-        assertSame(firstDefault(OpenLineageCataloguerTemplateType.getDataSetTemplateNames("s3", "s3", "landing/orders.csv")), FileStoreTemplateType.AMAZON_S3_OBJECT_TEMPLATE);
-        assertSame(firstDefault(OpenLineageCataloguerTemplateType.getDataSetTemplateNames("s3a", "s3", "landing/")), FileStoreTemplateType.AMAZON_S3_FOLDER_TEMPLATE);
-        assertSame(firstDefault(OpenLineageCataloguerTemplateType.getDataSetTemplateNames("abfss", "abfss", "container/dir/")), FileStoreTemplateType.AZURE_DATA_LAKE_STORAGE_DIRECTORY_TEMPLATE);
-        assertSame(firstDefault(OpenLineageCataloguerTemplateType.getDataSetTemplateNames("file", "file", "/tmp/orders.csv")), FileStoreTemplateType.LOCAL_FILE_TEMPLATE);
-        assertSame(firstDefault(OpenLineageCataloguerTemplateType.getDataSetTemplateNames("pubsub", "pubsub", "topic:project:orders")), EventStreamTemplateType.GOOGLE_PUBSUB_TOPIC_TEMPLATE);
-        assertSame(firstDefault(OpenLineageCataloguerTemplateType.getDataSetTemplateNames("pubsub", "pubsub", "subscription:project:orders")), EventStreamTemplateType.GOOGLE_PUBSUB_SUBSCRIPTION_TEMPLATE);
-        assertNull(firstDefault(OpenLineageCataloguerTemplateType.getDataSetTemplateNames("mystery", "mystery", "orders")));
+        assertSame(firstDefault(OpenLineageCataloguerTemplateType.getDataSetTemplateNames("postgres", "postgres", "db.schema.table", null)), DatabaseTableTemplateType.POSTGRESQL_TABLE_TEMPLATE);
+        assertSame(firstDefault(OpenLineageCataloguerTemplateType.getDataSetTemplateNames("postgresql", "postgres", "db.schema.table", null)), DatabaseTableTemplateType.POSTGRESQL_TABLE_TEMPLATE);
+        assertSame(firstDefault(OpenLineageCataloguerTemplateType.getDataSetTemplateNames("sqlserver", "mssql", "db.schema.table", null)), DatabaseTableTemplateType.AZURE_SYNAPSE_TABLE_TEMPLATE);
+        assertSame(firstDefault(OpenLineageCataloguerTemplateType.getDataSetTemplateNames("mssql", "mssql", "db.schema.table", null)), DatabaseTableTemplateType.MSSQL_TABLE_TEMPLATE);
+        assertSame(firstDefault(OpenLineageCataloguerTemplateType.getDataSetTemplateNames("s3", "s3", "landing/orders.csv", null)), FileStoreTemplateType.AMAZON_S3_OBJECT_TEMPLATE);
+        assertSame(firstDefault(OpenLineageCataloguerTemplateType.getDataSetTemplateNames("s3a", "s3", "landing/", null)), FileStoreTemplateType.AMAZON_S3_FOLDER_TEMPLATE);
+        assertSame(firstDefault(OpenLineageCataloguerTemplateType.getDataSetTemplateNames("abfss", "abfss", "container/dir/", null)), FileStoreTemplateType.AZURE_DATA_LAKE_STORAGE_DIRECTORY_TEMPLATE);
+        assertSame(firstDefault(OpenLineageCataloguerTemplateType.getDataSetTemplateNames("file", "file", "/tmp/orders.csv", null)), FileStoreTemplateType.LOCAL_FILE_TEMPLATE);
+        assertSame(firstDefault(OpenLineageCataloguerTemplateType.getDataSetTemplateNames("pubsub", "pubsub", "topic:project:orders", null)), EventStreamTemplateType.GOOGLE_PUBSUB_TOPIC_TEMPLATE);
+        assertSame(firstDefault(OpenLineageCataloguerTemplateType.getDataSetTemplateNames("pubsub", "pubsub", "subscription:project:orders", null)), EventStreamTemplateType.GOOGLE_PUBSUB_SUBSCRIPTION_TEMPLATE);
+        assertNull(firstDefault(OpenLineageCataloguerTemplateType.getDataSetTemplateNames("mystery", "mystery", "orders", null)));
 
         /*
          * A folder in a technology with no folder template falls back to the technology's template.
          */
-        assertSame(firstDefault(OpenLineageCataloguerTemplateType.getDataSetTemplateNames("postgres", "postgres", "odd/")), DatabaseTableTemplateType.POSTGRESQL_TABLE_TEMPLATE);
+        assertSame(firstDefault(OpenLineageCataloguerTemplateType.getDataSetTemplateNames("postgres", "postgres", "odd/", null)), DatabaseTableTemplateType.POSTGRESQL_TABLE_TEMPLATE);
+    }
+
+
+    /**
+     * A dataset in a file store is a folder if its name ends in a slash, its storage layer is a table format or its
+     * name has no file extension.
+     */
+    @Test public void testFolders()
+    {
+        for (String scheme : List.of("s3", "gs", "wasb", "wasbs", "abfs", "abfss", "hdfs", "dbfs", "file"))
+        {
+            TemplateDefinition folder = OpenLineageCataloguerTemplateType.getDefaultTemplate("dataset:" + scheme + ":folder");
+            TemplateDefinition file   = OpenLineageCataloguerTemplateType.getDefaultTemplate("dataset:" + scheme);
+
+            assertSame(dataSetDefault(scheme, "landing/orders/", null), folder, scheme);
+            assertSame(dataSetDefault(scheme, "landing/orders", null), folder, scheme);
+            assertSame(dataSetDefault(scheme, "landing/v1.2/orders", null), folder, scheme);
+            assertSame(dataSetDefault(scheme, "landing/_SUCCESS", null), folder, scheme);
+            assertSame(dataSetDefault(scheme, "landing/.snapshot", null), folder, scheme);
+            assertSame(dataSetDefault(scheme, "tables/orders.v2", "delta"), folder, scheme);
+            assertSame(dataSetDefault(scheme, "tables/orders.v2", "Iceberg"), folder, scheme);
+            assertSame(dataSetDefault(scheme, "tables/orders.v2", "hudi"), folder, scheme);
+
+            assertSame(dataSetDefault(scheme, "landing/orders.csv", null), file, scheme);
+            assertSame(dataSetDefault(scheme, "orders.csv", null), file, scheme);
+            assertSame(dataSetDefault(scheme, "landing/orders.csv", "other"), file, scheme);
+        }
+    }
+
+
+    /**
+     * The storage layer and file extension only matter for file stores, and the framework's list of file stores
+     * matches the technologies that have folder templates.
+     */
+    @Test public void testOnlyFileStoresHaveFolders()
+    {
+        assertEquals(OpenLineageCataloguerTemplateType.getDataSetTemplateNames("postgres", "postgres", "orders", "iceberg"),
+                     List.of("dataset:postgres", "dataset:*"));
+        assertEquals(OpenLineageCataloguerTemplateType.getDataSetTemplateNames("kafka", "kafka", "orders", null),
+                     List.of("dataset:kafka", "dataset:*"));
+
+        for (OpenLineageCataloguerTemplateType templateType : OpenLineageCataloguerTemplateType.values())
+        {
+            String[] nameParts = templateType.getTemplateName().split(":");
+
+            if ((OpenLineageCataloguerTemplateType.DATA_SET_PREFIX.equals(nameParts[0])) && (nameParts.length == 2))
+            {
+                boolean hasFolderTemplate = OpenLineageCataloguerTemplateType.getDefaultTemplate(templateType.getTemplateName() + ":folder") != null;
+
+                assertEquals(OpenLineageNamespace.isFileStoreScheme(nameParts[1]), hasFolderTemplate, templateType.getTemplateName());
+            }
+        }
+    }
+
+
+    private TemplateDefinition dataSetDefault(String scheme,
+                                              String name,
+                                              String storageLayer)
+    {
+        return firstDefault(OpenLineageCataloguerTemplateType.getDataSetTemplateNames(scheme, scheme, name, storageLayer));
     }
 
 

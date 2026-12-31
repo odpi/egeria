@@ -309,7 +309,7 @@ public enum OpenMetadataSecurityAuditCode implements AuditLogMessageSet
     USER_DIRECTORY_UNAVAILABLE("OPEN-METADATA-SECURITY-0032",
                                AuditLogRecordSeverityLevel.SECURITY,
                                "Exception {0} occurred when the security service tried to {1} user {2} in the user directory; the exception message was {3}",
-                               "The security service could not use the user directory (secrets store).  The request fails with an error rather than report user {2} as unknown.",
+                               "The security service could not use the user directory (secrets store).  The request fails with an error rather than report the user as unknown.",
                                "Use the information in the exception to determine why the user directory could not be used and correct the problem.",
                                "https://egeria-project.org/features/metadata-security/overview/"),
 

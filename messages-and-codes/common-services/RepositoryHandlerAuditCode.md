@@ -257,7 +257,7 @@ Review the classifications attached to the peer duplicate entities listed in the
 
 **System action**
 
-Entity {1} is a known duplicate.  Its view combines the classifications of its peer duplicates (or is the consolidated entity), and the {0} classification in that view is not stored on entity {1} itself.  The request has been applied to the entity or entities that store the classification so that the change is visible through the combined view.
+The entity is a known duplicate.  Its view combines the classifications of its peer duplicates (or is the consolidated entity), and the classification named in the message is not stored on the entity itself.  The request has been applied to the entity or entities that store the classification so that the change is visible through the combined view.
 
 **User action**
 
