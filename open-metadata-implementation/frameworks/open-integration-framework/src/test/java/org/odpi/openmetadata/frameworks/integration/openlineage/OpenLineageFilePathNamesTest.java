@@ -142,4 +142,17 @@ public class OpenLineageFilePathNamesTest
         assertTrue(OpenLineageDataSetResolver.getEnclosingDirectories("scratch.csv").isEmpty());
         assertTrue(OpenLineageDataSetResolver.getEnclosingDirectories(null).isEmpty());
     }
+
+
+    @Test
+    public void aFolderMayBeNamedWithOrWithoutATrailingSlash()
+    {
+        assertEquals(OpenLineageDataSetResolver.getAlternativeFolderName("s3://bucket", "landing/orders/"), "landing/orders");
+        assertEquals(OpenLineageDataSetResolver.getAlternativeFolderName("s3a://bucket", "landing/orders"), "landing/orders/");
+        assertEquals(OpenLineageDataSetResolver.getAlternativeFolderName("file", "/data/orders//"), "/data/orders");
+        assertNull(OpenLineageDataSetResolver.getAlternativeFolderName("file", "/"));
+        assertNull(OpenLineageDataSetResolver.getAlternativeFolderName("file", null));
+        assertNull(OpenLineageDataSetResolver.getAlternativeFolderName(null, "landing/orders"));
+        assertNull(OpenLineageDataSetResolver.getAlternativeFolderName("postgres://host:5432", "db.schema.orders"));
+    }
 }

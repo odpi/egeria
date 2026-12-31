@@ -138,7 +138,7 @@ class MessageSetPageWriter
         {
             String link = "[" + message.getMessageId() + "](#" +
                                   MarkdownBuilder.getAnchor(message.getMessageId()) + ")";
-            String text = MarkdownBuilder.escapeText(message.getMessageTemplate());
+            String text = MarkdownBuilder.escapeText(message.getMessageText());
 
             if (isException)
             {
@@ -171,7 +171,7 @@ class MessageSetPageWriter
     {
         builder.addHorizontalRule();
         builder.addHeading(3, message.getMessageId());
-        builder.addQuote(message.getMessageTemplate());
+        builder.addQuote(message.getMessageText());
 
         builder.addTableRow("", "");
         builder.addTableSeparator(2);

@@ -314,7 +314,7 @@ The system cannot create the element from the template because the value substit
 
 **User action**
 
-Correct the placeholder property values supplied on the request so that the {0} property resolves to a whole number (a date is milliseconds since the epoch), or correct the template.
+Correct the placeholder property values supplied on the request so that the property named in the message resolves to a whole number (a date is milliseconds since the epoch), or correct the template.
 
 
 ----

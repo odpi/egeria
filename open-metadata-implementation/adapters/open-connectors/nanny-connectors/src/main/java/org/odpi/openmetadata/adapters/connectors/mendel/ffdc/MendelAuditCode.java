@@ -210,7 +210,7 @@ public enum MendelAuditCode implements AuditLogMessageSet
                              AuditLogRecordSeverityLevel.DECISION,
                              "The {0} integration connector is not copying the {1} relationship between elements {2} and {3} onto " +
                                      "consolidated element {4}, because the type only permits one relationship of this kind at the " +
-                                     "consolidated element's end and a more recently updated member of the cluster has supplied it",
+                                     "consolidated element''s end and a more recently updated member of the cluster has supplied it",
                              "The consolidated element keeps the relationship from the most recently updated member of the cluster.  " +
                                      "The relationship that is not copied is still in place on the member that supplied it, which is " +
                                      "unchanged by the consolidation.",

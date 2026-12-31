@@ -185,12 +185,21 @@ class MessageSetParser
                                                              " are not enclosed in matching brackets");
             }
 
-            messages.add(parseConstant(sourcePath,
-                                       tokenizer,
-                                       messageSetType,
-                                       constantName,
-                                       openingBracket + 1,
-                                       closingBracket));
+            MessageDescription message = parseConstant(sourcePath,
+                                                       tokenizer,
+                                                       messageSetType,
+                                                       constantName,
+                                                       openingBracket + 1,
+                                                       closingBracket);
+
+            String textProblem = message.getTextProblem();
+
+            if (textProblem != null)
+            {
+                throw new MessageSetParsingException(sourcePath, "message definition " + constantName + " " + textProblem);
+            }
+
+            messages.add(message);
 
             position = closingBracket + 1;
         }

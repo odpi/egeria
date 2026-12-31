@@ -146,7 +146,7 @@ public enum OMAGConnectorAuditCode implements AuditLogMessageSet
      */
     AUDIT_LOG_TOPIC_UNLINKED("OMAG-CONNECTORS-0018",
                              AuditLogRecordSeverityLevel.INFO,
-                             "The {0} integration connector has removed the audit log lineage from server {1} to topic {2} ({3}) because the server's configuration now names audit log topic {4}",
+                             "The {0} integration connector has removed the audit log lineage from server {1} to topic {2} ({3}) because the server''s configuration now names audit log topic {4}",
                              "The server's audit log destinations have changed since the lineage was catalogued, so the server no longer writes its audit log to this topic.  The lineage relationship is removed, and lineage to the topic named in the configuration is added in its place.",
                              "No action is required.  If the topic is no longer used by any server, it is also removed from the catalog targets of the activity observer.  The topic element itself is not deleted, since the topic may still exist in the event broker.",
                              "https://egeria-project.org/types/7/0795-Usage-Activity/"),

@@ -683,7 +683,7 @@ If this user should be able to make this request, add the named property to the 
 
 **System action**
 
-The security service could not use the user directory (secrets store).  The request fails with an error rather than report user {2} as unknown.
+The security service could not use the user directory (secrets store).  The request fails with an error rather than report the user as unknown.
 
 **User action**
 

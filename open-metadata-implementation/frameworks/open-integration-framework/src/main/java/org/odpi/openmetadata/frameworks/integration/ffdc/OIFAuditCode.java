@@ -211,7 +211,7 @@ public enum OIFAuditCode implements AuditLogMessageSet
      */
     BITOL_UNSUPPORTED_VERSION("OIF-CONNECTOR-0022",
                               AuditLogRecordSeverityLevel.ERROR,
-                              "The integration daemon received a {0} document with identifier {1} and apiVersion {2} which is not supported by Egeria's beans",
+                              "The integration daemon received a {0} document with identifier {1} and apiVersion {2} which is not supported by Egeria''s beans",
                               "Egeria supports Open Data Contract Standard v3.x and Open Data Product Standard v1.x documents.  Older documents, such as ODCS v2.x, have a different structure.  " +
                                       "The raw document is passed to the listening connectors with a null bean so that it can still be stored or forwarded, but it will not be catalogued.",
                               "Convert the document to a supported version of the standard, for example with the datacontract CLI, and publish it again.",

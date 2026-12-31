@@ -314,7 +314,7 @@ public enum SurveyServiceAuditCode implements AuditLogMessageSet
      */
     CSV_RECORDS_TOO_LONG("SURVEY-ACTION-SERVICE-0031",
                          AuditLogRecordSeverityLevel.ACTION,
-                         "The {0} survey action service found {1} record(s) in file {2} with more values than the file's {3} column(s); the first is record {4}",
+                         "The {0} survey action service found {1} record(s) in file {2} with more values than the file''s {3} column(s); the first is record {4}",
                          "The survey continues.  The extra values are ignored because there is no column name for them.  The other values in these records are included in the profile of their column.",
                          "Check the records in the file, where record 1 is the first one after any column names.  There may be a delimiter at the end of the record, a value that includes the delimiter without being quoted, or a column name that is missing.",
                          "https://egeria-project.org/concepts/survey-action-service/")

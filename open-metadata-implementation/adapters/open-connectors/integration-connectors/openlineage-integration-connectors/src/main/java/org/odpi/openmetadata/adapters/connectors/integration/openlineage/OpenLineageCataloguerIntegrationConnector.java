@@ -2414,7 +2414,7 @@ public class OpenLineageCataloguerIntegrationConnector extends IntegrationConnec
         }
 
         AssetClient         assetClient      = myContext.getAssetClient();
-        CatalogTemplate     template         = getDataSetTemplate(namespace, name);
+        CatalogTemplate     template         = getDataSetTemplate(namespace, name, facets);
         DataAssetProperties assetProperties  = getDataSetProperties(template, namespace, name, facets);
         String              expectedTypeName = assetProperties.getTypeName();
         String              qualifiedName    = assetProperties.getQualifiedName();
@@ -2713,6 +2713,7 @@ public class OpenLineageCataloguerIntegrationConnector extends IntegrationConnec
             }
 
             String previousQualifiedName = getDataSetQualifiedName(expectedTypeName, previousNamespace, previousName);
+            String newQualifiedName      = qualifiedName;
 
             OpenMetadataRootElement previousAsset = assetClient.getAssetByUniqueName(previousQualifiedName,
                                                                                      OpenMetadataProperty.QUALIFIED_NAME.name,
@@ -2722,9 +2723,17 @@ public class OpenLineageCataloguerIntegrationConnector extends IntegrationConnec
             {
                 List<OpenMetadataRootElement> matchingAssets = findMatchingAssets(previousNamespace, previousName);
 
-                if ((matchingAssets.size() == 1) && (propertyHelper.isTypeOf(matchingAssets.get(0).getElementHeader(), expectedTypeName)))
+                if ((matchingAssets.size() == 1) && (isRenameCompatible(matchingAssets.get(0), previousNamespace, expectedTypeName)))
                 {
                     previousAsset = matchingAssets.get(0);
+
+                    /*
+                     * The asset keeps its type, which is part of its qualified name.
+                     */
+                    String previousTypeName = previousAsset.getElementHeader().getType().getTypeName();
+
+                    previousQualifiedName = getDataSetQualifiedName(previousTypeName, previousNamespace, previousName);
+                    newQualifiedName      = getDataSetQualifiedName(previousTypeName, namespace, name);
                 }
             }
 
@@ -2743,7 +2752,7 @@ public class OpenLineageCataloguerIntegrationConnector extends IntegrationConnec
             {
                 if (previousQualifiedName.equals(previousProperties.getQualifiedName()))
                 {
-                    updateProperties.setQualifiedName(qualifiedName);
+                    updateProperties.setQualifiedName(newQualifiedName);
                 }
 
                 if (previousProperties instanceof DataStoreProperties)
@@ -2774,6 +2783,27 @@ public class OpenLineageCataloguerIntegrationConnector extends IntegrationConnec
         {
             logOptionalMetadataFailed(methodName, "rename of " + previousNamespace + "/" + previousName, eventDescription, error);
         }
+    }
+
+
+    /**
+     * Can the asset be the one that a dataset had before it was renamed?  It must be of the type expected for the new
+     * name - except that files and folders are often only told apart by their names, so a rename may appear to change
+     * one to the other.
+     *
+     * @param asset asset that matches the previous name
+     * @param previousNamespace namespace before the rename
+     * @param expectedTypeName open metadata type expected for the new name
+     * @return boolean
+     */
+    private boolean isRenameCompatible(OpenMetadataRootElement asset,
+                                       String                  previousNamespace,
+                                       String                  expectedTypeName)
+    {
+        return (propertyHelper.isTypeOf(asset.getElementHeader(), expectedTypeName)) ||
+               ((OpenLineageNamespace.isFileStoreScheme(getNamespaceScheme(previousNamespace))) &&
+                ((propertyHelper.isTypeOf(asset.getElementHeader(), OpenMetadataType.DATA_FILE.typeName)) ||
+                 (propertyHelper.isTypeOf(asset.getElementHeader(), OpenMetadataType.DATA_FOLDER.typeName))));
     }
 
 
@@ -3303,15 +3333,20 @@ public class OpenLineageCataloguerIntegrationConnector extends IntegrationConnec
      *
      * @param namespace dataset namespace
      * @param name dataset name
+     * @param facets dataset facets (may be null) - the storage layer helps to tell folders from files
      * @return template, or null if the technology is not known (the dataset becomes a generic DataStore)
      */
-    private CatalogTemplate getDataSetTemplate(String namespace,
-                                               String name)
+    private CatalogTemplate getDataSetTemplate(String                   namespace,
+                                               String                   name,
+                                               OpenLineageDataSetFacets facets)
     {
+        String storageLayer = ((facets != null) && (facets.getStorage() != null)) ? facets.getStorage().getStorageLayer() : null;
+
         return getTemplate(DATA_SET_KIND,
                            OpenLineageCataloguerTemplateType.getDataSetTemplateNames(getRawNamespaceScheme(namespace),
                                                                                      getNamespaceScheme(namespace),
-                                                                                     name));
+                                                                                     name,
+                                                                                     storageLayer));
     }
 
 

@@ -276,7 +276,7 @@ public enum OpenMetadataSecurityErrorCode implements ExceptionMessageSet
      */
     USER_DIRECTORY_UNAVAILABLE(500, "OPEN-METADATA-SECURITY-500-003",
                                "Exception {0} occurred when the security service tried to {1} user {2} in the user directory; the exception message was {3}",
-                               "The security service could not use the user directory (secrets store), so it does not know whether user {2} exists, what their account permits, or whether the change was made.  " +
+                               "The security service could not use the user directory (secrets store), so it does not know whether the user exists, what their account permits, or whether the change was made.  " +
                                        "This is not the same as the user being unknown.  The request fails rather than treat the user as unknown or as an ordinary user.",
                                "Use the information in the exception to determine why the user directory could not be used, correct the problem, and retry the request.",
                                "https://egeria-project.org/features/metadata-security/overview/"),

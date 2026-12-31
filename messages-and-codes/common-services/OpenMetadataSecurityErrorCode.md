@@ -566,7 +566,7 @@ The element is filtered from the results.
 
 **System action**
 
-The security service could not use the user directory (secrets store), so it does not know whether user {2} exists, what their account permits, or whether the change was made.  This is not the same as the user being unknown.  The request fails rather than treat the user as unknown or as an ordinary user.
+The security service could not use the user directory (secrets store), so it does not know whether the user exists, what their account permits, or whether the change was made.  This is not the same as the user being unknown.  The request fails rather than treat the user as unknown or as an ordinary user.
 
 **User action**
 

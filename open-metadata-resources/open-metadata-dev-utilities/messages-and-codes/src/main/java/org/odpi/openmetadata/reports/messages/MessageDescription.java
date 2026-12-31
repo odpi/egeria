@@ -85,6 +85,57 @@ public class MessageDescription
 
 
     /**
+     * Return the message text as the reader of the message sees it.  A message with inserts is formatted by
+     * MessageFormat, which shows a doubled apostrophe as a single one.
+     *
+     * @return message text with {n} markers showing where the message inserts are placed
+     */
+    public String getMessageText()
+    {
+        return getMessageInserts().isEmpty() ? messageTemplate : messageTemplate.replace("''", "'");
+    }
+
+
+    /**
+     * Return a description of the first mistake in the message's use of inserts and apostrophes.
+     * <ul>
+     *     <li>A message with inserts is formatted by MessageFormat, where an apostrophe that is not doubled is dropped,
+     *     and the inserts that follow it are shown as {n} rather than being filled in.</li>
+     *     <li>A message with no inserts is shown as it is written, so a doubled apostrophe would be seen by the
+     *     reader.</li>
+     *     <li>The system action and user action are never formatted, so they can not have inserts or doubled
+     *     apostrophes.</li>
+     * </ul>
+     *
+     * @return description of the mistake; null if there is none
+     */
+    public String getTextProblem()
+    {
+        boolean hasInserts = ! getMessageInserts().isEmpty();
+
+        if ((hasInserts) && (messageTemplate.replace("''", "").contains("'")))
+        {
+            return "has an apostrophe in its messageTemplate that needs to be doubled, because the message has inserts";
+        }
+
+        if ((! hasInserts) && (messageTemplate.contains("''")))
+        {
+            return "has a doubled apostrophe in its messageTemplate, which has no inserts and so is not formatted";
+        }
+
+        for (String action : new String[]{systemAction, userAction})
+        {
+            if ((INSERT_PATTERN.matcher(action).find()) || (action.contains("''")))
+            {
+                return "has an insert or a doubled apostrophe in its systemAction or userAction, which are not formatted";
+            }
+        }
+
+        return null;
+    }
+
+
+    /**
      * Return the description of what the system did when this situation occurred.
      *
      * @return system action

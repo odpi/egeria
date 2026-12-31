@@ -378,7 +378,22 @@ public class OpenLineageDataSetResolver
         }
         else
         {
-            for (OpenMetadataElement element : findByOpenLineageIdentity(namespace, name))
+            List<OpenMetadataElement> identityMatches = findByOpenLineageIdentity(namespace, name);
+
+            if (identityMatches.isEmpty())
+            {
+                /*
+                 * Producers differ in whether a folder's name ends in a slash.
+                 */
+                String alternativeName = getAlternativeFolderName(namespace, name);
+
+                if (alternativeName != null)
+                {
+                    identityMatches = findByOpenLineageIdentity(namespace, alternativeName);
+                }
+            }
+
+            for (OpenMetadataElement element : identityMatches)
             {
                 addMatch(element, namespace, name, false, MATCHED_BY_OPENLINEAGE_IDENTITY, null, null, physical, abstractions);
             }
@@ -422,6 +437,43 @@ public class OpenLineageDataSetResolver
                        String name)
     {
         cache.remove(namespace + "|" + name);
+
+        String alternativeName = getAlternativeFolderName(namespace, name);
+
+        if (alternativeName != null)
+        {
+            cache.remove(namespace + "|" + alternativeName);
+        }
+    }
+
+
+    /**
+     * Return the other way to write the name of a dataset that may be a folder: without the slash at its end if it
+     * has one, and with it if not.  OpenLineage's Java library removes the slash, so the same folder may be reported
+     * with either name.
+     *
+     * @param namespace dataset namespace
+     * @param name dataset name
+     * @return other name, or null if the dataset is not in a file store or there is no other name
+     */
+    static String getAlternativeFolderName(String namespace,
+                                           String name)
+    {
+        OpenLineageNamespace location = OpenLineageNamespace.fromNamespace(namespace);
+
+        if ((name == null) || (name.isBlank()) || (location == null) || (! OpenLineageNamespace.isFileStoreScheme(location.scheme())))
+        {
+            return null;
+        }
+
+        if (! name.endsWith("/"))
+        {
+            return name + "/";
+        }
+
+        String alternativeName = stripTrailingSeparator(name);
+
+        return alternativeName.isEmpty() ? null : alternativeName;
     }
 
 
@@ -556,7 +608,10 @@ public class OpenLineageDataSetResolver
             return false;
         }
 
-        return qualifiedName.endsWith(QUALIFIED_NAME_SEPARATOR + ((namespace == null) ? UNKNOWN_NAMESPACE : namespace) + QUALIFIED_NAME_SEPARATOR + name);
+        String prefix          = QUALIFIED_NAME_SEPARATOR + ((namespace == null) ? UNKNOWN_NAMESPACE : namespace) + QUALIFIED_NAME_SEPARATOR;
+        String alternativeName = getAlternativeFolderName(namespace, name);
+
+        return (qualifiedName.endsWith(prefix + name)) || ((alternativeName != null) && (qualifiedName.endsWith(prefix + alternativeName)));
     }
 
 
@@ -675,16 +730,18 @@ public class OpenLineageDataSetResolver
         List<MountPoint> mountPoints = (matching == OpenLineageFileMatching.FILE_SYSTEM) ? getMountPoints() : null;
         Set<String>      pathNames   = getFilePathNames(name, mountPoints);
 
-        for (String pathName : pathNames)
-        {
-            for (OpenMetadataElement dataStore : findElements(OpenMetadataType.DATA_STORE.typeName, OpenMetadataProperty.PATH_NAME.name, pathName, PropertyComparisonOperator.EQ))
-            {
-                addMatch(dataStore, namespace, name, false, MATCHED_BY_PATH_NAME, null, null, physical, abstractions);
-            }
+        addPathNameMatches(pathNames, namespace, name, physical, abstractions);
 
-            for (OpenMetadataElement dataSet : findElements(OpenMetadataType.DATA_SET.typeName, OpenMetadataProperty.RESOURCE_NAME.name, pathName, PropertyComparisonOperator.EQ))
+        if ((physical.isEmpty()) && (abstractions.isEmpty()))
+        {
+            /*
+             * A folder may be catalogued with or without a slash at the end of its path name.
+             */
+            String alternativeName = getAlternativeFolderName(namespace, name);
+
+            if (alternativeName != null)
             {
-                addMatch(dataSet, namespace, name, false, MATCHED_BY_RESOURCE_NAME, null, null, physical, abstractions);
+                addPathNameMatches(getFilePathNames(alternativeName, mountPoints), namespace, name, physical, abstractions);
             }
         }
 
@@ -723,6 +780,41 @@ public class OpenLineageDataSetResolver
                         return;
                     }
                 }
+            }
+        }
+    }
+
+
+    /**
+     * Add the files, folders and data sets that are catalogued under any of the path names.
+     *
+     * @param pathNames path names to look for
+     * @param namespace dataset namespace
+     * @param name dataset name
+     * @param physical physical elements found so far
+     * @param abstractions abstractions found so far
+     * @throws InvalidParameterException invalid parameter
+     * @throws PropertyServerException repository problem
+     * @throws UserNotAuthorizedException security problem
+     */
+    private void addPathNameMatches(Set<String>                 pathNames,
+                                    String                      namespace,
+                                    String                      name,
+                                    Map<String, MatchedElement> physical,
+                                    Map<String, MatchedElement> abstractions) throws InvalidParameterException,
+                                                                                     PropertyServerException,
+                                                                                     UserNotAuthorizedException
+    {
+        for (String pathName : pathNames)
+        {
+            for (OpenMetadataElement dataStore : findElements(OpenMetadataType.DATA_STORE.typeName, OpenMetadataProperty.PATH_NAME.name, pathName, PropertyComparisonOperator.EQ))
+            {
+                addMatch(dataStore, namespace, name, false, MATCHED_BY_PATH_NAME, null, null, physical, abstractions);
+            }
+
+            for (OpenMetadataElement dataSet : findElements(OpenMetadataType.DATA_SET.typeName, OpenMetadataProperty.RESOURCE_NAME.name, pathName, PropertyComparisonOperator.EQ))
+            {
+                addMatch(dataSet, namespace, name, false, MATCHED_BY_RESOURCE_NAME, null, null, physical, abstractions);
             }
         }
     }
