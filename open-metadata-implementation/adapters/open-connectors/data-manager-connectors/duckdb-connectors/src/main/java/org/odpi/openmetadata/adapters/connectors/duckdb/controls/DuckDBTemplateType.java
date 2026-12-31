@@ -154,7 +154,7 @@ public enum DuckDBTemplateType implements TemplateDefinition
     @Override
     public String getTemplateVersionIdentifier()
     {
-        return "6.4-SNAPSHOT";
+        return "6.5-SNAPSHOT";
     }
 
 

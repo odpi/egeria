@@ -48,7 +48,7 @@ ext.javadocStrictModules = [
  */
 allprojects {
     group = 'org.odpi.egeria'
-    version = '6.4-SNAPSHOT'
+    version = '6.5-SNAPSHOT'
 
     // Signing/publish used in parent & child projects
     apply plugin: 'maven-publish'

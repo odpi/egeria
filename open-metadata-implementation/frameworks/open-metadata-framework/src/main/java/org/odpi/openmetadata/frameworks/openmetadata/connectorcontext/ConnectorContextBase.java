@@ -50,7 +50,7 @@ import java.util.Map;
 public class ConnectorContextBase
 {
     protected final PropertyHelper          propertyHelper = new PropertyHelper();
-    protected final String                  egeriaRelease  = "6.4-SNAPSHOT";
+    protected final String                  egeriaRelease  = "6.5-SNAPSHOT";
 
     protected final OpenMetadataClient      openMetadataClient;
     private   final DefaultZoneOpenMetadataClient defaultZoneClient;

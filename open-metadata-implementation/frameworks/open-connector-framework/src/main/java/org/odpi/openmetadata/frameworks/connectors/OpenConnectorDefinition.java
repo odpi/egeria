@@ -68,7 +68,7 @@ public interface OpenConnectorDefinition
      */
     default String getVersionIdentifier()
     {
-        return "6.4-SNAPSHOT";
+        return "6.5-SNAPSHOT";
     }
 
 
