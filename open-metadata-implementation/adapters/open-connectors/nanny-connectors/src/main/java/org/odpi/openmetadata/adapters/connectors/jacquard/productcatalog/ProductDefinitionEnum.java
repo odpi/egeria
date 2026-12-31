@@ -2464,7 +2464,7 @@ public enum ProductDefinitionEnum implements ProductDefinition
     @Override
     public String getVersionIdentifier()
     {
-        return "6.4-SNAPSHOT";
+        return "6.4";
     }
 
 

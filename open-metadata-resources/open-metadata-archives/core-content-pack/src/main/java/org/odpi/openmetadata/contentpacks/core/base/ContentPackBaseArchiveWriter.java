@@ -997,7 +997,7 @@ public abstract class  ContentPackBaseArchiveWriter extends EgeriaBaseArchiveWri
 
         classifications.add(archiveHelper.getTemplateClassification(deployedImplementationType.getDeployedImplementationType() + " template",
                                                                     "Create a " + deployedImplementationType.getDeployedImplementationType() + " Host with an associated SoftwareCapability.",
-                                                                    "6.4-SNAPSHOT",
+                                                                    "6.4",
                                                                     null, methodName));
 
         archiveHelper.setGUID(qualifiedName, guid);
@@ -1091,7 +1091,7 @@ public abstract class  ContentPackBaseArchiveWriter extends EgeriaBaseArchiveWri
 
         classifications.add(archiveHelper.getTemplateClassification(deployedImplementationType.getDeployedImplementationType() + " template",
                                                                     "Create a " + deployedImplementationType.getDeployedImplementationType() + " SoftwareCapability.",
-                                                                    "6.4-SNAPSHOT",
+                                                                    "6.4",
                                                                     null, methodName));
 
         if (softwareCapabilityProperties != null)
