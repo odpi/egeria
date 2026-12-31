@@ -68,6 +68,8 @@ final class ClientCatalog
         add(new LifecycleClient("EndpointClient", "Endpoint"));
         add(new LifecycleClient("ExternalIdClient", "ExternalId"));
         add(new LifecycleClient("ExternalReferenceClient", "ExternalReference"));
+        add(new LifecycleClient("FolderLayoutClient", "DataFolderLayoutSpecification"));
+        add(new LifecycleClient("FolderLayoutClient", "PathSegmentSpecification"));
         add(new LifecycleClient("GlossaryTermClient", "GlossaryTerm"));
         add(new LifecycleClient("GovernanceDefinitionClient", "GovernanceDefinition"));
         add(new LifecycleClient("InformalTagClient", "InformalTag"));
