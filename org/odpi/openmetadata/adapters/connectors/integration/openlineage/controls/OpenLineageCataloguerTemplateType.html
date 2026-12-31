@@ -105,8 +105,9 @@ loadScripts(document, 'script');</script>
      <li><b>job:{integration}:{jobType}</b>, <b>job:{integration}</b> and <b>job:*:{jobType}</b> - from the
      integration and jobType values of the job's jobType facet.</li>
      <li><b>dataset:{scheme}:{variant}</b> and <b>dataset:{scheme}</b> - from the scheme of the dataset's
-     namespace (the part before <i>://</i>).  The variant is <i>folder</i> when the dataset's name ends in
-     a slash, and <i>subscription</i> for a Google Pub/Sub subscription.</li>
+     namespace (the part before <i>://</i>).  The variant is <i>folder</i> for a dataset
+     that is a folder (see getDataSetTemplateNames), and <i>subscription</i> for a Google Pub/Sub
+     subscription.</li>
      <li><b>job:*</b> and <b>dataset:*</b> - any job or dataset that has no more specific name.  These have
      no default template.</li>
  </ul>
@@ -267,7 +268,7 @@ loadScripts(document, 'script');</script>
 <div class="col-first even-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
 <div class="col-second even-row-color"><code><a href="#FOLDER_VARIANT" class="member-name-link">FOLDER_VARIANT</a></code></div>
 <div class="col-last even-row-color">
-<div class="block">Variant of a dataset whose name ends in a slash.</div>
+<div class="block">Variant of a dataset that is a folder.</div>
 </div>
 <div class="col-first odd-row-color"><code>static final <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
 <div class="col-second odd-row-color"><code><a href="#JOB_PREFIX" class="member-name-link">JOB_PREFIX</a></code></div>
@@ -300,9 +301,10 @@ loadScripts(document, 'script');</script>
 <div class="block">Build the template name for a dataset.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#getDataSetTemplateNames(java.lang.String,java.lang.String,java.lang.String)" class="member-name-link">getDataSetTemplateNames</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;rawScheme,
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#getDataSetTemplateNames(java.lang.String,java.lang.String,java.lang.String,java.lang.String)" class="member-name-link">getDataSetTemplateNames</a><wbr>(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;rawScheme,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;canonicalScheme,
- <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;dataSetName)</code></div>
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;dataSetName,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;storageLayer)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">Return the template names for a dataset, from the most specific to the least specific.</div>
 </div>
@@ -771,7 +773,7 @@ the order they are declared.</div>
 <section class="detail" id="FOLDER_VARIANT">
 <h3>FOLDER_VARIANT</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">FOLDER_VARIANT</span></div>
-<div class="block">Variant of a dataset whose name ends in a slash.</div>
+<div class="block">Variant of a dataset that is a folder.</div>
 <dl class="notes">
 <dt>See Also:</dt>
 <dd>
@@ -905,19 +907,25 @@ not permitted.)</div>
 </section>
 </li>
 <li>
-<section class="detail" id="getDataSetTemplateNames(java.lang.String,java.lang.String,java.lang.String)">
+<section class="detail" id="getDataSetTemplateNames(java.lang.String,java.lang.String,java.lang.String,java.lang.String)">
 <h3>getDataSetTemplateNames</h3>
 <div class="member-signature"><span class="modifiers">public static</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;</span>&nbsp;<span class="element-name">getDataSetTemplateNames</span><wbr><span class="parameters">(<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;rawScheme,
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;canonicalScheme,
- <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;dataSetName)</span></div>
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;dataSetName,
+ <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;storageLayer)</span></div>
 <div class="block">Return the template names for a dataset, from the most specific to the least specific.  The scheme as it
  appears in the namespace comes before the canonical scheme, so that (for example) sqlserver can have a
- different template from mssql.</div>
+ different template from mssql.
+ <br>
+ A dataset is a folder if its name ends in a slash.  Some producers remove the slash (OpenLineage's Java library
+ does), so a dataset in a file store is also a folder if its storage layer is a table format, or if the last part
+ of its name has no file extension.  This means that a file with no extension is treated as a folder.</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>rawScheme</code> - scheme as it appears in the dataset's namespace (may be null)</dd>
 <dd><code>canonicalScheme</code> - canonical form of the scheme (may be null)</dd>
 <dd><code>dataSetName</code> - name of the dataset (may be null)</dd>
+<dd><code>storageLayer</code> - storage layer from the dataset's storage facet (may be null)</dd>
 <dt>Returns:</dt>
 <dd>list of template names</dd>
 </dl>

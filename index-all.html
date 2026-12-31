@@ -48328,7 +48328,7 @@ loadScripts(document, 'script');</script>
 <dd>&nbsp;</dd>
 <dt><a href="org/odpi/openmetadata/adapters/connectors/integration/openlineage/controls/OpenLineageCataloguerTemplateType.html#FOLDER_VARIANT" class="member-name-link">FOLDER_VARIANT</a> - Static variable in enum class org.odpi.openmetadata.adapters.connectors.integration.openlineage.controls.<a href="org/odpi/openmetadata/adapters/connectors/integration/openlineage/controls/OpenLineageCataloguerTemplateType.html" title="enum class in org.odpi.openmetadata.adapters.connectors.integration.openlineage.controls">OpenLineageCataloguerTemplateType</a></dt>
 <dd>
-<div class="block">Variant of a dataset whose name ends in a slash.</div>
+<div class="block">Variant of a dataset that is a folder.</div>
 </dd>
 <dt><a href="org/odpi/openmetadata/adapters/connectors/surveyaction/surveyfolder/FolderProfileCache.html#folderCount" class="member-name-link">folderCount</a> - Variable in class org.odpi.openmetadata.adapters.connectors.surveyaction.surveyfolder.<a href="org/odpi/openmetadata/adapters/connectors/surveyaction/surveyfolder/FolderProfileCache.html" title="class in org.odpi.openmetadata.adapters.connectors.surveyaction.surveyfolder">FolderProfileCache</a></dt>
 <dd>
@@ -59642,7 +59642,7 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Return the datasets seen.</div>
 </dd>
-<dt><a href="org/odpi/openmetadata/adapters/connectors/integration/openlineage/controls/OpenLineageCataloguerTemplateType.html#getDataSetTemplateNames(java.lang.String,java.lang.String,java.lang.String)" class="member-name-link">getDataSetTemplateNames(String, String, String)</a> - Static method in enum class org.odpi.openmetadata.adapters.connectors.integration.openlineage.controls.<a href="org/odpi/openmetadata/adapters/connectors/integration/openlineage/controls/OpenLineageCataloguerTemplateType.html" title="enum class in org.odpi.openmetadata.adapters.connectors.integration.openlineage.controls">OpenLineageCataloguerTemplateType</a></dt>
+<dt><a href="org/odpi/openmetadata/adapters/connectors/integration/openlineage/controls/OpenLineageCataloguerTemplateType.html#getDataSetTemplateNames(java.lang.String,java.lang.String,java.lang.String,java.lang.String)" class="member-name-link">getDataSetTemplateNames(String, String, String, String)</a> - Static method in enum class org.odpi.openmetadata.adapters.connectors.integration.openlineage.controls.<a href="org/odpi/openmetadata/adapters/connectors/integration/openlineage/controls/OpenLineageCataloguerTemplateType.html" title="enum class in org.odpi.openmetadata.adapters.connectors.integration.openlineage.controls">OpenLineageCataloguerTemplateType</a></dt>
 <dd>
 <div class="block">Return the template names for a dataset, from the most specific to the least specific.</div>
 </dd>
@@ -76992,6 +76992,10 @@ loadScripts(document, 'script');</script>
 <dt><a href="org/odpi/openmetadata/frameworks/auditlog/AuditLogRecord.html#getMessageText()" class="member-name-link">getMessageText()</a> - Method in class org.odpi.openmetadata.frameworks.auditlog.<a href="org/odpi/openmetadata/frameworks/auditlog/AuditLogRecord.html" title="class in org.odpi.openmetadata.frameworks.auditlog">AuditLogRecord</a></dt>
 <dd>
 <div class="block">Return the text of the message within the log record.</div>
+</dd>
+<dt><a href="org/odpi/openmetadata/reports/messages/MessageDescription.html#getMessageText()" class="member-name-link">getMessageText()</a> - Method in class org.odpi.openmetadata.reports.messages.<a href="org/odpi/openmetadata/reports/messages/MessageDescription.html" title="class in org.odpi.openmetadata.reports.messages">MessageDescription</a></dt>
+<dd>
+<div class="block">Return the message text as the reader of the message sees it.</div>
 </dd>
 <dt><a href="org/odpi/openmetadata/frameworks/auditlog/AuditLogRecord.html#getMessageURL()" class="member-name-link">getMessageURL()</a> - Method in class org.odpi.openmetadata.frameworks.auditlog.<a href="org/odpi/openmetadata/frameworks/auditlog/AuditLogRecord.html" title="class in org.odpi.openmetadata.frameworks.auditlog">AuditLogRecord</a></dt>
 <dd>
@@ -97601,6 +97605,10 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Return the colour number to use for the text.</div>
 </dd>
+<dt><a href="org/odpi/openmetadata/reports/messages/MessageDescription.html#getTextProblem()" class="member-name-link">getTextProblem()</a> - Method in class org.odpi.openmetadata.reports.messages.<a href="org/odpi/openmetadata/reports/messages/MessageDescription.html" title="class in org.odpi.openmetadata.reports.messages">MessageDescription</a></dt>
+<dd>
+<div class="block">Return a description of the first mistake in the message's use of inserts and apostrophes.</div>
+</dd>
 <dt><a href="org/odpi/openmetadata/frameworks/integration/dcat/properties/DcatResource.html#getThemes()" class="member-name-link">getThemes()</a> - Method in class org.odpi.openmetadata.frameworks.integration.dcat.properties.<a href="org/odpi/openmetadata/frameworks/integration/dcat/properties/DcatResource.html" title="class in org.odpi.openmetadata.frameworks.integration.dcat.properties">DcatResource</a></dt>
 <dd>
 <div class="block">Return the themes (categories) of the resource (dcat:theme).</div>
@@ -113394,6 +113402,10 @@ loadScripts(document, 'script');</script>
 <dt><a href="org/odpi/openmetadata/adapters/connectors/surveyaction/controls/FormatExtractionRequestParameter.html#isExtractionRequested(java.util.Map)" class="member-name-link">isExtractionRequested(Map&lt;String, String&gt;)</a> - Static method in enum class org.odpi.openmetadata.adapters.connectors.surveyaction.controls.<a href="org/odpi/openmetadata/adapters/connectors/surveyaction/controls/FormatExtractionRequestParameter.html" title="enum class in org.odpi.openmetadata.adapters.connectors.surveyaction.controls">FormatExtractionRequestParameter</a></dt>
 <dd>
 <div class="block">Are the format extractors turned on?  They are unless formatExtraction is NONE.</div>
+</dd>
+<dt><a href="org/odpi/openmetadata/frameworks/integration/openlineage/OpenLineageNamespace.html#isFileStoreScheme(java.lang.String)" class="member-name-link">isFileStoreScheme(String)</a> - Static method in record class org.odpi.openmetadata.frameworks.integration.openlineage.<a href="org/odpi/openmetadata/frameworks/integration/openlineage/OpenLineageNamespace.html" title="class in org.odpi.openmetadata.frameworks.integration.openlineage">OpenLineageNamespace</a></dt>
+<dd>
+<div class="block">Is this the scheme of a technology whose datasets are files and folders?</div>
 </dd>
 <dt><a href="org/odpi/openmetadata/frameworks/opensurvey/SurveyActionServiceConnector.html#isFinalAnalysisStep()" class="member-name-link">isFinalAnalysisStep()</a> - Method in class org.odpi.openmetadata.frameworks.opensurvey.<a href="org/odpi/openmetadata/frameworks/opensurvey/SurveyActionServiceConnector.html" title="class in org.odpi.openmetadata.frameworks.opensurvey">SurveyActionServiceConnector</a></dt>
 <dd>

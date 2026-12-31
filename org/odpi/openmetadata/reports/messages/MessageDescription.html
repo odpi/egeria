@@ -135,14 +135,24 @@ loadScripts(document, 'script');</script>
 <div class="block">Return the message text.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getSeverity()" class="member-name-link">getSeverity</a>()</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getMessageText()" class="member-name-link">getMessageText</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">Return the name of the audit log severity used when this message is logged.</div>
+<div class="block">Return the message text as the reader of the message sees it.</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getSystemAction()" class="member-name-link">getSystemAction</a>()</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getSeverity()" class="member-name-link">getSeverity</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Return the name of the audit log severity used when this message is logged.</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getSystemAction()" class="member-name-link">getSystemAction</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">Return the description of what the system did when this situation occurred.</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getTextProblem()" class="member-name-link">getTextProblem</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">Return a description of the first mistake in the message's use of inserts and apostrophes.</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getUrl()" class="member-name-link">getUrl</a>()</code></div>
@@ -207,6 +217,37 @@ loadScripts(document, 'script');</script>
 <dl class="notes">
 <dt>Returns:</dt>
 <dd>message template</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="getMessageText()">
+<h3>getMessageText</h3>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">getMessageText</span>()</div>
+<div class="block">Return the message text as the reader of the message sees it.  A message with inserts is formatted by
+ MessageFormat, which shows a doubled apostrophe as a single one.</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>message text with {n} markers showing where the message inserts are placed</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="getTextProblem()">
+<h3>getTextProblem</h3>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">getTextProblem</span>()</div>
+<div class="block">Return a description of the first mistake in the message's use of inserts and apostrophes.
+ <ul>
+     <li>A message with inserts is formatted by MessageFormat, where an apostrophe that is not doubled is dropped,
+     and the inserts that follow it are shown as {n} rather than being filled in.</li>
+     <li>A message with no inserts is shown as it is written, so a doubled apostrophe would be seen by the
+     reader.</li>
+     <li>The system action and user action are never formatted, so they can not have inserts or doubled
+     apostrophes.</li>
+ </ul></div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>description of the mistake; null if there is none</dd>
 </dl>
 </section>
 </li>
